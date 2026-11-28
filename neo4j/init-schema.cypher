@@ -123,6 +123,15 @@ CREATE CONSTRAINT snomed_concept_id IF NOT EXISTS FOR (sc:SnomedConcept) REQUIRE
 CREATE CONSTRAINT loinc_code IF NOT EXISTS FOR (lc:LoincCode) REQUIRE lc.loincNumber IS UNIQUE;
 CREATE CONSTRAINT icd10_code IF NOT EXISTS FOR (icd:ICD10Code) REQUIRE icd.code IS UNIQUE;
 CREATE CONSTRAINT rxnorm_rxcui IF NOT EXISTS FOR (rx:RxNormConcept) REQUIRE rx.rxcui IS UNIQUE;
+// Versioned code mappings (#1219, ADR-103): the original code and the mapped
+// one side by side, with both versions, the equivalence and who validated it;
+// neo4j/seed-code-mappings.cypher writes them, the FHIR facade reads them by
+// source code. ATC and EDQM for medicines, Orphacode for rare diseases.
+CREATE CONSTRAINT code_mapping_id IF NOT EXISTS FOR (cm:CodeMapping) REQUIRE cm.mappingId IS UNIQUE;
+CREATE INDEX code_mapping_source IF NOT EXISTS FOR (cm:CodeMapping) ON (cm.sourceSystem, cm.sourceCode);
+CREATE CONSTRAINT atc_code IF NOT EXISTS FOR (a:AtcCode) REQUIRE a.code IS UNIQUE;
+CREATE CONSTRAINT edqm_dose_form_code IF NOT EXISTS FOR (f:EdqmDoseForm) REQUIRE f.code IS UNIQUE;
+CREATE CONSTRAINT orpha_code IF NOT EXISTS FOR (o:OrphaCode) REQUIRE o.code IS UNIQUE;
 // NeDRex (REPO4EU) disorders, drugs and the release they come from: the subset
 // scripts/nedrex/import_nedrex.py writes to neo4j/seed-nedrex.cypher (#1167).
 CREATE CONSTRAINT nedrex_release_version IF NOT EXISTS FOR (nr:NeDRexRelease) REQUIRE nr.version IS UNIQUE;

@@ -126,7 +126,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[80]",
+      "origin": "facade-sample.json#entry[81]",
       "passed": true,
       "issues": [
         {
@@ -165,7 +165,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[88]",
+      "origin": "facade-sample.json#entry[89]",
       "passed": false,
       "issues": [
         {
