@@ -168,6 +168,61 @@ describe("GET /fhir/Patient/:id/$everything", () => {
     ]);
   });
 
+  it("serves the ATC and EDQM codes the graph maps a prescription to (#1219)", async () => {
+    mockRun
+      .mockResolvedValueOnce({
+        records: [
+          record({
+            p: node({ resourceId: "P1" }),
+            encounters: [],
+            conditions: [],
+            observations: [],
+            procedures: [],
+            medications: [node({ resourceId: "mr-1", code: "314076" })],
+          }),
+        ],
+      })
+      .mockResolvedValueOnce({
+        records: [
+          record({
+            sourceSystem: "http://www.nlm.nih.gov/research/umls/rxnorm",
+            sourceCode: "314076",
+            element: "code",
+            system: "http://www.whocc.no/atc",
+            code: "C09AA03",
+            display: "lisinopril",
+            version: "2026",
+          }),
+          record({
+            sourceSystem: "http://www.nlm.nih.gov/research/umls/rxnorm",
+            sourceCode: "314076",
+            element: "form",
+            system: "http://standardterms.edqm.eu",
+            code: "10219000",
+            display: "Tablet",
+          }),
+        ],
+      });
+    const res = await request.get("/fhir/Patient/P1/$everything");
+    expect(res.status).toBe(200);
+    // One lookup for the whole answer, right after the record query.
+    expect(mockRun.mock.calls[1][0]).toMatch(/MATCH \(cm:CodeMapping/);
+    expect(
+      mockRun.mock.calls.filter((c) => /CodeMapping/.test(c[0])),
+    ).toHaveLength(1);
+    const med = res.body.entry.find(
+      (e: any) => e.resource.resourceType === "MedicationRequest",
+    ).resource.contained[0];
+    expect(med.code.coding.map((c: any) => c.code)).toEqual([
+      "314076",
+      "C09AA03",
+    ]);
+    expect(med.form.coding[0]).toMatchObject({
+      system: "http://standardterms.edqm.eu",
+      code: "10219000",
+    });
+  });
+
   it("answers a record without the new resources as before", async () => {
     mockRun.mockResolvedValue({
       records: [

@@ -1171,6 +1171,18 @@
           }
         },
         {
+          "type": "Condition",
+          "properties": {
+            "code": "56717001",
+            "display": "Tuberculosis (disorder)",
+            "id": "loader-cond-0002",
+            "name": "Tuberculosis (disorder)",
+            "onsetDate": "2019-04-02T10:00:00+02:00",
+            "status": "active",
+            "system": "http://snomed.info/sct"
+          }
+        },
+        {
           "type": "Observation",
           "properties": {
             "id": "loader-obs-0001",
@@ -1305,6 +1317,152 @@
           }
         }
       ]
+    }
+  ],
+  "mappings": [
+    {
+      "sourceSystem": "http://snomed.info/sct",
+      "sourceCode": "56717001",
+      "element": "code",
+      "system": "http://www.orpha.net",
+      "code": "3389",
+      "display": "Tuberculosis",
+      "version": "2026-06-23"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "1545658",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "A10BK03",
+      "display": "empagliflozin",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "1545658",
+      "element": "form",
+      "system": "http://standardterms.edqm.eu",
+      "code": "10219000",
+      "display": "Tablet",
+      "version": "5 February 2025"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "2123111",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "R03AC02",
+      "display": "salbutamol",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "2123111",
+      "element": "form",
+      "system": "http://standardterms.edqm.eu",
+      "code": "11107000",
+      "display": "Pressurised inhalation, suspension",
+      "version": "5 February 2025"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "2551",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "J01MA02",
+      "display": "ciprofloxacin",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "311041",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "A10AE04",
+      "display": "insulin glargine",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "311041",
+      "element": "form",
+      "system": "http://standardterms.edqm.eu",
+      "code": "11201000",
+      "display": "Solution for injection",
+      "version": "5 February 2025"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "313988",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "C03CA01",
+      "display": "furosemide",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "313988",
+      "element": "form",
+      "system": "http://standardterms.edqm.eu",
+      "code": "10219000",
+      "display": "Tablet",
+      "version": "5 February 2025"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "314076",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "C09AA03",
+      "display": "lisinopril",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "314076",
+      "element": "form",
+      "system": "http://standardterms.edqm.eu",
+      "code": "10219000",
+      "display": "Tablet",
+      "version": "5 February 2025"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "314077",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "C09AA03",
+      "display": "lisinopril",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "314077",
+      "element": "form",
+      "system": "http://standardterms.edqm.eu",
+      "code": "10219000",
+      "display": "Tablet",
+      "version": "5 February 2025"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "966221",
+      "element": "code",
+      "system": "http://www.whocc.no/atc",
+      "code": "H03AA01",
+      "display": "levothyroxine sodium",
+      "version": "2026"
+    },
+    {
+      "sourceSystem": "http://www.nlm.nih.gov/research/umls/rxnorm",
+      "sourceCode": "966221",
+      "element": "form",
+      "system": "http://standardterms.edqm.eu",
+      "code": "10219000",
+      "display": "Tablet",
+      "version": "5 February 2025"
     }
   ]
 }

@@ -6,6 +6,7 @@
  * equal to what this builds, so a change to the mapper without a new
  * validation run fails a test.
  */
+import { applyMappedCodings, type MappedCoding } from "../src/code-mappings.js";
 import { fhirIdOf, toFhirEntry, toFhirResource } from "../src/fhir-resource.js";
 
 type Props = Record<string, unknown>;
@@ -16,6 +17,8 @@ export interface GraphRows {
     patient: Props;
     records: Array<{ type: string; properties: Props }>;
   }>;
+  /** The CodeMappings the graph holds for these records' codes (#1219). */
+  mappings?: MappedCoding[];
 }
 
 /** The base the data plane calls the facade at on compose. */
@@ -32,6 +35,11 @@ export function facadeSample(rows: GraphRows) {
       ),
     ];
   });
+  // The mapped codes beside the original, as $everything adds them (ADR-103).
+  applyMappedCodings(
+    entry.map((e) => e.resource),
+    rows.mappings ?? [],
+  );
   return {
     resourceType: "Bundle",
     type: "collection",

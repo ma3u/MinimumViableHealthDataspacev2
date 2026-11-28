@@ -16,6 +16,7 @@ import {
   VALIDATE_TYPES,
 } from "../fhir-capability.js";
 import { FHIR_JSON, FhirError, sendOutcome } from "../fhir-outcome.js";
+import { withMappedCodings } from "../code-mappings.js";
 import { fhirIdOf, toFhirEntry, toFhirResource } from "../fhir-resource.js";
 import {
   dateMatch,
@@ -511,6 +512,11 @@ app.get(
         ...props("immunizations").map(as("Immunization")),
         ...props("statements").map(as("MedicationStatement")),
       ];
+      // The ATC, EDQM and Orphacode beside the original code (#1219, ADR-103).
+      await withMappedCodings(
+        session,
+        entries.map((e) => e.resource),
+      );
 
       const bundle = {
         resourceType: "Bundle",

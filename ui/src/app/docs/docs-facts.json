@@ -1490,6 +1490,12 @@
       "file": "ADR-102-cfm-runs-from-two-forks.md",
       "title": "CFM runs from two forks, cfm and cfm-dataspace",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-103",
+      "file": "ADR-103-code-mappings-are-versioned-nodes-in-l5.md",
+      "title": "Code mappings are versioned CodeMapping nodes in L5, the original code stays first",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {

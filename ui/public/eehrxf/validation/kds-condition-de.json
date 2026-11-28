@@ -5,9 +5,9 @@
   "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-diagnose/StructureDefinition/Diagnose",
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
   "baseResource": "Condition",
-  "tested": 32,
-  "passed": 31,
-  "warnings": 1,
+  "tested": 33,
+  "passed": 32,
+  "warnings": 2,
   "resources": [
     {
       "source": "documents",
@@ -1766,7 +1766,64 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[83]",
+      "origin": "facade-sample.json#entry[77]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Condition.code.coding[1].system",
+          "message": "A definition for CodeSystem 'http://www.orpha.net' could not be found, so the code cannot be validated"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Condition",
+        "id": "loader-cond-0002",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-diagnose/StructureDefinition/Diagnose"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "56717001"
+            },
+            {
+              "system": "http://www.orpha.net",
+              "version": "2026-06-23",
+              "code": "3389",
+              "display": "Tuberculosis"
+            }
+          ],
+          "text": "Tuberculosis (disorder)"
+        },
+        "subject": {
+          "reference": "Patient/loader-pat-0001"
+        },
+        "onsetDateTime": "2019-04-02T10:00:00+02:00",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[84]",
       "passed": false,
       "issues": [
         {

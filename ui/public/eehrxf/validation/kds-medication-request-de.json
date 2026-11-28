@@ -7,7 +7,7 @@
   "baseResource": "MedicationRequest",
   "tested": 27,
   "passed": 27,
-  "warnings": 27,
+  "warnings": 34,
   "resources": [
     {
       "source": "documents",
@@ -1440,6 +1440,11 @@
       "issues": [
         {
           "severity": "warning",
+          "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+          "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+        },
+        {
+          "severity": "warning",
           "expression": "MedicationRequest.requester",
           "message": "A Reference without an actual reference or identifier should have a display"
         }
@@ -1462,6 +1467,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "2123111"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "R03AC02",
+                  "display": "salbutamol"
                 }
               ],
               "text": "Salbutamol 100 mcg inhaler"
@@ -1481,7 +1492,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "11107000",
+                  "display": "Pressurised inhalation, suspension"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -1522,6 +1543,11 @@
       "issues": [
         {
           "severity": "warning",
+          "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+          "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+        },
+        {
+          "severity": "warning",
           "expression": "MedicationRequest.requester",
           "message": "A Reference without an actual reference or identifier should have a display"
         }
@@ -1544,6 +1570,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "314076"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "C09AA03",
+                  "display": "lisinopril"
                 }
               ],
               "text": "Lisinopril 10 mg oral tablet"
@@ -1563,7 +1595,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -1604,6 +1646,11 @@
       "issues": [
         {
           "severity": "warning",
+          "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+          "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+        },
+        {
+          "severity": "warning",
           "expression": "MedicationRequest.requester",
           "message": "A Reference without an actual reference or identifier should have a display"
         }
@@ -1626,6 +1673,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "313988"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "C03CA01",
+                  "display": "furosemide"
                 }
               ],
               "text": "Furosemide 40 mg oral tablet"
@@ -1645,7 +1698,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -1686,6 +1749,11 @@
       "issues": [
         {
           "severity": "warning",
+          "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+          "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+        },
+        {
+          "severity": "warning",
           "expression": "MedicationRequest.requester",
           "message": "A Reference without an actual reference or identifier should have a display"
         }
@@ -1708,6 +1776,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "314077"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "C09AA03",
+                  "display": "lisinopril"
                 }
               ],
               "text": "Lisinopril 20 mg oral tablet"
@@ -1727,7 +1801,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -1844,6 +1928,11 @@
       "issues": [
         {
           "severity": "warning",
+          "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+          "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+        },
+        {
+          "severity": "warning",
           "expression": "MedicationRequest.requester",
           "message": "A Reference without an actual reference or identifier should have a display"
         }
@@ -1866,6 +1955,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "966221"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "H03AA01",
+                  "display": "levothyroxine sodium"
                 }
               ],
               "text": "Levothyroxine 50 mcg Tab"
@@ -1885,7 +1980,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -1933,6 +2038,11 @@
       "issues": [
         {
           "severity": "warning",
+          "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+          "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+        },
+        {
+          "severity": "warning",
           "expression": "MedicationRequest.requester",
           "message": "A Reference without an actual reference or identifier should have a display"
         }
@@ -1955,6 +2065,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "1545658"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "A10BK03",
+                  "display": "empagliflozin"
                 }
               ],
               "text": "Empagliflozin 10 mg Oral Tab"
@@ -1974,7 +2090,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -2022,6 +2148,11 @@
       "issues": [
         {
           "severity": "warning",
+          "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+          "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+        },
+        {
+          "severity": "warning",
           "expression": "MedicationRequest.requester",
           "message": "A Reference without an actual reference or identifier should have a display"
         }
@@ -2044,6 +2175,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "311041"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "A10AE04",
+                  "display": "insulin glargine"
                 }
               ],
               "text": "Insulin Glargine 100 U/mL"
@@ -2063,7 +2200,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "11201000",
+                  "display": "Solution for injection"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -2133,6 +2280,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "2551"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "J01MA02",
+                  "display": "ciprofloxacin"
                 }
               ],
               "text": "Ciprofloxacin 500 mg Oral Tab"
@@ -2195,7 +2348,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[79]",
+      "origin": "facade-sample.json#entry[80]",
       "passed": true,
       "issues": [
         {
@@ -2277,7 +2430,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[87]",
+      "origin": "facade-sample.json#entry[88]",
       "passed": true,
       "issues": [
         {
