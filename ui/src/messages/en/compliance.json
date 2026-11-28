@@ -117,7 +117,7 @@
   "When the permit ends, access stops at once and the instance is deleted within six months, verifiably.": "When the permit ends, access stops at once and the instance is deleted within six months, verifiably.",
   "Data lives only in encrypted memory and is gone when a workspace stops; stopping is not yet tied to the permit's end.": "Data lives only in encrypted memory and is gone when a workspace stops; stopping is not yet tied to the permit's end.",
   "Public documentation of how the requirements are met, and a public list of the tools offered.": "Public documentation of how the requirements are met, and a public list of the tools offered.",
-  "Design, decisions and the operator's runbook are public; there is no list of tools yet.": "Design, decisions and the operator's runbook are public; there is no list of tools yet.",
+  "Design, decisions and the operator's runbook are public, with a list of the hardware, software and tools a workspace offers.": "Design, decisions and the operator's runbook are public, with a list of the hardware, software and tools a workspace offers.",
   "SPE developer guide": "SPE developer guide",
   "Tell users about outages and planned maintenance.": "Tell users about outages and planned maintenance.",
   "The query page says when workspaces are starting and how long it takes.": "The query page says when workspaces are starting and how long it takes.",
@@ -148,7 +148,7 @@
   "Both workspaces are published as HealthDCAT-AP data services in one register, with their membership status, public as JSON-LD and shown on the catalogue (ADR-100).": "Both workspaces are published as HealthDCAT-AP data services in one register, with their membership status, public as JSON-LD and shown on the catalogue (ADR-100).",
   "Catalog": "Catalog",
   "Common data models, terminologies, units and metadata, documented with their versions.": "Common data models, terminologies, units and metadata, documented with their versions.",
-  "OMOP CDM 5.4, FHIR R4, LOINC, SNOMED CT and HealthDCAT-AP; the versions are not yet listed in one place.": "OMOP CDM 5.4, FHIR R4, LOINC, SNOMED CT and HealthDCAT-AP; the versions are not yet listed in one place.",
+  "OMOP CDM 5.4, FHIR R4 (4.0.1) and HealthDCAT-AP Release 8 are listed with their versions in one place; the LOINC and SNOMED CT releases and the versions of code mappings are not yet pinned.": "OMOP CDM 5.4, FHIR R4 (4.0.1) and HealthDCAT-AP Release 8 are listed with their versions in one place; the LOINC and SNOMED CT releases and the versions of code mappings are not yet pinned.",
   "User management that works across the federation, and encrypted, authenticated traffic between instances.": "User management that works across the federation, and encrypted, authenticated traffic between instances.",
   "TLS between the coordinator and the workspaces; the workspaces do not yet authenticate each other.": "TLS between the coordinator and the workspaces; the workspaces do not yet authenticate each other.",
   "Run the analysis where the data is, and never move source data between instances.": "Run the analysis where the data is, and never move source data between instances.",
@@ -197,5 +197,6 @@
   "A hash-chained audit log of queries, attestation, key release, loading, deletion, imports and administrative actions (start, stop, revocation, decisions, reviews); sign-in is not yet on it, and it is not in write-once storage.": "A hash-chained audit log of queries, attestation, key release, loading, deletion, imports and administrative actions (start, stop, revocation, decisions, reviews); sign-in is not yet on it, and it is not in write-once storage.",
   "EHDS Approval": "EHDS Approval",
   "Register (JSON-LD)": "Register (JSON-LD)",
-  "Federation agreement": "Federation agreement"
+  "Federation agreement": "Federation agreement",
+  "Tools and standards": "Tools and standards"
 }

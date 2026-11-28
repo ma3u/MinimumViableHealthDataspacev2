@@ -117,7 +117,7 @@
   "When the permit ends, access stops at once and the instance is deleted within six months, verifiably.": "Als de vergunning afloopt, stopt de toegang meteen en wordt de instantie binnen zes maanden aantoonbaar verwijderd.",
   "Data lives only in encrypted memory and is gone when a workspace stops; stopping is not yet tied to the permit's end.": "De gegevens bestaan alleen in versleuteld geheugen en zijn weg wanneer een werkruimte stopt; het stoppen is nog niet gekoppeld aan het einde van de vergunning.",
   "Public documentation of how the requirements are met, and a public list of the tools offered.": "Openbare documentatie van hoe aan de eisen wordt voldaan, en een openbare lijst van de aangeboden hulpmiddelen.",
-  "Design, decisions and the operator's runbook are public; there is no list of tools yet.": "Ontwerp, besluiten en het beheerhandboek zijn openbaar; een lijst van hulpmiddelen is er nog niet.",
+  "Design, decisions and the operator's runbook are public, with a list of the hardware, software and tools a workspace offers.": "Ontwerp, besluiten en het beheerhandboek zijn openbaar, met een lijst van de hardware, software en hulpmiddelen die een werkruimte biedt.",
   "SPE developer guide": "SPE-ontwikkelaarshandleiding",
   "Tell users about outages and planned maintenance.": "Gebruikers informeren over storingen en gepland onderhoud.",
   "The query page says when workspaces are starting and how long it takes.": "De vraagpagina toont wanneer werkruimten starten en hoe lang dat duurt.",
@@ -148,7 +148,7 @@
   "Both workspaces are published as HealthDCAT-AP data services in one register, with their membership status, public as JSON-LD and shown on the catalogue (ADR-100).": "Beide werkruimten zijn als HealthDCAT-AP-datadiensten gepubliceerd in één register, met hun lidmaatschapsstatus, openbaar als JSON-LD en getoond in de catalogus (ADR-100).",
   "Catalog": "Catalogus",
   "Common data models, terminologies, units and metadata, documented with their versions.": "Gemeenschappelijke datamodellen, terminologieën, eenheden en metadata, gedocumenteerd met hun versies.",
-  "OMOP CDM 5.4, FHIR R4, LOINC, SNOMED CT and HealthDCAT-AP; the versions are not yet listed in one place.": "OMOP CDM 5.4, FHIR R4, LOINC, SNOMED CT en HealthDCAT-AP; de versies staan nog niet op één plek.",
+  "OMOP CDM 5.4, FHIR R4 (4.0.1) and HealthDCAT-AP Release 8 are listed with their versions in one place; the LOINC and SNOMED CT releases and the versions of code mappings are not yet pinned.": "OMOP CDM 5.4, FHIR R4 (4.0.1) en HealthDCAT-AP Release 8 staan met hun versies op één plek; de releases van LOINC en SNOMED CT en de versies van codemappings liggen nog niet vast.",
   "User management that works across the federation, and encrypted, authenticated traffic between instances.": "Gebruikersbeheer dat in de hele federatie werkt, en versleuteld, geauthenticeerd verkeer tussen instanties.",
   "TLS between the coordinator and the workspaces; the workspaces do not yet authenticate each other.": "TLS tussen de coördinator en de werkruimten; de werkruimten authenticeren elkaar nog niet.",
   "Run the analysis where the data is, and never move source data between instances.": "De analyse uitvoeren waar de gegevens zijn, en nooit brongegevens tussen instanties verplaatsen.",
@@ -197,5 +197,6 @@
   "A hash-chained audit log of queries, attestation, key release, loading, deletion, imports and administrative actions (start, stop, revocation, decisions, reviews); sign-in is not yet on it, and it is not in write-once storage.": "Een met hashes geketend auditlog van vragen, attestatie, vrijgave van de sleutel, laden, verwijderen, invoer en beheerhandelingen (start, stop, intrekking, besluiten, beoordelingen); aanmelden staat er nog niet in, en het staat niet in opslag die maar één keer beschreven wordt.",
   "EHDS Approval": "EHDS-goedkeuring",
   "Register (JSON-LD)": "Register (JSON-LD)",
-  "Federation agreement": "Federatieovereenkomst"
+  "Federation agreement": "Federatieovereenkomst",
+  "Tools and standards": "Hulpmiddelen en standaarden"
 }
