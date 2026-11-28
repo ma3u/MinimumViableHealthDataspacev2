@@ -156,7 +156,7 @@ describe("GET /api/graph", () => {
   // The default view: twenty patients, a condition between them.
   function graph(own = "P1") {
     mockRunQuery.mockImplementation(async (q: string) => {
-      if (q.includes("WITH p, count(*) AS cnt ORDER BY cnt DESC LIMIT 20")) {
+      if (q.includes("WHERE d.resourceId IN $demoPatients")) {
         return [
           { id: "el-1", labels: ["Patient"], name: "Maria Schmidt" },
           { id: "el-2", labels: ["Patient"], name: "Jan de Vries" },
@@ -233,13 +233,35 @@ describe("GET /api/graph", () => {
     expect(names).toContain(patientPseudonym("P1"));
     expect(names).toContain(patientPseudonym("P2"));
   });
+  it("lists the demo patients first, then the patients with the most conditions", async () => {
+    // Only P1's and P2's records name a prescriber, a laboratory or a device
+    // (ADR-104), so a view of the busiest Synthea patients left those out of
+    // reach of the explorer.
+    vi.mocked(getServerSession).mockResolvedValue(admin);
+    graph();
+    const { GET } = await import("@/app/api/graph/route");
+    await GET(new Request("http://localhost/api/graph?persona=patient"));
+    await GET(new Request("http://localhost/api/graph"));
+    const calls = mockRunQuery.mock.calls.filter(([q]) =>
+      String(q).includes("WHERE d.resourceId IN $demoPatients"),
+    ) as [string, { demoPatients: string[]; limit: { toNumber(): number } }][];
+    expect(calls.map(([, p]) => p.limit.toNumber()).sort()).toEqual([10, 20]);
+    for (const [q, p] of calls) {
+      expect(p.demoPatients).toEqual(["P1", "P2"]);
+      // The demo patients go first and count towards the limit.
+      expect(q).toContain(
+        "UNWIND (demo + [t IN top WHERE NOT t IN demo])[..$limit] AS p",
+      );
+      expect(q).toMatch(/^MATCH \(d:Patient\) WHERE d\.resourceId IN/);
+    }
+  });
 });
 
 describe("OMOP persons", () => {
   it("are labelled with their patient's pseudonym, not the name an old transform copied", async () => {
     vi.mocked(getServerSession).mockResolvedValue(researcher);
     mockRunQuery.mockImplementation(async (q: string) => {
-      if (q.includes("WITH p, count(*) AS cnt ORDER BY cnt DESC LIMIT 20")) {
+      if (q.includes("WHERE d.resourceId IN $demoPatients")) {
         return [{ id: "el-1", labels: ["Patient"], name: "Maria Schmidt" }];
       }
       if (q.includes("OMOPPerson") && q.includes("AS key")) {
