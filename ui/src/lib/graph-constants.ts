@@ -80,6 +80,11 @@ export const LABEL_LAYER: Record<string, number> = {
   Observation: 3,
   MedicationRequest: 3,
   Procedure: 3,
+  // #1217 (ADR-104): who and what produced a record
+  Practitioner: 3,
+  PractitionerRole: 3,
+  CareOrganization: 3,
+  Device: 3,
   // L4: OMOP CDM Analytics
   OMOPPerson: 4,
   OMOPVisitOccurrence: 4,
@@ -92,6 +97,11 @@ export const LABEL_LAYER: Record<string, number> = {
   LoincCode: 5,
   ICD10Code: 5,
   RxNormConcept: 5,
+  // #1219 (ADR-103): versioned code mappings and their targets
+  CodeMapping: 5,
+  AtcCode: 5,
+  EdqmDoseForm: 5,
+  OrphaCode: 5,
   VerifiableCredential: 5,
   QualityAssessment: 5,
   TransferEvent: 5,
@@ -261,6 +271,10 @@ export const NODE_DISPLAY_NAMES: Record<string, string> = {
   Observation: "Health Measurement",
   MedicationRequest: "Medication",
   Procedure: "Medical Procedure",
+  Practitioner: "Health Professional",
+  PractitionerRole: "Professional Role",
+  CareOrganization: "Care Provider",
+  Device: "Device",
   // L4 Research
   OMOPPerson: "Research Subject",
   OMOPVisitOccurrence: "Research Visit",
@@ -273,6 +287,10 @@ export const NODE_DISPLAY_NAMES: Record<string, string> = {
   LoincCode: "Lab Code (LOINC)",
   ICD10Code: "Diagnosis Code (ICD-10)",
   RxNormConcept: "Drug Term (RxNorm)",
+  CodeMapping: "Code Mapping",
+  AtcCode: "Drug Class (ATC)",
+  EdqmDoseForm: "Dose Form (EDQM)",
+  OrphaCode: "Rare Disease (Orphacode)",
   VerifiableCredential: "Digital Credential",
   TransferEvent: "Transfer Event",
 };
@@ -311,6 +329,14 @@ export const NODE_TOOLTIPS: Record<string, string> = {
   Condition: "FHIR R4 Condition — a diagnosed medical condition",
   Observation: "FHIR R4 Observation — a clinical measurement or lab result",
   MedicationRequest: "FHIR R4 MedicationRequest — a prescribed medication",
+  Practitioner:
+    "FHIR R4 Practitioner: a health professional who performed or prescribed",
+  PractitionerRole:
+    "FHIR R4 PractitionerRole: a professional's role at a care provider, coded in ISCO-08",
+  CareOrganization:
+    "FHIR R4 Organization: the provider or department that treated or measured",
+  Device:
+    "FHIR R4 Device: what measured a value, coded in EMDN when it is a medical device",
   OMOPPerson: "OMOP CDM Person — pseudonymised research subject record",
   OMOPConditionOccurrence: "OMOP CDM — condition mapped for research analytics",
   OMOPMeasurement: "OMOP CDM — measurement mapped for research analytics",
@@ -322,6 +348,12 @@ export const NODE_TOOLTIPS: Record<string, string> = {
   ICD10Code: "ICD-10 — international classification of diseases code",
   LoincCode: "LOINC — logical observation identifiers for lab tests",
   RxNormConcept: "RxNorm — normalised drug name and ingredient code",
+  CodeMapping:
+    "Code mapping: the original code and the mapped one, with both versions and how close they are",
+  AtcCode: "ATC: the WHO Anatomical Therapeutic Chemical class of a medicine",
+  EdqmDoseForm:
+    "EDQM Standard Terms: the pharmaceutical dose form of a medicine",
+  OrphaCode: "Orphacode: Orphanet's code for a rare disease",
   VerifiableCredential: "W3C VC — cryptographically signed digital credential",
 };
 
@@ -372,6 +404,10 @@ export const LABEL_SORT_ORDER: Record<string, number> = {
   Observation: 3,
   Procedure: 4,
   MedicationRequest: 5,
+  PractitionerRole: 6,
+  Practitioner: 7,
+  CareOrganization: 8,
+  Device: 9,
   // L4 — persons → conditions → measurements → drugs
   OMOPPerson: 0,
   OMOPConditionOccurrence: 1,
@@ -384,8 +420,12 @@ export const LABEL_SORT_ORDER: Record<string, number> = {
   ICD10Code: 1,
   LoincCode: 2,
   RxNormConcept: 3,
-  VerifiableCredential: 4,
-  TransferEvent: 5,
+  AtcCode: 4,
+  EdqmDoseForm: 4,
+  OrphaCode: 4,
+  CodeMapping: 5,
+  VerifiableCredential: 6,
+  TransferEvent: 7,
 };
 
 // ── Semantic groups ────────────────────────────────────────────────────────────
@@ -430,6 +470,10 @@ export const LABEL_GROUP: Record<string, string> = {
   Observation: "clinical",
   Procedure: "clinical",
   MedicationRequest: "clinical",
+  Practitioner: "clinical",
+  PractitionerRole: "clinical",
+  CareOrganization: "clinical",
+  Device: "clinical",
   OMOPPerson: "analytics",
   OMOPConditionOccurrence: "analytics",
   OMOPMeasurement: "analytics",
@@ -440,6 +484,10 @@ export const LABEL_GROUP: Record<string, string> = {
   LoincCode: "ontology",
   ICD10Code: "ontology",
   RxNormConcept: "ontology",
+  CodeMapping: "ontology",
+  AtcCode: "ontology",
+  EdqmDoseForm: "ontology",
+  OrphaCode: "ontology",
   TransferEvent: "ontology",
 };
 

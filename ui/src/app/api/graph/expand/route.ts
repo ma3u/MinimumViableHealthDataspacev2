@@ -78,7 +78,8 @@ export async function GET(req: Request) {
        WHERE elementId(src) = $nodeId
          AND any(l IN labels(nbr) WHERE l IN $knownLabels)
        RETURN elementId(nbr) AS nId, labels(nbr) AS nLabels,
-              coalesce(nbr.name, nbr.display, nbr.title, nbr.credentialType,
+              coalesce(nbr.name, nbr.display, nbr.title, nbr.deviceName, nbr.iscoDisplay, nbr.roleDisplay,
+                     nbr.targetDisplay, nbr.credentialType,
                      nbr.studyId, nbr.transferId,
                      nbr.endpoint + ' ' + nbr.method, nbr.endpoint,
                      nbr.approvalId, nbr.applicationId,
@@ -105,7 +106,8 @@ export async function GET(req: Request) {
        WHERE elementId(src) = $nodeId
          AND any(l IN labels(nbr) WHERE l IN $knownLabels)
        RETURN elementId(nbr) AS nId, labels(nbr) AS nLabels,
-              coalesce(nbr.name, nbr.display, nbr.title, nbr.credentialType,
+              coalesce(nbr.name, nbr.display, nbr.title, nbr.deviceName, nbr.iscoDisplay, nbr.roleDisplay,
+                     nbr.targetDisplay, nbr.credentialType,
                      nbr.studyId, nbr.transferId,
                      nbr.endpoint + ' ' + nbr.method, nbr.endpoint,
                      nbr.approvalId, nbr.applicationId,

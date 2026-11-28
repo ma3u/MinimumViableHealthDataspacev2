@@ -490,5 +490,21 @@
   "patients": "pacientes",
   "observations": "observaciones",
   "My Program Consent": "Mi consentimiento al programa",
-  "Program Answer Sent": "Respuesta enviada al programa"
+  "Program Answer Sent": "Respuesta enviada al programa",
+  "Health Professional": "Profesional sanitario",
+  "Professional Role": "Función profesional",
+  "Care Provider": "Prestador de asistencia",
+  "Device": "Dispositivo",
+  "Code Mapping": "Correspondencia de códigos",
+  "Drug Class (ATC)": "Clase de fármaco (ATC)",
+  "Dose Form (EDQM)": "Forma farmacéutica (EDQM)",
+  "Rare Disease (Orphacode)": "Enfermedad rara (Orphacode)",
+  "FHIR R4 Practitioner: a health professional who performed or prescribed": "FHIR R4 Practitioner: un profesional sanitario que realizó un acto o prescribió",
+  "FHIR R4 PractitionerRole: a professional's role at a care provider, coded in ISCO-08": "FHIR R4 PractitionerRole: la función de un profesional en un prestador de asistencia, codificada en ISCO-08",
+  "FHIR R4 Organization: the provider or department that treated or measured": "FHIR R4 Organization: el prestador o servicio que trató o midió",
+  "FHIR R4 Device: what measured a value, coded in EMDN when it is a medical device": "FHIR R4 Device: lo que midió un valor, codificado en EMDN si es un producto sanitario",
+  "Code mapping: the original code and the mapped one, with both versions and how close they are": "Correspondencia de códigos: el código original y el asignado, con ambas versiones y su grado de equivalencia",
+  "ATC: the WHO Anatomical Therapeutic Chemical class of a medicine": "ATC: la clase anatómica, terapéutica y química de un medicamento según la OMS",
+  "EDQM Standard Terms: the pharmaceutical dose form of a medicine": "EDQM Standard Terms: la forma farmacéutica de un medicamento",
+  "Orphacode: Orphanet's code for a rare disease": "Orphacode: el código de Orphanet para una enfermedad rara"
 }
