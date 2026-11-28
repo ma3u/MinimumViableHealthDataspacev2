@@ -1559,6 +1559,7 @@
       "edc-images",
       "DSP 2025-1 TCK",
       "Eclipse DSP TCK",
+      "Eclipse DCP TCK",
       "DCP v1.0 Compliance",
       "EHDS Health Domain",
       "EHDS API Collection (Bruno)",
@@ -1595,7 +1596,7 @@
   "lastUpdated": {
     "/docs": "2026-11-10",
     "/docs/user-guide": "2026-11-24",
-    "/docs/developer": "2026-11-25",
+    "/docs/developer": "2026-11-28",
     "/docs/developer/quality-gates": "2026-11-28",
     "/docs/developer/api": "2026-11-28",
     "/docs/developer/reference": "2026-11-28",
