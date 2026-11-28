@@ -78,6 +78,56 @@ export interface Skipped {
   reason: string;
 }
 
+/**
+ * Who or what produced a record, read back as a node (#1217, ADR-104): a
+ * Practitioner, PractitionerRole, care organisation or Device the document
+ * names. `key` is the node's resourceId: the hub's own id when the document
+ * carries the hub's identifier, else one derived from its identifier, else
+ * one for this document's entry.
+ */
+export type ActorLabel =
+  | "Practitioner"
+  | "PractitionerRole"
+  | "CareOrganization"
+  | "Device";
+
+export interface ImportedActor {
+  key: string;
+  label: ActorLabel;
+  name: string | null;
+  identifier: string | null;
+  given?: string | null;
+  family?: string | null;
+  prefix?: string | null;
+  gender?: string | null;
+  iscoCode?: string | null;
+  iscoDisplay?: string | null;
+  typeCode?: string | null;
+  typeDisplay?: string | null;
+  city?: string | null;
+  country?: string | null;
+  emdnCode?: string | null;
+  emdnDisplay?: string | null;
+  typeText?: string | null;
+  practitionerKey?: string | null;
+  organizationKey?: string | null;
+}
+
+export type ActorRel =
+  | "AUTHORED_BY"
+  | "CUSTODIAN"
+  | "PERFORMED_BY"
+  | "PRESCRIBED_BY";
+
+/** A record (by its row's kind and id) or the document, linked to an actor. */
+export interface ActorLink {
+  kind: "document" | "reports" | "observations" | "requests" | "immunizations";
+  id: string;
+  rel: ActorRel;
+  actorKey: string;
+  actorLabel: ActorLabel;
+}
+
 export interface ParsedDocument {
   kind: DocumentKind;
   /** The profile the document is validated against */
@@ -93,7 +143,23 @@ export interface ParsedDocument {
    */
   graphIds: string[];
   skipped: Skipped[];
+  /** The professionals, organisations and devices it names (#1217) */
+  actors: ImportedActor[];
+  links: ActorLink[];
 }
+
+/** The hub's identifier systems for its own nodes (neo4j/seed-care-providers.cypher). */
+export const HUB_ACTOR_SYSTEMS: Record<string, ActorLabel> = {
+  "https://ehds.mabu.red/fhir/sid/practitioner": "Practitioner",
+  "https://ehds.mabu.red/fhir/sid/care-organization": "CareOrganization",
+};
+const ISCO08 = "urn:oid:2.16.840.1.113883.2.9.6.2.7";
+const ACTOR_LABEL: Record<string, ActorLabel> = {
+  Practitioner: "Practitioner",
+  PractitionerRole: "PractitionerRole",
+  Organization: "CareOrganization",
+  Device: "Device",
+};
 
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json =>
@@ -108,6 +174,13 @@ interface Entry {
   fullUrl: string;
   resource: Json;
 }
+
+type Linker = (
+  kind: ActorLink["kind"],
+  id: string,
+  rel: ActorRel,
+  refs: unknown[],
+) => void;
 
 function codings(cc: unknown): Json[] {
   return arr(obj(cc).coding)
@@ -224,6 +297,84 @@ export function parseDocument(
     return str(obj(ref).display);
   };
 
+  // #1217 (ADR-104): the professionals, organisations and devices the
+  // document names, each once, as nodes the records link to.
+  const actors = new Map<string, ImportedActor>();
+  const links: ActorLink[] = [];
+  const actorOf = (ref: unknown): ImportedActor | null => {
+    const e = resolve(ref);
+    const t = e?.resource;
+    const label = t ? ACTOR_LABEL[String(t.resourceType)] : undefined;
+    if (!e || !t || !label) return null;
+    const ids = arr(t.identifier).map(obj);
+    const own = ids.find((i) => HUB_ACTOR_SYSTEMS[String(i.system)] === label);
+    const first = ids.find((i) => str(i.value));
+    const key = own
+      ? String(own.value)
+      : first
+        ? `imp-${documentUuid(
+            `${label}|${String(first.system ?? "")}|${String(first.value)}`,
+          )}`
+        : `imp-${documentUuid(`${patientId}|${documentId}|${e.fullUrl}`)}`;
+    const known = actors.get(key);
+    if (known) return known;
+    const name = obj(arr(t.name)[0]);
+    const code = coding(arr(t.code)[0]);
+    const type = coding(Array.isArray(t.type) ? t.type[0] : t.type);
+    const address = obj(arr(t.address)[0]);
+    const actor: ImportedActor = {
+      key,
+      label,
+      name: nameOf(ref),
+      identifier: first
+        ? `${String(first.system ?? "")}|${String(first.value)}`
+        : null,
+    };
+    actors.set(key, actor);
+    if (label === "Practitioner") {
+      actor.given =
+        arr(name.given)
+          .filter((x) => typeof x === "string")
+          .join(" ") || null;
+      actor.family = str(name.family);
+      actor.prefix =
+        arr(name.prefix)
+          .filter((x) => typeof x === "string")
+          .join(" ") || null;
+      actor.gender = str(t.gender);
+    } else if (label === "PractitionerRole") {
+      actor.iscoCode = code?.system === ISCO08 ? str(code.code) : null;
+      actor.iscoDisplay = code?.system === ISCO08 ? str(code.display) : null;
+      actor.practitionerKey = actorOf(t.practitioner)?.key ?? null;
+      actor.organizationKey = actorOf(t.organization)?.key ?? null;
+    } else if (label === "CareOrganization") {
+      actor.typeCode = str(type?.code);
+      actor.typeDisplay = str(type?.display);
+      actor.city = str(address.city);
+      actor.country = str(address.country);
+    } else {
+      const emdn = /emdn|eHDSIMedicalDevice/i.test(String(type?.system ?? ""));
+      actor.emdnCode = emdn ? str(type?.code) : null;
+      actor.emdnDisplay = emdn ? str(type?.display) : null;
+      actor.typeText = str(obj(t.type).text) ?? str(type?.display);
+      actor.name = str(obj(arr(t.deviceName)[0]).name) ?? actor.name;
+    }
+    return actor;
+  };
+  const link = (
+    kind: ActorLink["kind"],
+    id: string,
+    rel: ActorRel,
+    refs: unknown[],
+  ) => {
+    for (const ref of refs) {
+      const a = actorOf(ref);
+      if (a) {
+        links.push({ kind, id, rel, actorKey: a.key, actorLabel: a.label });
+      }
+    }
+  };
+
   const composition = entries[0].resource;
   const subject = resolve(composition.subject)?.resource ?? {};
   const meta: DocumentMeta = {
@@ -238,6 +389,13 @@ export function parseDocument(
       .filter((n): n is string => !!n),
     custodian: nameOf(composition.custodian),
   };
+  link("document", documentId, "AUTHORED_BY", arr(composition.author));
+  link(
+    "document",
+    documentId,
+    "CUSTODIAN",
+    [composition.custodian].filter(Boolean),
+  );
   const skipped: Skipped[] = [];
   const skip = (e: Entry, reason: string) =>
     skipped.push({
@@ -255,9 +413,11 @@ export function parseDocument(
     summary: null,
     graphIds: [],
     skipped,
+    actors: [],
+    links,
   };
   if (kind === "lab-report") {
-    parsed.lab = labReport(entries, resolve, keyOf, nameOf, skip, meta);
+    parsed.lab = labReport(entries, resolve, keyOf, nameOf, skip, meta, link);
     const reportKey = identifierIn(
       entries.find((e) => e.resource.resourceType === "DiagnosticReport")
         ?.resource ?? {},
@@ -265,9 +425,10 @@ export function parseDocument(
     );
     if (reportKey) graphIds.add(reportKey);
   } else {
-    parsed.summary = patientSummary(composition, resolve, keyOf, skip);
+    parsed.summary = patientSummary(composition, resolve, keyOf, skip, link);
   }
   parsed.graphIds = [...graphIds];
+  parsed.actors = [...actors.values()];
   return parsed;
 }
 
@@ -278,6 +439,7 @@ function labReport(
   nameOf: (ref: unknown) => string | null,
   skip: (e: Entry, reason: string) => void,
   meta: DocumentMeta,
+  link: Linker,
 ): LabReportInput {
   const reports = entries.filter(
     (e) => e.resource.resourceType === "DiagnosticReport",
@@ -331,8 +493,16 @@ function labReport(
       arr(o.extension)
         .map(obj)
         .find((x) => x.url === url);
+    const id = keyOf(e);
+    // The value's own performer, or the report's (as `performer` reads).
+    link(
+      "observations",
+      id,
+      "PERFORMED_BY",
+      arr(o.performer).length ? arr(o.performer) : arr(r.performer),
+    );
     results.push({
-      id: keyOf(e),
+      id,
       code: String(loinc.code),
       display: textOf(o.code, String(loinc.code)),
       value,
@@ -369,8 +539,10 @@ function labReport(
       .filter((id) => id.system === KLARBEFUND_REPORT_SYSTEM)
       .map((id) => str(id.value))
       .find(Boolean) ?? null;
+  const reportId = identifierIn(r, LAB_REPORT_SYSTEM) ?? keyOf(dr);
+  link("reports", reportId, "PERFORMED_BY", arr(r.performer));
   return {
-    reportId: identifierIn(r, LAB_REPORT_SYSTEM) ?? keyOf(dr),
+    reportId,
     title: str(obj(r.code).text) ?? meta.title,
     effective: reportEffective ?? results[0].effective,
     issued: str(r.issued),
@@ -386,6 +558,7 @@ function patientSummary(
   resolve: (ref: unknown) => Entry | null,
   keyOf: (e: Entry) => string,
   skip: (e: Entry, reason: string) => void,
+  link: Linker,
 ): PatientSummaryInput {
   const out: Required<PatientSummaryInput> = {
     conditions: [],
@@ -450,8 +623,10 @@ function patientSummary(
           const dosage = obj(
             arr(statement ? r.dosage : r.dosageInstruction)[0],
           );
+          const id = keyOf(e);
+          if (!statement) link("requests", id, "PRESCRIBED_BY", [r.requester]);
           out.medications.push({
-            id: keyOf(e),
+            id,
             kind: statement ? "statement" : "request",
             ...code(medication, "http://www.whocc.no/atc"),
             status: str(r.status),
@@ -473,8 +648,15 @@ function patientSummary(
             skip(e, "no coded vaccine or no date");
             break;
           }
+          const immunizationId = keyOf(e);
+          link(
+            "immunizations",
+            immunizationId,
+            "PERFORMED_BY",
+            arr(r.performer).map((p) => obj(p).actor),
+          );
           out.immunizations.push({
-            id: keyOf(e),
+            id: immunizationId,
             code: String(c.code),
             system: str(c.system),
             display: textOf(r.vaccineCode, String(c.code)),
