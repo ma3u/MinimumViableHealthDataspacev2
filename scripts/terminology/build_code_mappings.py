@@ -80,15 +80,53 @@ ATC_CHOICE = {
     "4337": "N02AB03",  # fentanyl, transdermal: opioid analgesic (not N01AH01, anaesthetic)
     "7258": "M01AE02",  # naproxen, oral tablet: anti-inflammatory
     "3498": "R06AA02",  # diphenhydramine, oral tablet: antihistamine for systemic use
+    # The Synthea prescriptions on the hub (hub-codes.json, rxnormSynthea):
+    "5492": "D07AA02",  # hydrocortisone, topical cream: weak dermatological corticosteroid
+    "19831": "R03BA02",  # budesonide, inhalation suspension: inhaled glucocorticoid
+    "2194": "J01DC02",  # cefuroxime, oral tablet: systemic antibacterial
+    "4917": "C01DA02",  # nitroglycerin, mucosal spray: organic nitrate for angina
+    "7514": "G03AC01",  # norethindrone 0.35 mg pack: progestogen-only contraceptive
+    "4550": "J01XX01",  # fosfomycin, oral granules: systemic antibacterial
+    "41126": "R03BA05",  # fluticasone, metered dose inhaler: inhaled glucocorticoid
+    "20610": "R06AE07",  # cetirizine, oral tablet: antihistamine for systemic use
+    "42316": "L04AD02",  # tacrolimus, oral tablet: calcineurin inhibitor
+    "3992": "C01CA24",  # epinephrine, auto-injector: adrenergic for anaphylaxis
+    "214558": "G03AA07",  # levonorgestrel / ethinyl estradiol, monophasic pack (Levora)
+    "214559": "G03AB09",  # norgestimate / ethinyl estradiol, triphasic pack (Trinessa)
 }
 # Products whose ingredient alone is not the ATC code: a combination takes the
 # multiple-ingredient concept's code, levothyroxine its precise ingredient's.
-ATC_FROM = {"1246304": "389132", "966221": "40144"}
+ATC_FROM = {
+    "1246304": "389132",
+    "966221": "40144",
+    # Synthea combinations: the multiple-ingredient concept carries the code.
+    "198335": "10831",  # sulfamethoxazole / trimethoprim
+    "748856": "840781",  # drospirenone / ethinyl estradiol pack
+    "748879": "214558",  # Levora 0.15/30 pack
+    "751905": "214559",  # Trinessa 28 day pack
+    "978950": "994203",  # dienogest / estradiol valerate pack
+    "1534809": "352377",  # norelgestromin / ethinyl estradiol patch
+    "1656356": "1656339",  # sacubitril / valsartan
+    "896209": "284635",  # fluticasone / salmeterol
+}
 # Products RxNorm gives no ATC code at all, mapped by the WHO name of the
 # substance; tx.fhir.org confirms the code and its name like every other.
 ATC_BY_NAME = {
     "562251": "J01CR02",  # amoxicillin / clavulanate: amoxicillin and beta-lactamase inhibitor
     "1546356": "B01AE07",  # dabigatran (ingredient): dabigatran etexilate
+    "106892": "A10AD01",  # Humulin 70/30: insulin (human), intermediate combined with fast-acting
+    "617296": "J01CR02",  # amoxicillin / clavulanate 500/125
+    "904419": "M05BA04",  # alendronic acid
+    "856987": "N02AJ22",  # hydrocodone / paracetamol
+    "1049221": "N02AJ17",  # oxycodone / paracetamol
+    "1049625": "N02AJ17",  # oxycodone / paracetamol [Percocet]
+    "1367439": "G02BB01",  # etonogestrel / ethinyl estradiol vaginal ring
+}
+# Products left unmapped on purpose, with the reason. ATC classes a
+# paracetamol, dextromethorphan and doxylamine cold medicine in R05X, a group
+# with no substance-level code, and this builder maps to substance level only.
+ATC_NONE = {
+    "1043400": "cold medicine: R05X has no level-5 code",
 }
 
 # RxNorm dose form (DF) -> EDQM pharmaceutical dose form, with how the two
@@ -107,6 +145,17 @@ EDQM_FORM = {
     "1649570": ("50060200", "inexact"),  # Auto-Injector -> Solution for injection in pre-filled pen
     "1649571": ("50060200", "equivalent"),  # Pen Injector -> Solution for injection in pre-filled pen
     "316987": ("10519000", "equivalent"),  # Transdermal System -> Transdermal patch
+    # The Synthea prescriptions on the hub:
+    "316982": ("10502000", "equivalent"),  # Topical Cream -> Cream
+    "316950": ("11202000", "equivalent"),  # Injectable Suspension -> Suspension for injection
+    "91058": ("10228000", "equivalent"),  # Chewable Tablet -> Chewable tablet
+    "2107948": ("11102000", "equivalent"),  # Inhalation Suspension -> Nebuliser suspension
+    "316968": ("10105000", "equivalent"),  # Oral Solution -> Oral solution
+    "346163": ("10308000", "narrower"),  # Mucosal Spray -> Oromucosal spray
+    "1540453": ("10112000", "equivalent"),  # Granules for Oral Solution -> Granules for oral solution
+    "744995": ("11109000", "equivalent"),  # Dry Powder Inhaler -> Inhalation powder
+    "2199220": ("10915000", "equivalent"),  # Vaginal System -> Vaginal delivery system
+    "316943": ("10215000", "narrower"),  # Extended Release Oral Capsule -> Prolonged-release capsule, hard
 }
 
 # SNOMED CT -> Orphacode, matched by name (Orphadata carries no SNOMED CT).
@@ -166,12 +215,17 @@ def related(rxcui: str, ttys: str) -> dict[str, list[tuple[str, str]]]:
 
 
 def hub_rxcuis() -> list[str]:
-    """The RxCUIs neo4j/seed-omop-concept-ids.cypher maps: every RxNorm code a
-    seed or migration writes. A code neo4j/migrate-rxnorm-codes.cypher moves
+    """The RxCUIs neo4j/seed-omop-concept-ids.cypher maps, every RxNorm code a
+    seed or migration writes, and the Synthea codes on the hub (hub-codes.json). A code neo4j/migrate-rxnorm-codes.cypher moves
     away from still codes the prescriptions that really are that drug."""
     omop = (ROOT / "neo4j" / "seed-omop-concept-ids.cypher").read_text()
     drugs = omop[omop.index("// ── Drugs") :]
-    return sorted(set(re.findall(r"\{code: '(\d+)', omop", drugs)), key=int)
+    seeded = set(re.findall(r"\{code: '(\d+)', omop", drugs))
+    # And the Synthea prescriptions on the hub that no seed writes.
+    synthea = json.loads((ROOT / "scripts" / "terminology" / "hub-codes.json").read_text())[
+        "rxnormSynthea"
+    ]
+    return sorted(seeded | set(synthea), key=int)
 
 
 def hub_icd10() -> list[str]:
@@ -232,6 +286,9 @@ def main(srcdir: Path) -> None:
             print(f"note: RxNav has no active concept {rx}; not mapped", file=sys.stderr)
             continue
         name, tty = props["name"], props["tty"]
+        if rx in ATC_NONE:
+            print(f"note: {rx} {name} not mapped: {ATC_NONE[rx]}", file=sys.stderr)
+            continue
         rel = related(rx, "IN+MIN+PIN+DF")
         if rx in ATC_BY_NAME:
             source, pick = rx, ATC_BY_NAME[rx]
@@ -425,7 +482,9 @@ HEADER = """// =================================================================
 // restriction level 0), ATC and EDQM Standard Terms as tx.fhir.org serves them,
 // Orphanet nomenclature {orpha} (CC BY 4.0), the SNOMED CT GPS {gps} as HL7 THO
 // enumerates it (CC BY 4.0). Every statement matches a literal label on its
-// constrained key, so each lookup is an index seek. Idempotent.
+// constrained key, so each lookup is an index seek. A medicine's mapping is
+// written only where its RxNorm concept is in the graph: the Synthea codes
+// exist on the hub, not on a freshly seeded graph. Idempotent.
 //
 // neo4j/seed.sh runs it after neo4j/seed-omop-concept-ids.cypher. By hand:
 //
@@ -435,6 +494,7 @@ HEADER = """// =================================================================
 """
 
 ATC_CYPHER = """] AS m
+MATCH (r:RxNormConcept {rxcui: m.source})
 MERGE (a:AtcCode {code: m.target})
 SET a.display = m.targetDisplay, a.system = 'http://www.whocc.no/atc',
     a.version = m.targetVersion, a.level = 5
@@ -448,8 +508,6 @@ SET cm.sourceSystem = 'http://www.nlm.nih.gov/research/umls/rxnorm',
     cm.validatedBy = m.validatedBy, cm.validatedOn = date(m.validatedOn),
     cm.reviewStatus = m.reviewStatus
 MERGE (cm)-[:TO_CODE]->(a)
-WITH cm, m
-MATCH (r:RxNormConcept {rxcui: m.source})
 MERGE (cm)-[:FROM_CODE]->(r);
 """
 
@@ -463,6 +521,7 @@ MERGE (r)-[:HAS_DOSE_FORM]->(df);
 """
 
 EDQM_CYPHER = """] AS m
+MATCH (df:RxNormConcept {rxcui: m.source})
 MERGE (f:EdqmDoseForm {code: m.target})
 SET f.display = m.targetDisplay, f.system = 'http://standardterms.edqm.eu',
     f.version = m.targetVersion
@@ -477,8 +536,6 @@ SET cm.sourceSystem = 'http://www.nlm.nih.gov/research/umls/rxnorm',
     cm.validatedBy = m.validatedBy, cm.validatedOn = date(m.validatedOn),
     cm.reviewStatus = m.reviewStatus
 MERGE (cm)-[:TO_CODE]->(f)
-WITH cm, m
-MATCH (df:RxNormConcept {rxcui: m.source})
 MERGE (cm)-[:FROM_CODE]->(df);
 """
 
