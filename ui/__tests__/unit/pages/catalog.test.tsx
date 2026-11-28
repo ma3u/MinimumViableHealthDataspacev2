@@ -214,6 +214,55 @@ describe("CatalogPage", () => {
     expect(screen.getByText("View in Graph")).toBeInTheDocument();
   });
 
+  // #1261: the German profiles the dataset's FHIR distribution passed.
+  it("names the German profiles in the detail modal", async () => {
+    mockFetchApi.mockReturnValue(
+      mockResponse([
+        {
+          ...sampleDataset,
+          germanProfiles: [
+            "Patient (MII KDS Person)",
+            "Encounter (MII KDS Fall, Kontakt Gesundheitseinrichtung)",
+          ],
+        },
+      ]),
+    );
+    const user = userEvent.setup();
+    render(<CatalogPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByText("Synthetic FHIR Patient Cohort"),
+      ).toBeInTheDocument();
+    });
+    await user.click(
+      screen.getByRole("button", { name: "View dataset details" }),
+    );
+    expect(screen.getByText("German profiles (MII KDS)")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Encounter (MII KDS Fall, Kontakt Gesundheitseinrichtung), Patient (MII KDS Person)",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves the German profiles out for a dataset without them", async () => {
+    mockFetchApi.mockReturnValue(mockResponse([sampleDataset]));
+    const user = userEvent.setup();
+    render(<CatalogPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByText("Synthetic FHIR Patient Cohort"),
+      ).toBeInTheDocument();
+    });
+    await user.click(
+      screen.getByRole("button", { name: "View dataset details" }),
+    );
+    expect(screen.getByText("Conforms To")).toBeInTheDocument();
+    expect(
+      screen.queryByText("German profiles (MII KDS)"),
+    ).not.toBeInTheDocument();
+  });
+
   it("closes the detail modal when the Close button is clicked", async () => {
     mockFetchApi.mockReturnValue(mockResponse([sampleDataset]));
     const user = userEvent.setup();

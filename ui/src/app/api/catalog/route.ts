@@ -18,6 +18,9 @@ interface CatalogRow {
   description: string;
   license: string;
   conformsTo: string;
+  /** German profiles (MII Kerndatensatz) a distribution of the dataset
+   * passed, from (:Distribution)-[:CONFORMS_TO]->(:NationalProfile) (#1261). */
+  germanProfiles?: string[];
   publisher: string;
   theme: string;
   datasetType: string;
@@ -75,6 +78,7 @@ export async function GET() {
               d.description             AS description,
               d.license                 AS license,
               d.conformsTo              AS conformsTo,
+              [(d)-[:HAS_DISTRIBUTION]->(:Distribution)-[:CONFORMS_TO]->(np:NationalProfile) | np.name] AS germanProfiles,
               coalesce(pub.name, pub.participantId) AS publisher,
               d.theme                   AS theme,
               d.hdcatapDatasetType      AS datasetType,

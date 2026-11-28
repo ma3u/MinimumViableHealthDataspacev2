@@ -71,7 +71,7 @@
     geodcatap:custodian <did:web:alpha-klinik.de:participant> ;
     dct:publisher <did:web:alpha-klinik.de:participant> ;
     dcat:contactPoint [ a vcard:Kind ; vcard:fn "AlphaKlinik Berlin data access desk" ; vcard:hasEmail <mailto:data-access@alphaklinik-berlin.example> ] ;
-    dcat:distribution [ a dcat:Distribution ; dcat:accessURL <https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry> ; dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/fhir+json> ; dct:format <http://publications.europa.eu/resource/authority/file-type/JSON> ; dct:conformsTo <https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR> ; dct:title "FHIR R4 Bundle" ; dct:description "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)" ; dcatap:availability <http://publications.europa.eu/resource/authority/planned-availability/STABLE> ] .
+    dcat:distribution [ a dcat:Distribution ; dcat:accessURL <https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry> ; dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ; dcat:mediaType <https://www.iana.org/assignments/media-types/application/fhir+json> ; dct:format <http://publications.europa.eu/resource/authority/file-type/JSON> ; dct:conformsTo <https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR>, <https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung>, <https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient> ; dct:title "FHIR R4 Bundle" ; dct:description "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)" ; dcatap:availability <http://publications.europa.eu/resource/authority/planned-availability/STABLE> ] .
 
 <http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC>
     a dct:RightsStatement .
@@ -194,6 +194,12 @@
 
 <http://publications.europa.eu/resource/authority/file-type/JSON>
     a dct:MediaTypeOrExtent .
+
+<https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung>
+    a dct:Standard .
+
+<https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient>
+    a dct:Standard .
 
 <http://publications.europa.eu/resource/authority/planned-availability/STABLE>
     a skos:Concept ;

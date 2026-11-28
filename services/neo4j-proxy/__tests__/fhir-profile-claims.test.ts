@@ -118,3 +118,38 @@ describe("meta.profile claims (#1144)", () => {
     }
   });
 });
+
+// #1261: the catalogue names a German profile for the facade's distribution
+// (neo4j/register-national-profiles.cypher, written by build.py) exactly when
+// the facade claims it in meta.profile.
+describe("the facade's distribution in the catalogue (#1261)", () => {
+  const seed = readFileSync(
+    join(EEHRXF, "..", "..", "neo4j", "register-national-profiles.cypher"),
+    "utf8",
+  );
+
+  it("conforms to the German profiles the facade claims, and no others", () => {
+    const m = seed.match(
+      /MATCH \(p:NationalProfile\) WHERE p\.profileId IN \[([^\]]*)\]\nMERGE \(dist\)-\[:CONFORMS_TO\]->\(p\);/,
+    );
+    expect(
+      m,
+      "the CONFORMS_TO block in register-national-profiles.cypher",
+    ).not.toBeNull();
+    const linked = [...m![1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
+    const national = new Set(
+      (config.national?.profiles ?? []).map((p: ConfigProfile) => p.profileId),
+    );
+    const claimed = PROFILE_CLAIMS.map((c) => c.profileId)
+      .filter((id) => national.has(id) && id.startsWith("kds-"))
+      .sort();
+    expect(claimed.length).toBeGreaterThan(0);
+    expect(linked).toEqual(claimed);
+  });
+
+  it("links only the distribution the facade serves", () => {
+    expect(seed).toContain(
+      "MATCH (dist:Distribution) WHERE dist.distributionId IN ['dist:synthea-fhir-dcore-http']",
+    );
+  });
+});
