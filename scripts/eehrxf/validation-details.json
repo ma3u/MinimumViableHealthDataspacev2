@@ -1629,7 +1629,7 @@
    {
     "file": "condition-eu-core__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[24]",
+    "origin": "facade-sample.json#entry[101]",
     "passed": true,
     "issues": [
      {
@@ -1642,7 +1642,7 @@
    {
     "file": "condition-eu-core__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[25]",
+    "origin": "facade-sample.json#entry[20]",
     "passed": true,
     "issues": [
      {
@@ -1655,7 +1655,7 @@
    {
     "file": "condition-eu-core__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[36]",
+    "origin": "facade-sample.json#entry[21]",
     "passed": true,
     "issues": [
      {
@@ -1668,7 +1668,7 @@
    {
     "file": "condition-eu-core__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[3]",
+    "origin": "facade-sample.json#entry[41]",
     "passed": true,
     "issues": [
      {
@@ -1681,7 +1681,7 @@
    {
     "file": "condition-eu-core__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[4]",
+    "origin": "facade-sample.json#entry[42]",
     "passed": true,
     "issues": [
      {
@@ -1694,7 +1694,7 @@
    {
     "file": "condition-eu-core__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[51]",
+    "origin": "facade-sample.json#entry[53]",
     "passed": true,
     "issues": [
      {
@@ -1707,7 +1707,7 @@
    {
     "file": "condition-eu-core__facade__006.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[60]",
+    "origin": "facade-sample.json#entry[68]",
     "passed": true,
     "issues": [
      {
@@ -1720,7 +1720,7 @@
    {
     "file": "condition-eu-core__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[61]",
+    "origin": "facade-sample.json#entry[77]",
     "passed": true,
     "issues": [
      {
@@ -1733,7 +1733,7 @@
    {
     "file": "condition-eu-core__facade__008.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[71]",
+    "origin": "facade-sample.json#entry[78]",
     "passed": true,
     "issues": [
      {
@@ -1746,7 +1746,7 @@
    {
     "file": "condition-eu-core__facade__009.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[72]",
+    "origin": "facade-sample.json#entry[88]",
     "passed": true,
     "issues": [
      {
@@ -1759,7 +1759,7 @@
    {
     "file": "condition-eu-core__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[76]",
+    "origin": "facade-sample.json#entry[89]",
     "passed": true,
     "issues": [
      {
@@ -1772,7 +1772,7 @@
    {
     "file": "condition-eu-core__facade__011.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[77]",
+    "origin": "facade-sample.json#entry[93]",
     "passed": true,
     "issues": [
      {
@@ -1785,7 +1785,7 @@
    {
     "file": "condition-eu-core__facade__012.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[84]",
+    "origin": "facade-sample.json#entry[94]",
     "passed": true,
     "issues": [
      {
@@ -2178,7 +2178,7 @@
    {
     "file": "diagnostic-report-imaging-minimal-eu__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[16]",
+    "origin": "facade-sample.json#entry[33]",
     "passed": true,
     "issues": [
      {
@@ -2191,7 +2191,7 @@
    {
     "file": "diagnostic-report-imaging-minimal-eu__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[43]",
+    "origin": "facade-sample.json#entry[60]",
     "passed": true,
     "issues": [
      {
@@ -2303,20 +2303,20 @@
    {
     "file": "encounter-hdr-eu__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[1]",
+    "origin": "facade-sample.json#entry[100]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
-      "expression": "Encounter.class",
-      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSyst"
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      }
     ]
    },
    {
     "file": "encounter-hdr-eu__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[22]",
+    "origin": "facade-sample.json#entry[18]",
     "passed": true,
     "issues": [
      {
@@ -2329,7 +2329,7 @@
    {
     "file": "encounter-hdr-eu__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[23]",
+    "origin": "facade-sample.json#entry[19]",
     "passed": true,
     "issues": [
      {
@@ -2342,7 +2342,7 @@
    {
     "file": "encounter-hdr-eu__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[2]",
+    "origin": "facade-sample.json#entry[39]",
     "passed": true,
     "issues": [
      {
@@ -2355,7 +2355,7 @@
    {
     "file": "encounter-hdr-eu__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[35]",
+    "origin": "facade-sample.json#entry[40]",
     "passed": true,
     "issues": [
      {
@@ -2368,20 +2368,7 @@
    {
     "file": "encounter-hdr-eu__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[49]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Encounter.class",
-      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSys"
-     }
-    ]
-   },
-   {
-    "file": "encounter-hdr-eu__facade__006.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[50]",
+    "origin": "facade-sample.json#entry[52]",
     "passed": true,
     "issues": [
      {
@@ -2392,9 +2379,22 @@
     ]
    },
    {
+    "file": "encounter-hdr-eu__facade__006.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[66]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Encounter.class",
+      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSys"
+     }
+    ]
+   },
+   {
     "file": "encounter-hdr-eu__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[58]",
+    "origin": "facade-sample.json#entry[67]",
     "passed": true,
     "issues": [
      {
@@ -2407,13 +2407,6 @@
    {
     "file": "encounter-hdr-eu__facade__008.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[59]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "encounter-hdr-eu__facade__009.json",
-    "source": "facade",
     "origin": "facade-sample.json#entry[75]",
     "passed": true,
     "issues": [
@@ -2425,15 +2418,22 @@
     ]
    },
    {
+    "file": "encounter-hdr-eu__facade__009.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[76]",
+    "passed": true,
+    "issues": []
+   },
+   {
     "file": "encounter-hdr-eu__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[83]",
+    "origin": "facade-sample.json#entry[92]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
-      "expression": "Encounter",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+      "expression": "Encounter.class",
+      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSyst"
      }
     ]
    },
@@ -11119,13 +11119,18 @@
    {
     "file": "epa-lab-observation-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[10]",
+    "origin": "facade-sample.json#entry[102]",
     "passed": false,
     "issues": [
      {
       "severity": "error",
       "expression": "Observation",
       "message": "Observation.issued: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Slice 'Observation.effective[x]:effectiveDateTime': a matching slice is required, but not found (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0). Note that other slices are allowed in addition to this required slice"
      },
      {
       "severity": "error",
@@ -11139,6 +11144,16 @@
      },
      {
       "severity": "error",
+      "expression": "Observation.effective.ofType(Period)",
+      "message": "The Profile 'https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0' definition allows for the type dateTime but found type Period"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.effective.ofType(Period)",
+      "message": "This element does not match any known slice defined in the profile https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0 and slicing is CLOSED: Observation.effective.ofType(Period): Does not match slice 'effectiveDateTime' (discriminator: ($this is dateTime))"
+     },
+     {
+      "severity": "error",
       "expression": "Observation.identifier[0]",
       "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
      },
@@ -11149,8 +11164,23 @@
      },
      {
       "severity": "error",
-      "expression": "Observation.referenceRange[0]",
-      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Observation.value[x]:valueQuantity.code: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Observation.value[x]:valueQuantity.system: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Observation.value[x]:valueQuantity.unit: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.value.ofType(Quantity).system",
+      "message": "Missing element 'system' - required by fixed value assigned in profile https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0"
      },
      {
       "severity": "warning",
@@ -11164,30 +11194,20 @@
      },
      {
       "severity": "warning",
-      "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "expression": "Observation.performer[0]",
+      "message": "A Reference without an actual reference or identifier should have a display"
      },
      {
       "severity": "warning",
       "expression": "Observation.status",
       "message": "ValueSet 'https://gematik.de/fhir/terminology/ValueSet/observation-status' not found"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      }
     ]
    },
    {
     "file": "epa-lab-observation-de__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[11]",
+    "origin": "facade-sample.json#entry[27]",
     "passed": false,
     "issues": [
      {
@@ -11301,12 +11321,12 @@
      {
       "severity": "warning",
       "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      },
      {
       "severity": "warning",
       "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      },
      {
       "severity": "warning",
@@ -11316,14 +11336,14 @@
      {
       "severity": "warning",
       "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      }
     ]
    },
    {
     "file": "epa-lab-observation-de__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[29]",
+    "origin": "facade-sample.json#entry[45]",
     "passed": false,
     "issues": [
      {
@@ -11391,7 +11411,75 @@
    {
     "file": "epa-lab-observation-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[79]",
+    "origin": "facade-sample.json#entry[46]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].low",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.status",
+      "message": "ValueSet 'https://gematik.de/fhir/terminology/ValueSet/observation-status' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "epa-lab-observation-de__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[96]",
     "passed": false,
     "issues": [
      {
@@ -11443,94 +11531,6 @@
       "severity": "warning",
       "expression": "Observation.value.ofType(Quantity)",
       "message": "Unable to validate code 'g/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "epa-lab-observation-de__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[85]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Slice 'Observation.effective[x]:effectiveDateTime': a matching slice is required, but not found (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0). Note that other slices are allowed in addition to this required slice"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.effective.ofType(Period)",
-      "message": "The Profile 'https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0' definition allows for the type dateTime but found type Period"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.effective.ofType(Period)",
-      "message": "This element does not match any known slice defined in the profile https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0 and slicing is CLOSED: Observation.effective.ofType(Period): Does not match slice 'effectiveDateTime' (discriminator: ($this is dateTime))"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0]",
-      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0].type.coding[0]",
-      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Observation.value[x]:valueQuantity.code: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Observation.value[x]:valueQuantity.system: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Observation.value[x]:valueQuantity.unit: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.value.ofType(Quantity).system",
-      "message": "Missing element 'system' - required by fixed value assigned in profile https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.identifier[0].type",
-      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.performer[0]",
-      "message": "A Reference without an actual reference or identifier should have a display"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.status",
-      "message": "ValueSet 'https://gematik.de/fhir/terminology/ValueSet/observation-status' not found"
      }
     ]
    },
@@ -12330,13 +12330,18 @@
    {
     "file": "epa-medication-request-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[13]",
-    "passed": true,
+    "origin": "facade-sample.json#entry[105]",
+    "passed": false,
     "issues": [
      {
-      "severity": "warning",
-      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
-      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+      "severity": "error",
+      "expression": "MedicationRequest.status",
+      "message": "The System URI could not be determined for the code 'unknown' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9'"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.status",
+      "message": "The value provided ('unknown') was not found in the value set 'TI Medication Request ValueSet' (https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9), and a code is required from this value set  (error message = The System URI could not be determined for the code 'unknown' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1."
      },
      {
       "severity": "warning",
@@ -12353,18 +12358,13 @@
    {
     "file": "epa-medication-request-de__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[14]",
+    "origin": "facade-sample.json#entry[30]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      },
      {
       "severity": "warning",
@@ -12376,18 +12376,13 @@
    {
     "file": "epa-medication-request-de__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[32]",
+    "origin": "facade-sample.json#entry[31]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      },
      {
       "severity": "warning",
@@ -12399,18 +12394,13 @@
    {
     "file": "epa-medication-request-de__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[33]",
+    "origin": "facade-sample.json#entry[49]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      },
      {
       "severity": "warning",
@@ -12422,13 +12412,13 @@
    {
     "file": "epa-medication-request-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[41]",
+    "origin": "facade-sample.json#entry[50]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
      },
      {
       "severity": "warning",
@@ -12440,14 +12430,9 @@
    {
     "file": "epa-medication-request-de__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[56]",
+    "origin": "facade-sample.json#entry[58]",
     "passed": true,
     "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
-      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -12463,7 +12448,7 @@
    {
     "file": "epa-medication-request-de__facade__006.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[68]",
+    "origin": "facade-sample.json#entry[73]",
     "passed": true,
     "issues": [
      {
@@ -12486,7 +12471,7 @@
    {
     "file": "epa-medication-request-de__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[69]",
+    "origin": "facade-sample.json#entry[85]",
     "passed": true,
     "issues": [
      {
@@ -12509,9 +12494,14 @@
    {
     "file": "epa-medication-request-de__facade__008.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[73]",
+    "origin": "facade-sample.json#entry[86]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -12527,19 +12517,9 @@
    {
     "file": "epa-medication-request-de__facade__009.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[80]",
-    "passed": false,
+    "origin": "facade-sample.json#entry[90]",
+    "passed": true,
     "issues": [
-     {
-      "severity": "error",
-      "expression": "MedicationRequest.status",
-      "message": "The System URI could not be determined for the code 'stopped' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9'"
-     },
-     {
-      "severity": "error",
-      "expression": "MedicationRequest.status",
-      "message": "The value provided ('stopped') was not found in the value set 'TI Medication Request ValueSet' (https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9), and a code is required from this value set  (error message = The System URI could not be determined for the code 'stopped' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1."
-     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -12555,23 +12535,18 @@
    {
     "file": "epa-medication-request-de__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[88]",
+    "origin": "facade-sample.json#entry[97]",
     "passed": false,
     "issues": [
      {
       "severity": "error",
       "expression": "MedicationRequest.status",
-      "message": "The System URI could not be determined for the code 'unknown' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9'"
+      "message": "The System URI could not be determined for the code 'stopped' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9'"
      },
      {
       "severity": "error",
       "expression": "MedicationRequest.status",
-      "message": "The value provided ('unknown') was not found in the value set 'TI Medication Request ValueSet' (https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9), and a code is required from this value set  (error message = The System URI could not be determined for the code 'unknown' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1."
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
+      "message": "The value provided ('stopped') was not found in the value set 'TI Medication Request ValueSet' (https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1.0.9), and a code is required from this value set  (error message = The System URI could not be determined for the code 'stopped' in the ValueSet 'https://gematik.de/fhir/terminology/ValueSet/ti-medication-request-status-vs|1."
      },
      {
       "severity": "warning",
@@ -12760,103 +12735,103 @@
    {
     "file": "kds-condition-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[24]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__001.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[25]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__002.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[36]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__003.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[3]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__004.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[4]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[51]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__006.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[60]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__007.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[61]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__008.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[71]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__009.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[72]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__010.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[76]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-condition-de__facade__011.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[77]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Condition.code.coding[1].system",
-      "message": "A definition for CodeSystem 'http://www.orpha.net' could not be found, so the code cannot be validated"
-     }
-    ]
-   },
-   {
-    "file": "kds-condition-de__facade__012.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[84]",
+    "origin": "facade-sample.json#entry[101]",
     "passed": false,
     "issues": [
      {
       "severity": "error",
       "expression": "Condition.code",
       "message": "Condition.code.coding: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-diagnose/StructureDefinition/Diagnose|2026.0.1)"
+     }
+    ]
+   },
+   {
+    "file": "kds-condition-de__facade__001.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[20]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__002.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[21]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__003.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[41]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__004.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[42]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[53]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__006.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[68]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__007.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[77]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__008.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[78]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__009.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[88]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__010.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[89]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__011.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[93]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-condition-de__facade__012.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[94]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Condition.code.coding[1].system",
+      "message": "A definition for CodeSystem 'http://www.orpha.net' could not be found, so the code cannot be validated"
      }
     ]
    },
@@ -12878,83 +12853,7 @@
    {
     "file": "kds-encounter-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[1]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__001.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[22]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__002.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[23]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__003.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[2]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__004.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[35]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[49]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Encounter.class",
-      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'EncounterClassDE' (http://fhir.de/ValueSet/EncounterClassDE|1.5.4), and a code is required from this value set.  (error message = The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER ('emergency')' was not found in the value set 'http://fhir.de/ValueSet/EncounterClassDE|1"
-     }
-    ]
-   },
-   {
-    "file": "kds-encounter-de__facade__006.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[50]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__007.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[58]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__008.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[59]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__009.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[75]",
-    "passed": true,
-    "issues": []
-   },
-   {
-    "file": "kds-encounter-de__facade__010.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[83]",
+    "origin": "facade-sample.json#entry[100]",
     "passed": true,
     "issues": [
      {
@@ -12968,6 +12867,82 @@
       "message": "Constraint failed: mii-enc-7: 'Kontakte mit unbekannten Status SOLLTEN einen Start-Zeitpunkt angeben' (defined in https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung)"
      }
     ]
+   },
+   {
+    "file": "kds-encounter-de__facade__001.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[18]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__002.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[19]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__003.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[39]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__004.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[40]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[52]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__006.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[66]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Encounter.class",
+      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'EncounterClassDE' (http://fhir.de/ValueSet/EncounterClassDE|1.5.4), and a code is required from this value set.  (error message = The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER ('emergency')' was not found in the value set 'http://fhir.de/ValueSet/EncounterClassDE|1"
+     }
+    ]
+   },
+   {
+    "file": "kds-encounter-de__facade__007.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[67]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__008.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[75]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__009.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[76]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-encounter-de__facade__010.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[92]",
+    "passed": true,
+    "issues": []
    },
    {
     "file": "kds-encounter-de__reference__000.json",
@@ -13482,9 +13457,29 @@
    {
     "file": "kds-lab-observation-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[10]",
-    "passed": true,
+    "origin": "facade-sample.json#entry[102]",
+    "passed": false,
     "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation.effective.ofType(Period)",
+      "message": "The Profile 'https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3' definition allows for the type dateTime but found type Period"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Observation.value[x]:valueQuantity.code: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Observation.value[x]:valueQuantity.system: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Observation.value[x]:valueQuantity.unit: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3)"
+     },
      {
       "severity": "warning",
       "expression": "Observation",
@@ -13497,25 +13492,15 @@
      },
      {
       "severity": "warning",
-      "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "expression": "Observation.performer[0]",
+      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "kds-lab-observation-de__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[11]",
+    "origin": "facade-sample.json#entry[27]",
     "passed": true,
     "issues": [
      {
@@ -13564,24 +13549,24 @@
      {
       "severity": "warning",
       "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      },
      {
       "severity": "warning",
       "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      },
      {
       "severity": "warning",
       "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      }
     ]
    },
    {
     "file": "kds-lab-observation-de__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[29]",
+    "origin": "facade-sample.json#entry[45]",
     "passed": true,
     "issues": [
      {
@@ -13614,7 +13599,40 @@
    {
     "file": "kds-lab-observation-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[79]",
+    "origin": "facade-sample.json#entry[46]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.code",
+      "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].low",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "kds-lab-observation-de__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[96]",
     "passed": true,
     "issues": [
      {
@@ -13636,49 +13654,6 @@
       "severity": "warning",
       "expression": "Observation.value.ofType(Quantity)",
       "message": "Unable to validate code 'g/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "kds-lab-observation-de__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[85]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Observation.effective.ofType(Period)",
-      "message": "The Profile 'https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3' definition allows for the type dateTime but found type Period"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Observation.value[x]:valueQuantity.code: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Observation.value[x]:valueQuantity.system: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Observation.value[x]:valueQuantity.unit: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab|2026.0.3)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.code",
-      "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.performer[0]",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
@@ -14178,14 +14153,9 @@
    {
     "file": "kds-medication-request-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[13]",
+    "origin": "facade-sample.json#entry[105]",
     "passed": true,
     "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
-      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -14196,81 +14166,61 @@
    {
     "file": "kds-medication-request-de__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[14]",
+    "origin": "facade-sample.json#entry[30]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "kds-medication-request-de__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[32]",
+    "origin": "facade-sample.json#entry[31]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "kds-medication-request-de__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[33]",
+    "origin": "facade-sample.json#entry[49]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "kds-medication-request-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[41]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
-     }
-    ]
-   },
-   {
-    "file": "kds-medication-request-de__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[56]",
+    "origin": "facade-sample.json#entry[50]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
+     }
+    ]
+   },
+   {
+    "file": "kds-medication-request-de__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[58]",
+    "passed": true,
+    "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -14281,7 +14231,7 @@
    {
     "file": "kds-medication-request-de__facade__006.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[68]",
+    "origin": "facade-sample.json#entry[73]",
     "passed": true,
     "issues": [
      {
@@ -14299,7 +14249,7 @@
    {
     "file": "kds-medication-request-de__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[69]",
+    "origin": "facade-sample.json#entry[85]",
     "passed": true,
     "issues": [
      {
@@ -14317,9 +14267,14 @@
    {
     "file": "kds-medication-request-de__facade__008.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[73]",
+    "origin": "facade-sample.json#entry[86]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -14330,7 +14285,7 @@
    {
     "file": "kds-medication-request-de__facade__009.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[80]",
+    "origin": "facade-sample.json#entry[90]",
     "passed": true,
     "issues": [
      {
@@ -14343,15 +14298,9 @@
    {
     "file": "kds-medication-request-de__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[88]",
+    "origin": "facade-sample.json#entry[97]",
     "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
-     }
-    ]
+    "issues": []
    }
   ],
   "kds-medication-statement-de": [
@@ -14556,25 +14505,14 @@
    {
     "file": "kds-medication-statement-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[19]",
+    "origin": "facade-sample.json#entry[109]",
     "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationStatement",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationStatement.medication.ofType(CodeableConcept).coding[0].system",
-      "message": "A definition for CodeSystem 'http://www.whocc.no/atc' could not be found, so the code cannot be validated"
-     }
-    ]
+    "issues": []
    },
    {
     "file": "kds-medication-statement-de__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[20]",
+    "origin": "facade-sample.json#entry[36]",
     "passed": true,
     "issues": [
      {
@@ -14592,7 +14530,7 @@
    {
     "file": "kds-medication-statement-de__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[46]",
+    "origin": "facade-sample.json#entry[37]",
     "passed": true,
     "issues": [
      {
@@ -14610,7 +14548,7 @@
    {
     "file": "kds-medication-statement-de__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[47]",
+    "origin": "facade-sample.json#entry[63]",
     "passed": true,
     "issues": [
      {
@@ -14628,9 +14566,20 @@
    {
     "file": "kds-medication-statement-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[92]",
+    "origin": "facade-sample.json#entry[64]",
     "passed": true,
-    "issues": []
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationStatement",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationStatement.medication.ofType(CodeableConcept).coding[0].system",
+      "message": "A definition for CodeSystem 'http://www.whocc.no/atc' could not be found, so the code cannot be validated"
+     }
+    ]
    }
   ],
   "kds-patient-de": [
@@ -14761,7 +14710,7 @@
    {
     "file": "kds-patient-de__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[21]",
+    "origin": "facade-sample.json#entry[38]",
     "passed": true,
     "issues": [
      {
@@ -14774,7 +14723,7 @@
    {
     "file": "kds-patient-de__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[34]",
+    "origin": "facade-sample.json#entry[51]",
     "passed": true,
     "issues": [
      {
@@ -14787,7 +14736,7 @@
    {
     "file": "kds-patient-de__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[48]",
+    "origin": "facade-sample.json#entry[65]",
     "passed": true,
     "issues": [
      {
@@ -14800,7 +14749,7 @@
    {
     "file": "kds-patient-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[57]",
+    "origin": "facade-sample.json#entry[74]",
     "passed": true,
     "issues": [
      {
@@ -14813,7 +14762,7 @@
    {
     "file": "kds-patient-de__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[70]",
+    "origin": "facade-sample.json#entry[87]",
     "passed": true,
     "issues": [
      {
@@ -14826,7 +14775,7 @@
    {
     "file": "kds-patient-de__facade__006.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[74]",
+    "origin": "facade-sample.json#entry[91]",
     "passed": true,
     "issues": [
      {
@@ -14839,7 +14788,7 @@
    {
     "file": "kds-patient-de__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[82]",
+    "origin": "facade-sample.json#entry[99]",
     "passed": true,
     "issues": []
    },
@@ -14937,46 +14886,7 @@
    {
     "file": "kds-procedure-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[55]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Procedure",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     }
-    ]
-   },
-   {
-    "file": "kds-procedure-de__facade__001.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[67]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Procedure",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     }
-    ]
-   },
-   {
-    "file": "kds-procedure-de__facade__002.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[81]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Procedure",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     }
-    ]
-   },
-   {
-    "file": "kds-procedure-de__facade__003.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[89]",
+    "origin": "facade-sample.json#entry[106]",
     "passed": false,
     "issues": [
      {
@@ -14994,6 +14904,45 @@
       "expression": "Procedure.code",
       "message": "Procedure.code.coding: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
      },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__facade__001.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[72]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__facade__002.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[84]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__facade__003.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[98]",
+    "passed": true,
+    "issues": [
      {
       "severity": "warning",
       "expression": "Procedure",
@@ -15234,14 +15183,9 @@
    {
     "file": "medication-request-eu__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[13]",
+    "origin": "facade-sample.json#entry[105]",
     "passed": true,
     "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
-      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -15252,81 +15196,61 @@
    {
     "file": "medication-request-eu__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[14]",
+    "origin": "facade-sample.json#entry[30]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "medication-request-eu__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[32]",
+    "origin": "facade-sample.json#entry[31]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "medication-request-eu__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[33]",
+    "origin": "facade-sample.json#entry[49]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "medication-request-eu__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[41]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
-     }
-    ]
-   },
-   {
-    "file": "medication-request-eu__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[56]",
+    "origin": "facade-sample.json#entry[50]",
     "passed": true,
     "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
       "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-     },
+     }
+    ]
+   },
+   {
+    "file": "medication-request-eu__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[58]",
+    "passed": true,
+    "issues": [
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -15337,7 +15261,7 @@
    {
     "file": "medication-request-eu__facade__006.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[68]",
+    "origin": "facade-sample.json#entry[73]",
     "passed": true,
     "issues": [
      {
@@ -15355,7 +15279,7 @@
    {
     "file": "medication-request-eu__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[69]",
+    "origin": "facade-sample.json#entry[85]",
     "passed": true,
     "issues": [
      {
@@ -15373,9 +15297,14 @@
    {
     "file": "medication-request-eu__facade__008.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[73]",
+    "origin": "facade-sample.json#entry[86]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -15386,7 +15315,7 @@
    {
     "file": "medication-request-eu__facade__009.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[80]",
+    "origin": "facade-sample.json#entry[90]",
     "passed": true,
     "issues": [
      {
@@ -15399,15 +15328,9 @@
    {
     "file": "medication-request-eu__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[88]",
+    "origin": "facade-sample.json#entry[97]",
     "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "MedicationRequest.requester",
-      "message": "A Reference without an actual reference or identifier should have a display"
-     }
-    ]
+    "issues": []
    },
    {
     "file": "medication-request-eu__synthea__000.json",
@@ -23673,412 +23596,7 @@
    {
     "file": "mio-lab-observation-de__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[10]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.category[0]",
-      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0]",
-      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0].type.coding[0]",
-      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.performer[0]",
-      "message": "Observation.performer.reference: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.referenceRange[0]",
-      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.subject",
-      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.identifier[0].type",
-      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "mio-lab-observation-de__facade__001.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[11]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.category[0]",
-      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0]",
-      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0].type.coding[0]",
-      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.performer[0]",
-      "message": "Observation.performer.reference: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.referenceRange[0]",
-      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.subject",
-      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.identifier[0].type",
-      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "mio-lab-observation-de__facade__002.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[28]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.category[0]",
-      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0]",
-      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0].type.coding[0]",
-      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.performer[0]",
-      "message": "Observation.performer.reference: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.referenceRange[0]",
-      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.subject",
-      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.identifier[0].type",
-      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "mio-lab-observation-de__facade__003.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[29]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.category[0]",
-      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0]",
-      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0].type.coding[0]",
-      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.performer[0]",
-      "message": "Observation.performer.reference: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.referenceRange[0]",
-      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.subject",
-      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.identifier[0].type",
-      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "mio-lab-observation-de__facade__004.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[79]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation",
-      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.category[0]",
-      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.code.coding[0]",
-      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0]",
-      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.identifier[0].type.coding[0]",
-      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.performer[0]",
-      "message": "Observation.performer.reference: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "error",
-      "expression": "Observation.subject",
-      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.identifier[0].type",
-      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.performer[0]",
-      "message": "A Reference without an actual reference or identifier should have a display"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'g/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "mio-lab-observation-de__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[85]",
+    "origin": "facade-sample.json#entry[102]",
     "passed": false,
     "issues": [
      {
@@ -24170,6 +23688,391 @@
       "severity": "warning",
       "expression": "Observation.performer[0]",
       "message": "A Reference without an actual reference or identifier should have a display"
+     }
+    ]
+   },
+   {
+    "file": "mio-lab-observation-de__facade__001.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[27]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.category[0]",
+      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.subject",
+      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].low",
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "mio-lab-observation-de__facade__002.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[28]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.category[0]",
+      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.subject",
+      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].low",
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "mio-lab-observation-de__facade__003.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[45]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.category[0]",
+      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.subject",
+      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].low",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "mio-lab-observation-de__facade__004.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[46]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.category[0]",
+      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.subject",
+      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].low",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "mio-lab-observation-de__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[96]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.issued: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.category[0]",
+      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.display: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.performer[0]",
+      "message": "Observation.performer.reference: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.subject",
+      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.performer[0]",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'g/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      }
     ]
    },
@@ -25367,7 +25270,7 @@
    {
     "file": "observation-results-lab-eu__facade__000.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[10]",
+    "origin": "facade-sample.json#entry[102]",
     "passed": true,
     "issues": [
      {
@@ -25382,25 +25285,15 @@
      },
      {
       "severity": "warning",
-      "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "expression": "Observation.performer[0]",
+      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
    {
     "file": "observation-results-lab-eu__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[11]",
+    "origin": "facade-sample.json#entry[27]",
     "passed": true,
     "issues": [
      {
@@ -25449,24 +25342,24 @@
      {
       "severity": "warning",
       "expression": "Observation.referenceRange[0].high",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      },
      {
       "severity": "warning",
       "expression": "Observation.referenceRange[0].low",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      },
      {
       "severity": "warning",
       "expression": "Observation.value.ofType(Quantity)",
-      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+      "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
      }
     ]
    },
    {
     "file": "observation-results-lab-eu__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[29]",
+    "origin": "facade-sample.json#entry[45]",
     "passed": true,
     "issues": [
      {
@@ -25499,7 +25392,40 @@
    {
     "file": "observation-results-lab-eu__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[79]",
+    "origin": "facade-sample.json#entry[46]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].low",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "observation-results-lab-eu__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[96]",
     "passed": true,
     "issues": [
      {
@@ -25521,29 +25447,6 @@
       "severity": "warning",
       "expression": "Observation.value.ofType(Quantity)",
       "message": "Unable to validate code 'g/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-     }
-    ]
-   },
-   {
-    "file": "observation-results-lab-eu__facade__005.json",
-    "source": "facade",
-    "origin": "facade-sample.json#entry[85]",
-    "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Observation",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.identifier[0].type",
-      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-     },
-     {
-      "severity": "warning",
-      "expression": "Observation.performer[0]",
-      "message": "A Reference without an actual reference or identifier should have a display"
      }
     ]
    },
@@ -26529,6 +26432,97 @@
     ]
    },
    {
+    "file": "organization-eu-core__facade__000.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[14]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__facade__001.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[15]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__facade__002.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[17]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__facade__003.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[1]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__facade__004.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[4]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__facade__005.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[5]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__facade__006.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[9]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "organization-eu-core__klarbefund__000.json",
     "source": "klarbefund",
     "origin": "fhir-golden-bundle-cgm.json#entry[7]",
@@ -26787,7 +26781,7 @@
    {
     "file": "patient-eu-core__facade__001.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[21]",
+    "origin": "facade-sample.json#entry[38]",
     "passed": true,
     "issues": [
      {
@@ -26800,7 +26794,7 @@
    {
     "file": "patient-eu-core__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[34]",
+    "origin": "facade-sample.json#entry[51]",
     "passed": true,
     "issues": [
      {
@@ -26813,7 +26807,7 @@
    {
     "file": "patient-eu-core__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[48]",
+    "origin": "facade-sample.json#entry[65]",
     "passed": true,
     "issues": [
      {
@@ -26826,7 +26820,7 @@
    {
     "file": "patient-eu-core__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[57]",
+    "origin": "facade-sample.json#entry[74]",
     "passed": true,
     "issues": [
      {
@@ -26839,7 +26833,7 @@
    {
     "file": "patient-eu-core__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[70]",
+    "origin": "facade-sample.json#entry[87]",
     "passed": true,
     "issues": [
      {
@@ -26852,7 +26846,7 @@
    {
     "file": "patient-eu-core__facade__006.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[74]",
+    "origin": "facade-sample.json#entry[91]",
     "passed": true,
     "issues": [
      {
@@ -26865,7 +26859,7 @@
    {
     "file": "patient-eu-core__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[82]",
+    "origin": "facade-sample.json#entry[99]",
     "passed": true,
     "issues": []
    },
@@ -27229,6 +27223,58 @@
   ],
   "practitioner-eu-core": [
    {
+    "file": "practitioner-eu-core__facade__000.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[16]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Practitioner",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "practitioner-eu-core__facade__001.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Practitioner",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "practitioner-eu-core__facade__002.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[6]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Practitioner",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "practitioner-eu-core__facade__003.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[8]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Practitioner",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "practitioner-eu-core__reference__000.json",
     "source": "reference",
     "origin": "hospital-discharge-report.json#entry[4]",
@@ -27256,6 +27302,60 @@
    }
   ],
   "practitioner-role-eu-core": [
+   {
+    "file": "practitioner-role-eu-core__facade__000.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[10]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "PractitionerRole",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "PractitionerRole.code[0].coding[0].system",
+      "message": "A definition for CodeSystem 'urn:oid:2.16.840.1.113883.2.9.6.2.7' could not be found, so the code cannot be validated"
+     }
+    ]
+   },
+   {
+    "file": "practitioner-role-eu-core__facade__001.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[3]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "PractitionerRole",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "PractitionerRole.code[0].coding[0].system",
+      "message": "A definition for CodeSystem 'urn:oid:2.16.840.1.113883.2.9.6.2.7' could not be found, so the code cannot be validated"
+     }
+    ]
+   },
+   {
+    "file": "practitioner-role-eu-core__facade__002.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[7]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "PractitionerRole",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "PractitionerRole.code[0].coding[0].system",
+      "message": "A definition for CodeSystem 'urn:oid:2.16.840.1.113883.2.9.6.2.7' could not be found, so the code cannot be validated"
+     }
+    ]
+   },
    {
     "file": "practitioner-role-eu-core__reference__000.json",
     "source": "reference",

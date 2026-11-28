@@ -18,6 +18,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import neo4j from "neo4j-driver";
 import {
+  CARE_ACTORS_QUERY,
+  actorLinkOf,
+  actorRecordKeys,
+  type ActorLink,
+} from "../src/care-actors.js";
+import {
   CODE_MAPPING_QUERY,
   mappableCodes,
   mappedCodingOf,
@@ -192,6 +198,54 @@ const LOADER_SHAPED: GraphRows["patients"][number] = {
 };
 
 /**
+ * The loader-shaped patient's prescriber and encounter, as
+ * scripts/load_fhir_neo4j.py links a Synthea bundle's Practitioner and
+ * Organization: a Practitioner with no PractitionerRole (#1217). Fictional.
+ */
+const LOADER_PRACTITIONER = {
+  resourceId: "loader-prac-0001",
+  id: "loader-prac-0001",
+  name: "Dr. Lukas Vogel",
+  given: "Lukas",
+  family: "Vogel",
+  prefix: "Dr.",
+  gender: "male",
+  identifier: "https://ehds.mabu.red/fhir/sid/practitioner|loader-prac-0001",
+};
+const LOADER_ORGANIZATION = {
+  resourceId: "loader-org-0001",
+  id: "loader-org-0001",
+  name: "Praxis am Park Potsdam (fictional)",
+  typeCode: "prov",
+  typeDisplay: "Healthcare Provider",
+  city: "Potsdam",
+  country: "DE",
+};
+const LOADER_ACTORS: ActorLink[] = [
+  {
+    type: "Encounter",
+    id: "loader-enc-0001",
+    rel: "PARTICIPANT",
+    label: "Practitioner",
+    actor: LOADER_PRACTITIONER,
+  },
+  {
+    type: "Encounter",
+    id: "loader-enc-0001",
+    rel: "SERVICE_PROVIDER",
+    label: "CareOrganization",
+    actor: LOADER_ORGANIZATION,
+  },
+  {
+    type: "MedicationRequest",
+    id: "loader-med-0001",
+    rel: "PRESCRIBED_BY",
+    label: "Practitioner",
+    actor: LOADER_PRACTITIONER,
+  },
+];
+
+/**
  * A record with as little as a node can hold: no name, no dates, no units,
  * no prescriber, status words outside the R4 value sets. The mapper fills a
  * required element with a data-absent reason, never a guess, and this is the
@@ -352,6 +406,29 @@ async function main() {
           `${b.sourceSystem}|${b.sourceCode}|${b.element}|${b.code}`,
         ),
       );
+    // Who and what produced them (#1217), read as the facade reads them.
+    const linked = await session.executeRead((tx) =>
+      tx.run(CARE_ACTORS_QUERY, {
+        records: actorRecordKeys(
+          rows.patients.flatMap(({ records }) =>
+            records.map((r) => toFhirResource(r.type, r.properties)),
+          ),
+        ),
+      }),
+    );
+    rows.actors = [
+      ...linked.records
+        .map((r) => actorLinkOf((k) => r.get(k)))
+        .filter((l) => l !== undefined)
+        .map((l) => ({
+          ...l,
+          actor: plainProps(l.actor),
+          practitioner: l.practitioner && plainProps(l.practitioner),
+          organization: l.organization && plainProps(l.organization),
+          owner: l.owner && plainProps(l.owner),
+        })),
+      ...LOADER_ACTORS,
+    ];
   } finally {
     await session.close();
     await driver.close();

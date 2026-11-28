@@ -5,10 +5,145 @@
   "canonical": "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core",
   "igPackage": "hl7.fhir.eu.base#2.0.1",
   "baseResource": "PractitionerRole",
-  "tested": 0,
-  "passed": 0,
-  "warnings": 1,
+  "tested": 3,
+  "passed": 3,
+  "warnings": 7,
   "resources": [
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[10]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "PractitionerRole",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "PractitionerRole.code[0].coding[0].system",
+          "message": "A definition for CodeSystem 'urn:oid:2.16.840.1.113883.2.9.6.2.7' could not be found, so the code cannot be validated"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "id": "role-sanne-dekker-maasdal",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core"
+          ]
+        },
+        "active": true,
+        "practitioner": {
+          "reference": "Practitioner/prac-sanne-dekker"
+        },
+        "organization": {
+          "reference": "Organization/org-huisartsenpraktijk-maasdal"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "urn:oid:2.16.840.1.113883.2.9.6.2.7",
+                "code": "2211",
+                "display": "Generalist medical practitioners"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[3]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "PractitionerRole",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "PractitionerRole.code[0].coding[0].system",
+          "message": "A definition for CodeSystem 'urn:oid:2.16.840.1.113883.2.9.6.2.7' could not be found, so the code cannot be validated"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "id": "role-malte-brandt-kardiologie",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core"
+          ]
+        },
+        "active": true,
+        "practitioner": {
+          "reference": "Practitioner/prac-malte-brandt"
+        },
+        "organization": {
+          "reference": "Organization/org-alphaklinik-kardiologie"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "urn:oid:2.16.840.1.113883.2.9.6.2.7",
+                "code": "2212",
+                "display": "Specialist medical practitioners"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[7]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "PractitionerRole",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "PractitionerRole.code[0].coding[0].system",
+          "message": "A definition for CodeSystem 'urn:oid:2.16.840.1.113883.2.9.6.2.7' could not be found, so the code cannot be validated"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "id": "role-jana-keller-musterstadt",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core"
+          ]
+        },
+        "active": true,
+        "practitioner": {
+          "reference": "Practitioner/prac-jana-keller"
+        },
+        "organization": {
+          "reference": "Organization/org-hausarztpraxis-musterstadt"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "urn:oid:2.16.840.1.113883.2.9.6.2.7",
+                "code": "2211",
+                "display": "Generalist medical practitioners"
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "source": "reference",
       "origin": "practitioner-role-eu-core.json",
