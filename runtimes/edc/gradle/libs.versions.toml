@@ -38,6 +38,11 @@ edc-bom-identityhub-plain = { module = "org.eclipse.edc:identityhub-bom", versio
 edc-ih-spi = { module = "org.eclipse.edc:identity-hub-spi", version.ref = "edc" }
 edc-ih-holder-request-spi = { module = "org.eclipse.edc:holder-credential-request-spi", version.ref = "edc" }
 edc-ih-participantcontext-spi = { module = "org.eclipse.edc:participant-context-spi", version.ref = "edc" }
+# the official DCP TCK against IssuerService (issuerservice-tck, #971): the
+# plain bom, as IdentityHub's own issuer TCK test uses
+edc-bom-issuerservice-plain = { module = "org.eclipse.edc:issuerservice-bom", version.ref = "edc" }
+# InMemoryStatefulEntityStore, which the issuer TCK hook needs by name
+edc-control-plane-lib = { module = "org.eclipse.edc:control-plane-lib", version.ref = "edc" }
 edc-bom-issuerservice = { module = "org.eclipse.edc:issuerservice-oauth2-bom", version.ref = "edc" }
 edc-bom-issuerservice-sql = { module = "org.eclipse.edc:issuerservice-feature-sql-bom", version.ref = "edc" }
 edc-ih-api-did = { module = "org.eclipse.edc:did-api", version.ref = "edc" }

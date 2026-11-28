@@ -57,12 +57,19 @@ with an STS account, and saves the credential request the TCK's test
 credentials answer, so the Storage API accepts them.
 
 ```bash
-./scripts/run-eclipse-dcp-tck.sh      # build, run eclipsedataspacetck/dcp-tck-runtime twice, report, clean up
+./scripts/run-eclipse-dcp-tck.sh      # build, run eclipsedataspacetck/dcp-tck-runtime per package, report, clean up
 ```
 
-It runs the Credential Service's two test packages: presentation (19 tests)
-and issuance (35), all passing with dcp-tck 1.2.2. The IssuerService's package
-needs a second launcher with a test attestation source and is not run yet.
+`issuerservice-tck` is a sixth, also never deployed: the IssuerService modules,
+in memory, with what IdentityHub's issuer TCK test sets up
+(`DcpIssuerIssuanceFlowWithDockerTest`): an attestation type `tck-test` that
+always answers, the issuer's participant context, the TCK's holder, the
+MembershipCredential and SensitiveDataCredential definitions, and a hook that
+drops an earlier issuance for a repeated holderPid.
+
+The script runs three test packages: the Credential Service's presentation
+(19 tests) and issuance (35), and the Issuer Service's issuance (41), all
+passing with dcp-tck 1.2.2. The verifier's package is not run.
 `docker-compose.dcp-tck.yml` is standalone, like the DSP TCK's.
 
 ## Running them in the compose stack (#881)
