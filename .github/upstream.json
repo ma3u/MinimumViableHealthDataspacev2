@@ -52,16 +52,16 @@
     },
     {
       "repo": "eclipse-dataspacetck/dcp-tck",
-      "known": "v1.2.1",
+      "known": "v1.2.2",
       "prerelease": false,
-      "where": ".github/workflows/compliance.yml",
+      "where": "nothing yet, see #971",
       "issue": 971
     },
     {
       "repo": "eclipse-dataspacetck/dps-tck",
       "known": "v1.3.3",
       "prerelease": false,
-      "where": ".github/workflows/compliance.yml",
+      "where": "nothing yet, see #971",
       "issue": 971
     },
     {
