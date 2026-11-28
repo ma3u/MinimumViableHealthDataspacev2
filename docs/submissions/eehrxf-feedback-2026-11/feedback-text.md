@@ -14,7 +14,7 @@ I write as a patient using my own health data, as an open-source developer and a
 
 7. Units: make UCUM mandatory for lab values and keep the printed unit as text. The unit decides the LOINC code (Lp(a) mg/dL 10835-7 vs nmol/L 43583-4; HbA1c % 4548-4 vs mmol/mol 59261-8). A Union mapping of printed units to UCUM in the Art. 6(5) terminology service would prevent errors.
 
-8. As a developer, I need named guides and versions. The first implementation guide is due 31 October 2027; the HL7 Europe guides changed under me (laboratory 0.1.1 to 2.1.0, imaging R5 to R4). Please publish it as a versioned FHIR package with an open validator, synthetic test data and a test bed, and national profiles (Art. 10) as packages derived from it. My hub: 148 of 192 resources pass 16 profiles; codes are checked only for shape, as no terminology service is open to test runs.
+8. As a developer, I need named guides and versions. The first implementation guide is due 31 October 2027; the HL7 Europe guides changed under me (laboratory 0.1.1 to 2.1.0, imaging R5 to R4). Please publish it as a versioned FHIR package with an open validator, synthetic test data and a test bed, and national profiles (Art. 10) as packages derived from it. My hub: all 184 of its own resources pass the 13 of 17 profiles it produces (256 of 276 with raw Synthea input); codes are checked only for shape, as no terminology service is open to test runs.
 
 9. Terminology. The annex binds SNOMED GPS, a free subset, not SNOMED CT, and ICD-10, not ICD-11. A Member State that licenses full SNOMED CT, as Germany does, loses codes outside the subset or must map them. Please allow full SNOMED CT where licensed, with GPS as the minimum, and ICD-11 next to ICD-10.
 

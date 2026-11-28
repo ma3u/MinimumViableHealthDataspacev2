@@ -128,12 +128,51 @@ class Config(unittest.TestCase):
         self.assertEqual(act["fhirVersion"], "R4")
         self.assertIn(act["status"], ("draft", "adopted"))
 
+    # The draft's model names: the six annex models and the data groups of Annex X
+    # (Ares(2026)10884928, Annexes IV to X). Annex IX calls its model "DischargeReport",
+    # without the EHDS prefix the others carry; the register keeps the draft's spelling.
+    ANNEX_MODELS = {
+        "Annex IV": ["EHDSPatientSummary"],
+        "Annex V": ["EHDSMedicationPrescription"],
+        "Annex VI": ["EHDSMedicationDispense"],
+        "Annex VII": ["EHDSImagingReport", "EHDSImagingStudy"],
+        "Annex VIII": ["EHDSMedicalTestReport"],
+        "Annex IX": ["DischargeReport"],
+    }
+    ANNEX_X = {
+        "EHDSAddress", "EHDSAdministeredDosage", "EHDSAdvanceDirective", "EHDSAlert",
+        "EHDSAllergyIntolerance", "EHDSAttachment", "EHDSBodyStructure", "EHDSCarePlan",
+        "EHDSCondition", "EHDSCurrentPregnancyStatus", "EHDSDevice", "EHDSDeviceUse",
+        "EHDSDosage", "EHDSEncounter", "EHDSEndpoint", "EHDSHealthProfessional",
+        "EHDSHumanName", "EHDSImmunisation", "EHDSLaboratoryObservation", "EHDSLocation",
+        "EHDSMedicationAdministration", "EHDSMedication", "EHDSMedicationUse",
+        "EHDSObservation", "EHDSOrganisation", "EHDSPatient", "EHDSPregnancyHistory",
+        "EHDSProcedure", "EHDSRelatedPerson", "EHDSServiceRequest", "EHDSSpecimen",
+        "EHDSTelecom", "EHDSTravelHistory",
+    }
+
+    def test_each_category_names_the_annex_title_and_models_of_the_draft(self):
+        cfg = validate.load_config()
+        for c in cfg["categories"]:
+            self.assertEqual(c["annexModels"], self.ANNEX_MODELS[c["annex"]], c["categoryId"])
+            self.assertTrue(c["annexTitle"][0].isupper() and not c["annexTitle"].isupper(), c["annexTitle"])
+
+    def test_every_profile_names_the_draft_model_it_implements(self):
+        cfg = validate.load_config()
+        self.assertEqual(len(self.ANNEX_X), 33)
+        cats = {c["categoryId"]: c for c in cfg["categories"]}
+        for p in cfg["profiles"]:
+            own = {m for cid in p["categories"] for m in cats[cid]["annexModels"]}
+            self.assertIn(p["ehdsModel"], own | self.ANNEX_X, p["profileId"])
+
     def test_mock_carries_the_act_and_the_annexes(self):
         cfg = validate.load_config()
         m = build.mock(build.model(cfg, json.loads(build.REPORT.read_text(encoding="utf-8"))), None)
         self.assertEqual(m["implementingAct"]["reference"], cfg["implementingAct"]["reference"])
         self.assertNotIn("$comment", m["implementingAct"])
         self.assertTrue(all(c["annex"].startswith("Annex ") for c in m["categories"]))
+        self.assertTrue(all(c["annexModels"] for c in m["categories"]))
+        self.assertTrue(all(p["ehdsModel"] for c in m["categories"] for p in c["profiles"]))
 
     def test_every_profile_names_a_known_ig_and_category(self):
         cfg = validate.load_config()

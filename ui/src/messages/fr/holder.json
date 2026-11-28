@@ -206,6 +206,8 @@
   "FHIR writer (Swift)": "Générateur FHIR (Swift)",
   "Synthea sample": "Échantillon Synthea",
   "draft act, Annex {n}": "projet d’acte, annexe {n}",
+  "Draft act model: {model}": "Modèle du projet d’acte : {model}",
+  "Annex title: {title}. Data models: {models}": "Titre de l’annexe : {title}. Modèles de données : {models}",
   "Draft implementing act {ref}": "Projet d’acte d’exécution {ref}",
   "Implementing act {ref}": "Acte d’exécution {ref}",
   "Its Annexes IV to IX define the six categories and require FHIR {version}. It names no HL7 guide: the HL7 Europe guides below are the hub's choice, not the act's.": "Ses annexes IV à IX définissent les six catégories et exigent FHIR {version}. Il ne désigne aucun guide HL7 : les guides HL7 Europe ci-dessous sont le choix du hub, pas celui de l’acte.",

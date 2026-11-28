@@ -26,6 +26,8 @@ interface EEHRxFProfile {
   canonical: string;
   url: string;
   baseResource: string;
+  /** The draft act's data model the profile implements, e.g. EHDSPatient (Annex X). */
+  ehdsModel: string;
   coverage: string;
   tested: number;
   passed: number;
@@ -42,6 +44,9 @@ interface EEHRxFCategory {
   name: string;
   article: string;
   annex: string;
+  /** The annex's own title and logical models in the draft act (#1205). */
+  annexTitle: string;
+  annexModels: string[];
   description: string;
   ehdsDeadline: string;
   ehdsGroup: number;
@@ -102,6 +107,8 @@ export async function GET() {
               c.name AS name,
               coalesce(c.article, '') AS article,
               coalesce(c.annex, '') AS annex,
+              coalesce(c.annexTitle, '') AS annexTitle,
+              coalesce(c.annexModels, []) AS annexModels,
               c.description AS description,
               c.ehdsDeadline AS ehdsDeadline,
               c.ehdsGroup AS ehdsGroup,
@@ -125,6 +132,7 @@ export async function GET() {
               coalesce(p.canonical, '') AS canonical,
               coalesce(p.url, '') AS url,
               p.baseResource AS baseResource,
+              coalesce(p.ehdsModel, '') AS ehdsModel,
               coalesce(p.coverage, 'untested') AS coverage,
               coalesce(p.tested, 0) AS tested,
               coalesce(p.passed, 0) AS passed,
