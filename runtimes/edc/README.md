@@ -46,6 +46,25 @@ agreement, cannot pass; the summary counts them apart. Not in the nightly: its
 result is a finding about Simpl, not a gate for the hub. The findings are in
 #711.
 
+## The official DCP TCK (#971)
+
+`identity-hub-tck` is a fifth launcher, never deployed: the same IdentityHub
+modules as `identity-hub`, in memory, with the hooks IdentityHub's own TCK
+tests install (`e2e-tests/tck-tests` at v1.0.0-RC8). Its one extension,
+`DcpTckHooksExtension`, reads the TCK's scope alias
+(`org.eclipse.dspace.dcp.vc.type`), creates the holder's participant context
+with an STS account, and saves the credential request the TCK's test
+credentials answer, so the Storage API accepts them.
+
+```bash
+./scripts/run-eclipse-dcp-tck.sh      # build, run eclipsedataspacetck/dcp-tck-runtime twice, report, clean up
+```
+
+It runs the Credential Service's two test packages: presentation (19 tests)
+and issuance (35), all passing with dcp-tck 1.2.2. The IssuerService's package
+needs a second launcher with a test attestation source and is not run yet.
+`docker-compose.dcp-tck.yml` is standalone, like the DSP TCK's.
+
 ## Running them in the compose stack (#881)
 
 `docker-compose.jad.yml` runs the five EDC containers on these images, each on

@@ -5,8 +5,8 @@
 # NOT a conformance suite. This is 16 of our own checks driving the IdentityHub
 # Identity API and the IssuerService admin API with curl; it never acts as a
 # DCP protocol peer, and no part of it comes from
-# https://github.com/eclipse-dataspacetck/dcp-tck. Real conformance needs
-# eclipsedataspacetck/dcp-tck-runtime; see discussion #110.
+# https://github.com/eclipse-dataspacetck/dcp-tck. The official TCK runs
+# against IdentityHub in scripts/run-eclipse-dcp-tck.sh (#971).
 #
 # Covers, against those admin APIs:
 #   - DID:web Document Resolution

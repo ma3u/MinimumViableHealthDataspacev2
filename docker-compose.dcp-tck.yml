@@ -1,0 +1,67 @@
+# The official DCP TCK against the hub's IdentityHub (#971).
+#
+# Standalone, not an overlay: its own project and network, everything in
+# memory, so it runs next to the JAD stack and leaves nothing behind.
+#
+#   scripts/run-eclipse-dcp-tck.sh            # build, run, report, clean up
+#
+# identityhub-tck is the hub's IdentityHub with the TCK hooks IdentityHub's own
+# TCK tests install (runtimes/edc/identity-hub-tck): it creates the holder's
+# participant context when it starts. The script then starts dcp-tck once per
+# test package with that context's STS client. dcp-tck answers on
+# 8080: its DID documents, its issuer and its Storage API for the tests.
+name: mvhd-dcp-tck
+
+services:
+  identityhub-tck:
+    image: mvhd/edc-identity-hub-tck:1.0.0-RC8
+    build:
+      context: ./runtimes/edc
+      args:
+        RUNTIME: identity-hub-tck
+        EDC_VERSION: 1.0.0-RC8
+    environment:
+      edc.hostname: "identityhub-tck"
+      edc.component.id: "DCP-compatibility-test"
+      web.http.port: "8181"
+      web.http.path: "/api"
+      web.http.credentials.port: "13131"
+      web.http.credentials.path: "/api/credentials"
+      web.http.identity.port: "15151"
+      web.http.identity.path: "/api/identity"
+      web.http.sts.port: "9292"
+      web.http.sts.path: "/api/sts"
+      web.http.did.port: "7083"
+      web.http.did.path: "/"
+      # as IdentityHub's own TCK tests (DefaultRuntimes.IdentityHub at v1.0.0-RC8)
+      edc.iam.accesstoken.jti.validation: "true"
+      edc.iam.did.web.use.https: "false"
+      edc.encryption.strict: "false"
+      edc.iam.credential.revocation.mimetype: "*/*"
+      edc.did.resolver.cache.expiry: "0"
+      # what the TCK hooks save before the TCK sends its test credentials
+      tck.holder.participant: "holder"
+      tck.holder.did: "did:web:identityhub-tck%3A7083:holder"
+      tck.holder.credential.service: "http://identityhub-tck:13131/api/credentials/v1/participants/holder"
+      tck.issuer.did: "did:web:dcp-tck%3A8080:issuer"
+      tck.correlation.id: "${DCP_TCK_CORRELATION_ID:-mvhd-dcp-tck}"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -s -o /dev/null http://localhost:8181/api/check/health || exit 1",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  # Started by the script with `run`, once per test package; the release
+  # EDC IdentityHub's own TCK tests pin at v1.0.0-RC8 is 1.2.1.
+  dcp-tck:
+    image: eclipsedataspacetck/dcp-tck-runtime:${DCP_TCK_VERSION:-1.2.2}
+    # published for linux/amd64 only; an arm64 laptop runs it emulated
+    platform: linux/amd64
+    profiles: [tck]
+    depends_on:
+      identityhub-tck:
+        condition: service_healthy
