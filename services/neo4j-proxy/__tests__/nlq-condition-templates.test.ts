@@ -1,0 +1,84 @@
+/**
+ * #1167: questions about the patients with one condition. Before
+ * condition_medications and condition_by_gender, "the most prescribed
+ * medications for patients with rheumatoid arthritis" matched top_medications
+ * and answered for every patient, and "patients with rheumatoid arthritis by
+ * gender" matched condition_prevalence, which looked for a condition named
+ * "rheumatoid arthritis by gender" and found none (docs/demos/
+ * nedrex-repo4eu-2027-01-19.md, rehearsal of 28 November 2026).
+ *
+ * The Cypher ran against the seeded compose graph: 19 and 14 of the 21
+ * patients with rheumatoid arthritis take prednisone and ibuprofen, and they
+ * are 11 female and 10 male, as scripts/nedrex/build_cohort.py counts them
+ * in OMOP.
+ */
+import { describe, it, expect, vi } from "vitest";
+
+vi.mock("neo4j-driver", () => ({
+  default: {
+    driver: vi.fn(() => ({ session: vi.fn(), close: vi.fn() })),
+    auth: { basic: vi.fn() },
+    int: vi.fn((n: number) => n),
+    isInt: vi.fn(() => false),
+  },
+}));
+
+const { matchTemplate, QUERY_TEMPLATES } = await import("../src/nlq/engine.js");
+
+const route = (q: string) => {
+  const m = matchTemplate(q);
+  return m && { name: m.template.name, params: m.params };
+};
+
+describe("questions about the patients with a condition (#1167)", () => {
+  it.each([
+    "What are the most prescribed medications for patients with rheumatoid arthritis?",
+    "Which drugs are given to patients with rheumatoid arthritis",
+    "most common medications among people who have rheumatoid arthritis",
+    "What do patients with rheumatoid arthritis take?",
+  ])("routes %j to condition_medications", (q) => {
+    expect(route(q)).toEqual({
+      name: "condition_medications",
+      params: { condition: "rheumatoid arthritis", limit: 10 },
+    });
+  });
+
+  it.each([
+    "Show me patients with rheumatoid arthritis by gender",
+    "patients with rheumatoid arthritis, by sex",
+    "Gender breakdown of patients with rheumatoid arthritis?",
+  ])("routes %j to condition_by_gender", (q) => {
+    expect(route(q)).toEqual({
+      name: "condition_by_gender",
+      params: { condition: "rheumatoid arthritis" },
+    });
+  });
+
+  it("takes a limit from 'top N', never from the condition's name", () => {
+    expect(
+      route("top 3 medications for patients with type 2 diabetes")?.params,
+    ).toEqual({ condition: "type 2 diabetes", limit: 3 });
+    expect(
+      route("medications for patients with type 2 diabetes")?.params,
+    ).toEqual({ condition: "type 2 diabetes", limit: 10 });
+  });
+
+  it.each([
+    ["Patients with rheumatoid arthritis", "condition_prevalence"],
+    ["What are the top medications?", "top_medications"],
+    ["Patients by gender", "patient_by_gender"],
+    ["How many patients are there", "patient_count"],
+  ])("leaves %j to %s", (q, name) => {
+    expect(route(q)?.name).toBe(name);
+  });
+
+  it("counts patients, never lists them", () => {
+    for (const name of ["condition_medications", "condition_by_gender"]) {
+      const t = QUERY_TEMPLATES.find((x) => x.name === name)!;
+      expect(t.cypher).toMatch(/count\((?:DISTINCT )?p\) AS patients/);
+      expect(t.cypher).not.toMatch(/p\.(?:name|birthDate|city|resourceId)/);
+      // The condition is a parameter, never spliced into the text.
+      expect(t.cypher).toContain("toLower($condition)");
+    }
+  });
+});
