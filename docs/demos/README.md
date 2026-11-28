@@ -93,11 +93,13 @@ audio and `narration.json`. The rendered videos are not in the repository.
 on GitHub Pages at
 [ma3u.github.io/MinimumViableHealthDataspacev2/presentations/tractus-x-community-days/](https://ma3u.github.io/MinimumViableHealthDataspacev2/presentations/tractus-x-community-days/).
 "EDC 0.x to 1.0: what changes, and what to plan for", for the Eclipse Tractus-X
-community. Nineteen slides on the data model, the APIs, the catalogue and
-HealthDCAT-AP, onboarding with CFM, the data plane and Data Plane Signaling,
-the three data planes the hub runs (siglet for pull, and push into an attested
-SPE and a Kafka stream on the DataPlane SDK), the RC-to-RC breaks and when to
-migrate, with a checklist the audience can tick. The facts are the ones in
+community. Eighteen slides, about 30 minutes plus questions, on the data model,
+the APIs, the catalogue, onboarding with CFM, the three data planes the hub
+runs (siglet for pull, and push into an attested workspace and a Kafka stream
+on the DataPlane SDK), Data Plane Signaling, the RC-to-RC breaks, what this
+means for Tractus-X EDC (its EDC version on 2026-11-28, and what to do now) and
+when to migrate, with a checklist the audience can tick. The health use cases
+are kept as our examples, not as the subject. The facts are the ones in
 [discussion #1092](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1092)
 and #930. Push and Kafka are marked LOCAL: they run on the compose stack only
 and their ADR is ADR-095 (accepted, still on the data plane branch; the Matchbox ADR is ADR-097); update those slides when they land on main
