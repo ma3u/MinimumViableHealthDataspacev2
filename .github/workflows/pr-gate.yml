@@ -105,6 +105,14 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s scripts/nedrex -p "test_*.py" -v
 
+      # The versioned code mappings in L5 and the committed seed (#1219,
+      # ADR-103): ids, versions, equivalence, coverage of the hub's codes, and
+      # every statement an index seek. No network.
+      - name: Code mapping seed
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s scripts/terminology -p "test_*.py" -v
+
       # The link check that guards the Pages deploy (site-links.yml,
       # pages.yml) fails on a link without the base path, a missing page or a
       # missing anchor (#1277). Its own tests run on every PR, in seconds.

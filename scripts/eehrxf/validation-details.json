@@ -1772,7 +1772,20 @@
    {
     "file": "condition-eu-core__facade__011.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[83]",
+    "origin": "facade-sample.json#entry[77]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Condition.code",
+      "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+     }
+    ]
+   },
+   {
+    "file": "condition-eu-core__facade__012.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[84]",
     "passed": true,
     "issues": [
      {
@@ -2414,7 +2427,7 @@
    {
     "file": "encounter-hdr-eu__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[82]",
+    "origin": "facade-sample.json#entry[83]",
     "passed": true,
     "issues": [
      {
@@ -11378,7 +11391,7 @@
    {
     "file": "epa-lab-observation-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[78]",
+    "origin": "facade-sample.json#entry[79]",
     "passed": false,
     "issues": [
      {
@@ -11436,7 +11449,7 @@
    {
     "file": "epa-lab-observation-de__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[84]",
+    "origin": "facade-sample.json#entry[85]",
     "passed": false,
     "issues": [
      {
@@ -12322,6 +12335,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      },
@@ -12338,6 +12356,11 @@
     "origin": "facade-sample.json#entry[14]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -12358,6 +12381,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      },
@@ -12374,6 +12402,11 @@
     "origin": "facade-sample.json#entry[33]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -12412,6 +12445,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      },
@@ -12430,6 +12468,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      },
@@ -12446,6 +12489,11 @@
     "origin": "facade-sample.json#entry[69]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -12479,7 +12527,7 @@
    {
     "file": "epa-medication-request-de__facade__009.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[79]",
+    "origin": "facade-sample.json#entry[80]",
     "passed": false,
     "issues": [
      {
@@ -12507,7 +12555,7 @@
    {
     "file": "epa-medication-request-de__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[87]",
+    "origin": "facade-sample.json#entry[88]",
     "passed": false,
     "issues": [
      {
@@ -12789,7 +12837,20 @@
    {
     "file": "kds-condition-de__facade__011.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[83]",
+    "origin": "facade-sample.json#entry[77]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Condition.code.coding[1].system",
+      "message": "A definition for CodeSystem 'http://www.orpha.net' could not be found, so the code cannot be validated"
+     }
+    ]
+   },
+   {
+    "file": "kds-condition-de__facade__012.json",
+    "source": "facade",
+    "origin": "facade-sample.json#entry[84]",
     "passed": false,
     "issues": [
      {
@@ -12893,7 +12954,7 @@
    {
     "file": "kds-encounter-de__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[82]",
+    "origin": "facade-sample.json#entry[83]",
     "passed": true,
     "issues": [
      {
@@ -13553,7 +13614,7 @@
    {
     "file": "kds-lab-observation-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[78]",
+    "origin": "facade-sample.json#entry[79]",
     "passed": true,
     "issues": [
      {
@@ -13581,7 +13642,7 @@
    {
     "file": "kds-lab-observation-de__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[84]",
+    "origin": "facade-sample.json#entry[85]",
     "passed": false,
     "issues": [
      {
@@ -14122,6 +14183,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -14133,6 +14199,11 @@
     "origin": "facade-sample.json#entry[14]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -14148,6 +14219,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -14159,6 +14235,11 @@
     "origin": "facade-sample.json#entry[33]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -14187,6 +14268,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -14200,6 +14286,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -14211,6 +14302,11 @@
     "origin": "facade-sample.json#entry[69]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -14234,7 +14330,7 @@
    {
     "file": "kds-medication-request-de__facade__009.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[79]",
+    "origin": "facade-sample.json#entry[80]",
     "passed": true,
     "issues": [
      {
@@ -14247,7 +14343,7 @@
    {
     "file": "kds-medication-request-de__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[87]",
+    "origin": "facade-sample.json#entry[88]",
     "passed": true,
     "issues": [
      {
@@ -14532,7 +14628,7 @@
    {
     "file": "kds-medication-statement-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[91]",
+    "origin": "facade-sample.json#entry[92]",
     "passed": true,
     "issues": []
    }
@@ -14743,7 +14839,7 @@
    {
     "file": "kds-patient-de__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[81]",
+    "origin": "facade-sample.json#entry[82]",
     "passed": true,
     "issues": []
    },
@@ -14867,7 +14963,7 @@
    {
     "file": "kds-procedure-de__facade__002.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[80]",
+    "origin": "facade-sample.json#entry[81]",
     "passed": true,
     "issues": [
      {
@@ -14880,7 +14976,7 @@
    {
     "file": "kds-procedure-de__facade__003.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[88]",
+    "origin": "facade-sample.json#entry[89]",
     "passed": false,
     "issues": [
      {
@@ -15143,6 +15239,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -15154,6 +15255,11 @@
     "origin": "facade-sample.json#entry[14]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -15169,6 +15275,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -15180,6 +15291,11 @@
     "origin": "facade-sample.json#entry[33]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -15208,6 +15324,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -15221,6 +15342,11 @@
     "issues": [
      {
       "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
+     {
+      "severity": "warning",
       "expression": "MedicationRequest.requester",
       "message": "A Reference without an actual reference or identifier should have a display"
      }
@@ -15232,6 +15358,11 @@
     "origin": "facade-sample.json#entry[69]",
     "passed": true,
     "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
+      "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
+     },
      {
       "severity": "warning",
       "expression": "MedicationRequest.requester",
@@ -15255,7 +15386,7 @@
    {
     "file": "medication-request-eu__facade__009.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[79]",
+    "origin": "facade-sample.json#entry[80]",
     "passed": true,
     "issues": [
      {
@@ -15268,7 +15399,7 @@
    {
     "file": "medication-request-eu__facade__010.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[87]",
+    "origin": "facade-sample.json#entry[88]",
     "passed": true,
     "issues": [
      {
@@ -23874,7 +24005,7 @@
    {
     "file": "mio-lab-observation-de__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[78]",
+    "origin": "facade-sample.json#entry[79]",
     "passed": false,
     "issues": [
      {
@@ -23947,7 +24078,7 @@
    {
     "file": "mio-lab-observation-de__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[84]",
+    "origin": "facade-sample.json#entry[85]",
     "passed": false,
     "issues": [
      {
@@ -25368,7 +25499,7 @@
    {
     "file": "observation-results-lab-eu__facade__004.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[78]",
+    "origin": "facade-sample.json#entry[79]",
     "passed": true,
     "issues": [
      {
@@ -25396,7 +25527,7 @@
    {
     "file": "observation-results-lab-eu__facade__005.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[84]",
+    "origin": "facade-sample.json#entry[85]",
     "passed": true,
     "issues": [
      {
@@ -26734,7 +26865,7 @@
    {
     "file": "patient-eu-core__facade__007.json",
     "source": "facade",
-    "origin": "facade-sample.json#entry[81]",
+    "origin": "facade-sample.json#entry[82]",
     "passed": true,
     "issues": []
    },

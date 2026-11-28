@@ -55,7 +55,7 @@
       "files": [
         "scripts/eehrxf/samples/facade-sample.json"
       ],
-      "resources": 92
+      "resources": 93
     },
     "klarbefund": {
       "description": "Golden bundles of the shared FHIR writer (Klarbefund iPhone app and services/epa-ingest)",
@@ -92,7 +92,7 @@
       "resources": 183
     }
   },
-  "inputsDigest": "7e1ff5be7339b9b4",
+  "inputsDigest": "06b7e570d566dadd",
   "profiles": {
     "patient-eu-core": {
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
@@ -222,8 +222,8 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core",
       "ig": "hl7.fhir.eu.base#2.0.1",
       "gate": true,
-      "tested": 52,
-      "passed": 52,
+      "tested": 53,
+      "passed": 53,
       "failed": 0,
       "bySource": {
         "documents": {
@@ -231,8 +231,8 @@
           "passed": 20
         },
         "facade": {
-          "tested": 12,
-          "passed": 12
+          "tested": 13,
+          "passed": 13
         },
         "klarbefund": {
           "tested": 0,
@@ -1057,8 +1057,8 @@
         "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-diagnose/StructureDefinition/Diagnose",
         "ig": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
         "gate": true,
-        "tested": 32,
-        "passed": 31,
+        "tested": 33,
+        "passed": 32,
         "failed": 1,
         "bySource": {
           "documents": {
@@ -1066,8 +1066,8 @@
             "passed": 20
           },
           "facade": {
-            "tested": 12,
-            "passed": 11
+            "tested": 13,
+            "passed": 12
           },
           "klarbefund": {
             "tested": 0,

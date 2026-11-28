@@ -48,7 +48,7 @@
       "data": "Resources the neo4j-proxy FHIR facade serves at /fhir, mapped from fixed graph rows of seeded fictional and synthetic patients.",
       "generatedBy": "services/neo4j-proxy/scripts/export-fhir-facade-samples.ts",
       "files": ["scripts/eehrxf/samples/facade-sample.json"],
-      "resources": 92
+      "resources": 93
     },
     {
       "sourceId": "klarbefund",
@@ -146,9 +146,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "Condition",
-      "tested": 52,
-      "passed": 52,
-      "warnings": 74
+      "tested": 53,
+      "passed": 53,
+      "warnings": 75
     },
     {
       "profileId": "composition-eps-eu",
@@ -181,7 +181,7 @@
       "baseResource": "MedicationRequest",
       "tested": 47,
       "passed": 47,
-      "warnings": 49
+      "warnings": 56
     },
     {
       "profileId": "medication-dispense-eu",
@@ -300,9 +300,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-diagnose/StructureDefinition/Diagnose",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Condition",
-      "tested": 32,
-      "passed": 31,
-      "warnings": 1
+      "tested": 33,
+      "passed": 32,
+      "warnings": 2
     },
     {
       "profileId": "kds-procedure-de",
@@ -357,7 +357,7 @@
       "baseResource": "MedicationRequest",
       "tested": 27,
       "passed": 27,
-      "warnings": 27
+      "warnings": 34
     },
     {
       "profileId": "kds-medication-statement-de",

@@ -1206,6 +1206,7 @@ These relationships preserve bidirectional traceability and transformation prove
 - `active: Boolean!`
 - `effectiveTime: Date`
 - `moduleId: Long`
+- `snomedGps: Boolean`, `snomedGpsRelease: String`: whether the concept is in the SNOMED CT Global Patient Set, and the GPS release checked (`20200930`, HL7 THO's enumeration). Absent means nobody checked (#1219, ADR-103)
 
 **Indexes:**
 
@@ -1247,7 +1248,9 @@ CREATE CONSTRAINT loinc_code IF NOT EXISTS FOR (lc:LoincCode) REQUIRE lc.loincNu
 - `description: String!`
 - `category: String`
 - `subcategory: String`
-- `version: String` — ICD-10-CM, ICD-10-WHO
+- `edition: String`: the edition the graph means, `WHO` (WHO ICD-10) or `CM` (ICD-10-CM), with `system` to match (#1219, ADR-103)
+- `inWhoIcd10`, `inIcd10Cm: Boolean`: whether tx.fhir.org knows the code in each edition, checked on `editionCheckedOn`. One node per code, so E11.9, which both define, is one node
+- `version: String`: legacy, the synthetic seed's `ICD-10-WHO`; read `edition`
 
 **Indexes:**
 
@@ -1270,6 +1273,40 @@ CREATE CONSTRAINT icd10_code IF NOT EXISTS FOR (icd:ICD10Code) REQUIRE icd.code 
 
 ```cypher
 CREATE CONSTRAINT rxnorm_rxcui IF NOT EXISTS FOR (rx:RxNormConcept) REQUIRE rx.rxcui IS UNIQUE;
+```
+
+---
+
+#### `CodeMapping`, `AtcCode`, `EdqmDoseForm`, `OrphaCode` (#1219, ADR-103)
+
+Art. 6 of the draft EEHRxF implementing act keeps a mapped code beside the
+original, with both versions, the equivalence and who validated it. One
+`CodeMapping` node per mapping; `scripts/terminology/build_code_mappings.py`
+writes them to `neo4j/seed-code-mappings.cypher` from RxNorm's ATC property,
+EDQM and ATC as tx.fhir.org serves them, and Orphanet's nomenclature. The FHIR
+facade adds the target as a later coding (ATC after RxNorm, the Orphacode after
+SNOMED CT) and the EDQM dose form as `Medication.form`; the original stays first.
+
+**`CodeMapping`**:
+
+- `mappingId: String!`: `rxnorm:314076->atc:C09AA03@2026`, the target version included, so a new release adds a node
+- `sourceSystem`, `sourceVersion`, `sourceCode`, `sourceDisplay: String`
+- `targetSystem`, `targetVersion`, `targetCode`, `targetDisplay: String`
+- `targetElement: String`: `Medication.form` for an EDQM dose form, absent for a second coding
+- `equivalence: String`: R4 ConceptMap, `equivalent`, `wider` (the target means more), `narrower`, `inexact`
+- `mappedBy: String`: where the mapping comes from; `validatedBy: String`, `validatedOn: Date`: what checked it
+- `reviewStatus: String`: `unreviewed` until a terminologist has
+
+**`AtcCode`** `{code, display, system, version, level}`, **`EdqmDoseForm`** `{code, display, system, version}`, **`OrphaCode`** `{code, display, system, version, disorderType}`.
+
+**Indexes:**
+
+```cypher
+CREATE CONSTRAINT code_mapping_id IF NOT EXISTS FOR (cm:CodeMapping) REQUIRE cm.mappingId IS UNIQUE;
+CREATE INDEX code_mapping_source IF NOT EXISTS FOR (cm:CodeMapping) ON (cm.sourceSystem, cm.sourceCode);
+CREATE CONSTRAINT atc_code IF NOT EXISTS FOR (a:AtcCode) REQUIRE a.code IS UNIQUE;
+CREATE CONSTRAINT edqm_dose_form_code IF NOT EXISTS FOR (f:EdqmDoseForm) REQUIRE f.code IS UNIQUE;
+CREATE CONSTRAINT orpha_code IF NOT EXISTS FOR (o:OrphaCode) REQUIRE o.code IS UNIQUE;
 ```
 
 ---
@@ -1342,6 +1379,14 @@ CREATE CONSTRAINT nedrex_drug_id IF NOT EXISTS FOR (ndr:NeDRexDrug) REQUIRE ndr.
 ```cypher
 (:RxNormConcept)-[:HAS_INGREDIENT]->(:RxNormConcept)
 (:RxNormConcept)-[:HAS_DOSE_FORM]->(:RxNormConcept)
+```
+
+#### Code Mappings (#1219, ADR-103)
+
+```cypher
+(:CodeMapping)-[:FROM_CODE]->(:RxNormConcept|SnomedConcept)
+(:CodeMapping)-[:TO_CODE]->(:AtcCode|EdqmDoseForm|OrphaCode)
+(:RxNormConcept)-[:HAS_DOSE_FORM]->(:RxNormConcept {tty: 'DF'})   // the EDQM mapping starts from the dose form
 ```
 
 #### NeDRex Disorders and Indications (#1167)

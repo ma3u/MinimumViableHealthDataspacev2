@@ -569,10 +569,12 @@ Layer 4 - OMOP CDM Research:
   (:OMOPProcedureOccurrence {procedureOccurrenceId, procedureConceptId})
 
 Layer 5 - Ontology:
-  (:SnomedConcept {conceptId, display, omopConceptId})
+  (:SnomedConcept {conceptId, display, omopConceptId, snomedGps})
   (:LoincCode {loincNumber, display})
-  (:ICD10Code {code, display})
+  (:ICD10Code {code, display, edition})   edition is 'WHO' or 'CM'.
   (:RxNormConcept {rxcui, display, omopConceptId})
+  (:AtcCode {code, display}), (:EdqmDoseForm {code, display}), (:OrphaCode {code, display})
+  (:CodeMapping {sourceSystem, sourceCode, targetSystem, targetCode, equivalence})
 
 Key relationships:
   (:Patient)-[:HAS_ENCOUNTER]->(:Encounter)
@@ -583,6 +585,8 @@ Key relationships:
   (:Condition)-[:CODED_BY]->(:SnomedConcept)
   (:Observation)-[:CODED_BY]->(:LoincCode)
   (:MedicationRequest)-[:CODED_BY]->(:RxNormConcept)
+  (:CodeMapping)-[:FROM_CODE]->(:RxNormConcept|SnomedConcept), (:CodeMapping)-[:TO_CODE]->(:AtcCode|EdqmDoseForm|OrphaCode)
+  (:RxNormConcept)-[:HAS_DOSE_FORM]->(:RxNormConcept)
   (:OMOPPerson)-[:MAPPED_FROM]->(:Patient)
   (:OMOPConditionOccurrence)-[:CODED_BY]->(:SnomedConcept)
   (:Participant)-[:OFFERS]->(:DataProduct)-[:GOVERNED_BY]->(:OdrlPolicy)

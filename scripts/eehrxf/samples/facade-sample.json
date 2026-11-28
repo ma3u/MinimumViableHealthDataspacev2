@@ -844,6 +844,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "2123111"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "R03AC02",
+                  "display": "salbutamol"
                 }
               ],
               "text": "Salbutamol 100 mcg inhaler"
@@ -863,7 +869,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "11107000",
+                  "display": "Pressurised inhalation, suspension"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -917,6 +933,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "314076"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "C09AA03",
+                  "display": "lisinopril"
                 }
               ],
               "text": "Lisinopril 10 mg oral tablet"
@@ -936,7 +958,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -1935,6 +1967,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "313988"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "C03CA01",
+                  "display": "furosemide"
                 }
               ],
               "text": "Furosemide 40 mg oral tablet"
@@ -1954,7 +1992,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -2008,6 +2056,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "314077"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "C09AA03",
+                  "display": "lisinopril"
                 }
               ],
               "text": "Lisinopril 20 mg oral tablet"
@@ -2027,7 +2081,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -3121,6 +3185,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "966221"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "H03AA01",
+                  "display": "levothyroxine sodium"
                 }
               ],
               "text": "Levothyroxine 50 mcg Tab"
@@ -3140,7 +3210,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -3660,6 +3740,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "1545658"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "A10BK03",
+                  "display": "empagliflozin"
                 }
               ],
               "text": "Empagliflozin 10 mg Oral Tab"
@@ -3679,7 +3765,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "10219000",
+                  "display": "Tablet"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -3740,6 +3836,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "311041"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "A10AE04",
+                  "display": "insulin glargine"
                 }
               ],
               "text": "Insulin Glargine 100 U/mL"
@@ -3759,7 +3861,17 @@
                   ]
                 }
               }
-            ]
+            ],
+            "form": {
+              "coding": [
+                {
+                  "system": "http://standardterms.edqm.eu",
+                  "version": "5 February 2025",
+                  "code": "11201000",
+                  "display": "Solution for injection"
+                }
+              ]
+            }
           }
         ],
         "status": "active",
@@ -3928,6 +4040,12 @@
                 {
                   "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
                   "code": "2551"
+                },
+                {
+                  "system": "http://www.whocc.no/atc",
+                  "version": "2026",
+                  "code": "J01MA02",
+                  "display": "ciprofloxacin"
                 }
               ],
               "text": "Ciprofloxacin 500 mg Oral Tab"
@@ -4077,6 +4195,53 @@
             }
           ],
           "text": "Acute viral pharyngitis (disorder)"
+        },
+        "subject": {
+          "reference": "Patient/loader-pat-0001"
+        },
+        "onsetDateTime": "2019-04-02T10:00:00+02:00",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "http://neo4j-proxy:9090/fhir/Condition/loader-cond-0002",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "loader-cond-0002",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "56717001"
+            },
+            {
+              "system": "http://www.orpha.net",
+              "version": "2026-06-23",
+              "code": "3389",
+              "display": "Tuberculosis"
+            }
+          ],
+          "text": "Tuberculosis (disorder)"
         },
         "subject": {
           "reference": "Patient/loader-pat-0001"

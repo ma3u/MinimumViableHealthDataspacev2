@@ -15,8 +15,8 @@
           "name": "Condition (MII KDS Diagnose)",
           "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-diagnose/StructureDefinition/Diagnose",
           "baseResource": "Condition",
-          "tested": 32,
-          "passed": 31,
+          "tested": 33,
+          "passed": 32,
           "failed": 1,
           "coverage": "partial",
           "topIssues": [
@@ -167,8 +167,8 @@
   "summary": {
     "guides": 3,
     "profiles": 8,
-    "resourcesTested": 150,
-    "resourcesPassed": 146,
+    "resourcesTested": 151,
+    "resourcesPassed": 147,
     "passRatePercent": 97
   }
 }

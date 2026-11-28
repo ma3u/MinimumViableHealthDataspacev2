@@ -18,6 +18,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import neo4j from "neo4j-driver";
 import {
+  CODE_MAPPING_QUERY,
+  mappableCodes,
+  mappedCodingOf,
+} from "../src/code-mappings.js";
+import { RXNORM, toFhirResource } from "../src/fhir-resource.js";
+import {
   facadeSample,
   sampleText,
   type GraphRows,
@@ -112,6 +118,20 @@ const LOADER_SHAPED: GraphRows["patients"][number] = {
         display: "Acute viral pharyngitis (disorder)",
         system: "http://snomed.info/sct",
         status: "resolved",
+      },
+    },
+    {
+      // A rare disease in Orphanet's sense, so the sample carries an
+      // Orphacode beside the SNOMED CT code (#1219).
+      type: "Condition",
+      properties: {
+        id: "loader-cond-0002",
+        name: "Tuberculosis (disorder)",
+        onsetDate: "2019-04-02T10:00:00+02:00",
+        code: "56717001",
+        display: "Tuberculosis (disorder)",
+        system: "http://snomed.info/sct",
+        status: "active",
       },
     },
     {
@@ -311,11 +331,31 @@ async function main() {
       }
       rows.patients.push({ patient: plainProps(node.properties), records });
     }
+    rows.patients.push(LOADER_SHAPED, SPARSE);
+    // The CodeMappings for every code the sample carries, read as the
+    // facade reads them (code-mappings.ts), so the sample shows the ATC,
+    // EDQM and Orphacode codings the validator has to accept (#1219).
+    const resources = rows.patients.flatMap(({ records }) =>
+      records.map((r) => toFhirResource(r.type, r.properties)),
+    );
+    const mapped = await session.executeRead((tx) =>
+      tx.run(CODE_MAPPING_QUERY, {
+        codes: mappableCodes(resources),
+        rxnorm: RXNORM,
+      }),
+    );
+    rows.mappings = mapped.records
+      .map((r) => mappedCodingOf((k) => r.get(k)))
+      .filter((m) => m !== undefined)
+      .sort((a, b) =>
+        `${a.sourceSystem}|${a.sourceCode}|${a.element}|${a.code}`.localeCompare(
+          `${b.sourceSystem}|${b.sourceCode}|${b.element}|${b.code}`,
+        ),
+      );
   } finally {
     await session.close();
     await driver.close();
   }
-  rows.patients.push(LOADER_SHAPED, SPARSE);
 
   writeFileSync(
     join(OUT, "facade", "graph-rows.json"),
