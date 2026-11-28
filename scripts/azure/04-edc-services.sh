@@ -83,6 +83,10 @@ az containerapp create \
   --secrets "pg-flex-password=${EDC_DB_PW}" "vault-token=${VAULT_SVC_TOKEN}" \
   --env-vars \
     "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/controlplane${EDC_DB_SUFFIX}?sslmode=${PG_SSLMODE}" \
+    "EDC_FEATURE_PERSISTENCE=postgres" \
+    "EDC_FEATURE_VAULT=hashicorp" \
+    "EDC_FEATURE_STATEMACHINE=task" \
+    "EDC_FEATURE_EVENTS=nats" \
     "EDC_DATASOURCE_DEFAULT_USER=${PG_ADMIN}" \
     "EDC_DATASOURCE_DEFAULT_PASSWORD=secretref:pg-flex-password" \
     "JAVA_TOOL_OPTIONS=${EDC_CP_POOL_OPTS} ${EDC_JVM_HEAP_OPTS}" \
@@ -159,6 +163,9 @@ az containerapp create \
   --secrets "pg-flex-password=${EDC_DB_PW}" "vault-token=${VAULT_SVC_TOKEN}" \
   --env-vars \
     "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/identityhub${EDC_DB_SUFFIX}?sslmode=${PG_SSLMODE}" \
+    "EDC_FEATURE_PERSISTENCE=postgres" \
+    "EDC_FEATURE_VAULT=hashicorp" \
+    "EDC_FEATURE_EVENTS=nats" \
     "EDC_DATASOURCE_DEFAULT_USER=${PG_ADMIN}" \
     "EDC_DATASOURCE_DEFAULT_PASSWORD=secretref:pg-flex-password" \
     "JAVA_TOOL_OPTIONS=${EDC_POOL_OPTS} ${EDC_JVM_HEAP_OPTS}" \
@@ -200,6 +207,9 @@ az containerapp create \
   --secrets "pg-flex-password=${EDC_DB_PW}" "vault-token=${VAULT_SVC_TOKEN}" \
   --env-vars \
     "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/issuerservice${EDC_DB_SUFFIX}?sslmode=${PG_SSLMODE}" \
+    "EDC_FEATURE_PERSISTENCE=postgres" \
+    "EDC_FEATURE_VAULT=hashicorp" \
+    "EDC_FEATURE_EVENTS=nats" \
     "EDC_DATASOURCE_DEFAULT_USER=${PG_ADMIN}" \
     "EDC_DATASOURCE_DEFAULT_PASSWORD=secretref:pg-flex-password" \
     "JAVA_TOOL_OPTIONS=${EDC_POOL_OPTS} ${EDC_JVM_HEAP_OPTS}" \

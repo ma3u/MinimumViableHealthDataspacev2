@@ -68,3 +68,6 @@
 - 2026-11-28 · `runbooks/cfm-fork.md`: Azure runs CFM `v0.1.0-mvhd.1` (#1285 step 9):
   `compensation_type` added to the `cfm` database by a one-shot job, the three apps
   rolled, seeded, `check-onboarding` 10/0.
+- 2026-11-28 · `runbooks/edc-1-on-azure.md`: RC9 prepared on RC8 (#1299): the
+  `edc.feature.*` keys set in compose, the TCK compose and the Azure app settings;
+  RC8 suites unchanged with them.

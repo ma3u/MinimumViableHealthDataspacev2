@@ -92,11 +92,19 @@ need_tag() {
 # keeps them (measured with the controlplane image's own java, 2026-10-28).
 # The list is ui/src/content/trusted-issuers.json; trusted-issuers.test.ts
 # keeps the two equal (#710).
+# EDC_FEATURE_*: from RC9 EDC loads its SQL, HashiCorp Vault and NATS task
+# extensions only when these select them, and starts on in-memory stores and
+# vault without an error when they are missing (Connector #6277 to #6280,
+# #1299). RC8 ignores them.
 settings() {
   case "$1" in
     controlplane) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-controlplane:${EDC1_TAG}
 DB=controlplane${EDC_DB_SUFFIX}
+EDC_FEATURE_PERSISTENCE=postgres
+EDC_FEATURE_VAULT=hashicorp
+EDC_FEATURE_STATEMACHINE=task
+EDC_FEATURE_EVENTS=nats
 EDC_POLICY_VALIDATION_ENABLED=true
 PROBES=edc
 EDC_HOSTNAME=${CONTROLPLANE_APP}
@@ -136,6 +144,9 @@ EOF
     identityhub) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-identity-hub:${EDC1_TAG}
 DB=identityhub${EDC_DB_SUFFIX}
+EDC_FEATURE_PERSISTENCE=postgres
+EDC_FEATURE_VAULT=hashicorp
+EDC_FEATURE_EVENTS=nats
 PORTS=7082 7083 7084 7085
 EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/json
 EDC_HOSTNAME=${IDENTITYHUB_APP}
@@ -161,6 +172,9 @@ EOF
     issuerservice) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-issuerservice:${EDC1_TAG}
 DB=issuerservice${EDC_DB_SUFFIX}
+EDC_FEATURE_PERSISTENCE=postgres
+EDC_FEATURE_VAULT=hashicorp
+EDC_FEATURE_EVENTS=nats
 MEMBERSHIP_DB=issuerservice${EDC_DB_SUFFIX}
 PORTS=9999 10011 10012 10015 10016
 EDC_HOSTNAME=${ISSUER_APP}

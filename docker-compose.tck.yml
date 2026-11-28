@@ -42,6 +42,11 @@ services:
         condition: service_started
     environment:
       # as EDC's VirtualDspTckDockerTest at v1.0.0-RC5, with compose hostnames
+      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
+      # without them RC9 starts on in-memory stores and vault without an error.
+      # RC8 ignores the keys.
+      edc.feature.persistence: "postgres"
+      edc.feature.statemachine: "task"
       edc.participant.id: "participantContextId"
       edc.hostname: "controlplane-tck"
       edc.component.id: "DSP-compatibility-test"

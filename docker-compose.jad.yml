@@ -307,6 +307,13 @@ services:
         EDC_VERSION: 1.0.0-RC8
     container_name: health-dataspace-controlplane
     environment:
+      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
+      # without them RC9 starts on in-memory stores and vault without an error.
+      # RC8 ignores the keys.
+      edc.feature.persistence: "postgres"
+      edc.feature.vault: "hashicorp"
+      edc.feature.statemachine: "task"
+      edc.feature.events: "nats"
       # Base config
       edc.hostname: "controlplane"
       edc.vault.hashicorp.url: "http://vault:8200"
@@ -552,6 +559,12 @@ services:
     env_file:
       - ./jad/identityhub.env
     environment:
+      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
+      # without them RC9 starts on in-memory stores and vault without an error.
+      # RC8 ignores the keys.
+      edc.feature.persistence: "postgres"
+      edc.feature.vault: "hashicorp"
+      edc.feature.events: "nats"
       edc.datasource.default.url: "jdbc:postgresql://postgres:5432/identityhub_v1"
     ports:
       - "11005:7081" # Identity API (external port from planning doc)
@@ -601,6 +614,12 @@ services:
     env_file:
       - ./jad/issuerservice.env
     environment:
+      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
+      # without them RC9 starts on in-memory stores and vault without an error.
+      # RC8 ignores the keys.
+      edc.feature.persistence: "postgres"
+      edc.feature.vault: "hashicorp"
+      edc.feature.events: "nats"
       edc.datasource.default.url: "jdbc:postgresql://postgres:5432/issuerservice_v1"
       # As on Azure (migrate-edc-to-v1.sh): the membership store moves too.
       edc.datasource.membership.url: "jdbc:postgresql://postgres:5432/issuerservice_v1"
@@ -661,6 +680,12 @@ services:
     env_file:
       - ./jad/issuerservice.env
     environment: &test-issuer-env
+      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
+      # without them RC9 starts on in-memory stores and vault without an error.
+      # RC8 ignores the keys.
+      edc.feature.persistence: "postgres"
+      edc.feature.vault: "hashicorp"
+      edc.feature.events: "nats"
       edc.hostname: "simpl-ga-issuer"
       edc.datasource.default.url: "jdbc:postgresql://postgres:5432/simplga_v1"
       edc.datasource.default.user: "simplga"
