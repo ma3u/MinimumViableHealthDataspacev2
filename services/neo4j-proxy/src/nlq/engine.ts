@@ -62,6 +62,19 @@ interface QueryTemplate {
   everySpe?: boolean;
 }
 
+/**
+ * A Patient with a Condition whose name contains $condition, held directly or
+ * through an Encounter (the two paths GET /fhir/Patient/:id/$everything
+ * follows). Fixed text: the condition is a parameter.
+ */
+const HAS_CONDITION_LIKE = `(EXISTS {
+               MATCH (p)-[:HAS_CONDITION]->(c:Condition)
+               WHERE toLower(coalesce(c.display, c.name, '')) CONTAINS toLower($condition)
+             } OR EXISTS {
+               MATCH (p)-[:HAS_ENCOUNTER]->(:Encounter)-[:HAS_CONDITION]->(c:Condition)
+               WHERE toLower(coalesce(c.display, c.name, '')) CONTAINS toLower($condition)
+             })`;
+
 export const QUERY_TEMPLATES: QueryTemplate[] = [
   // Which SPEs the caller reaches. Answered by every SPE itself, through the
   // federated path (everySpe), so the answer counts what each one holds.
@@ -88,6 +101,59 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
     cypher: "MATCH (p:Patient) RETURN count(p) AS patientCount",
     extractParams: () => ({}),
     description: "Count total patients in the knowledge graph",
+  },
+  // A question about the patients with one condition (#1167). Before the
+  // templates for all patients: "the most prescribed medications for patients
+  // with rheumatoid arthritis" matched top_medications and answered for
+  // everyone, and "patients with rheumatoid arthritis by gender" matched
+  // condition_prevalence, which looked for a condition named "rheumatoid
+  // arthritis by gender" and found none.
+  {
+    name: "condition_medications",
+    patterns: [
+      /(?:medications|drugs|prescriptions|medicines)\b.*?\b(?:for|of|in|among|taken by|given to) (?:the )?(?:patients|people|persons) (?:with|who have|diagnosed with) (.+?)\s*\??$/i,
+      /(?:patients|people|persons) (?:with|who have) (.+?),? (?:take|are prescribed|receive)\b/i,
+    ],
+    cypher: `MATCH (p:Patient)
+             WHERE ${HAS_CONDITION_LIKE}
+             WITH collect(p) AS cohort
+             UNWIND cohort AS p
+             CALL (p) {
+               MATCH (p)-[:HAS_MEDICATION_REQUEST|HAS_MEDICATION]->(m:MedicationRequest)
+               RETURN m
+               UNION
+               MATCH (p)-[:HAS_ENCOUNTER]->(:Encounter)-[:HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
+               RETURN m
+             }
+             RETURN coalesce(m.display, m.name) AS medication,
+                    count(DISTINCT p) AS patients, size(cohort) AS cohort
+             ORDER BY patients DESC, medication
+             LIMIT $limit`,
+    extractParams: (match, question) => {
+      // "top 5": a number in the condition ("type 2 diabetes") is no limit.
+      const numMatch = question.match(/\btop (\d+)\b/i);
+      return {
+        condition: (match[1] || "").trim(),
+        limit: neo4j.int(numMatch ? parseInt(numMatch[1]) : 10),
+      };
+    },
+    description:
+      "Most prescribed medications among the patients with a condition, by patients",
+    graphLayers: ["L3"],
+  },
+  {
+    name: "condition_by_gender",
+    patterns: [
+      /(?:patients|people|persons) (?:with|who have|diagnosed with) (.+?),? (?:by|per|grouped by|split by|broken down by) (?:gender|sex)\s*\??$/i,
+      /(?:gender|sex) (?:breakdown|distribution|split) (?:of|for|among|in) (?:the )?(?:patients|people|persons) (?:with|who have) (.+?)\s*\??$/i,
+    ],
+    cypher: `MATCH (p:Patient)
+             WHERE ${HAS_CONDITION_LIKE}
+             RETURN coalesce(p.gender, 'unknown') AS gender, count(p) AS patients
+             ORDER BY patients DESC, gender`,
+    extractParams: (match) => ({ condition: (match[1] || "").trim() }),
+    description: "The patients with a condition, by gender",
+    graphLayers: ["L3"],
   },
   {
     name: "patient_by_gender",

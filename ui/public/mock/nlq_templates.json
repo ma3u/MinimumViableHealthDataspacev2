@@ -6,6 +6,18 @@
       "examplePatterns": ["how many patients"]
     },
     {
+      "name": "condition_medications",
+      "description": "Most prescribed medications among the patients with a condition, by patients",
+      "examplePatterns": [
+        "most prescribed medications for patients with rheumatoid arthritis"
+      ]
+    },
+    {
+      "name": "condition_by_gender",
+      "description": "The patients with a condition, by gender",
+      "examplePatterns": ["patients with rheumatoid arthritis by gender"]
+    },
+    {
       "name": "patient_by_gender",
       "description": "Patient count by gender",
       "examplePatterns": ["patients by gender"]

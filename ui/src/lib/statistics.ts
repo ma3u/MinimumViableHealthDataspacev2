@@ -18,6 +18,8 @@ const STATISTICAL_TEMPLATES = [
   "top_conditions",
   "top_medications",
   "condition_prevalence",
+  "condition_medications",
+  "condition_by_gender",
   "encounters_by_type",
   "omop_cohort_stats",
   "age_distribution",

@@ -42,16 +42,18 @@ python3 -I scripts/nedrex/build_cohort.py mondo.0008383 --run
 It prints the counts as a processing environment would release them, any count below 5 shown
 as `<5`. Show the printed JSON, not the terminal history; the counts are in the table above.
 
-## Questions that do not work on the query page
+## Follow-up questions on the query page
 
-Rehearsed on 28 November 2026. Type only the question in step 3. These two look natural and
-answer the wrong thing:
+If the NeDRex team asks after step 3, these two answer the cohort on `/query` too. Both
+answered the wrong thing in the rehearsal of 28 November 2026 and have their own templates
+since #1167's fix (`condition_medications`, `condition_by_gender`):
 
 - "What are the most prescribed medications for patients with rheumatoid arthritis?" gives the
-  top 10 for all patients (template `top_medications` ignores the condition).
-- "Show me patients with rheumatoid arthritis by gender" gives no rows.
+  medications by patients in the cohort of 21: prednisone 19, ibuprofen 14, lisinopril 5; the
+  smaller ones show `<5`.
+- "Show me patients with rheumatoid arthritis by gender" gives 11 female and 10 male.
 
-The cohort run of step 7 answers both: 11 female, 10 male, and the two drugs.
+Both agree with the cohort run of step 7, which counts the same patients in OMOP.
 
 ## Say it plainly where the hub stops
 
