@@ -80,6 +80,8 @@ export const LABEL_LAYER: Record<string, number> = {
   Observation: 3,
   MedicationRequest: 3,
   Procedure: 3,
+  Immunization: 3,
+  DiagnosticReport: 3,
   // #1217 (ADR-104): who and what produced a record
   Practitioner: 3,
   PractitionerRole: 3,
@@ -271,6 +273,8 @@ export const NODE_DISPLAY_NAMES: Record<string, string> = {
   Observation: "Health Measurement",
   MedicationRequest: "Medication",
   Procedure: "Medical Procedure",
+  Immunization: "Vaccination",
+  DiagnosticReport: "Diagnostic Report",
   Practitioner: "Health Professional",
   PractitionerRole: "Professional Role",
   CareOrganization: "Care Provider",
@@ -329,6 +333,9 @@ export const NODE_TOOLTIPS: Record<string, string> = {
   Condition: "FHIR R4 Condition — a diagnosed medical condition",
   Observation: "FHIR R4 Observation — a clinical measurement or lab result",
   MedicationRequest: "FHIR R4 MedicationRequest — a prescribed medication",
+  Immunization: "FHIR R4 Immunization: a vaccination given, with its lot",
+  DiagnosticReport:
+    "FHIR R4 DiagnosticReport: a laboratory, imaging or ECG report and its conclusion",
   Practitioner:
     "FHIR R4 Practitioner: a health professional who performed or prescribed",
   PractitionerRole:
@@ -404,10 +411,12 @@ export const LABEL_SORT_ORDER: Record<string, number> = {
   Observation: 3,
   Procedure: 4,
   MedicationRequest: 5,
-  PractitionerRole: 6,
-  Practitioner: 7,
-  CareOrganization: 8,
-  Device: 9,
+  Immunization: 6,
+  DiagnosticReport: 7,
+  PractitionerRole: 8,
+  Practitioner: 9,
+  CareOrganization: 10,
+  Device: 11,
   // L4 — persons → conditions → measurements → drugs
   OMOPPerson: 0,
   OMOPConditionOccurrence: 1,
@@ -470,6 +479,8 @@ export const LABEL_GROUP: Record<string, string> = {
   Observation: "clinical",
   Procedure: "clinical",
   MedicationRequest: "clinical",
+  Immunization: "clinical",
+  DiagnosticReport: "clinical",
   Practitioner: "clinical",
   PractitionerRole: "clinical",
   CareOrganization: "clinical",
