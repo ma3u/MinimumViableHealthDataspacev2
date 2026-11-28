@@ -74,3 +74,7 @@
 - 2026-11-28 · `runbooks/edc-1-on-azure.md`: the RC gate starts with
   `scripts/check-edc-features.sh --restart` (#1299 step 2), which fails when a
   runtime runs on EDC's in-memory stores or vault.
+
+## 2026-11-28: the off-hours jobs never matched their Berlin hour
+
+The stop job ran at 20:13 Berlin, read 19 and did nothing, so the estate stayed up on a Saturday night (#1282 added the hour gate the day before). The `azure-cli` image has no zone data, so `TZ=Europe/Berlin date` is UTC without an error. The job now installs `tzdata`, and `offhours.sh` fails when Europe/Berlin is not CET or CEST instead of deciding noop.

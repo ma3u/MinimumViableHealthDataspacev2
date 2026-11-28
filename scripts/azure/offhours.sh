@@ -187,8 +187,15 @@ hold_until() {
 # the run that falls in that hour in Berlin acts, so the stack keeps ADR-053's
 # 07:00 to 20:00 Berlin all year. Unset (the workflow, a manual
 # offhours.sh), every hour counts.
+# Without the zone data, TZ=Europe/Berlin falls back to UTC with no error, and
+# the gate never matches: the stop job of 2026-11-28 ran at 20:13 Berlin, saw
+# 19 and did nothing (the azure-cli image ships no tzdata). Fail instead.
 at_berlin_hour() {
   [ -z "${BERLIN_HOUR:-}" ] && return 0
+  case "$(TZ=Europe/Berlin date +%Z)" in
+    CET | CEST) ;;
+    *) error "no time zone data for Europe/Berlin (TZ=Europe/Berlin date says $(TZ=Europe/Berlin date +%Z)): install tzdata"; exit 1 ;;
+  esac
   [ "$(TZ=Europe/Berlin date +%-H)" = "$BERLIN_HOUR" ] && return 0
   log "it is $(TZ=Europe/Berlin date +%R) in Berlin and this run is for ${BERLIN_HOUR}:00: the other UTC run does it"
   return 1
