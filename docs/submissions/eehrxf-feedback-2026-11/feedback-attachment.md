@@ -46,11 +46,11 @@ So the GDPR gives me a copy, but not the structured export and the write access 
 
 **Regulation:** Article 5 of Regulation (EU) 2025/327 gives natural persons the right to insert information into their own EHR, clearly distinguishable as inserted by them or their representative.
 
-**Experience:** my app distinguishes values printed on a lab report, values the person confirmed or corrected, values the person measured, and wearable summaries. OCR-read values carry status `preliminary`; only a lab-issued digital text layer gives `final`. None of this can be expressed with the draft data model, so I use custom extensions (source kind, OCR confidence, source line, verified by patient, original reading, source region).
+**Experience:** my app distinguishes values printed on a lab report, values the person confirmed or corrected, values the person measured, and wearable summaries. OCR-read values carry status `preliminary`; only a lab-issued digital text layer gives `final`. None of this can be expressed with the draft data model, so I use custom extensions (source kind, OCR confidence, source line, verified by patient, original reading, source region). Klarbefund for Mac adds the person's anamnesis: answers on history, symptoms and lifestyle, stored as a FHIR `QuestionnaireResponse` with the person as `author` and linked to the lab values they explain. FHIR R4 allows that author; the draft's `author` and `attester` do not, so the answers have no place in an EEHRxF document that marks them as the person's.
 
 **Request:**
 
-- Add a coded element for the information source, with a Union value set, for example: issued by a provider; digitised by the person from a provider document; measured by the person; device generated; reported by the person. This is what Article 5 asks for: information marked as inserted by the person.
+- Add a coded element for the information source, with a Union value set, for example: issued by a provider; digitised by the person from a provider document; measured by the person; device generated; reported by the person (for example anamnesis answers). This is what Article 5 asks for: information marked as inserted by the person.
 - `performer` = patient, which the draft already allows for an observation, fits a value the person measured. It does not fit a provider's report the person digitised: the provider remains the source of the values, the person only the one who brought them in. The information source element covers both without widening `author`.
 - If the Commission prefers `author`, add EHDSPatient and EHDSRelatedPerson to it in Annex III and the category headers.
 
