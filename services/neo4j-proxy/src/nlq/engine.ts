@@ -576,6 +576,10 @@ Layer 5 - Ontology:
   (:AtcCode {code, display}), (:EdqmDoseForm {code, display}), (:OrphaCode {code, display})
   (:CodeMapping {sourceSystem, sourceCode, targetSystem, targetCode, equivalence})
 
+Who produced a record (Layer 3):
+  (:Practitioner {resourceId, name}), (:PractitionerRole {resourceId, iscoCode, iscoDisplay})
+  (:CareOrganization {resourceId, name, city, country}), (:Device {resourceId, deviceName, emdnCode})
+
 Key relationships:
   (:Patient)-[:HAS_ENCOUNTER]->(:Encounter)
   (:Patient)-[:HAS_CONDITION]->(:Condition)
@@ -587,6 +591,9 @@ Key relationships:
   (:MedicationRequest)-[:CODED_BY]->(:RxNormConcept)
   (:CodeMapping)-[:FROM_CODE]->(:RxNormConcept|SnomedConcept), (:CodeMapping)-[:TO_CODE]->(:AtcCode|EdqmDoseForm|OrphaCode)
   (:RxNormConcept)-[:HAS_DOSE_FORM]->(:RxNormConcept)
+  (:Observation|DiagnosticReport|Immunization)-[:PERFORMED_BY]->(:CareOrganization|PractitionerRole)
+  (:Observation)-[:MEASURED_BY]->(:Device), (:MedicationRequest)-[:PRESCRIBED_BY]->(:PractitionerRole)
+  (:PractitionerRole)-[:PRACTITIONER]->(:Practitioner), (:PractitionerRole)-[:AT_ORGANIZATION]->(:CareOrganization)
   (:OMOPPerson)-[:MAPPED_FROM]->(:Patient)
   (:OMOPConditionOccurrence)-[:CODED_BY]->(:SnomedConcept)
   (:Participant)-[:OFFERS]->(:DataProduct)-[:GOVERNED_BY]->(:OdrlPolicy)

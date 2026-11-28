@@ -8,7 +8,7 @@ import {
   documentUuid,
   type Run,
 } from "./shared";
-import type { ParsedDocument } from "./import";
+import type { ActorLink, ParsedDocument } from "./import";
 
 /**
  * Writes an imported document into layer 3 (#1173), `MERGE` only, in one
@@ -121,6 +121,77 @@ const CODED_BY = (label: string, key: string, alt: string) => `
       MERGE (n)-[:CODED_BY]->(c))
   }`;
 
+/**
+ * Links `node` to the actors of `list` (#1217, ADR-104): each `{key, label,
+ * rel}` names a node the import wrote or found, by its label and key, so
+ * every lookup is an index seek on the label's resourceId constraint.
+ */
+const LINK_ACTORS = (node: string, list: string, row?: string) => `
+  WITH *
+  CALL (${[node, row].filter(Boolean).join(", ")}) {
+    UNWIND ${list} AS a
+    CALL (a) {
+      MATCH (x:Practitioner {resourceId: a.key}) WHERE a.label = 'Practitioner' RETURN x
+      UNION
+      MATCH (x:PractitionerRole {resourceId: a.key}) WHERE a.label = 'PractitionerRole' RETURN x
+      UNION
+      MATCH (x:CareOrganization {resourceId: a.key}) WHERE a.label = 'CareOrganization' RETURN x
+      UNION
+      MATCH (x:Device {resourceId: a.key}) WHERE a.label = 'Device' RETURN x
+    }
+${ACTOR_RELS.map(
+  (rel) =>
+    `    FOREACH (_ IN CASE WHEN a.rel = '${rel}' THEN [1] ELSE [] END | MERGE (${node})-[:${rel}]->(x))`,
+).join("\n")}
+  }`;
+
+const ACTOR_RELS = [
+  "AUTHORED_BY",
+  "CUSTODIAN",
+  "PERFORMED_BY",
+  "PRESCRIBED_BY",
+] as const;
+
+/**
+ * The professionals, organisations and devices a document names, written
+ * once each. ON CREATE only: a document never rewrites a node the hub
+ * already holds (its own Practitioner, read back from its own document).
+ */
+const ACTORS_CYPHER = `
+CALL () {
+  UNWIND [a IN $actors WHERE a.label = 'Practitioner'] AS a
+  MERGE (x:Practitioner {resourceId: a.key})
+    ON CREATE SET x.id = a.key, x.imported = true, x.importedAt = datetime(),
+      x.name = a.name, x.identifier = a.identifier, x.given = a.given,
+      x.family = a.family, x.prefix = a.prefix, x.gender = a.gender
+}
+CALL () {
+  UNWIND [a IN $actors WHERE a.label = 'CareOrganization'] AS a
+  MERGE (x:CareOrganization {resourceId: a.key})
+    ON CREATE SET x.id = a.key, x.imported = true, x.importedAt = datetime(),
+      x.name = a.name, x.identifier = a.identifier, x.typeCode = a.typeCode,
+      x.typeDisplay = a.typeDisplay, x.city = a.city, x.country = a.country
+}
+CALL () {
+  UNWIND [a IN $actors WHERE a.label = 'Device'] AS a
+  MERGE (x:Device {resourceId: a.key})
+    ON CREATE SET x.id = a.key, x.imported = true, x.importedAt = datetime(),
+      x.deviceName = a.name, x.identifier = a.identifier,
+      x.emdnCode = a.emdnCode, x.emdnDisplay = a.emdnDisplay,
+      x.typeText = a.typeText
+}
+CALL () {
+  UNWIND [a IN $actors WHERE a.label = 'PractitionerRole'] AS a
+  MERGE (x:PractitionerRole {resourceId: a.key})
+    ON CREATE SET x.id = a.key, x.imported = true, x.importedAt = datetime(),
+      x.iscoCode = a.iscoCode, x.iscoDisplay = a.iscoDisplay
+  WITH x, a
+  OPTIONAL MATCH (pr:Practitioner {resourceId: a.practitionerKey})
+  OPTIONAL MATCH (co:CareOrganization {resourceId: a.organizationKey})
+  FOREACH (_ IN CASE WHEN pr IS NULL THEN [] ELSE [1] END | MERGE (x)-[:PRACTITIONER]->(pr))
+  FOREACH (_ IN CASE WHEN co IS NULL THEN [] ELSE [1] END | MERGE (x)-[:AT_ORGANIZATION]->(co))
+}`;
+
 const BLOCKS: Block[] = [
   {
     param: "observations",
@@ -137,7 +208,8 @@ const BLOCKS: Block[] = [
       n.referenceText = r.rangeText, n.sourceKind = r.sourceKind,
       n.sourceLine = r.sourceLine, n.sourceRegion = r.sourceRegion`,
     after: `${CODED_BY("LoincCode", "loincNumber", "code")}
-  FOREACH (_ IN CASE WHEN d IS NULL THEN [] ELSE [1] END | MERGE (d)-[:HAS_RESULT]->(n))`,
+  FOREACH (_ IN CASE WHEN d IS NULL THEN [] ELSE [1] END | MERGE (d)-[:HAS_RESULT]->(n))
+  ${LINK_ACTORS("n", "coalesce(r.actors, [])", "r")}`,
   },
   {
     param: "conditions",
@@ -178,7 +250,8 @@ const BLOCKS: Block[] = [
     create: `n.code = r.code, n.medicationCode = r.code, n.codeSystem = r.system,
       n.display = r.display, n.name = r.display, n.status = r.status,
       n.intent = 'order', n.date = r.date`,
-    after: CODED_BY("RxNormConcept", "rxcui", "code"),
+    after: `${CODED_BY("RxNormConcept", "rxcui", "code")}
+  ${LINK_ACTORS("n", "coalesce(r.actors, [])", "r")}`,
   },
   {
     param: "immunizations",
@@ -190,6 +263,7 @@ const BLOCKS: Block[] = [
       n.display = r.display, n.name = r.display, n.status = r.status,
       n.occurrenceDate = r.occurrence, n.lotNumber = r.lot,
       n.performer = r.performer`,
+    after: LINK_ACTORS("n", "coalesce(r.actors, [])", "r"),
   },
   {
     param: "procedures",
@@ -261,6 +335,8 @@ MERGE (prov:Provenance {provenanceId: $provenanceId})
     prov.name = 'Import of ' + $doc.title, prov.documentId = $doc.documentId
 MERGE (prov)-[:SOURCE]->(doc)
 WITH p, doc, prov
+${ACTORS_CYPHER}
+${LINK_ACTORS("doc", "$docActors")}
 CALL (p, prov) {
   UNWIND $reports AS r
   OPTIONAL MATCH (p)-[:HAS_DIAGNOSTIC_REPORT]->(same:DiagnosticReport)
@@ -283,6 +359,8 @@ CALL (p, prov) {
   }
   MERGE (p)-[:HAS_DIAGNOSTIC_REPORT]->(d)
   MERGE (prov)-[:TARGET]->(d)
+  WITH p, prov, r, d
+  ${LINK_ACTORS("d", "coalesce(r.actors, [])", "r")}
   FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET d:OptedOut)
   RETURN head(collect(d)) AS d,
          count(DISTINCT CASE WHEN d.importedAt = datetime() THEN d END) AS reportsCreated,
@@ -306,8 +384,17 @@ export function storeParams(
   const [identifierSystem, ...value] = parsed.meta.documentId.split("|");
   const lab = parsed.lab;
   const summary = parsed.summary;
+  // Who and what produced each record (#1217, ADR-104), by the row's kind.
+  const actorsOf = (kind: ActorLink["kind"], id: string) =>
+    (parsed.links ?? [])
+      .filter((l) => l.kind === kind && l.id === id)
+      .map((l) => ({ key: l.actorKey, label: l.actorLabel, rel: l.rel }));
   return {
     patientId,
+    actors: parsed.actors ?? [],
+    docActors: (parsed.links ?? [])
+      .filter((l) => l.kind === "document")
+      .map((l) => ({ key: l.actorKey, label: l.actorLabel, rel: l.rel })),
     provenanceId,
     importer,
     doc: {
@@ -337,6 +424,7 @@ export function storeParams(
             issued: lab.issued,
             performer: lab.performer,
             conclusion: lab.conclusion,
+            actors: actorsOf("reports", lab.reportId),
           },
         ]
       : [],
@@ -346,6 +434,7 @@ export function storeParams(
       day: datePart(r.effective),
       status: r.status === "preliminary" ? "preliminary" : "final",
       codedIn: "LoincCode",
+      actors: actorsOf("observations", r.id),
     })),
     conditions: (summary?.conditions ?? []).map((c) => ({
       ...c,
@@ -362,11 +451,13 @@ export function storeParams(
         ...m,
         key: m.id,
         codedIn: codedIn(m.system, "RxNormConcept", RXNORM),
+        actors: actorsOf("requests", m.id),
       })),
     immunizations: (summary?.immunizations ?? []).map((i) => ({
       ...i,
       key: i.id,
       day: datePart(i.occurrence),
+      actors: actorsOf("immunizations", i.id),
     })),
     procedures: (summary?.procedures ?? []).map((x) => ({
       ...x,

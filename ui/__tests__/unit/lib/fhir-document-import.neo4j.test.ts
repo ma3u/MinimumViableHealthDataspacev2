@@ -145,6 +145,22 @@ describe.skipIf(!BOLT)("importing FHIR documents into the graph", () => {
     // The content names the patient; the graph keeps its hash only.
     expect(source.content).toBeNull();
 
+    // #1217 (ADR-104): its authors, custodian and the value's performer are
+    // nodes the document and the record link to.
+    const actors = await one(
+      `MATCH (:Provenance {provenanceId: $id})-[:SOURCE]->(d:DocumentReference)
+       RETURN {
+         authors: COUNT { (d)-[:AUTHORED_BY]->(r:PractitionerRole)-[:PRACTITIONER]->(:Practitioner) },
+         custodian: COUNT { (d)-[:CUSTODIAN]->(:CareOrganization) },
+         performers: COUNT { (:Provenance {provenanceId: $id})-[:TARGET]->(:Observation)-[:PERFORMED_BY]->(:Practitioner) }
+       }`,
+      { id: first!.provenanceId },
+    );
+    expect(actors).toEqual({ authors: 2, custodian: 1, performers: 1 });
+    const imported = await one(
+      `RETURN COUNT { (x:Practitioner) WHERE x.imported } + COUNT { (x:PractitionerRole) WHERE x.imported } + COUNT { (x:CareOrganization) WHERE x.imported }`,
+    );
+
     // The same document again: nothing new, two imports, two Provenance.
     const second = await storeDocument(
       "P1",
@@ -154,6 +170,12 @@ describe.skipIf(!BOLT)("importing FHIR documents into the graph", () => {
       run,
     );
     expect(Object.values(second!.created).every((n) => n === 0)).toBe(true);
+    // Each professional and organisation is written once, however often.
+    expect(
+      await one(
+        `RETURN COUNT { (x:Practitioner) WHERE x.imported } + COUNT { (x:PractitionerRole) WHERE x.imported } + COUNT { (x:CareOrganization) WHERE x.imported }`,
+      ),
+    ).toBe(imported);
     expect(second!.imports).toBe(2);
     expect(
       await one(

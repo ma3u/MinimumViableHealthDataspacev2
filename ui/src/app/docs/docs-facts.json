@@ -1496,6 +1496,12 @@
       "file": "ADR-103-code-mappings-are-versioned-nodes-in-l5.md",
       "title": "Code mappings are versioned CodeMapping nodes in L5, the original code stays first",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-104",
+      "file": "ADR-104-who-produced-a-record-is-a-node-in-l3.md",
+      "title": "Who and what produced a record are L3 nodes: Practitioner, PractitionerRole, CareOrganization, Device",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {

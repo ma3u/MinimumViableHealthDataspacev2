@@ -48,7 +48,7 @@
       "data": "Resources the neo4j-proxy FHIR facade serves at /fhir, mapped from fixed graph rows of seeded fictional and synthetic patients.",
       "generatedBy": "services/neo4j-proxy/scripts/export-fhir-facade-samples.ts",
       "files": ["scripts/eehrxf/samples/facade-sample.json"],
-      "resources": 93
+      "resources": 110
     },
     {
       "sourceId": "klarbefund",
@@ -113,9 +113,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/practitioner-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "Practitioner",
-      "tested": 0,
-      "passed": 0,
-      "warnings": 2
+      "tested": 4,
+      "passed": 4,
+      "warnings": 6
     },
     {
       "profileId": "organization-eu-core",
@@ -124,9 +124,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "Organization",
-      "tested": 21,
-      "passed": 21,
-      "warnings": 22
+      "tested": 28,
+      "passed": 28,
+      "warnings": 29
     },
     {
       "profileId": "practitioner-role-eu-core",
@@ -135,9 +135,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "PractitionerRole",
-      "tested": 0,
-      "passed": 0,
-      "warnings": 1
+      "tested": 3,
+      "passed": 3,
+      "warnings": 7
     },
     {
       "profileId": "condition-eu-core",
@@ -181,7 +181,7 @@
       "baseResource": "MedicationRequest",
       "tested": 47,
       "passed": 47,
-      "warnings": 56
+      "warnings": 51
     },
     {
       "profileId": "medication-dispense-eu",
@@ -357,7 +357,7 @@
       "baseResource": "MedicationRequest",
       "tested": 27,
       "passed": 27,
-      "warnings": 34
+      "warnings": 29
     },
     {
       "profileId": "kds-medication-statement-de",

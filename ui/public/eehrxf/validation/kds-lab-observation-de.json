@@ -1493,580 +1493,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[10]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Observation",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.code",
-          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].high",
-          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].low",
-          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.value.ofType(Quantity)",
-          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Observation",
-        "id": "obs-p1-2089-1-2024-09-12",
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
-          ]
-        },
-        "identifier": [
-          {
-            "type": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
-                  "code": "OBI",
-                  "display": "Observation Instance Identifier"
-                }
-              ]
-            },
-            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
-            "value": "obs-p1-2089-1-2024-09-12",
-            "assigner": {
-              "display": "Minimum Viable Health Dataspace FHIR facade"
-            }
-          }
-        ],
-        "status": "final",
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                "code": "laboratory",
-                "display": "Laboratory"
-              },
-              {
-                "system": "http://loinc.org",
-                "code": "26436-6",
-                "display": "Laboratory studies (set)"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://loinc.org",
-              "code": "2089-1"
-            }
-          ],
-          "text": "Cholesterol in LDL [Mass/volume] in Serum or Plasma"
-        },
-        "subject": {
-          "reference": "Patient/P1"
-        },
-        "effectiveDateTime": "2024-09-12T08:30:00Z",
-        "performer": [
-          {
-            "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
-          }
-        ],
-        "valueQuantity": {
-          "value": 158,
-          "unit": "mg/dL",
-          "system": "http://unitsofmeasure.org",
-          "code": "mg/dL"
-        },
-        "referenceRange": [
-          {
-            "low": {
-              "value": 0,
-              "unit": "mg/dL",
-              "system": "http://unitsofmeasure.org",
-              "code": "mg/dL"
-            },
-            "high": {
-              "value": 116,
-              "unit": "mg/dL",
-              "system": "http://unitsofmeasure.org",
-              "code": "mg/dL"
-            },
-            "text": "0 - 116 mg/dL (as printed on the report)"
-          }
-        ]
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[11]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Observation",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.code",
-          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].high",
-          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].low",
-          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.value.ofType(Quantity)",
-          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Observation",
-        "id": "obs-p1-2089-1-2025-01-20",
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
-          ]
-        },
-        "identifier": [
-          {
-            "type": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
-                  "code": "OBI",
-                  "display": "Observation Instance Identifier"
-                }
-              ]
-            },
-            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
-            "value": "obs-p1-2089-1-2025-01-20",
-            "assigner": {
-              "display": "Minimum Viable Health Dataspace FHIR facade"
-            }
-          }
-        ],
-        "status": "final",
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                "code": "laboratory",
-                "display": "Laboratory"
-              },
-              {
-                "system": "http://loinc.org",
-                "code": "26436-6",
-                "display": "Laboratory studies (set)"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://loinc.org",
-              "code": "2089-1"
-            }
-          ],
-          "text": "Cholesterol in LDL [Mass/volume] in Serum or Plasma"
-        },
-        "subject": {
-          "reference": "Patient/P1"
-        },
-        "effectiveDateTime": "2025-01-20T08:30:00Z",
-        "performer": [
-          {
-            "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
-          }
-        ],
-        "valueQuantity": {
-          "value": 149,
-          "unit": "mg/dL",
-          "system": "http://unitsofmeasure.org",
-          "code": "mg/dL"
-        },
-        "referenceRange": [
-          {
-            "low": {
-              "value": 0,
-              "unit": "mg/dL",
-              "system": "http://unitsofmeasure.org",
-              "code": "mg/dL"
-            },
-            "high": {
-              "value": 116,
-              "unit": "mg/dL",
-              "system": "http://unitsofmeasure.org",
-              "code": "mg/dL"
-            },
-            "text": "0 - 116 mg/dL (as printed on the report)"
-          }
-        ]
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[28]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Observation",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.code",
-          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].high",
-          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].low",
-          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.value.ofType(Quantity)",
-          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Observation",
-        "id": "obs-p2-22748-8-2025-03-04",
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
-          ]
-        },
-        "identifier": [
-          {
-            "type": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
-                  "code": "OBI",
-                  "display": "Observation Instance Identifier"
-                }
-              ]
-            },
-            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
-            "value": "obs-p2-22748-8-2025-03-04",
-            "assigner": {
-              "display": "Minimum Viable Health Dataspace FHIR facade"
-            }
-          }
-        ],
-        "status": "final",
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                "code": "laboratory",
-                "display": "Laboratory"
-              },
-              {
-                "system": "http://loinc.org",
-                "code": "26436-6",
-                "display": "Laboratory studies (set)"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://loinc.org",
-              "code": "22748-8"
-            }
-          ],
-          "text": "Cholesterol in LDL [Moles/volume] in Serum or Plasma"
-        },
-        "subject": {
-          "reference": "Patient/P2"
-        },
-        "effectiveDateTime": "2025-03-04T08:30:00Z",
-        "performer": [
-          {
-            "display": "Limburg Medical Centre, Klinisch Laboratorium (fictional)"
-          }
-        ],
-        "valueQuantity": {
-          "value": 3.4,
-          "unit": "mmol/L",
-          "system": "http://unitsofmeasure.org",
-          "code": "mmol/L"
-        },
-        "referenceRange": [
-          {
-            "low": {
-              "value": 0,
-              "unit": "mmol/L",
-              "system": "http://unitsofmeasure.org",
-              "code": "mmol/L"
-            },
-            "high": {
-              "value": 3,
-              "unit": "mmol/L",
-              "system": "http://unitsofmeasure.org",
-              "code": "mmol/L"
-            },
-            "text": "0 - 3.0 mmol/L (as printed on the report)"
-          }
-        ]
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[29]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Observation",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.code",
-          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].high",
-          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.referenceRange[0].low",
-          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.value.ofType(Quantity)",
-          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Observation",
-        "id": "obs-p2-22748-8-2025-09-16",
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
-          ]
-        },
-        "identifier": [
-          {
-            "type": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
-                  "code": "OBI",
-                  "display": "Observation Instance Identifier"
-                }
-              ]
-            },
-            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
-            "value": "obs-p2-22748-8-2025-09-16",
-            "assigner": {
-              "display": "Minimum Viable Health Dataspace FHIR facade"
-            }
-          }
-        ],
-        "status": "final",
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                "code": "laboratory",
-                "display": "Laboratory"
-              },
-              {
-                "system": "http://loinc.org",
-                "code": "26436-6",
-                "display": "Laboratory studies (set)"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://loinc.org",
-              "code": "22748-8"
-            }
-          ],
-          "text": "Cholesterol in LDL [Moles/volume] in Serum or Plasma"
-        },
-        "subject": {
-          "reference": "Patient/P2"
-        },
-        "effectiveDateTime": "2025-09-16T08:30:00Z",
-        "performer": [
-          {
-            "display": "Limburg Medical Centre, Klinisch Laboratorium (fictional)"
-          }
-        ],
-        "valueQuantity": {
-          "value": 2.6,
-          "unit": "mmol/L",
-          "system": "http://unitsofmeasure.org",
-          "code": "mmol/L"
-        },
-        "referenceRange": [
-          {
-            "low": {
-              "value": 0,
-              "unit": "mmol/L",
-              "system": "http://unitsofmeasure.org",
-              "code": "mmol/L"
-            },
-            "high": {
-              "value": 3,
-              "unit": "mmol/L",
-              "system": "http://unitsofmeasure.org",
-              "code": "mmol/L"
-            },
-            "text": "0 - 3.0 mmol/L (as printed on the report)"
-          }
-        ]
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[79]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Observation",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.code",
-          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.performer[0]",
-          "message": "A Reference without an actual reference or identifier should have a display"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.value.ofType(Quantity)",
-          "message": "Unable to validate code 'g/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Observation",
-        "id": "loader-obs-0002",
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
-          ]
-        },
-        "identifier": [
-          {
-            "type": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
-                  "code": "OBI",
-                  "display": "Observation Instance Identifier"
-                }
-              ]
-            },
-            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
-            "value": "loader-obs-0002",
-            "assigner": {
-              "display": "Minimum Viable Health Dataspace FHIR facade"
-            }
-          }
-        ],
-        "status": "unknown",
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                "code": "laboratory",
-                "display": "Laboratory"
-              },
-              {
-                "system": "http://loinc.org",
-                "code": "26436-6",
-                "display": "Laboratory studies (set)"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://loinc.org",
-              "code": "718-7"
-            }
-          ],
-          "text": "Hemoglobin [Mass/volume] in Blood"
-        },
-        "subject": {
-          "reference": "Patient/loader-pat-0001"
-        },
-        "effectiveDateTime": "2019-04-02T10:00:00+02:00",
-        "performer": [
-          {
-            "extension": [
-              {
-                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                "valueCode": "unknown"
-              }
-            ]
-          }
-        ],
-        "valueQuantity": {
-          "value": 13.6,
-          "unit": "g/dL",
-          "system": "http://unitsofmeasure.org",
-          "code": "g/dL"
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[85]",
+      "origin": "facade-sample.json#entry[102]",
       "passed": false,
       "issues": [
         {
@@ -2180,6 +1607,583 @@
         ],
         "valueQuantity": {
           "value": 98
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[27]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Observation",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.code",
+          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].high",
+          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].low",
+          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.value.ofType(Quantity)",
+          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-p1-2089-1-2024-09-12",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+            "value": "obs-p1-2089-1-2024-09-12",
+            "assigner": {
+              "display": "Minimum Viable Health Dataspace FHIR facade"
+            }
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2089-1"
+            }
+          ],
+          "text": "Cholesterol in LDL [Mass/volume] in Serum or Plasma"
+        },
+        "subject": {
+          "reference": "Patient/P1"
+        },
+        "effectiveDateTime": "2024-09-12T08:30:00Z",
+        "performer": [
+          {
+            "reference": "Organization/org-alphaklinik-zentrallabor",
+            "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
+          }
+        ],
+        "valueQuantity": {
+          "value": 158,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 116,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "text": "0 - 116 mg/dL (as printed on the report)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[28]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Observation",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.code",
+          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].high",
+          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].low",
+          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.value.ofType(Quantity)",
+          "message": "Unable to validate code 'mg/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-p1-2089-1-2025-01-20",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+            "value": "obs-p1-2089-1-2025-01-20",
+            "assigner": {
+              "display": "Minimum Viable Health Dataspace FHIR facade"
+            }
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2089-1"
+            }
+          ],
+          "text": "Cholesterol in LDL [Mass/volume] in Serum or Plasma"
+        },
+        "subject": {
+          "reference": "Patient/P1"
+        },
+        "effectiveDateTime": "2025-01-20T08:30:00Z",
+        "performer": [
+          {
+            "reference": "Organization/org-alphaklinik-zentrallabor",
+            "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
+          }
+        ],
+        "valueQuantity": {
+          "value": 149,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "high": {
+              "value": 116,
+              "unit": "mg/dL",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/dL"
+            },
+            "text": "0 - 116 mg/dL (as printed on the report)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[45]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Observation",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.code",
+          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].high",
+          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].low",
+          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.value.ofType(Quantity)",
+          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-p2-22748-8-2025-03-04",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+            "value": "obs-p2-22748-8-2025-03-04",
+            "assigner": {
+              "display": "Minimum Viable Health Dataspace FHIR facade"
+            }
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "22748-8"
+            }
+          ],
+          "text": "Cholesterol in LDL [Moles/volume] in Serum or Plasma"
+        },
+        "subject": {
+          "reference": "Patient/P2"
+        },
+        "effectiveDateTime": "2025-03-04T08:30:00Z",
+        "performer": [
+          {
+            "reference": "Organization/org-lmc-klinisch-laboratorium",
+            "display": "Limburg Medical Centre, Klinisch Laboratorium (fictional)"
+          }
+        ],
+        "valueQuantity": {
+          "value": 3.4,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 3,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "text": "0 - 3.0 mmol/L (as printed on the report)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[46]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Observation",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.code",
+          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].high",
+          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].low",
+          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.value.ofType(Quantity)",
+          "message": "Unable to validate code 'mmol/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-p2-22748-8-2025-09-16",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+            "value": "obs-p2-22748-8-2025-09-16",
+            "assigner": {
+              "display": "Minimum Viable Health Dataspace FHIR facade"
+            }
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "22748-8"
+            }
+          ],
+          "text": "Cholesterol in LDL [Moles/volume] in Serum or Plasma"
+        },
+        "subject": {
+          "reference": "Patient/P2"
+        },
+        "effectiveDateTime": "2025-09-16T08:30:00Z",
+        "performer": [
+          {
+            "reference": "Organization/org-lmc-klinisch-laboratorium",
+            "display": "Limburg Medical Centre, Klinisch Laboratorium (fictional)"
+          }
+        ],
+        "valueQuantity": {
+          "value": 2.6,
+          "unit": "mmol/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mmol/L"
+        },
+        "referenceRange": [
+          {
+            "low": {
+              "value": 0,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "high": {
+              "value": 3,
+              "unit": "mmol/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mmol/L"
+            },
+            "text": "0 - 3.0 mmol/L (as printed on the report)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[96]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Observation",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.code",
+          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.performer[0]",
+          "message": "A Reference without an actual reference or identifier should have a display"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.value.ofType(Quantity)",
+          "message": "Unable to validate code 'g/dL' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Observation",
+        "id": "loader-obs-0002",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+            "value": "loader-obs-0002",
+            "assigner": {
+              "display": "Minimum Viable Health Dataspace FHIR facade"
+            }
+          }
+        ],
+        "status": "unknown",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "718-7"
+            }
+          ],
+          "text": "Hemoglobin [Mass/volume] in Blood"
+        },
+        "subject": {
+          "reference": "Patient/loader-pat-0001"
+        },
+        "effectiveDateTime": "2019-04-02T10:00:00+02:00",
+        "performer": [
+          {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "unknown"
+              }
+            ]
+          }
+        ],
+        "valueQuantity": {
+          "value": 13.6,
+          "unit": "g/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "g/dL"
         }
       }
     },

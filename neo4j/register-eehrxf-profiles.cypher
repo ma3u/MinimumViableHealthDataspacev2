@@ -29,10 +29,10 @@ SET c.name = 'Patient Summaries',
     c.description = 'Essential clinical information: problems, allergies, medications, immunisations, procedures',
     c.ehdsDeadline = '2029-03',
     c.ehdsGroup = 1,
-    c.status = 'partial',
+    c.status = 'available',
     c.profileCount = 7,
-    c.tested = 124,
-    c.passed = 124;
+    c.tested = 138,
+    c.passed = 138;
 
 MERGE (c:EEHRxFCategory {categoryId: 'eprescription'})
 SET c.name = 'ePrescriptions',
@@ -122,13 +122,13 @@ SET p.name = 'Practitioner (EU core)',
     p.url = 'https://hl7.eu/fhir/base/StructureDefinition-practitioner-eu-core.html',
     p.baseResource = 'Practitioner',
     p.description = null,
-    p.tested = 0,
-    p.passed = 0,
+    p.tested = 4,
+    p.passed = 4,
     p.failed = 0,
     p.topIssues = [],
     p.referenceTested = 2,
     p.referencePassed = 2,
-    p.coverage = 'untested';
+    p.coverage = 'full';
 
 MERGE (p:EEHRxFProfile {profileId: 'organization-eu-core'})
 SET p.name = 'Organization (EU core)',
@@ -140,8 +140,8 @@ SET p.name = 'Organization (EU core)',
     p.url = 'https://hl7.eu/fhir/base/StructureDefinition-organization-eu-core.html',
     p.baseResource = 'Organization',
     p.description = null,
-    p.tested = 21,
-    p.passed = 21,
+    p.tested = 28,
+    p.passed = 28,
     p.failed = 0,
     p.topIssues = [],
     p.referenceTested = 1,
@@ -158,13 +158,13 @@ SET p.name = 'PractitionerRole (EU core)',
     p.url = 'https://hl7.eu/fhir/base/StructureDefinition-practitionerRole-eu-core.html',
     p.baseResource = 'PractitionerRole',
     p.description = null,
-    p.tested = 0,
-    p.passed = 0,
+    p.tested = 3,
+    p.passed = 3,
     p.failed = 0,
     p.topIssues = [],
     p.referenceTested = 1,
     p.referencePassed = 1,
-    p.coverage = 'untested';
+    p.coverage = 'full';
 
 MERGE (p:EEHRxFProfile {profileId: 'condition-eu-core'})
 SET p.name = 'Condition (EU core)',
@@ -473,7 +473,7 @@ MERGE (c)-[:DEFINED_IN]->(a);
 MERGE (v:EEHRxFValidationRun {runId: 'current'})
 SET v.igUrls = ['https://hl7.eu/fhir/base/', 'https://hl7.eu/fhir/eps/1.0.0-ballot/', 'https://hl7.eu/fhir/hdr/', 'https://hl7.eu/fhir/imaging/1.0.0-ballot/en/', 'https://hl7.eu/fhir/laboratory/', 'https://hl7.eu/fhir/mpd/'],
     v.igs = ['hl7.fhir.eu.base#2.0.1', 'hl7.fhir.eu.eps#1.0.0-ballot', 'hl7.fhir.eu.hdr#1.0.0', 'hl7.fhir.eu.imaging#1.0.0-ballot', 'hl7.fhir.eu.laboratory#2.1.0', 'hl7.fhir.eu.mpd#1.0.0'],
-    v.inputsDigest = '06b7e570d566dadd',
+    v.inputsDigest = '52d6330d39af7a35',
     v.maxPerSource = 20,
     v.passRule = 'a resource passes when the validator reports no error or fatal issue',
     v.sources = ['documents: FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports of seeded patients', 'facade: Resources the neo4j-proxy FHIR facade serves, mapped from fixed graph rows', 'klarbefund: Golden bundles of the shared FHIR writer (Klarbefund iPhone app and services/epa-ingest)', 'reference: Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted', 'synthea: Seeded Synthea sample, cut to the resource types scripts/load_fhir_neo4j.py loads'],

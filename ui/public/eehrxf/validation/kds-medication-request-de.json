@@ -7,7 +7,7 @@
   "baseResource": "MedicationRequest",
   "tested": 27,
   "passed": 27,
-  "warnings": 34,
+  "warnings": 29,
   "resources": [
     {
       "source": "documents",
@@ -1435,18 +1435,96 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[13]",
+      "origin": "facade-sample.json#entry[105]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "MedicationRequest.requester",
+          "message": "A Reference without an actual reference or identifier should have a display"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "sparse-med-0001",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationRequest"
+          ]
+        },
+        "contained": [
+          {
+            "resourceType": "Medication",
+            "id": "medication",
+            "code": {
+              "text": "Ibuprofen 400 mg"
+            },
+            "ingredient": [
+              {
+                "itemCodeableConcept": {
+                  "coding": [
+                    {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                          "valueCode": "unknown"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "status": "unknown",
+        "intent": "order",
+        "medicationReference": {
+          "reference": "#medication",
+          "display": "Ibuprofen 400 mg"
+        },
+        "subject": {
+          "reference": "Patient/sparse-pat-0001",
+          "identifier": {
+            "system": "http://fhir.de/sid/gkv/kvid-10",
+            "_value": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "unknown"
+                }
+              ]
+            }
+          }
+        },
+        "_authoredOn": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        },
+        "requester": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[30]",
       "passed": true,
       "issues": [
         {
           "severity": "warning",
           "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
           "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-        },
-        {
-          "severity": "warning",
-          "expression": "MedicationRequest.requester",
-          "message": "A Reference without an actual reference or identifier should have a display"
         }
       ],
       "counted": true,
@@ -1527,29 +1605,19 @@
         },
         "authoredOn": "2009-02-27",
         "requester": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
+          "reference": "PractitionerRole/role-jana-keller-musterstadt"
         }
       }
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[14]",
+      "origin": "facade-sample.json#entry[31]",
       "passed": true,
       "issues": [
         {
           "severity": "warning",
           "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
           "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-        },
-        {
-          "severity": "warning",
-          "expression": "MedicationRequest.requester",
-          "message": "A Reference without an actual reference or identifier should have a display"
         }
       ],
       "counted": true,
@@ -1630,29 +1698,19 @@
         },
         "authoredOn": "2015-11-02",
         "requester": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
+          "reference": "PractitionerRole/role-jana-keller-musterstadt"
         }
       }
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[32]",
+      "origin": "facade-sample.json#entry[49]",
       "passed": true,
       "issues": [
         {
           "severity": "warning",
           "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
           "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-        },
-        {
-          "severity": "warning",
-          "expression": "MedicationRequest.requester",
-          "message": "A Reference without an actual reference or identifier should have a display"
         }
       ],
       "counted": true,
@@ -1733,29 +1791,19 @@
         },
         "authoredOn": "2023-02-14",
         "requester": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
+          "reference": "PractitionerRole/role-sanne-dekker-maasdal"
         }
       }
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[33]",
+      "origin": "facade-sample.json#entry[50]",
       "passed": true,
       "issues": [
         {
           "severity": "warning",
           "expression": "MedicationRequest.contained[0]/*Medication/medication*/.form.coding[0].system",
           "message": "A definition for CodeSystem 'http://standardterms.edqm.eu' version '5 February 2025' could not be found, so the code cannot be validated. No versions of this code system are known"
-        },
-        {
-          "severity": "warning",
-          "expression": "MedicationRequest.requester",
-          "message": "A Reference without an actual reference or identifier should have a display"
         }
       ],
       "counted": true,
@@ -1836,18 +1884,13 @@
         },
         "authoredOn": "2010-05-17",
         "requester": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
+          "reference": "PractitionerRole/role-sanne-dekker-maasdal"
         }
       }
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[41]",
+      "origin": "facade-sample.json#entry[58]",
       "passed": true,
       "issues": [
         {
@@ -1923,7 +1966,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[56]",
+      "origin": "facade-sample.json#entry[73]",
       "passed": true,
       "issues": [
         {
@@ -2033,7 +2076,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[68]",
+      "origin": "facade-sample.json#entry[85]",
       "passed": true,
       "issues": [
         {
@@ -2143,7 +2186,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[69]",
+      "origin": "facade-sample.json#entry[86]",
       "passed": true,
       "issues": [
         {
@@ -2253,7 +2296,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[73]",
+      "origin": "facade-sample.json#entry[90]",
       "passed": true,
       "issues": [
         {
@@ -2348,15 +2391,9 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[80]",
+      "origin": "facade-sample.json#entry[97]",
       "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "MedicationRequest.requester",
-          "message": "A Reference without an actual reference or identifier should have a display"
-        }
-      ],
+      "issues": [],
       "counted": true,
       "resource": {
         "resourceType": "MedicationRequest",
@@ -2419,95 +2456,8 @@
         },
         "authoredOn": "2019-04-02T10:00:00+02:00",
         "requester": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[88]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "MedicationRequest.requester",
-          "message": "A Reference without an actual reference or identifier should have a display"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "MedicationRequest",
-        "id": "sparse-med-0001",
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationRequest"
-          ]
-        },
-        "contained": [
-          {
-            "resourceType": "Medication",
-            "id": "medication",
-            "code": {
-              "text": "Ibuprofen 400 mg"
-            },
-            "ingredient": [
-              {
-                "itemCodeableConcept": {
-                  "coding": [
-                    {
-                      "extension": [
-                        {
-                          "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                          "valueCode": "unknown"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ],
-        "status": "unknown",
-        "intent": "order",
-        "medicationReference": {
-          "reference": "#medication",
-          "display": "Ibuprofen 400 mg"
-        },
-        "subject": {
-          "reference": "Patient/sparse-pat-0001",
-          "identifier": {
-            "system": "http://fhir.de/sid/gkv/kvid-10",
-            "_value": {
-              "extension": [
-                {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "unknown"
-                }
-              ]
-            }
-          }
-        },
-        "_authoredOn": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        },
-        "requester": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
+          "reference": "Practitioner/loader-prac-0001",
+          "display": "Dr. Lukas Vogel"
         }
       }
     }
