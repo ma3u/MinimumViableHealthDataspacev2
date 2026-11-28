@@ -11,7 +11,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-// How many neighbours to return per expand click
+// How many neighbours of one label to return per expand click and direction
 const NEIGHBOUR_LIMIT = 50;
 
 // Smarter neighbour limit per label type — avoid flooding the graph with
@@ -26,6 +26,45 @@ const LABEL_LIMIT: Record<string, number> = {
   MedicationRequest: 15,
   OMOPDrugExposure: 15,
 };
+
+interface NeighbourRow {
+  nId: string;
+  nLabels: string[];
+  /** The first of the node's labels the explorer knows: what the cap counts. */
+  nLabel?: string;
+  nName: string;
+  relType: string;
+}
+
+/**
+ * The neighbours of one node in one direction, at most `$caps[label]` (else
+ * `$limit`) per label. The cap is taken per label inside the query: a single
+ * LIMIT over all neighbours filled up with whichever label came first, so a
+ * Synthea patient with more than 50 Encounters showed nothing else, and its
+ * prescriptions, values and their prescribers, laboratories and devices
+ * could not be reached by clicking. Only node references are collected; the
+ * properties are read for the neighbours kept.
+ */
+function neighbourQuery(direction: "out" | "in"): string {
+  const pattern = direction === "out" ? "(src)-[r]->(nbr)" : "(src)<-[r]-(nbr)";
+  return `MATCH (src) WHERE elementId(src) = $nodeId
+       MATCH ${pattern}
+       WITH nbr, r, [l IN labels(nbr) WHERE l IN $knownLabels][0] AS lbl
+       WHERE lbl IS NOT NULL
+       WITH lbl, collect({nbr: nbr, rel: type(r)}) AS nbrs
+       UNWIND nbrs[..coalesce($caps[lbl], $limit)] AS pick
+       WITH lbl, pick.nbr AS nbr, pick.rel AS relType
+       RETURN elementId(nbr) AS nId, labels(nbr) AS nLabels, lbl AS nLabel,
+              coalesce(nbr.name, nbr.display, nbr.title, nbr.deviceName, nbr.iscoDisplay, nbr.roleDisplay,
+                     nbr.targetDisplay, nbr.credentialType,
+                     nbr.studyId, nbr.transferId,
+                     nbr.endpoint + ' ' + nbr.method, nbr.endpoint,
+                     nbr.approvalId, nbr.applicationId,
+                     nbr.contractId, nbr.participantId, nbr.productId,
+                     nbr.sessionId, nbr.consentId, nbr.rpsnId, nbr.eventId,
+                     nbr.code, nbr.id, elementId(nbr)) AS nName,
+              relType`;
+}
 
 function toExpandNode(r: { nId: string; nLabels: string[]; nName: string }) {
   const label = r.nLabels[0] ?? "Node";
@@ -67,61 +106,18 @@ export async function GET(req: Request) {
   }
 
   try {
-    // Fetch outgoing neighbours
-    const outRows = await runQuery<{
-      nId: string;
-      nLabels: string[];
-      nName: string;
-      relType: string;
-    }>(
-      `MATCH (src)-[r]->(nbr)
-       WHERE elementId(src) = $nodeId
-         AND any(l IN labels(nbr) WHERE l IN $knownLabels)
-       RETURN elementId(nbr) AS nId, labels(nbr) AS nLabels,
-              coalesce(nbr.name, nbr.display, nbr.title, nbr.deviceName, nbr.iscoDisplay, nbr.roleDisplay,
-                     nbr.targetDisplay, nbr.credentialType,
-                     nbr.studyId, nbr.transferId,
-                     nbr.endpoint + ' ' + nbr.method, nbr.endpoint,
-                     nbr.approvalId, nbr.applicationId,
-                     nbr.contractId, nbr.participantId, nbr.productId,
-                     nbr.sessionId, nbr.consentId, nbr.rpsnId, nbr.eventId,
-                     nbr.code, nbr.id, elementId(nbr)) AS nName,
-              type(r) AS relType
-       LIMIT $limit`,
-      {
-        nodeId,
-        knownLabels: Object.keys(LABEL_LAYER),
-        limit: neo4j.int(NEIGHBOUR_LIMIT),
-      },
-    );
-
-    // Fetch incoming neighbours
-    const inRows = await runQuery<{
-      nId: string;
-      nLabels: string[];
-      nName: string;
-      relType: string;
-    }>(
-      `MATCH (src)<-[r]-(nbr)
-       WHERE elementId(src) = $nodeId
-         AND any(l IN labels(nbr) WHERE l IN $knownLabels)
-       RETURN elementId(nbr) AS nId, labels(nbr) AS nLabels,
-              coalesce(nbr.name, nbr.display, nbr.title, nbr.deviceName, nbr.iscoDisplay, nbr.roleDisplay,
-                     nbr.targetDisplay, nbr.credentialType,
-                     nbr.studyId, nbr.transferId,
-                     nbr.endpoint + ' ' + nbr.method, nbr.endpoint,
-                     nbr.approvalId, nbr.applicationId,
-                     nbr.contractId, nbr.participantId, nbr.productId,
-                     nbr.sessionId, nbr.consentId, nbr.rpsnId, nbr.eventId,
-                     nbr.code, nbr.id, elementId(nbr)) AS nName,
-              type(r) AS relType
-       LIMIT $limit`,
-      {
-        nodeId,
-        knownLabels: Object.keys(LABEL_LAYER),
-        limit: neo4j.int(NEIGHBOUR_LIMIT),
-      },
-    );
+    const params = {
+      nodeId,
+      knownLabels: Object.keys(LABEL_LAYER),
+      caps: Object.fromEntries(
+        Object.entries(LABEL_LIMIT).map(([k, v]) => [k, neo4j.int(v)]),
+      ),
+      limit: neo4j.int(NEIGHBOUR_LIMIT),
+    };
+    const [outRows, inRows] = await Promise.all([
+      runQuery<NeighbourRow>(neighbourQuery("out"), params),
+      runQuery<NeighbourRow>(neighbourQuery("in"), params),
+    ]);
 
     const rows = [
       ...outRows.map((r) => ({ ...r, direction: "out" as const })),
@@ -134,7 +130,7 @@ export async function GET(req: Request) {
     const filtered = rows.filter((r) => {
       if (seen.has(r.nId)) return false;
       seen.add(r.nId);
-      const lbl = r.nLabels[0] ?? "";
+      const lbl = r.nLabel ?? r.nLabels[0] ?? "";
       const cap = LABEL_LIMIT[lbl] ?? NEIGHBOUR_LIMIT;
       labelCounts[lbl] = (labelCounts[lbl] ?? 0) + 1;
       return labelCounts[lbl] <= cap;

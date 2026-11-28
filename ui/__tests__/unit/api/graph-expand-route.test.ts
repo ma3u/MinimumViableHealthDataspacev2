@@ -9,6 +9,8 @@
  *   - Happy path: in/out neighbours merged, edges oriented correctly
  *   - Per-label cap (Observation=10) truncates noisy labels
  *   - Deduplication across out/in directions
+ *   - The cap is taken per label inside the query, so one label cannot
+ *     crowd out the others (a patient's Encounters hid its records)
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -135,5 +137,61 @@ describe("GET /api/graph/expand", () => {
     expect(node.expandable).toBe(true);
     // Color should be a hex string from NODE_ROLE_COLORS or LAYER_COLORS
     expect(node.color).toMatch(/^#[0-9a-fA-F]{3,6}$/);
+  });
+  it("caps each label inside the query, so Encounters cannot crowd out the records", async () => {
+    mockRunQuery.mockResolvedValue([]);
+    await GET(makeReq("?id=patient-1"));
+    expect(mockRunQuery).toHaveBeenCalledTimes(2);
+    const [[outQuery, params], [inQuery]] = mockRunQuery.mock.calls as [
+      string,
+      Record<string, unknown>,
+    ][];
+    expect(outQuery).toContain("MATCH (src)-[r]->(nbr)");
+    expect(inQuery).toContain("MATCH (src)<-[r]-(nbr)");
+    for (const q of [outQuery, inQuery]) {
+      // One LIMIT over every neighbour filled up with the first label.
+      expect(q).not.toMatch(/LIMIT \$limit/);
+      expect(q).toContain("collect({nbr: nbr, rel: type(r)})");
+      expect(q).toContain("nbrs[..coalesce($caps[lbl], $limit)]");
+      // The source is found by its element id, before any neighbour.
+      expect(q).toMatch(/^MATCH \(src\) WHERE elementId\(src\) = \$nodeId/);
+    }
+    const caps = params.caps as Record<string, { toNumber(): number }>;
+    expect(caps.Encounter.toNumber()).toBe(10);
+    expect(caps.MedicationRequest.toNumber()).toBe(15);
+    expect(params.knownLabels).toEqual(
+      expect.arrayContaining([
+        "MedicationRequest",
+        "PractitionerRole",
+        "Device",
+      ]),
+    );
+  });
+
+  it("counts the cap by the label the query grouped on", async () => {
+    const encounters = Array.from({ length: 10 }, (_, i) => ({
+      nId: `e-${i}`,
+      nLabels: ["Encounter"],
+      nLabel: "Encounter",
+      nName: `enc-${i}`,
+      relType: "HAS_ENCOUNTER",
+    }));
+    const prescriptions = Array.from({ length: 3 }, (_, i) => ({
+      nId: `mr-${i}`,
+      nLabels: ["OptedOut", "MedicationRequest"],
+      nLabel: "MedicationRequest",
+      nName: `mr-${i}`,
+      relType: "HAS_MEDICATION_REQUEST",
+    }));
+    mockRunQuery
+      .mockResolvedValueOnce([...encounters, ...prescriptions])
+      .mockResolvedValueOnce([]);
+    const data = await (await GET(makeReq("?id=patient-1"))).json();
+    expect(data.nodes).toHaveLength(13);
+    expect(
+      data.links.filter(
+        (l: { type: string }) => l.type === "HAS_MEDICATION_REQUEST",
+      ),
+    ).toHaveLength(3);
   });
 });

@@ -506,5 +506,9 @@
   "Code mapping: the original code and the mapped one, with both versions and how close they are": "Codekoppeling: de oorspronkelijke en de gekoppelde code, met beide versies en hoe goed ze overeenkomen",
   "ATC: the WHO Anatomical Therapeutic Chemical class of a medicine": "ATC: de anatomisch-therapeutisch-chemische klasse van een geneesmiddel volgens de WHO",
   "EDQM Standard Terms: the pharmaceutical dose form of a medicine": "EDQM Standard Terms: de toedieningsvorm van een geneesmiddel",
-  "Orphacode: Orphanet's code for a rare disease": "Orphacode: de code van Orphanet voor een zeldzame ziekte"
+  "Orphacode: Orphanet's code for a rare disease": "Orphacode: de code van Orphanet voor een zeldzame ziekte",
+  "Vaccination": "Vaccinatie",
+  "Diagnostic Report": "Diagnostisch verslag",
+  "FHIR R4 Immunization: a vaccination given, with its lot": "FHIR R4 Immunization: een toegediende vaccinatie, met haar partij",
+  "FHIR R4 DiagnosticReport: a laboratory, imaging or ECG report and its conclusion": "FHIR R4 DiagnosticReport: een laboratorium-, beeldvormings- of ECG-verslag en de conclusie"
 }

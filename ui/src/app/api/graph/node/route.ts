@@ -204,6 +204,22 @@ const PROPERTY_LABELS: Record<string, Record<string, string>> = {
     disorderType: "Type",
     version: "Version",
   },
+  Immunization: {
+    display: "Vaccine",
+    vaccineCode: "CVX code",
+    occurrenceDate: "Given on",
+    lotNumber: "Lot",
+    performer: "Given by",
+    status: "Status",
+  },
+  DiagnosticReport: {
+    display: "Report",
+    categoryDisplay: "Category",
+    effectiveDate: "Date",
+    conclusion: "Conclusion",
+    performer: "Performed by",
+    status: "Status",
+  },
   // #1217 (ADR-104): who and what produced a record
   Practitioner: { name: "Name", identifier: "Identifier", gender: "Gender" },
   PractitionerRole: { iscoCode: "ISCO-08", iscoDisplay: "Profession" },
