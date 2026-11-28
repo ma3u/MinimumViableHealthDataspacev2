@@ -65,6 +65,8 @@ const VALID_EDGES: Array<{
   // L2 HealthDCAT-AP
   { type: "HAS_DISTRIBUTION", from: "HealthDataset", to: "Distribution" },
   { type: "CONFORMS_TO", from: "HealthDataset", to: "EEHRxFProfile" },
+  // The facade's distribution and the German profiles it passed (#1261)
+  { type: "CONFORMS_TO", from: "Distribution", to: "NationalProfile" },
   // L3 FHIR
   { type: "HAS_CONDITION", from: "Patient", to: "Condition" },
   { type: "HAS_OBSERVATION", from: "Patient", to: "Observation" },

@@ -340,7 +340,30 @@ def national_model(cfg: dict, report: dict) -> dict:
     return {"guides": guides}
 
 
-def national_cypher(n: dict) -> str:
+# The distributions the neo4j-proxy FHIR facade serves (/fhir/*), whose
+# resources are the facade sample's (#1261). register-fhir-dataset-hdcatap.cypher
+# creates them.
+FACADE_DISTRIBUTIONS = ["dist:synthea-fhir-dcore-http"]
+
+
+def facade_conforms(report: dict, n: dict) -> list[str]:
+    """The German profiles every facade resource of their class passed.
+
+    The same rule as the facade's meta.profile claims
+    (services/neo4j-proxy/src/fhir-profiles.ts, which a proxy test holds to this
+    report), so the catalogue names a profile for the facade's distribution
+    exactly when the facade claims it.
+    """
+    results = report.get("national", {}).get("profiles", {})
+    out = []
+    for p in (p for g in n["guides"] for p in g["profiles"]):
+        f = results[p["profileId"]].get("bySource", {}).get("facade")
+        if f and f["tested"] > 0 and f["passed"] == f["tested"]:
+            out.append(p["profileId"])
+    return out
+
+
+def national_cypher(n: dict, conforms: list[str]) -> str:
     profiles = [p for g in n["guides"] for p in g["profiles"]]
     out = [
         "// ============================================================",
@@ -357,7 +380,8 @@ def national_cypher(n: dict) -> str:
         "// profile that covers the same ground, so the graph shows which German",
         "// profile a resource needs next to the European one.",
         "//",
-        "// Run after: init-schema.cypher and register-eehrxf-profiles.cypher. Idempotent.",
+        "// Run after: init-schema.cypher, register-eehrxf-profiles.cypher and",
+        "// register-fhir-dataset-hdcatap.cypher (the facade's distribution). Idempotent.",
         "// ============================================================",
         "",
         "// Guides and profiles the config no longer lists",
@@ -402,6 +426,18 @@ def national_cypher(n: dict) -> str:
                     "MERGE (p)-[:CORRESPONDS_TO]->(e);"
                 )
             out.append("")
+    out += [
+        "// The facade's distribution conforms to the German profiles every facade",
+        "// resource of their class passed, the rule of the facade's meta.profile",
+        "// claims. The HealthDCAT-AP export names them in the distribution's",
+        "// dct:conformsTo (#1261); Release 8 keeps a dataset's own dct:conformsTo",
+        "// to the EU standard vocabulary, so they cannot go there.",
+        "MATCH (:Distribution)-[r:CONFORMS_TO]->(:NationalProfile) DELETE r;",
+        f"MATCH (dist:Distribution) WHERE dist.distributionId IN {q(FACADE_DISTRIBUTIONS)}",
+        f"MATCH (p:NationalProfile) WHERE p.profileId IN {q(conforms)}",
+        "MERGE (dist)-[:CONFORMS_TO]->(p);",
+        "",
+    ]
     return "\n".join(out)
 
 
@@ -670,7 +706,7 @@ def main() -> int:
         MOCK: json.dumps(mock(m, previous), indent=2, ensure_ascii=False) + "\n",
         MATCHBOX: matchbox_config(cfg),
         EXTENSION_DOMAINS: extension_domains_ts(cfg),
-        NATIONAL_CYPHER: national_cypher(nm),
+        NATIONAL_CYPHER: national_cypher(nm, facade_conforms(report, nm)),
         NATIONAL_MOCK: json.dumps(national_mock(nm), indent=2, ensure_ascii=False) + "\n",
         **viewer_files(cfg, report, json.loads(DETAILS.read_text(encoding="utf-8"))),
     }

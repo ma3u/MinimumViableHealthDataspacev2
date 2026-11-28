@@ -38,6 +38,7 @@ interface Dataset {
   description: string;
   license: string;
   conformsTo: string;
+  germanProfiles?: string[];
   publisher: string;
   theme: string;
   datasetType: string;
@@ -748,6 +749,12 @@ function CatalogContent() {
                   { label: "Theme", value: detailDataset.theme },
                   { label: "License", value: detailDataset.license },
                   { label: "Conforms To", value: detailDataset.conformsTo },
+                  {
+                    label: "German profiles (MII KDS)",
+                    value: detailDataset.germanProfiles?.length
+                      ? [...detailDataset.germanProfiles].sort().join(", ")
+                      : undefined,
+                  },
                 ]
                   .filter((r) => r.value)
                   .map((r) => (

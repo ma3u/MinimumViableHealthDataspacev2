@@ -12,7 +12,8 @@
 // profile that covers the same ground, so the graph shows which German
 // profile a resource needs next to the European one.
 //
-// Run after: init-schema.cypher and register-eehrxf-profiles.cypher. Idempotent.
+// Run after: init-schema.cypher, register-eehrxf-profiles.cypher and
+// register-fhir-dataset-hdcatap.cypher (the facade's distribution). Idempotent.
 // ============================================================
 
 // Guides and profiles the config no longer lists
@@ -166,3 +167,13 @@ SET p.name = 'MedicationStatement (MII KDS Medikation)',
     p.coverage = 'full';
 MATCH (p:NationalProfile {profileId: 'kds-medication-statement-de'})-[r:PUBLISHED_IN|CORRESPONDS_TO]->() DELETE r;
 MATCH (p:NationalProfile {profileId: 'kds-medication-statement-de'}), (g:NationalProfileGuide {guideId: 'mii-kds-medikation'}) MERGE (p)-[:PUBLISHED_IN]->(g);
+
+// The facade's distribution conforms to the German profiles every facade
+// resource of their class passed, the rule of the facade's meta.profile
+// claims. The HealthDCAT-AP export names them in the distribution's
+// dct:conformsTo (#1261); Release 8 keeps a dataset's own dct:conformsTo
+// to the EU standard vocabulary, so they cannot go there.
+MATCH (:Distribution)-[r:CONFORMS_TO]->(:NationalProfile) DELETE r;
+MATCH (dist:Distribution) WHERE dist.distributionId IN ['dist:synthea-fhir-dcore-http']
+MATCH (p:NationalProfile) WHERE p.profileId IN ['kds-encounter-de', 'kds-patient-de', 'kds-medication-request-de', 'kds-medication-statement-de']
+MERGE (dist)-[:CONFORMS_TO]->(p);

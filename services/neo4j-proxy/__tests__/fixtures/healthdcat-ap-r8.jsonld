@@ -421,10 +421,20 @@
             "@id": "http://publications.europa.eu/resource/authority/file-type/JSON",
             "@type": "dct:MediaTypeOrExtent"
           },
-          "dct:conformsTo": {
-            "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR",
-            "@type": "dct:Standard"
-          },
+          "dct:conformsTo": [
+            {
+              "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR",
+              "@type": "dct:Standard"
+            },
+            {
+              "@id": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
+              "@type": "dct:Standard"
+            },
+            {
+              "@id": "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
+              "@type": "dct:Standard"
+            }
+          ],
           "dct:title": "FHIR R4 Bundle",
           "dct:description": "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)",
           "dcatap:availability": {

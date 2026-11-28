@@ -391,9 +391,10 @@ class NationalOutputs(unittest.TestCase):
         self.cfg = validate.load_config()
         self.report = json.loads(build.REPORT.read_text(encoding="utf-8"))
         self.n = build.national_model(self.cfg, self.report)
+        self.conforms = build.facade_conforms(self.report, self.n)
 
     def test_every_on_page_profile_and_no_other_is_in_the_national_outputs(self):
-        text = build.national_cypher(self.n) + json.dumps(build.national_mock(self.n))
+        text = build.national_cypher(self.n, self.conforms) + json.dumps(build.national_mock(self.n))
         nat = validate.national(self.cfg)
         for p in nat["profiles"]:
             if nat["igs"][p["ig"]].get("onPage"):
@@ -402,9 +403,27 @@ class NationalOutputs(unittest.TestCase):
             else:
                 self.assertNotIn(p["profileId"], text)
 
+    def test_the_facade_distribution_conforms_to_what_every_facade_resource_passed(self):
+        # #1261: the facade's meta.profile rule, from the report's facade source.
+        results = self.report["national"]["profiles"]
+        on_page = {p["profileId"] for g in self.n["guides"] for p in g["profiles"]}
+        expected = sorted(
+            pid
+            for pid, r in results.items()
+            if pid in on_page
+            and r["bySource"].get("facade", {}).get("tested", 0) > 0
+            and r["bySource"]["facade"]["passed"] == r["bySource"]["facade"]["tested"]
+        )
+        self.assertEqual(sorted(self.conforms), expected)
+        self.assertIn("kds-encounter-de", self.conforms)
+        self.assertNotIn("kds-condition-de", self.conforms)  # the SPARSE row fails
+        cypher = build.national_cypher(self.n, self.conforms)
+        self.assertIn("MERGE (dist)-[:CONFORMS_TO]->(p);", cypher)
+        self.assertIn("'dist:synthea-fhir-dcore-http'", cypher)
+
     def test_the_national_outputs_name_no_real_organisation_of_the_flag_policy(self):
         # .claude/rules/code-style.md: gematik only behind NEXT_PUBLIC_DEMO_TK.
-        text = build.national_cypher(self.n) + json.dumps(build.national_mock(self.n))
+        text = build.national_cypher(self.n, self.conforms) + json.dumps(build.national_mock(self.n))
         self.assertNotIn("gematik", text.lower())
 
     def test_every_counterpart_is_an_eehrxf_profile_of_the_same_resource(self):

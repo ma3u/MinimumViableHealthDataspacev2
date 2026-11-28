@@ -65,7 +65,9 @@ CREATE CONSTRAINT eehrxf_planned_guide_id IF NOT EXISTS FOR (g:EEHRxFPlannedGuid
 // The EEHRxF implementing act (Art. 15(1)) whose annexes define the categories (#1205)
 CREATE CONSTRAINT eehrxf_implementing_act_ref IF NOT EXISTS FOR (a:EEHRxFImplementingAct) REQUIRE a.reference IS UNIQUE;
 // German profiles (MII Kerndatensatz) with their validation results,
-// never counted as EEHRxF coverage; (:NationalProfile)-[:CORRESPONDS_TO]->(:EEHRxFProfile)
+// never counted as EEHRxF coverage; (:NationalProfile)-[:CORRESPONDS_TO]->(:EEHRxFProfile),
+// and (:Distribution)-[:CONFORMS_TO]->(:NationalProfile) for the FHIR facade's
+// distribution, where every facade resource of the class passed (#1261)
 CREATE CONSTRAINT national_profile_id IF NOT EXISTS FOR (p:NationalProfile) REQUIRE p.profileId IS UNIQUE;
 CREATE CONSTRAINT national_profile_guide_id IF NOT EXISTS FOR (g:NationalProfileGuide) REQUIRE g.guideId IS UNIQUE;
 

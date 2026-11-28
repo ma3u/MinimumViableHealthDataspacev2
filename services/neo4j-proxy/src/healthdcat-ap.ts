@@ -265,6 +265,23 @@ function standard(v: unknown) {
     : undefined;
 }
 
+/**
+ * A distribution's dct:conformsTo: the EU standard, and the German profiles
+ * (MII Kerndatensatz) its resources passed (#1261). Release 8 restricts a
+ * Dataset's dct:conformsTo to the EU standard vocabulary, not a
+ * Distribution's, and DCAT-AP puts a schema or profile there.
+ * neo4j/register-national-profiles.cypher writes the CONFORMS_TO links.
+ */
+function distributionStandards(d: Props) {
+  const profiles = list(d.nationalProfiles)
+    .map(String)
+    .sort()
+    .map((c) => ({ "@id": c, "@type": "dct:Standard" }));
+  const eu = standard(d.conformsTo);
+  if (!profiles.length) return eu;
+  return eu ? [eu, ...profiles] : profiles;
+}
+
 /** dcat:mediaType: an IANA media type as its registry IRI. */
 function mediaType(...values: unknown[]) {
   const mt = values
@@ -662,7 +679,7 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
       ),
       "dcat:mediaType": mediaType(d.mediaType, d.format),
       "dct:format": fileType(d.format, d.mediaType),
-      "dct:conformsTo": standard(d.conformsTo),
+      "dct:conformsTo": distributionStandards(d),
       "dct:title": d.title ?? d.name,
       "dct:description":
         "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)",
@@ -723,7 +740,8 @@ export const CATALOG_CYPHER = `
   MATCH (ds:HealthDataset)
   WHERE $datasetId IS NULL OR ds.dctIdentifier = $datasetId OR ds.datasetId = $datasetId
   OPTIONAL MATCH (ds)-[:HAS_DISTRIBUTION]->(dist:Distribution)
-  WITH ds, collect(DISTINCT properties(dist)) AS distributions
+  WITH ds, collect(DISTINCT dist {.*, nationalProfiles:
+    [(dist)-[:CONFORMS_TO]->(np:NationalProfile) | np.canonical]}) AS distributions
   OPTIONAL MATCH (ds)-[:PUBLISHED_BY]->(pub)
   WITH ds, distributions, head(collect(properties(pub))) AS publisher
   OPTIONAL MATCH (ds)-[:HAS_CONTACT_POINT]->(cp:ContactPoint)
