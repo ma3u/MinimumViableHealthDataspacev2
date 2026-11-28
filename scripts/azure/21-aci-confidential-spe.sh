@@ -616,7 +616,7 @@ policy() {
   state_set SPE_POLICY_HASHES "$hashes"
   run_admin spe-loader trustee-configure --resource-policy-template /app/trustee/policies/resource-azure.rego.tmpl \
     --policy-hashes "$hashes"
-  ok "Trustee releases default/spe-<n>/extract-key only to HOST_DATA = the permit's hash"
+  ok "Trustee releases default/spe-<n>/extract-key and tls-key only to HOST_DATA = the permit's hash"
 }
 
 # ── --workspaces ────────────────────────────────────────────────────────────

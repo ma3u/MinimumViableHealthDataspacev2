@@ -30,6 +30,12 @@ test_another_resource_gets_nothing if {
 	not releases(sample_token("affirming"), ["default", "x", "extract-key"])
 }
 
+test_the_tls_key_is_not_released_locally if {
+	# Compose's workspaces speak plain Bolt on the compose network, so there
+	# is no default/spe-<n>/tls-key to release (resource-azure.rego.tmpl has it).
+	not releases(sample_token("affirming"), ["default", "spe-2", "tls-key"])
+}
+
 test_no_submodule_gets_nothing if {
 	not releases({"submods": {}}, ["default", "spe-2", "extract-key"])
 }
