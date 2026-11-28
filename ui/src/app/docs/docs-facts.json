@@ -1510,15 +1510,15 @@
       "max_failed": 0
     },
     "dcp-compliance-results": {
-      "min_passed": 27,
+      "min_passed": 35,
       "max_failed": 0
     },
     "ehds-compliance-results": {
-      "min_passed": 25,
+      "min_passed": 26,
       "max_failed": 0
     },
     "bruno-api-results": {
-      "min_passed": 205,
+      "min_passed": 240,
       "max_failed": 0
     },
     "bruno-api-azure-results": {
@@ -1596,7 +1596,7 @@
     "/docs": "2026-11-10",
     "/docs/user-guide": "2026-11-24",
     "/docs/developer": "2026-11-25",
-    "/docs/developer/quality-gates": "2026-11-25",
+    "/docs/developer/quality-gates": "2026-11-28",
     "/docs/developer/api": "2026-11-26",
     "/docs/developer/reference": "2026-11-26",
     "/docs/developer/[slug]": "2026-11-26",
