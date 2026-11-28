@@ -149,7 +149,7 @@ export interface ParsedDocument {
 }
 
 /** The hub's identifier systems for its own nodes (neo4j/seed-care-providers.cypher). */
-export const HUB_ACTOR_SYSTEMS: Record<string, ActorLabel> = {
+const HUB_ACTOR_SYSTEMS: Record<string, ActorLabel> = {
   "https://ehds.mabu.red/fhir/sid/practitioner": "Practitioner",
   "https://ehds.mabu.red/fhir/sid/care-organization": "CareOrganization",
 };
