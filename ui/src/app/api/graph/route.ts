@@ -352,6 +352,33 @@ async function buildHdabGraph() {
   return sortAndDedup([...govNodes, ...tcNodes, ...vcNodes]);
 }
 
+// ── Which patients a view starts from ──────────────────────────────────────
+
+/**
+ * The fictional demo patients, always listed first. Only their records name
+ * a prescriber, a laboratory, a practice or a device (seed-care-providers,
+ * ADR-104), so a view of the patients with the most conditions alone, all
+ * Synthea, left those nodes out of reach.
+ */
+const DEMO_PATIENTS = ["P1", "P2"];
+
+/**
+ * The demo patients that exist, then the patients with the most conditions,
+ * `$limit` in all. `ret` reads `p`. The demo patients are a seek on the
+ * Patient resourceId constraint.
+ */
+function patientsQuery(ret: string): string {
+  return `MATCH (d:Patient) WHERE d.resourceId IN $demoPatients
+     WITH collect(d) AS demo
+     CALL () {
+       MATCH (p:Patient)-[:HAS_CONDITION]->(:Condition)
+       WITH p, count(*) AS cnt ORDER BY cnt DESC LIMIT $limit
+       RETURN collect(p) AS top
+     }
+     UNWIND (demo + [t IN top WHERE NOT t IN demo])[..$limit] AS p
+     ${ret}`;
+}
+
 /** Patient: own FHIR data + governance chain showing who uses it (EHDS Art. 3-12) */
 async function buildPatientGraph() {
   // Anchor every slice to ONE set of patients.
@@ -370,10 +397,8 @@ async function buildPatientGraph() {
   // because the old view also stacked ~50 condition labels into an unreadable
   // arc around a single hub.
   const anchors = await runQuery<{ id: string }>(
-    `MATCH (p:Patient)-[:HAS_CONDITION]->(:Condition)
-     WITH p, count(*) AS cnt ORDER BY cnt DESC LIMIT 10
-     RETURN elementId(p) AS id`,
-    {},
+    patientsQuery("RETURN elementId(p) AS id"),
+    { demoPatients: DEMO_PATIENTS, limit: neo4j.int(10) },
   );
   const anchorIds = anchors.map((a) => a.id);
 
@@ -491,11 +516,11 @@ async function buildDefaultGraph() {
       { labels: GOVERNANCE_LABELS },
     ),
     runQuery<{ id: string; labels: string[]; name: string }>(
-      `MATCH (p:Patient)-[:HAS_CONDITION]->(:Condition)
-         WITH p, count(*) AS cnt ORDER BY cnt DESC LIMIT 20
-         RETURN elementId(p) AS id, labels(p) AS labels,
+      patientsQuery(
+        `RETURN elementId(p) AS id, labels(p) AS labels,
                 coalesce(p.name, p.id, elementId(p)) AS name`,
-      {},
+      ),
+      { demoPatients: DEMO_PATIENTS, limit: neo4j.int(20) },
     ),
     runQuery<{ id: string; labels: string[]; name: string }>(
       `MATCH (c:Condition)<-[:HAS_CONDITION]-(:Patient)
