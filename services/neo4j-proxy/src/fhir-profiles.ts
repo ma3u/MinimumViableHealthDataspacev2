@@ -87,6 +87,13 @@ export const PROFILE_CLAIMS: readonly ProfileClaim[] = [
       "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
     resourceType: "Patient",
   },
+  // Every facade Encounter passes since an emergency is AMB (#1261).
+  {
+    profileId: "kds-encounter-de",
+    canonical:
+      "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
+    resourceType: "Encounter",
+  },
   {
     profileId: "kds-medication-statement-de",
     canonical:

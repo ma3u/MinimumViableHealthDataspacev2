@@ -6,7 +6,7 @@
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
   "baseResource": "Encounter",
   "tested": 11,
-  "passed": 10,
+  "passed": 11,
   "warnings": 3,
   "resources": [
     {
@@ -280,14 +280,8 @@
     {
       "source": "facade",
       "origin": "facade-sample.json#entry[66]",
-      "passed": false,
-      "issues": [
-        {
-          "severity": "error",
-          "expression": "Encounter.class",
-          "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'EncounterClassDE' (http://fhir.de/ValueSet/EncounterClassDE|1.5.4), and a code is required from this value set.  (error message = The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER ('emergency')' was not found in the value set 'http://fhir.de/ValueSet/EncounterClassDE|1"
-        }
-      ],
+      "passed": true,
+      "issues": [],
       "counted": true,
       "resource": {
         "resourceType": "Encounter",
@@ -300,8 +294,8 @@
         "status": "finished",
         "class": {
           "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-          "code": "EMER",
-          "display": "emergency"
+          "code": "AMB",
+          "display": "ambulatory"
         },
         "subject": {
           "reference": "Patient/patient-2000"
@@ -313,6 +307,22 @@
               {
                 "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
                 "valueCode": "unknown"
+              }
+            ]
+          }
+        },
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://fhir.de/CodeSystem/dgkev/Aufnahmeanlass",
+                "code": "N",
+                "display": "Notfall"
+              },
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
               }
             ]
           }

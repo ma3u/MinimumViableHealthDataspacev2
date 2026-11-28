@@ -2387,7 +2387,12 @@
      {
       "severity": "warning",
       "expression": "Encounter.class",
-      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSys"
+      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSyst"
+     },
+     {
+      "severity": "warning",
+      "expression": "Encounter.hospitalization.admitSource.coding[0].system",
+      "message": "A definition for the code system 'http://fhir.de/CodeSystem/dgkev/Aufnahmeanlass' could not be found, so this coding was not checked. The CodeableConcept is still valid: another coding is in the value set"
      }
     ]
    },
@@ -12907,14 +12912,8 @@
     "file": "kds-encounter-de__facade__006.json",
     "source": "facade",
     "origin": "facade-sample.json#entry[66]",
-    "passed": false,
-    "issues": [
-     {
-      "severity": "error",
-      "expression": "Encounter.class",
-      "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'EncounterClassDE' (http://fhir.de/ValueSet/EncounterClassDE|1.5.4), and a code is required from this value set.  (error message = The provided code 'http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER ('emergency')' was not found in the value set 'http://fhir.de/ValueSet/EncounterClassDE|1"
-     }
-    ]
+    "passed": true,
+    "issues": []
    },
    {
     "file": "kds-encounter-de__facade__007.json",

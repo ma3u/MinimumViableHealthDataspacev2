@@ -315,6 +315,7 @@ describe("toFhirResource", () => {
     expect(
       toFhirResource("Encounter", { id: "e3", class: "phone" }).class,
     ).toEqual(DAR);
+    expect(enc.hospitalization).toBeUndefined();
 
     const cond = toFhirResource("Condition", {
       id: "c1",
@@ -461,6 +462,57 @@ describe("toFhirResource", () => {
       // (MII DosageStructuredRequiresBoth), and the graph keeps none.
       dosage: [{ text: "500 mg, 1-0-1" }],
     });
+  });
+
+  // #1261: EncounterClassDE, which the MII Fall profile requires, has no
+  // EMER. An emergency is ambulatory, and says how it came in.
+  it.each(["emergency", "EMER"])(
+    "codes an %s contact AMB, with admit source Notfall and emd",
+    (word) => {
+      const enc = toFhirResource("Encounter", {
+        id: "e4",
+        class: word,
+        status: "finished",
+      });
+      expect(enc.class).toMatchObject({ code: "AMB" });
+      expect(enc.hospitalization).toEqual({
+        admitSource: {
+          coding: [
+            {
+              system: "http://fhir.de/CodeSystem/dgkev/Aufnahmeanlass",
+              code: "N",
+              display: "Notfall",
+            },
+            {
+              system: "http://terminology.hl7.org/CodeSystem/admit-source",
+              code: "emd",
+              display: "From accident/emergency department",
+            },
+          ],
+        },
+      });
+    },
+  );
+
+  it("codes every class word the seeds write from EncounterClassDE", () => {
+    const de = new Set(["AMB", "IMP", "PRENC", "VR", "SS", "HH"]);
+    for (const word of [
+      "ambulatory",
+      "outpatient",
+      "wellness",
+      "urgentcare",
+      "emergency",
+      "inpatient",
+      "virtual",
+      "home",
+    ]) {
+      const code = (
+        toFhirResource("Encounter", { id: "e5", class: word }).class as {
+          code: string;
+        }
+      ).code;
+      expect(de.has(code), `${word} -> ${code}`).toBe(true);
+    }
   });
 
   it("knows every type the facade serves, and refuses one it does not map", () => {
