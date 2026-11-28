@@ -33,12 +33,10 @@
           "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
           "baseResource": "Encounter",
           "tested": 11,
-          "passed": 10,
-          "failed": 1,
-          "coverage": "partial",
-          "topIssues": [
-            "1x Encounter.class: The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set 'EncounterClassDE'...'http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER ('emergency')'...'http://fhir.de/ValueSe"
-          ],
+          "passed": 11,
+          "failed": 0,
+          "coverage": "full",
+          "topIssues": [],
           "eehrxfCounterpart": {
             "profileId": "encounter-hdr-eu",
             "name": "Encounter (EU HDR)"
@@ -168,7 +166,7 @@
     "guides": 3,
     "profiles": 8,
     "resourcesTested": 151,
-    "resourcesPassed": 147,
-    "passRatePercent": 97
+    "resourcesPassed": 148,
+    "passRatePercent": 98
   }
 }

@@ -294,15 +294,23 @@ const ENCOUNTER_STATUS = set(
   "entered-in-error",
   "unknown",
 );
-/** v3-ActCode encounter classes, by the seeds' words and Synthea's codes. */
+/**
+ * v3-ActCode encounter classes, by the seeds' words and Synthea's codes.
+ *
+ * An emergency is AMB, not EMER (#1261): the German value set the MII Fall
+ * profile requires (http://fhir.de/ValueSet/EncounterClassDE) has no EMER.
+ * The graph does not say whether the patient was admitted, and a German
+ * emergency contact without a stay is ambulatory. That it was an emergency is
+ * kept in hospitalization.admitSource (EMERGENCY_ADMIT_SOURCE).
+ */
 const ENCOUNTER_CLASS: Record<string, [string, string]> = {
   ambulatory: ["AMB", "ambulatory"],
   outpatient: ["AMB", "ambulatory"],
   wellness: ["AMB", "ambulatory"],
   urgentcare: ["AMB", "ambulatory"],
   amb: ["AMB", "ambulatory"],
-  emergency: ["EMER", "emergency"],
-  emer: ["EMER", "emergency"],
+  emergency: ["AMB", "ambulatory"],
+  emer: ["AMB", "ambulatory"],
   inpatient: ["IMP", "inpatient encounter"],
   imp: ["IMP", "inpatient encounter"],
   acute: ["ACUTE", "inpatient acute"],
@@ -315,6 +323,26 @@ const ENCOUNTER_CLASS: Record<string, [string, string]> = {
   home: ["HH", "home health"],
   hh: ["HH", "home health"],
   fld: ["FLD", "field"],
+};
+/** The graph's words for an emergency contact. */
+const EMERGENCY_CLASS = set("emergency", "emer");
+/**
+ * How an emergency came in: dgkev Aufnahmeanlass N (Notfall), the MII Fall
+ * profile's preferred binding, and HL7 admit-source emd for everyone else.
+ */
+const EMERGENCY_ADMIT_SOURCE = {
+  coding: [
+    {
+      system: "http://fhir.de/CodeSystem/dgkev/Aufnahmeanlass",
+      code: "N",
+      display: "Notfall",
+    },
+    {
+      system: "http://terminology.hl7.org/CodeSystem/admit-source",
+      code: "emd",
+      display: "From accident/emergency department",
+    },
+  ],
 };
 const CONDITION_CLINICAL = set(
   "active",
@@ -414,7 +442,8 @@ function patient(p: Props): Resource {
 }
 
 function encounter(p: Props, subject: Resource | undefined): Resource {
-  const cls = ENCOUNTER_CLASS[str(p.class)?.toLowerCase() ?? ""];
+  const word = str(p.class)?.toLowerCase() ?? "";
+  const cls = ENCOUNTER_CLASS[word];
   const typeCode = first(p, "typeCode");
   const typeText = first(p, "type", "display");
   const type = codeable(
@@ -439,6 +468,9 @@ function encounter(p: Props, subject: Resource | undefined): Resource {
     // keeps the day it began, so the end is stated as unknown, not guessed.
     period: start
       ? { start, ...(status === "finished" ? { _end: absent() } : {}) }
+      : undefined,
+    hospitalization: EMERGENCY_CLASS.has(word)
+      ? { admitSource: EMERGENCY_ADMIT_SOURCE }
       : undefined,
     serviceProvider: named(first(p, "serviceProvider")),
   };

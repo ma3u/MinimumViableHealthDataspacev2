@@ -51,10 +51,10 @@ SET p.name = 'Encounter (MII KDS Fall, Kontakt Gesundheitseinrichtung)',
     p.baseResource = 'Encounter',
     p.fhirVersion = 'R4',
     p.tested = 11,
-    p.passed = 10,
-    p.failed = 1,
-    p.topIssues = ['1x Encounter.class: The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER) was not found in the value set \'EncounterClassDE\'...\'http://terminology.hl7.org/CodeSystem/v3-ActCode#EMER (\'emergency\')\'...\'http://fhir.de/ValueSe'],
-    p.coverage = 'partial';
+    p.passed = 11,
+    p.failed = 0,
+    p.topIssues = [],
+    p.coverage = 'full';
 MATCH (p:NationalProfile {profileId: 'kds-encounter-de'})-[r:PUBLISHED_IN|CORRESPONDS_TO]->() DELETE r;
 MATCH (p:NationalProfile {profileId: 'kds-encounter-de'}), (g:NationalProfileGuide {guideId: 'mii-kds-base'}) MERGE (p)-[:PUBLISHED_IN]->(g);
 MATCH (p:NationalProfile {profileId: 'kds-encounter-de'}), (e:EEHRxFProfile {profileId: 'encounter-hdr-eu'}) MERGE (p)-[:CORRESPONDS_TO]->(e);

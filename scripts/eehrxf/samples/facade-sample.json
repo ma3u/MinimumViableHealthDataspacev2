@@ -570,7 +570,8 @@
         "id": "checkup-p1-2025-03-14",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -616,7 +617,8 @@
         "id": "enc-p1-2024-09-12",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -1862,7 +1864,8 @@
         "id": "checkup-p2-2025-10-07",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -1908,7 +1911,8 @@
         "id": "enc-p2-2025-03-04",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -2692,7 +2696,8 @@
         "id": "fhir-enc-2002",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -3485,14 +3490,15 @@
         "id": "enc-2000-0",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
         "class": {
           "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-          "code": "EMER",
-          "display": "emergency"
+          "code": "AMB",
+          "display": "ambulatory"
         },
         "subject": {
           "reference": "Patient/patient-2000"
@@ -3507,6 +3513,22 @@
               }
             ]
           }
+        },
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://fhir.de/CodeSystem/dgkev/Aufnahmeanlass",
+                "code": "N",
+                "display": "Notfall"
+              },
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
+              }
+            ]
+          }
         }
       }
     },
@@ -3517,7 +3539,8 @@
         "id": "enc-2000-1",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -3853,7 +3876,8 @@
         "id": "enc-2008-0",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -3885,7 +3909,8 @@
         "id": "enc-2008-1",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -4704,7 +4729,8 @@
         "id": "loader-enc-0001",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "finished",
@@ -5097,7 +5123,8 @@
         "id": "sparse-enc-0001",
         "meta": {
           "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
           ]
         },
         "status": "unknown",
