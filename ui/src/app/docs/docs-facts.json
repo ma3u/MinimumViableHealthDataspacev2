@@ -1502,6 +1502,12 @@
       "file": "ADR-104-who-produced-a-record-is-a-node-in-l3.md",
       "title": "Who and what produced a record are L3 nodes: Practitioner, PractitionerRole, CareOrganization, Device",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-105",
+      "file": "ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md",
+      "title": "The workspace TLS key is made beside Trustee and released only to the attested workspace; a refusal is the proxy's record",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {
@@ -1601,7 +1607,7 @@
     "/docs/developer/api": "2026-11-28",
     "/docs/developer/reference": "2026-11-28",
     "/docs/developer/[slug]": "2026-11-26",
-    "/docs/architecture": "2026-11-28",
+    "/docs/architecture": "2026-11-29",
     "/docs/security": "2026-11-26",
     "/docs/security/[slug]": "2026-11-26",
     "/docs/klarbefund": "2026-11-26",
