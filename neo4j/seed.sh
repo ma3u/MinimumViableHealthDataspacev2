@@ -228,6 +228,11 @@ if [ "${SEED_PHASE:-}" = "demo-only" ]; then
   run_file "$SEED_DIR"/migrate-terminology-key-types.cypher "terminology keys as strings, integer twins merged (#1231)"
   run_file "$SEED_DIR"/seed-nedrex.cypher "NeDRex 2.2.13 disorders and indications for the hub's conditions (#1167)"
   run_file "$SEED_DIR"/register-healthdcat-ap-r8.cypher "HealthDCAT-AP Release 8 dataset descriptions (#700)"
+  # The migration links a dataset through its Organization's participantDid,
+  # which this file sets. A graph seeded before it had the SPE-2 Organization
+  # with no participantDid and no OWNS_DATASET, so the migration found nothing
+  # and check_dataset_publishers failed the run (Azure, 2026-11-28). MERGE only.
+  run_file "$SEED_DIR"/register-fhir-dataset-hdcatap-spe2.cypher "FHIR DCAT-AP SPE2: its Organization names its Participant (#514)"
   run_file "$SEED_DIR"/migrate-dataset-publishers.cypher "every dataset names its publisher Participant (#514)"
   run_file "$SEED_DIR"/migrate-clinical-keys.cypher "clinical nodes keyed by resourceId, lab values with a unit (#1222)"
   run_file "$SEED_DIR"/migrate-observation-values.cypher "Observation values as numbers (#1218)"
