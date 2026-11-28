@@ -119,15 +119,47 @@ jobs:
           echo "execution $EXEC"
 
       - name: Wait for the seed job to finish
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
         run: |
           EXEC="${{ steps.start.outputs.execution }}"
+          # The access token of the OIDC login lasts about an hour; a full
+          # seed takes longer. Under bash -e, `st=$(az ...)` failing ended this
+          # step at once with no message (Azure, 2026-11-28, 55 minutes in).
+          # So a failed call logs in again with a fresh GitHub OIDC token, as
+          # scripts/azure/hold-deploys.sh does, and the loop goes on.
+          relogin() {
+            local token
+            token=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=api://AzureADTokenExchange" | jq -r .value) || return 1
+            az login --service-principal --username "$AZURE_CLIENT_ID" --tenant "$AZURE_TENANT_ID" \
+              --federated-token "$token" -o none >/dev/null 2>&1 \
+              && az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+          }
           prev=""
+          misses=0
           for i in $(seq 1 130); do   # 130 * 30 s = 65 min
-            st=$(az containerapp job execution show \
-              --name "${{ env.SEED_JOB }}" \
-              --resource-group "${{ env.RESOURCE_GROUP }}" \
-              --job-execution-name "$EXEC" \
-              --query "properties.status" -o tsv 2>/dev/null)
+            if ! st=$(az containerapp job execution show \
+                --name "${{ env.SEED_JOB }}" \
+                --resource-group "${{ env.RESOURCE_GROUP }}" \
+                --job-execution-name "$EXEC" \
+                --query "properties.status" -o tsv 2>/dev/null); then
+              st=""
+              misses=$((misses + 1))
+              if relogin; then
+                echo "$(date -u +%H:%M:%S) Azure login renewed"
+              else
+                echo "::warning::$(date -u +%H:%M:%S) could not read the job status or renew the login"
+              fi
+              if [ "$misses" -ge 5 ]; then
+                echo "::error::Could not read the seed job's status five times in a row"
+                exit 1
+              fi
+            else
+              misses=0
+            fi
             if [ "$st" != "$prev" ] && [ -n "$st" ]; then
               echo "$(date -u +%H:%M:%S) status=$st"
               prev="$st"
@@ -159,15 +191,22 @@ jobs:
         run: |
           EXEC="${{ steps.start.outputs.execution }}"
           sleep 60   # Log Analytics ingestion lag
+          # FAIL and the "  - " lines after SEED_FAILED name what failed; the
+          # filter used to drop them, so a failed check showed only as
+          # SEED_FAILED with no reason (2026-11-28).
+          LOG=$(mktemp)
           az monitor log-analytics query -w "${{ env.WORKSPACE_ID }}" \
             --analytics-query "ContainerAppConsoleLogs_CL
               | where ContainerJobName_s == '${{ env.SEED_JOB }}'
               | where ContainerGroupName_s startswith '${EXEC}'
-              | where Log_s contains '===' or Log_s contains 'OK ' or Log_s contains 'WARN' or Log_s contains 'ERROR' or Log_s contains 'complete'
+              | where Log_s contains '===' or Log_s contains 'OK ' or Log_s contains 'WARN' or Log_s contains 'ERROR' or Log_s contains 'complete' or Log_s contains 'FAIL' or Log_s matches regex @'^\\s+- '
               | project TimeGenerated, Log_s
               | order by TimeGenerated asc
-              | take 200" \
-            --query "[].[TimeGenerated, Log_s]" -o tsv || echo "::warning::could not read the job log"
+              | take 400" \
+            --query "[].[TimeGenerated, Log_s]" -o tsv > "$LOG" || echo "::warning::could not read the job log"
+          cat "$LOG"
+          # Each failed file or check as an annotation on the run.
+          { grep -E $'\t\\s+(- |FAIL )' "$LOG" || true; } | cut -f2- | sed -E 's/^[[:space:]]+(- )?/::error::/'
 
       - name: Revert to the :latest tag for the next deploy
         if: always()
