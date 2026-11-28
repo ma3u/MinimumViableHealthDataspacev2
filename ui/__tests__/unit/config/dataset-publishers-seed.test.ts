@@ -51,6 +51,20 @@ describe("dataset publishers (#514)", () => {
     }
   });
 
+  it("each phase sets the SPE-2 Organization's participantDid before the migration reads it", () => {
+    const SPE2_RUN =
+      'run_file "$SEED_DIR"/register-fhir-dataset-hdcatap-spe2.cypher';
+    expect(seedSh.split(SPE2_RUN).length - 1).toBe(2);
+    let from = 0;
+    for (let i = 0; i < 2; i++) {
+      const spe2 = seedSh.indexOf(SPE2_RUN, from);
+      const mig = seedSh.indexOf(MIGRATION_RUN, from);
+      expect(spe2).toBeGreaterThan(-1);
+      expect(mig).toBeGreaterThan(spe2);
+      from = mig + 1;
+    }
+  });
+
   it("seed.sh fails a run that leaves a dataset without a publisher", () => {
     expect(seedSh).toMatch(/check_dataset_publishers\(\) \{/);
     expect(seedSh).toContain(
