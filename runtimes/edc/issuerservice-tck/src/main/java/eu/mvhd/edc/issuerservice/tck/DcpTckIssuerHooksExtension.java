@@ -17,6 +17,7 @@ import org.eclipse.edc.issuerservice.spi.issuance.model.AttestationDefinition;
 import org.eclipse.edc.issuerservice.spi.issuance.model.CredentialDefinition;
 import org.eclipse.edc.issuerservice.spi.issuance.model.MappingDefinition;
 import org.eclipse.edc.issuerservice.spi.issuance.process.store.IssuanceProcessStore;
+import org.eclipse.edc.runtime.metamodel.annotation.Provider;
 import org.eclipse.edc.runtime.metamodel.annotation.Extension;
 import org.eclipse.edc.runtime.metamodel.annotation.Inject;
 import org.eclipse.edc.runtime.metamodel.annotation.Setting;
@@ -25,14 +26,13 @@ import org.eclipse.edc.spi.event.EventEnvelope;
 import org.eclipse.edc.spi.event.EventRouter;
 import org.eclipse.edc.spi.event.EventSubscriber;
 import org.eclipse.edc.spi.monitor.Monitor;
-import org.eclipse.edc.spi.query.Criterion;
-import org.eclipse.edc.spi.query.QuerySpec;
+import org.eclipse.edc.spi.query.CriterionOperatorRegistry;
 import org.eclipse.edc.spi.system.ServiceExtension;
 import org.eclipse.edc.spi.system.ServiceExtensionContext;
-import org.eclipse.edc.store.InMemoryStatefulEntityStore;
 import org.eclipse.edc.validator.spi.ValidationResult;
 
 import java.io.IOException;
+import java.time.Clock;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -54,9 +54,11 @@ import java.util.Set;
  *       to this in-memory runtime and die with it.</li>
  *   <li>The TCK's holder, and the MembershipCredential and
  *       SensitiveDataCredential definitions the TCK requests.</li>
- *   <li>A repeated request: the TCK sends one holderPid twice and expects the
- *       second to be accepted, so an earlier issuance for that holderPid is
- *       dropped when a request arrives, as the upstream test does.</li>
+ *   <li>One holderPid for the whole run: the TCK takes it from its
+ *       correlation id, or makes one per run, and sends it in every test. An
+ *       earlier issuance for that holderPid is retired when a request arrives,
+ *       as the upstream test does, through {@link TckIssuanceProcessStore},
+ *       which keeps a retired issuance from coming back.</li>
  * </ol>
  *
  * <p>Only in the issuerservice-tck runtime, never in a deployed one.
@@ -100,7 +102,12 @@ public class DcpTckIssuerHooksExtension implements ServiceExtension {
     private CredentialDefinitionService credentialDefinitionService;
 
     @Inject
-    private IssuanceProcessStore issuanceProcessStore;
+    private Clock clock;
+
+    @Inject
+    private CriterionOperatorRegistry criterionOperatorRegistry;
+
+    private TckIssuanceProcessStore issuanceProcessStore;
 
     @Inject
     private EventRouter eventRouter;
@@ -118,6 +125,14 @@ public class DcpTckIssuerHooksExtension implements ServiceExtension {
         monitor.warning("DCP TCK issuer hooks are on: this runtime is for the TCK only");
         attestationSources.registerFactory(TckAttestationSourceFactory.TYPE, new TckAttestationSourceFactory());
         attestationValidators.registerValidator(TckAttestationSourceFactory.TYPE, definition -> ValidationResult.success());
+    }
+
+    @Provider
+    public IssuanceProcessStore issuanceProcessStore() {
+        if (issuanceProcessStore == null) {
+            issuanceProcessStore = new TckIssuanceProcessStore(clock, criterionOperatorRegistry);
+        }
+        return issuanceProcessStore;
     }
 
     @Override
@@ -174,18 +189,13 @@ public class DcpTckIssuerHooksExtension implements ServiceExtension {
                     .orElseThrow(f -> new IllegalStateException(type + ": " + f.getFailureDetail()));
         }
 
-        if (issuanceProcessStore instanceof InMemoryStatefulEntityStore<?> memStore) {
-            eventRouter.registerSync(IssuanceReceived.class, new EventSubscriber() {
-                @Override
-                public <E extends Event> void on(EventEnvelope<E> event) {
-                    var holderPid = ((IssuanceReceived) event.getPayload()).getHolderProcessId();
-                    var query = QuerySpec.Builder.newInstance().filter(new Criterion("holderPid", "=", holderPid)).build();
-                    issuanceProcessStore.query(query).forEach(ip -> memStore.delete(ip.getId()));
-                }
-            });
-        } else {
-            monitor.warning("issuance process store is not in memory; a repeated holderPid will be refused");
-        }
+        eventRouter.registerSync(IssuanceReceived.class, new EventSubscriber() {
+            @Override
+            public <E extends Event> void on(EventEnvelope<E> event) {
+                var received = (IssuanceReceived) event.getPayload();
+                issuanceProcessStore.retireHolderPid(participantContextId, received.getHolderProcessId());
+            }
+        });
         monitor.info("DCP TCK: issuer %s ready for holder %s".formatted(issuerDid, holderDid));
     }
 }

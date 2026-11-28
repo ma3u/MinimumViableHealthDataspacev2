@@ -10,6 +10,8 @@ dependencies {
     // the bom on the compile path too: holder store, definition services,
     // issuance events and the in-memory store
     implementation(libs.edc.bom.issuerservice.plain)
+    // InMemoryIssuanceProcessStore, which TckIssuanceProcessStore extends
+    compileOnly(libs.edc.issuerservice.core)
     compileOnly(libs.edc.control.plane.lib)
 
     runtimeOnly(libs.edc.monitor.console)

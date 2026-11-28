@@ -41,7 +41,9 @@ edc-ih-participantcontext-spi = { module = "org.eclipse.edc:participant-context-
 # the official DCP TCK against IssuerService (issuerservice-tck, #971): the
 # plain bom, as IdentityHub's own issuer TCK test uses
 edc-bom-issuerservice-plain = { module = "org.eclipse.edc:issuerservice-bom", version.ref = "edc" }
-# InMemoryStatefulEntityStore, which the issuer TCK hook needs by name
+# InMemoryIssuanceProcessStore, which the issuer TCK's store extends
+edc-issuerservice-core = { module = "org.eclipse.edc:issuerservice-core", version.ref = "edc" }
+# and its superclass, InMemoryStatefulEntityStore
 edc-control-plane-lib = { module = "org.eclipse.edc:control-plane-lib", version.ref = "edc" }
 edc-bom-issuerservice = { module = "org.eclipse.edc:issuerservice-oauth2-bom", version.ref = "edc" }
 edc-bom-issuerservice-sql = { module = "org.eclipse.edc:issuerservice-feature-sql-bom", version.ref = "edc" }
