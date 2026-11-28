@@ -12,6 +12,7 @@ import { describe, it, expect } from "vitest";
 import {
   toCatalog,
   toDataset,
+  CATALOG_CYPHER,
   EHDS_ELI,
   type DatasetRecord,
 } from "../src/healthdcat-ap.js";
@@ -293,6 +294,64 @@ describe("toDataset", () => {
     const a = toDataset(fhir) as Record<string, any>;
     expect(a["healthdcatap:hdab"]["cv:contactPoint"]["@id"]).toBe(
       "did:web:medreg.de:hdab#contact-point",
+    );
+  });
+});
+
+// #1261: the German profiles (MII Kerndatensatz) a distribution's resources
+// passed. Release 8 holds a Dataset's dct:conformsTo to the EU standard
+// vocabulary (a Violation otherwise), not a Distribution's.
+describe("German profiles on a distribution (#1261)", () => {
+  const KDS =
+    "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient";
+  const EU_FHIR =
+    "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR";
+  const dist = (d: Record<string, unknown>) =>
+    (
+      toDataset({
+        ds: {
+          datasetId: "g",
+          title: "G",
+          conformsTo: "http://hl7.org/fhir/R4",
+        },
+        distributions: [d],
+        publisher: null,
+        contact: null,
+        hdab: null,
+        variables: [],
+      }) as Record<string, any>
+    )["dcat:distribution"][0];
+
+  it("names them after the EU standard, as dct:Standard", () => {
+    expect(
+      dist({ conformsTo: "http://hl7.org/fhir/R4", nationalProfiles: [KDS] })[
+        "dct:conformsTo"
+      ],
+    ).toEqual([
+      { "@id": EU_FHIR, "@type": "dct:Standard" },
+      { "@id": KDS, "@type": "dct:Standard" },
+    ]);
+  });
+
+  it("keeps the EU standard alone when there are none", () => {
+    for (const nationalProfiles of [undefined, []]) {
+      expect(
+        dist({ conformsTo: "http://hl7.org/fhir/R4", nationalProfiles })[
+          "dct:conformsTo"
+        ],
+      ).toEqual({ "@id": EU_FHIR, "@type": "dct:Standard" });
+    }
+  });
+
+  it("never puts them on the dataset", () => {
+    const [fhir] = records;
+    const conformsTo = JSON.stringify(toDataset(fhir)["dct:conformsTo"]);
+    expect(conformsTo).not.toContain("medizininformatik-initiative.de");
+  });
+
+  it("reads them from the distribution's CONFORMS_TO links", () => {
+    expect(CATALOG_CYPHER).toContain(
+      "[(dist)-[:CONFORMS_TO]->(np:NationalProfile) | np.canonical]",
     );
   });
 });
