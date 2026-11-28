@@ -930,3 +930,69 @@
     dcterms:title "File type"@en ;
     skos:prefLabel "File type"@en .
 
+
+<http://publications.europa.eu/resource/authority/country/BEL> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Belgium"@en .
+
+<http://publications.europa.eu/resource/authority/country/DEU> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Germany"@en .
+
+<http://publications.europa.eu/resource/authority/country/DNK> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Denmark"@en .
+
+<http://publications.europa.eu/resource/authority/country/ESP> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Spain"@en .
+
+<http://publications.europa.eu/resource/authority/country/FIN> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Finland"@en .
+
+<http://publications.europa.eu/resource/authority/country/FRA> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "France"@en .
+
+<http://publications.europa.eu/resource/authority/country/GBR> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "United Kingdom"@en .
+
+<http://publications.europa.eu/resource/authority/country/NLD> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Netherlands"@en .
+
+<http://publications.europa.eu/resource/authority/country/NOR> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Norway"@en .
+
+<http://publications.europa.eu/resource/authority/country/PRT> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Portugal"@en .
+
+<http://publications.europa.eu/resource/authority/country/SWE> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "Sweden"@en .
+
+<http://publications.europa.eu/resource/authority/country/USA> skos:inScheme <http://publications.europa.eu/resource/authority/country> ;
+    skos:prefLabel "United States"@en .
+
+<http://publications.europa.eu/resource/authority/continent/EUROPE> skos:inScheme <http://publications.europa.eu/resource/authority/continent> ;
+    skos:prefLabel "Europe"@en .
+
+<http://publications.europa.eu/resource/authority/continent/AFRICA> skos:inScheme <http://publications.europa.eu/resource/authority/continent> ;
+    skos:prefLabel "Africa"@en .
+
+<https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers> skos:inScheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type> ;
+    skos:prefLabel "Healthcare Providers"@en .
+
+<https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/national-authority> skos:inScheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type> ;
+    skos:prefLabel "National authority"@en .
+
+<https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/research-institute-org> skos:inScheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type> ;
+    skos:prefLabel "Research institute/organisation"@en .
+
+<https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/health-insurance-company-org> skos:inScheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type> ;
+    skos:prefLabel "Health insurance company/organisation"@en .
+
+<http://publications.europa.eu/resource/authority/country> a skos:ConceptScheme ;
+    dcterms:title "Countries and territories"@en ;
+    skos:prefLabel "Countries and territories"@en .
+
+<http://publications.europa.eu/resource/authority/continent> a skos:ConceptScheme ;
+    dcterms:title "Continent"@en ;
+    skos:prefLabel "Continent"@en .
+
+<https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type> a skos:ConceptScheme ;
+    dcterms:title "Publisher Types"@en ;
+    skos:prefLabel "Publisher Types"@en .

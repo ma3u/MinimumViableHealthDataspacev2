@@ -33,6 +33,13 @@ themes, dataset types, file types and the 24 official EU languages from
 `publications.europa.eu/resource/authority/`. Refresh it when a vocabulary
 changes.
 
+Added on 2026-11-28 for TEHDAS2 D5.1 (#1033), read from each concept's own
+document the same way: the countries and continents the hub's datasets cover
+(`dct:spatial`), and the four publisher types it names (`dct:type` on the
+publisher), from `publications.europa.eu/resource/authority/country`,
+`.../continent` and `hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type`.
+Only the concepts the hub uses are in it.
+
 ## The class hierarchy the official validator loads
 
 The HealthData@EU validator imports the ontologies listed in

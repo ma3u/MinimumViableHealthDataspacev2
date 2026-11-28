@@ -170,18 +170,50 @@
           }
         }
       ],
-      "dct:language": {
-        "@id": "http://publications.europa.eu/resource/authority/language/ENG",
-        "@type": "dct:LinguisticSystem"
-      },
+      "dct:language": [
+        {
+          "@id": "http://publications.europa.eu/resource/authority/language/ENG",
+          "@type": "dct:LinguisticSystem"
+        },
+        {
+          "@id": "http://publications.europa.eu/resource/authority/language/DEU",
+          "@type": "dct:LinguisticSystem"
+        }
+      ],
+      "dct:spatial": [
+        {
+          "@id": "http://publications.europa.eu/resource/authority/country/DEU",
+          "@type": "dct:Location",
+          "skos:prefLabel": {
+            "@value": "Germany",
+            "@language": "en"
+          }
+        }
+      ],
       "dcat:landingPage": {
         "@id": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry",
         "@type": "foaf:Document"
       },
-      "dpv:hasPurpose": {
-        "@id": "https://w3id.org/dpv#ScientificResearch",
-        "@type": "dpv:Purpose"
-      },
+      "dpv:hasPurpose": [
+        {
+          "@id": "https://w3id.org/dpv#ScientificResearch",
+          "@type": "dpv:Purpose"
+        },
+        {
+          "@type": "dpv:Purpose",
+          "rdfs:label": {
+            "@value": "Statistics",
+            "@language": "en"
+          }
+        },
+        {
+          "@type": "dpv:Purpose",
+          "rdfs:label": {
+            "@value": "Policy analysis",
+            "@language": "en"
+          }
+        }
+      ],
       "dpv:hasLegalBasis": {
         "@id": "https://ehds.mabu.red/legal-basis/ehds-data-permit",
         "@type": "dpv:LegalBasis",
@@ -348,6 +380,14 @@
         "@id": "did:web:alpha-klinik.de:participant",
         "@type": "foaf:Agent",
         "foaf:name": "AlphaKlinik Berlin",
+        "dct:type": {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers",
+          "@type": "skos:Concept",
+          "skos:prefLabel": {
+            "@value": "Healthcare Providers",
+            "@language": "en"
+          }
+        },
         "cv:contactPoint": {
           "@id": "did:web:alpha-klinik.de:participant#contact-point",
           "@type": "cv:ContactPoint",
@@ -474,18 +514,32 @@
           }
         }
       ],
-      "dct:language": {
-        "@id": "http://publications.europa.eu/resource/authority/language/ENG",
-        "@type": "dct:LinguisticSystem"
-      },
+      "dct:language": [
+        {
+          "@id": "http://publications.europa.eu/resource/authority/language/ENG",
+          "@type": "dct:LinguisticSystem"
+        }
+      ],
+      "dct:spatial": [
+        {
+          "@id": "http://publications.europa.eu/resource/authority/country/USA",
+          "@type": "dct:Location",
+          "skos:prefLabel": {
+            "@value": "United States",
+            "@language": "en"
+          }
+        }
+      ],
       "dcat:landingPage": {
         "@id": "https://ehds.mabu.red/data/discover?dataset=dataset%3Almc-omop-analytics",
         "@type": "foaf:Document"
       },
-      "dpv:hasPurpose": {
-        "@id": "https://w3id.org/dpv#ScientificResearch",
-        "@type": "dpv:Purpose"
-      },
+      "dpv:hasPurpose": [
+        {
+          "@id": "https://w3id.org/dpv#ScientificResearch",
+          "@type": "dpv:Purpose"
+        }
+      ],
       "dpv:hasLegalBasis": {
         "@id": "https://ehds.mabu.red/legal-basis/ehds-data-permit",
         "@type": "dpv:LegalBasis",
@@ -591,6 +645,14 @@
         "@id": "did:web:lmc.nl:clinic",
         "@type": "foaf:Agent",
         "foaf:name": "Limburg Medical Centre",
+        "dct:type": {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers",
+          "@type": "skos:Concept",
+          "skos:prefLabel": {
+            "@value": "Healthcare Providers",
+            "@language": "en"
+          }
+        },
         "cv:contactPoint": {
           "@id": "did:web:lmc.nl:clinic#contact-point",
           "@type": "cv:ContactPoint",

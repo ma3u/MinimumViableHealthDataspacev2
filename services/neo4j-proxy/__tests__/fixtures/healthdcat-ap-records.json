@@ -47,7 +47,10 @@
           "Registerdaten",
           "synthetische Daten",
           "EHDS-Sekundärnutzung"
-        ]
+        ],
+        "dctSpatial": ["DE"],
+        "language": ["en", "de"],
+        "hdcatapPurpose": "Scientific research · Statistics · Policy analysis"
       },
       "distributions": [
         {
@@ -64,7 +67,8 @@
       ],
       "publisher": {
         "participantId": "did:web:alpha-klinik.de:participant",
-        "name": "AlphaKlinik Berlin"
+        "name": "AlphaKlinik Berlin",
+        "participantType": "CLINIC"
       },
       "contact": {
         "contactId": "contact:alphaklinik-berlin",
@@ -125,7 +129,9 @@
         "hdcatapProvenance": "Synthetic data transformed from FHIR R4 to OMOP CDM 5.4; it describes no real person.",
         "license": "EU-ODP-1.0",
         "hdcatapAccrualPeriodicity": "IRREG",
-        "hdcatapTemporalResolution": "P1D"
+        "hdcatapTemporalResolution": "P1D",
+        "dctSpatial": "US-MA",
+        "hdcatapPublisherType": "DataHolder"
       },
       "distributions": [
         {

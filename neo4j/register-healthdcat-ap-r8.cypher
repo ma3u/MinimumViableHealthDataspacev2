@@ -85,6 +85,46 @@ SET d.hdcatapAccessRights = coalesce(d.hdcatapAccessRights, 'NON_PUBLIC'),
     d.hdcatapProvenance = coalesce(d.hdcatapProvenance,
       'Synthetic data generated for the EHDS integration hub (Synthea, FHIR R4, transformed to OMOP CDM 5.4); it describes no real person.');
 
+// ── 1b. Geographical coverage and language, mandatory in TEHDAS2 D5.1 (#1033) ──
+// Codes as the editor stores them: ISO 3166-1 alpha-2 (a subdivision such as
+// US-MA for Synthea's Massachusetts), or a continent. The serialiser turns
+// them into the EU country and continent concepts. The coverage is where the
+// data comes from, read from each dataset's name and source; a dataset whose
+// name says nothing gets its holder's country, below.
+UNWIND [
+  {id: 'dataset:antimicrobial-resist-eu-2025', spatial: ['EUROPE']},
+  {id: 'dataset:cardiac-outcomes-eu-2025',     spatial: ['EUROPE']},
+  {id: 'dataset:covid-long-haulers-be',        spatial: ['BE']},
+  {id: 'dataset:dental-health-eu-2025',        spatial: ['EUROPE']},
+  {id: 'dataset:diabetes-retinopathy-uk',      spatial: ['GB']},
+  {id: 'dataset:genomics-reference-cohort',    spatial: ['FI']},
+  {id: 'dataset:geriatric-falls-de-2024',      spatial: ['DE']},
+  {id: 'dataset:lung-cancer-screening-nl',     spatial: ['NL']},
+  {id: 'dataset:maternal-health-africa',       spatial: ['AFRICA']},
+  {id: 'dataset:mental-health-eu-pilot',       spatial: ['EUROPE']},
+  {id: 'dataset:occupational-health-eu',       spatial: ['EUROPE']},
+  {id: 'dataset:omop-cdm-v54-analytics',       spatial: ['US-MA']},
+  {id: 'dataset:organ-transplant-eu',          spatial: ['EUROPE']},
+  {id: 'dataset:paediatric-asthma-scand',      spatial: ['DK', 'NO', 'SE']},
+  {id: 'dataset:pharmacovigilance-eu',         spatial: ['EUROPE']},
+  {id: 'dataset:prostate-cancer-registry',     spatial: ['NL']},
+  {id: 'dataset:rare-disease-compendium-2026', spatial: ['EUROPE']},
+  {id: 'dataset:stroke-rehab-fr-2025',         spatial: ['FR']}
+] AS row
+MATCH (d:HealthDataset {datasetId: row.id})
+WHERE coalesce(d.dctSpatial, '') = '' OR d.dctSpatial = []
+SET d.dctSpatial = row.spatial;
+
+MATCH (d:HealthDataset)
+WHERE coalesce(d.dctSpatial, '') = '' OR d.dctSpatial = []
+OPTIONAL MATCH (d)-[:PUBLISHED_BY]->(holder:Participant)
+WITH d, holder WHERE holder.country IS NOT NULL
+SET d.dctSpatial = [holder.country];
+
+MATCH (d:HealthDataset)
+WHERE coalesce(d.language, '') = '' OR d.language = []
+SET d.language = ['en'];
+
 // ── 2. The access body: the one that governs the dataset, else MedReg DE ──
 MATCH (d:HealthDataset)
 WHERE NOT EXISTS { MATCH (:Participant)-[:GOVERNS]->(d) }

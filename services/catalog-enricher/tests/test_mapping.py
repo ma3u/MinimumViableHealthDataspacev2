@@ -113,6 +113,9 @@ def test_release_8_properties_survive_federation():
     assert fhir.has_structured_data is True
     assert fhir.hdab_did == "did:web:medreg.de:hdab"
     assert fhir.license == "https://creativecommons.org/licenses/by/4.0/"
+    # dct:spatial is an EU country concept (#1033); the code is what is kept.
+    assert fhir.country == "DEU"
+    assert omop.country == "USA"
     assert "Cardiology" in fhir.keywords
     # #782: title, description and keywords come in several languages; the
     # English one is kept, not the list printed as a string.

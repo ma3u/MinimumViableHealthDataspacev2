@@ -55,6 +55,10 @@ const NAL = {
   healthTheme:
     "https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/",
   language: "http://publications.europa.eu/resource/authority/language/",
+  country: "http://publications.europa.eu/resource/authority/country/",
+  continent: "http://publications.europa.eu/resource/authority/continent/",
+  publisherType:
+    "https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/",
   standard:
     "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/",
   mediaType: "https://www.iana.org/assignments/media-types/",
@@ -117,6 +121,87 @@ const FREQUENCY_LABELS: Record<string, string> = {
   MONTHLY: "monthly",
   QUARTERLY: "quarterly",
   WEEKLY: "weekly",
+};
+
+/**
+ * Geographical coverage, mandatory in TEHDAS2 D5.1 for sensitive data (#1033).
+ * The graph and the editor store ISO 3166-1 alpha-2 codes, a subdivision such
+ * as US-MA (its country is what the EU vocabulary has), or a continent; the
+ * EU country vocabulary is keyed by alpha-3. Only the places the hub's
+ * datasets cover are listed; scripts/healthdcat-ap/release-8/vocabularies.ttl
+ * holds the same concepts for the SHACL check. A code not listed is left out.
+ */
+const COUNTRIES: Record<string, [string, string]> = {
+  BE: ["BEL", "Belgium"],
+  DE: ["DEU", "Germany"],
+  DK: ["DNK", "Denmark"],
+  ES: ["ESP", "Spain"],
+  FI: ["FIN", "Finland"],
+  FR: ["FRA", "France"],
+  GB: ["GBR", "United Kingdom"],
+  UK: ["GBR", "United Kingdom"],
+  NL: ["NLD", "Netherlands"],
+  NO: ["NOR", "Norway"],
+  PT: ["PRT", "Portugal"],
+  SE: ["SWE", "Sweden"],
+  US: ["USA", "United States"],
+};
+const CONTINENTS: Record<string, string> = {
+  EUROPE: "Europe",
+  AFRICA: "Africa",
+};
+
+/** ISO 639-1, as the editor asks for it, to the EU language vocabulary. */
+const LANGUAGES: Record<string, string> = {
+  bg: "BUL",
+  cs: "CES",
+  da: "DAN",
+  de: "DEU",
+  el: "ELL",
+  en: "ENG",
+  es: "SPA",
+  et: "EST",
+  fi: "FIN",
+  fr: "FRA",
+  ga: "GLE",
+  hr: "HRV",
+  hu: "HUN",
+  it: "ITA",
+  lt: "LIT",
+  lv: "LAV",
+  mt: "MLT",
+  nl: "NLD",
+  pl: "POL",
+  pt: "POR",
+  ro: "RON",
+  sk: "SLK",
+  sl: "SLV",
+  sv: "SWE",
+};
+
+/**
+ * The publisher type (D5.1), from the HealthDCAT-AP publisher-type
+ * vocabulary. The participant's own type decides, so an agent many datasets
+ * name has one type; the dataset's stated type stands in when the
+ * participant has none.
+ */
+const PUBLISHER_TYPES: Record<string, string> = {
+  CLINIC: "healthcare-providers",
+  DATA_HOLDER: "healthcare-providers",
+  DATAHOLDER: "healthcare-providers",
+  HDAB: "national-authority",
+  HEALTHDATAACCESSBODY: "national-authority",
+  CRO: "research-institute-org",
+  DATA_USER: "research-institute-org",
+  DATAUSER: "research-institute-org",
+  RESEARCHER: "research-institute-org",
+  INSURER: "health-insurance-company-org",
+};
+const PUBLISHER_TYPE_LABELS: Record<string, string> = {
+  "healthcare-providers": "Healthcare Providers",
+  "national-authority": "National authority",
+  "research-institute-org": "Research institute/organisation",
+  "health-insurance-company-org": "Health insurance company/organisation",
 };
 
 /** The licences the seeds name, as the IRIs of their texts. */
@@ -321,6 +406,72 @@ function variablesGroup(g: VariablesGroup) {
   };
 }
 
+/** dct:spatial: the EU country or continent concepts of the stored codes. */
+function spatial(v: unknown) {
+  const places = new Map<string, Record<string, unknown>>();
+  for (const raw of list(v)) {
+    const code = raw.trim().toUpperCase();
+    const country = COUNTRIES[code.split("-")[0]];
+    const [id, label] = CONTINENTS[code]
+      ? [NAL.continent + code, CONTINENTS[code]]
+      : country
+        ? [NAL.country + country[0], country[1]]
+        : [undefined, undefined];
+    if (id)
+      places.set(id, {
+        "@id": id,
+        "@type": "dct:Location",
+        "skos:prefLabel": { "@value": label, "@language": "en" },
+      });
+  }
+  return places.size ? [...places.values()] : undefined;
+}
+
+/** dct:language: the stored ISO 639-1 codes, English when none is known. */
+function languages(v: unknown) {
+  const codes = [
+    ...new Set(
+      list(v)
+        .map((l) => LANGUAGES[l.trim().toLowerCase().slice(0, 2)])
+        .filter(Boolean),
+    ),
+  ];
+  return (codes.length ? codes : ["ENG"]).map((c) => ({
+    "@id": NAL.language + c,
+    "@type": "dct:LinguisticSystem",
+  }));
+}
+
+/** The purposes the holder states, besides the scientific research the offer is for. */
+function purposes(v: unknown) {
+  const stated = list(v)
+    .flatMap((p) => p.split(/\s*[·;,]\s*/))
+    .map((p) => p.trim())
+    .filter((p) => p && !/^scientific research$/i.test(p));
+  return [
+    { "@id": `${DPV}ScientificResearch`, "@type": "dpv:Purpose" },
+    ...[...new Set(stated)].map((p) => ({
+      "@type": "dpv:Purpose",
+      "rdfs:label": { "@value": p, "@language": "en" },
+    })),
+  ];
+}
+
+/** dct:type of the publisher, or nothing when neither side states one. */
+function publisherType(participant: Props, ds: Props) {
+  const key = (v: unknown) =>
+    String(v ?? "")
+      .toUpperCase()
+      .replace(/[\s-]+/g, "");
+  const code =
+    PUBLISHER_TYPES[key(participant.participantType)] ??
+    PUBLISHER_TYPES[key(participant.role)] ??
+    PUBLISHER_TYPES[key(ds.hdcatapPublisherType)];
+  return code
+    ? concept(NAL.publisherType, code, PUBLISHER_TYPE_LABELS)
+    : undefined;
+}
+
 /** A dct:PeriodOfTime, when both ends are known. */
 function period(start: unknown, end: unknown) {
   return start && end
@@ -376,19 +527,15 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
     "healthdcatap:healthTheme": list(ds.hdcatapHealthThemes).map((c) =>
       concept(NAL.healthTheme, c, HEALTH_THEME_LABELS),
     ),
-    "dct:language": {
-      "@id": NAL.language + "ENG",
-      "@type": "dct:LinguisticSystem",
-    },
+    "dct:language": languages(ds.language),
+    "dct:spatial": spatial(ds.dctSpatial),
     "dcat:landingPage": {
       "@id": `${BASE}/data/discover?dataset=${encodeURIComponent(id)}`,
       "@type": "foaf:Document",
     },
-    // Offered for secondary use under an Art. 68 data permit, for research.
-    "dpv:hasPurpose": {
-      "@id": `${DPV}ScientificResearch`,
-      "@type": "dpv:Purpose",
-    },
+    // Offered for secondary use under an Art. 68 data permit, for research,
+    // and the further purposes the holder states (D5.1, #1033).
+    "dpv:hasPurpose": purposes(ds.hdcatapPurpose),
     "dpv:hasLegalBasis": {
       "@id": `${BASE}/legal-basis/ehds-data-permit`,
       "@type": "dpv:LegalBasis",
@@ -480,6 +627,7 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
     out["geodcatap:custodian"] = { "@id": a["@id"] };
     out["dct:publisher"] = {
       ...a,
+      "dct:type": publisherType(r.publisher, ds),
       "cv:contactPoint": {
         "@id": `${a["@id"]}#contact-point`,
         "@type": "cv:ContactPoint",
