@@ -280,7 +280,7 @@
       "baseResource": "Encounter",
       "tested": 31,
       "passed": 31,
-      "warnings": 51
+      "warnings": 52
     },
     {
       "profileId": "kds-patient-de",
@@ -323,7 +323,7 @@
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Encounter",
       "tested": 11,
-      "passed": 10,
+      "passed": 11,
       "warnings": 3
     },
     {
