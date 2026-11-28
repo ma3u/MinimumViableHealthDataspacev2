@@ -20,4 +20,4 @@ I write as a patient using my own health data, as an open-source developer and c
 
 [10] Consistency: emptyReason is bound to Data Absent Reason, but FHIR R4 binds it to List Empty Reasons, and Art. 9(3) keeps the guide from fixing that; date is 1..1 in Annex III, 0..1 in Annex X; the document version is 1..1 with no R4 element. Editorial: Annex I points to Annex IX for Annex X; the BCP 47 footnote describes BCP 13; the title varies; recital 13 holds a drafting note; Art. 9(4) has a typo.
 
-Sources and screenshots are in the attachment. It replaces my feedback F33584383.
+Sources and screenshots are in the attachment.
