@@ -44,9 +44,10 @@
     dct:provenance [ a dct:ProvenanceStatement ; rdfs:label "Synthetic data generated for the EHDS integration hub; it describes no real person." ] ;
     healthdcatap:healthCategory <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS>, <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/MRMR> ;
     healthdcatap:healthTheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/NONCOMMUNICABLE_DISEASES> ;
-    dct:language <http://publications.europa.eu/resource/authority/language/ENG> ;
+    dct:language <http://publications.europa.eu/resource/authority/language/ENG>, <http://publications.europa.eu/resource/authority/language/DEU> ;
+    dct:spatial <http://publications.europa.eu/resource/authority/country/DEU> ;
     dcat:landingPage <https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry> ;
-    dpv:hasPurpose <https://w3id.org/dpv#ScientificResearch> ;
+    dpv:hasPurpose <https://w3id.org/dpv#ScientificResearch>, [ a dpv:Purpose ; rdfs:label "Statistics"@en ], [ a dpv:Purpose ; rdfs:label "Policy analysis"@en ] ;
     dpv:hasLegalBasis <https://ehds.mabu.red/legal-basis/ehds-data-permit> ;
     healthdcatap:hasCodingSystem <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/SNOMED-CT>, <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/LOINC>, <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/ICD-10>, <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/RXNORM> ;
     healthdcatap:hasStructuredData "true"^^xsd:boolean ;
@@ -97,6 +98,13 @@
 
 <http://publications.europa.eu/resource/authority/language/ENG>
     a dct:LinguisticSystem .
+
+<http://publications.europa.eu/resource/authority/language/DEU>
+    a dct:LinguisticSystem .
+
+<http://publications.europa.eu/resource/authority/country/DEU>
+    a dct:Location ;
+    skos:prefLabel "Germany"@en .
 
 <https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry>
     a foaf:Document .
@@ -170,7 +178,12 @@
 <did:web:alpha-klinik.de:participant>
     a foaf:Agent ;
     foaf:name "AlphaKlinik Berlin" ;
+    dct:type <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers> ;
     cv:contactPoint <did:web:alpha-klinik.de:participant#contact-point> .
+
+<https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers>
+    a skos:Concept ;
+    skos:prefLabel "Healthcare Providers"@en .
 
 <did:web:alpha-klinik.de:participant#contact-point>
     a cv:ContactPoint ;
@@ -200,6 +213,7 @@
     healthdcatap:healthCategory <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS> ;
     healthdcatap:healthTheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/HEALTH_PRODUCTS> ;
     dct:language <http://publications.europa.eu/resource/authority/language/ENG> ;
+    dct:spatial <http://publications.europa.eu/resource/authority/country/USA> ;
     dcat:landingPage <https://ehds.mabu.red/data/discover?dataset=dataset%3Almc-omop-analytics> ;
     dpv:hasPurpose <https://w3id.org/dpv#ScientificResearch> ;
     dpv:hasLegalBasis <https://ehds.mabu.red/legal-basis/ehds-data-permit> ;
@@ -219,6 +233,10 @@
 <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/HEALTH_PRODUCTS>
     a skos:Concept ;
     skos:prefLabel "Health products, technologies, data & research"@en .
+
+<http://publications.europa.eu/resource/authority/country/USA>
+    a dct:Location ;
+    skos:prefLabel "United States"@en .
 
 <https://ehds.mabu.red/data/discover?dataset=dataset%3Almc-omop-analytics>
     a foaf:Document .
@@ -265,6 +283,7 @@
 <did:web:lmc.nl:clinic>
     a foaf:Agent ;
     foaf:name "Limburg Medical Centre" ;
+    dct:type <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers> ;
     cv:contactPoint <did:web:lmc.nl:clinic#contact-point> .
 
 <did:web:lmc.nl:clinic#contact-point>

@@ -141,7 +141,10 @@ def extract_datasets(env: CrawlEnvelope) -> list[DatasetUpsert]:
                 title=_text(raw.get("dct:title") or raw.get("title")) or str(dataset_id),
                 description=_text(raw.get("dct:description") or raw.get("description")),
                 publisher_did=env.participant_did,
-                country=raw.get("dct:spatial")
+                # Release 8 names the coverage by EU country or continent
+                # concepts (#1033): their code, DEU or EUROPE; an older
+                # catalogue gives the code as a string.
+                country=next(iter(_codes(raw.get("dct:spatial"))), None)
                 or (raw.get("publisher") or {}).get("country"),
                 # A Release 8 licence is a dct:LicenseDocument node, older
                 # catalogues give the IRI or a code as a string.
