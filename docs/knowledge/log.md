@@ -65,3 +65,6 @@
 - 2026-11-28 · `runbooks/cfm-fork.md`: compose runs CFM `v0.1.0-mvhd.1` from both
   forks (ADR-102, #1285), onboarding check 12/0; a v0.0.x database needs
   `orchestration_definitions.compensation_type` added by hand.
+- 2026-11-28 · `runbooks/cfm-fork.md`: Azure runs CFM `v0.1.0-mvhd.1` (#1285 step 9):
+  `compensation_type` added to the `cfm` database by a one-shot job, the three apps
+  rolled, seeded, `check-onboarding` 10/0.
