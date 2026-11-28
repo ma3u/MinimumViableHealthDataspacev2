@@ -106,10 +106,11 @@ on S.
 
 ## Guides
 
-| File                                                                         | What it is                                                                                                           |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [`hdab-spain-secondary-use-journey.md`](hdab-spain-secondary-use-journey.md) | The journey step by step. One pasteable link per step, live and static, what to say at each, and the fallback table. |
-| [`hdab-spain-30min-guide.md`](hdab-spain-30min-guide.md)                     | The control-surface walkthrough: pre-flight checklist, seven timed sections, persona credentials, Q&A.               |
+| File                                                                         | What it is                                                                                                               |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [`hdab-spain-secondary-use-journey.md`](hdab-spain-secondary-use-journey.md) | The journey step by step. One pasteable link per step, live and static, what to say at each, and the fallback table.     |
+| [`hdab-spain-30min-guide.md`](hdab-spain-30min-guide.md)                     | The control-surface walkthrough: pre-flight checklist, seven timed sections, persona credentials, Q&A.                   |
+| [`nedrex-repo4eu-2027-01-19.md`](nedrex-repo4eu-2027-01-19.md)               | 15 minutes for the NeDRex (REPO4EU) call: dataset, permit, query, and the rheumatoid arthritis cohort built from NeDRex. |
 
 ## The argument behind the slides
 

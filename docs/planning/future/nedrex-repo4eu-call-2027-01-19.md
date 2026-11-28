@@ -153,7 +153,9 @@ Questions this adds for the call:
 - [x] Try the ICD-10 route for asthma and colon cancer in the dump (#1267): asthma reaches
       `mondo.0004979` via J45, colon cancer `mondo.0021063` via C18. No API use.
 - [x] Build the rheumatoid arthritis cohort definition and run it on the hub (above).
-- [ ] Prepare the 15-minute demo on the live hub with the rheumatoid arthritis cohort.
+- [x] Prepare the 15-minute demo with the rheumatoid arthritis cohort:
+      [`docs/demos/nedrex-repo4eu-2027-01-19.md`](../../demos/nedrex-repo4eu-2027-01-19.md),
+      rehearsed on the local stack. The live walk is on 18 January.
 - [ ] Send the agenda and the questions a week ahead (by 12 January 2027).
 
 ## Files
