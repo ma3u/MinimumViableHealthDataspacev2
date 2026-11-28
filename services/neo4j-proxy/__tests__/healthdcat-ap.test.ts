@@ -56,6 +56,100 @@ describe("toDataset", () => {
     }
   });
 
+  it("carries what TEHDAS2 D5.1 makes mandatory for sensitive data (#1033)", () => {
+    const d = toDataset(fhir) as Record<string, any>;
+    for (const p of [
+      "dct:spatial",
+      "dct:language",
+      "dpv:hasPurpose",
+      "dct:publisher",
+    ]) {
+      expect(d, p).toHaveProperty([p]);
+    }
+    expect(d["dct:publisher"]["dct:type"]["@id"]).toMatch(
+      /publisher-type\/healthcare-providers$/,
+    );
+  });
+
+  it("names the coverage by EU country and continent concepts", () => {
+    const at = (spatial: unknown) =>
+      (
+        toDataset({
+          ds: { datasetId: "s", title: "S", dctSpatial: spatial },
+          distributions: [],
+          publisher: null,
+          contact: null,
+          hdab: null,
+          variables: [],
+        }) as Record<string, any>
+      )["dct:spatial"];
+    expect(at(["DE"])[0]).toEqual({
+      "@id": "http://publications.europa.eu/resource/authority/country/DEU",
+      "@type": "dct:Location",
+      "skos:prefLabel": { "@value": "Germany", "@language": "en" },
+    });
+    // A subdivision is its country; a continent is a continent.
+    expect(at("US-MA")[0]["@id"]).toMatch(/country\/USA$/);
+    expect(at(["EUROPE"])[0]["@id"]).toMatch(/continent\/EUROPE$/);
+    expect(at(["DK", "NO", "SE"]).map((p: any) => p["@id"].slice(-3))).toEqual([
+      "DNK",
+      "NOR",
+      "SWE",
+    ]);
+    // A code the vocabulary map does not know is left out, never guessed.
+    expect(at(["Atlantis"])).toBeUndefined();
+    expect(at(undefined)).toBeUndefined();
+  });
+
+  it("names every language the dataset is in, English when none is stored", () => {
+    const d = toDataset(fhir) as Record<string, any>;
+    expect(d["dct:language"].map((l: any) => l["@id"].slice(-3))).toEqual([
+      "ENG",
+      "DEU",
+    ]);
+    const o = toDataset(omop) as Record<string, any>;
+    expect(o["dct:language"].map((l: any) => l["@id"].slice(-3))).toEqual([
+      "ENG",
+    ]);
+  });
+
+  it("states the holder's purposes next to the research the offer is for", () => {
+    const d = toDataset(fhir) as Record<string, any>;
+    expect(d["dpv:hasPurpose"]).toEqual([
+      {
+        "@id": "https://w3id.org/dpv#ScientificResearch",
+        "@type": "dpv:Purpose",
+      },
+      {
+        "@type": "dpv:Purpose",
+        "rdfs:label": { "@value": "Statistics", "@language": "en" },
+      },
+      {
+        "@type": "dpv:Purpose",
+        "rdfs:label": { "@value": "Policy analysis", "@language": "en" },
+      },
+    ]);
+  });
+
+  it("takes the publisher type from the participant, then from the dataset", () => {
+    const o = toDataset(omop) as Record<string, any>;
+    expect(o["dct:publisher"]["dct:type"]["@id"]).toMatch(
+      /healthcare-providers$/,
+    );
+    const hdab = toDataset({
+      ...omop,
+      publisher: { name: "MedReg DE", participantType: "HDAB" },
+    }) as Record<string, any>;
+    expect(hdab["dct:publisher"]["dct:type"]["skos:prefLabel"]["@value"]).toBe(
+      "National authority",
+    );
+    const none = toDataset({
+      ...omop,
+      ds: { ...omop.ds, hdcatapPublisherType: undefined },
+    }) as Record<string, any>;
+    expect(none["dct:publisher"]["dct:type"]).toBeUndefined();
+  });
+
   it("names controlled values by their vocabulary IRIs", () => {
     const d = toDataset(fhir) as Record<string, any>;
     expect(d["dct:accessRights"]["@id"]).toBe(
