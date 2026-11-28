@@ -32,6 +32,8 @@ interface EEHRxFProfile {
   canonical: string;
   url: string;
   baseResource: string;
+  // The draft act's data model the profile implements, e.g. EHDSPatient (#1205)
+  ehdsModel?: string;
   coverage: string;
   tested: number;
   passed: number;
@@ -49,6 +51,9 @@ interface EEHRxFCategory {
   article: string;
   // The annex of the EEHRxF implementing act that defines it (#1205)
   annex?: string;
+  // The annex's own title and logical models in the draft act
+  annexTitle?: string;
+  annexModels?: string[];
   description: string;
   ehdsDeadline: string;
   ehdsGroup: number;
@@ -290,7 +295,12 @@ function ProfileRow({
             </span>
           </div>
           <div className="text-xs text-(--text-secondary) mt-0.5 truncate">
-            {profile.baseResource} — {profile.igName}
+            {profile.baseResource} · {profile.igName}
+            {profile.ehdsModel
+              ? ` · ${t("Draft act model: {model}", {
+                  model: profile.ehdsModel,
+                })}`
+              : ""}
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -488,6 +498,14 @@ function CategoryCard({
             {category.article || category.annex ? ": " : ""}
             {category.description}
           </p>
+          {category.annexTitle && (
+            <p className="text-[11px] text-(--text-secondary) mt-0.5 line-clamp-1">
+              {t("Annex title: {title}. Data models: {models}", {
+                title: category.annexTitle,
+                models: (category.annexModels ?? []).join(", "),
+              })}
+            </p>
+          )}
         </div>
         <div className="shrink-0 text-right">
           <div className="flex items-center gap-1.5 text-xs text-(--text-secondary) mb-1">

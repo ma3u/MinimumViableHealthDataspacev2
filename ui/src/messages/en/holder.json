@@ -206,6 +206,8 @@
   "FHIR writer (Swift)": "FHIR writer (Swift)",
   "Synthea sample": "Synthea sample",
   "draft act, Annex {n}": "draft act, Annex {n}",
+  "Draft act model: {model}": "Draft act model: {model}",
+  "Annex title: {title}. Data models: {models}": "Annex title: {title}. Data models: {models}",
   "Draft implementing act {ref}": "Draft implementing act {ref}",
   "Implementing act {ref}": "Implementing act {ref}",
   "Its Annexes IV to IX define the six categories and require FHIR {version}. It names no HL7 guide: the HL7 Europe guides below are the hub's choice, not the act's.": "Its Annexes IV to IX define the six categories and require FHIR {version}. It names no HL7 guide: the HL7 Europe guides below are the hub's choice, not the act's.",

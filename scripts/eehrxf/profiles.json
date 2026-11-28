@@ -123,7 +123,9 @@
       "description": "Essential clinical information: problems, allergies, medications, immunisations, procedures",
       "ehdsDeadline": "2029-03",
       "ehdsGroup": 1,
-      "annex": "Annex IV"
+      "annex": "Annex IV",
+      "annexTitle": "Patient summaries",
+      "annexModels": ["EHDSPatientSummary"]
     },
     {
       "categoryId": "eprescription",
@@ -132,7 +134,9 @@
       "description": "Electronic prescriptions of medicinal products",
       "ehdsDeadline": "2029-03",
       "ehdsGroup": 1,
-      "annex": "Annex V"
+      "annex": "Annex V",
+      "annexTitle": "Electronic prescriptions",
+      "annexModels": ["EHDSMedicationPrescription"]
     },
     {
       "categoryId": "edispensation",
@@ -141,7 +145,9 @@
       "description": "Records of medicinal products dispensed against an electronic prescription",
       "ehdsDeadline": "2029-03",
       "ehdsGroup": 1,
-      "annex": "Annex VI"
+      "annex": "Annex VI",
+      "annexTitle": "Electronic dispensations",
+      "annexModels": ["EHDSMedicationDispense"]
     },
     {
       "categoryId": "medical-imaging",
@@ -150,7 +156,9 @@
       "description": "Imaging studies and the related imaging reports",
       "ehdsDeadline": "2031-03",
       "ehdsGroup": 2,
-      "annex": "Annex VII"
+      "annex": "Annex VII",
+      "annexTitle": "Medical imaging studies and related reports",
+      "annexModels": ["EHDSImagingReport", "EHDSImagingStudy"]
     },
     {
       "categoryId": "laboratory-results",
@@ -159,7 +167,9 @@
       "description": "Laboratory and other diagnostic results and the related reports",
       "ehdsDeadline": "2031-03",
       "ehdsGroup": 2,
-      "annex": "Annex VIII"
+      "annex": "Annex VIII",
+      "annexTitle": "Medical test results, including laboratory and other diagnostic results and related reports",
+      "annexModels": ["EHDSMedicalTestReport"]
     },
     {
       "categoryId": "hospital-discharge",
@@ -168,7 +178,9 @@
       "description": "Summary of an inpatient stay: diagnoses, procedures, medication, follow-up",
       "ehdsDeadline": "2031-03",
       "ehdsGroup": 2,
-      "annex": "Annex IX"
+      "annex": "Annex IX",
+      "annexTitle": "Discharge reports",
+      "annexModels": ["DischargeReport"]
     }
   ],
   "profiles": [
@@ -178,6 +190,7 @@
       "ig": "base",
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
       "baseResource": "Patient",
+      "ehdsModel": "EHDSPatient",
       "categories": [
         "patient-summary",
         "laboratory-results",
@@ -190,6 +203,7 @@
       "ig": "base",
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/practitioner-eu-core",
       "baseResource": "Practitioner",
+      "ehdsModel": "EHDSHealthProfessional",
       "categories": ["patient-summary"]
     },
     {
@@ -198,6 +212,7 @@
       "ig": "base",
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
       "baseResource": "Organization",
+      "ehdsModel": "EHDSOrganisation",
       "categories": ["patient-summary"]
     },
     {
@@ -206,6 +221,7 @@
       "ig": "base",
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core",
       "baseResource": "PractitionerRole",
+      "ehdsModel": "EHDSHealthProfessional",
       "categories": ["patient-summary"]
     },
     {
@@ -214,6 +230,7 @@
       "ig": "base",
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core",
       "baseResource": "Condition",
+      "ehdsModel": "EHDSCondition",
       "categories": ["patient-summary"]
     },
     {
@@ -222,6 +239,7 @@
       "ig": "eps",
       "canonical": "http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps",
       "baseResource": "Composition",
+      "ehdsModel": "EHDSPatientSummary",
       "categories": ["patient-summary"],
       "sourceFilter": "patient-summary"
     },
@@ -231,6 +249,7 @@
       "ig": "eps",
       "canonical": "http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps",
       "baseResource": "Bundle",
+      "ehdsModel": "EHDSPatientSummary",
       "categories": ["patient-summary"],
       "sourceFilter": "patient-summary-document"
     },
@@ -240,6 +259,7 @@
       "ig": "mpd",
       "canonical": "http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd",
       "baseResource": "MedicationRequest",
+      "ehdsModel": "EHDSMedicationPrescription",
       "categories": ["eprescription"]
     },
     {
@@ -248,6 +268,7 @@
       "ig": "mpd",
       "canonical": "http://hl7.eu/fhir/mpd/StructureDefinition/MedicationDispense-eu-mpd",
       "baseResource": "MedicationDispense",
+      "ehdsModel": "EHDSMedicationDispense",
       "categories": ["edispensation"]
     },
     {
@@ -256,6 +277,7 @@
       "ig": "imaging",
       "canonical": "http://hl7.eu/fhir/imaging/StructureDefinition/ImagingStudyEuImaging",
       "baseResource": "ImagingStudy",
+      "ehdsModel": "EHDSImagingStudy",
       "categories": ["medical-imaging"]
     },
     {
@@ -264,6 +286,7 @@
       "ig": "imaging",
       "canonical": "http://hl7.eu/fhir/imaging/StructureDefinition/DiagnosticReportEuImaging",
       "baseResource": "DiagnosticReport",
+      "ehdsModel": "EHDSImagingReport",
       "categories": ["medical-imaging"],
       "sourceFilter": "imaging-document"
     },
@@ -273,6 +296,7 @@
       "ig": "imaging",
       "canonical": "http://hl7.eu/fhir/imaging/StructureDefinition/DiagnosticReportEuImagingMinimalMetadata",
       "baseResource": "DiagnosticReport",
+      "ehdsModel": "EHDSImagingReport",
       "categories": ["medical-imaging"],
       "sourceFilter": "imaging"
     },
@@ -282,6 +306,7 @@
       "ig": "laboratory",
       "canonical": "http://hl7.eu/fhir/laboratory/StructureDefinition/DiagnosticReport-eu-lab",
       "baseResource": "DiagnosticReport",
+      "ehdsModel": "EHDSMedicalTestReport",
       "categories": ["laboratory-results"],
       "sourceFilter": "laboratory-report"
     },
@@ -291,6 +316,7 @@
       "ig": "laboratory",
       "canonical": "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab",
       "baseResource": "Observation",
+      "ehdsModel": "EHDSLaboratoryObservation",
       "categories": ["laboratory-results"],
       "sourceFilter": "laboratory"
     },
@@ -300,6 +326,7 @@
       "ig": "laboratory",
       "canonical": "http://hl7.eu/fhir/laboratory/StructureDefinition/Bundle-eu-lab",
       "baseResource": "Bundle",
+      "ehdsModel": "EHDSMedicalTestReport",
       "categories": ["laboratory-results"],
       "sourceFilter": "laboratory-report-bundle"
     },
@@ -309,6 +336,7 @@
       "ig": "hdr",
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr",
       "baseResource": "Composition",
+      "ehdsModel": "DischargeReport",
       "categories": ["hospital-discharge"],
       "sourceFilter": "discharge-report"
     },
@@ -318,6 +346,7 @@
       "ig": "hdr",
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
       "baseResource": "Encounter",
+      "ehdsModel": "EHDSEncounter",
       "categories": ["hospital-discharge"]
     }
   ],
