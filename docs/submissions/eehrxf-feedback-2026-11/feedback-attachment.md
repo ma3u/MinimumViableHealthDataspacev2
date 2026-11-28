@@ -15,7 +15,7 @@ I am a patient who keeps years of laboratory reports from different laboratories
 
 My iPhone app (Klarbefund) reads paper laboratory reports and Apple Watch data on the device and exports them as FHIR R4 DiagnosticReport and Observation resources. That is the primary-use situation of Articles 3, 5 and 7: a person holds, adds to and forwards their own data.
 
-What the hub tracks today: the six Art. 14(1) categories and 16 HL7 Europe profiles. The HL7 FHIR Validator 7.0.5 checks a sample of the hub's own resources against them (synthetic Synthea patients, FHIR documents built from the graph, the FHIR facade, and the app's output): 148 of 192 resources pass (77%), 5 profiles pass completely, and 6 have nothing to test yet (eDispensation, the patient summary Composition, the discharge report Composition, ImagingStudy, Practitioner, PractitionerRole). By category: patient summary 66 of 76, ePrescription 31 of 31, imaging report 0 of 3, laboratory 39 of 80, discharge report 50 of 60. Codes are checked for shape only; see point 8.
+What the hub tracks today: the six Art. 14(1) categories, each named by its annex (IV to IX) and the annex's data model, and 17 HL7 Europe profiles, each named by the data model of the draft it implements (EHDSPatient, EHDSCondition, EHDSLaboratoryObservation and so on). The HL7 FHIR Validator 7.0.5 checks a sample of resources against them. Of the hub's own output (FHIR documents built from the graph, the FHIR facade, and the app's output), all 184 resources pass. With the raw Synthea input added, 256 of 276 pass (93%); the 20 failures are all raw Synthea laboratory values. 12 profiles pass completely, and 4 receive nothing from the hub yet (eDispensation, ImagingStudy, the full imaging report, the discharge report Composition); for three of them a fictional reference example passes, shown but never counted. By category: patient summary 138 of 138, ePrescription 47 of 47, imaging report 3 of 3 (minimal metadata profile), laboratory 75 of 95, discharge report 69 of 69, eDispensation no data. Codes are checked for shape only; see point 8.
 
 # 1. Adding and exporting single values
 
@@ -119,7 +119,9 @@ So the GDPR gives me a copy, but not the structured export and the write access 
 - I first pinned Laboratory 0.1.1; the hub now validates against 2.1.0, and the build is at 2.2.0-ci (9 November 2026).
 - I first recorded Imaging as a FHIR R5 guide; there is now an R4 ballot, version 1.0.0-ballot, matching Article 3(2).
 - Hospital discharge report and prescription/dispense guides were ci-builds without fixed versions when I first pinned them.
-- The most common failures are document-level requirements, not clinical content: a missing required extension slice on DiagnosticReport, Bundle.type `collection` instead of `document`, and a missing performer on laboratory observations (20 of 37).
+- The most common failures were document-level requirements, not clinical content: a missing required extension slice on DiagnosticReport, Bundle.type `collection` instead of `document`, and a missing performer on laboratory observations. The hub's own output now passes; the remaining 20 failures are raw Synthea laboratory values without a performer.
+- A laboratory result conforms only inside a document: the EU laboratory DiagnosticReport requires the R5 `DiagnosticReport.composition` extension, so a standalone report cannot conform, while Annex II names the FHIR REST API, which exchanges single resources. My app had to switch to a document Bundle. Please say per category whether a document is required.
+- National profiles contradict each other: the German ePA laboratory profile forbids `Observation.identifier.assigner`, which the German research core data set (MII Kerndatensatz) requires, so no identifier satisfies both. Article 10 says national profiles must not block EEHRxF exchange; the test bed should run national profiles against each other and against the guide.
 - The hub runs the validator without a terminology server, so codes are checked for shape, not against SNOMED CT, LOINC or the value sets.
 
 An implementer cannot target a moving draft, and a conformance claim nobody can test is worth little.
@@ -159,6 +161,7 @@ An implementer cannot target a moving draft, and a conformance claim nobody can 
 - Annex I, data type "EHDS[Name of the data group]": refers to "Annex IX"; the common data groups are in Annex X.
 - Annex III, footnote 4: "BCP 47: Best Current Practice 13, Media Type Specifications and Registration Procedures". BCP 47 is Tags for Identifying Languages; BCP 13 is media types.
 - The title alternates between "European health record exchange format" (act cover page, annex) and "European electronic health record exchange format" (act title).
+- Annex IX names its model "DischargeReport"; every other annex model carries the EHDS prefix (EHDSPatientSummary, EHDSMedicalTestReport).
 - Recital 13 still begins with a drafting note on national profiles, in square brackets.
 - Article 9(4): "requirements o the implementation guide".
 - The cover page still shows a 2024 draft reference without a number.
@@ -210,7 +213,7 @@ The HL7 Europe guides the hub validates against:
 
 Evidence in my own code:
 
-- Validation report, 148 of 192 resources: <https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/scripts/eehrxf/validation-report.json>
+- Validation report, 256 of 276 resources (184 of 184 of the hub's own output): <https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/scripts/eehrxf/validation-report.json>
 - Profiles and guide versions: <https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/scripts/eehrxf/profiles.json>
 - Klarbefund FHIR writer with its custom extensions: <https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/clients/ios/Sources/Shared/FhirBundle.swift>
 - The unit decides the LOINC code (ADR-033): <https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-033-lab-report-extraction-pipeline.md#L33>
