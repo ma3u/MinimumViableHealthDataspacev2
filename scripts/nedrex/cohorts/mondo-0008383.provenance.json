@@ -1,0 +1,388 @@
+{
+  "description": "How scripts/nedrex/build_cohort.py built the cohort definition next to this file from a NeDRex disease module (#1167). Not part of the Circe expression.",
+  "root": "mondo.0008383",
+  "nedrex": {
+    "version": "2.2.13",
+    "doi": "10.5281/zenodo.23940639",
+    "licence": "CC-BY-4.0",
+    "attribution": "Contains data from NeDRex 2.2.13, the REPO4EU open dump (doi:10.5281/zenodo.23940639), licensed under CC BY 4.0. Subset selected and reshaped for the EHDS Integration Hub."
+  },
+  "omopVocabulary": "OHDSI vocabulary service, api.ohdsi.org/WebAPI/vocabulary",
+  "indicationSources": "DrugCentral only",
+  "disorders": [
+    {
+      "id": "mondo.0008383",
+      "name": "rheumatoid arthritis",
+      "icd10": ["M05", "M06"],
+      "snomed": ["69896004"]
+    }
+  ],
+  "conditions": [
+    {
+      "code": "69896004",
+      "conceptId": 80809,
+      "conceptName": "Rheumatoid arthritis",
+      "disorder": "mondo.0008383",
+      "route": "snomedct"
+    }
+  ],
+  "drugs": [
+    {
+      "conceptId": 1186087,
+      "name": "abatacept",
+      "nedrex": ["drugbank.DB01281"]
+    },
+    {
+      "conceptId": 19029393,
+      "name": "aceclofenac",
+      "nedrex": ["drugbank.DB06736"]
+    },
+    {
+      "conceptId": 1119119,
+      "name": "adalimumab",
+      "nedrex": ["drugbank.DB00051"]
+    },
+    {
+      "conceptId": 1114375,
+      "name": "anakinra",
+      "nedrex": ["drugbank.DB00026"]
+    },
+    {
+      "conceptId": 1112807,
+      "name": "aspirin",
+      "nedrex": ["drugbank.DB00945"]
+    },
+    {
+      "conceptId": 1114771,
+      "name": "auranofin",
+      "nedrex": ["drugbank.DB00995"]
+    },
+    {
+      "conceptId": 1163570,
+      "name": "aurothioglucose",
+      "nedrex": ["drugbank.DB09121"]
+    },
+    {
+      "conceptId": 19014878,
+      "name": "azathioprine",
+      "nedrex": ["drugbank.DB00993"]
+    },
+    {
+      "conceptId": 1510627,
+      "name": "baricitinib",
+      "nedrex": ["drugbank.DB11817"]
+    },
+    {
+      "conceptId": 920458,
+      "name": "betamethasone",
+      "nedrex": ["drugbank.DB00443"]
+    },
+    {
+      "conceptId": 1118084,
+      "name": "celecoxib",
+      "nedrex": ["drugbank.DB00482"]
+    },
+    {
+      "conceptId": 912263,
+      "name": "certolizumab pegol",
+      "nedrex": ["drugbank.DB08904"]
+    },
+    {
+      "conceptId": 1792515,
+      "name": "chloroquine",
+      "nedrex": ["drugbank.DB00608"]
+    },
+    {
+      "conceptId": 1195334,
+      "name": "choline",
+      "nedrex": ["drugbank.DB00122"]
+    },
+    {
+      "conceptId": 1157456,
+      "name": "choline magnesium trisalicylate",
+      "nedrex": ["drugbank.DB01401"]
+    },
+    {
+      "conceptId": 19010482,
+      "name": "cyclosporine",
+      "nedrex": ["drugbank.DB00091"]
+    },
+    {
+      "conceptId": 1518254,
+      "name": "dexamethasone",
+      "nedrex": ["drugbank.DB01234"]
+    },
+    {
+      "conceptId": 1124300,
+      "name": "diclofenac",
+      "nedrex": ["drugbank.DB00586"]
+    },
+    {
+      "conceptId": 1126128,
+      "name": "diflunisal",
+      "nedrex": ["drugbank.DB00861"]
+    },
+    {
+      "conceptId": 1151789,
+      "name": "etanercept",
+      "nedrex": ["drugbank.DB00005"]
+    },
+    {
+      "conceptId": 1195492,
+      "name": "etodolac",
+      "nedrex": ["drugbank.DB00749"]
+    },
+    {
+      "conceptId": 1153928,
+      "name": "fenoprofen",
+      "nedrex": ["drugbank.DB00573"]
+    },
+    {
+      "conceptId": 1156378,
+      "name": "flurbiprofen",
+      "nedrex": ["drugbank.DB00712"]
+    },
+    {
+      "conceptId": 19041065,
+      "name": "golimumab",
+      "nedrex": ["drugbank.DB06674"]
+    },
+    {
+      "conceptId": 975125,
+      "name": "hydrocortisone",
+      "nedrex": ["drugbank.DB00741"]
+    },
+    {
+      "conceptId": 1777087,
+      "name": "hydroxychloroquine",
+      "nedrex": ["drugbank.DB01611"]
+    },
+    {
+      "conceptId": 1177480,
+      "name": "ibuprofen",
+      "nedrex": ["drugbank.DB01050"]
+    },
+    {
+      "conceptId": 1178663,
+      "name": "indomethacin",
+      "nedrex": ["drugbank.DB00328"]
+    },
+    {
+      "conceptId": 937368,
+      "name": "infliximab",
+      "nedrex": ["drugbank.DB00065"]
+    },
+    {
+      "conceptId": 1185922,
+      "name": "ketoprofen",
+      "nedrex": ["drugbank.DB01009"]
+    },
+    {
+      "conceptId": 1101898,
+      "name": "leflunomide",
+      "nedrex": ["drugbank.DB01097"]
+    },
+    {
+      "conceptId": 751246,
+      "name": "lithium carbonate",
+      "nedrex": ["drugbank.DB14509"]
+    },
+    {
+      "conceptId": 19071936,
+      "name": "loxoprofen",
+      "nedrex": ["drugbank.DB09212"]
+    },
+    {
+      "conceptId": 1168079,
+      "name": "magnesium salicylate",
+      "nedrex": ["drugbank.DB01397"]
+    },
+    {
+      "conceptId": 19125097,
+      "name": "meclofenamic acid",
+      "nedrex": ["drugbank.DB00939"]
+    },
+    {
+      "conceptId": 1150345,
+      "name": "meloxicam",
+      "nedrex": ["drugbank.DB00814"]
+    },
+    {
+      "conceptId": 968426,
+      "name": "mesalamine",
+      "nedrex": ["drugbank.DB00244"]
+    },
+    {
+      "conceptId": 1305058,
+      "name": "methotrexate",
+      "nedrex": ["drugbank.DB00563"]
+    },
+    {
+      "conceptId": 1506270,
+      "name": "methylprednisolone",
+      "nedrex": ["drugbank.DB00959"]
+    },
+    {
+      "conceptId": 1113648,
+      "name": "nabumetone",
+      "nedrex": ["drugbank.DB00461"]
+    },
+    {
+      "conceptId": 1115008,
+      "name": "naproxen",
+      "nedrex": ["drugbank.DB00788"]
+    },
+    {
+      "conceptId": 1118045,
+      "name": "oxaprozin",
+      "nedrex": ["drugbank.DB00991"]
+    },
+    {
+      "conceptId": 19028050,
+      "name": "penicillamine",
+      "nedrex": ["drugbank.DB00859"]
+    },
+    {
+      "conceptId": 1146810,
+      "name": "piroxicam",
+      "nedrex": ["drugbank.DB00554"]
+    },
+    {
+      "conceptId": 1550557,
+      "name": "prednisolone",
+      "nedrex": ["drugbank.DB00860"]
+    },
+    {
+      "conceptId": 1551099,
+      "name": "prednisone",
+      "nedrex": ["drugbank.DB00635"]
+    },
+    {
+      "conceptId": 19029327,
+      "name": "proglumetacin",
+      "nedrex": ["drugbank.DB13527"]
+    },
+    {
+      "conceptId": 1314273,
+      "name": "rituximab",
+      "nedrex": ["drugbank.DB00073"]
+    },
+    {
+      "conceptId": 1189754,
+      "name": "rofecoxib",
+      "nedrex": ["drugbank.DB00533"]
+    },
+    {
+      "conceptId": 964407,
+      "name": "salicylic acid",
+      "nedrex": ["drugbank.DB00936"]
+    },
+    {
+      "conceptId": 1137460,
+      "name": "salsalate",
+      "nedrex": ["drugbank.DB01399"]
+    },
+    {
+      "conceptId": 1594587,
+      "name": "sarilumab",
+      "nedrex": ["drugbank.DB11767"]
+    },
+    {
+      "conceptId": 964339,
+      "name": "sulfasalazine",
+      "nedrex": ["drugbank.DB00795"]
+    },
+    {
+      "conceptId": 1236607,
+      "name": "sulindac",
+      "nedrex": ["drugbank.DB00605"]
+    },
+    {
+      "conceptId": 42900584,
+      "name": "teriflunomide",
+      "nedrex": ["drugbank.DB08880"]
+    },
+    {
+      "conceptId": 40171288,
+      "name": "tocilizumab",
+      "nedrex": ["drugbank.DB06273"]
+    },
+    {
+      "conceptId": 42904205,
+      "name": "tofacitinib",
+      "nedrex": ["drugbank.DB08895"]
+    },
+    {
+      "conceptId": 1102917,
+      "name": "tolmetin",
+      "nedrex": ["drugbank.DB00500"]
+    },
+    {
+      "conceptId": 903963,
+      "name": "triamcinolone",
+      "nedrex": ["drugbank.DB00620"]
+    },
+    {
+      "conceptId": 1361580,
+      "name": "upadacitinib",
+      "nedrex": ["drugbank.DB15091"]
+    }
+  ],
+  "drugsWithoutRxNormIngredient": [
+    "Alclofenac",
+    "Azapropazone",
+    "Benoxaprofen",
+    "Choline salicylate",
+    "Cortisone acetate",
+    "Dexibuprofen",
+    "Filgotinib",
+    "Flunoxaprofen",
+    "Hydrocortisone acetate",
+    "Hydrocortisone succinate",
+    "Iguratimod",
+    "Imidazole salicylate",
+    "Ozoralizumab",
+    "Peficitinib",
+    "Sodium aurothiomalate",
+    "Tenidap",
+    "Tiaprofenic acid"
+  ],
+  "drugsLeftOutCtdOnly": [
+    "Acetaminophen",
+    "Anisodamine",
+    "Arsenic trioxide",
+    "Aspartame",
+    "Benorilate",
+    "Bucillamine",
+    "Chlorambucil",
+    "Chlormezanone",
+    "Curcumin",
+    "Cyclophosphamide",
+    "Edaravone",
+    "Etoricoxib",
+    "Famotidine",
+    "Genistein",
+    "Gold",
+    "Levamisole",
+    "Mefenamic acid",
+    "Methylprednisolone hemisuccinate",
+    "Minocycline",
+    "Misoprostol",
+    "Oxymatrine",
+    "Oxyphenbutazone",
+    "Ozone",
+    "Pefloxacin",
+    "Phenylbutazone",
+    "Pirprofen",
+    "Quinacrine",
+    "Rifamycin",
+    "Tamibarotene",
+    "Tenoxicam",
+    "Thalidomide",
+    "Thymoquinone",
+    "Tiopronin",
+    "Tretinoin",
+    "Triptolide"
+  ],
+  "disordersWithoutHubCode": []
+}

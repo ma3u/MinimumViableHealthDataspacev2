@@ -54,7 +54,8 @@ What the test shows:
 3. **OMOP needs one more step on both sides.** Drugs carry DrugBank and DrugCentral ids, not
    ATC or RxNorm; OMOP drug exposure needs RxNorm. And our hub stores SNOMED codes where OMOP
    expects concept ids (`conditionConceptId`), so a mapping through the OHDSI Athena
-   vocabularies is missing on our side too.
+   vocabularies is missing on our side too. Our side is fixed since #1249
+   (`neo4j/seed-omop-concept-ids.cypher`).
 
 ## Agenda (60 minutes)
 
@@ -98,17 +99,69 @@ One hypothesis, one disease module, synthetic data only:
 4. Evidence layer: list the studies on each drug and indication and set them against the
    current guideline through the quality gate.
 
+## Demo cohort: rheumatoid arthritis (28 November 2026)
+
+`scripts/nedrex/build_cohort.py` turns a NeDRex disease module into an OHDSI cohort definition
+(the Circe JSON that ATLAS imports and CohortGenerator runs). For `mondo.0008383`:
+
+- **Definition:** [`scripts/nedrex/cohorts/mondo-0008383.json`](../../../scripts/nedrex/cohorts/mondo-0008383.json).
+  Concept set 0 is SNOMED 69896004, OMOP concept 80809, with descendants. Concept set 1 holds 60
+  RxNorm ingredients for the drugs DrugCentral lists as indicated. Entry is the first condition
+  occurrence, and one inclusion rule asks for an exposure to one of those ingredients.
+- **Provenance:** [`mondo-0008383.provenance.json`](../../../scripts/nedrex/cohorts/mondo-0008383.provenance.json)
+  names the NeDRex release and its licence, the 17 drugs with no RxNorm ingredient and the 35
+  indications left out because only CTD lists them.
+- **Drug names to RxNorm:** 60 of 77 DrugCentral drugs have a standard RxNorm ingredient of the
+  same name in the OHDSI vocabulary (pinned in `scripts/nedrex/rxnorm-ingredients.json`). Two only
+  through the US name (acetylsalicylic acid is aspirin, mesalazine is mesalamine). The other 17
+  are salts (hydrocortisone acetate), drugs not approved in the US (filgotinib, iguratimod,
+  peficitinib, ozoralizumab) or withdrawn ones (benoxaprofen, tenidap).
+- **Run on the hub** (`--run`, aggregate counts only, below 5 shown as "<5"):
+
+  | Step                                     | Persons |
+  | ---------------------------------------- | ------- |
+  | First rheumatoid arthritis diagnosis     | 21      |
+  | Exposed to an indicated drug             | 21      |
+  | of them prednisone                       | 19      |
+  | of them ibuprofen                        | 14      |
+  | any of the other 58 ingredients (DMARDs) | 0       |
+
+  The synthetic patients get only a steroid and an NSAID, never methotrexate or a biologic. That
+  is the generator's limitation, not NeDRex's; it makes the case for a joint test on a richer
+  dataset.
+
+The hub has no OMOP `concept_ancestor` table, so the run reaches an ingredient by its name in the
+clinical drug's name. In an OMOP CDM the definition's `includeDescendants` does that.
+
+Rerun it:
+
+```bash
+python3 -I scripts/nedrex/build_cohort.py mondo.0008383 --run
+```
+
+Questions this adds for the call:
+
+7. Would NeDRex carry an RxNorm ingredient (or UNII) for each drug? Name matching reached 60 of
+   77, and needed the US names for two.
+8. A disease module from DIAMOnD or ROBUST is a set of genes and proteins. Which disorders and
+   drugs should a cohort take from it: the seed disorder, or disorders the module reaches?
+
 ## Before the call (our side)
 
-- [ ] Fix the five wrong SNOMED codes in `scripts/generate-graph-seed.py` and reseed.
-- [ ] Add OMOP concept ids for the hub's conditions from Athena (SNOMED to concept id).
-- [ ] Try the ICD-10 route for asthma and colon cancer in the dump (no API use until the
-      licence question is settled).
+- [x] Fix the five wrong SNOMED codes in `scripts/generate-graph-seed.py` and reseed (#1170).
+- [x] Add OMOP concept ids for the hub's conditions from Athena (SNOMED to concept id) (#1249).
+- [x] Try the ICD-10 route for asthma and colon cancer in the dump (#1267): asthma reaches
+      `mondo.0004979` via J45, colon cancer `mondo.0021063` via C18. No API use.
+- [x] Build the rheumatoid arthritis cohort definition and run it on the hub (above).
 - [ ] Prepare the 15-minute demo on the live hub with the rheumatoid arthritis cohort.
-- [ ] Send the agenda and the questions a week ahead.
+- [ ] Send the agenda and the questions a week ahead (by 12 January 2027).
 
 ## Files
 
-The test script, the mapping result and the SNOMED check stayed on the maintainer's machine; the
-steps to repeat them are in
+- `scripts/nedrex/import_nedrex.py`: imports the dump subset into `neo4j/seed-nedrex.cypher` (#1267).
+- `scripts/nedrex/build_cohort.py`: a disease module to an OHDSI cohort definition, and its run.
+- `scripts/nedrex/cohorts/`: the rheumatoid arthritis definition and its provenance.
+- `scripts/nedrex/rxnorm-ingredients.json`: the pinned drug name to RxNorm ingredient lookup.
+
+The steps to repeat the tests are in
 [#1167](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1167).
