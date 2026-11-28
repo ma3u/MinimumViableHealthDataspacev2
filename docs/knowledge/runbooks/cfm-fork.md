@@ -87,8 +87,8 @@ What the port needed, for the next one:
 Compose runs `v0.1.0-mvhd.1` since 2026-11-28 (#1285, [ADR-102](../../ADRs/ADR-102-cfm-runs-from-two-forks.md)):
 `scripts/build-cfm-fork-images.sh` reads both forks from `.github/upstream.json`
 and builds pmanager from ma3u/cfm and the rest from ma3u/cfm-dataspace;
-`check-cfm-onboarding.sh` 12 passed, 0 failed; the suites at identity 41/0/0, dataspace 37/0/1, health domain 29/0/1. Azure still runs
-`v0.0.9-mvhd.2`.
+`check-cfm-onboarding.sh` 12 passed, 0 failed; the suites at identity 41/0/0, dataspace 37/0/1, health domain 29/0/1. Azure runs it
+since the same day: `20-cfm-fork.sh` `images`, `apps`, `seed`, then `check-onboarding` 10 passed, 0 failed.
 
 **Upgrading a CFM database from v0.0.x.** v0.1.0's Provision Manager adds
 `compensation_type` to `orchestration_definitions` only when it creates the
@@ -103,8 +103,11 @@ docker exec health-dataspace-postgres psql -U cp -d cfm_v007 \
   -c 'ALTER TABLE orchestration_definitions ADD COLUMN IF NOT EXISTS compensation_type VARCHAR(255)'
 ```
 
-On Azure the same statement goes to the database `cfm` on the Flexible
-Server before `20-cfm-fork.sh apps`. NATS needed no reset: the JetStream
+On Azure the same statement went to the database `cfm` on the Flexible
+Server before `20-cfm-fork.sh apps` (2026-11-28), from a one-shot Container Apps
+job in the environment, as `seed` runs: image `postgres:17-alpine`, `psql -c` with
+the statement, the admin password from Key Vault as an ACA secret (`PGPASSWORD`
+by `secretRef`), the job deleted afterwards. The 2 orchestration definitions stayed. NATS needed no reset: the JetStream
 data of v0.0.9 stayed, and the namespaced subjects fall into `default`.
 
 ## Rules
