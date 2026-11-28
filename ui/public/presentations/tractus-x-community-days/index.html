@@ -1638,8 +1638,8 @@
               </tr>
               <tr class="fragment">
                 <td>next</td>
-                <td class="new" colspan="2">On main, not released: extensions load by <code>edc.feature.*</code> (#6277 to #6283)</td>
-                <td class="todo">To check: a runtime with SQL, Vault and NATS set its features before it boots</td>
+                <td class="new" colspan="2">Not released yet: extensions load by <code>edc.feature.*</code>; without the key, in-memory stores and no error (#6277 to #6283)</td>
+                <td class="todo">Ready on RC8: keys set, and a check that fails on the in-memory fallback</td>
               </tr>
             </tbody>
           </table>
@@ -1651,8 +1651,10 @@
           <aside class="notes">
             [2:00] State that EDC writes and reads itself moved with it every time. What broke was
             always a contract we fill in by hand. The next RC will change how a runtime picks its
-            extensions: one image, features chosen by settings. That is exactly the kind of setting
-            our own launchers fill in.
+            extensions: one image, features chosen by settings. A runtime that misses a setting still
+            starts, on in-memory stores, and our suites would pass on it. So we set the keys on RC8,
+            which ignores them, and wrote a check that restarts the runtimes and fails unless every
+            participant comes back from Postgres. The trust lists already fit the stricter issuer rule.
           </aside>
         </section>
 
