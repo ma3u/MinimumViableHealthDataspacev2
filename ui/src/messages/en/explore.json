@@ -490,5 +490,21 @@
   "patients": "patients",
   "observations": "observations",
   "My Program Consent": "My Program Consent",
-  "Program Answer Sent": "Program Answer Sent"
+  "Program Answer Sent": "Program Answer Sent",
+  "Health Professional": "Health Professional",
+  "Professional Role": "Professional Role",
+  "Care Provider": "Care Provider",
+  "Device": "Device",
+  "Code Mapping": "Code Mapping",
+  "Drug Class (ATC)": "Drug Class (ATC)",
+  "Dose Form (EDQM)": "Dose Form (EDQM)",
+  "Rare Disease (Orphacode)": "Rare Disease (Orphacode)",
+  "FHIR R4 Practitioner: a health professional who performed or prescribed": "FHIR R4 Practitioner: a health professional who performed or prescribed",
+  "FHIR R4 PractitionerRole: a professional's role at a care provider, coded in ISCO-08": "FHIR R4 PractitionerRole: a professional's role at a care provider, coded in ISCO-08",
+  "FHIR R4 Organization: the provider or department that treated or measured": "FHIR R4 Organization: the provider or department that treated or measured",
+  "FHIR R4 Device: what measured a value, coded in EMDN when it is a medical device": "FHIR R4 Device: what measured a value, coded in EMDN when it is a medical device",
+  "Code mapping: the original code and the mapped one, with both versions and how close they are": "Code mapping: the original code and the mapped one, with both versions and how close they are",
+  "ATC: the WHO Anatomical Therapeutic Chemical class of a medicine": "ATC: the WHO Anatomical Therapeutic Chemical class of a medicine",
+  "EDQM Standard Terms: the pharmaceutical dose form of a medicine": "EDQM Standard Terms: the pharmaceutical dose form of a medicine",
+  "Orphacode: Orphanet's code for a rare disease": "Orphacode: Orphanet's code for a rare disease"
 }
