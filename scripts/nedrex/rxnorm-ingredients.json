@@ -1,0 +1,329 @@
+{
+  "description": "NeDRex drug names (lower case) and the RxNorm ingredient each one is in the OMOP vocabulary: standard, valid, exact name, from the OHDSI vocabulary service (https://api.ohdsi.org/WebAPI/vocabulary/search). null means no ingredient has that name; it is not guessed. scripts/nedrex/build_cohort.py --refresh-ingredients adds the names a module needs (#1167).",
+  "read": "2026-11-28",
+  "aliases": {
+    "acetylsalicylic acid": "aspirin",
+    "mesalazine": "mesalamine"
+  },
+  "ingredients": {
+    "abatacept": {
+      "conceptId": 1186087,
+      "conceptName": "abatacept",
+      "conceptCode": "614391"
+    },
+    "aceclofenac": {
+      "conceptId": 19029393,
+      "conceptName": "aceclofenac",
+      "conceptCode": "16689"
+    },
+    "acetylsalicylic acid": {
+      "conceptId": 1112807,
+      "conceptName": "aspirin",
+      "conceptCode": "1191",
+      "via": "aspirin"
+    },
+    "adalimumab": {
+      "conceptId": 1119119,
+      "conceptName": "adalimumab",
+      "conceptCode": "327361"
+    },
+    "alclofenac": null,
+    "anakinra": {
+      "conceptId": 1114375,
+      "conceptName": "anakinra",
+      "conceptCode": "72435"
+    },
+    "auranofin": {
+      "conceptId": 1114771,
+      "conceptName": "auranofin",
+      "conceptCode": "1227"
+    },
+    "aurothioglucose": {
+      "conceptId": 1163570,
+      "conceptName": "aurothioglucose",
+      "conceptCode": "4980"
+    },
+    "azapropazone": null,
+    "azathioprine": {
+      "conceptId": 19014878,
+      "conceptName": "azathioprine",
+      "conceptCode": "1256"
+    },
+    "baricitinib": {
+      "conceptId": 1510627,
+      "conceptName": "baricitinib",
+      "conceptCode": "2047232"
+    },
+    "benoxaprofen": null,
+    "betamethasone": {
+      "conceptId": 920458,
+      "conceptName": "betamethasone",
+      "conceptCode": "1514"
+    },
+    "celecoxib": {
+      "conceptId": 1118084,
+      "conceptName": "celecoxib",
+      "conceptCode": "140587"
+    },
+    "certolizumab pegol": {
+      "conceptId": 912263,
+      "conceptName": "certolizumab pegol",
+      "conceptCode": "709271"
+    },
+    "chloroquine": {
+      "conceptId": 1792515,
+      "conceptName": "chloroquine",
+      "conceptCode": "2393"
+    },
+    "choline": {
+      "conceptId": 1195334,
+      "conceptName": "choline",
+      "conceptCode": "2449"
+    },
+    "choline magnesium trisalicylate": {
+      "conceptId": 1157456,
+      "conceptName": "choline magnesium trisalicylate",
+      "conceptCode": "215799"
+    },
+    "choline salicylate": null,
+    "cortisone acetate": null,
+    "cyclosporine": {
+      "conceptId": 19010482,
+      "conceptName": "cyclosporine",
+      "conceptCode": "3008"
+    },
+    "dexamethasone": {
+      "conceptId": 1518254,
+      "conceptName": "dexamethasone",
+      "conceptCode": "3264"
+    },
+    "dexibuprofen": null,
+    "diclofenac": {
+      "conceptId": 1124300,
+      "conceptName": "diclofenac",
+      "conceptCode": "3355"
+    },
+    "diflunisal": {
+      "conceptId": 1126128,
+      "conceptName": "diflunisal",
+      "conceptCode": "3393"
+    },
+    "etanercept": {
+      "conceptId": 1151789,
+      "conceptName": "etanercept",
+      "conceptCode": "214555"
+    },
+    "etodolac": {
+      "conceptId": 1195492,
+      "conceptName": "etodolac",
+      "conceptCode": "24605"
+    },
+    "fenoprofen": {
+      "conceptId": 1153928,
+      "conceptName": "fenoprofen",
+      "conceptCode": "4331"
+    },
+    "filgotinib": null,
+    "flunoxaprofen": null,
+    "flurbiprofen": {
+      "conceptId": 1156378,
+      "conceptName": "flurbiprofen",
+      "conceptCode": "4502"
+    },
+    "golimumab": {
+      "conceptId": 19041065,
+      "conceptName": "golimumab",
+      "conceptCode": "819300"
+    },
+    "hydrocortisone": {
+      "conceptId": 975125,
+      "conceptName": "hydrocortisone",
+      "conceptCode": "5492"
+    },
+    "hydrocortisone acetate": null,
+    "hydrocortisone succinate": null,
+    "hydroxychloroquine": {
+      "conceptId": 1777087,
+      "conceptName": "hydroxychloroquine",
+      "conceptCode": "5521"
+    },
+    "ibuprofen": {
+      "conceptId": 1177480,
+      "conceptName": "ibuprofen",
+      "conceptCode": "5640"
+    },
+    "iguratimod": null,
+    "imidazole salicylate": null,
+    "indomethacin": {
+      "conceptId": 1178663,
+      "conceptName": "indomethacin",
+      "conceptCode": "5781"
+    },
+    "infliximab": {
+      "conceptId": 937368,
+      "conceptName": "infliximab",
+      "conceptCode": "191831"
+    },
+    "ketoprofen": {
+      "conceptId": 1185922,
+      "conceptName": "ketoprofen",
+      "conceptCode": "6142"
+    },
+    "leflunomide": {
+      "conceptId": 1101898,
+      "conceptName": "leflunomide",
+      "conceptCode": "27169"
+    },
+    "lithium carbonate": {
+      "conceptId": 751246,
+      "conceptName": "lithium carbonate",
+      "conceptCode": "42351"
+    },
+    "loxoprofen": {
+      "conceptId": 19071936,
+      "conceptName": "loxoprofen",
+      "conceptCode": "28908"
+    },
+    "magnesium salicylate": {
+      "conceptId": 1168079,
+      "conceptName": "magnesium salicylate",
+      "conceptCode": "52364"
+    },
+    "meclofenamic acid": {
+      "conceptId": 19125097,
+      "conceptName": "meclofenamic acid",
+      "conceptCode": "6678"
+    },
+    "meloxicam": {
+      "conceptId": 1150345,
+      "conceptName": "meloxicam",
+      "conceptCode": "41493"
+    },
+    "mesalazine": {
+      "conceptId": 968426,
+      "conceptName": "mesalamine",
+      "conceptCode": "52582",
+      "via": "mesalamine"
+    },
+    "methotrexate": {
+      "conceptId": 1305058,
+      "conceptName": "methotrexate",
+      "conceptCode": "6851"
+    },
+    "methylprednisolone": {
+      "conceptId": 1506270,
+      "conceptName": "methylprednisolone",
+      "conceptCode": "6902"
+    },
+    "nabumetone": {
+      "conceptId": 1113648,
+      "conceptName": "nabumetone",
+      "conceptCode": "31448"
+    },
+    "naproxen": {
+      "conceptId": 1115008,
+      "conceptName": "naproxen",
+      "conceptCode": "7258"
+    },
+    "oxaprozin": {
+      "conceptId": 1118045,
+      "conceptName": "oxaprozin",
+      "conceptCode": "32613"
+    },
+    "ozoralizumab": null,
+    "peficitinib": null,
+    "penicillamine": {
+      "conceptId": 19028050,
+      "conceptName": "penicillamine",
+      "conceptCode": "7975"
+    },
+    "piroxicam": {
+      "conceptId": 1146810,
+      "conceptName": "piroxicam",
+      "conceptCode": "8356"
+    },
+    "prednisolone": {
+      "conceptId": 1550557,
+      "conceptName": "prednisolone",
+      "conceptCode": "8638"
+    },
+    "prednisone": {
+      "conceptId": 1551099,
+      "conceptName": "prednisone",
+      "conceptCode": "8640"
+    },
+    "proglumetacin": {
+      "conceptId": 19029327,
+      "conceptName": "proglumetacin",
+      "conceptCode": "34769"
+    },
+    "rituximab": {
+      "conceptId": 1314273,
+      "conceptName": "rituximab",
+      "conceptCode": "121191"
+    },
+    "rofecoxib": {
+      "conceptId": 1189754,
+      "conceptName": "rofecoxib",
+      "conceptCode": "232158"
+    },
+    "salicylic acid": {
+      "conceptId": 964407,
+      "conceptName": "salicylic acid",
+      "conceptCode": "9525"
+    },
+    "salsalate": {
+      "conceptId": 1137460,
+      "conceptName": "salsalate",
+      "conceptCode": "36108"
+    },
+    "sarilumab": {
+      "conceptId": 1594587,
+      "conceptName": "sarilumab",
+      "conceptCode": "1923319"
+    },
+    "sodium aurothiomalate": null,
+    "sulfasalazine": {
+      "conceptId": 964339,
+      "conceptName": "sulfasalazine",
+      "conceptCode": "9524"
+    },
+    "sulindac": {
+      "conceptId": 1236607,
+      "conceptName": "sulindac",
+      "conceptCode": "10237"
+    },
+    "tenidap": null,
+    "teriflunomide": {
+      "conceptId": 42900584,
+      "conceptName": "teriflunomide",
+      "conceptCode": "1310520"
+    },
+    "tiaprofenic acid": null,
+    "tocilizumab": {
+      "conceptId": 40171288,
+      "conceptName": "tocilizumab",
+      "conceptCode": "612865"
+    },
+    "tofacitinib": {
+      "conceptId": 42904205,
+      "conceptName": "tofacitinib",
+      "conceptCode": "1357536"
+    },
+    "tolmetin": {
+      "conceptId": 1102917,
+      "conceptName": "tolmetin",
+      "conceptCode": "10636"
+    },
+    "triamcinolone": {
+      "conceptId": 903963,
+      "conceptName": "triamcinolone",
+      "conceptCode": "10759"
+    },
+    "upadacitinib": {
+      "conceptId": 1361580,
+      "conceptName": "upadacitinib",
+      "conceptCode": "2196092"
+    }
+  }
+}
