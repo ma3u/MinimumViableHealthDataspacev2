@@ -64,6 +64,10 @@ const SPE_GUIDE = page(
   "SPE developer guide",
   "/docs/developer/secure-processing-environment",
 );
+const TOOLS_AND_STANDARDS = page(
+  "Tools and standards",
+  `${REPO}/blob/main/docs/developer/spe-tools-and-standards.md`,
+);
 
 export const DRAFT_ACT_URL =
   "https://ec.europa.eu/info/law/better-regulation/have-your-say/initiatives/17192-European-Health-Data-Space-requirements-for-secure-processing-environments_en";
@@ -152,9 +156,9 @@ export const SPE_ACT_REQUIREMENTS: SpeActRequirement[] = [
     article: "Art. 9(1), (2)",
     requirement:
       "Public documentation of how the requirements are met, and a public list of the tools offered.",
-    demo: "Design, decisions and the operator's runbook are public; there is no list of tools yet.",
-    status: "partial",
-    evidence: [SPE_GUIDE, ADR_068],
+    demo: "Design, decisions and the operator's runbook are public, with a list of the hardware, software and tools a workspace offers.",
+    status: "met",
+    evidence: [SPE_GUIDE, TOOLS_AND_STANDARDS, ADR_068],
   },
   {
     id: "outages",
@@ -294,9 +298,9 @@ export const SPE_ACT_REQUIREMENTS: SpeActRequirement[] = [
     article: "Art. 18(2)(a), (b)",
     requirement:
       "Common data models, terminologies, units and metadata, documented with their versions.",
-    demo: "OMOP CDM 5.4, FHIR R4, LOINC, SNOMED CT and HealthDCAT-AP; the versions are not yet listed in one place.",
+    demo: "OMOP CDM 5.4, FHIR R4 (4.0.1) and HealthDCAT-AP Release 8 are listed with their versions in one place; the LOINC and SNOMED CT releases and the versions of code mappings are not yet pinned.",
     status: "partial",
-    evidence: [issue(1222)],
+    evidence: [TOOLS_AND_STANDARDS, issue(1219)],
   },
   {
     id: "federation-identity",

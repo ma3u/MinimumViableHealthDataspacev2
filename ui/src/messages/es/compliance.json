@@ -117,7 +117,7 @@
   "When the permit ends, access stops at once and the instance is deleted within six months, verifiably.": "Cuando termina el permiso, el acceso cesa de inmediato y la instancia se borra en un plazo de seis meses, de forma verificable.",
   "Data lives only in encrypted memory and is gone when a workspace stops; stopping is not yet tied to the permit's end.": "Los datos solo viven en memoria cifrada y desaparecen cuando un espacio de trabajo se detiene; la detención aún no está ligada al fin del permiso.",
   "Public documentation of how the requirements are met, and a public list of the tools offered.": "Documentación pública de cómo se cumplen los requisitos, y una lista pública de las herramientas ofrecidas.",
-  "Design, decisions and the operator's runbook are public; there is no list of tools yet.": "El diseño, las decisiones y el manual de operación son públicos; todavía no hay lista de herramientas.",
+  "Design, decisions and the operator's runbook are public, with a list of the hardware, software and tools a workspace offers.": "El diseño, las decisiones y el manual de operación son públicos, con una lista del hardware, el software y las herramientas que ofrece un espacio de trabajo.",
   "SPE developer guide": "Guía para desarrolladores del SPE",
   "Tell users about outages and planned maintenance.": "Informar a los usuarios de caídas y mantenimientos previstos.",
   "The query page says when workspaces are starting and how long it takes.": "La página de consultas indica cuándo arrancan los espacios de trabajo y cuánto tardan.",
@@ -148,7 +148,7 @@
   "Both workspaces are published as HealthDCAT-AP data services in one register, with their membership status, public as JSON-LD and shown on the catalogue (ADR-100).": "Ambos espacios de trabajo se publican como servicios de datos HealthDCAT-AP en un único registro, con su estado de miembro, públicos en JSON-LD y mostrados en el catálogo (ADR-100).",
   "Catalog": "Catálogo",
   "Common data models, terminologies, units and metadata, documented with their versions.": "Modelos de datos, terminologías, unidades y metadatos comunes, documentados con sus versiones.",
-  "OMOP CDM 5.4, FHIR R4, LOINC, SNOMED CT and HealthDCAT-AP; the versions are not yet listed in one place.": "OMOP CDM 5.4, FHIR R4, LOINC, SNOMED CT y HealthDCAT-AP; las versiones aún no figuran en un solo lugar.",
+  "OMOP CDM 5.4, FHIR R4 (4.0.1) and HealthDCAT-AP Release 8 are listed with their versions in one place; the LOINC and SNOMED CT releases and the versions of code mappings are not yet pinned.": "OMOP CDM 5.4, FHIR R4 (4.0.1) y HealthDCAT-AP Release 8 figuran con sus versiones en un solo lugar; las versiones de LOINC y SNOMED CT y las de las correspondencias de códigos aún no están fijadas.",
   "User management that works across the federation, and encrypted, authenticated traffic between instances.": "Gestión de usuarios que funcione en toda la federación, y tráfico cifrado y autenticado entre instancias.",
   "TLS between the coordinator and the workspaces; the workspaces do not yet authenticate each other.": "TLS entre el coordinador y los espacios de trabajo; los espacios de trabajo aún no se autentican entre sí.",
   "Run the analysis where the data is, and never move source data between instances.": "Ejecutar el análisis donde están los datos y no mover nunca datos de origen entre instancias.",
@@ -197,5 +197,6 @@
   "A hash-chained audit log of queries, attestation, key release, loading, deletion, imports and administrative actions (start, stop, revocation, decisions, reviews); sign-in is not yet on it, and it is not in write-once storage.": "Un registro de auditoría encadenado de consultas, atestación, entrega de clave, carga, borrado, importaciones y acciones de administración (arranque, parada, revocación, decisiones, revisiones); el inicio de sesión aún no figura, y no está en almacenamiento de escritura única.",
   "EHDS Approval": "Aprobación EEDS",
   "Register (JSON-LD)": "Registro (JSON-LD)",
-  "Federation agreement": "Acuerdo de federación"
+  "Federation agreement": "Acuerdo de federación",
+  "Tools and standards": "Herramientas y estándares"
 }
