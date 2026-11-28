@@ -36,7 +36,7 @@ The label `Organization` already exists: the L1 participant's legal entity, whic
 - A record whose actor node is missing keeps what the mapper made of its text, so a partly seeded graph degrades to the old answer.
 - Synthea's Practitioners carry US NPI identifiers and taxonomy codes, not ISCO-08; `roleCode` and `roleSystem` keep them, `iscoCode` stays empty.
 - No Device profile is in the validation set yet; the Devices are served but not validated.
-- The UI's graph explorer constants do not list the four labels yet; they show with the default colour.
+- The graph explorer shows the four labels in L3 ([#1297](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1297)). They are reached from the demo patients P1 and P2, which both explorer views list first ([#1309](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1309)), through their records ([#1305](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1305)). A Synthea patient's records lead to them only after the loader has run again on that graph.
 
 ## Alternatives considered
 
