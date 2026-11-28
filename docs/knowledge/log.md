@@ -77,4 +77,4 @@
 
 ## 2026-11-28: the off-hours jobs never matched their Berlin hour
 
-The stop job ran at 20:13 Berlin, read 19 and did nothing, so the estate stayed up on a Saturday night (#1282 added the hour gate the day before). The `azure-cli` image has no zone data, so `TZ=Europe/Berlin date` is UTC without an error. The job now installs `tzdata`, and `offhours.sh` fails when Europe/Berlin is not CET or CEST instead of deciding noop.
+The stop job ran at 20:13 Berlin, read 19 and did nothing, so the estate stayed up on a Saturday night (#1282 added the hour gate the day before). The `azure-cli` image has no zone data, so `TZ=Europe/Berlin date` is UTC without an error. Installing `tzdata` in the job was tried and is killed for memory (exit 137 at 1 GiB, which also failed `mvhd-spe-idle-stop` for an hour). `offhours.sh` now uses the POSIX rule `CET-1CEST,M3.5.0,M10.5.0/3`, which needs no zone file.

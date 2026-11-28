@@ -182,28 +182,28 @@ hold_until() {
   done | sort -n | tail -1
 }
 
+# Berlin time as a POSIX rule (CET, CEST from the last Sunday of March to the
+# last Sunday of October, EU rule), so no zone file is needed. The azure-cli
+# image ships none: TZ=Europe/Berlin there is UTC with no error, and the hour
+# gate never matched (the stop job ran at 20:13 Berlin on 2026-11-28, saw 19
+# and left the estate up). Installing tzdata in the job gets killed at 1 GiB.
+BERLIN_TZ="CET-1CEST,M3.5.0,M10.5.0/3"
+
 # The jobs run on UTC cron at two hours, one for winter time and one for
 # summer time, and pass BERLIN_HOUR (20 for the stop, 7 for the start): only
 # the run that falls in that hour in Berlin acts, so the stack keeps ADR-053's
 # 07:00 to 20:00 Berlin all year. Unset (the workflow, a manual
 # offhours.sh), every hour counts.
-# Without the zone data, TZ=Europe/Berlin falls back to UTC with no error, and
-# the gate never matches: the stop job of 2026-11-28 ran at 20:13 Berlin, saw
-# 19 and did nothing (the azure-cli image ships no tzdata). Fail instead.
 at_berlin_hour() {
   [ -z "${BERLIN_HOUR:-}" ] && return 0
-  case "$(TZ=Europe/Berlin date +%Z)" in
-    CET | CEST) ;;
-    *) error "no time zone data for Europe/Berlin (TZ=Europe/Berlin date says $(TZ=Europe/Berlin date +%Z)): install tzdata"; exit 1 ;;
-  esac
-  [ "$(TZ=Europe/Berlin date +%-H)" = "$BERLIN_HOUR" ] && return 0
-  log "it is $(TZ=Europe/Berlin date +%R) in Berlin and this run is for ${BERLIN_HOUR}:00: the other UTC run does it"
+  [ "$(TZ="$BERLIN_TZ" date +%-H)" = "$BERLIN_HOUR" ] && return 0
+  log "it is $(TZ="$BERLIN_TZ" date +%R) in Berlin and this run is for ${BERLIN_HOUR}:00: the other UTC run does it"
   return 1
 }
 
 decide() {
   local today
-  today=$(TZ=Europe/Berlin date +%F)
+  today=$(TZ="$BERLIN_TZ" date +%F)
   case "$1" in start|stop) at_berlin_hour || { echo noop; return 0; } ;; esac
   case "$1" in
     start)
@@ -250,7 +250,7 @@ idle_stop() {
     log "idle stop off (SPE_IDLE_STOP_MINUTES=${minutes})"; return 0
   fi
   now="${OFFHOURS_NOW:-$(date -u +%s)}"
-  today=$(TZ=Europe/Berlin date +%F)
+  today=$(TZ="$BERLIN_TZ" date +%F)
   hold=$(hold_until || true)
   if [ -n "$hold" ] && [ "$now" -lt "$hold" ]; then
     log "held until $hold (epoch): no idle stop"; return 0

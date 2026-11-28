@@ -239,9 +239,6 @@ for f in ${FILES}; do
 done
 chmod +x scripts/azure/*.sh
 command -v jq >/dev/null || tdnf install -y jq >/dev/null
-# offhours.sh reads the Berlin hour, and the image has no zone data: without
-# it TZ=Europe/Berlin is UTC and the hour gate never matches.
-[ -e /usr/share/zoneinfo/Europe/Berlin ] || tdnf install -y tzdata >/dev/null
 # The start skips Berlin public holidays with python's holidays package; the
 # image has python3 but no pip.
 if [ "\$ACTION" = start ] || [ "\$ACTION" = decide-all ]; then
