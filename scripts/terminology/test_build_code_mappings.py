@@ -55,9 +55,31 @@ class SeedTest(unittest.TestCase):
 
     def test_every_hub_prescription_code_has_an_atc_code(self):
         atc = {m.group(2) for m in ROW.finditer(SEED) if "->atc:" in m.group(1)}
-        # RxNav lists no active concept for these two; nothing codes them.
-        inactive = {"261222", "1598339"}
-        self.assertEqual(set(builder.hub_rxcuis()) - inactive, atc)
+        # RxNav lists no active concept for these; nothing codes them. Two are
+        # seeded, two are Synthea prescriptions on the hub.
+        inactive = {"261222", "1598339", "749762", "757594"}
+        # Left unmapped on purpose, each with its reason in the builder.
+        unmapped = set(builder.ATC_NONE)
+        self.assertEqual(set(builder.hub_rxcuis()) - inactive - unmapped, atc)
+
+    def test_the_synthea_codes_on_the_hub_are_mapped_where_their_concept_is(self):
+        synthea = set(builder.hub_rxcuis()) - set(
+            re.findall(r"\{code: '(\d+)', omop", (ROOT / "neo4j" / "seed-omop-concept-ids.cypher").read_text())
+        )
+        self.assertGreaterEqual(len(synthea), 50)
+        # Tramadol and Humulin 70/30, both seen unmapped on ehds.mabu.red.
+        self.assertIn("rxnorm:835603->atc:", SEED)
+        self.assertIn("rxnorm:106892->atc:A10AD01", SEED)
+        # A mapping is written only where its RxNorm concept is in the graph,
+        # so a freshly seeded graph gets no mapping that links to nothing.
+        for block in SEED.split("] AS m")[1:]:
+            stmt = block.split(";")[0]
+            if "CodeMapping" in stmt and "RxNormConcept {rxcui: m.source}" in stmt:
+                self.assertLess(
+                    stmt.index("MATCH ("),
+                    stmt.index("MERGE (cm:CodeMapping"),
+                    stmt[:80],
+                )
 
     def test_the_rare_diseases_get_their_orphacode(self):
         for sct, orpha in builder.ORPHA_MATCH.items():
