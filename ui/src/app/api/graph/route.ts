@@ -504,6 +504,7 @@ async function buildDefaultGraph() {
     loincNodes,
     rxnormNodes,
     accessNodes,
+    rareDiseaseNodes,
   ] = await Promise.all([
     runQuery<{ id: string; labels: string[]; name: string }>(
       `MATCH (n) WHERE any(l IN labels(n) WHERE l IN $labels)
@@ -551,6 +552,22 @@ async function buildDefaultGraph() {
       {},
     ),
     newestOf("TransferEvent"),
+    // Every rare disease the hub maps to an Orphacode, as its own chain:
+    // the SNOMED CT concept, the CodeMapping and the OrphaCode (#1219,
+    // ADR-103). No patient's condition carries one of these concepts, so
+    // they are not reached through a patient, and a SnomedConcept alone
+    // would be pruned as isolated; the chain's own edges keep it in view.
+    runQuery<{ id: string; labels: string[]; name: string }>(
+      `MATCH (o:OrphaCode)<-[:TO_CODE]-(cm:CodeMapping)-[:FROM_CODE]->(s:SnomedConcept)
+         UNWIND [
+           {n: s, name: coalesce(s.display, cm.sourceDisplay, s.conceptId)},
+           {n: cm, name: coalesce(cm.targetDisplay, cm.mappingId)},
+           {n: o, name: coalesce(o.display, o.code)}
+         ] AS row
+         RETURN DISTINCT elementId(row.n) AS id, labels(row.n) AS labels,
+                row.name AS name`,
+      {},
+    ),
   ]);
   return sortAndDedup([
     ...govNodes,
@@ -560,6 +577,7 @@ async function buildDefaultGraph() {
     ...snomedNodes,
     ...loincNodes,
     ...rxnormNodes,
+    ...rareDiseaseNodes,
   ]);
 }
 

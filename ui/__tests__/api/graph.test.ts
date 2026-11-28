@@ -58,6 +58,7 @@ describe("GET /api/graph", () => {
       .mockResolvedValueOnce([]) // loincNodes
       .mockResolvedValueOnce([]) // rxnormNodes
       .mockResolvedValueOnce([]) // newest TransferEvents (#571)
+      .mockResolvedValueOnce([]) // rare-disease Orphacode chains (#1219)
       .mockResolvedValueOnce(SAMPLE_LINKS) // links query
       .mockResolvedValueOnce([]); // patient keys, cached with the graph (#540)
 
@@ -112,12 +113,12 @@ describe("GET /api/graph", () => {
     expect(data.links).toEqual([]);
   });
 
-  it("should make exactly 8 Neo4j queries for default persona (7 node + 1 link)", async () => {
+  it("should make exactly 9 Neo4j queries for default persona (8 node + 1 link)", async () => {
     mockRunQuery.mockResolvedValue([]);
 
     await GET(makeRequest());
 
-    expect(mockRunQuery).toHaveBeenCalledTimes(8);
+    expect(mockRunQuery).toHaveBeenCalledTimes(9);
   });
 
   it("answers the next caller of a persona from the cache, without Neo4j (#540)", async () => {
@@ -125,11 +126,11 @@ describe("GET /api/graph", () => {
 
     await GET(makeRequest());
     await GET(makeRequest());
-    expect(mockRunQuery).toHaveBeenCalledTimes(8);
+    expect(mockRunQuery).toHaveBeenCalledTimes(9);
 
     // Another persona is its own entry.
     await GET(makeRequest({ persona: "edc-admin" }));
-    expect(mockRunQuery).toHaveBeenCalledTimes(12);
+    expect(mockRunQuery).toHaveBeenCalledTimes(13);
   });
 
   it("builds a persona once for callers that arrive together (#540)", async () => {
@@ -139,7 +140,7 @@ describe("GET /api/graph", () => {
       Array.from({ length: 5 }, () => GET(makeRequest())),
     );
     expect(responses.every((r) => r.status === 200)).toBe(true);
-    expect(mockRunQuery).toHaveBeenCalledTimes(8);
+    expect(mockRunQuery).toHaveBeenCalledTimes(9);
   });
 
   it("does not cache a failure: the next caller asks Neo4j again", async () => {
