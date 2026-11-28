@@ -7,8 +7,10 @@
 #
 # identityhub-tck is the hub's IdentityHub with the TCK hooks IdentityHub's own
 # TCK tests install (runtimes/edc/identity-hub-tck): it creates the holder's
-# participant context when it starts. The script then starts dcp-tck once per
-# test package with that context's STS client. dcp-tck answers on
+# participant context when it starts. issuerservice-tck is the hub's
+# IssuerService with what IdentityHub's own issuer TCK test sets up
+# (runtimes/edc/issuerservice-tck). The script starts dcp-tck once per test
+# package, with the STS client of the system the package tests. dcp-tck answers on
 # 8080: its DID documents, its issuer and its Storage API for the tests.
 name: mvhd-dcp-tck
 
@@ -55,6 +57,52 @@ services:
       timeout: 3s
       retries: 60
 
+  issuerservice-tck:
+    image: mvhd/edc-issuerservice-tck:1.0.0-RC8
+    build:
+      context: ./runtimes/edc
+      args:
+        RUNTIME: issuerservice-tck
+        EDC_VERSION: 1.0.0-RC8
+    environment:
+      edc.hostname: "issuerservice-tck"
+      edc.component.id: "DCP-issuer-compatibility-test"
+      web.http.port: "8181"
+      web.http.path: "/api"
+      web.http.issuance.port: "13132"
+      web.http.issuance.path: "/api/issuance"
+      web.http.issueradmin.port: "15152"
+      web.http.issueradmin.path: "/api/admin"
+      web.http.identity.port: "15151"
+      web.http.identity.path: "/api/identity"
+      web.http.sts.port: "9292"
+      web.http.sts.path: "/api/sts"
+      web.http.did.port: "7083"
+      web.http.did.path: "/"
+      web.http.statuslist.port: "9999"
+      web.http.statuslist.path: "/statuslist"
+      # as IdentityHub's own issuer TCK test (DefaultRuntimes.Issuer at
+      # v1.0.0-RC8), with its 1 s iteration wait: the TCK's repeated holderPid
+      # test passes only while the repeated issuance has not delivered yet
+      edc.iam.accesstoken.jti.validation: "true"
+      edc.iam.did.web.use.https: "false"
+      edc.encryption.strict: "false"
+      edc.issuer.issuance.state-machine.iteration-wait-millis: "1000"
+      # what the TCK issuer hooks set up when the runtime starts
+      tck.issuer.participant: "issuer"
+      tck.issuer.did: "did:web:issuerservice-tck%3A7083:issuer"
+      tck.issuer.service: "http://issuerservice-tck:13132/api/issuance/v1/participants/issuer"
+      tck.holder.did: "did:web:dcp-tck%3A8080:holder"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -s -o /dev/null http://localhost:8181/api/check/health || exit 1",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
   # Started by the script with `run`, once per test package; the release
   # EDC IdentityHub's own TCK tests pin at v1.0.0-RC8 is 1.2.1.
   dcp-tck:
@@ -62,6 +110,3 @@ services:
     # published for linux/amd64 only; an arm64 laptop runs it emulated
     platform: linux/amd64
     profiles: [tck]
-    depends_on:
-      identityhub-tck:
-        condition: service_healthy
