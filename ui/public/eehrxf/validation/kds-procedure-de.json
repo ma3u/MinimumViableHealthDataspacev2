@@ -54,7 +54,51 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[55]",
+      "origin": "facade-sample.json#entry[106]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Procedure",
+          "message": "Procedure.performed[x]: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Procedure.code",
+          "message": "Constraint failed: sct-ops-1: 'Eine Prozedur MUSS mit OPS oder SNOMED-CT kodiert werden.' (defined in https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure)"
+        },
+        {
+          "severity": "error",
+          "expression": "Procedure.code",
+          "message": "Procedure.code.coding: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Procedure",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "sparse-proc-0001",
+        "status": "unknown",
+        "code": {
+          "text": "Wound dressing"
+        },
+        "subject": {
+          "reference": "Patient/sparse-pat-0001"
+        },
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure"
+          ]
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[72]",
       "passed": true,
       "issues": [
         {
@@ -90,7 +134,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[67]",
+      "origin": "facade-sample.json#entry[84]",
       "passed": true,
       "issues": [
         {
@@ -126,7 +170,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[81]",
+      "origin": "facade-sample.json#entry[98]",
       "passed": true,
       "issues": [
         {
@@ -155,50 +199,6 @@
         "performedPeriod": {
           "start": "2019-04-02T10:00:00+02:00",
           "end": "2019-04-02T10:15:00+02:00"
-        },
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure"
-          ]
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[89]",
-      "passed": false,
-      "issues": [
-        {
-          "severity": "error",
-          "expression": "Procedure",
-          "message": "Procedure.performed[x]: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
-        },
-        {
-          "severity": "error",
-          "expression": "Procedure.code",
-          "message": "Constraint failed: sct-ops-1: 'Eine Prozedur MUSS mit OPS oder SNOMED-CT kodiert werden.' (defined in https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure)"
-        },
-        {
-          "severity": "error",
-          "expression": "Procedure.code",
-          "message": "Procedure.code.coding: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Procedure",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Procedure",
-        "id": "sparse-proc-0001",
-        "status": "unknown",
-        "code": {
-          "text": "Wound dressing"
-        },
-        "subject": {
-          "reference": "Patient/sparse-pat-0001"
         },
         "meta": {
           "profile": [

@@ -1391,7 +1391,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[24]",
+      "origin": "facade-sample.json#entry[101]",
       "passed": true,
       "issues": [
         {
@@ -1403,33 +1403,23 @@
       "counted": true,
       "resource": {
         "resourceType": "Condition",
-        "id": "cond-p2-13644009",
+        "id": "sparse-cond-0001",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
           ]
         },
-        "clinicalStatus": {
-          "coding": [
+        "code": {
+          "extension": [
             {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
-              "code": "active"
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
             }
           ]
         },
-        "code": {
-          "coding": [
-            {
-              "system": "http://snomed.info/sct",
-              "code": "13644009"
-            }
-          ],
-          "text": "Hypercholesterolaemia"
-        },
         "subject": {
-          "reference": "Patient/P2"
+          "reference": "Patient/sparse-pat-0001"
         },
-        "onsetDateTime": "2014-07-09",
         "_recordedDate": {
           "extension": [
             {
@@ -1442,109 +1432,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[25]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Condition.code",
-          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Condition",
-        "id": "cond-p2-13645005",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
-          ]
-        },
-        "clinicalStatus": {
-          "coding": [
-            {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
-              "code": "active"
-            }
-          ]
-        },
-        "code": {
-          "coding": [
-            {
-              "system": "http://snomed.info/sct",
-              "code": "13645005"
-            }
-          ],
-          "text": "Chronic obstructive pulmonary disease"
-        },
-        "subject": {
-          "reference": "Patient/P2"
-        },
-        "onsetDateTime": "2018-10-05",
-        "_recordedDate": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[36]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Condition.code",
-          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Condition",
-        "id": "fhir-cond-3002",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
-          ]
-        },
-        "clinicalStatus": {
-          "coding": [
-            {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
-              "code": "active"
-            }
-          ]
-        },
-        "code": {
-          "coding": [
-            {
-              "system": "http://snomed.info/sct",
-              "code": "38341003"
-            }
-          ],
-          "text": "Essential hypertension"
-        },
-        "subject": {
-          "reference": "Patient/fhir-pat-1002"
-        },
-        "onsetDateTime": "2023-09-12T11:30:00Z",
-        "_recordedDate": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[3]",
+      "origin": "facade-sample.json#entry[20]",
       "passed": true,
       "issues": [
         {
@@ -1595,7 +1483,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[4]",
+      "origin": "facade-sample.json#entry[21]",
       "passed": true,
       "issues": [
         {
@@ -1646,7 +1534,160 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[51]",
+      "origin": "facade-sample.json#entry[41]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-p2-13644009",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "13644009"
+            }
+          ],
+          "text": "Hypercholesterolaemia"
+        },
+        "subject": {
+          "reference": "Patient/P2"
+        },
+        "onsetDateTime": "2014-07-09",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[42]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Condition",
+        "id": "cond-p2-13645005",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "13645005"
+            }
+          ],
+          "text": "Chronic obstructive pulmonary disease"
+        },
+        "subject": {
+          "reference": "Patient/P2"
+        },
+        "onsetDateTime": "2018-10-05",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[53]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Condition",
+        "id": "fhir-cond-3002",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "38341003"
+            }
+          ],
+          "text": "Essential hypertension"
+        },
+        "subject": {
+          "reference": "Patient/fhir-pat-1002"
+        },
+        "onsetDateTime": "2023-09-12T11:30:00Z",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[68]",
       "passed": true,
       "issues": [
         {
@@ -1697,7 +1738,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[60]",
+      "origin": "facade-sample.json#entry[77]",
       "passed": true,
       "issues": [
         {
@@ -1748,7 +1789,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[61]",
+      "origin": "facade-sample.json#entry[78]",
       "passed": true,
       "issues": [
         {
@@ -1799,7 +1840,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[71]",
+      "origin": "facade-sample.json#entry[88]",
       "passed": true,
       "issues": [
         {
@@ -1850,7 +1891,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[72]",
+      "origin": "facade-sample.json#entry[89]",
       "passed": true,
       "issues": [
         {
@@ -1901,7 +1942,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[76]",
+      "origin": "facade-sample.json#entry[93]",
       "passed": true,
       "issues": [
         {
@@ -1952,7 +1993,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[77]",
+      "origin": "facade-sample.json#entry[94]",
       "passed": true,
       "issues": [
         {
@@ -1997,47 +2038,6 @@
           "reference": "Patient/loader-pat-0001"
         },
         "onsetDateTime": "2019-04-02T10:00:00+02:00",
-        "_recordedDate": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[84]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Condition.code",
-          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Condition",
-        "id": "sparse-cond-0001",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
-          ]
-        },
-        "code": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        },
-        "subject": {
-          "reference": "Patient/sparse-pat-0001"
-        },
         "_recordedDate": {
           "extension": [
             {

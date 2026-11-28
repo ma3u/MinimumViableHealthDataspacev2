@@ -218,6 +218,7 @@ if [ "${SEED_PHASE:-}" = "demo-only" ]; then
   run_file "$SEED_DIR"/seed-compliance-matrix.cypher "compliance matrix"
   run_file "$SEED_DIR"/seed-persona-overview.cypher "persona overview (discussion #265)"
   run_file "$SEED_DIR"/seed-study-results.cypher "study results: ECG, imaging, vaccinations, medication plan (ADR-059)"
+  run_file "$SEED_DIR"/seed-care-providers.cypher "Practitioner, PractitionerRole, CareOrganization and Device nodes (#1217)"
   run_file "$SEED_DIR"/seed-national-sources.cypher "national sources: descriptions and a published aggregate (ADR-094)"
   run_file "$SEED_DIR"/migrate-ehds-article-labels.cypher "EHDS article labels to adopted numbers (#694)"
   run_file "$SEED_DIR"/migrate-fictional-organisations.cypher "real organisations from the graph generator to fictional ones"
@@ -282,6 +283,10 @@ run_file "$SEED_DIR"/seed-compliance-matrix.cypher "compliance matrix"
 # scripts/generate-persona-overview-seed.py. Idempotent MERGE.
 run_file "$SEED_DIR"/seed-persona-overview.cypher "persona overview (discussion #265)"
 run_file "$SEED_DIR"/seed-study-results.cypher "study results: ECG, imaging, vaccinations, medication plan (ADR-059)"
+# Issue #1217 (ADR-104): who and what produced a record, as nodes the
+# records link to. After the study results and the persona overview,
+# whose records it links; MERGE only, every MATCH an index seek.
+run_file "$SEED_DIR"/seed-care-providers.cypher "Practitioner, PractitionerRole, CareOrganization and Device nodes (#1217)"
 
 # Issue #1123, ADR-094: two fictional national sources published by MedReg DE,
 # described here and kept at the source, and one aggregate a source released

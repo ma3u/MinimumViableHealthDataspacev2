@@ -11,7 +11,41 @@
   "resources": [
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[1]",
+      "origin": "facade-sample.json#entry[100]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Encounter",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "sparse-enc-0001",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+          ]
+        },
+        "status": "unknown",
+        "class": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/sparse-pat-0001"
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[18]",
       "passed": true,
       "issues": [
         {
@@ -67,7 +101,57 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[22]",
+      "origin": "facade-sample.json#entry[19]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Encounter.class",
+          "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSyst"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "enc-p1-2024-09-12",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+          ]
+        },
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "AMB",
+          "display": "ambulatory"
+        },
+        "type": [
+          {
+            "text": "Laboratory visit, AlphaKlinik Berlin (fictional)"
+          }
+        ],
+        "subject": {
+          "reference": "Patient/P1"
+        },
+        "period": {
+          "start": "2024-09-12T08:00:00Z",
+          "_end": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "unknown"
+              }
+            ]
+          }
+        },
+        "serviceProvider": {
+          "display": "AlphaKlinik Berlin"
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[39]",
       "passed": true,
       "issues": [
         {
@@ -123,7 +207,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[23]",
+      "origin": "facade-sample.json#entry[40]",
       "passed": true,
       "issues": [
         {
@@ -173,57 +257,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[2]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Encounter.class",
-          "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSyst"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Encounter",
-        "id": "enc-p1-2024-09-12",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
-          ]
-        },
-        "status": "finished",
-        "class": {
-          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-          "code": "AMB",
-          "display": "ambulatory"
-        },
-        "type": [
-          {
-            "text": "Laboratory visit, AlphaKlinik Berlin (fictional)"
-          }
-        ],
-        "subject": {
-          "reference": "Patient/P1"
-        },
-        "period": {
-          "start": "2024-09-12T08:00:00Z",
-          "_end": {
-            "extension": [
-              {
-                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                "valueCode": "unknown"
-              }
-            ]
-          }
-        },
-        "serviceProvider": {
-          "display": "AlphaKlinik Berlin"
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[35]",
+      "origin": "facade-sample.json#entry[52]",
       "passed": true,
       "issues": [
         {
@@ -270,7 +304,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[49]",
+      "origin": "facade-sample.json#entry[66]",
       "passed": true,
       "issues": [
         {
@@ -312,7 +346,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[50]",
+      "origin": "facade-sample.json#entry[67]",
       "passed": true,
       "issues": [
         {
@@ -354,7 +388,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[58]",
+      "origin": "facade-sample.json#entry[75]",
       "passed": true,
       "issues": [
         {
@@ -396,7 +430,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[59]",
+      "origin": "facade-sample.json#entry[76]",
       "passed": true,
       "issues": [],
       "counted": true,
@@ -432,7 +466,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[75]",
+      "origin": "facade-sample.json#entry[92]",
       "passed": true,
       "issues": [
         {
@@ -474,40 +508,18 @@
               }
             ]
           }
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[83]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Encounter",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Encounter",
-        "id": "sparse-enc-0001",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
-          ]
         },
-        "status": "unknown",
-        "class": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
+        "participant": [
+          {
+            "individual": {
+              "reference": "Practitioner/loader-prac-0001",
+              "display": "Dr. Lukas Vogel"
             }
-          ]
-        },
-        "subject": {
-          "reference": "Patient/sparse-pat-0001"
+          }
+        ],
+        "serviceProvider": {
+          "reference": "Organization/loader-org-0001",
+          "display": "Praxis am Park Potsdam (fictional)"
         }
       }
     },

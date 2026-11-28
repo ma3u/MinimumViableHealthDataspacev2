@@ -5,9 +5,9 @@
   "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
   "igPackage": "hl7.fhir.eu.base#2.0.1",
   "baseResource": "Organization",
-  "tested": 21,
-  "passed": 21,
-  "warnings": 22,
+  "tested": 28,
+  "passed": 28,
+  "warnings": 29,
   "resources": [
     {
       "source": "documents",
@@ -283,6 +283,329 @@
           ]
         },
         "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[14]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-alphaklinik-zentrallabor",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-alphaklinik-zentrallabor"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ]
+          }
+        ],
+        "name": "AlphaKlinik Berlin, Zentrallabor (fictional)",
+        "address": [
+          {
+            "city": "Berlin",
+            "country": "DE"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[15]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-lmc-klinisch-laboratorium",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-lmc-klinisch-laboratorium"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ]
+          }
+        ],
+        "name": "Limburg Medical Centre, Klinisch Laboratorium (fictional)",
+        "address": [
+          {
+            "city": "Maastricht",
+            "country": "NL"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[17]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "loader-org-0001",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          }
+        ],
+        "name": "Praxis am Park Potsdam (fictional)",
+        "address": [
+          {
+            "city": "Potsdam",
+            "country": "DE"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[1]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-alphaklinik-kardiologie",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-alphaklinik-kardiologie"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ]
+          }
+        ],
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "address": [
+          {
+            "city": "Berlin",
+            "country": "DE"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[4]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-alphaklinik-radiologie",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-alphaklinik-radiologie"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ]
+          }
+        ],
+        "name": "AlphaKlinik Berlin, Radiologie (fictional)",
+        "address": [
+          {
+            "city": "Berlin",
+            "country": "DE"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[5]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-hausarztpraxis-musterstadt",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-hausarztpraxis-musterstadt"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          }
+        ],
+        "name": "Hausarztpraxis Musterstadt (fictional)",
+        "address": [
+          {
+            "city": "Berlin",
+            "country": "DE"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[9]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-huisartsenpraktijk-maasdal",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-huisartsenpraktijk-maasdal"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          }
+        ],
+        "name": "Huisartsenpraktijk Maasdal (fictional)",
+        "address": [
+          {
+            "city": "Maastricht",
+            "country": "NL"
+          }
+        ]
       }
     },
     {

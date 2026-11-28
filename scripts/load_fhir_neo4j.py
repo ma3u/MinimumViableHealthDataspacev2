@@ -210,6 +210,166 @@ FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
 """
 
 
+# ── Who and what produced a record (#1217, ADR-104) ───────────────────────────
+#
+# A Synthea run writes its Practitioners, PractitionerRoles and Organizations
+# in practitionerInformation*.json and hospitalInformation*.json, and the
+# patient bundles refer to them conditionally
+# (`Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9999…`); a Device
+# sits in the patient bundle. They become nodes keyed by resourceId and are
+# linked from the records, every MATCH a seek on a literal label and an
+# indexed key (init-schema.cypher). main() loads the information bundles
+# first, so a conditional reference finds its target.
+
+UPSERT_PRACTITIONERS = """
+UNWIND $rows AS row
+MERGE (pr:Practitioner {resourceId: row.id})
+SET pr.id = row.id, pr.identifier = row.identifier, pr.name = row.name,
+    pr.given = row.given, pr.family = row.family, pr.prefix = row.prefix,
+    pr.gender = row.gender
+"""
+
+UPSERT_CARE_ORGANIZATIONS = """
+UNWIND $rows AS row
+MERGE (co:CareOrganization {resourceId: row.id})
+SET co.id = row.id, co.identifier = row.identifier, co.name = row.name,
+    co.typeCode = row.typeCode, co.typeDisplay = row.typeDisplay,
+    co.city = row.city, co.country = row.country
+"""
+
+UPSERT_PRACTITIONER_ROLES = """
+UNWIND $rows AS row
+MERGE (role:PractitionerRole {resourceId: row.id})
+SET role.id = row.id, role.roleCode = row.roleCode,
+    role.roleSystem = row.roleSystem, role.roleDisplay = row.roleDisplay,
+    role.iscoCode = row.iscoCode, role.iscoDisplay = row.iscoDisplay
+"""
+
+UPSERT_DEVICES = """
+UNWIND $rows AS row
+MERGE (d:Device {resourceId: row.id})
+SET d.id = row.id, d.deviceName = row.deviceName, d.typeCode = row.typeCode,
+    d.typeSystem = row.typeSystem, d.typeText = row.typeText,
+    d.emdnCode = row.emdnCode, d.emdnDisplay = row.emdnDisplay
+WITH d, row WHERE row.patientId <> ''
+MATCH (p:Patient {resourceId: row.patientId})
+MERGE (p)-[:HAS_DEVICE]->(d)
+"""
+
+
+def link_cypher(source: str, rel: str, target: str, by: str) -> str:
+    """A link from a record to an actor: literal labels, both ends seeked on
+    an index (`resourceId`, or `identifier` for a conditional reference)."""
+    return f"""
+UNWIND $rows AS row
+MATCH (n:{source} {{resourceId: row.id}})
+MATCH (a:{target} {{{by}: row.ref}})
+MERGE (n)-[:{rel}]->(a)
+"""
+
+
+# (record label, reference element, relationship, actor labels a reference
+# may name). A reference names its resource type, so each row goes to the
+# one statement of its type.
+ACTOR_LINKS = [
+    ("MedicationRequest", "requester", "PRESCRIBED_BY"),
+    ("Encounter", "participant", "PARTICIPANT"),
+    ("Encounter", "serviceProvider", "SERVICE_PROVIDER"),
+    ("Observation", "performer", "PERFORMED_BY"),
+    ("Observation", "device", "MEASURED_BY"),
+]
+ACTOR_LABEL = {
+    "Practitioner": "Practitioner",
+    "PractitionerRole": "PractitionerRole",
+    "Organization": "CareOrganization",
+    "Device": "Device",
+}
+ISCO08 = "urn:oid:2.16.840.1.113883.2.9.6.2.7"
+
+
+def _identifier(r: dict) -> str:
+    ids = r.get("identifier") or []
+    first = ids[0] if ids else {}
+    return f"{first.get('system', '')}|{first.get('value', '')}" if first.get("value") else ""
+
+
+def _reference(ref) -> tuple[str, str, str] | None:
+    """(resource type, 'resourceId' or 'identifier', value) of a Reference:
+    `Practitioner/abc`, `urn:uuid:abc` with its type, or Synthea's
+    conditional `Practitioner?identifier=system|value`."""
+    if not isinstance(ref, dict):
+        return None
+    s = ref.get("reference") or ""
+    if "?identifier=" in s:
+        rtype, ident = s.split("?identifier=", 1)
+        return (rtype, "identifier", ident) if rtype in ACTOR_LABEL else None
+    if s.startswith("urn:uuid:") and ref.get("type") in ACTOR_LABEL:
+        return (ref["type"], "resourceId", s[len("urn:uuid:"):])
+    if "/" in s:
+        rtype, rid = s.rsplit("/", 1)[-2:] if s.count("/") > 1 else s.split("/", 1)
+        rtype = rtype.rsplit("/", 1)[-1]
+        return (rtype, "resourceId", rid) if rtype in ACTOR_LABEL else None
+    return None
+
+
+def _refs(r: dict, element: str) -> list:
+    v = r.get(element)
+    if element == "participant":
+        return [p.get("individual") for p in (v or []) if isinstance(p, dict)]
+    return v if isinstance(v, list) else [v] if v else []
+
+
+def actor_rows(r: dict, patient_id: str) -> tuple[str, dict] | None:
+    """The node row of a Practitioner, PractitionerRole, Organization or Device."""
+    rtype = r.get("resourceType")
+    rid = r.get("id")
+    if not rid:
+        return None
+    if rtype == "Practitioner":
+        n = (r.get("name") or [{}])[0]
+        given = " ".join(n.get("given", []))
+        prefix = " ".join(n.get("prefix", []))
+        family = n.get("family", "")
+        return "practitioners", {
+            "id": rid, "identifier": _identifier(r),
+            "name": n.get("text") or " ".join(x for x in (prefix, given, family) if x),
+            "given": given or None, "family": family or None, "prefix": prefix or None,
+            "gender": r.get("gender") or None,
+        }
+    if rtype == "Organization":
+        t = ((r.get("type") or [{}])[0].get("coding") or [{}])[0]
+        a = (r.get("address") or [{}])[0]
+        return "organizations", {
+            "id": rid, "identifier": _identifier(r), "name": r.get("name", ""),
+            "typeCode": t.get("code"), "typeDisplay": t.get("display"),
+            "city": a.get("city"), "country": a.get("country"),
+        }
+    if rtype == "PractitionerRole":
+        c = ((r.get("code") or [{}])[0].get("coding") or [{}])[0]
+        isco = c.get("system") == ISCO08
+        return "roles", {
+            "id": rid, "roleCode": c.get("code"), "roleSystem": c.get("system"),
+            "roleDisplay": c.get("display"),
+            "iscoCode": c.get("code") if isco else None,
+            "iscoDisplay": c.get("display") if isco else None,
+            "practitioner": _reference(r.get("practitioner")),
+            "organization": _reference(r.get("organization")),
+        }
+    if rtype == "Device":
+        t = (r.get("type") or {})
+        c = (t.get("coding") or [{}])[0]
+        emdn = "emdn" in (c.get("system") or "").lower() or "eHDSIMedicalDevice" in (c.get("system") or "")
+        name = (r.get("deviceName") or [{}])[0].get("name") or c.get("display")
+        return "devices", {
+            "id": rid, "deviceName": name, "typeCode": c.get("code"),
+            "typeSystem": c.get("system"), "typeText": t.get("text") or c.get("display"),
+            "emdnCode": c.get("code") if emdn else None,
+            "emdnDisplay": c.get("display") if emdn else None,
+            "patientId": patient_id,
+        }
+    return None
+
+
 # ── Bundle parser ─────────────────────────────────────────────────────────────
 
 UCUM = "http://unitsofmeasure.org"
@@ -289,10 +449,25 @@ def parse_bundle(bundle_path: str, dataset_id: str):
     patients, encounters, conditions, observations, medications, procedures = [], [], [], [], [], []
     snomed_rows, loinc_rows, rxnorm_rows, proc_snomed_rows = [], [], [], []
     obs_snomed_rows = []
+    actors = {"practitioners": [], "organizations": [], "roles": [], "devices": []}
+    links: list[dict] = []
 
     for entry in entries:
         r = entry.get("resource", {})
         rtype = r.get("resourceType", "")
+
+        found = actor_rows(r, patient_id)
+        if found:
+            actors[found[0]].append(found[1])
+            continue
+        for source, element, rel in ACTOR_LINKS:
+            if rtype != source or not r.get("id"):
+                continue
+            for ref in _refs(r, element):
+                target = _reference(ref)
+                if target:
+                    links.append({"source": source, "rel": rel, "target": ACTOR_LABEL[target[0]],
+                                  "by": target[1], "id": r["id"], "ref": target[2]})
 
         if rtype == "Patient":
             pid = r["id"]
@@ -429,6 +604,7 @@ def parse_bundle(bundle_path: str, dataset_id: str):
         "obs_snomed_rows": obs_snomed_rows,
         "medications": medications, "rxnorm_rows": rxnorm_rows,
         "procedures": procedures, "proc_snomed_rows": proc_snomed_rows,
+        "actors": actors, "links": links,
     }
 
 
@@ -438,6 +614,7 @@ def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
         return
     try:
         with session.begin_transaction() as tx:
+            load_actors(tx, data["actors"], stats)
             if data["patients"]:
                 tx.run(UPSERT_PATIENTS, rows=data["patients"])
                 stats["Patient"] = stats.get("Patient", 0) + len(data["patients"])
@@ -470,9 +647,57 @@ def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
                 stats["Procedure"] = (
                     stats.get("Procedure", 0) + len(data["procedures"])
                 )
+            if data["patients"]:
+                # A device belongs to the patient, written after the patient.
+                if data["actors"]["devices"]:
+                    tx.run(UPSERT_DEVICES, rows=data["actors"]["devices"])
+                    stats["Device"] = stats.get("Device", 0) + len(data["actors"]["devices"])
+            load_links(tx, data["links"], stats)
             tx.commit()
     except Exception as e:
         print(f"\n  WARN [{os.path.basename(bundle_path)}]: {e}")
+
+
+def load_actors(tx, actors: dict, stats: dict):
+    """Practitioners, organisations and roles; devices wait for their patient."""
+    for key, cypher, label in [
+        ("practitioners", UPSERT_PRACTITIONERS, "Practitioner"),
+        ("organizations", UPSERT_CARE_ORGANIZATIONS, "CareOrganization"),
+        ("roles", UPSERT_PRACTITIONER_ROLES, "PractitionerRole"),
+    ]:
+        if actors[key]:
+            tx.run(cypher, rows=actors[key])
+            stats[label] = stats.get(label, 0) + len(actors[key])
+    role_links = []
+    for role in actors["roles"]:
+        for element, rel in (("practitioner", "PRACTITIONER"), ("organization", "AT_ORGANIZATION")):
+            target = role.get(element)
+            if target:
+                role_links.append({"source": "PractitionerRole", "rel": rel,
+                                   "target": ACTOR_LABEL[target[0]], "by": target[1],
+                                   "id": role["id"], "ref": target[2]})
+    load_links(tx, role_links, stats)
+
+
+def load_links(tx, links: list, stats: dict):
+    """One statement per (record, relationship, actor, key) the links use."""
+    groups: dict[tuple, list] = {}
+    for link in links:
+        groups.setdefault((link["source"], link["rel"], link["target"], link["by"]), []).append(
+            {"id": link["id"], "ref": link["ref"]}
+        )
+    for (source, rel, target, by), rows in sorted(groups.items()):
+        tx.run(link_cypher(source, rel, target, by), rows=rows)
+        stats[rel] = stats.get(rel, 0) + len(rows)
+
+
+def information_first(paths: list[str]) -> list[str]:
+    """Synthea's practitioner and hospital bundles before the patients', so a
+    conditional reference finds its Practitioner or Organization."""
+    def info(p: str) -> bool:
+        name = os.path.basename(p)
+        return name.startswith("practitionerInformation") or name.startswith("hospitalInformation")
+    return sorted(paths, key=lambda p: (not info(p), p))
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -502,7 +727,7 @@ def main():
     user = os.environ.get("NEO4J_USER", args.user)
     password = os.environ.get("NEO4J_PASSWORD", args.password)
 
-    bundles = sorted(glob.glob(os.path.join(args.dir, "*.json")))
+    bundles = information_first(glob.glob(os.path.join(args.dir, "*.json")))
     if not bundles:
         sys.exit(
             f"ERROR: No *.json files found in {args.dir}\n"

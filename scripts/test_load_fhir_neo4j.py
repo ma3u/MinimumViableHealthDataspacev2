@@ -20,6 +20,7 @@ ui/__tests__/unit/lib/migrate-terminology-keys.neo4j.test.ts.
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 import sys
 import types
@@ -320,6 +321,86 @@ class MigrationCypher(unittest.TestCase):
     def test_it_moves_relationships_without_doubling_them(self):
         self.assertEqual(self.text.count("mergeRels: true"), 3)
         self.assertNotRegex(self.text, r"\bCREATE\b")
+
+
+class CareActorsTest(unittest.TestCase):
+    """#1217 (ADR-104): a Synthea run's Practitioners, Organizations,
+    PractitionerRoles and Devices become nodes, and the records link to them."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.loader = load_loader()
+
+    def bundle(self, tmp: Path, name: str, entries: list) -> str:
+        path = tmp / name
+        path.write_text(json.dumps({"resourceType": "Bundle", "entry": [{"resource": r} for r in entries]}))
+        return str(path)
+
+    def test_conditional_and_literal_references_become_links(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path = self.bundle(Path(d), "Lena_Hoffmann.json", [
+                {"resourceType": "Patient", "id": "pat-1"},
+                {"resourceType": "Encounter", "id": "enc-1",
+                 "participant": [{"individual": {"reference": "Practitioner?identifier=http://hl7.org/fhir/sid/us-npi|9999"}}],
+                 "serviceProvider": {"reference": "Organization?identifier=https://github.com/synthetichealth/synthea|org-1"}},
+                {"resourceType": "MedicationRequest", "id": "med-1",
+                 "requester": {"reference": "Practitioner/prac-1"}},
+                {"resourceType": "Observation", "id": "obs-1",
+                 "device": {"reference": "urn:uuid:dev-1", "type": "Device"}},
+                {"resourceType": "Device", "id": "dev-1", "patient": {"reference": "urn:uuid:pat-1"},
+                 "type": {"coding": [{"system": "http://snomed.info/sct", "code": "72506001", "display": "Implantable defibrillator"}]}},
+            ])
+            data = self.loader.parse_bundle(path, "")
+        links = {(l["source"], l["rel"], l["target"], l["by"], l["ref"]) for l in data["links"]}
+        self.assertEqual(links, {
+            ("Encounter", "PARTICIPANT", "Practitioner", "identifier", "http://hl7.org/fhir/sid/us-npi|9999"),
+            ("Encounter", "SERVICE_PROVIDER", "CareOrganization", "identifier", "https://github.com/synthetichealth/synthea|org-1"),
+            ("MedicationRequest", "PRESCRIBED_BY", "Practitioner", "resourceId", "prac-1"),
+            ("Observation", "MEASURED_BY", "Device", "resourceId", "dev-1"),
+        })
+        self.assertEqual(data["actors"]["devices"][0]["patientId"], "pat-1")
+        self.assertEqual(data["actors"]["devices"][0]["typeCode"], "72506001")
+        self.assertIsNone(data["actors"]["devices"][0]["emdnCode"])
+
+    def test_practitioners_and_roles_keep_their_codes(self):
+        prac = self.loader.actor_rows({
+            "resourceType": "Practitioner", "id": "prac-1", "gender": "female",
+            "identifier": [{"system": "http://hl7.org/fhir/sid/us-npi", "value": "9999"}],
+            "name": [{"prefix": ["Dr."], "given": ["Jana"], "family": "Keller"}]}, "")
+        self.assertEqual(prac[0], "practitioners")
+        self.assertEqual(prac[1]["identifier"], "http://hl7.org/fhir/sid/us-npi|9999")
+        self.assertEqual(prac[1]["name"], "Dr. Jana Keller")
+        role = self.loader.actor_rows({
+            "resourceType": "PractitionerRole", "id": "role-1",
+            "practitioner": {"reference": "Practitioner/prac-1"},
+            "organization": {"reference": "Organization?identifier=x|org-1"},
+            "code": [{"coding": [{"system": self.loader.ISCO08, "code": "2211", "display": "Generalist medical practitioners"}]}]}, "")[1]
+        self.assertEqual(role["iscoCode"], "2211")
+        self.assertEqual(role["practitioner"], ("Practitioner", "resourceId", "prac-1"))
+        self.assertEqual(role["organization"], ("Organization", "identifier", "x|org-1"))
+
+    def test_every_link_seeks_a_literal_label_on_an_indexed_key(self):
+        # The Azure seed stalled on `label IN labels(n)` (#1288).
+        for source, _, rel in self.loader.ACTOR_LINKS:
+            for target in self.loader.ACTOR_LABEL.values():
+                for by in ("resourceId", "identifier"):
+                    cypher = self.loader.link_cypher(source, rel, target, by)
+                    self.assertIn(f"MATCH (n:{source} {{resourceId: row.id}})", cypher)
+                    self.assertIn(f"MATCH (a:{target} {{{by}: row.ref}})", cypher)
+                    self.assertNotIn("labels(", cypher)
+        schema = (ROOT / "neo4j" / "init-schema.cypher").read_text()
+        for label in ("Practitioner", "PractitionerRole", "CareOrganization", "Device"):
+            self.assertRegex(schema, rf"FOR \(\w+:{label}\) REQUIRE \w+\.resourceId IS UNIQUE")
+        self.assertIn("FOR (pr:Practitioner) ON (pr.identifier)", schema)
+        self.assertIn("FOR (co:CareOrganization) ON (co.identifier)", schema)
+
+    def test_information_bundles_load_first(self):
+        order = self.loader.information_first([
+            "/x/Anna_Meyer.json", "/x/practitionerInformation1.json",
+            "/x/Zoe_Becker.json", "/x/hospitalInformation1.json"])
+        self.assertEqual([Path(p).name for p in order[:2]],
+                         ["hospitalInformation1.json", "practitionerInformation1.json"])
 
 
 if __name__ == "__main__":

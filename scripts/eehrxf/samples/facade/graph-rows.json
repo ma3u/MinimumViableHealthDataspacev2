@@ -1464,5 +1464,821 @@
       "display": "Tablet",
       "version": "5 February 2025"
     }
+  ],
+  "actors": [
+    {
+      "type": "DiagnosticReport",
+      "id": "dr-ecg-1002-2025-11-18",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "DiagnosticReport",
+      "id": "dr-ecg-1002-2025-11-18",
+      "rel": "PERFORMED_BY",
+      "label": "PractitionerRole",
+      "actor": {
+        "active": true,
+        "fictional": true,
+        "iscoCode": "2212",
+        "iscoDisplay": "Specialist medical practitioners",
+        "resourceId": "role-malte-brandt-kardiologie"
+      },
+      "practitioner": {
+        "family": "Brandt",
+        "fictional": true,
+        "gender": "male",
+        "given": "Malte",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|prac-malte-brandt",
+        "name": "Dr. med. Malte Brandt",
+        "prefix": "Dr. med.",
+        "resourceId": "prac-malte-brandt"
+      },
+      "organization": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "DiagnosticReport",
+      "id": "dr-ecg-p1-2026-03-04",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "DiagnosticReport",
+      "id": "dr-ecg-p1-2026-03-04",
+      "rel": "PERFORMED_BY",
+      "label": "PractitionerRole",
+      "actor": {
+        "active": true,
+        "fictional": true,
+        "iscoCode": "2212",
+        "iscoDisplay": "Specialist medical practitioners",
+        "resourceId": "role-malte-brandt-kardiologie"
+      },
+      "practitioner": {
+        "family": "Brandt",
+        "fictional": true,
+        "gender": "male",
+        "given": "Malte",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|prac-malte-brandt",
+        "name": "Dr. med. Malte Brandt",
+        "prefix": "Dr. med.",
+        "resourceId": "prac-malte-brandt"
+      },
+      "organization": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "DiagnosticReport",
+      "id": "dr-img-1002-2025-11-18",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "DiagnosticReport",
+      "id": "dr-img-1002-2025-11-18",
+      "rel": "PERFORMED_BY",
+      "label": "PractitionerRole",
+      "actor": {
+        "active": true,
+        "fictional": true,
+        "iscoCode": "2212",
+        "iscoDisplay": "Specialist medical practitioners",
+        "resourceId": "role-malte-brandt-kardiologie"
+      },
+      "practitioner": {
+        "family": "Brandt",
+        "fictional": true,
+        "gender": "male",
+        "given": "Malte",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|prac-malte-brandt",
+        "name": "Dr. med. Malte Brandt",
+        "prefix": "Dr. med.",
+        "resourceId": "prac-malte-brandt"
+      },
+      "organization": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "DiagnosticReport",
+      "id": "dr-img-p1-2026-01-22",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-radiologie",
+        "name": "AlphaKlinik Berlin, Radiologie (fictional)",
+        "resourceId": "org-alphaklinik-radiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Immunization",
+      "id": "imm-1002-2016-08-30-113",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-hausarztpraxis-musterstadt",
+        "name": "Hausarztpraxis Musterstadt (fictional)",
+        "resourceId": "org-hausarztpraxis-musterstadt",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "Immunization",
+      "id": "imm-1002-2023-10-10-33",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-hausarztpraxis-musterstadt",
+        "name": "Hausarztpraxis Musterstadt (fictional)",
+        "resourceId": "org-hausarztpraxis-musterstadt",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "Immunization",
+      "id": "imm-p1-2019-05-06-115",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-hausarztpraxis-musterstadt",
+        "name": "Hausarztpraxis Musterstadt (fictional)",
+        "resourceId": "org-hausarztpraxis-musterstadt",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "Immunization",
+      "id": "imm-p1-2024-11-05-216",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-hausarztpraxis-musterstadt",
+        "name": "Hausarztpraxis Musterstadt (fictional)",
+        "resourceId": "org-hausarztpraxis-musterstadt",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "MedicationRequest",
+      "id": "med-p1-2123111",
+      "rel": "PRESCRIBED_BY",
+      "label": "PractitionerRole",
+      "actor": {
+        "active": true,
+        "fictional": true,
+        "iscoCode": "2211",
+        "iscoDisplay": "Generalist medical practitioners",
+        "resourceId": "role-jana-keller-musterstadt"
+      },
+      "practitioner": {
+        "family": "Keller",
+        "fictional": true,
+        "gender": "female",
+        "given": "Jana",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|prac-jana-keller",
+        "name": "Dr. med. Jana Keller",
+        "prefix": "Dr. med.",
+        "resourceId": "prac-jana-keller"
+      },
+      "organization": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-hausarztpraxis-musterstadt",
+        "name": "Hausarztpraxis Musterstadt (fictional)",
+        "resourceId": "org-hausarztpraxis-musterstadt",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "MedicationRequest",
+      "id": "med-p1-314076",
+      "rel": "PRESCRIBED_BY",
+      "label": "PractitionerRole",
+      "actor": {
+        "active": true,
+        "fictional": true,
+        "iscoCode": "2211",
+        "iscoDisplay": "Generalist medical practitioners",
+        "resourceId": "role-jana-keller-musterstadt"
+      },
+      "practitioner": {
+        "family": "Keller",
+        "fictional": true,
+        "gender": "female",
+        "given": "Jana",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|prac-jana-keller",
+        "name": "Dr. med. Jana Keller",
+        "prefix": "Dr. med.",
+        "resourceId": "prac-jana-keller"
+      },
+      "organization": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-hausarztpraxis-musterstadt",
+        "name": "Hausarztpraxis Musterstadt (fictional)",
+        "resourceId": "org-hausarztpraxis-musterstadt",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "MedicationRequest",
+      "id": "med-p2-313988",
+      "rel": "PRESCRIBED_BY",
+      "label": "PractitionerRole",
+      "actor": {
+        "active": true,
+        "fictional": true,
+        "iscoCode": "2211",
+        "iscoDisplay": "Generalist medical practitioners",
+        "resourceId": "role-sanne-dekker-maasdal"
+      },
+      "practitioner": {
+        "family": "Dekker",
+        "fictional": true,
+        "gender": "female",
+        "given": "Sanne",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|prac-sanne-dekker",
+        "name": "Sanne Dekker",
+        "resourceId": "prac-sanne-dekker"
+      },
+      "organization": {
+        "city": "Maastricht",
+        "country": "NL",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-huisartsenpraktijk-maasdal",
+        "name": "Huisartsenpraktijk Maasdal (fictional)",
+        "resourceId": "org-huisartsenpraktijk-maasdal",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "MedicationRequest",
+      "id": "med-p2-314077",
+      "rel": "PRESCRIBED_BY",
+      "label": "PractitionerRole",
+      "actor": {
+        "active": true,
+        "fictional": true,
+        "iscoCode": "2211",
+        "iscoDisplay": "Generalist medical practitioners",
+        "resourceId": "role-sanne-dekker-maasdal"
+      },
+      "practitioner": {
+        "family": "Dekker",
+        "fictional": true,
+        "gender": "female",
+        "given": "Sanne",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|prac-sanne-dekker",
+        "name": "Sanne Dekker",
+        "resourceId": "prac-sanne-dekker"
+      },
+      "organization": {
+        "city": "Maastricht",
+        "country": "NL",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-huisartsenpraktijk-maasdal",
+        "name": "Huisartsenpraktijk Maasdal (fictional)",
+        "resourceId": "org-huisartsenpraktijk-maasdal",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "act-p1-2025-01-05",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Fictional fitness tracker",
+        "fictional": true,
+        "medicalDevice": false,
+        "resourceId": "dev-P1-fitness-tracker",
+        "typeText": "Consumer wearable, not a medical device"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "act-p1-2025-01-12",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Fictional fitness tracker",
+        "fictional": true,
+        "medicalDevice": false,
+        "resourceId": "dev-P1-fitness-tracker",
+        "typeText": "Consumer wearable, not a medical device"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "act-p2-2025-01-05",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Fictional fitness ring",
+        "fictional": true,
+        "medicalDevice": false,
+        "resourceId": "dev-P2-fitness-ring",
+        "typeText": "Consumer wearable, not a medical device"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "act-p2-2025-01-12",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Fictional fitness ring",
+        "fictional": true,
+        "medicalDevice": false,
+        "resourceId": "dev-P2-fitness-ring",
+        "typeText": "Consumer wearable, not a medical device"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-1002-2025-11-18-8625-6",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Resting ECG recorder, Kardiologie (fictional)",
+        "emdnCode": "Z12050301",
+        "emdnDisplay": "GENERAL PURPOSE ELECTROCARDIOGRAPHS",
+        "fictional": true,
+        "medicalDevice": true,
+        "resourceId": "dev-alphaklinik-kardiologie-ecg",
+        "typeText": "GENERAL PURPOSE ELECTROCARDIOGRAPHS"
+      },
+      "owner": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-1002-2025-11-18-8625-6",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-1002-2025-11-18-8632-2",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Resting ECG recorder, Kardiologie (fictional)",
+        "emdnCode": "Z12050301",
+        "emdnDisplay": "GENERAL PURPOSE ELECTROCARDIOGRAPHS",
+        "fictional": true,
+        "medicalDevice": true,
+        "resourceId": "dev-alphaklinik-kardiologie-ecg",
+        "typeText": "GENERAL PURPOSE ELECTROCARDIOGRAPHS"
+      },
+      "owner": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-1002-2025-11-18-8632-2",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-1002-2025-11-18-8867-4",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Resting ECG recorder, Kardiologie (fictional)",
+        "emdnCode": "Z12050301",
+        "emdnDisplay": "GENERAL PURPOSE ELECTROCARDIOGRAPHS",
+        "fictional": true,
+        "medicalDevice": true,
+        "resourceId": "dev-alphaklinik-kardiologie-ecg",
+        "typeText": "GENERAL PURPOSE ELECTROCARDIOGRAPHS"
+      },
+      "owner": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-1002-2025-11-18-8867-4",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-p1-2026-03-04-8625-6",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Resting ECG recorder, Kardiologie (fictional)",
+        "emdnCode": "Z12050301",
+        "emdnDisplay": "GENERAL PURPOSE ELECTROCARDIOGRAPHS",
+        "fictional": true,
+        "medicalDevice": true,
+        "resourceId": "dev-alphaklinik-kardiologie-ecg",
+        "typeText": "GENERAL PURPOSE ELECTROCARDIOGRAPHS"
+      },
+      "owner": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-p1-2026-03-04-8625-6",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-p1-2026-03-04-8632-2",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Resting ECG recorder, Kardiologie (fictional)",
+        "emdnCode": "Z12050301",
+        "emdnDisplay": "GENERAL PURPOSE ELECTROCARDIOGRAPHS",
+        "fictional": true,
+        "medicalDevice": true,
+        "resourceId": "dev-alphaklinik-kardiologie-ecg",
+        "typeText": "GENERAL PURPOSE ELECTROCARDIOGRAPHS"
+      },
+      "owner": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-p1-2026-03-04-8632-2",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-p1-2026-03-04-8867-4",
+      "rel": "MEASURED_BY",
+      "label": "Device",
+      "actor": {
+        "deviceName": "Resting ECG recorder, Kardiologie (fictional)",
+        "emdnCode": "Z12050301",
+        "emdnDisplay": "GENERAL PURPOSE ELECTROCARDIOGRAPHS",
+        "fictional": true,
+        "medicalDevice": true,
+        "resourceId": "dev-alphaklinik-kardiologie-ecg",
+        "typeText": "GENERAL PURPOSE ELECTROCARDIOGRAPHS"
+      },
+      "owner": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "dr-ecg-p1-2026-03-04-8867-4",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-kardiologie",
+        "name": "AlphaKlinik Berlin, Kardiologie (fictional)",
+        "resourceId": "org-alphaklinik-kardiologie",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "obs-p1-2089-1-2024-09-12",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-zentrallabor",
+        "name": "AlphaKlinik Berlin, Zentrallabor (fictional)",
+        "resourceId": "org-alphaklinik-zentrallabor",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "obs-p1-2089-1-2025-01-20",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-zentrallabor",
+        "name": "AlphaKlinik Berlin, Zentrallabor (fictional)",
+        "resourceId": "org-alphaklinik-zentrallabor",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "obs-p1-39156-5-2024-09-12",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Berlin",
+        "country": "DE",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-alphaklinik-zentrallabor",
+        "name": "AlphaKlinik Berlin, Zentrallabor (fictional)",
+        "resourceId": "org-alphaklinik-zentrallabor",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "obs-p2-22748-8-2025-03-04",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Maastricht",
+        "country": "NL",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-lmc-klinisch-laboratorium",
+        "name": "Limburg Medical Centre, Klinisch Laboratorium (fictional)",
+        "resourceId": "org-lmc-klinisch-laboratorium",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "obs-p2-22748-8-2025-09-16",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Maastricht",
+        "country": "NL",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-lmc-klinisch-laboratorium",
+        "name": "Limburg Medical Centre, Klinisch Laboratorium (fictional)",
+        "resourceId": "org-lmc-klinisch-laboratorium",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "obs-p2-39156-5-2025-03-04",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Maastricht",
+        "country": "NL",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-lmc-klinisch-laboratorium",
+        "name": "Limburg Medical Centre, Klinisch Laboratorium (fictional)",
+        "resourceId": "org-lmc-klinisch-laboratorium",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Observation",
+      "id": "obs-p2-39156-5-2025-09-16",
+      "rel": "PERFORMED_BY",
+      "label": "CareOrganization",
+      "actor": {
+        "city": "Maastricht",
+        "country": "NL",
+        "fictional": true,
+        "identifier": "https://ehds.mabu.red/fhir/sid/care-organization|org-lmc-klinisch-laboratorium",
+        "name": "Limburg Medical Centre, Klinisch Laboratorium (fictional)",
+        "resourceId": "org-lmc-klinisch-laboratorium",
+        "typeCode": "dept",
+        "typeDisplay": "Hospital Department"
+      }
+    },
+    {
+      "type": "Encounter",
+      "id": "loader-enc-0001",
+      "rel": "PARTICIPANT",
+      "label": "Practitioner",
+      "actor": {
+        "resourceId": "loader-prac-0001",
+        "id": "loader-prac-0001",
+        "name": "Dr. Lukas Vogel",
+        "given": "Lukas",
+        "family": "Vogel",
+        "prefix": "Dr.",
+        "gender": "male",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|loader-prac-0001"
+      }
+    },
+    {
+      "type": "Encounter",
+      "id": "loader-enc-0001",
+      "rel": "SERVICE_PROVIDER",
+      "label": "CareOrganization",
+      "actor": {
+        "resourceId": "loader-org-0001",
+        "id": "loader-org-0001",
+        "name": "Praxis am Park Potsdam (fictional)",
+        "typeCode": "prov",
+        "typeDisplay": "Healthcare Provider",
+        "city": "Potsdam",
+        "country": "DE"
+      }
+    },
+    {
+      "type": "MedicationRequest",
+      "id": "loader-med-0001",
+      "rel": "PRESCRIBED_BY",
+      "label": "Practitioner",
+      "actor": {
+        "resourceId": "loader-prac-0001",
+        "id": "loader-prac-0001",
+        "name": "Dr. Lukas Vogel",
+        "given": "Lukas",
+        "family": "Vogel",
+        "prefix": "Dr.",
+        "gender": "male",
+        "identifier": "https://ehds.mabu.red/fhir/sid/practitioner|loader-prac-0001"
+      }
+    }
   ]
 }

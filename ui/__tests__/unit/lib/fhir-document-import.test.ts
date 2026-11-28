@@ -215,3 +215,59 @@ describe("the statement that writes it", () => {
     expect(params.reports).toHaveLength(1);
   });
 });
+
+describe("who and what produced the records (#1217, ADR-104)", () => {
+  it("reads the authors, the custodian and a performer as nodes, each once", () => {
+    const parsed = parseDocument(LAB, "P1");
+    const labels = parsed.actors.map((a) => a.label).sort();
+    expect(labels.filter((l) => l === "PractitionerRole")).toHaveLength(2);
+    expect(labels).toContain("CareOrganization");
+    const keys = parsed.actors.map((a) => a.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    const rels = parsed.links.map((l) => `${l.kind}:${l.rel}:${l.actorLabel}`);
+    expect(
+      rels.filter((r) => r === "document:AUTHORED_BY:PractitionerRole"),
+    ).toHaveLength(2);
+    expect(rels).toContain("document:CUSTODIAN:CareOrganization");
+    // One value names its performer by reference, the other by name only.
+    expect(
+      rels.filter((r) => r === "observations:PERFORMED_BY:Practitioner"),
+    ).toHaveLength(1);
+    // A role points at its practitioner.
+    const role = parsed.actors.find((a) => a.label === "PractitionerRole")!;
+    expect(keys).toContain(role.practitionerKey);
+  });
+
+  it("keeps the hub's own professional under the hub's key", () => {
+    const doc = JSON.parse(JSON.stringify(LAB));
+    const role = doc.entry.find(
+      (e: { resource: { resourceType: string } }) =>
+        e.resource.resourceType === "Practitioner",
+    ).resource;
+    role.identifier = [
+      {
+        system: "https://ehds.mabu.red/fhir/sid/practitioner",
+        value: "prac-jana-keller",
+      },
+    ];
+    const keys = parseDocument(doc, "P1").actors.map((a) => a.key);
+    expect(keys).toContain("prac-jana-keller");
+  });
+
+  it("hands the store each record's actors with the row", () => {
+    const params = storeParams(
+      "P1",
+      parseDocument(LAB, "P1"),
+      JSON.stringify(LAB),
+      { role: "PATIENT", id: "patient-record:P1" },
+      "prov-1",
+    );
+    const observations = params.observations as { actors: unknown[] }[];
+    expect(observations.flatMap((o) => o.actors)).toHaveLength(1);
+    expect(params.docActors).toHaveLength(3);
+    expect(STORE_DOCUMENT_CYPHER).toContain(
+      "MATCH (x:Practitioner {resourceId: a.key}) WHERE a.label = 'Practitioner'",
+    );
+    expect(STORE_DOCUMENT_CYPHER).not.toMatch(/IN labels\(x\)/);
+  });
+});

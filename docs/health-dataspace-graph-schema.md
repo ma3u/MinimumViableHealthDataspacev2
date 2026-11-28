@@ -953,6 +953,31 @@ CREATE CONSTRAINT provenance_id IF NOT EXISTS FOR (pv:Provenance) REQUIRE pv.pro
 
 ---
 
+#### `Practitioner`, `PractitionerRole`, `CareOrganization`, `Device` (#1217, ADR-104)
+
+Who and what produced a record: Annex X's EHDSHealthProfessional, EHDSOrganisation and EHDSDevice of the draft EEHRxF implementing act. `neo4j/seed-care-providers.cypher` writes the seeds' fictional ones, `scripts/load_fhir_neo4j.py` Synthea's, and the document read-back what an imported document names. The records keep their `performer` text beside the links. `CareOrganization` is the provider that treats; the L1 `Organization` publishes datasets and stays separate. The FHIR facade serves a `CareOrganization` as an R4 `Organization`.
+
+- **`Practitioner`**: `resourceId` (key), `identifier` (`system|value`), `name`, `given`, `family`, `prefix`, `gender`
+- **`PractitionerRole`**: `resourceId`, `iscoCode`, `iscoDisplay` (ISCO-08, annex line 2821), `roleCode`, `roleSystem`, `roleDisplay` (another system, such as Synthea's), `active`
+- **`CareOrganization`**: `resourceId`, `identifier`, `name`, `typeCode`, `typeDisplay` (HL7 organization-type), `city`, `country`
+- **`Device`**: `resourceId`, `deviceName`, `emdnCode`, `emdnDisplay` (EMDN, annex line 2485), `typeCode`, `typeSystem`, `typeText`, `medicalDevice` (false for a consumer wearable, which has no EMDN code)
+
+**Indexes:**
+
+```cypher
+CREATE CONSTRAINT practitioner_id IF NOT EXISTS FOR (pr:Practitioner) REQUIRE pr.resourceId IS UNIQUE;
+CREATE INDEX practitioner_identifier IF NOT EXISTS FOR (pr:Practitioner) ON (pr.identifier);
+CREATE CONSTRAINT practitioner_role_id IF NOT EXISTS FOR (prr:PractitionerRole) REQUIRE prr.resourceId IS UNIQUE;
+CREATE CONSTRAINT care_organization_id IF NOT EXISTS FOR (co:CareOrganization) REQUIRE co.resourceId IS UNIQUE;
+CREATE INDEX care_organization_identifier IF NOT EXISTS FOR (co:CareOrganization) ON (co.identifier);
+CREATE CONSTRAINT device_id IF NOT EXISTS FOR (dv:Device) REQUIRE dv.resourceId IS UNIQUE;
+CREATE INDEX observation_performer IF NOT EXISTS FOR (o:Observation) ON (o.performer);
+CREATE INDEX diagnostic_report_performer IF NOT EXISTS FOR (dr:DiagnosticReport) ON (dr.performer);
+CREATE INDEX immunization_performer IF NOT EXISTS FOR (im:Immunization) ON (im.performer);
+```
+
+---
+
 ### 4.2 FHIR Relationships
 
 ```cypher
@@ -968,6 +993,20 @@ CREATE CONSTRAINT provenance_id IF NOT EXISTS FOR (pv:Provenance) REQUIRE pv.pro
 (:Patient)-[:HAS_ALLERGY_INTOLERANCE]->(:AllergyIntolerance)
 (:Patient)-[:HAS_DOCUMENT_REFERENCE]->(:DocumentReference)
 (:Provenance)-[:SOURCE]->(:DocumentReference)
+
+// Who and what produced a record (#1217, ADR-104)
+(:Observation|DiagnosticReport|Immunization)-[:PERFORMED_BY]->(:CareOrganization|PractitionerRole|Practitioner)
+(:Observation)-[:MEASURED_BY]->(:Device)
+(:MedicationRequest)-[:PRESCRIBED_BY]->(:PractitionerRole|Practitioner)
+(:Encounter)-[:PARTICIPANT]->(:Practitioner)
+(:Encounter)-[:SERVICE_PROVIDER]->(:CareOrganization)
+(:DocumentReference)-[:AUTHORED_BY]->(:PractitionerRole|Practitioner|CareOrganization)
+(:DocumentReference)-[:CUSTODIAN]->(:CareOrganization)
+(:PractitionerRole)-[:PRACTITIONER]->(:Practitioner)
+(:PractitionerRole)-[:AT_ORGANIZATION]->(:CareOrganization)
+(:CareOrganization)-[:PART_OF]->(:CareOrganization)
+(:Patient)-[:HAS_DEVICE]->(:Device)
+(:Device)-[:OWNED_BY]->(:CareOrganization)
 
 (:Condition)-[:RECORDED_DURING]->(:Encounter)
 (:Observation)-[:PART_OF]->(:Encounter)

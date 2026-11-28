@@ -875,6 +875,141 @@ function medicationStatement(
   };
 }
 
+// ---- Who and what produced a record (#1217, ADR-104) ------------------------
+//
+// Annex X of the draft EEHRxF act: EHDSHealthProfessional (Practitioner and
+// PractitionerRole), EHDSOrganisation (a CareOrganization node, served as an
+// Organization) and EHDSDevice. care-actors.ts reads them and points the
+// records at them; these mappers write the resources themselves.
+
+/** ISCO-08, as HL7 THO's NamingSystem ISCO08 names it (annex line 2821). */
+export const ISCO08 = "urn:oid:2.16.840.1.113883.2.9.6.2.7";
+/**
+ * EMDN, the European Medical Device Nomenclature (annex line 2485), as HL7
+ * Europe's EU Common Terminologies build names its CodeSystem (0.4.0,
+ * a continuous build: ADR-104 says to recheck it when the guide is published).
+ */
+export const EMDN =
+  "http://hl7europe.org/fhir/terminology/ehdsi/ValueSet/eHDSIMedicalDevice";
+const ORGANIZATION_TYPE =
+  "http://terminology.hl7.org/CodeSystem/organization-type";
+
+/** `system|value` as an Identifier. */
+function identifierOf(v: unknown): Resource[] | undefined {
+  const s = str(v);
+  if (!s) return undefined;
+  const i = s.lastIndexOf("|");
+  return i > 0
+    ? [{ system: s.slice(0, i), value: s.slice(i + 1) }]
+    : [{ value: s }];
+}
+
+function practitioner(p: Props): Resource {
+  const given = first(p, "given");
+  const family = first(p, "family");
+  const prefix = first(p, "prefix");
+  const text = first(p, "name");
+  return {
+    identifier: identifierOf(p.identifier),
+    active: true,
+    name:
+      family || given || text
+        ? [
+            compact({
+              text,
+              family,
+              given: given ? given.split(/\s+/) : undefined,
+              prefix: prefix ? [prefix] : undefined,
+            }),
+          ]
+        : undefined,
+    gender: pick(p.gender, GENDER, undefined),
+  };
+}
+
+function practitionerRole(p: Props): Resource {
+  const isco = first(p, "iscoCode");
+  const practitionerId = first(p, "practitionerId");
+  const organizationId = first(p, "organizationId");
+  return {
+    active: p.active === false ? false : true,
+    practitioner: practitionerId
+      ? { reference: `Practitioner/${practitionerId}` }
+      : undefined,
+    organization: organizationId
+      ? { reference: `Organization/${organizationId}` }
+      : undefined,
+    code: isco
+      ? [
+          {
+            coding: [
+              compact({
+                system: ISCO08,
+                code: isco,
+                display: first(p, "iscoDisplay"),
+              }),
+            ],
+          },
+        ]
+      : undefined,
+  };
+}
+
+function organization(p: Props): Resource {
+  const type = first(p, "typeCode");
+  const city = first(p, "city");
+  const country = first(p, "country");
+  return {
+    identifier: identifierOf(p.identifier),
+    active: true,
+    type: type
+      ? [
+          {
+            coding: [
+              compact({
+                system: ORGANIZATION_TYPE,
+                code: type,
+                display: first(p, "typeDisplay"),
+              }),
+            ],
+          },
+        ]
+      : undefined,
+    name: first(p, "name"),
+    address: city || country ? [compact({ city, country })] : undefined,
+  };
+}
+
+function device(p: Props, subject: Resource | undefined): Resource {
+  const emdn = first(p, "emdnCode");
+  const name = first(p, "deviceName", "name");
+  const ownerId = first(p, "ownerId");
+  const text = first(p, "typeText");
+  return {
+    status: "active",
+    deviceName: name ? [{ name, type: "user-friendly-name" }] : undefined,
+    type:
+      emdn || text
+        ? compact({
+            coding: emdn
+              ? [
+                  compact({
+                    system: EMDN,
+                    code: emdn,
+                    display: first(p, "emdnDisplay"),
+                  }),
+                ]
+              : undefined,
+            text,
+          })
+        : undefined,
+    // A patient's own wearable belongs to the patient; a department's
+    // recorder to the department.
+    patient: ownerId ? undefined : subject,
+    owner: ownerId ? { reference: `Organization/${ownerId}` } : undefined,
+  };
+}
+
 const MAPPERS: Record<string, Mapper> = {
   Patient: patient,
   Encounter: encounter,
@@ -885,6 +1020,10 @@ const MAPPERS: Record<string, Mapper> = {
   DiagnosticReport: diagnosticReport,
   Immunization: immunization,
   MedicationStatement: medicationStatement,
+  Practitioner: practitioner,
+  PractitionerRole: practitionerRole,
+  Organization: organization,
+  Device: device,
 };
 
 /** The resource types the facade maps, in the order $everything lists them. */

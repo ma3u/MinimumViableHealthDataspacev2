@@ -474,6 +474,10 @@ describe("toFhirResource", () => {
       "DiagnosticReport",
       "Immunization",
       "MedicationStatement",
+      "Practitioner",
+      "PractitionerRole",
+      "Organization",
+      "Device",
     ]);
     expect(() => toFhirResource("Basic", { id: "b" })).toThrow(/Basic/);
   });

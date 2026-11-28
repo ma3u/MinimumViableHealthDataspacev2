@@ -16,6 +16,7 @@ import {
   VALIDATE_TYPES,
 } from "../fhir-capability.js";
 import { FHIR_JSON, FhirError, sendOutcome } from "../fhir-outcome.js";
+import { withCareActors } from "../care-actors.js";
 import { withMappedCodings } from "../code-mappings.js";
 import { fhirIdOf, toFhirEntry, toFhirResource } from "../fhir-resource.js";
 import {
@@ -517,6 +518,15 @@ app.get(
         session,
         entries.map((e) => e.resource),
       );
+      // Who and what produced the records, as resources the records refer
+      // to (#1217, ADR-104), listed after the Patient.
+      const actors = await withCareActors(
+        session,
+        entries.map((e) => e.resource),
+        pid,
+        base,
+      );
+      entries.splice(1, 0, ...actors);
 
       const bundle = {
         resourceType: "Bundle",

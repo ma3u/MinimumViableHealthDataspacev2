@@ -1493,7 +1493,106 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[10]",
+      "origin": "facade-sample.json#entry[102]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Observation",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.identifier[0].type",
+          "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.performer[0]",
+          "message": "A Reference without an actual reference or identifier should have a display"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Observation",
+        "id": "sparse-obs-0001",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+            "value": "sparse-obs-0001",
+            "assigner": {
+              "display": "Minimum Viable Health Dataspace FHIR facade"
+            }
+          }
+        ],
+        "status": "unknown",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2345-7"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "Patient/sparse-pat-0001"
+        },
+        "effectivePeriod": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        },
+        "performer": [
+          {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "unknown"
+              }
+            ]
+          }
+        ],
+        "valueQuantity": {
+          "value": 98
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[27]",
       "passed": true,
       "issues": [
         {
@@ -1581,6 +1680,7 @@
         "effectiveDateTime": "2024-09-12T08:30:00Z",
         "performer": [
           {
+            "reference": "Organization/org-alphaklinik-zentrallabor",
             "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
           }
         ],
@@ -1611,7 +1711,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[11]",
+      "origin": "facade-sample.json#entry[28]",
       "passed": true,
       "issues": [
         {
@@ -1699,6 +1799,7 @@
         "effectiveDateTime": "2025-01-20T08:30:00Z",
         "performer": [
           {
+            "reference": "Organization/org-alphaklinik-zentrallabor",
             "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
           }
         ],
@@ -1729,7 +1830,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[28]",
+      "origin": "facade-sample.json#entry[45]",
       "passed": true,
       "issues": [
         {
@@ -1817,6 +1918,7 @@
         "effectiveDateTime": "2025-03-04T08:30:00Z",
         "performer": [
           {
+            "reference": "Organization/org-lmc-klinisch-laboratorium",
             "display": "Limburg Medical Centre, Klinisch Laboratorium (fictional)"
           }
         ],
@@ -1847,7 +1949,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[29]",
+      "origin": "facade-sample.json#entry[46]",
       "passed": true,
       "issues": [
         {
@@ -1935,6 +2037,7 @@
         "effectiveDateTime": "2025-09-16T08:30:00Z",
         "performer": [
           {
+            "reference": "Organization/org-lmc-klinisch-laboratorium",
             "display": "Limburg Medical Centre, Klinisch Laboratorium (fictional)"
           }
         ],
@@ -1965,7 +2068,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[79]",
+      "origin": "facade-sample.json#entry[96]",
       "passed": true,
       "issues": [
         {
@@ -2061,105 +2164,6 @@
           "unit": "g/dL",
           "system": "http://unitsofmeasure.org",
           "code": "g/dL"
-        }
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[85]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Observation",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.identifier[0].type",
-          "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
-        },
-        {
-          "severity": "warning",
-          "expression": "Observation.performer[0]",
-          "message": "A Reference without an actual reference or identifier should have a display"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Observation",
-        "id": "sparse-obs-0001",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
-          ]
-        },
-        "identifier": [
-          {
-            "type": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
-                  "code": "OBI",
-                  "display": "Observation Instance Identifier"
-                }
-              ]
-            },
-            "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
-            "value": "sparse-obs-0001",
-            "assigner": {
-              "display": "Minimum Viable Health Dataspace FHIR facade"
-            }
-          }
-        ],
-        "status": "unknown",
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
-                "code": "laboratory",
-                "display": "Laboratory"
-              },
-              {
-                "system": "http://loinc.org",
-                "code": "26436-6",
-                "display": "Laboratory studies (set)"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://loinc.org",
-              "code": "2345-7"
-            }
-          ]
-        },
-        "subject": {
-          "reference": "Patient/sparse-pat-0001"
-        },
-        "effectivePeriod": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        },
-        "performer": [
-          {
-            "extension": [
-              {
-                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                "valueCode": "unknown"
-              }
-            ]
-          }
-        ],
-        "valueQuantity": {
-          "value": 98
         }
       }
     },

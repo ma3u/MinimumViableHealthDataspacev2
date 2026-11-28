@@ -11,7 +11,7 @@
   "resources": [
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[16]",
+      "origin": "facade-sample.json#entry[33]",
       "passed": true,
       "issues": [
         {
@@ -93,6 +93,7 @@
         "issued": "2026-01-22T15:30:00Z",
         "performer": [
           {
+            "reference": "Organization/org-alphaklinik-radiologie",
             "display": "AlphaKlinik Berlin, Radiologie (fictional)"
           }
         ],
@@ -101,7 +102,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[43]",
+      "origin": "facade-sample.json#entry[60]",
       "passed": true,
       "issues": [
         {
@@ -183,7 +184,11 @@
         "issued": "2025-11-18T15:30:00Z",
         "performer": [
           {
+            "reference": "Organization/org-alphaklinik-kardiologie",
             "display": "AlphaKlinik Berlin, Kardiologie (fictional)"
+          },
+          {
+            "reference": "PractitionerRole/role-malte-brandt-kardiologie"
           }
         ],
         "conclusion": "Normal left ventricular size and systolic function. Mild concentric remodelling. No significant valvular disease."

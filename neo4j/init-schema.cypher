@@ -96,6 +96,21 @@ CREATE INDEX procedure_code IF NOT EXISTS FOR (pr:Procedure) ON (pr.code);
 CREATE CONSTRAINT allergy_intolerance_id IF NOT EXISTS FOR (a:AllergyIntolerance) REQUIRE a.resourceId IS UNIQUE;
 CREATE CONSTRAINT document_reference_id IF NOT EXISTS FOR (d:DocumentReference) REQUIRE d.documentId IS UNIQUE;
 CREATE CONSTRAINT provenance_id IF NOT EXISTS FOR (pv:Provenance) REQUIRE pv.provenanceId IS UNIQUE;
+// Who and what produced a record (#1217, ADR-104): EHDSHealthProfessional,
+// EHDSOrganisation and EHDSDevice of the draft EEHRxF act's Annex X as nodes,
+// not strings. CareOrganization is the provider that treats; the L1
+// Participant and its Organization publish datasets and stay separate.
+CREATE CONSTRAINT practitioner_id IF NOT EXISTS FOR (pr:Practitioner) REQUIRE pr.resourceId IS UNIQUE;
+CREATE INDEX practitioner_identifier IF NOT EXISTS FOR (pr:Practitioner) ON (pr.identifier);
+CREATE CONSTRAINT practitioner_role_id IF NOT EXISTS FOR (prr:PractitionerRole) REQUIRE prr.resourceId IS UNIQUE;
+CREATE CONSTRAINT care_organization_id IF NOT EXISTS FOR (co:CareOrganization) REQUIRE co.resourceId IS UNIQUE;
+CREATE INDEX care_organization_identifier IF NOT EXISTS FOR (co:CareOrganization) ON (co.identifier);
+CREATE CONSTRAINT device_id IF NOT EXISTS FOR (dv:Device) REQUIRE dv.resourceId IS UNIQUE;
+// The performer the seeds wrote as text; seed-care-providers.cypher links the
+// records to their nodes through these, an index seek rather than a scan.
+CREATE INDEX observation_performer IF NOT EXISTS FOR (o:Observation) ON (o.performer);
+CREATE INDEX diagnostic_report_performer IF NOT EXISTS FOR (dr:DiagnosticReport) ON (dr.performer);
+CREATE INDEX immunization_performer IF NOT EXISTS FOR (im:Immunization) ON (im.performer);
 
 // ============================================================
 // Layer 4: OMOP Research Analytics

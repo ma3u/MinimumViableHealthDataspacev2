@@ -671,7 +671,38 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[19]",
+      "origin": "facade-sample.json#entry[109]",
+      "passed": true,
+      "issues": [],
+      "counted": true,
+      "resource": {
+        "resourceType": "MedicationStatement",
+        "id": "sparse-ms-0001",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationStatement"
+          ]
+        },
+        "status": "unknown",
+        "medicationCodeableConcept": {
+          "text": "Colecalciferol"
+        },
+        "subject": {
+          "reference": "Patient/sparse-pat-0001"
+        },
+        "_effectiveDateTime": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[36]",
       "passed": true,
       "issues": [
         {
@@ -728,7 +759,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[20]",
+      "origin": "facade-sample.json#entry[37]",
       "passed": true,
       "issues": [
         {
@@ -785,7 +816,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[46]",
+      "origin": "facade-sample.json#entry[63]",
       "passed": true,
       "issues": [
         {
@@ -842,7 +873,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[47]",
+      "origin": "facade-sample.json#entry[64]",
       "passed": true,
       "issues": [
         {
@@ -895,37 +926,6 @@
             "text": "2.5 mg, 1-0-0"
           }
         ]
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[92]",
-      "passed": true,
-      "issues": [],
-      "counted": true,
-      "resource": {
-        "resourceType": "MedicationStatement",
-        "id": "sparse-ms-0001",
-        "meta": {
-          "profile": [
-            "https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationStatement"
-          ]
-        },
-        "status": "unknown",
-        "medicationCodeableConcept": {
-          "text": "Colecalciferol"
-        },
-        "subject": {
-          "reference": "Patient/sparse-pat-0001"
-        },
-        "_effectiveDateTime": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        }
       }
     }
   ]

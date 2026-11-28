@@ -54,6 +54,26 @@ export const PROFILE_CLAIMS: readonly ProfileClaim[] = [
     resourceType: "DiagnosticReport",
     category: "RAD",
   },
+  // Who produced a record (#1217, ADR-104): Annex X's EHDSHealthProfessional
+  // and EHDSOrganisation.
+  {
+    profileId: "practitioner-eu-core",
+    canonical:
+      "http://hl7.eu/fhir/base/StructureDefinition/practitioner-eu-core",
+    resourceType: "Practitioner",
+  },
+  {
+    profileId: "practitioner-role-eu-core",
+    canonical:
+      "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core",
+    resourceType: "PractitionerRole",
+  },
+  {
+    profileId: "organization-eu-core",
+    canonical:
+      "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
+    resourceType: "Organization",
+  },
   {
     profileId: "encounter-hdr-eu",
     canonical: "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",

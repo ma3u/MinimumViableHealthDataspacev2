@@ -78,11 +78,11 @@
       "description": "Essential clinical information: problems, allergies, medications, immunisations, procedures",
       "ehdsDeadline": "2029-03",
       "ehdsGroup": 1,
-      "status": "partial",
+      "status": "available",
       "totalResources": 2588,
       "profileCount": 7,
-      "tested": 124,
-      "passed": 124,
+      "tested": 138,
+      "passed": 138,
       "profiles": [
         {
           "profileId": "bundle-eps-eu",
@@ -152,8 +152,8 @@
           "url": "https://hl7.eu/fhir/base/StructureDefinition-organization-eu-core.html",
           "baseResource": "Organization",
           "coverage": "full",
-          "tested": 21,
-          "passed": 21,
+          "tested": 28,
+          "passed": 28,
           "failed": 0,
           "topIssues": [],
           "referenceTested": 1,
@@ -189,9 +189,9 @@
           "canonical": "http://hl7.eu/fhir/base/StructureDefinition/practitioner-eu-core",
           "url": "https://hl7.eu/fhir/base/StructureDefinition-practitioner-eu-core.html",
           "baseResource": "Practitioner",
-          "coverage": "untested",
-          "tested": 0,
-          "passed": 0,
+          "coverage": "full",
+          "tested": 4,
+          "passed": 4,
           "failed": 0,
           "topIssues": [],
           "referenceTested": 2,
@@ -208,9 +208,9 @@
           "canonical": "http://hl7.eu/fhir/base/StructureDefinition/practitionerRole-eu-core",
           "url": "https://hl7.eu/fhir/base/StructureDefinition-practitionerRole-eu-core.html",
           "baseResource": "PractitionerRole",
-          "coverage": "untested",
-          "tested": 0,
-          "passed": 0,
+          "coverage": "full",
+          "tested": 3,
+          "passed": 3,
           "failed": 0,
           "topIssues": [],
           "referenceTested": 1,
@@ -463,11 +463,11 @@
   "summary": {
     "totalCategories": 6,
     "totalProfiles": 17,
-    "testedProfiles": 11,
-    "passingProfiles": 10,
-    "resourcesTested": 262,
-    "resourcesPassed": 242,
-    "passRatePercent": 92,
+    "testedProfiles": 13,
+    "passingProfiles": 12,
+    "resourcesTested": 276,
+    "resourcesPassed": 256,
+    "passRatePercent": 93,
     "resourceCounts": {
       "Bundle": 0,
       "Composition": 0,
@@ -514,7 +514,7 @@
       "reference: Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted",
       "synthea: Seeded Synthea sample, cut to the resource types scripts/load_fhir_neo4j.py loads"
     ],
-    "inputsDigest": "06b7e570d566dadd"
+    "inputsDigest": "52d6330d39af7a35"
   },
   "planned": [
     {
