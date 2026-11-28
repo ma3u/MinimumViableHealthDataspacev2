@@ -32,6 +32,12 @@ edc-bom-controlplane-virtual-nats = { module = "org.eclipse.edc:controlplane-vir
 # IdentityHub and IssuerService
 edc-bom-identityhub = { module = "org.eclipse.edc:identityhub-oauth2-bom", version.ref = "edc" }
 edc-bom-identityhub-sql = { module = "org.eclipse.edc:identityhub-feature-sql-bom", version.ref = "edc" }
+# the official DCP TCK against IdentityHub (identity-hub-tck, #971): the plain
+# bom, as IdentityHub's own TCK tests use, and the two SPIs its TCK extension needs
+edc-bom-identityhub-plain = { module = "org.eclipse.edc:identityhub-bom", version.ref = "edc" }
+edc-ih-spi = { module = "org.eclipse.edc:identity-hub-spi", version.ref = "edc" }
+edc-ih-holder-request-spi = { module = "org.eclipse.edc:holder-credential-request-spi", version.ref = "edc" }
+edc-ih-participantcontext-spi = { module = "org.eclipse.edc:participant-context-spi", version.ref = "edc" }
 edc-bom-issuerservice = { module = "org.eclipse.edc:issuerservice-oauth2-bom", version.ref = "edc" }
 edc-bom-issuerservice-sql = { module = "org.eclipse.edc:issuerservice-feature-sql-bom", version.ref = "edc" }
 edc-ih-api-did = { module = "org.eclipse.edc:did-api", version.ref = "edc" }
