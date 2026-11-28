@@ -71,3 +71,6 @@
 - 2026-11-28 · `runbooks/edc-1-on-azure.md`: RC9 prepared on RC8 (#1299): the
   `edc.feature.*` keys set in compose, the TCK compose and the Azure app settings;
   RC8 suites unchanged with them.
+- 2026-11-28 · `runbooks/edc-1-on-azure.md`: the RC gate starts with
+  `scripts/check-edc-features.sh --restart` (#1299 step 2), which fails when a
+  runtime runs on EDC's in-memory stores or vault.
