@@ -36,19 +36,26 @@ assert {
 
 tests {
   const rows = res.getBody().results || [];
+  // CI's seed holds no patient with rheumatoid arthritis; the live demo, where the
+  // NeDRex call runs, holds 21. There an empty answer is a failure, not a skip.
+  const noCohort = rows.length === 0 && bru.getEnvName() !== "Azure-Dev";
 
-  test("answers rows, one per gender", function () {
-    expect(rows).to.not.be.empty;
-    const genders = rows.map((r) => r.gender);
-    expect(new Set(genders).size).to.equal(genders.length);
-  });
+  if (noCohort) {
+    test("SKIPPED: no patient with rheumatoid arthritis on this stack (#1167)", function () {});
+  } else {
+    test("answers rows, one per gender", function () {
+      expect(rows).to.not.be.empty;
+      const genders = rows.map((r) => r.gender);
+      expect(new Set(genders).size).to.equal(genders.length);
+    });
 
-  test("counts patients, or masks a small count", function () {
-    for (const r of rows) {
-      expect(r.gender).to.be.a("string").and.not.be.empty;
-      expect(String(r.patients)).to.match(/^(\d+|<\d+)$/);
-    }
-    const counted = rows.filter((r) => typeof r.patients === "number");
-    expect(counted.length).to.be.above(0);
-  });
+    test("counts patients, or masks a small count", function () {
+      for (const r of rows) {
+        expect(r.gender).to.be.a("string").and.not.be.empty;
+        expect(String(r.patients)).to.match(/^(\d+|<\d+)$/);
+      }
+      const counted = rows.filter((r) => typeof r.patients === "number");
+      expect(counted.length).to.be.above(0);
+    });
+  }
 }

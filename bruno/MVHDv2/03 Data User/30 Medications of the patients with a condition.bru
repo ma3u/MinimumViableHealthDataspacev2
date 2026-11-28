@@ -37,11 +37,18 @@ assert {
 
 tests {
   const rows = res.getBody().results || [];
+  // CI's seed holds no patient with rheumatoid arthritis; the live demo, where the
+  // NeDRex call runs, holds 21. There an empty answer is a failure, not a skip.
+  const noCohort = rows.length === 0 && bru.getEnvName() !== "Azure-Dev";
 
-  test("answers for the cohort, at most ten medications", function () {
-    expect(rows).to.not.be.empty;
-    expect(rows.length).to.be.at.most(10);
-  });
+  if (noCohort) {
+    test("SKIPPED: no patient with rheumatoid arthritis on this stack (#1167)", function () {});
+  } else {
+    test("answers for the cohort, at most ten medications", function () {
+      expect(rows).to.not.be.empty;
+      expect(rows.length).to.be.at.most(10);
+    });
+  }
 
   test("no medication counts more patients than the cohort", function () {
     for (const r of rows) {
