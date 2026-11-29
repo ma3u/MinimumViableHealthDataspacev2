@@ -137,9 +137,12 @@ parameter such as `persona`:
 - Everyone else (`DATA_USER`, `HDAB_AUTHORITY`, `TRUST_CENTER_OPERATOR`) sees
   `patientPseudonym()`, the birth year and no residence, in the graph, the
   node view and the cohort list. The NLQ proxy refuses any query that would
-  read a Patient's name, birth date or address unless the UI sends
+  read a Patient's name, birth date, address or record id unless the UI sends
   `X-Patient-Identity: shown` (`revealsPatientIdentity()` in
-  `services/neo4j-proxy/src/nlq/engine.ts`).
+  `packages/query-rules/src/patient-identity.ts`). Across SPEs, on
+  `/federated/query` and in each workspace's gateway it applies whatever the
+  header says, and a node with no label counts as a possible patient (#1236):
+  a count masks a small group, not the name it groups by.
 
 A new route that returns Patient fields asks `seesPatientIdentity()` first.
 `bruno/MVHDv2/09 Access control/28` to `/30` assert it against a real server.

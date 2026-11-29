@@ -67,8 +67,17 @@ const SCORE_KEY = /(score|similarity)$/i;
 /** A share computed from a count in the same row. */
 const SHARE_KEY = /(pct|percent|share|ratio|rate)$/i;
 
+/**
+ * The same without a label: a patient's records by their relationship
+ * (`(n)-[:HAS_CONDITION]->(c)`), or a property only a person has
+ * (`n.birthDate`, `n.yearOfBirth`). Without these, `MATCH (n)-[:HAS_CONDITION]
+ * ->(c) RETURN count(n)` read persons and was not masked (#1236).
+ */
+const PERSON_RECORDS =
+  /:\s*(HAS_CONDITION|HAS_OBSERVATION|HAS_ENCOUNTER|HAS_MEDICATION\w*|HAS_PROCEDURE\w*|HAS_IMMUNIZATION|HAS_DIAGNOSTIC_REPORT|HAS_ALLERGY\w*|HAS_CONDITION_OCCURRENCE|HAS_MEASUREMENT|HAS_DRUG_EXPOSURE|HAS_VISIT\w*|HAS_DEATH|MAPPED_TO)\b|\.\s*(birthDate|deathDate|yearOfBirth|genderConceptId|deceased\w*)\b/;
+
 export function readsPersonData(cypher: string): boolean {
-  return PERSON_DATA.test(cypher);
+  return PERSON_DATA.test(cypher) || PERSON_RECORDS.test(cypher);
 }
 
 /**

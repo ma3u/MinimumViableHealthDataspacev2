@@ -137,9 +137,27 @@ describe("POST /federated/query", () => {
     expect(mockRun).not.toHaveBeenCalled();
   });
 
+  it("refuses who a patient is as a key beside a count, and asks no workspace (#475, #1236)", async () => {
+    for (const cypher of [
+      "MATCH (p:Patient) RETURN p.name AS name, count(*) AS n",
+      "MATCH (op:OMOPPerson) RETURN op.personId AS id, count(*) AS n",
+      "MATCH (n)-[:HAS_CONDITION]->(c:Condition) RETURN elementId(n) AS who, count(c) AS n",
+    ]) {
+      appendQueryAudit.mockClear();
+      mockRun.mockClear();
+      const res = await request.post("/federated/query").send({ cypher });
+      expect(res.status, cypher).toBe(403);
+      expect(res.body.error, cypher).toMatch(/patient/);
+      expect(appendQueryAudit.mock.calls[0][0], cypher).toMatchObject({
+        outcome: "refused",
+      });
+      expect(mockRun, cypher).not.toHaveBeenCalled();
+    }
+  });
+
   it("records a withheld list of persons under its id, and asks no workspace", async () => {
     const res = await request.post("/federated/query").send({
-      cypher: "MATCH (p:Patient) RETURN p.name AS name",
+      cypher: "MATCH (p:Patient) RETURN p.gender AS gender",
     });
 
     expect(res.status).toBe(200);
