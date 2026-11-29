@@ -159,6 +159,19 @@ describe("patient identity, as a key beside a count (#1236)", () => {
     ).not.toBeNull();
   });
 
+  it("on one SPE, an unlabelled node is a patient once the query reads persons", () => {
+    // what /nlq passes: federated || readsPersonData(cypher)
+    const mode = (c: string) => ({ unlabelledAsPerson: readsPersonData(c) });
+    const hidden =
+      "MATCH (n)-->(c:Condition) RETURN n.name AS who, count(c) AS n2";
+    expect(patientIdentityRead(hidden, mode(hidden))).not.toBeNull();
+    const catalogue =
+      "MATCH (d:HealthDataset)-[:HAS_DISTRIBUTION]->(x) RETURN x.name AS format, count(d) AS n";
+    expect(patientIdentityRead(catalogue, mode(catalogue))).toBeNull();
+    for (const t of QUERY_TEMPLATES.filter((t) => t.name !== "patient_journey"))
+      expect(patientIdentityRead(t.cypher, mode(t.cypher)), t.name).toBeNull();
+  });
+
   it("CALL (r) { } imports a variable, it is not a node", () => {
     expect(
       patientIdentityRead(
