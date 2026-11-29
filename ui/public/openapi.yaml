@@ -3351,6 +3351,23 @@ paths:
       summary: Admin audit log
       x-required-roles: [EDC_ADMIN, HDAB_AUTHORITY]
       parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            default: all
+            enum:
+              [
+                all,
+                transfers,
+                negotiations,
+                credentials,
+                accesslogs,
+                participants,
+                supervision,
+                spe,
+                recent,
+              ]
         - name: limit
           in: query
           schema: { type: integer, default: 100 }
@@ -3377,6 +3394,7 @@ paths:
                         participants,
                         supervision,
                         spe,
+                        recent,
                       ]
                   limit: { type: integer }
                   filters: { type: object }
@@ -3397,6 +3415,22 @@ paths:
                       items: { $ref: "#/components/schemas/AuditEntry" },
                     }
                   accesslogs: { type: array, items: { type: object } }
+                  events:
+                    type: array
+                    description: >
+                      With `type=recent`: the newest records on the admin,
+                      spe and dsp audit chains, newest first, for the
+                      operator overview (#1342). The query and record chains
+                      are left out, because their records name a person.
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        chain: { type: string, enum: [admin, spe, dsp] }
+                        eventType: { type: string }
+                        recorded: { type: string, nullable: true }
+                        outcome: { type: string, nullable: true }
+                        subject: { type: string, nullable: true }
                   speEvents:
                     description: >
                       With `type=spe`: attestations, key releases and

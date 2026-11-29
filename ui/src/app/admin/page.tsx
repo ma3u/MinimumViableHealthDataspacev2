@@ -4,24 +4,27 @@ import { fetchApi } from "@/lib/api";
 import { useEffect, useState } from "react";
 import {
   Activity,
+  ArrowLeftRight,
   Building2,
   Download,
   FileKey2,
+  Key,
   LayoutDashboard,
   Loader2,
   ScrollText,
+  Shield,
   ShieldCheck,
   Users,
-  Key,
-  Shield,
-  RefreshCw,
-  Terminal,
-  ClipboardList,
-  Gauge,
 } from "lucide-react";
 import Link from "next/link";
 import { SpeStatusCard } from "@/components/spe/SpeStatusCard";
 import { useT } from "@/lib/i18n/translate";
+import { hubStatus, type HubStatus } from "@/lib/admin-status";
+import {
+  recentEventLabel,
+  type RecentAuditEvent,
+  type RecentChain,
+} from "@/lib/audit-recent";
 
 interface Summary {
   totalTenants: number;
@@ -29,48 +32,49 @@ interface Summary {
   byRole: Record<string, number>;
 }
 
-const ACTIVITY_LOG = [
-  {
-    icon: Key,
-    color: "text-(--accent)",
-    title: "Security keys rotated",
-    who: "Admin",
-    ago: "{n}m ago",
-    n: 12,
-  },
-  {
-    icon: Shield,
-    color: "text-(--success-text)",
-    title: "New node authorized",
-    who: "Frankfurt-Cluster-04",
-    ago: "{n}m ago",
-    n: 45,
-  },
-  {
-    icon: ShieldCheck,
-    color: "text-(--danger-text)",
-    title: "DDoS attempt mitigated",
-    who: "Auto-Defense System",
-    ago: "{n}h ago",
-    n: 1,
-  },
-  {
-    icon: RefreshCw,
-    color: "text-(--text-secondary)",
-    title: "Scheduled Backup Complete",
-    who: "System",
-    ago: "{n}h ago",
-    n: 3,
-    dim: true,
-  },
-];
+/** How many records of the audit chain the overview shows. */
+const RECENT_LIMIT = 6;
 
-const QUICK_OPS = [
-  { icon: RefreshCw, label: "Deploy Patch", href: "/admin/components" },
-  { icon: Terminal, label: "Flush Cache", href: "/admin/components" },
-  { icon: ClipboardList, label: "Audit Logs", href: "/admin/audit" },
-  { icon: Gauge, label: "Test Latency", href: "/admin/components" },
-];
+const CHAIN_ICON: Record<RecentChain, typeof Key> = {
+  admin: Key,
+  spe: Shield,
+  dsp: ArrowLeftRight,
+};
+
+const CHAIN_LABEL: Record<RecentChain, string> = {
+  admin: "Administration",
+  spe: "Secure processing",
+  dsp: "Dataspace protocol",
+};
+
+/** How long ago a record was made, as a text key and its number. */
+function ago(
+  recorded: string | null,
+  now: number,
+): { key: string; n?: number } | null {
+  const at = recorded ? Date.parse(recorded) : NaN;
+  if (Number.isNaN(at)) return null;
+  const minutes = Math.max(0, Math.floor((now - at) / 60000));
+  if (minutes < 1) return { key: "just now" };
+  if (minutes < 60) return { key: "{n}m ago", n: minutes };
+  const hours = Math.floor(minutes / 60);
+  if (hours < 48) return { key: "{n}h ago", n: hours };
+  return { key: "{n}d ago", n: Math.floor(hours / 24) };
+}
+
+const STATUS_STYLE: Record<HubStatus["tone"], string> = {
+  ok: "bg-(--success)/10 text-(--success-text) border-(--success)/20",
+  stopped: "bg-(--surface-2) text-(--text-secondary) border-(--border)",
+  attention: "bg-(--warning)/10 text-(--warning-text) border-(--warning)/20",
+  unknown: "bg-(--surface-2) text-(--text-secondary) border-(--border)",
+};
+
+const STATUS_DOT: Record<HubStatus["tone"], string> = {
+  ok: "bg-(--success)",
+  stopped: "bg-(--text-secondary)",
+  attention: "bg-(--warning)",
+  unknown: "bg-(--text-secondary)",
+};
 
 function generateReport(summary: Summary | null, policyCount: number | null) {
   const ts = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -139,6 +143,24 @@ export default function AdminDashboard() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [policyCount, setPolicyCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  // null while the request runs; the overview does not wait for either.
+  const [status, setStatus] = useState<HubStatus | null>(null);
+  const [recent, setRecent] = useState<RecentAuditEvent[] | "error" | null>(
+    null,
+  );
+
+  useEffect(() => {
+    fetchApi("/api/admin/components")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setStatus(hubStatus(d)))
+      .catch(() => setStatus({ tone: "unknown" }));
+    fetchApi(`/api/admin/audit?type=recent&limit=${RECENT_LIMIT}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("audit"))))
+      .then((d: { events?: RecentAuditEvent[] }) =>
+        setRecent(Array.isArray(d.events) ? d.events : []),
+      )
+      .catch(() => setRecent("error"));
+  }, []);
 
   useEffect(() => {
     Promise.all([
@@ -179,10 +201,34 @@ export default function AdminDashboard() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-4 py-2 bg-(--success)/10 text-(--success-text) rounded-full border border-(--success)/20 text-sm font-bold tracking-tight">
-              <span className="w-2 h-2 rounded-full bg-(--success) animate-pulse" />
-              {t("SYSTEMS NOMINAL")}
-            </div>
+            <Link
+              href="/admin/components"
+              data-testid="hub-status"
+              className={`flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-bold tracking-tight hover:underline ${
+                STATUS_STYLE[status?.tone ?? "unknown"]
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  STATUS_DOT[status?.tone ?? "unknown"]
+                }`}
+              />
+              {status === null
+                ? t("Checking the components…")
+                : status.tone === "ok"
+                  ? t("All {n} components running", { n: status.total })
+                  : status.tone === "stopped"
+                    ? t("{n} of {total} components stopped", {
+                        n: status.stopped,
+                        total: status.total,
+                      })
+                    : status.tone === "attention"
+                      ? t("{n} of {total} components need attention", {
+                          n: status.attention,
+                          total: status.total,
+                        })
+                      : t("Component status unknown")}
+            </Link>
             <button
               onClick={() => generateReport(summary, policyCount)}
               className="btn-gradient flex items-center gap-2 text-sm"
@@ -360,66 +406,91 @@ export default function AdminDashboard() {
                 </div>
               </div>
 
-              {/* Quick Operations + Activity */}
-              <div className="flex flex-col gap-6">
-                {/* Quick ops */}
-                <div className="bg-(--surface-2) rounded-xl p-6">
-                  <p className="section-label">{t("Quick Operations")}</p>
-                  <div className="grid grid-cols-2 gap-3">
-                    {QUICK_OPS.map(({ icon: Icon, label, href }) => (
-                      <Link
-                        key={label}
-                        href={href}
-                        className="flex flex-col items-center justify-center p-4 bg-(--surface-card) rounded-xl hover:bg-(--accent) hover:text-white transition-all group shadow-xs"
-                      >
-                        <Icon
-                          size={20}
-                          className="text-(--accent) group-hover:text-white mb-2"
-                        />
-                        <span className="text-xs font-bold text-center leading-tight">
-                          {t(label)}
-                        </span>
-                      </Link>
-                    ))}
+              {/* The newest records on the audit chain (#1342) */}
+              <div
+                className="surface-card p-6 border border-(--border) flex flex-col"
+                data-testid="recent-audit"
+              >
+                <p className="section-label">
+                  {t("Latest on the audit chain")}
+                </p>
+                {recent === null ? (
+                  <div className="flex items-center gap-2 text-sm text-(--text-secondary)">
+                    <Loader2 size={14} className="animate-spin" />
+                    {t("Reading the audit chain…")}
                   </div>
-                </div>
-
-                {/* Activity feed — Stitch activity-timeline pattern */}
-                <div className="flex-1 surface-card p-6 border border-(--border)">
-                  <p className="section-label">
-                    {t("Administrative Activity")}
+                ) : recent === "error" ? (
+                  <p className="text-sm text-(--text-secondary)">
+                    {t("The audit chain could not be read.")}
                   </p>
-                  <div className="activity-timeline space-y-5 pl-7">
-                    {ACTIVITY_LOG.map((item, i) => (
-                      <div key={i} className="flex gap-3 items-start relative">
-                        {/* Timeline node */}
-                        <div className="absolute -left-7 top-1 w-8 h-8 rounded-full bg-(--surface) border border-(--border) flex items-center justify-center shrink-0 z-10">
-                          <item.icon size={14} className={item.color} />
-                        </div>
-                        <div>
-                          <p
-                            className={`text-sm font-bold ${
-                              item.dim
-                                ? "text-gray-500 dark:text-gray-400"
-                                : "text-(--text-primary)"
-                            }`}
-                          >
-                            {t(item.title)}
-                          </p>
-                          <p
-                            className={`text-xs ${
-                              item.dim
-                                ? "text-gray-500 dark:text-gray-400"
-                                : "text-(--text-secondary)"
-                            }`}
-                          >
-                            {item.who} • {t(item.ago, { n: item.n })}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                ) : recent.length === 0 ? (
+                  <p className="text-sm text-(--text-secondary)">
+                    {t(
+                      "Nothing recorded yet. Starting a workspace, revoking a permit or a contract negotiation each leave a record here.",
+                    )}
+                  </p>
+                ) : (
+                  <ul className="activity-timeline space-y-5 pl-8">
+                    {recent.map((e) => {
+                      const Icon = CHAIN_ICON[e.chain];
+                      const label = recentEventLabel(e);
+                      const when = ago(e.recorded, Date.now());
+                      const failed =
+                        e.outcome === "refused" || e.outcome === "failure";
+                      return (
+                        <li
+                          key={e.id}
+                          className="flex gap-3 items-start relative"
+                        >
+                          <div className="absolute -left-8 top-0.5 w-6 h-6 rounded-full bg-(--surface) border border-(--border) flex items-center justify-center shrink-0 z-10">
+                            <Icon
+                              size={12}
+                              className={
+                                failed
+                                  ? "text-(--danger-text)"
+                                  : "text-(--accent)"
+                              }
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-(--text-primary)">
+                              {label.values
+                                ? t(label.key, {
+                                    process: t(label.values.process),
+                                    event: t(label.values.event),
+                                  })
+                                : t(label.key)}
+                              {failed && (
+                                <span className="ml-2 text-xs font-semibold text-(--danger-text)">
+                                  {t(
+                                    e.outcome === "refused"
+                                      ? "refused"
+                                      : "failed",
+                                  )}
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-xs text-(--text-secondary) break-words">
+                              {[
+                                e.subject,
+                                t(CHAIN_LABEL[e.chain]),
+                                when && t(when.key, { n: when.n ?? 0 }),
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <Link
+                  href="/admin/audit"
+                  className="mt-auto pt-5 text-sm font-bold text-(--accent) hover:underline"
+                >
+                  {t("All records in Audit & Provenance")}
+                </Link>
               </div>
             </div>
 
@@ -437,7 +508,7 @@ export default function AdminDashboard() {
                     {t("GDPR Compliance Check")}
                   </h3>
                   <p className="text-sm text-(--text-secondary) mb-3">
-                    {t("Next automated audit scheduled for next month.")}
+                    {t("Check the dataspace against the GDPR and EHDS rules.")}
                   </p>
                   <Link
                     href="/compliance"
