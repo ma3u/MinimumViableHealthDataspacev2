@@ -99,6 +99,11 @@ MATCHBOX_APP="${MATCHBOX_APP:-mvhd-matchbox}"
 # after the EDC apps. Its broker, the Event Hubs namespace, is not stopped:
 # a namespace has no stopped state, and bills until it is deleted (ADR-096).
 DATAPLANE_APP="${DATAPLANE_APP:-mvhd-dataplane}"
+# The self-hosted EUDI verifier (19-eudi-verifier.sh, #182), from the moment it
+# exists; left out while it does not. Only the hub calls it, so it stops with
+# the backend and starts after the CFM apps, before the UI comes online. It was
+# in no list and ran every night until 2026-11-29.
+EUDI_VERIFIER_APP="${EUDI_VERIFIER_APP:-mvhd-eudi-verifier}"
 # ADR-072: off by default, started on demand; true restores the morning start.
 SPE_START_WITH_STACK="${SPE_START_WITH_STACK:-false}"
 SPE_IDLE_STOP_MINUTES="${SPE_IDLE_STOP_MINUTES:-30}"
@@ -131,6 +136,8 @@ matchbox_present() { az containerapp show --name "$MATCHBOX_APP" --resource-grou
                        --query name -o tsv >/dev/null 2>&1; }
 dataplane_present() { az containerapp show --name "$DATAPLANE_APP" --resource-group "$RESOURCE_GROUP" \
                         --query name -o tsv >/dev/null 2>&1; }
+verifier_present() { az containerapp show --name "$EUDI_VERIFIER_APP" --resource-group "$RESOURCE_GROUP" \
+                       --query name -o tsv >/dev/null 2>&1; }
 spe_groups() {  # the SPE container groups that exist, one per line
   local g
   for g in "${SPE_GROUPS[@]}"; do
@@ -325,6 +332,7 @@ do_stop() {
   # After the proxy, which calls it (ADR-097).
   if matchbox_present; then apps+=("$MATCHBOX_APP"); fi
   if trustee_present; then apps+=("$TRUSTEE_APP"); fi
+  if verifier_present; then apps+=("$EUDI_VERIFIER_APP"); fi
   log "stopping ${#apps[@]} apps"
   "${SCRIPT_DIR}/set-app-power.sh" stop "${apps[@]}"
 
@@ -403,6 +411,11 @@ do_start() {
   if [ "${#cfm[@]}" -gt 0 ]; then
     log "CFM apps (ADR-088)"
     "${SCRIPT_DIR}/set-app-power.sh" start "${cfm[@]}" || warn "Not every CFM app reported running, see above"
+  fi
+
+  if verifier_present; then
+    log "EUDI verifier (#182)"
+    "${SCRIPT_DIR}/set-app-power.sh" start "$EUDI_VERIFIER_APP" || warn "$EUDI_VERIFIER_APP did not report running, see above"
   fi
 
   log "Vault bootstrap job"
