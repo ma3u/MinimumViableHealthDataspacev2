@@ -60,6 +60,9 @@ case "$*" in
   *"containerapp show --name mvhd-dataplane"*)
     if [ "$DATAPLANE_EXISTS" = 1 ]; then echo mvhd-dataplane; exit 0; fi
     echo "ResourceNotFound" >&2; exit 3 ;;
+  *"containerapp show --name mvhd-eudi-verifier"*)
+    if [ "$VERIFIER_EXISTS" = 1 ]; then echo mvhd-eudi-verifier; exit 0; fi
+    echo "ResourceNotFound" >&2; exit 3 ;;
   *"containerapp update --name mvhd-ui"*"LIVE_DEMO_OFFLINE=true"*) echo true > "$STATE/ui_flag" ;;
   *"containerapp update --name mvhd-ui"*"LIVE_DEMO_OFFLINE=false"*) echo false > "$STATE/ui_flag" ;;
   *LIVE_DEMO_OFFLINE*) cat "$STATE/ui_flag" ;;
@@ -86,6 +89,7 @@ function run(
     cfm?: string[];
     matchbox?: boolean;
     dataplane?: boolean;
+    verifier?: boolean;
     env?: Record<string, string>;
   },
 ) {
@@ -101,6 +105,7 @@ function run(
       CFM_APPS_EXIST: (opts.cfm ?? []).join(" "),
       MATCHBOX_EXISTS: opts.matchbox ? "1" : "0",
       DATAPLANE_EXISTS: opts.dataplane ? "1" : "0",
+      VERIFIER_EXISTS: opts.verifier ? "1" : "0",
       ...(opts.env ?? {}),
     },
     encoding: "utf8",
@@ -492,6 +497,40 @@ describe("offhours.sh and Matchbox (ADR-097)", SLOW, () => {
       expect(log.filter((l) => /set-app-power.*mvhd-matchbox/.test(l))).toEqual(
         [],
       );
+    }
+  });
+});
+
+/**
+ * The self-hosted EUDI verifier (#182) was in no list and ran every night
+ * until 2026-11-29. It stops with the backend and starts after the CFM apps,
+ * before the UI comes online.
+ */
+describe("offhours.sh and the EUDI verifier (#182)", SLOW, () => {
+  it("stops the verifier with the backend", () => {
+    const { status, stderr, log } = run("stop", { ...NONE, verifier: true });
+    expect(status, stderr).toBe(0);
+    const stopped = appsOf(log, "set-app-power.sh stop");
+    expect(stopped).toContain("mvhd-eudi-verifier");
+    expect(stopped).toContain("mvhd-neo4j-proxy");
+  });
+
+  it("starts the verifier after the EDC apps", () => {
+    const { status, stderr, log } = run("start", { ...NONE, verifier: true });
+    expect(status, stderr).toBe(0);
+    const edc = indexOf(log, "set-app-power.sh start mvhd-controlplane");
+    const v = indexOf(log, "set-app-power.sh start mvhd-eudi-verifier");
+    expect(edc).toBeGreaterThan(-1);
+    expect(v).toBeGreaterThan(edc);
+  });
+
+  it("leaves the verifier out while it does not exist", () => {
+    for (const action of ["stop", "start"] as const) {
+      const { status, stderr, log } = run(action, NONE);
+      expect(status, stderr).toBe(0);
+      expect(
+        log.filter((l) => /set-app-power.*mvhd-eudi-verifier/.test(l)),
+      ).toEqual([]);
     }
   });
 });
