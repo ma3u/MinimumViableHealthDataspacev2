@@ -78,7 +78,8 @@ export interface BoltTlsFiles {
  * is replaced, and its mode set again. Returns the names written.
  *
  * Neo4j reads the key as its own user (uid 7474, group 7474). spe-unlock runs
- * as the image's uid 1000 with group 7474 (the template's securityContext),
+ * as the image's uid 1000 with group 7474 (`USER 1000:7474` in the
+ * Dockerfile; ACI refuses a securityContext with these),
  * so the key it writes belongs to group 7474, and 0640 lets Neo4j read it and
  * nobody else.
  */

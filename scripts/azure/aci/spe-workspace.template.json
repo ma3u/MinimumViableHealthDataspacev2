@@ -126,7 +126,6 @@
                 "--loader-tls",
                 "/loader-tls"
               ],
-              "securityContext": { "runAsUser": 1000, "runAsGroup": 7474 },
               "environmentVariables": [
                 {
                   "name": "TRUSTEE_URL",
@@ -220,7 +219,6 @@
                 "--gateway",
                 "/bolt-tls"
               ],
-              "securityContext": { "runAsUser": 1000, "runAsGroup": 7474 },
               "ports": [{ "protocol": "TCP", "port": 8443 }],
               "resources": { "requests": { "cpu": 0.5, "memoryInGB": 1 } },
               "environmentVariables": [
