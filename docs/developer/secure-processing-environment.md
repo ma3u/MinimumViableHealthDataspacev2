@@ -159,7 +159,7 @@ Each group has three containers, built from
   TLS key, made beside Trustee and held there, and writes it into the
   in-memory volume `bolt-tls` that Neo4j serves Bolt from; without it, a
   throwaway key and no data ([ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)).
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L133) and 4 GiB, store in the
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L142) and 4 GiB, store in the
   `emptyDir` volume `neo4j-data`, Bolt with TLS required, HTTP off. Neo4j is
   **not a long-lived store**: it holds the data only in memory and on
   ephemeral storage inside the TEE. There is one workspace per data holder,
@@ -167,7 +167,15 @@ Each group has three containers, built from
   ([ADR-101](../ADRs/ADR-101-zero-trust-access-in-place-not-a-copy-per-permit.md), which supersedes [ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision) decision 3).
 - **`spe-ingest`** (sidecar): loads the extract, applies
   [`neo4j/init-schema.cypher`](../../neo4j/init-schema.cypher) and the SPE's HealthDCAT-AP registration,
-  deletes the plaintext, records the attestation, and stays up.
+  deletes the plaintext, records the attestation, and stays up as the
+  workspace's **gateway**: `POST /federated/run` on port 8443, with mutual
+  TLS on the key Trustee released
+  ([`gateway.ts`](../../services/spe-loader/src/gateway.ts),
+  [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)
+  decision 2). It accepts one client, the coordinator, whose certificate the
+  SPE CA signed; the CA is an environment value of the container, so it is in
+  the ccePolicy and the policy hash. A refused workspace has a throwaway key,
+  so no coordinator completes a handshake with it.
 
 **The data.** Each workspace gets half of the hub's synthetic patients: the
 FHIR records ([Patient](https://hl7.org/fhir/R4/patient.html), [Condition](https://hl7.org/fhir/R4/condition.html), [Observation](https://hl7.org/fhir/R4/observation.html) and the rest), the matching
@@ -199,15 +207,33 @@ a database or Trustee did not answer.
    key arrives after about a minute, the data is loaded after about three,
    SPE-2 answers after about four. The job `mvhd-spe-idle-stop` runs every
    15 minutes and stops a workspace idle for 30.
-3. **The proxy fans out.** [`services/neo4j-proxy`](../../services/neo4j-proxy) sends the question to both
-   workspaces over Bolt with TLS (`POST /federated/query`,
-   `GET /federated/stats`).
-4. **Output checks before anything leaves.** Groups smaller than k are
-   dropped and cells below k become `<k`, with k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L94),
-   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/k-anonymity.ts));
+3. **The proxy fans out.** [`services/neo4j-proxy`](../../services/neo4j-proxy) refuses a list of
+   records about persons before any workspace is asked, gives the query one
+   `federationQueryId`, and sends it to each workspace
+   ([`spe-dispatch.ts`](../../services/neo4j-proxy/src/spe-dispatch.ts),
+   `POST /federated/query`, `GET /federated/stats`, `/nlq` with
+   `federated: true`): through the workspace's gateway when
+   `NEO4J_SPE<n>_GATEWAY_URL` is set, with the coordinator's client
+   certificate (`NEO4J_SPE_CLIENT_KEY_FILE`, `NEO4J_SPE_CLIENT_CERT_FILE`);
+   otherwise over Bolt with TLS, the direct path, while `SPE_DIRECT_BOLT` is
+   not `false` (the compose stack has no gateway).
+4. **In the workspace, before anything leaves it** (the gateway, in this
+   order): the coordinator's certificate; the coordinator's refusals again
+   (read-only Cypher, nothing outside the graph, no list about persons, k
+   never below the workspace's 5); an `SpeEvent {kind: 'federated-query',
+federationQueryId, cypherSha256, permitId, at}`, and no answer if it
+   cannot be written; the query in a read session without the patients who
+   opted out ([Art. 71](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#art_71)); every count below k as `<k`; the outcome and the
+   row count on the event; then the masked answer. The masking and the
+   refusals are [`packages/query-rules`](../../packages/query-rules), the
+   code the proxy builds from too, so the two cannot drift apart.
+5. **Again in the coordinator, as a second line.** Groups smaller than k are
+   dropped and cells below k become `<k`, with k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L138),
+   [`k-anonymity.ts`](../../packages/query-rules/src/k-anonymity.ts));
    opted-out patients are excluded
-   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/opt-out.ts)).
-5. **Only aggregates return** to the UI, through the proxy.
+   ([`opt-out.ts`](../../packages/query-rules/src/opt-out.ts)); totals across
+   workspaces leave out every count a workspace masked (`combineCounts`).
+6. **Only aggregates return** to the UI, through the proxy.
 
 **The audit trail.** The proxy reads each workspace's events every minute and
 appends them to the hub's audit chain `spe` ([ADR-045](../ADRs/ADR-045-observability-and-regulatory-audit-trail.md)): `spe.attestation`,
@@ -220,7 +246,11 @@ trust, and cannot be read. The proxy then records `spe.unattested`, once per
 change, with the class of TLS failure (`certificate_not_trusted`,
 `connection_refused`, `timeout`), and `spe.attested` when the workspace
 presents its certificate again. It records what the hub can see, no attested
-certificate, and cannot tell a refusal from a network fault.
+certificate, and cannot tell a refusal from a network fault. A query that went
+through a gateway is `spe.federated_query`, written by the workspace itself,
+with the query's `federationQueryId` beside the hub's own entry for it, so a
+regulator can follow one query from the hub to every workspace without taking
+the coordinator's word for what a workspace did.
 
 **Where to see it in the UI**, signed in as `edcadmin`:
 
@@ -325,6 +355,18 @@ second workspace for it; ADR-101 makes that the exception.
 
 ## 12. What is not done yet
 
+- **Bolt is still open to the outside.** [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md) decision 2 makes the
+  gateway the one way in, with Neo4j on `127.0.0.1` only. The proxy still
+  reads each workspace over Bolt for more than queries: the minute sync of
+  the `SpeEvent`s onto the chain (the one decision 4 relies on), the Art. 71
+  opt-out labels it writes into the workspaces, the transfer imports and the
+  push inbox ([ADR-095](../ADRs/ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md)), `/spe/status` and the pinned handshake of
+  [ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md) decision 3. The gateway has one endpoint, for queries only
+  (decision 7), so closing Bolt needs a decision on how those reach a
+  workspace; until then port 7687 stays exposed beside the gateway's 8443.
+- **The proxy is not switched to the gateways on Azure yet.** Its client key
+  reaches it from Key Vault as a `keyvaultref` in the step after ADR-100
+  step 4; until then it asks the workspaces over Bolt as before.
 - **The access body does not yet run its own Trustee.** Trustee's shares sit
   in the hub's subscription, so the subscription owner could read them. For
   the sovereignty claim to hold, MedReg DE runs Trustee in a subscription of

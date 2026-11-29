@@ -37,14 +37,14 @@ in the developer manual first.
 
 ## What runs where
 
-| Part                      | Azure resource                                            | What it does                                                                                                                                                   |
-| ------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SPE-1, AlphaKlinik Berlin | ACI group `mvhd-spe-1`, `sku: Confidential`, westeurope   | init `spe-unlock` attests and gets the key; `neo4j` (Bolt with TLS, CA pinned); sidecar `spe-ingest` loads the extract                                         |
-| SPE-2, Limburg MC         | ACI group `mvhd-spe-2`, same shape                        | same, the other half of the synthetic patients                                                                                                                 |
-| Trustee (MedReg DE)       | ACA app `mvhd-trustee`, job `mvhd-trustee-admin`          | KBS with the built-in attestation service, v0.22.0; verifies SEV-SNP evidence, compares reference values and HOST_DATA, releases `default/spe-<n>/extract-key` |
-| Trustee state             | shares `trustee-keys`, `trustee-data`                     | admin key, token key, resource policy, reference values, extract keys, the workspaces' Bolt TLS keys (ADR-105); never the hub's Key Vault                      |
-| Sealed extracts           | share `spe-extracts`, baked into `mvhd-spe-loader-spe<n>` | ciphertext only; the extract's digest is part of the policy hash                                                                                               |
-| Federation and audit      | ACA app `mvhd-neo4j-proxy`                                | asks the workspaces the SPE questions, appends their `spe.*` events to the hub's audit chain `spe`                                                             |
+| Part                      | Azure resource                                            | What it does                                                                                                                                                    |
+| ------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SPE-1, AlphaKlinik Berlin | ACI group `mvhd-spe-1`, `sku: Confidential`, westeurope   | init `spe-unlock` attests and gets the key; `neo4j` (Bolt with TLS, CA pinned); sidecar `spe-ingest` loads the extract and serves the gateway on 8443 (ADR-100) |
+| SPE-2, Limburg MC         | ACI group `mvhd-spe-2`, same shape                        | same, the other half of the synthetic patients                                                                                                                  |
+| Trustee (MedReg DE)       | ACA app `mvhd-trustee`, job `mvhd-trustee-admin`          | KBS with the built-in attestation service, v0.22.0; verifies SEV-SNP evidence, compares reference values and HOST_DATA, releases `default/spe-<n>/extract-key`  |
+| Trustee state             | shares `trustee-keys`, `trustee-data`                     | admin key, token key, resource policy, reference values, extract keys, the workspaces' Bolt TLS keys (ADR-105); never the hub's Key Vault                       |
+| Sealed extracts           | share `spe-extracts`, baked into `mvhd-spe-loader-spe<n>` | ciphertext only; the extract's digest is part of the policy hash                                                                                                |
+| Federation and audit      | ACA app `mvhd-neo4j-proxy`                                | asks the workspaces the SPE questions, appends their `spe.*` events to the hub's audit chain `spe`                                                              |
 
 The chain of trust, in one line: the AMD-signed SEV-SNP report carries the
 launch measurement of Microsoft's utility VM and, as HOST_DATA, the SHA-256 of
@@ -90,6 +90,7 @@ idempotent and can run again.
 | 1   | `--trustee`                                                      | identity, shares, images (the KBS imported by digest; kbs-client with the plain-report patch, tag `v0.22.0-<commit>`), `mvhd-trustee`, its admin job, the attestation policy. Deny-all until a permit is bound.         |
 | 2   | `--extracts` (`--rekey` on a re-run)                             | exports each SPE's half of the hub's synthetic patients (107 and 108 on 2026-11-01), seals it, puts the key into Trustee, bakes the ciphertext into `mvhd-spe-loader-spe<n>`.                                           |
 | 3   | `--tls-keys` (`--rekey-tls` for new keys)                        | the admin job makes each workspace's Bolt key and puts it into Trustee as `default/spe-<n>/tls-key`; only a signing request leaves it (share `spe-extracts`). The CA here signs it into `tls-<n>/public.crt` (ADR-105). |
+| 3a  | `--coordinator-cert <request.csr>`                               | the CA here signs the coordinator's client certificate for the gateways into `coordinator/client.crt` (CN `mvhd federation coordinator`, clientAuth only). No Azure call; the key stays where the request was made.     |
 | 4   | `--policy`                                                       | Neo4j passwords (written to Key Vault without a trailing newline), `az confcom acipolicygen` per group; prints each policy hash, records it on the permit, binds it in Trustee.                                         |
 | 5   | `--workspaces`                                                   | deploys `mvhd-spe-1` and `mvhd-spe-2`. The first attestation is refused, by design (next section).                                                                                                                      |
 | 6   | `--check`                                                        | prints each group's state, the `spe-unlock` lines (`attested`, `refused`, `pinnable claims`, `platform`, `HOST_DATA`) and the last `spe-ingest` lines.                                                                  |
@@ -116,6 +117,46 @@ chain `spe` has `spe.unattested` for SPE-2 (`certificate_not_trusted`).
 `--end-refusal 2` binds the recorded hashes again and restarts it, and the
 chain gets `spe.attested`. Once the new groups run, delete the old
 laptop-made key in `~/.mvhd/spe-state/tls-<n>/` (`--check` names it).
+
+**Rollout of ADR-100 step 4 (the gateway, once).** `spe-ingest` serves
+`POST /federated/run` on port 8443 with mutual TLS on the key Trustee
+released ([ADR-100](../../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)
+decision 2, `services/spe-loader/src/gateway.ts`). Its command, its
+environment (the SPE CA as `SPE_GATEWAY_CLIENT_CA`, the coordinator's name,
+k = 5), its mounts and the group's ports change, so every permit's policy
+hash changes once more. A merge alone changes nothing on Azure: the groups
+run the loader image their template pins by digest, and the proxy keeps
+asking the workspaces over Bolt while no gateway URL is set on it. In this
+order:
+
+1. `--trustee`: a loader image with the gateway.
+2. `--extracts --rekey`: the per-SPE images built from it.
+3. `--tls-keys`: keeps the keys and certificates; the CA must exist.
+4. The coordinator's key and request, made where the key will live (the
+   proxy's Key Vault, in the next step), never on this laptop for longer
+   than it takes:
+   `openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "/CN=mvhd federation coordinator" -keyout <key> -out coordinator.csr`;
+   then `--coordinator-cert coordinator.csr`.
+5. `--policy`: binds the new hashes in Trustee.
+6. `--workspaces`.
+7. `--check`: `spe-ingest` logs `gateway: POST /federated/run on port 8443,
+mutual TLS`. Without a client certificate the gateway refuses the
+   handshake: `curl -sk https://<fqdn>:8443/federated/run` fails, which is
+   the expected answer.
+8. The Key Vault step, which ADR-100 step 4 leaves to the next change: the
+   client key and certificate reach `mvhd-neo4j-proxy` as `keyvaultref`
+   secrets (`NEO4J_SPE_CLIENT_KEY`, `NEO4J_SPE_CLIENT_CERT`), with
+   `NEO4J_SPE1_GATEWAY_URL` and `NEO4J_SPE2_GATEWAY_URL` =
+   `https://<fqdn>:8443` and `SPE_DIRECT_BOLT=false`. From then on the
+   workspaces answer federated queries only through their gateways, and the
+   chain `spe` gets one `spe.federated_query` per workspace and query, with
+   the query's `federationQueryId`.
+
+Bolt stays exposed on 7687 after this rollout: the proxy's minute sync, its
+opt-out writes, the transfer imports and the push inbox, `/spe/status` and
+the pinned handshake of ADR-105 read or write the workspaces over Bolt, and
+the gateway answers queries only. Closing it (Neo4j on `127.0.0.1` through a
+measured environment value) waits for a decision on those paths.
 
 ## First attestation and pinning the reference values
 
@@ -314,6 +355,9 @@ az container show  -n mvhd-spe-1 -g rg-mvhd-dev --query instanceView.state -o ts
 | `spe-ingest` says `staying up` but its restart count climbs (exit 0)                                                                                                                               | Before #833: a promise that never resolves does not keep Node alive, so the sidecar ended with 0 after the load and restartPolicy Always restarted it (#833)                                                                             | Fixed in #833: a referenced timer keeps it up until SIGTERM. Takes effect once the loader image is rebuilt and the groups redeployed (`--extracts`, then `--workspaces`)                     |
 | Proxy logs `SPE workspace presents no attested certificate`; the chain has `spe.unattested`, `certificate_not_trusted`                                                                             | The workspace got no TLS key from Trustee (`spe-unlock`: `Bolt TLS: no key from Trustee`), or its certificate is not for the key in Trustee (`--tls-keys --rekey-tls` without `--policy --workspaces` after), or it is not our workspace | Read `spe-unlock`; for a refusal see the rows above; after new keys run `--policy --workspaces`. `connection_refused` or `timeout` is a stopped or starting group                            |
 | `spe-unlock` exits after 40 attempts and the group still reports `Succeeded`                                                                                                                       | Fail closed by design: no key, so a throwaway TLS key and no data; the workspace records the refusal and the proxy records `spe.unattested` (ADR-105)                                                                                    | Read the attempt errors (each attempt now prints the attester's own error) and fix the cause above                                                                                           |
+| A federated query answers SPE-<n> with `_error: "SPE query failed"`; the proxy logs `gateway answered 503`                                                                                         | The workspace could not write its `SpeEvent` for the query, so its gateway answered nothing (ADR-100, fail closed); `spe-ingest` logs `not recorded, not answered`                                                                       | Check Neo4j in that group (`az container logs --container-name neo4j`); the next query is recorded again once it answers                                                                     |
+| The proxy logs `gateway answered 403`                                                                                                                                                              | `refused` in the answer names the rule the coordinator should have applied first; `only the coordinator's certificate is accepted` means the proxy presented another certificate than the one `--coordinator-cert` signed                | The first: a bug in the coordinator, report it. The second: the proxy's `NEO4J_SPE_CLIENT_*` settings                                                                                        |
+| The proxy logs `has no gateway configured and SPE_DIRECT_BOLT is off`                                                                                                                              | A workspace without `NEO4J_SPE<n>_GATEWAY_URL` while the direct path is off                                                                                                                                                              | Set the URL (`https://<fqdn>:8443`), or `SPE_DIRECT_BOLT=true` until it is                                                                                                                   |
 
 ## Related
 

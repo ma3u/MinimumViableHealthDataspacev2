@@ -104,7 +104,8 @@ runs the template's Cypher on every SPE. Until 2026-10-30 that path merged the
 answers without k-anonymity, so an age group of one person left as `count: 1`,
 and a question asked of one SPE listed groups of one patient too. Every `/nlq`
 answer, from one SPE or from several, and `/federated/query` now share
-`services/neo4j-proxy/src/k-anonymity.ts`:
+`packages/query-rules/src/k-anonymity.ts`, which each workspace's gateway
+masks with too (ADR-100 decision 2):
 
 - An answer that does not read persons (no `Patient`, `OMOPPerson` or clinical
   label, including inside the Art. 71 label expression `(Patient)&!OptedOut`)

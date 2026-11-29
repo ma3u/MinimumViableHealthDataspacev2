@@ -157,7 +157,7 @@ Cada grupo tiene tres contenedores, construidos a partir de
 - **`spe-unlock`** (contenedor de inicialización): realiza la atestación con
   `kbs-client` compilado con la función `snp-attester`, obtiene la clave y
   descifra el extracto en el volumen `emptyDir` `work`.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L133) y 4 GiB, almacén en el volumen
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L142) y 4 GiB, almacén en el volumen
   `emptyDir` `neo4j-data`, Bolt con TLS obligatorio, HTTP desactivado. Neo4j es
   **un espacio de trabajo por permiso, no un almacén de larga duración**
   ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision), decisión 3): guarda los datos solo en memoria y en almacenamiento
@@ -204,10 +204,10 @@ clave; 2 significa que una base de datos o Trustee no respondió.
    `GET /federated/stats`).
 4. **Controles de salida antes de que salga nada.** Los grupos menores que k se
    descartan y las celdas por debajo de k pasan a ser `<k`, con k = 5
-   ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L94),
-   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/k-anonymity.ts));
+   ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L138),
+   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/k-anonymity.ts));
    se excluyen los pacientes que han ejercido la autoexclusión
-   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/opt-out.ts)).
+   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/opt-out.ts)).
 5. **Solo vuelven agregados** a la UI, a través del proxy.
 
 **El registro de auditoría.** El proxy lee los eventos de cada espacio de

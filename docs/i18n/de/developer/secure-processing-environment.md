@@ -153,7 +153,7 @@ Jede Gruppe hat drei Container, gebaut aus
 - **`spe-unlock`** (Init-Container): attestiert mit `kbs-client`, gebaut mit dem
   Feature `snp-attester`, holt den Schlüssel und entschlüsselt den Extrakt in das
   `emptyDir`-Volume `work`.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L133) und 4 GiB, Speicher im
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L142) und 4 GiB, Speicher im
   `emptyDir`-Volume `neo4j-data`, Bolt mit verpflichtendem TLS, HTTP aus. Neo4j ist
   **ein Workspace je Datengenehmigung, kein langlebiger Speicher** ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision), Entscheidung 3): Es
   hält die Daten nur im Arbeitsspeicher und auf flüchtigem Speicher innerhalb der TEE.
@@ -195,10 +195,10 @@ dass eine Datenbank oder der Trustee nicht geantwortet hat.
    Workspaces über Bolt mit TLS (`POST /federated/query`,
    `GET /federated/stats`).
 4. **Ausgabeprüfungen, bevor etwas hinausgeht.** Gruppen kleiner als k werden
-   verworfen, und Zellen unter k werden zu `<k`, mit k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L94),
-   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/k-anonymity.ts));
+   verworfen, und Zellen unter k werden zu `<k`, mit k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L138),
+   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/k-anonymity.ts));
    Personen mit Widerspruch werden ausgeschlossen
-   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/opt-out.ts)).
+   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/opt-out.ts)).
 5. **Nur Aggregate kommen zurück** zur UI, über den Proxy.
 
 **Der Audit-Trail.** Der Proxy liest jede Minute die Ereignisse jedes Workspaces und
