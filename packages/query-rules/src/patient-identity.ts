@@ -60,6 +60,11 @@ const isClinical = (inside: string) =>
 const isMapping = (inside: string) =>
   relTypes(inside).some((t) => t === "MAPPED_TO");
 
+/** The text with every regular-expression character taken literally. */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export interface IdentityOptions {
   /** Treat a node with no label as a possible patient (the SPE paths). */
   unlabelledAsPerson?: boolean;
@@ -130,15 +135,20 @@ export function patientIdentityRead(
   const vars = personVariables(cypher, opts);
   const returns = finalReturnBodies(text);
   for (const v of vars) {
-    const at = `(?<![\\w.$])${v}`;
+    // a name matched [A-Za-z_]\w*, so it holds no pattern character; it is
+    // escaped all the same, since it comes from the caller's text
+    const name = escapeRegExp(v);
+    const at = `(?<![\\w.$])${name}`;
     const naming = new RegExp(`${at}\\s*\\.\\s*(${NAMING_PROPS})\\b`, "i").exec(
       text,
     );
     if (naming) return `${v}.${naming[1]} says who a patient is`;
-    if (new RegExp(`\\b(?:id|elementId)\\s*\\(\\s*${v}\\s*\\)`, "i").test(text))
+    if (
+      new RegExp(`\\b(?:id|elementId)\\s*\\(\\s*${name}\\s*\\)`, "i").test(text)
+    )
       return `the id of ${v}'s record says which patient it is`;
     if (
-      new RegExp(`properties\\s*\\(\\s*${v}\\s*\\)|${at}\\s*\\{`, "i").test(
+      new RegExp(`properties\\s*\\(\\s*${name}\\s*\\)|${at}\\s*\\{`, "i").test(
         text,
       )
     )
@@ -151,7 +161,7 @@ export function patientIdentityRead(
       if (dating) return `${v}.${dating[1]} returned as it is`;
       // the whole node: `RETURN p`, `collect(p)`; counting it returns a number
       const bare = ret.replace(
-        new RegExp(`count\\s*\\(\\s*(?:DISTINCT\\s+)?${v}\\s*\\)`, "gi"),
+        new RegExp(`count\\s*\\(\\s*(?:DISTINCT\\s+)?${name}\\s*\\)`, "gi"),
         "",
       );
       if (
