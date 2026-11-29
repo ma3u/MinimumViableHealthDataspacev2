@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 
-**Status:** Proposed (2026-11-29). Options chosen by the maintainer on 2026-11-29; the text awaits acceptance.
+**Status:** Accepted (2026-11-29).
 **Amends:** [ADR-100](ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md) decision 2, the sentence "Bolt then listens only inside the group (`localhost`), so the gateway is the one way in", and step 4 of its order of the work. It is not edited.
 **Relates to:** [ADR-073](ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md), [ADR-095](ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md), [ADR-105](ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md), [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md)
 **Tracks:** [#1236](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1236) (ADR-100 step 4)
