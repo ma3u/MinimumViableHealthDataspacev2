@@ -1,7 +1,9 @@
 # ---------------------------------------------------------------------------
 # Protocol Compliance — Health Dataspace v2
 # ---------------------------------------------------------------------------
-# Runs DSP 2025-1 TCK, DCP v1.0, and EHDS domain compliance tests.
+# Runs the hub's own DSP 2025-1, DCP v1.0 and EHDS domain checks, and the
+# Eclipse DSP and DCP TCKs against the hub's control plane, IdentityHub and
+# IssuerService.
 #
 # Triggers:
 #   - nightly.yml, once a night when main changed (ADR-074, #847). It used to
@@ -143,10 +145,12 @@ jobs:
           retention-days: 1
 
   # -----------------------------------------------------------------------
-  # DSP 2025-1 Technology Compatibility Kit
+  # The hub's own DSP 2025-1 checks (scripts/run-ehds-dataspace-checks.sh).
+  # Not the Eclipse TCK, which is the job eclipse-dsp-tck below; named so no
+  # report calls them the TCK (#971).
   # -----------------------------------------------------------------------
-  dsp-tck:
-    name: DSP 2025-1 TCK
+  dataspace-checks:
+    name: EHDS dataspace checks (DSP 2025-1)
     runs-on: ubuntu-latest
     # 25, not 15: the identity layer seed (#710) adds the issuer restart and
     # credential issuance, about five minutes on a standard runner.
@@ -247,21 +251,21 @@ jobs:
           EDC_ISSUER_URL=http://localhost:10013/api/admin \
             bash scripts/seed-identity-layer.sh
 
-      - name: Run DSP TCK
+      - name: Run the dataspace checks
         run: |
           chmod +x scripts/run-ehds-dataspace-checks.sh
-          REPORT_DIR=${{ env.REPORT_DIR }}/dsp-tck \
+          REPORT_DIR=${{ env.REPORT_DIR }}/dataspace-checks \
           KEYCLOAK_URL=http://localhost:8080 \
           EDC_MANAGEMENT_URL=http://localhost:11003/api/mgmt \
             ./scripts/run-ehds-dataspace-checks.sh
         continue-on-error: true
 
-      - name: Upload TCK results
+      - name: Upload the results
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: dsp-tck-results
-          path: test-results/dsp-tck/
+          name: dataspace-checks-results
+          path: test-results/dataspace-checks/
           retention-days: 30
 
       - name: Stop infrastructure
@@ -968,7 +972,7 @@ jobs:
     name: Compliance Report
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [dsp-tck, dcp-compliance, ehds-compliance, bruno-api]
+    needs: [dataspace-checks, dcp-compliance, ehds-compliance, bruno-api]
     if: always() && (github.event_name != 'workflow_dispatch' || inputs.target == 'local')
     steps:
       - uses: actions/checkout@v7
@@ -985,7 +989,7 @@ jobs:
           echo "| Suite | Status |" >> compliance-report.md
           echo "| ----- | ------ |" >> compliance-report.md
 
-          for suite in dsp-tck-results dcp-compliance-results ehds-compliance-results bruno-api-results; do
+          for suite in dataspace-checks-results dcp-compliance-results ehds-compliance-results bruno-api-results; do
             if [ -d "test-results/${suite}" ]; then
               latest=$(ls -t test-results/${suite}/*.json 2>/dev/null | head -1) || true
               if [ -n "$latest" ]; then

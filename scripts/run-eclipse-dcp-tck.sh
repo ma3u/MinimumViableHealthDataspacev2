@@ -30,7 +30,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPORT_DIR="${REPORT_DIR:-$ROOT/test-results/dcp-tck-official}"
 read -r -a PACKAGES <<<"${PACKAGES:-presentation.cs issuance.cs issuance.issuer}"
-export DCP_TCK_VERSION="${DCP_TCK_VERSION:-1.2.2}"
+# The release pinned in docker-compose.dcp-tck.yml (#971), unless overridden.
+DCP_TCK_VERSION="${DCP_TCK_VERSION:-$(sed -n 's/.*dcp-tck-runtime:${DCP_TCK_VERSION:-\([^}]*\)}.*/\1/p' "$ROOT/docker-compose.dcp-tck.yml")}"
+[ -n "$DCP_TCK_VERSION" ] || { echo "No dcp-tck version in docker-compose.dcp-tck.yml" >&2; exit 2; }
+export DCP_TCK_VERSION
 export DCP_TCK_CORRELATION_ID="${DCP_TCK_CORRELATION_ID:-mvhd-dcp-tck}"
 COMPOSE=(docker compose -f "$ROOT/docker-compose.dcp-tck.yml")
 

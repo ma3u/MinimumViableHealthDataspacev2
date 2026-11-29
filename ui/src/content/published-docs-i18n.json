@@ -207,22 +207,22 @@
     },
     "developer/api-integration-tests": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Integrationstests über die APIs",
         "summary": "Die Bruno-Sammlung und die Datenraum-, Identitäts- und Domänenprüfungen: was jede abdeckt, wie Sie sie ausführen und ob sie aktuell ist, mit gemessenen Zahlen."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Tests d’intégration par les API",
         "summary": "La collection Bruno et les contrôles de l’espace de données, de l’identité et du domaine : ce que couvre chacun, comment l’exécuter et s’il est à jour, avec des chiffres mesurés."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Integratietests via de API's",
         "summary": "De Bruno-collectie en de controles voor de dataspace, de identiteit en het domein: wat elke suite dekt, hoe u die uitvoert en of ze actueel is, met gemeten getallen."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Pruebas de integración a través de las API",
         "summary": "La colección de Bruno y las comprobaciones del espacio de datos, de identidad y del dominio: qué cubre cada una, cómo ejecutarla y si está al día, con cifras medidas."
       }

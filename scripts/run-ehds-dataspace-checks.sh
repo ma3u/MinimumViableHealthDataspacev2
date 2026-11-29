@@ -42,7 +42,7 @@ KEYCLOAK_URL="${KEYCLOAK_URL:-http://keycloak:8080}"
 REALM="${KEYCLOAK_REALM:-edcv}"
 CLIENT_ID="${EDC_CLIENT_ID:-admin}"
 CLIENT_SECRET="${EDC_CLIENT_SECRET:-edc-v-admin-secret}"
-REPORT_DIR="${REPORT_DIR:-test-results/dsp-tck}"
+REPORT_DIR="${REPORT_DIR:-test-results/dataspace-checks}"
 
 # Participant slugs (resolved to UUID context IDs at runtime)
 PARTICIPANT_SLUGS=("alpha-klinik" "pharmaco" "medreg")
@@ -792,7 +792,7 @@ write_report() {
   log "Writing report to ${REPORT_FILE}"
   {
     echo "{"
-    echo "  \"suite\": \"DSP 2025-1 TCK\","
+    echo "  \"suite\": \"EHDS dataspace checks (DSP 2025-1)\","
     echo "  \"version\": \"1.0.0\","
     echo "  \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\","
     echo "  \"deployment\": \"health-dataspace-v2\","

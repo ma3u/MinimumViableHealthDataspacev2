@@ -174,7 +174,7 @@ PLAYWRIGHT_BASE_URL=http://localhost:3003 npm run test:e2e  # JAD stack
 ### Protocol Compliance
 
 ```bash
-./scripts/run-ehds-dataspace-checks.sh     # EHDS dataspace checks (not a TCK, see #338)
+./scripts/run-ehds-dataspace-checks.sh     # EHDS dataspace checks (not a TCK; run-eclipse-dsp-tck.sh is)
 ./scripts/run-ehds-identity-checks.sh   # EHDS identity checks (not a TCK)
 ./scripts/run-ehds-tests.sh  # EHDS domain
 ```
@@ -217,7 +217,7 @@ The Playwright specs the change can break, picked by `scripts/select-e2e-specs.s
 
 ### nightly.yml: once a night when main changed
 
-Vitest with coverage, every Playwright spec (WCAG 2.2 AA and the OWASP/BSI checks included) against the demo graph, spec 19 against the published GitHub Pages site, Lighthouse, and `compliance.yml`: DSP 2025-1 TCK, DCP v1.0 and EHDS domain tests against the full JAD stack on EDC 1.0 ([ADR-074](ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)). A failing suite opens the "Nightly suites failed" issue; no step has `continue-on-error` ([ADR-079](ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)).
+Vitest with coverage, every Playwright spec (WCAG 2.2 AA and the OWASP/BSI checks included) against the demo graph, spec 19 against the published GitHub Pages site, Lighthouse, and `compliance.yml`: the hub's own DSP 2025-1, DCP v1.0 and EHDS domain checks against the full JAD stack on EDC 1.0, and the Eclipse DSP and DCP TCKs ([ADR-074](ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)). A failing suite opens the "Nightly suites failed" issue; no step has `continue-on-error` ([ADR-079](ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)).
 
 ## Latest Reports
 
