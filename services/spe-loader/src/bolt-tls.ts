@@ -2,7 +2,11 @@ import { createPrivateKey } from "node:crypto";
 import { chmodSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { UnlockOutcome } from "./load.js";
-import { newBoltKey, selfSignedCertificate } from "./x509.js";
+import {
+  newBoltKey,
+  selfSignedCertificate,
+  selfSignedClientCertificate,
+} from "./x509.js";
 
 // ---------------------------------------------------------------------------
 // The workspace's Bolt TLS directory, from the key Trustee released
@@ -121,6 +125,74 @@ export function throwawayBoltTls(now: Date = new Date()): {
   return { privateKeyPem, certificatePem };
 }
 
+// ---- who may connect to Bolt (ADR-106) ------------------------------------
+//
+// Neo4j's Bolt SSL policy reads every certificate in <bolt-tls>/trusted. With
+// client_auth OPTIONAL or REQUIRE it accepts a client certificate that chains
+// to one of them and, the JVM checks this, whose extendedKeyUsage allows
+// clientAuth. Two go there:
+//
+//   - spe-ca.crt: the SPE CA, for the coordinator's certificate
+//     (sign-coordinator-cert.sh). A workspace's server certificate from the
+//     same CA carries serverAuth only and is refused as a client.
+//   - loader.crt: a self-signed client certificate spe-unlock makes on this
+//     boot for the loaders inside the group (spe-ingest, its gateway). Its
+//     key goes to <loader-tls>, an in-memory volume only spe-unlock and
+//     spe-ingest mount; nothing of it outlives the group. It is not a CA, so
+//     nothing chains to it.
+
+/** The SPE CA as PEM, from SPE_BOLT_CLIENT_CA (the PEM or base64 of it). */
+export function speCaFromEnv(value: string | undefined): string {
+  const v = (value ?? "").trim();
+  if (!v) throw new Error("SPE_BOLT_CLIENT_CA is not set");
+  const pem = v.startsWith("-----BEGIN")
+    ? v
+    : Buffer.from(v, "base64").toString("utf8");
+  if (!pem.includes("-----BEGIN CERTIFICATE"))
+    throw new Error("SPE_BOLT_CLIENT_CA is not a PEM certificate");
+  return pem.endsWith("\n") ? pem : `${pem}\n`;
+}
+
+/**
+ * Writes the trusted directory (spe-ca.crt, loader.crt, 0644) under
+ * `boltDir` and the loader's key (0600) and certificate under `loaderDir`.
+ * A new key on every call. Returns the paths written, never a key.
+ */
+export function writeLoaderTls(
+  boltDir: string,
+  loaderDir: string,
+  speCaPem: string,
+  now: Date = new Date(),
+): string[] {
+  const key = newBoltKey();
+  try {
+    const cert = selfSignedClientCertificate(
+      key,
+      {
+        organizationalUnit: "SPE workspaces",
+        commonName: "spe-ingest (this boot)",
+      },
+      { now },
+    );
+    const trusted = join(boltDir, "trusted");
+    mkdirSync(trusted, { recursive: true });
+    mkdirSync(loaderDir, { recursive: true });
+    const out: Array<[string, string | Buffer, number]> = [
+      [join(trusted, "spe-ca.crt"), speCaPem, 0o644],
+      [join(trusted, "loader.crt"), cert, 0o644],
+      [join(loaderDir, "client.crt"), cert, 0o644],
+      [join(loaderDir, "client.key"), key, 0o600],
+    ];
+    for (const [path, content, mode] of out) {
+      writeFileSync(path, content, { mode });
+      chmodSync(path, mode);
+    }
+    return out.map(([path]) => path);
+  } finally {
+    key.fill(0);
+  }
+}
+
 export interface SettledBoltTls {
   /** True when the workspace got its key from Trustee and presents its certificate. */
   attested: boolean;
@@ -153,16 +225,34 @@ export function settleBoltTls(
   opts: {
     dir: string;
     certificateFile: string;
+    /** With the SPE CA: also the trusted directory and the loader's certificate (ADR-106). */
+    loader?: { dir: string; speCaPem: string };
     now?: Date;
     log?: (msg: string) => void;
   },
 ): SettledBoltTls {
   const log = opts.log ?? (() => undefined);
+  // Attested or not: a refused workspace's spe-ingest must still reach its
+  // Neo4j to record the refusal.
+  const loader = () => {
+    if (!opts.loader) return [];
+    const paths = writeLoaderTls(
+      opts.dir,
+      opts.loader.dir,
+      opts.loader.speCaPem,
+      opts.now,
+    );
+    log(
+      `Bolt client certificates: Neo4j trusts the SPE CA and this boot's loader certificate (${opts.dir}/trusted); its key is in ${opts.loader.dir}`,
+    );
+    return paths;
+  };
   if (result.tlsKey) {
     const written = writeBoltTls(opts.dir, {
       privateKeyPem: result.tlsKey,
       certificateFile: opts.certificateFile,
     });
+    loader();
     log(
       `Bolt TLS: the key Trustee released and the workspace's certificate are in ${opts.dir}`,
     );
@@ -189,6 +279,7 @@ export function settleBoltTls(
     };
   }
   const written = writeBoltTls(opts.dir, throwawayBoltTls(opts.now));
+  loader();
   log(
     "Bolt TLS: no key from Trustee; Neo4j starts empty with a throwaway self-signed certificate, which the proxy does not trust (ADR-105)",
   );

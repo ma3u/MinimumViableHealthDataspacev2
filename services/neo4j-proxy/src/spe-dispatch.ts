@@ -7,16 +7,13 @@ import {
   NEO4J_SPE2_GATEWAY_URL,
   NEO4J_SPE_CA_CERT,
   NEO4J_SPE_CA_FILE,
-  NEO4J_SPE_CLIENT_CERT,
-  NEO4J_SPE_CLIENT_CERT_FILE,
-  NEO4J_SPE_CLIENT_KEY,
-  NEO4J_SPE_CLIENT_KEY_FILE,
   SPE_DIRECT_BOLT,
   SPE_GATEWAY_TIMEOUT_MS,
 } from "./config.js";
 import { readSession, type SpeTarget } from "./db.js";
 import { federationTxConfig } from "./federation-query.js";
 import { secondaryUseSession } from "./opt-out.js";
+import { coordinatorPems } from "./spe-client-cert.js";
 
 // ---------------------------------------------------------------------------
 // How the coordinator asks one SPE (ADR-100 decision 2, #1236)
@@ -86,14 +83,13 @@ export const DEFAULT_DISPATCH: DispatchConfig = {
   tls: () => {
     if (tlsCache) return tlsCache;
     const ca = pem(NEO4J_SPE_CA_CERT, NEO4J_SPE_CA_FILE);
-    const key = pem(NEO4J_SPE_CLIENT_KEY, NEO4J_SPE_CLIENT_KEY_FILE);
-    const cert = pem(NEO4J_SPE_CLIENT_CERT, NEO4J_SPE_CLIENT_CERT_FILE);
-    if (!ca || !key || !cert)
+    const client = coordinatorPems();
+    if (!ca || !client)
       throw new GatewayError(
         null,
         "a gateway needs NEO4J_SPE_CA_CERT and the coordinator's client key and certificate (NEO4J_SPE_CLIENT_KEY_FILE, NEO4J_SPE_CLIENT_CERT_FILE)",
       );
-    tlsCache = { ca, key, cert };
+    tlsCache = { ca, key: client.key, cert: client.cert };
     return tlsCache;
   },
   timeoutMs: SPE_GATEWAY_TIMEOUT_MS,

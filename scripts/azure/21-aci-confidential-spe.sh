@@ -31,6 +31,12 @@ set -euo pipefail
 #        federation coordinator", clientAuth only) into
 #        ${SPE_STATE_DIR}/coordinator/client.crt. No Azure call. The request
 #        is made where the key will live; the key never comes here (ADR-100).
+#   --bolt-client-auth OPTIONAL|REQUIRE
+#        Neo4j's Bolt client_auth for the next --policy (ADR-106), kept in
+#        state.env; OPTIONAL until then. REQUIRE is refused while
+#        mvhd-neo4j-proxy has no NEO4J_SPE_CLIENT_KEY[_FILE] and
+#        NEO4J_SPE_CLIENT_CERT[_FILE]: the proxy would be cut off from every
+#        workspace, and with it the spe chain's sync.
 #   --policy
 #        passwords, `az confcom acipolicygen` per group; prints each policy
 #        hash (SHA-256 of the ccePolicy = SEV-SNP HOST_DATA), records it on
@@ -75,6 +81,15 @@ set -euo pipefail
 #   https://<fqdn>:8443, SPE_DIRECT_BOLT=false); until then it asks the
 #   workspaces over Bolt as before, which stays open on 7687 (the proxy's
 #   sync, imports and status reads need it).
+#
+# Rollout of ADR-106 (Bolt requires the coordinator's client certificate),
+# after the gateway rollout: the groups above already trust the SPE CA for
+# Bolt clients, with client_auth OPTIONAL, and each boot's loader certificate.
+#   1. the Key Vault step: the proxy presents the coordinator's certificate
+#   2. --check: SPE-1 and SPE-2 answer the proxy (attested, not unattested)
+#   3. --bolt-client-auth REQUIRE --policy --workspaces
+#   4. --check
+#   Back: --bolt-client-auth OPTIONAL --policy --workspaces.
 #
 # Idempotent: every phase can run again. Needs a fresh `az login` (one hour)
 # and the PIM role rol-ssg-prd-project_owner (identities, role assignments,
@@ -682,6 +697,29 @@ coordinator_cert() {
   echo "  The key stays where the request was made. The proxy gets both in the Key Vault step."
 }
 
+# ── --bolt-client-auth ──────────────────────────────────────────────────────
+# REQUIRE before the proxy presents the coordinator's certificate would cut
+# the federation and the spe chain's sync off at once (ADR-106). The check
+# reads the names of the proxy's settings, never a value.
+bolt_client_auth() {
+  local v="$1" names n
+  case "$v" in OPTIONAL | REQUIRE) ;; *) err "--bolt-client-auth takes OPTIONAL or REQUIRE"; exit 2 ;; esac
+  log "Phase 21 --bolt-client-auth ${v}: Neo4j's Bolt client_auth for the next --policy (ADR-106)"
+  if [ "$v" = REQUIRE ]; then
+    names="$(az containerapp show -n "$NEO4J_PROXY_APP" -g "$RG" \
+      --query "properties.template.containers[0].env[].name" -o tsv 2>/dev/null || true)"
+    for n in NEO4J_SPE_CLIENT_KEY NEO4J_SPE_CLIENT_CERT; do
+      if ! grep -qxE "${n}(_FILE)?" <<<"$names"; then
+        err "${NEO4J_PROXY_APP} has no ${n} or ${n}_FILE: with REQUIRE it could reach no workspace."
+        err "Give the proxy the coordinator's client certificate first (the Key Vault step), then --check."
+        exit 1
+      fi
+    done
+  fi
+  state_set SPE_BOLT_CLIENT_AUTH "$v"
+  ok "SPE_BOLT_CLIENT_AUTH=${v}; it takes effect with --policy --workspaces (a new policy hash)"
+}
+
 # ── --policy ────────────────────────────────────────────────────────────────
 # The secret volume carries the certificate and the password, never the
 # private key: Trustee releases that to the attested workspace (ADR-105).
@@ -709,13 +747,14 @@ params_file() {  # params_file <n> <file> <with-secrets:0|1>
     --arg trustee "https://${TRUSTEE_FQDN}" --arg registry "$ACR_LOGIN_SERVER" --arg pull "$pid" \
     --arg cert "$(base64 <"${tls}/public.crt" | tr -d '\n')" \
     --arg fedca "$(base64 <"${SPE_CA_DIR}/ca.crt" | tr -d '\n')" \
+    --arg clientauth "${SPE_BOLT_CLIENT_AUTH:-OPTIONAL}" \
     --arg auth "${auth:-cGxhY2Vob2xkZXI=}" --arg pw "${pwb:-cGxhY2Vob2xkZXI=}" \
     '{"$schema":"https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
       contentVersion:"1.0.0.0",
       parameters:{name:{value:$name},location:{value:$location},speNumber:{value:$n},
         loaderImage:{value:$loader},neo4jImage:{value:$neo4j},dnsLabel:{value:$dns},
         trusteeUrl:{value:$trustee},registryServer:{value:$registry},pullIdentity:{value:$pull},
-        boltTlsCert:{value:$cert},federationCaCert:{value:$fedca},
+        boltTlsCert:{value:$cert},federationCaCert:{value:$fedca},boltClientAuth:{value:$clientauth},
         neo4jAuth:{value:$auth},neo4jPassword:{value:$pw}}}' >"$out"
   chmod 600 "$out"
 }
@@ -874,7 +913,8 @@ check() {
   local n g tls
   log "Phase 21 --check"
   echo "  state: ${STATE}"
-  grep -E '^(TRUSTEE_FQDN|SPE[12]_POLICY_HASH|SPE[12]_LOADER_IMAGE|KBS_CLIENT_ACI_DIGEST)=' "$STATE" | sed 's/^/    /' || true
+  grep -E '^(TRUSTEE_FQDN|SPE[12]_POLICY_HASH|SPE[12]_LOADER_IMAGE|KBS_CLIENT_ACI_DIGEST|SPE_BOLT_CLIENT_AUTH)=' "$STATE" | sed 's/^/    /' || true
+  echo "  Bolt client_auth for the next --policy: ${SPE_BOLT_CLIENT_AUTH:-OPTIONAL} (ADR-106)"
   echo "  ${NEO4J_PROXY_APP} ingress external: $(az containerapp show -n "$NEO4J_PROXY_APP" -g "$RG" \
     --query properties.configuration.ingress.external -o tsv 2>/dev/null || echo unknown) (expected false: 04-edc-services.sh creates it internal)"
   if az containerapp show -n "$TRUSTEE_APP" -g "$RG" -o none 2>/dev/null; then
@@ -953,8 +993,8 @@ force_refusal() {  # force_refusal <n> <on|off>
 
 # ── arguments ───────────────────────────────────────────────────────────────
 DO_TRUSTEE=0 DO_EXTRACTS=0 DO_TLS=0 DO_POLICY=0 DO_WORKSPACES=0 DO_WIRE=0 DO_UNWIRE=0 DO_CHECK=0
-REKEY=0 REKEY_TLS=0 RV="" REFUSE="" END_REFUSAL="" COORDINATOR_CSR=""
-usage() { sed -n '3,78p' "${BASH_SOURCE[0]}"; exit 2; }
+REKEY=0 REKEY_TLS=0 RV="" REFUSE="" END_REFUSAL="" COORDINATOR_CSR="" CLIENT_AUTH=""
+usage() { sed -n '3,93p' "${BASH_SOURCE[0]}"; exit 2; }
 [ $# -gt 0 ] || usage
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -965,6 +1005,7 @@ while [ $# -gt 0 ]; do
     --tls-keys) DO_TLS=1 ;;
     --rekey-tls) REKEY_TLS=1 ;;
     --coordinator-cert) COORDINATOR_CSR="${2:?--coordinator-cert needs the request file}"; shift ;;
+    --bolt-client-auth) CLIENT_AUTH="${2:?--bolt-client-auth needs OPTIONAL or REQUIRE}"; shift ;;
     --policy) DO_POLICY=1 ;;
     --workspaces) DO_WORKSPACES=1 ;;
     --wire-proxy) DO_WIRE=1 ;;
@@ -982,6 +1023,7 @@ if [ "$DO_TRUSTEE" = 1 ]; then trustee "$RV"; fi
 if [ "$DO_EXTRACTS" = 1 ]; then extracts "$REKEY"; fi
 if [ "$DO_TLS" = 1 ]; then tls_keys "$REKEY_TLS"; fi
 if [ -n "$COORDINATOR_CSR" ]; then coordinator_cert "$COORDINATOR_CSR"; fi
+if [ -n "$CLIENT_AUTH" ]; then bolt_client_auth "$CLIENT_AUTH"; fi
 if [ "$DO_POLICY" = 1 ]; then policy; fi
 if [ "$DO_WORKSPACES" = 1 ]; then workspaces; fi
 if [ "$DO_UNWIRE" = 1 ]; then unwire_proxy; fi

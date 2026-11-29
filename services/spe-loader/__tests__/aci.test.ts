@@ -276,6 +276,48 @@ describe("the workspace template (ADR-105)", () => {
     });
   });
 
+  it("Bolt asks for a client certificate and trusts only what spe-unlock wrote (ADR-106)", () => {
+    // OPTIONAL until the rollout switches it; REQUIRE is the other value.
+    expect(template.parameters.boltClientAuth).toMatchObject({
+      allowedValues: ["OPTIONAL", "REQUIRE"],
+      defaultValue: "OPTIONAL",
+    });
+    expect(env(neo4jC, "NEO4J_dbms_ssl_policy_bolt_client__auth")).toBe(
+      "[parameters('boltClientAuth')]",
+    );
+    // <base directory>/trusted, in the in-memory bolt-tls volume.
+    expect(env(neo4jC, "NEO4J_dbms_ssl_policy_bolt_trusted__dir")).toBe(
+      "trusted",
+    );
+    // spe-unlock gets the SPE CA as a measured value and writes the loader's
+    // key into loader-tls, which only it and spe-ingest mount.
+    const c = unlockC.command;
+    expect(c[c.indexOf("--loader-tls") + 1]).toBe("/loader-tls");
+    expect(env(unlockC, "SPE_BOLT_CLIENT_CA")).toBe(
+      "[parameters('federationCaCert')]",
+    );
+    expect(
+      group.volumes.find((v: { name: string }) => v.name === "loader-tls"),
+    ).toEqual({ name: "loader-tls", emptyDir: {} });
+    expect(mount(unlockC, "loader-tls")).toEqual({
+      name: "loader-tls",
+      mountPath: "/loader-tls",
+    });
+    const ingestC = byName("spe-ingest");
+    expect(mount(ingestC, "loader-tls")).toEqual({
+      name: "loader-tls",
+      mountPath: "/loader-tls",
+      readOnly: true,
+    });
+    expect(mount(neo4jC, "loader-tls")).toBeUndefined();
+    expect(env(ingestC, "WORKSPACE_NEO4J_CLIENT_CERT_FILE")).toBe(
+      "/loader-tls/client.crt",
+    );
+    expect(env(ingestC, "WORKSPACE_NEO4J_CLIENT_KEY_FILE")).toBe(
+      "/loader-tls/client.key",
+    );
+  });
+
   it("NEO4J_AUTH_PATH reads the password where it is, in the secret volume", () => {
     expect(env(neo4jC, "NEO4J_AUTH_PATH")).toBe("/secrets/neo4j-auth");
     expect(env(neo4jC, "NEO4J_server_bolt_tls__level")).toBe("REQUIRED");
