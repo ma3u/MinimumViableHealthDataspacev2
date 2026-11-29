@@ -39,10 +39,12 @@ import {
 // way: the workspace records the refusal and holds none of the permit's data.
 //
 // unlock can also fetch the workspace's Bolt server key, default/spe-<n>/
-// tls-key (ADR-100 decision 3), with the same token. Nothing passes
-// tlsKeyPath yet: without that key Neo4j cannot start, and a workspace whose
-// attestation was refused must still be able to record and show the refusal
-// (ADR-069 decision 1), which is open in #1236.
+// tls-key (ADR-100 decision 3), with the same token. `spe-loader unlock
+// --bolt-tls` (the ACI init container) asks for it and hands the result to
+// settleBoltTls (bolt-tls.ts): the key goes into Neo4j's Bolt directory, or,
+// when none came, a throwaway key does and the data does not, so Neo4j
+// starts empty and the proxy records the workspace as unattested
+// (ADR-105 decision 3).
 
 export interface UnlockOutcome {
   loadId: string;
