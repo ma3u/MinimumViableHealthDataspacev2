@@ -287,7 +287,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[14]",
+      "origin": "facade-sample.json#entry[10]",
       "passed": true,
       "issues": [
         {
@@ -327,94 +327,6 @@
         "address": [
           {
             "city": "Berlin",
-            "country": "DE"
-          }
-        ]
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[15]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Organization",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Organization",
-        "id": "org-lmc-klinisch-laboratorium",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
-          ]
-        },
-        "identifier": [
-          {
-            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
-            "value": "org-lmc-klinisch-laboratorium"
-          }
-        ],
-        "active": true,
-        "type": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
-                "code": "dept",
-                "display": "Hospital Department"
-              }
-            ]
-          }
-        ],
-        "name": "Limburg Medical Centre, Klinisch Laboratorium (fictional)",
-        "address": [
-          {
-            "city": "Maastricht",
-            "country": "NL"
-          }
-        ]
-      }
-    },
-    {
-      "source": "facade",
-      "origin": "facade-sample.json#entry[17]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Organization",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Organization",
-        "id": "loader-org-0001",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
-          ]
-        },
-        "active": true,
-        "type": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
-                "code": "prov",
-                "display": "Healthcare Provider"
-              }
-            ]
-          }
-        ],
-        "name": "Praxis am Park Potsdam (fictional)",
-        "address": [
-          {
-            "city": "Potsdam",
             "country": "DE"
           }
         ]
@@ -463,6 +375,100 @@
           {
             "city": "Berlin",
             "country": "DE"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[33]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-huisartsenpraktijk-maasdal",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-huisartsenpraktijk-maasdal"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ]
+          }
+        ],
+        "name": "Huisartsenpraktijk Maasdal (fictional)",
+        "address": [
+          {
+            "city": "Maastricht",
+            "country": "NL"
+          }
+        ]
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[36]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "org-lmc-klinisch-laboratorium",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
+            "value": "org-lmc-klinisch-laboratorium"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ]
+          }
+        ],
+        "name": "Limburg Medical Centre, Klinisch Laboratorium (fictional)",
+        "address": [
+          {
+            "city": "Maastricht",
+            "country": "NL"
           }
         ]
       }
@@ -563,7 +569,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[9]",
+      "origin": "facade-sample.json#entry[91]",
       "passed": true,
       "issues": [
         {
@@ -575,18 +581,12 @@
       "counted": true,
       "resource": {
         "resourceType": "Organization",
-        "id": "org-huisartsenpraktijk-maasdal",
+        "id": "loader-org-0001",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
           ]
         },
-        "identifier": [
-          {
-            "system": "https://ehds.mabu.red/fhir/sid/care-organization",
-            "value": "org-huisartsenpraktijk-maasdal"
-          }
-        ],
         "active": true,
         "type": [
           {
@@ -599,11 +599,11 @@
             ]
           }
         ],
-        "name": "Huisartsenpraktijk Maasdal (fictional)",
+        "name": "Praxis am Park Potsdam (fictional)",
         "address": [
           {
-            "city": "Maastricht",
-            "country": "NL"
+            "city": "Potsdam",
+            "country": "DE"
           }
         ]
       }

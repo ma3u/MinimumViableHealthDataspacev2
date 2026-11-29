@@ -151,12 +151,20 @@ function displayOf(r: Resource): string | undefined {
 /**
  * Serve the linked nodes and point the records at them, in place. Returns
  * the actor resources, each once, in the order they were first linked.
+ *
+ * Only links that start from one of `resources` count. A link from another
+ * record would serve its actor here, and a patient's own wearable would then
+ * be served as `patientId`'s: the facade sample once gave P2's fitness ring
+ * to P1 that way.
  */
 export function applyCareActors(
   resources: Resource[],
   links: ActorLink[],
   patientId?: string,
 ): Resource[] {
+  const records = new Set(
+    resources.map((r) => `${String(r.resourceType)}/${String(r.id)}`),
+  );
   const actors = new Map<string, Resource>();
   const serve = (label: string, props: Props, extra: Props = {}) => {
     const type = RESOURCE_OF[label];
@@ -171,6 +179,7 @@ export function applyCareActors(
 
   const byRecord = new Map<string, Map<ActorRel, Resource[]>>();
   for (const l of links) {
+    if (!records.has(`${l.type}/${l.id}`)) continue;
     let actor: Resource | undefined;
     if (l.label === "PractitionerRole") {
       const pr = l.practitioner && serve("Practitioner", l.practitioner);
