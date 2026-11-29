@@ -55,6 +55,7 @@ import {
   anonymiseAnswer,
   federatedAnswer,
   isRowLevelAboutPersons,
+  readsPersonData,
   withheldRowLevel,
   type Contribution,
   type KOutcome,
@@ -312,13 +313,18 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
     // see patient identity (#475). The UI says which in X-Patient-Identity;
     // anything but "shown", including no header, is treated as withheld.
     // Across SPEs it is secondary use whoever asks: no header shows it, and a
-    // node with no label counts as a possible patient, as in a workspace.
+    // node with no label counts as a possible patient, as in a workspace. On
+    // one SPE it does too once the query reads persons: in
+    // `MATCH (n)-->(c:Condition) RETURN n.name` the patient has no label
+    // (#1236). A catalogue question reads no person and keeps its nodes.
     const identityShown =
       req.headers["x-patient-identity"] === "shown" && !federated;
     if (
       !identityShown &&
       cypher &&
-      revealsPatientIdentity(cypher, { unlabelledAsPerson: federated })
+      revealsPatientIdentity(cypher, {
+        unlabelledAsPerson: federated || readsPersonData(cypher),
+      })
     ) {
       await auditRefusal({
         participantId: scope?.participantId,
