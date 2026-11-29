@@ -25,6 +25,12 @@ set -euo pipefail
 #        leaves the job (share spe-extracts). The SPE CA here signs it
 #        (spe-tls.sh) into tls-<n>/public.crt. Keeps a key Trustee holds and a
 #        certificate that still fits it; --rekey-tls makes new keys (ADR-105).
+#   --coordinator-cert <request.csr>
+#        sign the coordinator's client certificate for the workspaces'
+#        gateways with the SPE CA here (sign-coordinator-cert.sh: CN "mvhd
+#        federation coordinator", clientAuth only) into
+#        ${SPE_STATE_DIR}/coordinator/client.crt. No Azure call. The request
+#        is made where the key will live; the key never comes here (ADR-100).
 #   --policy
 #        passwords, `az confcom acipolicygen` per group; prints each policy
 #        hash (SHA-256 of the ccePolicy = SEV-SNP HOST_DATA), records it on
@@ -53,6 +59,22 @@ set -euo pipefail
 #   4. --policy
 #   5. --workspaces
 #   6. --check, with one forced refusal (--force-refusal 2, then --end-refusal 2)
+#
+# Rollout of ADR-100 step 4 (the gateway in spe-ingest, port 8443), once, in
+# this order; spe-ingest's command, environment, mounts and group change, so
+# every permit's policy hash changes once more:
+#   1. --trustee                  a loader image with the gateway
+#   2. --extracts --rekey         the per-SPE images FROM it
+#   3. --tls-keys                 keeps the keys and certificates; the CA exists
+#   4. --coordinator-cert <csr>   the coordinator's client certificate
+#   5. --policy                   the SPE CA is in spe-ingest's environment now
+#   6. --workspaces
+#   7. --check
+#   Then the proxy is switched to the gateways, in the Key Vault step that
+#   follows (the client key as a keyvaultref, NEO4J_SPE<n>_GATEWAY_URL =
+#   https://<fqdn>:8443, SPE_DIRECT_BOLT=false); until then it asks the
+#   workspaces over Bolt as before, which stays open on 7687 (the proxy's
+#   sync, imports and status reads need it).
 #
 # Idempotent: every phase can run again. Needs a fresh `az login` (one hour)
 # and the PIM role rol-ssg-prd-project_owner (identities, role assignments,
@@ -244,7 +266,7 @@ csr_on_share() {  # csr_on_share <n>: true when the admin job's request for SPE-
 # Tagged with the commit of what they carry, never :latest (gotcha #6).
 build_images() {
   local tag kdig ldig tdig ctx
-  tag="$(git -C "$REPO_ROOT" log -1 --format=%h -- services/spe-loader trustee neo4j/init-schema.cypher \
+  tag="$(git -C "$REPO_ROOT" log -1 --format=%h -- services/spe-loader packages/query-rules trustee neo4j/init-schema.cypher \
     neo4j/register-fhir-dataset-hdcatap-spe1.cypher neo4j/register-fhir-dataset-hdcatap-spe2.cypher)"
   need "$tag" "the loader's source commit"
 
@@ -268,8 +290,10 @@ build_images() {
   ldig="$(digest_of "$SPE_LOADER_REPO" "$tag")"
   if [ -z "$ldig" ]; then
     workdir; ctx="$WORK/ctx"
-    mkdir -p "$ctx/services/spe-loader" "$ctx/neo4j" "$ctx/trustee"
+    mkdir -p "$ctx/services/spe-loader" "$ctx/packages/query-rules" "$ctx/neo4j" "$ctx/trustee"
     (cd "${REPO_ROOT}/services/spe-loader" && cp -R package.json package-lock.json tsconfig.json tsconfig.build.json src scripts Dockerfile "$ctx/services/spe-loader/")
+    # The gateway's masking and refusals, shared with the proxy (ADR-100 decision 2).
+    (cd "${REPO_ROOT}/packages/query-rules" && cp -R package.json tsconfig.json src "$ctx/packages/query-rules/")
     cp "${REPO_ROOT}/neo4j/init-schema.cypher" "${REPO_ROOT}"/neo4j/register-fhir-dataset-hdcatap-spe[12].cypher "$ctx/neo4j/"
     cp -R "${REPO_ROOT}/trustee/policies" "${REPO_ROOT}/trustee/reference-values-local.json" "${REPO_ROOT}/trustee/workload-local.json" "$ctx/trustee/"
     log "building ${SPE_LOADER_REPO}:${tag} in ACR"
@@ -644,6 +668,20 @@ tls_keys() {
   echo "  Next: $0 --policy, then --workspaces (the template changed, so the policy hashes do)"
 }
 
+# ── --coordinator-cert ──────────────────────────────────────────────────────
+# The workspaces' gateways accept one client: the coordinator, with a
+# certificate from the SPE CA (SPE_GATEWAY_CLIENT_CA, measured). Signing it
+# needs the CA, which is here until ADR-100 moves it to the access body.
+coordinator_cert() {
+  local csr="$1" out="${SPE_STATE_DIR}/coordinator"
+  log "Phase 21 --coordinator-cert: the coordinator's client certificate for the gateways (ADR-100)"
+  [ -s "${SPE_CA_DIR}/ca.key" ] || { err "no SPE CA in ${SPE_CA_DIR}: run --tls-keys first"; exit 1; }
+  "${SCRIPT_DIR}/sign-coordinator-cert.sh" "$SPE_CA_DIR" "$csr" "$out"
+  chmod 700 "$SPE_CA_DIR" "$out"
+  ok "coordinator: ${out}/client.crt, valid until $(openssl x509 -in "${out}/client.crt" -noout -enddate | cut -d= -f2)"
+  echo "  The key stays where the request was made. The proxy gets both in the Key Vault step."
+}
+
 # ── --policy ────────────────────────────────────────────────────────────────
 # The secret volume carries the certificate and the password, never the
 # private key: Trustee releases that to the attested workspace (ADR-105).
@@ -654,6 +692,9 @@ params_file() {  # params_file <n> <file> <with-secrets:0|1>
   loader="$(eval "printf '%s' \"\${SPE${n}_LOADER_IMAGE:-}\"")"
   need "$loader" "SPE${n}_LOADER_IMAGE (run --extracts)"
   [ -s "${tls}/public.crt" ] || { err "no Bolt certificate for SPE-${n} in ${tls}: run --tls-keys"; exit 1; }
+  # The gateway trusts this CA for the coordinator's certificate; it is an
+  # environment value, so it is measured into the policy hash (ADR-100).
+  [ -s "${SPE_CA_DIR}/ca.crt" ] || { err "no SPE CA at ${SPE_CA_DIR}/ca.crt: run --tls-keys"; exit 1; }
   if [ "$secrets" = 1 ]; then
     pw="$(az keyvault secret show --vault-name "$KEY_VAULT_NAME" --name "$(eval "printf '%s' \"\$KV_SPE${n}_NEO4J_PASSWORD\"")" --query value -o tsv)"
     need "$pw" "the Neo4j password of SPE-${n}"
@@ -667,13 +708,15 @@ params_file() {  # params_file <n> <file> <with-secrets:0|1>
     --arg neo4j "${NEO4J_IMAGE}" --arg dns "mvhd-spe-${n}-${SPE_DNS_SUFFIX}" \
     --arg trustee "https://${TRUSTEE_FQDN}" --arg registry "$ACR_LOGIN_SERVER" --arg pull "$pid" \
     --arg cert "$(base64 <"${tls}/public.crt" | tr -d '\n')" \
+    --arg fedca "$(base64 <"${SPE_CA_DIR}/ca.crt" | tr -d '\n')" \
     --arg auth "${auth:-cGxhY2Vob2xkZXI=}" --arg pw "${pwb:-cGxhY2Vob2xkZXI=}" \
     '{"$schema":"https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
       contentVersion:"1.0.0.0",
       parameters:{name:{value:$name},location:{value:$location},speNumber:{value:$n},
         loaderImage:{value:$loader},neo4jImage:{value:$neo4j},dnsLabel:{value:$dns},
         trusteeUrl:{value:$trustee},registryServer:{value:$registry},pullIdentity:{value:$pull},
-        boltTlsCert:{value:$cert},neo4jAuth:{value:$auth},neo4jPassword:{value:$pw}}}' >"$out"
+        boltTlsCert:{value:$cert},federationCaCert:{value:$fedca},
+        neo4jAuth:{value:$auth},neo4jPassword:{value:$pw}}}' >"$out"
   chmod 600 "$out"
 }
 
@@ -742,7 +785,7 @@ workspaces() {
     az deployment group create -g "$RG" -n "spe-${n}-workspace" \
       -f "${SPE_STATE_DIR}/template-spe${n}.json" -p "@$WORK/params.json" -o none
     rm -rf "$WORK"; WORK=""
-    ok "$(group_of "$n"): bolt+s://$(fqdn_of "$n"):7687"
+    ok "$(group_of "$n"): bolt+s://$(fqdn_of "$n"):7687, gateway https://$(fqdn_of "$n"):8443/federated/run"
   done
   echo "  Off hours (ADR-053): run scripts/azure/18-offhours-jobs.sh once more, so id-mvhd-offhours"
   echo "  may stop and start the groups (custom role mvhd-aci-power, nothing else)."
@@ -910,8 +953,8 @@ force_refusal() {  # force_refusal <n> <on|off>
 
 # ── arguments ───────────────────────────────────────────────────────────────
 DO_TRUSTEE=0 DO_EXTRACTS=0 DO_TLS=0 DO_POLICY=0 DO_WORKSPACES=0 DO_WIRE=0 DO_UNWIRE=0 DO_CHECK=0
-REKEY=0 REKEY_TLS=0 RV="" REFUSE="" END_REFUSAL=""
-usage() { sed -n '3,55p' "${BASH_SOURCE[0]}"; exit 2; }
+REKEY=0 REKEY_TLS=0 RV="" REFUSE="" END_REFUSAL="" COORDINATOR_CSR=""
+usage() { sed -n '3,78p' "${BASH_SOURCE[0]}"; exit 2; }
 [ $# -gt 0 ] || usage
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -921,6 +964,7 @@ while [ $# -gt 0 ]; do
     --rekey) REKEY=1 ;;
     --tls-keys) DO_TLS=1 ;;
     --rekey-tls) REKEY_TLS=1 ;;
+    --coordinator-cert) COORDINATOR_CSR="${2:?--coordinator-cert needs the request file}"; shift ;;
     --policy) DO_POLICY=1 ;;
     --workspaces) DO_WORKSPACES=1 ;;
     --wire-proxy) DO_WIRE=1 ;;
@@ -937,6 +981,7 @@ done
 if [ "$DO_TRUSTEE" = 1 ]; then trustee "$RV"; fi
 if [ "$DO_EXTRACTS" = 1 ]; then extracts "$REKEY"; fi
 if [ "$DO_TLS" = 1 ]; then tls_keys "$REKEY_TLS"; fi
+if [ -n "$COORDINATOR_CSR" ]; then coordinator_cert "$COORDINATOR_CSR"; fi
 if [ "$DO_POLICY" = 1 ]; then policy; fi
 if [ "$DO_WORKSPACES" = 1 ]; then workspaces; fi
 if [ "$DO_UNWIRE" = 1 ]; then unwire_proxy; fi

@@ -103,6 +103,9 @@ jobs:
             --cache-to type=registry,ref=${{ env.ACR_LOGIN_SERVER }}/mvhd-ui:buildcache,mode=max \
             --push ./ui
 
+      # Context is the repository root: the proxy builds from
+      # packages/query-rules too (ADR-100 decision 2), and
+      # services/neo4j-proxy/Dockerfile.dockerignore keeps the context small.
       - name: Build & push Neo4j Proxy image
         run: |
           docker buildx build --platform linux/amd64 \
@@ -110,7 +113,8 @@ jobs:
             -t ${{ env.ACR_LOGIN_SERVER }}/mvhd-neo4j-proxy:latest \
             --cache-from type=registry,ref=${{ env.ACR_LOGIN_SERVER }}/mvhd-neo4j-proxy:buildcache \
             --cache-to type=registry,ref=${{ env.ACR_LOGIN_SERVER }}/mvhd-neo4j-proxy:buildcache,mode=max \
-            --push ./services/neo4j-proxy
+            -f services/neo4j-proxy/Dockerfile \
+            --push .
 
       # Matchbox, the validator behind the proxy's $validate, with its IG
       # packages baked in (ADR-097). Tagged with the git tree hash of

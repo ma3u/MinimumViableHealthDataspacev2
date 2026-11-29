@@ -221,8 +221,13 @@ describe("the workspace template (ADR-105)", () => {
     );
     // The secret volume is no longer Neo4j's Bolt directory.
     expect(mount(neo4jC, "secrets")?.mountPath).toBe("/secrets");
-    // Nothing else reaches the key.
-    expect(mount(byName("spe-ingest"), "bolt-tls")).toBeUndefined();
+    // spe-ingest reads it, for the gateway (ADR-100 decision 2), and
+    // cannot change it.
+    expect(mount(byName("spe-ingest"), "bolt-tls")).toEqual({
+      name: "bolt-tls",
+      mountPath: "/bolt-tls",
+      readOnly: true,
+    });
   });
 
   it("spe-unlock asks Trustee for the TLS key and takes the certificate from the secret volume", () => {
@@ -240,6 +245,34 @@ describe("the workspace template (ADR-105)", () => {
     expect(unlockC.securityContext).toEqual({
       runAsUser: 1000,
       runAsGroup: 7474,
+    });
+  });
+
+  it("spe-ingest serves the gateway on the key, with what it trusts in the measured environment (ADR-100)", () => {
+    const ingestC = byName("spe-ingest");
+    const c = ingestC.command;
+    expect(c.slice(0, 2)).toEqual(["spe-loader", "ingest"]);
+    expect(c).toContain("--stay");
+    expect(c[c.indexOf("--gateway") + 1]).toBe("/bolt-tls");
+    // Neo4j's group, so the 0640 key spe-unlock wrote is readable.
+    expect(ingestC.securityContext).toEqual({
+      runAsUser: 1000,
+      runAsGroup: 7474,
+    });
+    // An environment value, not the secret volume: confcom measures it, so
+    // a copy with another CA has another policy hash and gets no key.
+    expect(env(ingestC, "SPE_GATEWAY_CLIENT_CA")).toBe(
+      "[parameters('federationCaCert')]",
+    );
+    expect(template.parameters.federationCaCert.type).toBe("string");
+    expect(env(ingestC, "SPE_GATEWAY_COORDINATOR")).toBe(
+      "mvhd federation coordinator",
+    );
+    expect(Number(env(ingestC, "SPE_GATEWAY_MIN_K"))).toBeGreaterThanOrEqual(5);
+    expect(env(ingestC, "SPE_GATEWAY_PORT")).toBe("8443");
+    expect(group.ipAddress.ports).toContainEqual({
+      protocol: "TCP",
+      port: 8443,
     });
   });
 

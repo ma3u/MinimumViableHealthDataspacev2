@@ -1,0 +1,20 @@
+{
+  "name": "@health-dataspace/query-rules",
+  "version": "0.1.0",
+  "description": "The rules a secondary-use query meets in the coordinator and in each SPE workspace's gateway: read-only Cypher, nothing outside the graph, the Art. 71 opt-out filter, k-anonymity (ADR-100 decision 2, ADR-062)",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

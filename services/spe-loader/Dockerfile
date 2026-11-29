@@ -3,7 +3,8 @@
 # (ADR-068, ADR-069, #774)
 # =============================================================================
 # Build context is the repository root, for neo4j/*.cypher (the schema and the
-# HealthDCAT-AP registrations a workspace gets):
+# HealthDCAT-AP registrations a workspace gets) and packages/query-rules (the
+# masking and refusals of the gateway, shared with the proxy, ADR-100):
 #   docker build -f services/spe-loader/Dockerfile -t mvhd/spe-loader:local .
 #
 # kbs-client comes from KBS_CLIENT_IMAGE:
@@ -19,12 +20,23 @@ FROM ${KBS_CLIENT_IMAGE} AS kbs
 
 # node:22-bookworm-slim
 FROM node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da AS build
-WORKDIR /app
+# The repository's layout (/src/services/spe-loader beside
+# /src/packages/query-rules, the rules the proxy builds from too, ADR-100
+# decision 2): the lockfile names the package by its relative path
+# ../../packages/query-rules, and npm ci fails on any other layout. The
+# runtime gets the package as a copy inside node_modules, not npm's link.
+WORKDIR /src/services/spe-loader
+COPY packages/query-rules/package.json packages/query-rules/tsconfig.json /src/packages/query-rules/
+COPY packages/query-rules/src /src/packages/query-rules/src
 COPY services/spe-loader/package.json services/spe-loader/package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY services/spe-loader/tsconfig.json services/spe-loader/tsconfig.build.json ./
 COPY services/spe-loader/src ./src
 RUN npm run build
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force && \
+    rm node_modules/@health-dataspace/query-rules && \
+    mkdir node_modules/@health-dataspace/query-rules && \
+    cp -R /src/packages/query-rules/package.json /src/packages/query-rules/dist node_modules/@health-dataspace/query-rules/
 
 FROM node:22-bookworm-slim@sha256:4b150b48b4116e2a22f2c39cc27025fbf4f153e2078fd3b14d159fdb5c7279da
 ARG TSS_RUNTIME=false
@@ -41,9 +53,9 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV NODE_ENV=production
-COPY services/spe-loader/package.json services/spe-loader/package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
-COPY --from=build /app/dist ./dist
+COPY services/spe-loader/package.json ./
+COPY --from=build /src/services/spe-loader/node_modules ./node_modules
+COPY --from=build /src/services/spe-loader/dist ./dist
 COPY --from=kbs /usr/local/bin/kbs-client /usr/local/bin/kbs-client
 COPY services/spe-loader/scripts ./scripts
 # The access body's policies and reference values, for trustee-configure in the

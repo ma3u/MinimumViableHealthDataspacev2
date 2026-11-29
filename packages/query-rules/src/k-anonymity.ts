@@ -22,6 +22,10 @@
  * adds them up with `combineCounts` (ADR-094, #1123).
  * Only an answer about persons is filtered: a count of datasets identifies
  * nobody.
+ *
+ * Each workspace's gateway (services/spe-loader/src/gateway.ts, ADR-100
+ * decision 2) masks its own answer with `federatedAnswer` before it leaves
+ * the attested group; the coordinator applies it again as a second line.
  */
 
 type Row = Record<string, any>;
@@ -47,7 +51,7 @@ export interface KOutcome {
 /**
  * Cypher that reads persons or their clinical records. A label can sit in a
  * label expression: the Art. 71 rewrite makes `(p:Patient)` into
- * `(p:(Patient)&!OptedOut)` (src/opt-out.ts).
+ * `(p:(Patient)&!OptedOut)` (opt-out.ts).
  */
 const PERSON_DATA =
   /[:(&|]\s*(Patient|OMOPPerson|Condition|Observation|Encounter|MedicationRequest|MedicationStatement|Procedure|Immunization|DiagnosticReport|OMOP[A-Z]\w*)\b/;
@@ -173,15 +177,24 @@ export function suppressSmallCells(rows: Row[], k: number): KOutcome {
  * the counts below k, unless those add up to k or more, in which case what a
  * reader can work out is itself a count of at least k. A total below k, or
  * one made only of suppressed counts, comes back as "<k".
+ *
+ * A count its source already masked (a "<k" string, from a workspace's
+ * gateway, ADR-100 decision 2) is not known here at all: it is left out of
+ * the sum, so the total is what the shown counts add up to.
  */
-export function combineCounts(counts: number[], k: number): number | string {
-  const total = counts.reduce((sum, c) => sum + c, 0);
+export function combineCounts(
+  counts: Array<number | string>,
+  k: number,
+): number | string {
+  const known = counts.filter((c): c is number => typeof c === "number");
+  const masked = known.length < counts.length;
+  const total = known.reduce((sum, c) => sum + c, 0);
   if (k <= 0) return total;
-  const small = counts
+  const small = known
     .filter((c) => c > 0 && c < k)
     .reduce((sum, c) => sum + c, 0);
-  if (small === 0 || small >= k) return total;
-  const shown = total - small;
+  if (!masked && (small === 0 || small >= k)) return total;
+  const shown = small >= k ? total : total - small;
   return shown > 0 ? shown : `<${k}`;
 }
 

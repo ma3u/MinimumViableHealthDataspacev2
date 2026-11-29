@@ -18,7 +18,6 @@ import {
 import { app } from "../app.js";
 import { noteSpeQueried } from "../spe-status.js";
 import {
-  federationTxConfig,
   logDispatch,
   newFederationQueryId,
   tagFederatedResponse,
@@ -30,7 +29,8 @@ import {
   auditPermits,
   auditUnavailable,
 } from "../audit-chain.js";
-import { refusedCypher } from "../cypher-guard.js";
+import { refusedCypher } from "@health-dataspace/query-rules";
+import { askSpe, permitIdOf } from "../spe-dispatch.js";
 import {
   AdverseEventContext,
   CypherSection,
@@ -58,7 +58,7 @@ import {
   withheldRowLevel,
   type Contribution,
   type KOutcome,
-} from "../k-anonymity.js";
+} from "@health-dataspace/query-rules";
 
 /**
  * A refused query is recorded too, before the refusal goes out. The refusal
@@ -363,27 +363,31 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
       const spes = getSpeDrivers();
       // When each workspace was last asked, for the idle stop (ADR-072).
       noteSpeQueried(spes.map((s) => s.label));
+      // Each workspace through its gateway, which records the query and
+      // masks its own counts (ADR-100 decision 2), or over Bolt where the
+      // compose stack has no gateway (spe-dispatch.ts).
+      const permitId = permitIdOf(scope);
       await Promise.all(
-        spes.map(async ({ label, driver: d }) => {
-          const session = readSession(d);
+        spes.map(async (spe) => {
+          const { label } = spe;
           const started = Date.now();
           try {
-            const result = await session.run(
-              // nosemgrep: cypher-built-from-request-input -- generated Cypher in a read-only session; WRITE_PATTERN and checkReIdentification above
-              cypher!,
+            const { rows, via } = await askSpe(spe, {
+              federationQueryId: federationQueryId!,
+              cypher: cypher!,
               params,
-              federationTxConfig(federationQueryId!),
-            );
-            contributions.push({
-              source: label,
-              records: result.records.map((r) => toRow(r, label)),
+              minK: MIN_COHORT_SIZE,
+              permitId,
+              scope,
             });
+            contributions.push({ source: label, records: rows });
             logDispatch({
               federationQueryId: federationQueryId!,
               route: "/nlq",
               spe: label,
+              via,
               outcome: "answered",
-              rows: result.records.length,
+              rows: rows.length,
               ms: Date.now() - started,
             });
           } catch (err) {
@@ -396,8 +400,6 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
               ms: Date.now() - started,
             });
             throw err;
-          } finally {
-            await session.close();
           }
         }),
       );

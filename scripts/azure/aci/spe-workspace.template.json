@@ -2,7 +2,7 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "One SPE workspace as an ACI confidential container group (ADR-068, ADR-069, ADR-105, #774, #1236). Init container spe-unlock attests to the access body's Trustee with the SEV-SNP report, decrypts the extract and writes the Bolt TLS key Trustee released into the in-memory volume bolt-tls (a throwaway key and no data when none came); neo4j holds the extract in an emptyDir and serves Bolt with TLS from bolt-tls; spe-ingest loads it and records the attestation. 21-aci-confidential-spe.sh --policy fills ccePolicy with `az confcom acipolicygen`; its SHA-256 is the report's HOST_DATA and the permit's policy hash. The secret volume carries the public certificate and the Neo4j password, outside the policy; the private key is not in it."
+    "description": "One SPE workspace as an ACI confidential container group (ADR-068, ADR-069, ADR-100, ADR-105, #774, #1236). Init container spe-unlock attests to the access body's Trustee with the SEV-SNP report, decrypts the extract and writes the Bolt TLS key Trustee released into the in-memory volume bolt-tls (a throwaway key and no data when none came); neo4j holds the extract in an emptyDir and serves Bolt with TLS from bolt-tls; spe-ingest loads it, records the attestation and then serves the gateway POST /federated/run on port 8443 with mutual TLS on the same key (ADR-100 decision 2): only the coordinator's client certificate, signed by the SPE CA in SPE_GATEWAY_CLIENT_CA, an environment value and so in the policy. Bolt stays exposed on 7687 for the proxy's sync, imports and status reads (docs/knowledge/runbooks/spe-attestation-azure.md). 21-aci-confidential-spe.sh --policy fills ccePolicy with `az confcom acipolicygen`; its SHA-256 is the report's HOST_DATA and the permit's policy hash. The secret volume carries the public certificate and the Neo4j password, outside the policy; the private key is not in it."
   },
   "parameters": {
     "name": { "type": "string" },
@@ -28,6 +28,12 @@
       "type": "string",
       "metadata": {
         "description": "base64 of public.crt, the SPE CA's certificate for the key Trustee holds as default/spe-<n>/tls-key (ADR-105)"
+      }
+    },
+    "federationCaCert": {
+      "type": "string",
+      "metadata": {
+        "description": "base64 of the SPE CA's certificate (ca.crt), the only issuer the gateway accepts the coordinator's client certificate from. An environment value of spe-ingest, so confcom measures it into the policy hash (ADR-100 decision 3)"
       }
     },
     "neo4jAuth": {
@@ -72,7 +78,10 @@
         "ipAddress": {
           "type": "Public",
           "dnsNameLabel": "[parameters('dnsLabel')]",
-          "ports": [{ "protocol": "TCP", "port": 7687 }]
+          "ports": [
+            { "protocol": "TCP", "port": 7687 },
+            { "protocol": "TCP", "port": 8443 }
+          ]
         },
         "volumes": [
           { "name": "work", "emptyDir": {} },
@@ -187,8 +196,12 @@
                 "[parameters('speNumber')]",
                 "--work",
                 "/work",
-                "--stay"
+                "--stay",
+                "--gateway",
+                "/bolt-tls"
               ],
+              "securityContext": { "runAsUser": 1000, "runAsGroup": 7474 },
+              "ports": [{ "protocol": "TCP", "port": 8443 }],
               "resources": { "requests": { "cpu": 0.5, "memoryInGB": 1 } },
               "environmentVariables": [
                 {
@@ -200,10 +213,25 @@
                   "name": "WORKSPACE_NEO4J_PASSWORD_FILE",
                   "value": "/secrets/neo4j-password"
                 },
-                { "name": "SPE_RUNS_ON", "value": "[variables('runsOn')]" }
+                { "name": "SPE_RUNS_ON", "value": "[variables('runsOn')]" },
+                { "name": "SPE_GATEWAY_PORT", "value": "8443" },
+                {
+                  "name": "SPE_GATEWAY_CLIENT_CA",
+                  "value": "[parameters('federationCaCert')]"
+                },
+                {
+                  "name": "SPE_GATEWAY_COORDINATOR",
+                  "value": "mvhd federation coordinator"
+                },
+                { "name": "SPE_GATEWAY_MIN_K", "value": "5" }
               ],
               "volumeMounts": [
                 { "name": "work", "mountPath": "/work" },
+                {
+                  "name": "bolt-tls",
+                  "mountPath": "/bolt-tls",
+                  "readOnly": true
+                },
                 { "name": "secrets", "mountPath": "/secrets", "readOnly": true }
               ]
             }

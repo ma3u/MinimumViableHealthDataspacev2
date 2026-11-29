@@ -35,6 +35,7 @@ import { renderResourcePolicy } from "./trustee-policy.js";
 import { settleBoltTls } from "./bolt-tls.js";
 import { keyPath, speByNumber, tlsKeyPath } from "./spes.js";
 import { provisionTlsKey } from "./tls-key.js";
+import { createGateway, gatewayFromEnv, neo4jStore } from "./gateway.js";
 
 // ---------------------------------------------------------------------------
 // spe-loader: one image, the subcommands of ADR-068's extract and workspace
@@ -59,7 +60,9 @@ const USAGE = `spe-loader <command> [options]
                                                      also fetch the TLS key and write Neo4j's Bolt directory;
                                                      no key: a throwaway one and no data (ADR-105)
   ingest  --spe <1|2> --work <dir> [--stay]          load what unlock left into the workspace; --stay keeps
-                                                     running until SIGTERM (ACI sidecar), without it a one-shot
+          [--gateway <bolt-tls dir>]                 running until SIGTERM (ACI sidecar), without it a one-shot;
+                                                     --gateway also serves POST /federated/run with mutual TLS
+                                                     on the key in <dir> (ADR-100; SPE_GATEWAY_* settings)
   load    --spe <1|2> --in <file.enc>                unlock + ingest (compose one-shot)
 
 Options for export/extract: --permit <id> (SPE_PERMIT_ID), --workload <file.json> or
@@ -229,6 +232,7 @@ async function main(): Promise<number> {
       rekey: { type: "boolean", default: false },
       "bolt-tls": { type: "string" },
       "bolt-cert": { type: "string" },
+      gateway: { type: "string" },
     },
     allowPositionals: false,
   });
@@ -513,6 +517,8 @@ async function main(): Promise<number> {
     case "ingest": {
       const spe = speByNumber(String(values.spe));
       const stay = Boolean(values.stay);
+      const gatewayDir = values.gateway as string | undefined;
+      if (gatewayDir && !stay) throw new Error("--gateway goes with --stay");
       return ingestCommand(
         (values.work as string | undefined) ?? "/work",
         stay,
@@ -520,6 +526,9 @@ async function main(): Promise<number> {
           load: (outcome, plaintext) =>
             runIngest(spe.n, outcome, plaintext, stay),
           log,
+          serve: gatewayDir
+            ? () => serveGateway(spe.id, gatewayDir)
+            : undefined,
         },
       );
     }
@@ -527,6 +536,31 @@ async function main(): Promise<number> {
       process.stderr.write(`${USAGE}\n`);
       return command ? 1 : 0;
   }
+}
+
+/**
+ * The gateway on the key spe-unlock wrote (ADR-100 decision 2), with its
+ * own driver to the workspace, closed with it on SIGTERM.
+ */
+async function serveGateway(
+  speId: string,
+  boltTlsDir: string,
+): Promise<() => Promise<void>> {
+  const ws = await connect("WORKSPACE", "bolt://localhost:7687", 120);
+  const { options, port } = gatewayFromEnv(
+    process.env,
+    boltTlsDir,
+    speId,
+    neo4jStore(ws, speId),
+    log,
+  );
+  const server = createGateway(options);
+  await new Promise<void>((resolve) => server.listen(port, resolve));
+  log(`gateway: POST /federated/run on port ${port}, mutual TLS`);
+  return async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await ws.close();
+  };
 }
 
 async function runIngest(

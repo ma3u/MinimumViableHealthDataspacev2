@@ -20,7 +20,8 @@ build_and_push() {
 }
 
 build_and_push "UI" "${REPO_ROOT}/ui" "Dockerfile" "$UI_IMAGE"
-build_and_push "Neo4j Proxy" "${REPO_ROOT}/services/neo4j-proxy" "Dockerfile" "$NEO4J_PROXY_IMAGE"
+# The proxy's context is the repository root, for packages/query-rules (ADR-100).
+build_and_push "Neo4j Proxy" "${REPO_ROOT}" "services/neo4j-proxy/Dockerfile" "$NEO4J_PROXY_IMAGE"
 
 # ── Third-party images (pull amd64, re-tag, push) ───────────────────────────
 # The SOURCE tag must be pinned, not floating. These four previously pulled

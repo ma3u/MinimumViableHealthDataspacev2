@@ -52,12 +52,21 @@ export function federationAvailable(): boolean {
   return spe2Driver != null || spe1Workspace;
 }
 
+/** One SPE the federation asks; `workspace` is false for the hub graph as SPE-1. */
+export interface SpeTarget {
+  label: string;
+  driver: Driver;
+  workspace: boolean;
+}
+
 /** Returns all active SPE labels and their drivers */
-export function getSpeDrivers(): Array<{ label: string; driver: Driver }> {
-  const spes: Array<{ label: string; driver: Driver }> = [];
-  if (!spe1Workspace) spes.push({ label: "SPE-1", driver });
-  else if (spe1Driver) spes.push({ label: "SPE-1", driver: spe1Driver });
-  if (spe2Driver) spes.push({ label: "SPE-2", driver: spe2Driver });
+export function getSpeDrivers(): SpeTarget[] {
+  const spes: SpeTarget[] = [];
+  if (!spe1Workspace) spes.push({ label: "SPE-1", driver, workspace: false });
+  else if (spe1Driver)
+    spes.push({ label: "SPE-1", driver: spe1Driver, workspace: true });
+  if (spe2Driver)
+    spes.push({ label: "SPE-2", driver: spe2Driver, workspace: true });
   return spes;
 }
 

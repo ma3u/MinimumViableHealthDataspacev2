@@ -485,9 +485,11 @@ services:
     # /api/nlq and /api/trust-center to 502 (#349). This is our own code, so
     # ADR-029 rule 3 applies: its identity is the source it is built from, not a
     # frozen registry digest. bootstrap-jad.sh brings it up with --build.
+    # Context is the repository root, for packages/query-rules (ADR-100
+    # decision 2); services/neo4j-proxy/Dockerfile.dockerignore trims it.
     build:
-      context: ./services/neo4j-proxy
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: services/neo4j-proxy/Dockerfile
     container_name: health-dataspace-neo4j-proxy
     environment:
       NODE_ENV: "production"
@@ -510,6 +512,9 @@ services:
       NEO4J_SPE2_URI: "bolt://health-dataspace-neo4j-spe2:7687"
       NEO4J_SPE2_USER: "neo4j"
       NEO4J_SPE2_PASSWORD: "healthdataspace"
+      # No gateway on the compose stack: a workspace is asked over Bolt, the
+      # direct path (ADR-100 step 4, spe-dispatch.ts). Never on Azure.
+      SPE_DIRECT_BOLT: "true"
       # Phase 24: LLM Text2Cypher & embeddings
       OLLAMA_URL: "http://host.docker.internal:11434"
       OLLAMA_MODEL: "llama3.1"
