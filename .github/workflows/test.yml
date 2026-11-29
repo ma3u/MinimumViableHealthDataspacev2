@@ -27,6 +27,11 @@ on:
       - "services/spe-loader/**"
       - "trustee/**"
       - "scripts/test-trustee-policies.sh"
+      # What confcom measures into the ccePolicy: the check, the template it
+      # copies, and phase 21, which pins the az CLI image and confcom.
+      - "scripts/check-confcom-measurement.sh"
+      - "scripts/azure/aci/**"
+      - "scripts/azure/21-aci-confidential-spe.sh"
       - "services/epa-ingest/**"
       - "clients/ios/**"
       # ui/__tests__/unit/docs/klarbefund-wallet-guide.test.ts reads these
@@ -42,6 +47,9 @@ on:
       - "services/spe-loader/**"
       - "trustee/**"
       - "scripts/test-trustee-policies.sh"
+      - "scripts/check-confcom-measurement.sh"
+      - "scripts/azure/aci/**"
+      - "scripts/azure/21-aci-confidential-spe.sh"
       - "services/epa-ingest/**"
       - "clients/ios/**"
       - "docs/klarbefund/**"
@@ -67,7 +75,9 @@ jobs:
   # What changed: the iOS parity check needs a macOS runner, of which a
   # public repository gets five at a time, so it runs only when the Swift
   # package changes. analytes.ts reaches it through the generated Swift file,
-  # which the epa-ingest drift check keeps current.
+  # which the epa-ingest drift check keeps current. The confcom check pulls
+  # the azure-cli image and an extension, so it runs only when the SPE
+  # template, the check or phase 21's pins change.
   # -----------------------------------------------------------------------
   changes:
     name: Changed paths
@@ -75,6 +85,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       ios: ${{ steps.diff.outputs.ios }}
+      confcom: ${{ steps.diff.outputs.confcom }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -97,6 +108,7 @@ jobs:
           # is not in the clone: run everything.
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             echo "ios=true" >>"$GITHUB_OUTPUT"
+            echo "confcom=true" >>"$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only "$base"...HEAD)
@@ -104,6 +116,11 @@ jobs:
             echo "ios=true" >>"$GITHUB_OUTPUT"
           else
             echo "ios=false" >>"$GITHUB_OUTPUT"
+          fi
+          if grep -qE '^(scripts/check-confcom-measurement\.sh|scripts/azure/aci/|scripts/azure/21-aci-confidential-spe\.sh|\.github/workflows/test\.yml)' <<<"$files"; then
+            echo "confcom=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "confcom=false" >>"$GITHUB_OUTPUT"
           fi
 
   # -----------------------------------------------------------------------
@@ -239,6 +256,27 @@ jobs:
 
       - name: opa test
         run: ./scripts/test-trustee-policies.sh
+
+  # -----------------------------------------------------------------------
+  # What confcom measures into an SPE's ccePolicy (HOST_DATA)
+  # The permit's policy hash is the SHA-256 of the ccePolicy, so what
+  # `az confcom acipolicygen` measures is what a copy of the template cannot
+  # change and still get the keys (ADR-069 decision 2, ADR-105). Pins it one
+  # change at a time on a copy of the template with public images: image
+  # digest, environment, runAsGroup and the bind address change it; secret
+  # contents and ports do not. No Azure login, no private registry.
+  # -----------------------------------------------------------------------
+  confcom-measurement:
+    name: SPE Policy Measurement (confcom)
+    needs: changes
+    if: needs.changes.outputs.confcom == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: What acipolicygen measures
+        run: ./scripts/check-confcom-measurement.sh
 
   # -----------------------------------------------------------------------
   # ePA Ingest Tests (Vitest)
