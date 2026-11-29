@@ -3,10 +3,34 @@ import { STACKIT_SERVERS, stackitCost } from "@/lib/stackit-pricing";
 import { ACA_APP_SPECS } from "@/app/admin/components/_components/constants";
 
 describe("stackitCost", () => {
-  it("prices the three servers from the price list", () => {
+  it("prices the four servers from the price list", () => {
     const cost = stackitCost(5);
-    // g2i.2 + g2i.4 + g2i.2 at 730 h
-    expect(cost.serversEur).toBeCloseTo(298.67, 1);
+    // g2i.2 + g2i.4 + g2i.4 + g2i.2 at 730 h
+    expect(cost.serversEur).toBeCloseTo(448.04, 1);
+  });
+
+  it("places every deployed Container App on a server", () => {
+    // One line per app in the catalogue, by the words its server lists it with.
+    const placed = STACKIT_SERVERS.flatMap((s) => s.components).join(" | ");
+    for (const word of [
+      "Neo4j",
+      "Catalog Enricher",
+      "siglet",
+      "Push data plane",
+      "Identity Hub",
+      "Issuer",
+      "NATS",
+      "CFM",
+      "Keycloak",
+      "Vault",
+      "EUDI verifier",
+      "UI",
+      "Grafana",
+      "Trustee",
+      "Claude Federation",
+    ]) {
+      expect(placed).toContain(word);
+    }
   });
 
   it("prices PostgreSQL Flex 2.4 with storage class, capacity and backup", () => {

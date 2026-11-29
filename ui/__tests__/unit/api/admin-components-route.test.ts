@@ -33,6 +33,7 @@ vi.mock("@/lib/neo4j", () => ({
 
 import { GET } from "@/app/api/admin/components/route";
 import { __resetCacheForTests } from "@/lib/server-cache";
+import { DEPLOYED_COMPONENTS, LAYER_ORDER } from "@/lib/deployed-components";
 
 /* ── Docker mock helpers ── */
 
@@ -390,8 +391,10 @@ describe("GET /api/admin/components — Docker unavailable", () => {
     setupDockerUnavailable();
     const res = await GET();
     const data = await res.json();
-    // SERVICE_MAP has 13 entries since the EDC 0.18 apps left (#927)
-    expect(data.components.length).toBe(13);
+    // Every catalogue component with a local container (lib/deployed-
+    // components.ts), plus Vault's bootstrap and PostgreSQL
+    const local = DEPLOYED_COMPONENTS.filter((c) => c.docker !== "").length;
+    expect(data.components.length).toBe(local + 2);
   });
 });
 
@@ -411,7 +414,9 @@ describe("GET /api/admin/components, EDC 1.0 components", () => {
     });
   });
 
-  it("lists no JAD data plane, CFM manager or agent, and no cfm layer", async () => {
+  // The EDC 0.18 containers stay gone; the CFM v0.1.0 (#1285) came back
+  // under other names, in its own provisioning layer.
+  it("lists no EDC 0.18 data plane, CFM manager or agent, and no cfm layer", async () => {
     setupDockerUnavailable();
     const data = await (await GET()).json();
     const containers = data.components.map(
@@ -423,11 +428,8 @@ describe("GET /api/admin/components, EDC 1.0 components", () => {
     const layers = new Set(
       data.components.map((c: { layer: string }) => c.layer),
     );
-    expect([...layers].sort()).toEqual([
-      "edc-core",
-      "identity",
-      "infrastructure",
-    ]);
+    expect(layers.has("cfm")).toBe(false);
+    for (const layer of layers) expect(LAYER_ORDER).toContain(layer);
   });
 
   it("reads siglet's container status from Docker", async () => {

@@ -25,11 +25,12 @@ export interface StackitServer {
   note: string;
 }
 
-// The Azure apps, grouped onto three general-purpose servers (g2i, Intel,
-// CPU overprovisioned). The groups add up to more RAM than the Container
-// Apps reserve today (14 GiB without Postgres since the EDC 0.18 apps left,
-// #927), with room for the OS. The sizes are those chosen with the 0.18 apps
-// and have not been revisited.
+// The Azure apps, grouped onto four general-purpose servers (g2i, Intel,
+// CPU overprovisioned), one place for every component of
+// lib/deployed-components.ts. The Container Apps reserve 23.5 GiB without
+// Postgres (read 2026-11-29: the CFM, the push data plane, the EUDI verifier,
+// the Trustee and Grafana joined since the sizes were first chosen); the
+// servers add up to 48 GB, room for the OS and Neo4j's page cache.
 export const STACKIT_SERVERS: StackitServer[] = [
   {
     id: "graph",
@@ -39,31 +40,49 @@ export const STACKIT_SERVERS: StackitServer[] = [
     ramGb: 8,
     eurPerHour: 0.10229251676,
     components: ["Neo4j", "Neo4j Proxy", "Catalog Enricher"],
-    note: "Neo4j reserves 2 GiB on Azure; 8 GB leaves page cache for the 5 300+ node graph",
+    note: "Neo4j reserves 4 GiB on Azure (ADR-056); 8 GB leaves page cache for the 5 300+ node graph",
   },
   {
     id: "edc",
-    label: "EDC",
+    label: "EDC + CFM",
     flavor: "g2i.4",
     vcpu: 4,
     ramGb: 16,
     eurPerHour: 0.20458503352,
     components: [
       "Control plane + data plane (siglet)",
+      "Push data plane + Kafka",
       "Identity Hub + Issuer",
       "NATS",
+      "CFM managers + agents",
     ],
-    note: "5 GiB reserved on Azure across 5 apps; the JVMs idle most of the day",
+    note: "8 GiB reserved on Azure across 9 apps; Kafka takes the place of Event Hubs (ADR-096)",
   },
   {
     id: "edge",
     label: "Identity + UI",
+    flavor: "g2i.4",
+    vcpu: 4,
+    ramGb: 16,
+    eurPerHour: 0.20458503352,
+    components: [
+      "Keycloak",
+      "Vault + unseal",
+      "EUDI verifier",
+      "UI",
+      "Traefik",
+    ],
+    note: "OIDC, the wallet sign-in, secrets and TLS termination; the only server exposed to the internet",
+  },
+  {
+    id: "ops",
+    label: "Operations + trust",
     flavor: "g2i.2",
     vcpu: 2,
     ramGb: 8,
     eurPerHour: 0.10229251676,
-    components: ["Keycloak", "Vault + unseal", "UI", "Traefik"],
-    note: "OIDC, secrets and TLS termination; the only server exposed to the internet",
+    components: ["Grafana, Loki, Prometheus", "Trustee", "Claude Federation"],
+    note: "The operator's dashboards and the access body's Trustee; the SPE workspaces themselves are not priced here",
   },
 ];
 

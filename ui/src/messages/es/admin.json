@@ -991,5 +991,19 @@
   "To connect a wallet, sign in with your account first. You connect it on the next page.": "Para conectar una cartera, inicie sesión primero con su cuenta. La conecta en la página siguiente.",
   "Sign in with your account": "Iniciar sesión con su cuenta",
   "Already have an account?": "¿Ya tiene una cuenta?",
-  "Sign in with your password, then connect your wallet.": "Inicie sesión con su contraseña y luego conecte su cartera."
+  "Sign in with your password, then connect your wallet.": "Inicie sesión con su contraseña y luego conecte su cartera.",
+  "Both hash chains re-verified on every refresh, refused requests, failed audit writes": "Las dos cadenas de hash verificadas de nuevo en cada actualización, solicitudes rechazadas, escrituras de auditoría fallidas",
+  "Connector Fabric Manager": "Connector Fabric Manager",
+  "DSP negotiations and transfers by state, the ones that did not complete and why": "Negociaciones y transferencias DSP por estado, las que no se completaron y por qué",
+  "EDC contracts and transfers": "Contratos y transferencias EDC",
+  "EHDS audit trail": "Pista de auditoría del EEDS",
+  "Load and stress test": "Prueba de carga y estrés",
+  "Operations": "Operaciones",
+  "Secrets & Attestation": "Secretos y atestación",
+  "k6 runs: users, p95 by kind, which container saturates": "Ejecuciones de k6: usuarios, p95 por tipo, qué contenedor se satura",
+  "Not like for like: these servers run 24×7, while the Azure estimate stops everything off hours (ADR-053). The two confidential SPE workspaces (ADR-068) are not priced on STACKIT.": "No es una comparación equivalente: estos servidores funcionan 24×7, mientras que la estimación de Azure lo detiene todo fuera del horario (ADR-053). Los dos espacios SPE confidenciales (ADR-068) no tienen precio en STACKIT.",
+  "Grafana dashboards": "Paneles de Grafana",
+  "Sign in with Keycloak. Grafana stops off hours with the rest of the hub (ADR-053), so the links answer Mon-Fri 07:00-20:00 Berlin time.": "Inicio de sesión con Keycloak. Grafana se detiene fuera del horario con el resto del hub (ADR-053), así que los enlaces responden de lunes a viernes de 07:00 a 20:00, hora de Berlín.",
+  "Deployed components": "Componentes desplegados",
+  "{up} of {n} up": "{up} de {n} activos"
 }

@@ -21,6 +21,7 @@ import {
 import { CITIZEN_WALLET } from "@/lib/wallet-config";
 import { TABS } from "@/app/admin/audit/_components/constants";
 import { LAYER_META } from "@/app/admin/components/_components/constants";
+import { GRAFANA_DASHBOARDS } from "@/lib/deployed-components";
 
 const admin = MESSAGES.en.admin;
 const src = (f: string) => readFileSync(path.resolve(f), "utf8");
@@ -94,6 +95,7 @@ describe("the admin area knows every label its pages take from elsewhere", () =>
       missing([
         ...TABS.map((t) => t.label),
         ...Object.values(LAYER_META).map((m) => m.label),
+        ...GRAFANA_DASHBOARDS.flatMap((d) => [d.title, d.description]),
       ]),
     ).toEqual([]);
   });

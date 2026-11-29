@@ -264,7 +264,7 @@ describe("participant view (default)", () => {
   it("shows summary stats for participant count and infra", async () => {
     render(<AdminComponentsPage />);
     await waitFor(() => {
-      expect(screen.getByText("2 participants")).toBeInTheDocument();
+      expect(screen.getAllByText("2 participants")[0]).toBeInTheDocument();
     });
     expect(screen.getByText("2 infra services")).toBeInTheDocument();
   });
@@ -284,7 +284,7 @@ describe("participant view (default)", () => {
     });
     render(<AdminComponentsPage />);
     await waitFor(() => {
-      expect(screen.getByText("1 participants")).toBeInTheDocument();
+      expect(screen.getAllByText("1 participants")[0]).toBeInTheDocument();
     });
     expect(screen.queryByText(/degraded/)).not.toBeInTheDocument();
   });
@@ -294,10 +294,24 @@ describe("participant view (default)", () => {
     await waitFor(() => {
       expect(screen.getByText(/Shared Infrastructure/)).toBeInTheDocument();
     });
-    // CFM left with EDC 0.18 (#927); the heading no longer names it.
-    expect(screen.queryByText(/CFM/)).not.toBeInTheDocument();
     expect(screen.getAllByText("PostgreSQL")[0]).toBeInTheDocument();
     expect(screen.getAllByText("NATS")[0]).toBeInTheDocument();
+  });
+
+  it("opens with the participant count, the components and Grafana", async () => {
+    render(<AdminComponentsPage />);
+    await waitFor(() => {
+      expect(screen.getByTestId("participant-count")).toHaveTextContent("2");
+    });
+    expect(screen.getByTestId("component-count")).not.toHaveTextContent("…");
+    const grafana = screen.getByTestId("grafana-dashboards");
+    expect(
+      [...grafana.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+    ).toEqual([
+      "https://grafana.ehds.mabu.red/d/mvhd-ehds-audit/ehds-audit-trail",
+      "https://grafana.ehds.mabu.red/d/mvhd-edc-dsp/edc-contracts-and-transfers",
+      "https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test",
+    ]);
   });
 
   it("fetches topology endpoint on initial render", async () => {
@@ -347,7 +361,7 @@ describe("critical banner", () => {
     });
     render(<AdminComponentsPage />);
     await waitFor(() => {
-      expect(screen.getByText("1 participants")).toBeInTheDocument();
+      expect(screen.getAllByText("1 participants")[0]).toBeInTheDocument();
     });
     expect(screen.queryByText(/participants degraded/)).not.toBeInTheDocument();
   });
@@ -501,7 +515,7 @@ describe("view mode toggle", () => {
     const user = userEvent.setup();
     render(<AdminComponentsPage />);
     await waitFor(() => {
-      expect(screen.getByText("2 participants")).toBeInTheDocument();
+      expect(screen.getAllByText("2 participants")[0]).toBeInTheDocument();
     });
 
     // Switch to layer
@@ -540,7 +554,7 @@ describe("layer view", () => {
   it("renders component tables grouped by layer", async () => {
     await renderLayerView();
     expect(screen.getByText("EDC-V Core")).toBeInTheDocument();
-    expect(screen.getByText("Identity & Trust")).toBeInTheDocument();
+    expect(screen.getByText("Identity")).toBeInTheDocument();
     expect(screen.getByText("Infrastructure")).toBeInTheDocument();
     expect(
       screen.queryByText("Connector Fabric Manager"),
@@ -625,8 +639,11 @@ describe("layer view", () => {
 
   it("shows participant profile count in layer view", async () => {
     await renderLayerView();
-    expect(screen.getByText("1")).toBeInTheDocument(); // AlphaKlinik
-    expect(screen.getByText("2")).toBeInTheDocument(); // PharmaCo
+    const profiles = screen
+      .getAllByRole("row")
+      .map((r) => r.lastElementChild?.textContent);
+    expect(profiles).toContain("1"); // AlphaKlinik
+    expect(profiles).toContain("2"); // PharmaCo
   });
 
   it("shows participant state with color coding", async () => {
@@ -650,7 +667,7 @@ describe("refresh controls", () => {
   it("renders auto-refresh checkbox checked by default", async () => {
     render(<AdminComponentsPage />);
     await waitFor(() => {
-      expect(screen.getByText("2 participants")).toBeInTheDocument();
+      expect(screen.getAllByText("2 participants")[0]).toBeInTheDocument();
     });
     const checkbox = screen.getByRole("checkbox");
     expect(checkbox).toBeChecked();
@@ -660,7 +677,7 @@ describe("refresh controls", () => {
     const user = userEvent.setup();
     render(<AdminComponentsPage />);
     await waitFor(() => {
-      expect(screen.getByText("2 participants")).toBeInTheDocument();
+      expect(screen.getAllByText("2 participants")[0]).toBeInTheDocument();
     });
     const checkbox = screen.getByRole("checkbox");
     await user.click(checkbox);
