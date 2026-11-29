@@ -13,6 +13,9 @@ CREATE CONSTRAINT contract_id IF NOT EXISTS FOR (c:Contract) REQUIRE c.contractI
 CREATE CONSTRAINT access_application_id IF NOT EXISTS FOR (aa:AccessApplication) REQUIRE aa.applicationId IS UNIQUE;
 CREATE INDEX access_application_status IF NOT EXISTS FOR (aa:AccessApplication) ON (aa.status);
 CREATE CONSTRAINT hdab_approval_id IF NOT EXISTS FOR (ha:HDABApproval) REQUIRE ha.approvalId IS UNIQUE;
+// What the operator did about an expiring credential, and what the access
+// body decided (/api/credentials/actions, #1344).
+CREATE CONSTRAINT credential_action_id IF NOT EXISTS FOR (a:CredentialAction) REQUIRE a.actionId IS UNIQUE;
 CREATE INDEX hdab_approval_status IF NOT EXISTS FOR (ha:HDABApproval) ON (ha.status);
 // HealthDataRequest — Regulation (EU) 2025/327 Art. 69: a request for a
 // statistic, answered only in anonymised statistical format (issue #206)

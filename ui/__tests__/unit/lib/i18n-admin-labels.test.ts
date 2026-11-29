@@ -23,6 +23,7 @@ import { TABS } from "@/app/admin/audit/_components/constants";
 import { LAYER_META } from "@/app/admin/components/_components/constants";
 import { GRAFANA_DASHBOARDS } from "@/lib/deployed-components";
 import { ATTENTION_MESSAGES } from "@/lib/operator-attention";
+import { CREDENTIAL_ACTION_LABELS } from "@/lib/credential-actions";
 import {
   MANAGED_BILLING_LABELS,
   MANAGED_CATEGORY_LABELS,
@@ -106,6 +107,7 @@ describe("the admin area knows every label its pages take from elsewhere", () =>
         ...Object.values(MANAGED_SERVICE_NAMES),
         ...Object.values(MANAGED_BILLING_LABELS),
         ...ATTENTION_MESSAGES,
+        ...Object.values(CREDENTIAL_ACTION_LABELS),
         "critical",
         "warning",
       ]),

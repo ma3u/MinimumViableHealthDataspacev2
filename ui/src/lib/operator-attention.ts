@@ -6,6 +6,10 @@
  * rules are tested without a page.
  */
 import type { ManagedServicesResponse } from "@/lib/managed-services";
+import {
+  isSnoozed,
+  type CredentialActionRecord,
+} from "@/lib/credential-actions";
 
 /** A credential, as /api/credentials lists it. */
 export interface CredentialLike {
@@ -27,6 +31,8 @@ export interface AttentionItem {
   /** Names from the data: a credential type and holder, a host, a resource */
   title: string;
   message: Message;
+  /** For a credential: what the actions act on. */
+  credential?: { id: string; type: string };
 }
 
 /** Every message key this module produces, for the dictionary test. */
@@ -69,11 +75,13 @@ export function attentionItems(
   now: Date,
   credentials: CredentialLike[],
   managed: ManagedServicesResponse | null,
+  actions: CredentialActionRecord[] = [],
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
 
   for (const c of credentials) {
     if (!c.expiresAt) continue;
+    if (isSnoozed(c.credentialId, actions, now)) continue;
     const days = daysUntil(c.expiresAt, now);
     const e = days === null ? null : expiry(days);
     if (!e) continue;
@@ -85,6 +93,7 @@ export function attentionItems(
         key: `${e.prefix} ({date}) · {id}`,
         params: { n: e.n, date: c.expiresAt.slice(0, 10), id: c.credentialId },
       },
+      credential: { id: c.credentialId, type: c.credentialType },
     });
   }
 

@@ -1043,5 +1043,16 @@
   "No backup configured": "Aucune sauvegarde configurée",
   "The newest run failed": "La dernière exécution a échoué",
   "Azure reports it failed: {state}": "Azure signale un échec : {state}",
-  "{up} of {n} components up": "{up} composants sur {n} actifs"
+  "{up} of {n} components up": "{up} composants sur {n} actifs",
+  "Request reassessment": "Demander une réévaluation",
+  "Flag the permit": "Signaler l'autorisation",
+  "Renew": "Renouveler",
+  "Snooze": "Reporter",
+  "{n} snoozed": "{n} reportés",
+  "Reason (recorded on the audit trail)": "Motif (consigné dans la piste d'audit)",
+  "Until (at most {n} days)": "Jusqu'au (au plus {n} jours)",
+  "{action} done by {who} on {date}": "{action} fait par {who} le {date}",
+  "{action} failed on {date}: {why}": "{action} a échoué le {date} : {why}",
+  "{action} requested by {who} on {date}, waiting for the access body": "{action} demandé par {who} le {date}, en attente de l'organisme d'accès",
+  "Sending…": "Envoi…"
 }

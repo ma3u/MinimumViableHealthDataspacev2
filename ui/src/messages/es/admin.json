@@ -1043,5 +1043,16 @@
   "No backup configured": "Sin copia de seguridad configurada",
   "The newest run failed": "La última ejecución falló",
   "Azure reports it failed: {state}": "Azure informa de un fallo: {state}",
-  "{up} of {n} components up": "{up} de {n} componentes activos"
+  "{up} of {n} components up": "{up} de {n} componentes activos",
+  "Request reassessment": "Solicitar reevaluación",
+  "Flag the permit": "Señalar el permiso",
+  "Renew": "Renovar",
+  "Snooze": "Posponer",
+  "{n} snoozed": "{n} pospuestos",
+  "Reason (recorded on the audit trail)": "Motivo (queda en la pista de auditoría)",
+  "Until (at most {n} days)": "Hasta (como máximo {n} días)",
+  "{action} done by {who} on {date}": "{action} hecho por {who} el {date}",
+  "{action} failed on {date}: {why}": "{action} falló el {date}: {why}",
+  "{action} requested by {who} on {date}, waiting for the access body": "{action} solicitado por {who} el {date}, a la espera del organismo de acceso",
+  "Sending…": "Enviando…"
 }

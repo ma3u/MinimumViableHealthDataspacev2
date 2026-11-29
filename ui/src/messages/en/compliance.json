@@ -198,5 +198,16 @@
   "EHDS Approval": "EHDS Approval",
   "Register (JSON-LD)": "Register (JSON-LD)",
   "Federation agreement": "Federation agreement",
-  "Tools and standards": "Tools and standards"
+  "Tools and standards": "Tools and standards",
+  "Request reassessment": "Request reassessment",
+  "Flag the permit": "Flag the permit",
+  "Renew": "Renew",
+  "Snooze": "Snooze",
+  "Approved permits of the holder:": "Approved permits of the holder:",
+  "Close the request": "Close the request",
+  "Credential requests from the operator": "Credential requests from the operator",
+  "Expired or expiring attestations the access body decides on. Close each with what you decided; it goes on the audit trail.": "Expired or expiring attestations the access body decides on. Close each with what you decided; it goes on the audit trail.",
+  "Only the access body closes a request": "Only the access body closes a request",
+  "The request could not be closed": "The request could not be closed",
+  "What you decided": "What you decided"
 }

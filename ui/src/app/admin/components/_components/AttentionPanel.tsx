@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 import { fetchApi } from "@/lib/api";
 import type { ManagedServicesResponse } from "@/lib/managed-services";
@@ -10,6 +10,12 @@ import {
   type CredentialLike,
 } from "@/lib/operator-attention";
 import { useT } from "@/lib/i18n/translate";
+import {
+  isSnoozed,
+  latestAction,
+  type CredentialActionRecord,
+} from "@/lib/credential-actions";
+import { CredentialActionButtons } from "./CredentialActionButtons";
 
 /**
  * What needs the operator now: expired or expiring credentials and
@@ -24,6 +30,24 @@ export function AttentionPanel({
   const t = useT("admin");
   const [credentials, setCredentials] = useState<CredentialLike[]>([]);
   const [now, setNow] = useState(() => new Date());
+  const [actions, setActions] = useState<CredentialActionRecord[]>([]);
+
+  const loadActions = useCallback(() => {
+    fetchApi("/api/credentials/actions")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { actions?: CredentialActionRecord[] } | null) => {
+        if (Array.isArray(d?.actions)) {
+          setActions(d.actions);
+        }
+      })
+      .catch(() => {
+        /* no actions known */
+      });
+  }, []);
+
+  useEffect(() => {
+    loadActions();
+  }, [loadActions]);
 
   useEffect(() => {
     let live = true;
@@ -45,9 +69,12 @@ export function AttentionPanel({
   }, []);
 
   const items = useMemo(
-    () => attentionItems(now, credentials, managed),
-    [now, credentials, managed],
+    () => attentionItems(now, credentials, managed, actions),
+    [now, credentials, managed, actions],
   );
+  const snoozed = credentials.filter((c) =>
+    isSnoozed(c.credentialId, actions, now),
+  ).length;
   const hours = officeHours(now);
 
   return (
@@ -66,6 +93,11 @@ export function AttentionPanel({
           <span className="text-xs font-normal text-(--text-secondary)">
             ({items.length})
           </span>
+          {snoozed > 0 && (
+            <span className="text-xs font-normal text-(--text-secondary)">
+              {t("{n} snoozed", { n: snoozed })}
+            </span>
+          )}
         </h2>
         <span
           className="flex items-center gap-1.5 text-xs text-(--text-secondary)"
@@ -100,7 +132,7 @@ export function AttentionPanel({
                 }`}
                 aria-label={t(item.severity)}
               />
-              <span>
+              <span className="min-w-0">
                 <span className="font-medium text-(--text-primary)">
                   {item.title}
                 </span>
@@ -108,6 +140,14 @@ export function AttentionPanel({
                   {" "}
                   · {t(item.message.key, item.message.params)}
                 </span>
+                {item.credential && (
+                  <CredentialActionButtons
+                    credentialId={item.credential.id}
+                    credentialType={item.credential.type}
+                    latest={latestAction(item.credential.id, actions)}
+                    onDone={loadActions}
+                  />
+                )}
               </span>
             </li>
           ))}

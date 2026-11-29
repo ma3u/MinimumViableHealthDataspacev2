@@ -1043,5 +1043,16 @@
   "No backup configured": "No backup configured",
   "The newest run failed": "The newest run failed",
   "Azure reports it failed: {state}": "Azure reports it failed: {state}",
-  "{up} of {n} components up": "{up} of {n} components up"
+  "{up} of {n} components up": "{up} of {n} components up",
+  "Request reassessment": "Request reassessment",
+  "Flag the permit": "Flag the permit",
+  "Renew": "Renew",
+  "Snooze": "Snooze",
+  "{n} snoozed": "{n} snoozed",
+  "Reason (recorded on the audit trail)": "Reason (recorded on the audit trail)",
+  "Until (at most {n} days)": "Until (at most {n} days)",
+  "{action} done by {who} on {date}": "{action} done by {who} on {date}",
+  "{action} failed on {date}: {why}": "{action} failed on {date}: {why}",
+  "{action} requested by {who} on {date}, waiting for the access body": "{action} requested by {who} on {date}, waiting for the access body",
+  "Sending…": "Sending…"
 }

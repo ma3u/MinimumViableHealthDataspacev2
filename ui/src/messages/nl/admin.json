@@ -1043,5 +1043,16 @@
   "No backup configured": "Geen back-up ingesteld",
   "The newest run failed": "De laatste run is mislukt",
   "Azure reports it failed: {state}": "Azure meldt een fout: {state}",
-  "{up} of {n} components up": "{up} van {n} componenten draaien"
+  "{up} of {n} components up": "{up} van {n} componenten draaien",
+  "Request reassessment": "Herbeoordeling aanvragen",
+  "Flag the permit": "Vergunning melden",
+  "Renew": "Vernieuwen",
+  "Snooze": "Uitstellen",
+  "{n} snoozed": "{n} uitgesteld",
+  "Reason (recorded on the audit trail)": "Reden (vastgelegd in de audittrail)",
+  "Until (at most {n} days)": "Tot (hoogstens {n} dagen)",
+  "{action} done by {who} on {date}": "{action} gedaan door {who} op {date}",
+  "{action} failed on {date}: {why}": "{action} mislukt op {date}: {why}",
+  "{action} requested by {who} on {date}, waiting for the access body": "{action} aangevraagd door {who} op {date}, wacht op de instantie voor toegang tot gezondheidsgegevens",
+  "Sending…": "Verzenden…"
 }

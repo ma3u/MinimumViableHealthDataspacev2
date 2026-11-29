@@ -161,6 +161,23 @@ components:
         connected phone.
 
   schemas:
+    CredentialAction:
+      type: object
+      properties:
+        actionId: { type: string }
+        credentialId: { type: string }
+        credentialType: { type: string }
+        action: { type: string, enum: [reassess, flag-permit, renew, snooze] }
+        status: { type: string, enum: [open, done, failed] }
+        reason: { type: string }
+        requestedBy: { type: string }
+        requestedAt: { type: string, format: date-time }
+        until: { type: string, format: date-time, nullable: true }
+        permitIds: { type: array, items: { type: string } }
+        assigneeRole: { type: string, enum: [HDAB_AUTHORITY, EDC_ADMIN] }
+        closedBy: { type: string, nullable: true }
+        closedAt: { type: string, format: date-time, nullable: true }
+        resolution: { type: string, nullable: true }
     FhirDocumentBundle:
       description: >
         A FHIR R4 `document` Bundle (#1171): the Composition is the first
@@ -2380,6 +2397,112 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/Credential" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/credentials/actions:
+    get:
+      tags: [Admin]
+      summary: What was done about expiring credentials
+      description: >
+        Every action on a credential, newest first (#1344): renewals and
+        snoozes the operator did, and the reassessments and permit flags it
+        passed on to the access body, with how they were closed.
+      x-required-roles: [EDC_ADMIN, HDAB_AUTHORITY]
+      responses:
+        "200":
+          description: The actions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  actions:
+                    type: array
+                    items: { $ref: "#/components/schemas/CredentialAction" }
+        "403": { description: "Needs EDC_ADMIN or HDAB_AUTHORITY" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "502": { description: Neo4j unavailable }
+    post:
+      tags: [Admin]
+      summary: Act on an expiring credential
+      description: >
+        Which actions fit depends on the credential's type: a data quality
+        label is passed on for reassessment (Art. 78), a purpose credential
+        flags the holder's approved permits, a membership is renewed through
+        the holder's IdentityHub (DCP), and any of them can be snoozed for up
+        to 90 days. The action is recorded on the admin audit chain first;
+        if it cannot be, nothing happens (503). Nothing deletes a credential.
+      x-required-roles: [EDC_ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credentialId, action, reason]
+              properties:
+                credentialId: { type: string }
+                action:
+                  { type: string, enum: [reassess, flag-permit, renew, snooze] }
+                reason: { type: string, minLength: 5 }
+                until: { type: string, format: date-time }
+      responses:
+        "201":
+          description: Recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  action: { $ref: "#/components/schemas/CredentialAction" }
+        "400":
+          {
+            description: "Unknown action, one that does not fit the type, no reason, or a snooze out of range",
+          }
+        "403": { description: "Needs EDC_ADMIN" }
+        "404": { description: No such credential }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "502": { description: The issuer could not renew it }
+        "503":
+          {
+            description: The audit trail could not record it,
+            so nothing happened,
+          }
+
+  /api/credentials/actions/close:
+    post:
+      tags: [Access Body]
+      summary: Close a credential request the operator passed on
+      x-required-roles: [HDAB_AUTHORITY]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actionId, resolution]
+              properties:
+                actionId: { type: string }
+                resolution: { type: string, minLength: 5 }
+      responses:
+        "200":
+          description: Closed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  actionId: { type: string }
+                  status: { type: string, enum: [done] }
+                  closedAt: { type: string, format: date-time }
+        "400": { description: No actionId or no resolution }
+        "403": { description: "Needs HDAB_AUTHORITY" }
+        "409": { description: Not an open request for the access body }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503":
+          {
+            description: The audit trail could not record it,
+            so nothing happened,
+          }
 
   /api/credentials/definitions:
     get:
