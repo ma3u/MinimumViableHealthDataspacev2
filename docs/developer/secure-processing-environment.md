@@ -155,8 +155,11 @@ Each group has three containers, built from
 
 - **`spe-unlock`** (init container): attests with `kbs-client` built with the
   `snp-attester` feature, gets the key, decrypts the extract into the
-  `emptyDir` volume `work`.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L126) and 4 GiB, store in the
+  `emptyDir` volume `work`. With the same token it gets the workspace's Bolt
+  TLS key, made beside Trustee and held there, and writes it into the
+  in-memory volume `bolt-tls` that Neo4j serves Bolt from; without it, a
+  throwaway key and no data ([ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)).
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L133) and 4 GiB, store in the
   `emptyDir` volume `neo4j-data`, Bolt with TLS required, HTTP off. Neo4j is
   **not a long-lived store**: it holds the data only in memory and on
   ephemeral storage inside the TEE. There is one workspace per data holder,
@@ -209,7 +212,15 @@ a database or Trustee did not answer.
 **The audit trail.** The proxy reads each workspace's events every minute and
 appends them to the hub's audit chain `spe` ([ADR-045](../ADRs/ADR-045-observability-and-regulatory-audit-trail.md)): `spe.attestation`,
 `key_release`, `key_refused`, `workspace_loaded`, `workspace_destroyed` and
-`optout_synced`.
+`optout_synced`. Two more are the proxy's own observation
+([ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)):
+a workspace's Bolt key is released by Trustee to that attested workspace only,
+so one that was refused starts empty with a throwaway key the proxy does not
+trust, and cannot be read. The proxy then records `spe.unattested`, once per
+change, with the class of TLS failure (`certificate_not_trusted`,
+`connection_refused`, `timeout`), and `spe.attested` when the workspace
+presents its certificate again. It records what the hub can see, no attested
+certificate, and cannot tell a refusal from a network fault.
 
 **Where to see it in the UI**, signed in as `edcadmin`:
 

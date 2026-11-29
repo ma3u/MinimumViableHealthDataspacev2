@@ -6,6 +6,7 @@ import {
   type AttestationRecord,
   type AttestationSummary,
 } from "./attestation.js";
+import { boltTlsKeyPem } from "./bolt-tls.js";
 import { ExtractKeyError, open, readHeader } from "./crypto.js";
 import { parseJsonl, type Extract } from "./extract.js";
 import { KbsError, type Kbs } from "./kbs.js";
@@ -36,6 +37,14 @@ import {
 // The rule both halves keep: no key, no data. An attestation that fails, a
 // key Trustee refuses, or a key that does not open the extract ends the same
 // way: the workspace records the refusal and holds none of the permit's data.
+//
+// unlock can also fetch the workspace's Bolt server key, default/spe-<n>/
+// tls-key (ADR-100 decision 3), with the same token. `spe-loader unlock
+// --bolt-tls` (the ACI init container) asks for it and hands the result to
+// settleBoltTls (bolt-tls.ts): the key goes into Neo4j's Bolt directory, or,
+// when none came, a throwaway key does and the data does not, so Neo4j
+// starts empty and the proxy records the workspace as unattested
+// (ADR-105 decision 3).
 
 export interface UnlockOutcome {
   loadId: string;
@@ -51,11 +60,21 @@ export interface UnlockOutcome {
   keyReleasedAt?: string;
   /** What the TEE platform offered the loader (ACI: device, UVM files); see platform.ts. */
   platform?: Record<string, string | boolean | null>;
+  /**
+   * The Bolt server key (ADR-100 decision 3), when it was asked for: when
+   * Trustee released it, or why not. Never the key itself.
+   */
+  tlsKey?: { path: string; releasedAt?: string; reason?: string };
 }
 
 export interface UnlockDeps {
   kbs: Kbs;
   spe: SpeDefinition;
+  /**
+   * default/spe-<n>/tls-key (tlsKeyPath): fetched with the same token as the
+   * extract key, once Trustee released that one. Unset, it is not asked for.
+   */
+  tlsKeyPath?: string;
   /** Attempts while Trustee does not answer at all; a refusal is never retried. */
   attempts?: number;
   intervalMs?: number;
@@ -66,10 +85,54 @@ export interface UnlockDeps {
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/**
+ * The Bolt server key, asked for with the token the extract key was released
+ * against: one kbs-client session, one TEE key pair, so both resources go to
+ * the same attested workload. Its refusal does not change the extract's
+ * outcome; the caller decides what a workspace without its key does.
+ */
+async function fetchTlsKey(
+  deps: UnlockDeps,
+  token: string,
+  now: () => Date,
+): Promise<{
+  record: NonNullable<UnlockOutcome["tlsKey"]>;
+  pem: Buffer | null;
+}> {
+  const path = deps.tlsKeyPath as string;
+  let resource: Buffer;
+  try {
+    resource = await deps.kbs.getResource(path, token);
+  } catch (err) {
+    return {
+      record: {
+        path,
+        reason: `Trustee refused ${path}: ${(err as Error).message}`,
+      },
+      pem: null,
+    };
+  }
+  try {
+    return {
+      record: { path, releasedAt: now().toISOString() },
+      pem: boltTlsKeyPem(resource),
+    };
+  } catch (err) {
+    return { record: { path, reason: (err as Error).message }, pem: null };
+  } finally {
+    resource.fill(0);
+  }
+}
+
 export async function unlock(
   envelope: Buffer,
   deps: UnlockDeps,
-): Promise<{ outcome: UnlockOutcome; plaintext: Buffer | null }> {
+): Promise<{
+  outcome: UnlockOutcome;
+  plaintext: Buffer | null;
+  /** PKCS#8 PEM of the Bolt server key, when tlsKeyPath was given and released. */
+  tlsKey: Buffer | null;
+}> {
   const now = deps.now ?? (() => new Date());
   const log = deps.log ?? (() => undefined);
   const sleep = deps.sleep ?? wait;
@@ -103,6 +166,7 @@ export async function unlock(
             reason: `attestation failed: ${(err as Error).message}`,
           },
           plaintext: null,
+          tlsKey: null,
         };
       }
       // The attester's own error, not "Trustee did not answer": on
@@ -137,14 +201,30 @@ export async function unlock(
         }): ${(err as Error).message}`,
       },
       plaintext: null,
+      tlsKey: null,
     };
   }
   const keyReleasedAt = now().toISOString();
+  // Asked for even when the extract will not open: that workspace attested,
+  // and a refusal at the decrypt stage can then still be read over TLS.
+  const tls = deps.tlsKeyPath
+    ? await fetchTlsKey(deps, token as string, now)
+    : null;
+  const tlsFields = tls ? { tlsKey: tls.record } : {};
+  if (tls?.record.reason) log(`no Bolt TLS key: ${tls.record.reason}`);
   try {
     const { plaintext } = open(envelope, key);
     return {
-      outcome: { ...base, ok: true, attestation, attestedAt, keyReleasedAt },
+      outcome: {
+        ...base,
+        ok: true,
+        attestation,
+        attestedAt,
+        keyReleasedAt,
+        ...tlsFields,
+      },
       plaintext,
+      tlsKey: tls?.pem ?? null,
     };
   } catch (err) {
     const reason =
@@ -159,8 +239,10 @@ export async function unlock(
         keyReleasedAt,
         stage: "decrypt",
         reason,
+        ...tlsFields,
       },
       plaintext: null,
+      tlsKey: tls?.pem ?? null,
     };
   } finally {
     key.fill(0);

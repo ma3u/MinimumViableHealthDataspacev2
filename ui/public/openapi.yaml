@@ -3401,7 +3401,10 @@ paths:
                     description: >
                       With `type=spe`: attestations, key releases and
                       refusals, workspaces loaded and destroyed, from the
-                      ADR-045 chain (ADR-068, #774).
+                      ADR-045 chain (ADR-068, #774); and what the proxy saw
+                      of the TLS handshake pinned to the SPE CA, a workspace
+                      with no attested certificate (spe.unattested) and one
+                      attested again (spe.attested), ADR-105.
                     type: array
                     items:
                       type: object
@@ -3417,6 +3420,8 @@ paths:
                               spe.workspace_loaded,
                               spe.workspace_destroyed,
                               spe.optout_synced,
+                              spe.unattested,
+                              spe.attested,
                             ]
                         recorded: { type: [string, "null"] }
                         speId: { type: [string, "null"] }

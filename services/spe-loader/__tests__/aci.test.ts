@@ -153,3 +153,98 @@ describe("the UVM's security context", () => {
     expect(hostDataMatchesPolicy(facts, null)).toBeNull();
   });
 });
+
+/**
+ * ADR-105: the Bolt TLS key reaches Neo4j from Trustee through spe-unlock and
+ * an in-memory volume, never through the secret volume, which HOST_DATA does
+ * not cover (a copy of the template with other secrets attests the same).
+ */
+describe("the workspace template (ADR-105)", () => {
+  type Mount = { name: string; mountPath: string; readOnly?: boolean };
+  type Props = {
+    command: string[];
+    volumeMounts: Mount[];
+    environmentVariables: Array<{ name: string; value: string }>;
+    securityContext?: { runAsUser?: number; runAsGroup?: number };
+  };
+  const template = JSON.parse(
+    readFileSync(
+      resolve(
+        __dirname,
+        "../../../scripts/azure/aci/spe-workspace.template.json",
+      ),
+      "utf8",
+    ),
+  );
+  const group = template.resources[0].properties;
+  const unlockC: Props = group.initContainers[0].properties;
+  const byName = (n: string): Props =>
+    group.containers.find((c: { name: string }) => c.name === n).properties;
+  const neo4jC = byName("neo4j");
+  const env = (p: Props, name: string) =>
+    p.environmentVariables.find((e) => e.name === name)?.value;
+  const mount = (p: Props, name: string) =>
+    p.volumeMounts.find((m) => m.name === name);
+
+  it("has no private key in the secret volume or the parameters", () => {
+    const secrets = group.volumes.find(
+      (v: { name: string }) => v.name === "secrets",
+    ).secret;
+    expect(Object.keys(secrets).sort()).toEqual([
+      "neo4j-auth",
+      "neo4j-password",
+      "public.crt",
+    ]);
+    expect(template.parameters.boltTlsKey).toBeUndefined();
+    expect(JSON.stringify(template)).not.toContain("boltTlsKey");
+    // Neo4j still reads a file of that name, from the in-memory volume.
+    expect(env(neo4jC, "NEO4J_dbms_ssl_policy_bolt_private__key")).toBe(
+      "private.key",
+    );
+  });
+
+  it("keeps the key in memory: bolt-tls is an emptyDir, written by spe-unlock, read by neo4j as its Bolt directory", () => {
+    expect(
+      group.volumes.find((v: { name: string }) => v.name === "bolt-tls"),
+    ).toEqual({ name: "bolt-tls", emptyDir: {} });
+    expect(mount(unlockC, "bolt-tls")).toEqual({
+      name: "bolt-tls",
+      mountPath: "/bolt-tls",
+    });
+    expect(mount(neo4jC, "bolt-tls")).toEqual({
+      name: "bolt-tls",
+      mountPath: "/ssl/bolt",
+      readOnly: true,
+    });
+    expect(env(neo4jC, "NEO4J_dbms_ssl_policy_bolt_base__directory")).toBe(
+      "/ssl/bolt",
+    );
+    // The secret volume is no longer Neo4j's Bolt directory.
+    expect(mount(neo4jC, "secrets")?.mountPath).toBe("/secrets");
+    // Nothing else reaches the key.
+    expect(mount(byName("spe-ingest"), "bolt-tls")).toBeUndefined();
+  });
+
+  it("spe-unlock asks Trustee for the TLS key and takes the certificate from the secret volume", () => {
+    const c = unlockC.command;
+    expect(c.slice(0, 2)).toEqual(["spe-loader", "unlock"]);
+    expect(c[c.indexOf("--bolt-tls") + 1]).toBe("/bolt-tls");
+    expect(c[c.indexOf("--bolt-cert") + 1]).toBe("/secrets/public.crt");
+    expect(mount(unlockC, "secrets")).toMatchObject({
+      mountPath: "/secrets",
+      readOnly: true,
+    });
+  });
+
+  it("writes the key as uid 1000 with Neo4j's group 7474, so Neo4j reads it and spe-ingest still reads /work", () => {
+    expect(unlockC.securityContext).toEqual({
+      runAsUser: 1000,
+      runAsGroup: 7474,
+    });
+  });
+
+  it("NEO4J_AUTH_PATH reads the password where it is, in the secret volume", () => {
+    expect(env(neo4jC, "NEO4J_AUTH_PATH")).toBe("/secrets/neo4j-auth");
+    expect(env(neo4jC, "NEO4J_server_bolt_tls__level")).toBe("REQUIRED");
+  });
+});

@@ -19,10 +19,16 @@ set -euo pipefail
 #        exports each SPE's half of the hub's patients, seals it, puts the key
 #        into Trustee; the ciphertext is baked into mvhd-spe-loader-spe<n>.
 #        Refuses while Trustee already holds extract keys, unless --rekey.
+#   --tls-keys [--rekey-tls]
+#        the admin job makes each workspace's Bolt TLS key (EC P-256) and puts
+#        it into Trustee as default/spe-<n>/tls-key; only a signing request
+#        leaves the job (share spe-extracts). The SPE CA here signs it
+#        (spe-tls.sh) into tls-<n>/public.crt. Keeps a key Trustee holds and a
+#        certificate that still fits it; --rekey-tls makes new keys (ADR-105).
 #   --policy
-#        TLS certificates, passwords, `az confcom acipolicygen` per group;
-#        prints each policy hash (SHA-256 of the ccePolicy = SEV-SNP HOST_DATA),
-#        records it on the permit and binds it in Trustee's resource policy.
+#        passwords, `az confcom acipolicygen` per group; prints each policy
+#        hash (SHA-256 of the ccePolicy = SEV-SNP HOST_DATA), records it on
+#        the permit and binds it in Trustee's resource policy.
 #   --workspaces
 #        deploy mvhd-spe-1 and mvhd-spe-2 (sku Confidential).
 #   --wire-proxy
@@ -33,7 +39,20 @@ set -euo pipefail
 #        there before: SPE-1 is the hub graph again.
 #   --check
 #        report, change nothing; prints each workspace's attestation and the
-#        claims to pin as reference values.
+#        claims to pin as reference values, and how to force one refusal.
+#   --force-refusal <n> / --end-refusal <n>
+#        bind SPE-<n>'s permit to a hash no workload has and restart its
+#        group, so Trustee refuses it (spe.unattested on the chain); then
+#        bind the hashes --policy recorded again and restart it.
+#
+# Rollout of ADR-105 (the TLS key from Trustee), once, in this order; the
+# images and mounts change, so every permit's policy hash changes once:
+#   1. a new loader image   (--trustee; --extracts reuses the one in state.env)
+#   2. --extracts --rekey
+#   3. --tls-keys
+#   4. --policy
+#   5. --workspaces
+#   6. --check, with one forced refusal (--force-refusal 2, then --end-refusal 2)
 #
 # Idempotent: every phase can run again. Needs a fresh `az login` (one hour)
 # and the PIM role rol-ssg-prd-project_owner (identities, role assignments,
@@ -47,10 +66,15 @@ set -euo pipefail
 #     the hub's Key Vault, never this laptop. Honest limit: the shares are in
 #     the hub's storage account, so the subscription owner could read them;
 #     for the claim to hold, MedReg DE runs Trustee in a subscription of its own.
-#   - The workspaces' Bolt CA: ${SPE_CA_DIR} on this laptop (mode 700). The
-#     server keys and Neo4j passwords reach each group through its secret
-#     volume, outside the ccePolicy; the passwords are in the hub's Key Vault
-#     because the proxy needs them (not in the key path).
+#   - The workspaces' Bolt CA: ${SPE_CA_DIR} on this laptop (mode 700), until
+#     ADR-100 moves it to the access body. The server keys are made in the
+#     admin job and held by Trustee (default/spe-<n>/tls-key); Trustee
+#     releases each only to its attested workspace, whose spe-unlock writes
+#     it into an in-memory volume for Neo4j (ADR-105). Never this laptop,
+#     never a deployment parameter. The certificates are public and, with
+#     the Neo4j passwords, reach each group through its secret volume,
+#     outside the ccePolicy (HOST_DATA does not cover it); the passwords are
+#     in the hub's Key Vault because the proxy needs them (not in the key path).
 #   - No secret on a command line where the CLI offers another way: the
 #     storage key reaches `az storage file` as AZURE_STORAGE_KEY in its
 #     environment; a new password reaches Key Vault with --file from a mode-700
@@ -202,6 +226,18 @@ trustee_holds_key() {  # trustee_holds_key <n>: true when an extract key for SPE
   fi
   rm -f "$f"
   return "$held"
+}
+trustee_holds_tls_key() {  # trustee_holds_tls_key <n>: true when Trustee's repository has default/spe-<n>/tls-key
+  local n="$1" f held=1
+  f="$(mktemp)"
+  if trustee_namespace repository "$f" && jq -e --arg k "default/spe-${n}/tls-key" 'has($k)' "$f" >/dev/null; then
+    held=0
+  fi
+  rm -f "$f"
+  return "$held"
+}
+csr_on_share() {  # csr_on_share <n>: true when the admin job's request for SPE-<n> is on the share
+  files exists --share-name "$SHARE_SPE_EXTRACTS" --path "spe-${1}-tls.csr" --query exists -o tsv 2>/dev/null | grep -q true
 }
 
 # ── images ──────────────────────────────────────────────────────────────────
@@ -506,7 +542,7 @@ extracts() {
   if [ -n "$held" ] && [ "$rekey" != 1 ]; then
     err "Trustee already holds extract keys for${held}. A new extract replaces them, and the"
     err "running workspaces could then not unlock on their next start. Run again with --rekey"
-    err "to do it anyway, followed by: $0 --policy --workspaces"
+    err "to do it anyway, followed by: $0 --tls-keys --policy --workspaces"
     exit 1
   fi
   [ -n "${SPE_LOADER_IMAGE:-}" ] || build_images
@@ -529,26 +565,100 @@ extracts() {
   if [ -n "$held" ]; then
     warn "Re-keyed${held}: the running workspaces cannot unlock their old extracts any more,"
     warn "and fail to unlock on their next start until the new ones are deployed:"
-    warn "  $0 --policy --workspaces"
+    warn "  $0 --tls-keys --policy --workspaces"
   else
-    echo "  Next: $0 --policy (the images changed, so the policy hashes do)"
+    echo "  Next: $0 --tls-keys, then --policy (the images changed, so the policy hashes do)"
   fi
 }
 
+# ── --tls-keys ──────────────────────────────────────────────────────────────
+# ADR-105 decision 1: the key is made in the admin job and goes straight into
+# Trustee; the request it writes to the share is public, and its presence
+# means Trustee holds the key it belongs to. What this decides per SPE:
+#   --rekey-tls                     a new key and request (replaces both)
+#   Trustee holds no key            a new key and request (a request still on
+#                                   the share belongs to a key that is gone)
+#   key held, request on the share  nothing new; the certificate is signed
+#                                   again only if it does not fit the request,
+#                                   is not the CA's or expires within 30 days
+#   key held, request gone          stop: no certificate can be made for a
+#                                   key nobody can read; --rekey-tls
+cert_fits() {  # cert_fits <public.crt> <request.csr>: the CA's, for the request's key, 30 days left
+  local crt="$1" csr="$2" a b
+  [ -s "$crt" ] && [ -s "${SPE_CA_DIR}/ca.crt" ] || return 1
+  openssl verify -CAfile "${SPE_CA_DIR}/ca.crt" "$crt" >/dev/null 2>&1 || return 1
+  openssl x509 -in "$crt" -noout -checkend 2592000 >/dev/null 2>&1 || return 1
+  a="$(openssl x509 -in "$crt" -noout -pubkey 2>/dev/null)" || return 1
+  b="$(openssl req -in "$csr" -noout -pubkey 2>/dev/null)" || return 1
+  [ -n "$a" ] && [ "$a" = "$b" ]
+}
+
+tls_keys() {
+  local rekey="$1" n fqdn tls csr made
+  local -a extra
+  log "Phase 21 --tls-keys: each workspace's Bolt key made beside Trustee, only its request out (ADR-105)"
+  need "${TRUSTEE_FQDN:-}" "TRUSTEE_FQDN (run --trustee)"
+  # The admin job runs the loader image; tls-key is in it from ADR-105 on.
+  build_images
+  for n in 1 2; do
+    fqdn="$(fqdn_of "$n")"
+    tls="${SPE_STATE_DIR}/tls-${n}"
+    csr="spe-${n}-tls.csr"
+    made=0
+    extra=()
+    if [ "$rekey" = 1 ]; then
+      extra=(--rekey)
+    elif ! trustee_holds_tls_key "$n"; then
+      if csr_on_share "$n"; then warn "SPE-${n}: a request on the share but no key in Trustee; making both anew"; fi
+      extra=(--rekey)
+    elif ! csr_on_share "$n"; then
+      err "SPE-${n}: Trustee holds default/spe-${n}/tls-key but its request ${csr} is gone from ${SHARE_SPE_EXTRACTS}."
+      err "No certificate can be made for a key nobody can read. Make a new one:"
+      err "  $0 --tls-keys --rekey-tls, then --policy --workspaces"
+      exit 1
+    fi
+    if [ "${#extra[@]}" -gt 0 ]; then
+      run_admin spe-loader tls-key --spe "$n" --fqdn "$fqdn" --csr-out "/extracts/${csr}" "${extra[@]}"
+      made=1
+    else
+      ok "SPE-${n}: Trustee holds default/spe-${n}/tls-key; kept"
+    fi
+    mkdir -p "$tls"
+    chmod 700 "$tls"
+    files download --share-name "$SHARE_SPE_EXTRACTS" --path "$csr" --dest "${tls}/server.csr.tmp" -o none
+    [ -s "${tls}/server.csr.tmp" ] || { err "${csr} is missing or empty on ${SHARE_SPE_EXTRACTS}"; exit 1; }
+    mv "${tls}/server.csr.tmp" "${tls}/server.csr"
+    if [ "$made" = 0 ] && cert_fits "${tls}/public.crt" "${tls}/server.csr"; then
+      ok "SPE-${n}: ${tls}/public.crt fits the key in Trustee; kept"
+    else
+      "${SCRIPT_DIR}/spe-tls.sh" "$SPE_CA_DIR" "${tls}/server.csr" "$tls" "$fqdn"
+      chmod 700 "$SPE_CA_DIR"
+      ok "SPE-${n}: certificate for the key in Trustee in ${tls}/public.crt"
+    fi
+    if [ -e "${tls}/private.key" ]; then
+      warn "SPE-${n}: ${tls}/private.key is the old laptop-made key (before ADR-105). Nothing reads it once"
+      warn "  --workspaces has deployed the groups that take their key from Trustee; then delete it:"
+      warn "  rm ${tls}/private.key"
+    fi
+  done
+  echo "  Next: $0 --policy, then --workspaces (the template changed, so the policy hashes do)"
+}
+
 # ── --policy ────────────────────────────────────────────────────────────────
+# The secret volume carries the certificate and the password, never the
+# private key: Trustee releases that to the attested workspace (ADR-105).
 params_file() {  # params_file <n> <file> <with-secrets:0|1>
-  local n="$1" out="$2" secrets="$3" tls="${SPE_STATE_DIR}/tls-${1}" pid pw auth="" pwb="" keyb="" loader
+  local n="$1" out="$2" secrets="$3" tls="${SPE_STATE_DIR}/tls-${1}" pid pw auth="" pwb="" loader
   pid="$(az identity show -n "$SPE_PULL_IDENTITY" -g "$RG" --query id -o tsv)"
   need "$pid" "the identity ${SPE_PULL_IDENTITY}"
   loader="$(eval "printf '%s' \"\${SPE${n}_LOADER_IMAGE:-}\"")"
   need "$loader" "SPE${n}_LOADER_IMAGE (run --extracts)"
-  [ -s "${tls}/public.crt" ] || { err "no Bolt certificate for SPE-${n} in ${tls}"; exit 1; }
+  [ -s "${tls}/public.crt" ] || { err "no Bolt certificate for SPE-${n} in ${tls}: run --tls-keys"; exit 1; }
   if [ "$secrets" = 1 ]; then
     pw="$(az keyvault secret show --vault-name "$KEY_VAULT_NAME" --name "$(eval "printf '%s' \"\$KV_SPE${n}_NEO4J_PASSWORD\"")" --query value -o tsv)"
     need "$pw" "the Neo4j password of SPE-${n}"
     auth="$(printf 'neo4j/%s' "$pw" | base64 | tr -d '\n')"
     pwb="$(printf '%s' "$pw" | base64 | tr -d '\n')"
-    keyb="$(base64 <"${tls}/private.key" | tr -d '\n')"
     pw=""
   fi
   jq -n \
@@ -556,22 +666,26 @@ params_file() {  # params_file <n> <file> <with-secrets:0|1>
     --arg loader "$loader" \
     --arg neo4j "${NEO4J_IMAGE}" --arg dns "mvhd-spe-${n}-${SPE_DNS_SUFFIX}" \
     --arg trustee "https://${TRUSTEE_FQDN}" --arg registry "$ACR_LOGIN_SERVER" --arg pull "$pid" \
-    --arg key "${keyb:-cGxhY2Vob2xkZXI=}" --arg cert "$(base64 <"${tls}/public.crt" | tr -d '\n')" \
+    --arg cert "$(base64 <"${tls}/public.crt" | tr -d '\n')" \
     --arg auth "${auth:-cGxhY2Vob2xkZXI=}" --arg pw "${pwb:-cGxhY2Vob2xkZXI=}" \
     '{"$schema":"https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
       contentVersion:"1.0.0.0",
       parameters:{name:{value:$name},location:{value:$location},speNumber:{value:$n},
         loaderImage:{value:$loader},neo4jImage:{value:$neo4j},dnsLabel:{value:$dns},
         trusteeUrl:{value:$trustee},registryServer:{value:$registry},pullIdentity:{value:$pull},
-        boltTlsKey:{value:$key},boltTlsCert:{value:$cert},neo4jAuth:{value:$auth},neo4jPassword:{value:$pw}}}' >"$out"
+        boltTlsCert:{value:$cert},neo4jAuth:{value:$auth},neo4jPassword:{value:$pw}}}' >"$out"
   chmod 600 "$out"
 }
 
 policy() {
   local pprincipal acr_id n s hash hashes="{}" tmpl
-  log "Phase 21 --policy: TLS, passwords, ccePolicy per group, the permit's hash"
+  log "Phase 21 --policy: passwords, ccePolicy per group, the permit's hash"
   for s in SPE1_LOADER_IMAGE SPE2_LOADER_IMAGE TRUSTEE_FQDN; do
     [ -n "${!s:-}" ] || { err "${s} unknown: run --trustee and --extracts first"; exit 1; }
+  done
+  for n in 1 2; do
+    [ -s "${SPE_STATE_DIR}/tls-${n}/public.crt" ] ||
+      { err "no Bolt certificate for SPE-${n}: run --tls-keys first (ADR-105)"; exit 1; }
   done
   az confcom --help >/dev/null 2>&1 || { err "az confcom missing: az extension add --name confcom"; exit 1; }
   need "$(identity_ensure "$SPE_PULL_IDENTITY")" "the identity ${SPE_PULL_IDENTITY}"
@@ -591,8 +705,6 @@ policy() {
       rm -rf "$WORK"; WORK=""
       ok "created ${s} in ${KEY_VAULT_NAME} (not displayed)"
     fi
-    [ -s "${SPE_STATE_DIR}/tls-${n}/public.crt" ] ||
-      "${SCRIPT_DIR}/spe-tls.sh" "$SPE_CA_DIR" "${SPE_STATE_DIR}/tls-${n}" "$(fqdn_of "$n")"
     chmod 700 "$SPE_CA_DIR" "${SPE_STATE_DIR}/tls-${n}"
 
     # The policy covers images (by digest, layer by layer), commands, env and
@@ -616,7 +728,7 @@ policy() {
   state_set SPE_POLICY_HASHES "$hashes"
   run_admin spe-loader trustee-configure --resource-policy-template /app/trustee/policies/resource-azure.rego.tmpl \
     --policy-hashes "$hashes"
-  ok "Trustee releases default/spe-<n>/extract-key only to HOST_DATA = the permit's hash"
+  ok "Trustee releases default/spe-<n>/extract-key and tls-key only to HOST_DATA = the permit's hash"
 }
 
 # ── --workspaces ────────────────────────────────────────────────────────────
@@ -716,7 +828,7 @@ unwire_proxy() {
 
 # ── --check ─────────────────────────────────────────────────────────────────
 check() {
-  local n g
+  local n g tls
   log "Phase 21 --check"
   echo "  state: ${STATE}"
   grep -E '^(TRUSTEE_FQDN|SPE[12]_POLICY_HASH|SPE[12]_LOADER_IMAGE|KBS_CLIENT_ACI_DIGEST)=' "$STATE" | sed 's/^/    /' || true
@@ -730,6 +842,15 @@ check() {
   else
     echo "  MISSING  ${TRUSTEE_APP}"
   fi
+  for n in 1 2; do
+    # ADR-105: the key in Trustee, the certificate here, no key on this laptop.
+    tls="${SPE_STATE_DIR}/tls-${n}"
+    echo "  SPE-${n} Bolt TLS: key in Trustee: $(trustee_holds_tls_key "$n" && echo yes || echo 'NO (run --tls-keys)')," \
+      "certificate: $( [ -s "${tls}/public.crt" ] && openssl x509 -in "${tls}/public.crt" -noout -enddate 2>/dev/null || echo 'none')"
+    if [ -e "${tls}/private.key" ]; then
+      echo "    the old laptop-made ${tls}/private.key is still there; once --workspaces has deployed, delete it"
+    fi
+  done
   for n in 1 2; do
     g="$(group_of "$n")"
     if ! az container show -n "$g" -g "$RG" -o none 2>/dev/null; then echo "  MISSING  ${g}"; continue; fi
@@ -747,31 +868,79 @@ check() {
   echo "  $0 --trustee --reference-values <file>, then $0 --workspaces"
   echo "  (or az container stop, then az container start, for each group). Not az container restart:"
   echo "  it does not re-run the init container spe-unlock, so nothing attests again (docs/gotchas.md)."
+  echo "  One forced refusal (ADR-105 decision 3): $0 --force-refusal 2, wait for the proxy's next sync"
+  echo "  (spe.unattested for SPE-2, certificate_not_trusted, on the audit chain spe), then"
+  echo "  $0 --end-refusal 2 (spe.attested once it answers with its certificate again)."
+}
+
+# ── --force-refusal / --end-refusal ─────────────────────────────────────────
+# Rollout step 6 of ADR-105: Trustee refuses one workspace on purpose. Its
+# permit is bound to a hash no workload has (64 zeros), the group restarts,
+# spe-unlock gets no key, writes a throwaway one and no data, and the proxy,
+# which trusts only the SPE CA, records spe.unattested. --end-refusal binds
+# the hashes --policy recorded (state.env, not Trustee's share, which then
+# holds the forced one) and restarts the group again.
+force_refusal() {  # force_refusal <n> <on|off>
+  local n="$1" mode="$2" hashes
+  [ "$n" = 1 ] || [ "$n" = 2 ] || { err "--force-refusal / --end-refusal take 1 or 2"; exit 2; }
+  need "${SPE_POLICY_HASHES:-}" "SPE_POLICY_HASHES (run --policy)"
+  [ "$(jq 'length' <<<"$SPE_POLICY_HASHES")" -gt 0 ] || { err "no policy hash recorded: run --policy"; exit 1; }
+  [ -n "${SPE_LOADER_IMAGE:-}" ] || build_images
+  if [ "$mode" = on ]; then
+    log "Phase 21 --force-refusal ${n}: Trustee refuses SPE-${n} until --end-refusal ${n}"
+    hashes="$(jq -c --arg k "spe-${n}" --arg v "sha256:$(printf '%064d' 0)" '. + {($k): $v}' <<<"$SPE_POLICY_HASHES")"
+  else
+    log "Phase 21 --end-refusal ${n}: the permits' hashes bound again"
+    hashes="$SPE_POLICY_HASHES"
+  fi
+  run_admin spe-loader trustee-configure --resource-policy-template /app/trustee/policies/resource-azure.rego.tmpl \
+    --policy-hashes "$hashes"
+  # Not az container restart: it does not re-run spe-unlock (docs/gotchas.md).
+  az container stop -n "$(group_of "$n")" -g "$RG" -o none
+  az container start -n "$(group_of "$n")" -g "$RG" -o none
+  if [ "$mode" = on ]; then
+    ok "$(group_of "$n") restarted against a hash it cannot have. Expect within a few minutes:"
+    echo "  az container logs -n $(group_of "$n") -g ${RG} --container-name spe-unlock: refused, 'Bolt TLS: no key from Trustee'"
+    echo "  the proxy's audit chain spe: spe.unattested for SPE-${n}, failure certificate_not_trusted"
+    echo "  Then: $0 --end-refusal ${n}"
+  else
+    ok "$(group_of "$n") restarted against its permit's hash; the chain gets spe.attested once it answers"
+  fi
 }
 
 # ── arguments ───────────────────────────────────────────────────────────────
-DO_TRUSTEE=0 DO_EXTRACTS=0 DO_POLICY=0 DO_WORKSPACES=0 DO_WIRE=0 DO_UNWIRE=0 DO_CHECK=0 REKEY=0 RV=""
-[ $# -gt 0 ] || { sed -n '3,33p' "${BASH_SOURCE[0]}"; exit 2; }
+DO_TRUSTEE=0 DO_EXTRACTS=0 DO_TLS=0 DO_POLICY=0 DO_WORKSPACES=0 DO_WIRE=0 DO_UNWIRE=0 DO_CHECK=0
+REKEY=0 REKEY_TLS=0 RV="" REFUSE="" END_REFUSAL=""
+usage() { sed -n '3,55p' "${BASH_SOURCE[0]}"; exit 2; }
+[ $# -gt 0 ] || usage
 while [ $# -gt 0 ]; do
   case "$1" in
     --trustee) DO_TRUSTEE=1 ;;
     --reference-values) RV="${2:?--reference-values needs a file}"; DO_TRUSTEE=1; shift ;;
     --extracts) DO_EXTRACTS=1 ;;
     --rekey) REKEY=1 ;;
+    --tls-keys) DO_TLS=1 ;;
+    --rekey-tls) REKEY_TLS=1 ;;
     --policy) DO_POLICY=1 ;;
     --workspaces) DO_WORKSPACES=1 ;;
     --wire-proxy) DO_WIRE=1 ;;
     --unwire-proxy) DO_UNWIRE=1 ;;
     --check) DO_CHECK=1 ;;
-    *) sed -n '3,33p' "${BASH_SOURCE[0]}"; exit 2 ;;
+    --force-refusal) REFUSE="${2:?--force-refusal needs 1 or 2}"; shift ;;
+    --end-refusal) END_REFUSAL="${2:?--end-refusal needs 1 or 2}"; shift ;;
+    *) usage ;;
   esac
   shift
 done
 [ "$DO_WIRE$DO_UNWIRE" != 11 ] || { err "--wire-proxy and --unwire-proxy together make no sense"; exit 2; }
+[ "$REKEY_TLS" = 0 ] || [ "$DO_TLS" = 1 ] || { err "--rekey-tls goes with --tls-keys"; exit 2; }
 if [ "$DO_TRUSTEE" = 1 ]; then trustee "$RV"; fi
 if [ "$DO_EXTRACTS" = 1 ]; then extracts "$REKEY"; fi
+if [ "$DO_TLS" = 1 ]; then tls_keys "$REKEY_TLS"; fi
 if [ "$DO_POLICY" = 1 ]; then policy; fi
 if [ "$DO_WORKSPACES" = 1 ]; then workspaces; fi
 if [ "$DO_UNWIRE" = 1 ]; then unwire_proxy; fi
 if [ "$DO_WIRE" = 1 ]; then wire_proxy; fi
+if [ -n "$REFUSE" ]; then force_refusal "$REFUSE" on; fi
+if [ -n "$END_REFUSAL" ]; then force_refusal "$END_REFUSAL" off; fi
 if [ "$DO_CHECK" = 1 ]; then check; fi

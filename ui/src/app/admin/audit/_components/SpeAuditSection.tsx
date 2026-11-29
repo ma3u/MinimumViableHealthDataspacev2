@@ -28,6 +28,10 @@ const EVENT_CLASSES: Record<string, string> = {
     "bg-(--surface-2) text-(--text-secondary) border border-(--border)",
   "spe.optout_synced":
     "bg-(--role-patient-bg) text-(--role-patient-text) border border-(--role-patient-border)",
+  "spe.unattested":
+    "bg-(--role-admin-bg) text-(--role-admin-text) border border-(--role-admin-border)",
+  "spe.attested":
+    "bg-(--role-holder-bg) text-(--role-holder-text) border border-(--role-holder-border)",
 };
 
 function SimulatedMarker({ simulated }: { simulated: boolean | null }) {

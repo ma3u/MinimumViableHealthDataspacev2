@@ -172,7 +172,9 @@ describe("attestationAnchor", () => {
 });
 
 describe("speEventLabel", () => {
-  it("reads each of the six event types", () => {
+  it("reads each of the eight event types", () => {
+    expect(speEventLabel("spe.unattested")).toBe("No attested certificate");
+    expect(speEventLabel("spe.attested")).toBe("Attested again");
     expect(speEventLabel("spe.attestation")).toBe("Attestation");
     expect(speEventLabel("spe.key_release")).toBe("Key released");
     expect(speEventLabel("spe.key_refused")).toBe("Key refused");

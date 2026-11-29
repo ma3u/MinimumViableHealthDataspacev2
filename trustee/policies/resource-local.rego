@@ -7,6 +7,11 @@
 # accepted here, and only here (resource-azure.rego refuses it), and the
 # workspace records the result as simulated.
 #
+# No default/spe-<n>/tls-key here: the compose workspaces speak plain Bolt on
+# the compose network, so they have no server key to release. On Azure
+# resource-azure.rego.tmpl releases it beside the extract key (ADR-100
+# decision 3).
+#
 # A refusal to try: change a sample reference value, e.g.
 #   kbs-client config set-sample-reference-value launch_digest not-the-digest
 # The token turns from affirming to warning and this policy refuses the key.

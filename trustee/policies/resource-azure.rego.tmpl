@@ -1,6 +1,8 @@
 # KBS resource policy, mvhd-trustee on Azure ("Attested: confidential workload")
 #
-# Releases an SPE's extract key, default/spe-<n>/extract-key, only to
+# Releases an SPE's two resources, default/spe-<n>/extract-key and
+# default/spe-<n>/tls-key (the workspace's Bolt server key, ADR-100
+# decision 3), under the same rule, only to
 #   - SEV-SNP evidence (Trustee's `snp` verifier checked the report against
 #     AMD's VCEK chain) from an ACI confidential container group,
 #   - whose attestation token is affirming, every submodule,
@@ -12,6 +14,10 @@
 #     HOST_DATA is the SHA-256 of the group's ccePolicy, so a workload with
 #     another image, command or environment gets nothing (ADR-068 decision 2).
 # Sample evidence, which any container can produce, gets nothing here.
+# The TLS key under the same rule means a copy of the template that runs
+# elsewhere with secrets of its own may still attest, but cannot present the
+# workspace's certificate (#1236: the secret volume's contents are not in
+# HOST_DATA). Any other name under spe-<n> gets nothing.
 #
 # Where the claims are (Trustee v0.22.0, checked against its source):
 #   input.submods.cpu0["ear.veraison.annotated-evidence"].snp       the report's claims
@@ -35,12 +41,15 @@ permit_policy_hash := {}
 
 spe := data["resource-path"][1]
 
-spe_extract_key if {
+# What an attested workspace of the permit may have, and nothing else.
+spe_resources := {"extract-key", "tls-key"}
+
+spe_resource if {
 	data.plugin == "resource"
 	count(data["resource-path"]) == 3
 	data["resource-path"][0] == "default"
 	regex.match(`^spe-[0-9]+$`, spe)
-	data["resource-path"][2] == "extract-key"
+	data["resource-path"][2] in spe_resources
 }
 
 snp_appraisals contains sub if {
@@ -76,7 +85,7 @@ host_data_is_the_permits if {
 }
 
 allow if {
-	spe_extract_key
+	spe_resource
 	count(snp_appraisals) > 0
 	not sample_evidence
 	affirming

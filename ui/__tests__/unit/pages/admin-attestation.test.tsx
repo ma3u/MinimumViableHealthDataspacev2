@@ -219,8 +219,10 @@ describe("/admin/attestation", () => {
     expect(items[0]).toHaveTextContent(
       "Opt-outs synced (Art. 71) · 1 added, 0 removed, 6 opted out in the hub",
     );
-    expect(items[1]).toHaveTextContent("Workspace loaded");
-    expect(within(list).getByText("Key refused")).toBeInTheDocument();
+    // ADR-105: the proxy saw the workspace present its certificate again.
+    expect(items[1]).toHaveTextContent("Attested again");
+    expect(items[2]).toHaveTextContent("Workspace loaded");
+    expect(within(list).getByText("Key released")).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", {
         name: "All events in Audit & Provenance, tab Secure processing",

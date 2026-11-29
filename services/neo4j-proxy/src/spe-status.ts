@@ -16,6 +16,7 @@ import {
 import { driver, spe1Driver, spe1IsWorkspace, spe2Driver } from "./db.js";
 import { logger } from "./logger.js";
 import { OPTED_OUT_LABEL, PERSON_LABELS } from "./opt-out.js";
+import { syncSpeChannels } from "./spe-channel.js";
 
 // ---------------------------------------------------------------------------
 // The SPEs' state for the administration, their events for the audit chain,
@@ -35,6 +36,9 @@ import { OPTED_OUT_LABEL, PERSON_LABELS } from "./opt-out.js";
 //     that answers with a different load than the one the hub saw last was
 //     destroyed and loaded afresh; the hub keeps the last load per SPE on a
 //     (:SpeWorkspace {speId}) node;
+//   - spe.unattested and spe.attested are too (spe-channel.ts, ADR-105): a
+//     configured workspace that does not complete the TLS handshake pinned
+//     to the SPE CA, and one that completes it again, once per change;
 //   - the hub's Art. 71 opt-outs (the OptedOut label, ADR-062) are put on, and
 //     taken off, the workspaces' copies of the same persons, so an opt-out
 //     made after the extract was sealed reaches every SPE within one sync
@@ -53,7 +57,17 @@ export type SpeEventType =
   | "spe.key_refused"
   | "spe.workspace_loaded"
   | "spe.workspace_destroyed"
-  | "spe.optout_synced";
+  | "spe.optout_synced"
+  // The proxy's own observation of the pinned TLS handshake (ADR-105,
+  // spe-channel.ts): no attested certificate, and attested again.
+  | "spe.unattested"
+  | "spe.attested";
+
+/** Events the proxy observes itself rather than reads from a workspace. */
+const OBSERVED_BY_PROXY: ReadonlySet<SpeEventType> = new Set([
+  "spe.unattested",
+  "spe.attested",
+]);
 
 export interface SpeEvent {
   eventId: string;
@@ -458,8 +472,9 @@ export function buildSpeAuditEvent(
   e: SpeEvent,
   meta: { recorded: string },
 ): Record<string, unknown> {
+  const byProxy = OBSERVED_BY_PROXY.has(e.type);
   const details: Array<[string, string]> = [
-    ["source", "spe-loader"],
+    ["source", byProxy ? "neo4j-proxy" : "spe-loader"],
     ["speId", e.speId],
     ["permitId", e.permitId ?? ""],
     ["policyHash", e.policyHash ?? ""],
@@ -522,13 +537,18 @@ export function buildSpeAuditEvent(
     ...(e.outcome !== "success" && typeof e.detail.reason === "string"
       ? { outcomeDesc: e.detail.reason }
       : {}),
-    agent: [
-      {
-        who: { display: `${e.speId} workspace (spe-loader)` },
-        requestor: true,
-      },
-      { who: { display: TRUSTEE_OPERATOR }, requestor: false },
-    ],
+    agent: byProxy
+      ? [
+          { who: { display: PROXY }, requestor: true },
+          { who: { display: `${e.speId} workspace` }, requestor: false },
+        ]
+      : [
+          {
+            who: { display: `${e.speId} workspace (spe-loader)` },
+            requestor: true,
+          },
+          { who: { display: TRUSTEE_OPERATOR }, requestor: false },
+        ],
     source: {
       observer: { display: PROXY },
       type: [
@@ -987,6 +1007,13 @@ export async function runSpeSync(
       reads.map(({ target, read }) => ({ id: target.id, read })),
       now,
     );
+    // ADR-105: a workspace without its attested certificate is not readable,
+    // so its refusal is recorded from what the proxy sees of the handshake.
+    await syncSpeChannels({
+      hub: driver,
+      append: (e) => appendSpeEvent(e, now),
+      now,
+    });
     await syncSpeActivity(driver);
     return true;
   } catch (err) {
