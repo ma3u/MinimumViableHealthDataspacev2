@@ -31,7 +31,7 @@ sont donc des contrôles de disponibilité et de forme sur notre propre pile, pa
 Les TCK Eclipse s’exécutent comme jobs distincts dans `compliance.yml`, chacun fixé en un seul
 endroit ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)) : "Eclipse DSP TCK" exécute [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) contre le plan
 de contrôle ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), et "Eclipse DCP TCK" exécute [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
-contre l’IdentityHub et l’IssuerService ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
+contre l’IdentityHub, l’IssuerService et le plan de contrôle comme vérificateur ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
 Le [SDLC](../SDLC.md#63-protocol-compliance) retrace l’historique de ce choix.
 
 ## La collection Bruno

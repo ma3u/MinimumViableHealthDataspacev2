@@ -67,9 +67,23 @@ always answers, the issuer's participant context, the TCK's holder, the
 MembershipCredential and SensitiveDataCredential definitions, and a hook that
 drops an earlier issuance for a repeated holderPid.
 
-The script runs three test packages: the Credential Service's presentation
-(19 tests) and issuance (35), and the Issuer Service's issuance (41), all
-passing with dcp-tck 1.2.2. The verifier's package is not run.
+`controlplane-dcp-tck` is a seventh, never deployed: the hub's virtual control
+plane with its DCP feature and EHDS extension, in memory, as the verifier.
+EDC's own verifier TCK test (`DcpPresentationFlowWithDockerTest`) runs a
+classic connector with a mocked STS; there is no virtual one upstream. Its one
+extension, `DcpVerifierTckExtension`, registers an STS type `tck` that signs
+with a key made at start, serves the verifier's DID document with that key on
+7083, and creates the `verifier` participant context with the configuration
+`scripts/seed-cp-participant-config.sh` gives the hub's participants and
+`edc.iam.sts.type = tck`. Everything the verifier checks is the hub's DCP code.
+Two settings matter: `-Dorg.bouncycastle.native.cpu_variant=java` (bc-lts's
+native probe cannot load on Alpine arm64, and every signature check then
+fails with a 500), and `edc.did.resolver.cache.expiry = 0` (the TCK makes new
+keys on every run).
+
+The script runs four test packages: the Credential Service's presentation
+(19 tests) and issuance (35), the Issuer Service's issuance (41), and the
+verifier's presentation flow (22), all passing with dcp-tck 1.2.2.
 `docker-compose.dcp-tck.yml` is standalone, like the DSP TCK's.
 
 ## Running them in the compose stack (#881)

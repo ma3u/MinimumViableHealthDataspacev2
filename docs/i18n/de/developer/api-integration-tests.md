@@ -31,7 +31,7 @@ sind daher Erreichbarkeits- und Strukturprüfungen unseres eigenen Stacks, keine
 Die Eclipse-TCKs laufen als eigene Jobs in `compliance.yml`, jeweils an einer Stelle festgelegt
 ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)): "Eclipse DSP TCK" führt [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) gegen die Control
 Plane aus ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), und "Eclipse DCP TCK" führt [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
-gegen IdentityHub und IssuerService aus ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
+gegen IdentityHub, IssuerService und die Control Plane als Verifizierer aus ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
 Der [SDLC](../SDLC.md#63-protocol-compliance) erläutert die Vorgeschichte.
 
 ## Die Bruno-Sammlung
