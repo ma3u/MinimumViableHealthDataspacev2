@@ -110,9 +110,21 @@ masks with too (ADR-100 decision 2):
 - An answer that does not read persons (no `Patient`, `OMOPPerson` or clinical
   label, including inside the Art. 71 label expression `(Patient)&!OptedOut`)
   is not filtered: a count of datasets identifies nobody.
-- An aggregate answer (the Cypher counts) has every count below k shown as
-  `"<5"`, and a percentage in the same row with it, as the Art. 69 statistics
-  do (`ui/src/lib/statistics.ts`). `suppressionReason` is `"small_cells"`.
+- An aggregate answer (its final RETURN returns a count) has every count
+  below k shown as `"<5"`, as the Art. 69 statistics do
+  (`ui/src/lib/statistics.ts`), and with it every column the Cypher computes
+  from counts, a percentage among them. `suppressionReason` is `"small_cells"`.
+- A count in a form the mask cannot see is refused before any SPE is asked
+  (`packages/query-rules/src/answer-shape.ts`, #1236). The mask hides a whole
+  number below k, so `toString(count(p))`, `count(p) + 0.5`, `count(p) * 2`
+  or `count(p) > 2` would pass it, and `collect`, `min`, `avg` or `sum` of a
+  property next to a count are the persons' own values. A value computed from
+  counts goes out only if every count it uses is returned too, and is masked
+  with them. A WITH that keeps groups by their size (`WITH gender, count(p) AS
+n WHERE n = 3`) is refused as well; filtering on a count per person
+  (`WITH p, count(c) AS n WHERE n > 2`) is not. The answer is a 403 with the
+  column and the reason; a refused shape that reaches the mask anyway is
+  withheld as `"disguised_count"`.
 - A row-level answer about persons is not asked of a federation (rule 3);
   from one SPE it keeps the earlier group rule (`suppressSmallGroups`).
 

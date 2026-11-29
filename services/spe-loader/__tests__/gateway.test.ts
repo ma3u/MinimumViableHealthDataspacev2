@@ -393,6 +393,8 @@ describe.skipIf(!hasOpenssl)("the gateway over mutual TLS", () => {
         "outside",
       ],
       ["MATCH (p:Patient) RETURN p.name, p.birthDate", "row_level"],
+      // a count the mask cannot see (#1236, answer-shape.ts)
+      ["MATCH (p:Patient) RETURN toString(count(p)) AS n", "disguised_count"],
     ];
     for (const [cypher, refused] of cases) {
       current = fakeStore({ rows: [{ n: 99 }] });

@@ -14,7 +14,7 @@ import {
   auditPermits,
   auditUnavailable,
 } from "../audit-chain.js";
-import { refusedCypher } from "@health-dataspace/query-rules";
+import { refusedAnswer, refusedCypher } from "@health-dataspace/query-rules";
 import { logger } from "../logger.js";
 import {
   combineCounts,
@@ -153,6 +153,20 @@ app.post(
         res.status(403).json({
           error: "Write operations not permitted on federated endpoint",
         });
+        return;
+      }
+
+      // A count in a form the mask cannot see (#1236, answer-shape.ts).
+      const disguised = refusedAnswer(cypher);
+      if (disguised) {
+        await auditFederatedRefusal(
+          callerId,
+          cypher,
+          `disguised count (#1236): ${disguised}`,
+          auditPermits(scope),
+          federationQueryId,
+        );
+        res.status(403).json({ error: `Query blocked: ${disguised}` });
         return;
       }
 
