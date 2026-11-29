@@ -28,6 +28,8 @@
  * the attested group; the coordinator applies it again as a second line.
  */
 
+import { answerShape } from "./answer-shape.js";
+
 type Row = Record<string, any>;
 
 export interface Contribution {
@@ -45,7 +47,10 @@ export interface KOutcome {
     | "contributor_k_violation"
     | "small_cells"
     | "row_level_in_federation"
+    | "disguised_count"
     | null;
+  /** Why the answer was withheld, when suppressionReason is disguised_count. */
+  refusal?: string;
 }
 
 /**
@@ -55,9 +60,6 @@ export interface KOutcome {
  */
 const PERSON_DATA =
   /[:(&|]\s*(Patient|OMOPPerson|Condition|Observation|Encounter|MedicationRequest|MedicationStatement|Procedure|Immunization|DiagnosticReport|OMOP[A-Z]\w*)\b/;
-
-/** Cypher whose answer is a count, not a list of records. */
-const AGGREGATE = /\b(count|sum)\s*\(/i;
 
 /** A relevance score, which counts nobody, even when it comes out whole. */
 const SCORE_KEY = /(score|similarity)$/i;
@@ -75,7 +77,36 @@ export function readsPersonData(cypher: string): boolean {
  * coordinator does not ask for it at all.
  */
 export function isRowLevelAboutPersons(cypher: string): boolean {
-  return readsPersonData(cypher) && !AGGREGATE.test(cypher);
+  return readsPersonData(cypher) && answerShape(cypher).kind === "rows";
+}
+
+/**
+ * Why a query about persons is refused before it runs: an answer that would
+ * hand a count back in a form the mask cannot see (answer-shape.ts), or null.
+ */
+export function refusedAnswer(cypher: string): string | null {
+  if (!readsPersonData(cypher)) return null;
+  const shape = answerShape(cypher);
+  return shape.kind === "refused" ? shape.reason ?? "not a count" : null;
+}
+
+/** The answer when its shape gives a count away in a form the mask cannot see. */
+function withheldDisguised(
+  contributions: Contribution[],
+  k: number,
+  refusal: string,
+): KOutcome {
+  return {
+    rows: contributions.flatMap((c) => c.records.filter(isError)),
+    filtered: contributions.reduce(
+      (n, c) => n + c.records.filter((r) => !isError(r)).length,
+      0,
+    ),
+    minKApplied: k,
+    aggregateSuppressed: true,
+    suppressionReason: "disguised_count",
+    refusal,
+  };
 }
 
 /** The answer when a federation was not asked for a list about persons. */
@@ -174,7 +205,11 @@ function maskValue(
   return { value: v, masked: 0 };
 }
 
-function maskMap(map: Row, k: number): { map: Row; masked: number } {
+function maskMap(
+  map: Row,
+  k: number,
+  derived: ReadonlySet<string> = new Set(),
+): { map: Row; masked: number } {
   let masked = 0;
   const out: Row = {};
   for (const [key, v] of Object.entries(map)) {
@@ -188,7 +223,10 @@ function maskMap(map: Row, k: number): { map: Row; masked: number } {
   }
   if (masked > 0) {
     for (const [key, v] of Object.entries(map)) {
-      if (typeof v === "number" && SHARE_KEY.test(key)) out[key] = `<${k}`;
+      // a share by its name, or a column the Cypher computes from counts
+      // (answer-shape.ts), whatever its value: it would give the count back
+      if ((typeof v === "number" && SHARE_KEY.test(key)) || derived.has(key))
+        out[key] = `<${k}`;
     }
   }
   return { map: out, masked };
@@ -244,13 +282,17 @@ export function suppressSmallGroups(
   };
 }
 
-export function suppressSmallCells(rows: Row[], k: number): KOutcome {
+export function suppressSmallCells(
+  rows: Row[],
+  k: number,
+  derived: ReadonlySet<string> = new Set(),
+): KOutcome {
   let filtered = 0;
   // Counts are found at any depth: `RETURN {n: count(p)}` and
   // `RETURN collect(n)` put them in a map or a list, which the mask used to
   // pass whole.
   const masked = rows.map((row) => {
-    const out = maskMap(plainValue(row) as Row, k);
+    const out = maskMap(plainValue(row) as Row, k, derived);
     filtered += out.masked;
     return out.map;
   });
@@ -309,10 +351,14 @@ export function anonymiseAnswer(
       suppressionReason: null,
     };
   }
-  if (AGGREGATE.test(cypher)) {
+  const shape = answerShape(cypher);
+  if (shape.kind === "refused")
+    return withheldDisguised(contributions, k, shape.reason ?? "not a count");
+  if (shape.kind === "aggregate") {
     return suppressSmallCells(
       contributions.flatMap((c) => c.records),
       k,
+      new Set(shape.derived),
     );
   }
   return suppressSmallGroups(contributions, k);
@@ -338,7 +384,10 @@ export function federatedAnswer(
       suppressionReason: null,
     };
   }
-  if (!AGGREGATE.test(cypher)) {
+  const shape = answerShape(cypher);
+  if (shape.kind === "refused")
+    return withheldDisguised(contributions, k, shape.reason ?? "not a count");
+  if (shape.kind === "rows") {
     const withheld = contributions.reduce(
       (n, c) => n + c.records.filter((r) => !isError(r)).length,
       0,
@@ -353,8 +402,9 @@ export function federatedAnswer(
   }
   let filtered = 0;
   const rows: Row[] = [];
+  const derived = new Set(shape.derived);
   for (const c of contributions) {
-    const out = suppressSmallCells(c.records, k);
+    const out = suppressSmallCells(c.records, k, derived);
     filtered += out.filtered;
     rows.push(...out.rows);
   }

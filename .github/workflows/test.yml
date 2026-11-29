@@ -25,6 +25,9 @@ on:
       - "ui/**"
       - "services/neo4j-proxy/**"
       - "services/spe-loader/**"
+      # the rules both services build from (ADR-100 decision 2): a change to
+      # them alone must re-run both suites
+      - "packages/query-rules/**"
       - "trustee/**"
       - "scripts/test-trustee-policies.sh"
       # What confcom measures into the ccePolicy: the check, the template it
@@ -45,6 +48,7 @@ on:
       - "ui/**"
       - "services/neo4j-proxy/**"
       - "services/spe-loader/**"
+      - "packages/query-rules/**"
       - "trustee/**"
       - "scripts/test-trustee-policies.sh"
       - "scripts/check-confcom-measurement.sh"

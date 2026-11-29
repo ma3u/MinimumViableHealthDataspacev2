@@ -124,6 +124,19 @@ describe("POST /federated/query", () => {
     expect(mockRun).not.toHaveBeenCalled();
   });
 
+  it("refuses a count in a form the mask cannot see, and asks no workspace (#1236)", async () => {
+    const res = await request.post("/federated/query").send({
+      cypher: "MATCH (p:Patient) RETURN count(p) + 0.5 AS n",
+    });
+
+    expect(res.status).toBe(403);
+    expect(res.body.error).toMatch(/count\(p\)/);
+    expect(appendQueryAudit.mock.calls[0][0]).toMatchObject({
+      outcome: "refused",
+    });
+    expect(mockRun).not.toHaveBeenCalled();
+  });
+
   it("records a withheld list of persons under its id, and asks no workspace", async () => {
     const res = await request.post("/federated/query").send({
       cypher: "MATCH (p:Patient) RETURN p.name AS name",
