@@ -43,6 +43,14 @@ const RESOURCES = [
     properties: { provisioningState: "Succeeded" },
   }),
   res("Microsoft.App/jobs", "mvhd-offhours-stop"),
+  res("Microsoft.App/managedEnvironments", "mvhd-env", {
+    properties: { provisioningState: "Succeeded" },
+  }),
+  // Listed by the group too; read through the environment, so not twice.
+  res(
+    "Microsoft.App/managedEnvironments/managedCertificates",
+    "mvhd-env/auth-ehds",
+  ),
 ];
 
 function armDetails(id: string) {
@@ -56,6 +64,11 @@ function armDetails(id: string) {
           state: "Stopped",
           version: "16",
           storage: { storageSizeGB: 32 },
+          backup: {
+            backupRetentionDays: 7,
+            earliestRestoreDate: "2026-11-22T06:17:00Z",
+            geoRedundantBackup: "Disabled",
+          },
         },
       },
     );
@@ -83,6 +96,17 @@ function armChildren(id: string, child: string) {
       { name: "neo4j-data", properties: { shareQuota: 10 } },
       { name: "vault-data", properties: { shareQuota: 2 } },
     ];
+  if (child === "managedCertificates")
+    return [
+      {
+        name: "auth-ehds",
+        properties: {
+          subjectName: "auth.ehds.mabu.red",
+          expirationDate: "2026-12-12T09:14:00Z",
+        },
+      },
+    ];
+  if (child === "certificates") return [];
   if (child === "executions")
     return [
       {
@@ -129,7 +153,7 @@ describe("GET /api/admin/components/managed", () => {
     const types = data.services.map((s: { type: string }) => s.type);
     expect(types).not.toContain("Microsoft.App/containerApps");
     expect(types).not.toContain("Microsoft.ContainerInstance/containerGroups");
-    expect(data.services).toHaveLength(5);
+    expect(data.services).toHaveLength(6);
   });
 
   it("reports the Flexible Server stopped off hours, billed office hours", async () => {
@@ -193,7 +217,7 @@ describe("GET /api/admin/components/managed", () => {
       return armDetails(id);
     });
     const data = await (await GET()).json();
-    expect(data.services).toHaveLength(5);
+    expect(data.services).toHaveLength(6);
     expect(data.warnings.join()).toContain("evhns-mvhd-b53a0449");
   });
 
@@ -205,6 +229,42 @@ describe("GET /api/admin/components/managed", () => {
     const data = await res.json();
     expect(data.services).toEqual([]);
     expect(data.warnings[0]).toContain("rg-mvhd-dev");
+  });
+});
+
+describe("GET /api/admin/components/managed, backups and certificates", () => {
+  it("lists the Flexible Server's backups, and Neo4j as having none", async () => {
+    azure();
+    const data = await (await GET()).json();
+    expect(data.backups).toEqual([
+      {
+        target: "PostgreSQL (mvhd-pg-b53a0449)",
+        configured: true,
+        retentionDays: 7,
+        earliestRestore: "2026-11-22T06:17:00Z",
+        note: "automatic, same region",
+      },
+      expect.objectContaining({
+        target: "Neo4j (mvhd-neo4j)",
+        configured: false,
+      }),
+    ]);
+  });
+
+  it("lists the environment's certificates with their end, once", async () => {
+    azure();
+    const data = await (await GET()).json();
+    expect(data.certificates).toEqual([
+      {
+        name: "auth-ehds",
+        subject: "auth.ehds.mabu.red",
+        expires: "2026-12-12T09:14:00Z",
+        kind: "managed",
+      },
+    ]);
+    expect(data.services.map((s: { type: string }) => s.type)).not.toContain(
+      "Microsoft.App/managedEnvironments/managedCertificates",
+    );
   });
 });
 
@@ -231,5 +291,7 @@ describe("the static mock", () => {
     expect(mock.services.length).toBeGreaterThan(5);
     expect(mock.fileShares.length).toBeGreaterThan(0);
     expect(mock.warnings).toEqual([]);
+    expect(mock.backups.length).toBeGreaterThan(0);
+    expect(mock.certificates.length).toBeGreaterThan(0);
   });
 });

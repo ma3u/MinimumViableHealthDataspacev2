@@ -72,12 +72,31 @@ export interface FileShare {
   quotaGiB: number;
 }
 
+/** A TLS certificate the environment serves, and when it runs out. */
+export interface CertificateInfo {
+  name: string;
+  subject: string;
+  expires: string; // ISO date
+  kind: "managed" | "uploaded";
+}
+
+/** What can be restored, and from when. */
+export interface BackupInfo {
+  target: string;
+  configured: boolean;
+  retentionDays?: number;
+  earliestRestore?: string; // ISO date
+  note: string;
+}
+
 export interface ManagedServicesResponse {
   timestamp: string;
   deploymentTarget: "azure" | "docker" | "unknown";
   resourceGroup?: string;
   services: ManagedService[];
   fileShares: FileShare[];
+  certificates: CertificateInfo[];
+  backups: BackupInfo[];
   /** Why the list is empty or short: no ARM access, a provider that failed */
   warnings: string[];
 }

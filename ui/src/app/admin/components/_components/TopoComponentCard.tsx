@@ -28,10 +28,11 @@ export function TopoComponentCard({
     : undefined;
   // The live status decides. The list of apps known to be broken on Azure
   // only marks one whose status is not healthy: apps on it while scaled to
-  // zero kept showing "Broken" once they ran (#774).
+  // zero kept showing "Broken" once they ran (#774). A warning is not broken:
+  // it is high CPU or memory, or a container without a healthcheck, and the
+  // dot already says so; Neo4j under a passing query read "Broken" at 196 %.
   const isBroken =
     comp.severity === "critical" ||
-    comp.severity === "warning" ||
     (KNOWN_BROKEN_ACA_APPS.has(comp.container) && comp.severity !== "healthy");
   return (
     <div

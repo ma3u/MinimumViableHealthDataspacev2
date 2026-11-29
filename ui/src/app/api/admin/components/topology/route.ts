@@ -6,6 +6,7 @@ import {
   appReservation,
   azureResourceGroup,
   azureSubscriptionId,
+  getArmResource,
   getContainerAppMetrics,
   isAzureDeployment,
   listContainerApps,
@@ -419,6 +420,32 @@ async function loadAcaMetrics(): Promise<Map<string, ResolvedMetrics> | null> {
   return map;
 }
 
+/** The Flexible Server's state, as the topology's status words. */
+async function loadPostgresState(): Promise<ResolvedMetrics | null> {
+  const subscriptionId = azureSubscriptionId();
+  const resourceGroup = azureResourceGroup();
+  if (!subscriptionId || !resourceGroup) return null;
+  try {
+    const pg = await getArmResource(
+      `/subscriptions/${subscriptionId}/resourceGroups/${resourceGroup}` +
+        `/providers/Microsoft.DBforPostgreSQL/flexibleServers/${AZURE_POSTGRES_SERVER}`,
+      "2022-12-01",
+    );
+    const state = String(
+      (pg.properties as { state?: string } | undefined)?.state ?? "",
+    );
+    const status = /^ready$/i.test(state)
+      ? "healthy"
+      : /stop/i.test(state)
+        ? "stopped"
+        : "unknown";
+    return { ...UNKNOWN_METRICS, status };
+  } catch (err) {
+    console.warn("ARM Flexible Server state failed (topology):", err);
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Neo4j participant fallback (used when the control plane is unreachable)
 // ---------------------------------------------------------------------------
@@ -474,6 +501,10 @@ async function buildTopologyResponse() {
     acaMetrics = await loadAcaMetrics();
     if (acaMetrics && acaMetrics.size > 0) {
       metricsSource = "azure-monitor";
+      // The Flexible Server is not a Container App: its state comes from its
+      // own resource (ADR-041), so it reads Stopped off hours, not Unknown.
+      const pg = await loadPostgresState();
+      if (pg) acaMetrics.set(AZURE_POSTGRES_SERVER, pg);
     }
   }
 

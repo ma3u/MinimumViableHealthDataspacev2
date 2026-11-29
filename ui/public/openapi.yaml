@@ -3724,7 +3724,15 @@ paths:
               schema:
                 type: object
                 required:
-                  [timestamp, deploymentTarget, services, fileShares, warnings]
+                  [
+                    timestamp,
+                    deploymentTarget,
+                    services,
+                    fileShares,
+                    certificates,
+                    backups,
+                    warnings,
+                  ]
                 properties:
                   timestamp: { type: string, format: date-time }
                   deploymentTarget:
@@ -3765,6 +3773,25 @@ paths:
                       properties:
                         name: { type: string }
                         quotaGiB: { type: integer }
+                  certificates:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        subject: { type: string }
+                        expires: { type: string, format: date-time }
+                        kind: { type: string, enum: [managed, uploaded] }
+                  backups:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        target: { type: string }
+                        configured: { type: boolean }
+                        retentionDays: { type: integer }
+                        earliestRestore: { type: string, format: date-time }
+                        note: { type: string }
                   warnings: { type: array, items: { type: string } }
         "403": { description: "Needs EDC_ADMIN" }
         "401": { $ref: "#/components/responses/Unauthorized" }
