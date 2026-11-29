@@ -24,7 +24,7 @@ are liveness and shape checks on our own stack, not proofs of conformance.
 The Eclipse TCKs run as their own jobs in `compliance.yml`, each pinned in one
 place ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)): "Eclipse DSP TCK" runs [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) against the control
 plane ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), and "Eclipse DCP TCK" runs [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
-against IdentityHub and IssuerService ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
+against IdentityHub, IssuerService and the control plane as the verifier ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
 The [SDLC](../SDLC.md#63-protocol-compliance) has the history of why.
 
 ## The Bruno collection

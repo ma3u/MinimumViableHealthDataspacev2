@@ -8,6 +8,7 @@ dependencyResolutionManagement {
 
 include(":controlplane")
 include(":controlplane-tck")
+include(":controlplane-dcp-tck")
 include(":identity-hub")
 include(":identity-hub-tck")
 include(":issuerservice")

@@ -9,11 +9,14 @@
 # hooks IdentityHub's own TCK tests install (runtimes/edc/identity-hub-tck).
 # See docker-compose.dcp-tck.yml.
 #
-# Three of the TCK's test packages, each one run of the TCK container:
-#   presentation.cs   Credential Service, the Verifiable Presentation Protocol (the TCK queries)
-#   issuance.cs       Credential Service, the Credential Issuance Protocol (the TCK issues)
-#   issuance.issuer   Issuer Service, the Credential Issuance Protocol (the TCK is the holder),
-#                     against issuerservice-tck (runtimes/edc/issuerservice-tck)
+# Four of the TCK's test packages, each one run of the TCK container:
+#   presentation.cs        Credential Service, the Verifiable Presentation Protocol (the TCK queries)
+#   issuance.cs            Credential Service, the Credential Issuance Protocol (the TCK issues)
+#   issuance.issuer        Issuer Service, the Credential Issuance Protocol (the TCK is the holder),
+#                          against issuerservice-tck (runtimes/edc/issuerservice-tck)
+#   presentation.verifier  Verifier, the Verifiable Presentation Protocol (the TCK is the holder
+#                          and sends DSP catalogue requests), against controlplane-dcp-tck
+#                          (runtimes/edc/controlplane-dcp-tck), the hub's control plane
 #
 # Usage:
 #   ./scripts/run-eclipse-dcp-tck.sh                 # report to test-results/dcp-tck-official
@@ -29,7 +32,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPORT_DIR="${REPORT_DIR:-$ROOT/test-results/dcp-tck-official}"
-read -r -a PACKAGES <<<"${PACKAGES:-presentation.cs issuance.cs issuance.issuer}"
+read -r -a PACKAGES <<<"${PACKAGES:-presentation.cs issuance.cs issuance.issuer presentation.verifier}"
 # The release pinned in docker-compose.dcp-tck.yml (#971), unless overridden.
 DCP_TCK_VERSION="${DCP_TCK_VERSION:-$(sed -n 's/.*dcp-tck-runtime:${DCP_TCK_VERSION:-\([^}]*\)}.*/\1/p' "$ROOT/docker-compose.dcp-tck.yml")}"
 [ -n "$DCP_TCK_VERSION" ] || { echo "No dcp-tck version in docker-compose.dcp-tck.yml" >&2; exit 2; }
@@ -46,8 +49,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "Building and starting identityhub-tck and issuerservice-tck ..."
-"${COMPOSE[@]}" up -d --build --wait identityhub-tck issuerservice-tck
+RUNTIMES=(identityhub-tck issuerservice-tck controlplane-dcp-tck)
+# One at a time: three Gradle builds at once wait on each other's cache lock
+# and one of them gives up (journal-1.lock, seen on 2026-11-29).
+for runtime in "${RUNTIMES[@]}"; do
+  echo "Building $runtime ..."
+  "${COMPOSE[@]}" build "$runtime"
+done
+echo "Starting ${RUNTIMES[*]} ..."
+"${COMPOSE[@]}" up -d --wait "${RUNTIMES[@]}"
 
 # The STS client a runtime made for its participant when it started; the TCK
 # asks it for the ID tokens it sends to that runtime.
@@ -89,6 +99,20 @@ for pkg in "${PACKAGES[@]}"; do
         -e "dataspacetck.did.issuer=did:web:issuerservice-tck%3A7083:issuer"
         -e "dataspacetck.sts.url=http://issuerservice-tck:9292/api/sts"
       ) ;;
+    presentation.verifier)
+      # As EDC's own verifier TCK test (DcpPresentationFlowWithDockerTest at
+      # v1.0.0-RC8): the TCK is the holder, its third party and the issuer,
+      # and starts each flow with a DSP catalogue request to the verifier's
+      # participant context. No STS: the TCK signs its own ID tokens.
+      STS_CLIENT_ID="unused"
+      STS_CLIENT_SECRET="unused"
+      sut=(
+        -e "dataspacetck.did.verifier=did:web:controlplane-dcp-tck%3A7083:verifier"
+        -e "dataspacetck.did.holder=did:web:dcp-tck%3A8080:holder"
+        -e "dataspacetck.did.thirdparty=did:web:dcp-tck%3A8080:thirdparty"
+        -e "dataspacetck.did.issuer=did:web:dcp-tck%3A8080:issuer"
+        -e "dataspacetck.vpp.trigger.endpoint=http://controlplane-dcp-tck:8282/api/dsp/verifier/http-dsp-profile-2025-1/catalog/request"
+      ) ;;
     *)
       echo "unknown package $pkg" >&2
       exit 2 ;;
@@ -124,4 +148,5 @@ done
 
 "${COMPOSE[@]}" logs identityhub-tck >"$REPORT_DIR/identityhub-tck.log" 2>&1 || true
 "${COMPOSE[@]}" logs issuerservice-tck >"$REPORT_DIR/issuerservice-tck.log" 2>&1 || true
+"${COMPOSE[@]}" logs controlplane-dcp-tck >"$REPORT_DIR/controlplane-dcp-tck.log" 2>&1 || true
 exit "$status"

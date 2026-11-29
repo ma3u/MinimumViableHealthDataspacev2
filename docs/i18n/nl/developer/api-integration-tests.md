@@ -31,7 +31,7 @@ zijn controles op beschikbaarheid en vorm van onze eigen stack, geen bewijzen va
 De Eclipse-TCK's draaien als eigen jobs in `compliance.yml`, elk op één plek vastgelegd
 ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)): "Eclipse DSP TCK" voert [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) uit tegen het
 controlevlak ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), en "Eclipse DCP TCK" voert [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
-uit tegen de IdentityHub en de IssuerService ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
+uit tegen de IdentityHub, de IssuerService en het control plane als verifier ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
 De [SDLC](../SDLC.md#63-protocol-compliance) bevat de geschiedenis van het waarom.
 
 ## De Bruno-collectie

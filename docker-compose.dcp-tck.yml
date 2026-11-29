@@ -103,6 +103,67 @@ services:
       timeout: 3s
       retries: 60
 
+  # The hub's control plane as the verifier (presentation.verifier): the same
+  # virtual control plane, DCP feature and EHDS extension, in memory, with the
+  # hook EDC's own verifier TCK test installs (runtimes/edc/controlplane-dcp-tck):
+  # a key that signs the verifier's ID tokens and the DID document that holds
+  # it. The DCP settings are the hub's (docker-compose.jad.yml, controlplane),
+  # with the TCK's issuer as the one trusted issuer, for the two types it issues.
+  controlplane-dcp-tck:
+    image: mvhd/edc-controlplane-dcp-tck:1.0.0-RC8
+    build:
+      context: ./runtimes/edc
+      args:
+        RUNTIME: controlplane-dcp-tck
+        EDC_VERSION: 1.0.0-RC8
+    environment:
+      edc.hostname: "controlplane-dcp-tck"
+      edc.component.id: "DCP-verifier-compatibility-test"
+      # bc-lts's pure Java code: its native probe is linked against glibc and
+      # cannot load on this Alpine image on arm64, where every signature check
+      # then fails with UnsatisfiedLinkError (a 500, not a refusal)
+      JAVA_OPTS: "-Dorg.bouncycastle.native.cpu_variant=java"
+      edc.participant.id: "did:web:controlplane-dcp-tck%3A7083:verifier"
+      web.http.port: "8080"
+      web.http.path: "/api"
+      web.http.management.port: "8081"
+      web.http.management.path: "/management"
+      web.http.protocol.port: "8282"
+      web.http.protocol.path: "/api/dsp"
+      edc.dsp.callback.address: "http://controlplane-dcp-tck:8282/api/dsp/%s"
+      edc.dataspace.enable.profiles.all: "true"
+      edc.dsp.profiles.enable.all: "true"
+      # the Management API is not used by the TCK; these only let it start
+      edc.iam.oauth2.jwks.url: "https://example.com/jwks"
+      edc.iam.oauth2.issuer: "test-issuer"
+      edc.transfer.proxy.token.signer.privatekey.alias: "private-key"
+      edc.transfer.proxy.token.verifier.publickey.alias: "public-key"
+      # as the hub's control plane, and EDC's verifier TCK test
+      edc.iam.accesstoken.jti.validation: "true"
+      edc.iam.did.web.use.https: "false"
+      edc.iam.credential.revocation.mimetype: "application/json"
+      # the TCK makes new keys for its holder and issuer on every run; a cached
+      # DID document would check the next run's signatures with the last one's
+      edc.did.resolver.cache.expiry: "0"
+      edc.iam.dcp.scopes.membership.id: "membership-scope"
+      edc.iam.dcp.scopes.membership.type: "DEFAULT"
+      edc.iam.dcp.scopes.membership.value: "org.eclipse.dspace.dcp.vc.type:MembershipCredential:read"
+      edc.iam.trustedissuer.issuer.id: "did:web:dcp-tck%3A8080:issuer"
+      edc.iam.trustedissuer.issuer.supportedtypes: '["MembershipCredential","SensitiveDataCredential"]'
+      # what the TCK hook sets up when the runtime starts
+      tck.verifier.participant: "verifier"
+      tck.verifier.did: "did:web:controlplane-dcp-tck%3A7083:verifier"
+      tck.verifier.did.port: "7083"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -s -o /dev/null http://localhost:7083/verifier/did.json || exit 1",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
   # Started by the script with `run`, once per test package; the release
   # EDC IdentityHub's own TCK tests pin at v1.0.0-RC8 is 1.2.1.
   dcp-tck:
