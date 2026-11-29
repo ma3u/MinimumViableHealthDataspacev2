@@ -1326,6 +1326,8 @@ struct ContentView: View {
       DiagnosticsExport.removeLeftovers()
       DataExport.removeLeftovers()
       await model.refresh()
+      // Once per version: the reports on the phone into the graph on the phone (OnDeviceGraph).
+      await onDeviceGraph.migrateIfNeeded(reports: model.reports)
       #if DEBUG
         // The self-test first: with `-MBSelfTest` the report it saves is the
         // one a screenshot should open, and it does not exist until it has run.

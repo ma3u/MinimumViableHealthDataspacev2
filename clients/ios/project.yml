@@ -28,11 +28,11 @@ packages:
   # what a TestFlight build contains.
   HealthGraph:
     url: https://github.com/ma3u/relate-hackathon-team
-    # e25b0e7 (main after its PR #37): the knowledge layer the risk map reads
-    # (health risks, the markers guidelines name for them, guideline ranges) and
-    # the short doctor's letter, whose red and yellow rules colour the map.
-    # Holds Relate to 1.1.x, as af354b2 did.
-    revision: e25b0e71d67a5b9926fd1156e2215c3f5e836bfe
+    # 83ea545 (main after its PR #38): the knowledge layer the 3D view shows
+    # (health risks, their markers, guideline ranges, studies and guidelines)
+    # and the 3D page in English and German. Sources/MeinBefund/Graph3D/graph3d.html
+    # is scripts/graph3d.html at this commit. Holds Relate to 1.1.x, as af354b2 did.
+    revision: 83ea54515708c03bbc01423d5a652d3969d90af4
 
 targets:
   # Mirrors the SwiftPM `Shared` target so the app and the parity tool compile

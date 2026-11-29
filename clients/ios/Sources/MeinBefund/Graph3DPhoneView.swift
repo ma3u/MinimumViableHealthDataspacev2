@@ -52,7 +52,7 @@ private struct Graph3DWeb: UIViewRepresentable {
     Task.detached(priority: .userInitiated) {
       let html = Self.page()
       await MainActor.run {
-        view.loadHTMLString(html, baseURL: Bundle.main.resourceURL)
+        view.loadHTMLString(html, baseURL: Self.base)
       }
     }
     DispatchQueue.main.async { web = view }
@@ -60,6 +60,14 @@ private struct Graph3DWeb: UIViewRepresentable {
   }
 
   func updateUIView(_ view: WKWebView, context: Context) {}
+
+  /// The bundle folder the page's library loads from; in a German app with `?lang=de`, which the
+  /// page reads to speak German (data from the graph keeps its own words).
+  static var base: URL? {
+    guard let folder = Bundle.main.resourceURL else { return nil }
+    guard Bundle.main.preferredLocalizations.first == "de" else { return folder }
+    return URL(string: folder.absoluteString + "?lang=de") ?? folder
+  }
 
   /// The page: the bundled template filled from the graph on this iPhone, the library from the bundle.
   nonisolated static func page() -> String {

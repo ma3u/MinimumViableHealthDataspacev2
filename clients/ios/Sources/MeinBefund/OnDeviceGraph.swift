@@ -92,6 +92,22 @@ final class OnDeviceGraph: ObservableObject {
     }
   }
 
+  /// From this version on the graph is where the person's values are kept for viewing and asking
+  /// on the phone (the 3D view, the trends, the counts); the sealed reports stay the originals it
+  /// is built from. Once, on the first launch of this version, the reports already on the phone
+  /// are brought into it: a graph that was off is switched on and built, one that was on is
+  /// rebuilt so it gets the knowledge layer. Switching it off afterwards stays off.
+  func migrateIfNeeded(reports: [LabReport]) async {
+    guard !UserDefaults.standard.bool(forKey: Self.migratedTag) else { return }
+    UserDefaults.standard.set(true, forKey: Self.migratedTag)
+    if enabled {
+      await rebuild(reports)
+    } else {
+      await setEnabled(true, reports: reports)
+    }
+  }
+  private static var migratedTag: String { "red.mabu.meinbefund.graph.migrated.2" + (demo ? ".demo" : "") }
+
   func setIncludesWearables(_ on: Bool, reports: [LabReport]) async {
     includesWearables = on
     UserDefaults.standard.set(on, forKey: Self.wearablesTag)

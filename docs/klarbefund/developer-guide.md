@@ -409,6 +409,18 @@ npm package's `dist` file) are in the bundle under `Graph3D/`, so the view
 loads nothing from the network and keeps nothing on disk. When the library pin
 in `project.yml` moves, copy `scripts/graph3d.html` at that commit into
 `Graph3D/`.
+The page speaks German when the app does: the base URL carries `?lang=de`,
+which the page reads; values and names from the graph keep their own words.
+
+From this version the graph is on by default. On the first launch of a version
+that brings it, `migrateIfNeeded(reports:)` (called from `ContentView` after the
+reports are loaded) brings the reports already on the phone into it once: a
+graph that was off is switched on and built, one that was on is rebuilt to get
+the knowledge layer. The sealed `ReportStore` stays the source; the graph is
+still a projection of it. The tag `red.mabu.meinbefund.graph.migrated.2`
+(`.demo` for demo launches) records that it ran, so a person who switches the
+graph off afterwards keeps it off. A later version that needs another
+migration raises the number in the tag.
 
 ### Export over Wi-Fi
 

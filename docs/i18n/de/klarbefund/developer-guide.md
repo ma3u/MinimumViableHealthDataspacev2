@@ -417,6 +417,20 @@ Byte für Byte die `dist`-Datei des npm-Pakets) liegen im Bundle unter
 `Graph3D/`, die Ansicht lädt also nichts aus dem Netz und speichert nichts.
 Wenn sich der Bibliotheksstand in `project.yml` ändert, wird
 `scripts/graph3d.html` von diesem Commit nach `Graph3D/` kopiert.
+Die Seite spricht Deutsch, wenn die App es tut: Die Basis-URL trägt
+`?lang=de`, das die Seite liest; Werte und Namen aus dem Graphen behalten ihre
+eigenen Worte.
+
+Ab dieser Version ist der Graph standardmäßig an. Beim ersten Start einer
+Version, die das mitbringt, übernimmt `migrateIfNeeded(reports:)` (aufgerufen
+in `ContentView`, nachdem die Befunde geladen sind) die Befunde, die schon auf
+dem Telefon liegen, einmal in ihn: Ein ausgeschalteter Graph wird eingeschaltet
+und gebaut, ein eingeschalteter neu gebaut, damit er die Wissensebene bekommt.
+Der versiegelte `ReportStore` bleibt die Quelle; der Graph bleibt eine
+Projektion davon. Der Schlüssel `red.mabu.meinbefund.graph.migrated.2`
+(`.demo` bei Demostarts) hält fest, dass das gelaufen ist, sodass ein Graph,
+den jemand danach ausschaltet, aus bleibt. Braucht eine spätere Version wieder
+eine Übernahme, erhöht sie die Zahl im Schlüssel.
 
 ### Export über WLAN
 
