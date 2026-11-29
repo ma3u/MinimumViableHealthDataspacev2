@@ -148,6 +148,28 @@ sequenceDiagram
 Secrets do not travel in the policy. They reach the group through its secret
 volume, so rotating one does not change the hash.
 
+What the hash covers is pinned by a check, one change at a time
+([ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)
+Context):
+
+| Change to the template                                 | HOST_DATA |
+| ------------------------------------------------------ | --------- |
+| Another image digest                                   | changes   |
+| Another environment value                              | changes   |
+| The init container's `runAsGroup`                      | changes   |
+| The Neo4j bind address `127.0.0.1`, changed or removed | changes   |
+| Other contents of the secret volume                    | the same  |
+| Another exposed port                                   | the same  |
+
+[`scripts/check-confcom-measurement.sh`](../../scripts/check-confcom-measurement.sh)
+runs `az confcom acipolicygen` on a copy of the template that uses public
+images. It uses the az CLI and confcom versions that phase 21 pins, runs in
+the azure-cli container (confcom refuses macOS) and needs no Azure login. It
+fails when a row measures otherwise, the "same" rows included, so a confcom
+that starts measuring secrets or ports is noticed. The template does not set
+the bind address yet ([ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)
+step 3), so the copy adds it.
+
 ## 7. Inside a workspace
 
 Each group has three containers, built from
@@ -267,10 +289,12 @@ The tests that guard it, in CI and locally: [Vitest](https://vitest.dev/) in [`s
 ```bash
 cd services/spe-loader && npm test        # Vitest: extract, seal, unlock, ingest
 ./scripts/test-trustee-policies.sh        # opa test over trustee/policies/
+./scripts/check-confcom-measurement.sh    # what HOST_DATA covers (Docker, about a minute)
 ```
 
-Both run in [`test.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/test.yml)
-(SPE Loader Tests, Trustee Policy Tests). The policy tests pin every case of
+All three run in [`test.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/test.yml)
+(SPE Loader Tests, Trustee Policy Tests, and SPE Policy Measurement when the
+template, the check or phase 21 changes). The policy tests pin every case of
 the resource policy, including HOST_DATA in the place where [Trustee v0.22.0](https://github.com/confidential-containers/trustee/releases/tag/v0.22.0)
 puts it.
 

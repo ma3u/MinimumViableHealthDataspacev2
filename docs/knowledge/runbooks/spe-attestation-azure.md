@@ -2,7 +2,7 @@
 type: runbook
 title: SPE attestation on Azure (ACI confidential containers and Trustee)
 description: Set up, pin, check, stop and start the two SPE workspaces on ACI confidential container groups, attested to the access body's Trustee; with every failure seen on 2026-11-01/02, its log line and its fix.
-resource: scripts/azure/21-aci-confidential-spe.sh, scripts/azure/aci/spe-workspace.template.json, services/spe-loader/, services/spe-loader/patches/snp-attester-plain-report.patch, trustee/reference-values-aci.example.json, trustee/policies/attestation-ear-cpu.rego, ui/src/app/admin/attestation/
+resource: scripts/azure/21-aci-confidential-spe.sh, scripts/azure/aci/spe-workspace.template.json, scripts/check-confcom-measurement.sh, services/spe-loader/, services/spe-loader/patches/snp-attester-plain-report.patch, trustee/reference-values-aci.example.json, trustee/policies/attestation-ear-cpu.rego, ui/src/app/admin/attestation/
 tags:
   [
     runbook,
@@ -53,6 +53,24 @@ KDS), the measurement against a pinned reference value and the TCB against a
 pinned minimum (ADR-073), and HOST_DATA
 against the permit's policy hash, and only then releases the key. No key, no
 data.
+
+**What the policy hash covers.** `az confcom acipolicygen` measures image
+digests, environment values and the init container's `runAsGroup`, so
+changing any of them changes HOST_DATA. It does not measure the contents of
+the secret volume or the exposed ports
+([ADR-105](../../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)
+Context). [`scripts/check-confcom-measurement.sh`](../../../scripts/check-confcom-measurement.sh)
+pins this. It copies the template with public images, makes one change per
+row, runs the confcom version phase 21 pins and fails when a row measures
+otherwise. One row is the Neo4j bind address `127.0.0.1`: the template does
+not set it yet (ADR-100 step 3), so the copy adds it. It needs Docker, and no
+Azure login. CI runs it in `test.yml` (SPE Policy Measurement) when the
+template, the check or phase 21 changes. Before raising `CONFCOM_VERSION` in
+phase 21, run it with the new version:
+
+```bash
+CONFCOM_VERSION=<new> ./scripts/check-confcom-measurement.sh
+```
 
 ## Prerequisites
 
