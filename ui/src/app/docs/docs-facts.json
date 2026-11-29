@@ -1517,7 +1517,7 @@
       "id": "ADR-106",
       "file": "ADR-106-bolt-requires-the-coordinators-client-certificate.md",
       "title": "Bolt stays on 7687 and requires the coordinator's client certificate",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
