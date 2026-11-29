@@ -47,7 +47,7 @@ set -euo pipefail
 #
 # Rollout of ADR-105 (the TLS key from Trustee), once, in this order; the
 # images and mounts change, so every permit's policy hash changes once:
-#   1. a new loader image   (--trustee or --extracts builds it)
+#   1. a new loader image   (--trustee; --extracts reuses the one in state.env)
 #   2. --extracts --rekey
 #   3. --tls-keys
 #   4. --policy

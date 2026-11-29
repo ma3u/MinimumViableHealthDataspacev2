@@ -108,9 +108,9 @@ keys Trustee already holds.
 **Rollout of ADR-105 (once).** The private key left the secret volume:
 [ADR-105](../../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md).
 The images and the mounts change, so every permit's policy hash changes
-once. In this order: a new loader image (`--trustee` or `--extracts` builds
-it), `--extracts --rekey`, `--tls-keys`, `--policy`, `--workspaces`, then
-`--check` with one forced refusal: `--force-refusal 2` binds SPE-2's permit
+once. In this order: a new loader image (`--trustee` builds it; `--extracts`
+reuses the one `state.env` names), `--extracts --rekey`, `--tls-keys`,
+`--policy`, `--workspaces`, then `--check` with one forced refusal: `--force-refusal 2` binds SPE-2's permit
 to a hash no workload has and restarts the group; within a sync the proxy's
 chain `spe` has `spe.unattested` for SPE-2 (`certificate_not_trusted`).
 `--end-refusal 2` binds the recorded hashes again and restarts it, and the
