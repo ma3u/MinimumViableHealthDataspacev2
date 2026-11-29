@@ -306,11 +306,12 @@ jobs:
   # -----------------------------------------------------------------------
   # The DCP job below runs our own checks; this one runs the official TCK
   # (eclipsedataspacetck/dcp-tck-runtime) as a protocol peer against the
-  # hub's IdentityHub and IssuerService, each with what IdentityHub's own TCK
-  # tests set up (runtimes/edc/identity-hub-tck and issuerservice-tck,
-  # docker-compose.dcp-tck.yml). Three packages: the Credential Service's
-  # presentation (19 tests) and issuance (35), and the Issuer Service's
-  # issuance (41); all passed locally on 2026-11-28 with dcp-tck 1.2.2.
+  # hub's IdentityHub, IssuerService and control plane, each with what EDC's
+  # own TCK tests set up (runtimes/edc/identity-hub-tck, issuerservice-tck and
+  # controlplane-dcp-tck, docker-compose.dcp-tck.yml). Four packages: the
+  # Credential Service's presentation (19 tests) and issuance (35), the Issuer
+  # Service's issuance (41), and the verifier's presentation flow (22); all
+  # passed locally on 2026-11-29 with dcp-tck 1.2.2.
   # No continue-on-error.
   eclipse-dcp-tck:
     name: Eclipse DCP TCK
