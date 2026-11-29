@@ -100,6 +100,8 @@ const {
   runSpeSync,
   speEntry,
   speLastQueriedAt,
+  nextWatermark,
+  SPE_EVENT_OVERLAP_MS,
 } = await import("../src/spe-status.js");
 import supertest from "supertest";
 
@@ -509,7 +511,9 @@ describe("Art. 71 opt-outs reach the workspaces (ADR-062)", () => {
     await runSpeSync();
 
     // The hub is read for every person-level label, by parameter.
-    const [hubQuery, hubParams] = hub.run.mock.calls[0];
+    const [hubQuery, hubParams] = hub.run.mock.calls.find((c) =>
+      String(c[0]).includes(":OptedOut"),
+    )!;
     expect(String(hubQuery)).toContain(":OptedOut");
     expect(hubParams.labels).toContain("Patient");
     // The workspace gets the keys as parameters, per label, and only nodes the
@@ -780,5 +784,151 @@ describe("start on demand and the idle stop (ADR-072)", () => {
     expect(
       hubWrite.mock.calls.some((c) => String(c[0]).includes("lastQueriedAt")),
     ).toBe(true);
+  });
+});
+
+describe("the sync reads only the events it has not copied", () => {
+  const at = (iso: string, e: Row) => ({ ...e, at: iso });
+  const eventsQuery = (w: ReturnType<typeof workspaceDriver>) =>
+    w.run.mock.calls.filter((c) => String(c[0]).includes("SpeEvent"));
+
+  it("asks a workspace from its watermark, less the overlap, while the load is the same", async () => {
+    spe1.run.mockResolvedValue(statusResult(null, 0, []));
+    spe2.run.mockResolvedValue(
+      statusResult(speAttestation("SPE-2", "load-2"), 108, [
+        at(
+          "2026-11-29T10:00:00.000Z",
+          speEvent("SPE-2", "a", "spe.attestation", "load-2"),
+        ),
+        at(
+          "2026-11-29T10:30:00.000Z",
+          speEvent("SPE-2", "b", "spe.key_release", "load-2"),
+        ),
+      ]),
+    );
+    await runSpeSync();
+    const [, first] = eventsQuery(spe2)[0];
+    expect(first).toEqual({ since: null, loadId: null });
+
+    await runSpeSync();
+    const [, second] = eventsQuery(spe2)[1];
+    expect(second).toEqual({
+      since: new Date(
+        Date.parse("2026-11-29T10:30:00.000Z") - SPE_EVENT_OVERLAP_MS,
+      ).toISOString(),
+      loadId: "load-2",
+    });
+    // Kept on the hub, so a restart starts there too.
+    expect(
+      hubWrite.mock.calls.find((c) =>
+        String(c[0]).includes("eventsSyncedThrough"),
+      )?.[1],
+    ).toEqual({
+      id: "SPE-2",
+      loadId: "load-2",
+      through: "2026-11-29T10:30:00.000Z",
+    });
+    // Each event once, though the second read overlaps the first.
+    expect(appendAuditEvent).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts from the hub's watermark after a restart", async () => {
+    hub.run.mockImplementation(async (q: string) =>
+      q.includes("eventsSyncedThrough")
+        ? {
+            records: [
+              record({
+                id: "SPE-2",
+                loadId: "load-2",
+                through: "2026-11-29T12:00:00.000Z",
+              }),
+            ],
+          }
+        : { records: [] },
+    );
+    spe1.run.mockResolvedValue(statusResult(null, 0, []));
+    spe2.run.mockResolvedValue(
+      statusResult(speAttestation("SPE-2", "load-2"), 108, []),
+    );
+    await runSpeSync();
+    const [, params] = eventsQuery(spe2)[0];
+    expect(params.since).toBe(
+      new Date(
+        Date.parse("2026-11-29T12:00:00.000Z") - SPE_EVENT_OVERLAP_MS,
+      ).toISOString(),
+    );
+  });
+
+  it("reads no events for the status page", async () => {
+    spe1.run.mockResolvedValue(statusResult(null, 0, []));
+    spe2.run.mockResolvedValue(
+      statusResult(speAttestation("SPE-2", "load-2"), 108, []),
+    );
+    await request.get("/spe/status");
+    expect(eventsQuery(spe2)).toHaveLength(0);
+  });
+
+  describe("nextWatermark", () => {
+    const now = new Date("2026-11-29T12:00:00.000Z");
+    const ev = (id: string, iso: string, over: Partial<Row> = {}) =>
+      ({
+        eventId: id,
+        type: "spe.attestation",
+        at: iso,
+        outcome: "success",
+        speId: "SPE-2",
+        permitId: null,
+        policyHash: null,
+        teeType: "none",
+        attestationScope: "none",
+        simulated: true,
+        loadId: "load-2",
+        detail: {},
+        ...over,
+      }) as never;
+
+    it("holds at the oldest query still waiting for its outcome", () => {
+      const w = nextWatermark(
+        undefined,
+        "load-2",
+        [
+          ev("a", "2026-11-29T11:50:00.000Z", {
+            type: "spe.federated_query",
+            outcome: "started",
+          }),
+          ev("b", "2026-11-29T11:55:00.000Z"),
+        ],
+        now,
+      );
+      expect(w).toEqual({
+        loadId: "load-2",
+        through: "2026-11-29T11:50:00.000Z",
+      });
+    });
+
+    it("moves past a query that waited too long, which is copied as failed", () => {
+      const w = nextWatermark(
+        undefined,
+        "load-2",
+        [
+          ev("a", "2026-11-29T11:00:00.000Z", {
+            type: "spe.federated_query",
+            outcome: "started",
+          }),
+          ev("b", "2026-11-29T11:55:00.000Z"),
+        ],
+        now,
+      );
+      expect(w.through).toBe("2026-11-29T11:55:00.000Z");
+    });
+
+    it("keeps the watermark with no new events, and drops it for a new load", () => {
+      const before = { loadId: "load-2", through: "2026-11-29T11:00:00.000Z" };
+      expect(nextWatermark(before, "load-2", [], now)).toBe(before);
+      expect(nextWatermark(before, "load-3", [], now)).toEqual({
+        loadId: "load-3",
+        through: null,
+      });
+    });
   });
 });

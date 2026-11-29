@@ -39,7 +39,7 @@ BASELINE = os.path.join(ROOT, "scripts", "compliance-baseline.json")
 
 # artifact directory -> human name
 SUITES = {
-    "dsp-tck-results": "EHDS dataspace checks",
+    "dataspace-checks-results": "EHDS dataspace checks",
     "dcp-compliance-results": "EHDS identity checks",
     "ehds-compliance-results": "EHDS domain checks",
     "bruno-api-results": "EHDS API collection (Bruno)",
@@ -62,7 +62,7 @@ SUITES = {
 # CI artifact. Explicit, because a substring match cannot separate the two
 # Bruno suites.
 LOCAL_DIRS = {
-    "dsp-tck-results": "dsp-tck",
+    "dataspace-checks-results": "dataspace-checks",
     "dcp-compliance-results": "dcp",
     "ehds-compliance-results": "ehds",
     "bruno-api-results": "bruno",

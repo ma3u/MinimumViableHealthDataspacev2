@@ -31,7 +31,7 @@ const chart: ChartVariants = {
   end
 
   subgraph "Stage 4 — Compliance (floors)"
-    CO1["DSP 2025-1 TCK<br/>≥ ${facts.complianceFloors["dsp-tck-results"].min_passed} passed"]
+    CO1["DSP 2025-1 checks<br/>≥ ${facts.complianceFloors["dataspace-checks-results"].min_passed} passed"]
     CO2["DCP v1.0<br/>≥ ${facts.complianceFloors["dcp-compliance-results"].min_passed} passed"]
     CO3["EHDS domain<br/>≥ ${facts.complianceFloors["ehds-compliance-results"].min_passed} passed"]
   end
@@ -67,7 +67,7 @@ const chart: ChartVariants = {
   end
 
   subgraph "Stufe 4: Compliance (Untergrenzen)"
-    CO1["DSP 2025-1 TCK<br/>≥ ${facts.complianceFloors["dsp-tck-results"].min_passed} bestanden"]
+    CO1["DSP 2025-1 checks<br/>≥ ${facts.complianceFloors["dataspace-checks-results"].min_passed} bestanden"]
     CO2["DCP v1.0<br/>≥ ${facts.complianceFloors["dcp-compliance-results"].min_passed} bestanden"]
     CO3["EHDS-Domäne<br/>≥ ${facts.complianceFloors["ehds-compliance-results"].min_passed} bestanden"]
   end
@@ -103,7 +103,7 @@ const chart: ChartVariants = {
   end
 
   subgraph "Étape 4 : conformité (planchers)"
-    CO1["DSP 2025-1 TCK<br/>≥ ${facts.complianceFloors["dsp-tck-results"].min_passed} réussis"]
+    CO1["DSP 2025-1 checks<br/>≥ ${facts.complianceFloors["dataspace-checks-results"].min_passed} réussis"]
     CO2["DCP v1.0<br/>≥ ${facts.complianceFloors["dcp-compliance-results"].min_passed} réussis"]
     CO3["Domaine EEDS<br/>≥ ${facts.complianceFloors["ehds-compliance-results"].min_passed} réussis"]
   end
@@ -139,7 +139,7 @@ const chart: ChartVariants = {
   end
 
   subgraph "Fase 4: compliance (ondergrenzen)"
-    CO1["DSP 2025-1 TCK<br/>≥ ${facts.complianceFloors["dsp-tck-results"].min_passed} geslaagd"]
+    CO1["DSP 2025-1 checks<br/>≥ ${facts.complianceFloors["dataspace-checks-results"].min_passed} geslaagd"]
     CO2["DCP v1.0<br/>≥ ${facts.complianceFloors["dcp-compliance-results"].min_passed} geslaagd"]
     CO3["EHDS-domein<br/>≥ ${facts.complianceFloors["ehds-compliance-results"].min_passed} geslaagd"]
   end
@@ -175,7 +175,7 @@ const chart: ChartVariants = {
   end
 
   subgraph "Etapa 4: cumplimiento (mínimos)"
-    CO1["DSP 2025-1 TCK<br/>≥ ${facts.complianceFloors["dsp-tck-results"].min_passed} superadas"]
+    CO1["DSP 2025-1 checks<br/>≥ ${facts.complianceFloors["dataspace-checks-results"].min_passed} superadas"]
     CO2["DCP v1.0<br/>≥ ${facts.complianceFloors["dcp-compliance-results"].min_passed} superadas"]
     CO3["Dominio del EEDS<br/>≥ ${facts.complianceFloors["ehds-compliance-results"].min_passed} superadas"]
   end

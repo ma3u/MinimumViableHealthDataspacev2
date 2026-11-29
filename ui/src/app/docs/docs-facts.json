@@ -1517,7 +1517,7 @@
     }
   ],
   "complianceFloors": {
-    "dsp-tck-results": {
+    "dataspace-checks-results": {
       "min_passed": 25,
       "max_failed": 0
     },
@@ -1570,7 +1570,7 @@
     "compliance.yml": [
       "Image platforms",
       "edc-images",
-      "DSP 2025-1 TCK",
+      "EHDS dataspace checks (DSP 2025-1)",
       "Eclipse DSP TCK",
       "Eclipse DCP TCK",
       "DCP v1.0 Compliance",
