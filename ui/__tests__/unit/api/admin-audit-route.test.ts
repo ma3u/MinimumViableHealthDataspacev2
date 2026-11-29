@@ -371,6 +371,69 @@ describe("/api/admin/audit GET", () => {
     expect(mockRunQuery).toHaveBeenCalledTimes(1);
   });
 
+  it("returns the newest records of the operator's chains for type=recent (#1342)", async () => {
+    mockRunQuery.mockResolvedValueOnce([
+      {
+        event: {
+          id: "a-1",
+          chain: "admin",
+          eventType: "spe-start",
+          outcome: "success",
+          recorded: "2026-11-27T07:02:10Z",
+          resource: JSON.stringify({
+            subtype: [{ code: "spe-start" }],
+            entity: [{ what: { identifier: { value: "SPE-1" } } }],
+          }),
+        },
+      },
+      {
+        event: {
+          id: "s-1",
+          chain: "spe",
+          eventType: "spe.key_refused",
+          speId: "SPE-2",
+          outcome: "refused",
+          recorded: "2026-10-30T07:01:00Z",
+          resource: null,
+        },
+      },
+    ]);
+
+    const res = await AuditGET(
+      new NextRequest("http://localhost/api/admin/audit?type=recent&limit=6"),
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body).toEqual({
+      type: "recent",
+      limit: 6,
+      events: [
+        {
+          id: "a-1",
+          chain: "admin",
+          eventType: "spe-start",
+          recorded: "2026-11-27T07:02:10Z",
+          outcome: "success",
+          subject: "SPE-1",
+        },
+        {
+          id: "s-1",
+          chain: "spe",
+          eventType: "spe.key_refused",
+          recorded: "2026-10-30T07:01:00Z",
+          outcome: "refused",
+          subject: "SPE-2",
+        },
+      ],
+    });
+    const [cypher, params] = mockRunQuery.mock.calls[0];
+    expect(cypher).toContain("e.chain IN $chains");
+    expect(cypher).toContain("ORDER BY e.recorded DESC");
+    // Neither the query chain nor the record chain: they name a person.
+    expect(params).toMatchObject({ chains: ["admin", "spe", "dsp"] });
+    expect(params?.limit).toEqual(neo4j.int(6));
+  });
+
   it("never touches Neo4j's HTTP port", async () => {
     mockRunQuery.mockResolvedValue([]);
 

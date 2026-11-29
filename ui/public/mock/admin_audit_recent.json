@@ -1,0 +1,54 @@
+{
+  "type": "recent",
+  "limit": 6,
+  "events": [
+    {
+      "id": "adm-evt-0021",
+      "chain": "admin",
+      "eventType": "spe-start",
+      "recorded": "2026-11-27T07:02:10Z",
+      "outcome": "success",
+      "subject": "SPE-1"
+    },
+    {
+      "id": "spe-evt-0013",
+      "chain": "spe",
+      "eventType": "spe.federated_query",
+      "recorded": "2026-10-30T09:12:31Z",
+      "outcome": "success",
+      "subject": "SPE-1"
+    },
+    {
+      "id": "dsp-evt-0042",
+      "chain": "dsp",
+      "eventType": "transfer-process.started",
+      "recorded": "2026-10-30T08:41:02Z",
+      "outcome": "success",
+      "subject": null
+    },
+    {
+      "id": "adm-evt-0019",
+      "chain": "admin",
+      "eventType": "import-review",
+      "recorded": "2026-10-30T08:15:47Z",
+      "outcome": "success",
+      "subject": "imp-pharmaco-2026-003"
+    },
+    {
+      "id": "spe-evt-0010",
+      "chain": "spe",
+      "eventType": "spe.optout_synced",
+      "recorded": "2026-10-30T07:03:44Z",
+      "outcome": "success",
+      "subject": "SPE-2"
+    },
+    {
+      "id": "spe-evt-0009",
+      "chain": "spe",
+      "eventType": "spe.key_refused",
+      "recorded": "2026-10-30T07:01:00Z",
+      "outcome": "refused",
+      "subject": "SPE-2"
+    }
+  ]
+}

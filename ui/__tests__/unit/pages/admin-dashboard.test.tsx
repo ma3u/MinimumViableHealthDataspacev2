@@ -243,12 +243,141 @@ describe("AdminDashboard", () => {
     render(<AdminDashboard />);
 
     await waitFor(() => {
-      // Quick ops grid contains Deploy Patch, Flush Cache, Audit Logs, Test Latency
-      expect(screen.getByText("Deploy Patch")).toBeInTheDocument();
-      expect(screen.getByText("Flush Cache")).toBeInTheDocument();
       // Bottom cards link to compliance and components
       expect(screen.getByText("EDC Components")).toBeInTheDocument();
       expect(screen.getByText("GDPR Compliance Check")).toBeInTheDocument();
+    });
+  });
+
+  /* ─── 6b. Nothing invented (#1342, gap 3) ─── */
+
+  it("shows no fixed events, no buttons that do nothing and no fixed status", async () => {
+    setupMocks({ tenants: { summary: SUMMARY } });
+    render(<AdminDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText("System Overview")).toBeInTheDocument();
+    });
+    for (const invented of [
+      "SYSTEMS NOMINAL",
+      "DDoS attempt mitigated",
+      "New node authorized",
+      "Frankfurt-Cluster-04",
+      "Security keys rotated",
+      "Scheduled Backup Complete",
+      "Deploy Patch",
+      "Flush Cache",
+      "Test Latency",
+      "Next automated audit scheduled for next month.",
+    ]) {
+      expect(screen.queryByText(invented)).not.toBeInTheDocument();
+    }
+  });
+
+  it("shows the newest records on the audit chain", async () => {
+    mockFetchApi.mockImplementation((url: string) => {
+      if (url.startsWith("/api/admin/audit?type=recent")) {
+        return mockResponse({
+          type: "recent",
+          events: [
+            {
+              id: "a-1",
+              chain: "admin",
+              eventType: "permit-revoke",
+              recorded: new Date(Date.now() - 5 * 60000).toISOString(),
+              outcome: "success",
+              subject: "hdab-medreg-spe-2026-001",
+            },
+            {
+              id: "s-1",
+              chain: "spe",
+              eventType: "spe.key_refused",
+              recorded: "2026-10-30T07:01:00Z",
+              outcome: "refused",
+              subject: "SPE-2",
+            },
+            {
+              id: "d-1",
+              chain: "dsp",
+              eventType: "transfer-process.started",
+              recorded: "2026-10-30T08:41:02Z",
+              outcome: "success",
+              subject: null,
+            },
+          ],
+        });
+      }
+      return mockResponse({});
+    });
+    render(<AdminDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Data permit revoked")).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText(/hdab-medreg-spe-2026-001 · Administration · 5m ago/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Key refused")).toBeInTheDocument();
+    expect(screen.getByText("refused")).toBeInTheDocument();
+    expect(screen.getByText("Data transfer: started")).toBeInTheDocument();
+    expect(
+      screen.getByText("All records in Audit & Provenance").closest("a"),
+    ).toHaveAttribute("href", "/admin/audit");
+  });
+
+  it("says so when the audit chain holds nothing yet, or cannot be read", async () => {
+    setupMocks({ tenants: { summary: SUMMARY } });
+    const { unmount } = render(<AdminDashboard />);
+    await waitFor(() => {
+      expect(screen.getByText(/^Nothing recorded yet\./)).toBeInTheDocument();
+    });
+    unmount();
+
+    mockFetchApi.mockImplementation((url: string) =>
+      url.startsWith("/api/admin/audit")
+        ? mockResponse({}, false)
+        : mockResponse({}),
+    );
+    render(<AdminDashboard />);
+    await waitFor(() => {
+      expect(
+        screen.getByText("The audit chain could not be read."),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("takes the status line from the components", async () => {
+    mockFetchApi.mockImplementation((url: string) =>
+      url === "/api/admin/components"
+        ? mockResponse({
+            components: [
+              { status: "running" },
+              { status: "healthy" },
+              { status: "unhealthy" },
+            ],
+          })
+        : mockResponse({}),
+    );
+    render(<AdminDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("hub-status")).toHaveTextContent(
+        "1 of 3 components need attention",
+      );
+    });
+    expect(screen.getByTestId("hub-status")).toHaveAttribute(
+      "href",
+      "/admin/components",
+    );
+  });
+
+  it("does not claim a status it could not read", async () => {
+    setupMocks({ tenants: { summary: SUMMARY } });
+    render(<AdminDashboard />);
+    await waitFor(() => {
+      expect(screen.getByTestId("hub-status")).toHaveTextContent(
+        "Component status unknown",
+      );
     });
   });
 
@@ -407,7 +536,7 @@ describe("AdminDashboard", () => {
     render(<AdminDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByText("SYSTEMS NOMINAL")).toBeInTheDocument();
+      expect(screen.getByTestId("hub-status")).toBeInTheDocument();
     });
   });
 
@@ -429,7 +558,7 @@ describe("AdminDashboard", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Next automated audit scheduled/),
+        screen.getByText(/Check the dataspace against the GDPR and EHDS/),
       ).toBeInTheDocument();
     });
   });

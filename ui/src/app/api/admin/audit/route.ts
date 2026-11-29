@@ -5,6 +5,11 @@ import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { normaliseSpeEvent } from "@/lib/spe-audit";
 import type { SpeAuditEvent } from "@/lib/spe";
+import {
+  RECENT_CHAINS,
+  toRecentEvent,
+  type RecentAuditEvent,
+} from "@/lib/audit-recent";
 
 export const dynamic = "force-dynamic";
 
@@ -89,7 +94,7 @@ function buildWhere(
  * GET /api/admin/audit — Query the provenance & audit graph from Neo4j.
  *
  * Query params:
- *   type         – "all" | "transfers" | "negotiations" | "credentials" | "accesslogs" | "participants" | "supervision" | "spe"
+ *   type         – "all" | "transfers" | "negotiations" | "credentials" | "accesslogs" | "participants" | "supervision" | "spe" | "recent"
  *   limit        – max rows (default 50, max 200)
  *   status       – filter by status string
  *   dateFrom     – ISO date lower bound on timestamp  (YYYY-MM-DD)
@@ -352,6 +357,28 @@ export async function GET(request: NextRequest) {
     // destroyed, Art. 71 opt-outs synced: the proxy appends them to the
     // ADR-045 chain `spe` as (:AuditEvent) nodes. dateFrom and dateTo apply;
     // the event type and SPE are filtered on the page.
+    // ── The newest records on the operator's audit chains (#1342) ────────
+    // What the overview shows in place of the fixed list it had: the
+    // admin, spe and dsp chains only, never query or record, whose
+    // records name a person (src/lib/audit-recent.ts).
+    if (type === "recent") {
+      const rows = await runQuery<{ event: Row }>(
+        `MATCH (e:AuditEvent)
+         WHERE e.chain IN $chains OR e.eventType STARTS WITH 'spe.'
+         RETURN e {
+           .id, .chain, .eventType, .outcome, .resource, .speId,
+           recorded: toString(e.recorded)
+         } AS event
+         ORDER BY e.recorded DESC
+         LIMIT $limit`,
+        { chains: [...RECENT_CHAINS], limit: limitParam },
+      );
+      const events = rows
+        .map((r) => toRecentEvent(r.event))
+        .filter((e): e is RecentAuditEvent => e !== null);
+      return NextResponse.json({ type, limit, events });
+    }
+
     if (type === "spe") {
       const speParams: Record<string, unknown> = { limit: limitParam };
       const speConditions = [

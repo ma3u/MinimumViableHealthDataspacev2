@@ -31,11 +31,15 @@ test.describe("Issue #782 · the administration follows the picker", () => {
     page,
   }) => {
     await checkLanguages(page, "/admin", [
-      ["de", "Systemübersicht", "Schnellaktionen"],
-      ["fr", "Vue d’ensemble du système", "Opérations rapides"],
-      ["nl", "Systeemoverzicht", "Snelle acties"],
-      ["es", "Resumen del sistema", "Operaciones rápidas"],
-      ["en", "System Overview", "Quick Operations"],
+      ["de", "Systemübersicht", "Zuletzt in der Audit-Kette"],
+      [
+        "fr",
+        "Vue d’ensemble du système",
+        "Derniers enregistrements de la chaîne d’audit",
+      ],
+      ["nl", "Systeemoverzicht", "Laatst in de auditketen"],
+      ["es", "Resumen del sistema", "Lo último en la cadena de auditoría"],
+      ["en", "System Overview", "Latest on the audit chain"],
     ]);
     await checkLanguages(page, "/admin/tenants", [
       ["de", "Mandantenverwaltung", "RBAC-Übersicht"],

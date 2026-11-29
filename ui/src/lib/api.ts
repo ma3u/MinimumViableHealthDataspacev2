@@ -121,6 +121,8 @@ const STATIC_MOCK_PREFIX: [string, string][] = [
   // One contract agreement, for the transfer details (#876)
   ["/api/agreements/", "/mock/agreement.json"],
   ["/api/tasks", "/mock/tasks.json"],
+  // The overview's newest records on the audit chain (#1342)
+  ["/api/admin/audit?type=recent", "/mock/admin_audit_recent.json"],
   ["/api/admin/audit", "/mock/admin_audit.json"],
   ["/api/participants/", "/mock/credentials.json"],
 ];
