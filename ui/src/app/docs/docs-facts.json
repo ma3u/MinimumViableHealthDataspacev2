@@ -1556,6 +1556,7 @@
       "Neo4j Proxy Tests (Vitest)",
       "SPE Loader Tests (Vitest)",
       "Trustee Policy Tests (opa test)",
+      "SPE Policy Measurement (confcom)",
       "ePA Ingest Tests (Vitest)",
       "iOS Analyte Parity (Swift)",
       "Supply-chain and posture scans"
@@ -1602,8 +1603,8 @@
   "lastUpdated": {
     "/docs": "2026-11-10",
     "/docs/user-guide": "2026-11-24",
-    "/docs/developer": "2026-11-28",
-    "/docs/developer/quality-gates": "2026-11-28",
+    "/docs/developer": "2026-11-29",
+    "/docs/developer/quality-gates": "2026-11-29",
     "/docs/developer/api": "2026-11-29",
     "/docs/developer/reference": "2026-11-29",
     "/docs/developer/[slug]": "2026-11-29",
