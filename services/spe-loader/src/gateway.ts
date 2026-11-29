@@ -9,6 +9,7 @@ import {
   federatedAnswer,
   forSecondaryUse,
   isRowLevelAboutPersons,
+  refusedAnswer,
   refusedCypher,
   type OptOutScope,
 } from "@health-dataspace/query-rules";
@@ -183,6 +184,8 @@ export async function runFederated(
     return refuse(403, "reads outside the graph are not permitted", {
       refused,
     });
+  const disguised = refusedAnswer(run.cypher);
+  if (disguised) return refuse(403, disguised, { refused: "disguised_count" });
   if (isRowLevelAboutPersons(run.cypher))
     return refuse(
       403,

@@ -11,11 +11,12 @@ decision 2):
   [`services/spe-loader/src/gateway.ts`](../../services/spe-loader/src/gateway.ts),
   before an answer leaves the attested group.
 
-| File                                     | What it decides                                                                                                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| [`cypher-guard.ts`](src/cypher-guard.ts) | writes and reads outside the graph (`LOAD CSV`, `apoc.load.*`, `dbms.*`) are refused (#779)                                     |
-| [`k-anonymity.ts`](src/k-anonymity.ts)   | counts below k become `"<k"`; a list of records about persons never leaves a federation; totals that give no small count back   |
-| [`opt-out.ts`](src/opt-out.ts)           | the Art. 71 opt-out filter on the query text ([ADR-062](../../docs/ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md)) |
+| File                                     | What it decides                                                                                                                                                             |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`cypher-guard.ts`](src/cypher-guard.ts) | writes and reads outside the graph (`LOAD CSV`, `apoc.load.*`, `dbms.*`) are refused (#779)                                                                                 |
+| [`answer-shape.ts`](src/answer-shape.ts) | what the final RETURN of a query about persons hands back: grouping keys, counts, values computed from counts it also returns; a count in any other form is refused (#1236) |
+| [`k-anonymity.ts`](src/k-anonymity.ts)   | counts below k become `"<k"`, and the values computed from them with them; a list of records about persons never leaves a federation; totals that give no small count back  |
+| [`opt-out.ts`](src/opt-out.ts)           | the Art. 71 opt-out filter on the query text ([ADR-062](../../docs/ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md))                                             |
 
 The gateway is in the workspaces' trusted computing base, so a change here
 changes their policy hash

@@ -82,13 +82,15 @@ describe("suppressSmallCells at any depth", () => {
     });
   });
 
-  it("is what a federation answer applies", () => {
+  it("is what a federation answer applies to a count beside its map", () => {
+    // A count only inside a map is refused before the mask (answer-shape.ts);
+    // returned as a column too, the map is computed from it and goes with it.
     const out = federatedAnswer(
-      "MATCH (p:Patient) RETURN {n: count(p)} AS m",
-      [{ source: "SPE-1", records: [{ _source: "SPE-1", m: { n: 3 } }] }],
+      "MATCH (p:Patient) RETURN count(p) AS n, {n: count(p)} AS m",
+      [{ source: "SPE-1", records: [{ _source: "SPE-1", n: 3, m: { n: 3 } }] }],
       K,
     );
-    expect(out.rows[0].m).toEqual({ n: "<5" });
+    expect(out.rows[0]).toEqual({ _source: "SPE-1", n: "<5", m: "<5" });
   });
 });
 

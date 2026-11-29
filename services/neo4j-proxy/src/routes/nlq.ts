@@ -29,7 +29,7 @@ import {
   auditPermits,
   auditUnavailable,
 } from "../audit-chain.js";
-import { refusedCypher } from "@health-dataspace/query-rules";
+import { refusedAnswer, refusedCypher } from "@health-dataspace/query-rules";
 import { askSpe, permitIdOf } from "../spe-dispatch.js";
 import {
   AdverseEventContext,
@@ -285,6 +285,23 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
       if (refused === "write") {
         res.status(403).json({
           error: "LLM generated a write query — blocked for safety",
+          cypher,
+        });
+        return;
+      }
+      // A count in a form the mask cannot see (#1236, answer-shape.ts).
+      const disguised = cypher ? refusedAnswer(cypher) : null;
+      if (disguised) {
+        await auditRefusal({
+          participantId: scope?.participantId,
+          question,
+          cypher,
+          method,
+          reason: `disguised count (#1236): ${disguised}`,
+          permits: auditPermits(scope),
+        });
+        res.status(403).json({
+          error: `Query blocked: ${disguised}`,
           cypher,
         });
         return;
