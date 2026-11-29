@@ -52,6 +52,8 @@ final class AppModel: ObservableObject {
   @Published var error: String?
   /// Good news worth a moment of attention, never an error.
   @Published var notice: String?
+  /// Counts "Delete all my data": what lives outside the report store (the Mac pairing) follows it.
+  @Published private(set) var erased = 0
   /// A report without stored pages whose paper is being scanned again.
   @Published var rescanning: LabReport?
   @Published var viewingScan: Data?
@@ -727,6 +729,7 @@ final class AppModel: ObservableObject {
     do {
       try await store.deleteEverything()
       profile = .empty
+      erased += 1
       await refresh()
       Log.store.notice("all data erased on request")
     } catch { self.error = error.localizedDescription }
@@ -1292,6 +1295,8 @@ struct ContentView: View {
       Task { await localRelate.export(reports) }
     }
     .onAppear { connection.reportsToSync = { [model] in model.reports } }
+    // Erasing everything forgets the Mac too; the graph follows the (now empty) reports.
+    .onChange(of: model.erased) { _, _ in localRelate.forget() }
     .onChange(of: connection.sendsReportsSince) { _, since in
       guard since != nil else { return }
       Task { await connection.sync(model.reports) }
@@ -1597,7 +1602,7 @@ private struct LocalRelateSheet: ViewModifier {
       .onOpenURL { url in
         guard url.scheme == "klarbefund", url.host == "relate" else { return }
         model.showingLocalRelate = true
-        Task { await export.pair(with: url.absoluteString) }
+        export.offer(url.absoluteString)  // paired only once the person confirms the Mac it names
       }
   }
 }

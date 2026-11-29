@@ -41,6 +41,19 @@ struct LocalRelateView: View {
           scanning = false
         }
       }
+      .alert(
+        "Pair with this Mac?",
+        isPresented: Binding(get: { export.offered != nil }, set: { if !$0 { export.offered = nil } }),
+        presenting: export.offered
+      ) { offer in
+        Button("Pair") {
+          export.offered = nil
+          Task { await export.pair(offer) }
+        }
+        Button("Cancel", role: .cancel) { export.offered = nil }
+      } message: { offer in
+        Text("A link asks to send your values to \(offer.name) at \(offer.url.host() ?? ""). Pair only if this is your own Mac showing Klarbefund's QR code right now.")
+      }
       .task { await export.refreshStatus() }
       .onDisappear { export.stopUSB() }
     }

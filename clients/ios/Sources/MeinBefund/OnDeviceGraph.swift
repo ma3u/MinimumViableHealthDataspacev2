@@ -122,12 +122,31 @@ final class OnDeviceGraph: ObservableObject {
 
   // MARK: - Building
 
+  /// Reports that changed while a build was running: built next, so the graph never keeps values the
+  /// phone no longer has (a report deleted, everything erased, mid-build).
+  private var queued: [LabReport]?
+
   /// Rebuilds the graph from scratch, so it always mirrors the reports on this
   /// phone (a deleted report leaves the graph too). Runs off the main actor.
   func rebuild(_ reports: [LabReport]) async {
-    guard enabled, !busy else { return }
+    guard enabled else { return }
+    guard !busy else {
+      queued = reports
+      return
+    }
     busy = true
     defer { busy = false }
+    var next: [LabReport]? = reports
+    while let current = next, enabled {
+      queued = nil
+      await build(current)
+      next = queued
+    }
+    // Switched off while a build ran: what that build wrote goes too.
+    if !enabled { delete() }
+  }
+
+  private func build(_ reports: [LabReport]) async {
     let bundles: [(id: String, data: Data)] =
       reports
       .filter { !($0.extraction.coded.isEmpty && $0.extraction.unmapped.isEmpty) }

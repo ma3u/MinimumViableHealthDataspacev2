@@ -93,6 +93,7 @@ private struct Graph3DWeb: UIViewRepresentable {
       .replacingOccurrences(
         of: "https://cdn.jsdelivr.net/npm/3d-force-graph@1.80.1/dist/3d-force-graph.min.js",
         with: "3d-force-graph.min.js")
+      .replacingOccurrences(of: "<head>", with: "<head>" + csp)
       .replacingOccurrences(of: "</head>", with: phoneStyle + "</head>")
       .replacingOccurrences(of: "</body>", with: phoneScript + "</body>")
   }
@@ -133,6 +134,14 @@ private struct Graph3DWeb: UIViewRepresentable {
     </script>
     """
 
+  /// The page may run its own scripts and the bundled library, and nothing else: no request of any
+  /// kind, so the graph the page holds cannot leave the phone even through a field that went unescaped.
+  static let csp = """
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'unsafe-inline'; \
+    style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'; \
+    base-uri 'none'; form-action 'none'">
+    """
+
   static let phoneStyle = """
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <style id="phone">
@@ -164,7 +173,9 @@ private struct Graph3DWeb: UIViewRepresentable {
         decisionHandler(.cancel)
         return
       }
-      decisionHandler(.allow)
+      // The page itself (loaded from the bundle) and nothing else: no script can move it elsewhere.
+      let scheme = action.request.url?.scheme
+      decisionHandler(scheme == "file" || scheme == "about" ? .allow : .cancel)
     }
 
     func webView(

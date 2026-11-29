@@ -164,6 +164,8 @@ enum DataExport {
     for file in files
     where file.lastPathComponent.hasPrefix("klarbefund-meine-daten-")
       || file.lastPathComponent == "pull-my-data.zip"
+      // A report's PDF (with its scanned pages) and FHIR file, from a share sheet that was killed.
+      || file.lastPathComponent.hasPrefix("export-")
     {
       try? FileManager.default.removeItem(at: file)
     }

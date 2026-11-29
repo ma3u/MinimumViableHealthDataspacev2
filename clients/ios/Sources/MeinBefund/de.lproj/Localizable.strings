@@ -708,3 +708,7 @@
 "The 3D view is missing from this build of Klarbefund." = "Die 3D-Ansicht fehlt in diesem Build von Klarbefund.";
 "Switch on the graph on this iPhone first." = "Schalten Sie zuerst den Graphen auf diesem iPhone ein.";
 "Klarbefund could not read the graph on this iPhone: %@" = "Klarbefund konnte den Graphen auf diesem iPhone nicht lesen: %@";
+
+/* Export to my Mac: a klarbefund://relate link from outside the app waits for the person's confirmation. */
+"Pair with this Mac?" = "Mit diesem Mac verbinden?";
+"A link asks to send your values to %@ at %@. Pair only if this is your own Mac showing Klarbefund's QR code right now." = "Ein Link möchte Ihre Werte an %1$@ unter %2$@ senden. Verbinden Sie nur, wenn das Ihr eigener Mac ist, der gerade den QR-Code von Klarbefund zeigt.";
