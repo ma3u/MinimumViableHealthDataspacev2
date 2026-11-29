@@ -1,0 +1,61 @@
+meta {
+  name: 31 The patients with a condition by gender
+  type: http
+  seq: 31
+}
+
+docs {
+  The NeDRex demo's other follow-up question (#1167): the patients with rheumatoid
+  arthritis by gender. It matched condition_prevalence, which looked for a condition named
+  "rheumatoid arthritis by gender" and answered no rows, until #1318 gave it the template
+  condition_by_gender. A count below k = 5 reads "<5".
+}
+
+post {
+  url: {{baseUrl}}/api/nlq
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+body:json {
+  {
+    "question": "Show me patients with rheumatoid arthritis by gender"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.templateName: eq condition_by_gender
+  res.body.odrlEnforced: eq true
+}
+
+tests {
+  const rows = res.getBody().results || [];
+  // CI's seed holds no patient with rheumatoid arthritis; the live demo, where the
+  // NeDRex call runs, holds 21. There an empty answer is a failure, not a skip.
+  const noCohort = rows.length === 0 && bru.getEnvName() !== "Azure-Dev";
+
+  if (noCohort) {
+    test("SKIPPED: no patient with rheumatoid arthritis on this stack (#1167)", function () {});
+  } else {
+    test("answers rows, one per gender", function () {
+      expect(rows).to.not.be.empty;
+      const genders = rows.map((r) => r.gender);
+      expect(new Set(genders).size).to.equal(genders.length);
+    });
+
+    test("counts patients, or masks a small count", function () {
+      for (const r of rows) {
+        expect(r.gender).to.be.a("string").and.not.be.empty;
+        expect(String(r.patients)).to.match(/^(\d+|<\d+)$/);
+      }
+      const counted = rows.filter((r) => typeof r.patients === "number");
+      expect(counted.length).to.be.above(0);
+    });
+  }
+}

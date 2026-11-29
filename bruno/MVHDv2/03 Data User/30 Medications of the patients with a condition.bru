@@ -1,0 +1,69 @@
+meta {
+  name: 30 Medications of the patients with a condition
+  type: http
+  seq: 30
+}
+
+docs {
+  The NeDRex demo's follow-up question (#1167, docs/demos/nedrex-repo4eu-2027-01-19.md):
+  the medications of the patients with rheumatoid arthritis, not of every patient. It
+  matched top_medications, which has no condition, until #1318 gave it the template
+  condition_medications. Each row counts the cohort's patients who take a medication, so
+  no row counts more patients than the cohort holds; a count below k = 5 reads "<5".
+}
+
+post {
+  url: {{baseUrl}}/api/nlq
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+body:json {
+  {
+    "question": "What are the most prescribed medications for patients with rheumatoid arthritis?"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.templateName: eq condition_medications
+  res.body.odrlEnforced: eq true
+}
+
+tests {
+  const rows = res.getBody().results || [];
+  // CI's seed holds no patient with rheumatoid arthritis; the live demo, where the
+  // NeDRex call runs, holds 21. There an empty answer is a failure, not a skip.
+  const noCohort = rows.length === 0 && bru.getEnvName() !== "Azure-Dev";
+
+  if (noCohort) {
+    test("SKIPPED: no patient with rheumatoid arthritis on this stack (#1167)", function () {});
+  } else {
+    test("answers for the cohort, at most ten medications", function () {
+      expect(rows).to.not.be.empty;
+      expect(rows.length).to.be.at.most(10);
+    });
+  }
+
+  test("no medication counts more patients than the cohort", function () {
+    for (const r of rows) {
+      expect(r.medication).to.be.a("string").and.not.be.empty;
+      if (typeof r.patients === "number" && typeof r.cohort === "number") {
+        expect(r.patients).to.be.at.most(r.cohort);
+      } else {
+        expect(String(r.patients)).to.match(/^(\d+|<\d+)$/);
+      }
+    }
+  });
+
+  test("names no patient", function () {
+    for (const r of rows) {
+      expect(r).to.not.have.any.keys("name", "patient", "birthDate", "patientId");
+    }
+  });
+}
