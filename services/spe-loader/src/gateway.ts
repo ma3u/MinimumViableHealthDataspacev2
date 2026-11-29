@@ -9,6 +9,7 @@ import {
   federatedAnswer,
   forSecondaryUse,
   isRowLevelAboutPersons,
+  patientIdentityRead,
   refusedAnswer,
   refusedCypher,
   type OptOutScope,
@@ -186,6 +187,12 @@ export async function runFederated(
     });
   const disguised = refusedAnswer(run.cypher);
   if (disguised) return refuse(403, disguised, { refused: "disguised_count" });
+  // who a patient is never leaves the workspace, as a key beside a count
+  // either; every node here may be a patient (#475, #1236)
+  const identity = patientIdentityRead(run.cypher, {
+    unlabelledAsPerson: true,
+  });
+  if (identity) return refuse(403, identity, { refused: "patient_identity" });
   if (isRowLevelAboutPersons(run.cypher))
     return refuse(
       403,

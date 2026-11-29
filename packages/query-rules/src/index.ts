@@ -6,3 +6,4 @@ export * from "./cypher-guard.js";
 export * from "./k-anonymity.js";
 export * from "./opt-out.js";
 export * from "./answer-shape.js";
+export * from "./patient-identity.js";

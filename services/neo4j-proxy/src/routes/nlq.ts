@@ -311,8 +311,15 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
     // Who a patient is stays out of every answer for a caller who does not
     // see patient identity (#475). The UI says which in X-Patient-Identity;
     // anything but "shown", including no header, is treated as withheld.
-    const identityShown = req.headers["x-patient-identity"] === "shown";
-    if (!identityShown && cypher && revealsPatientIdentity(cypher)) {
+    // Across SPEs it is secondary use whoever asks: no header shows it, and a
+    // node with no label counts as a possible patient, as in a workspace.
+    const identityShown =
+      req.headers["x-patient-identity"] === "shown" && !federated;
+    if (
+      !identityShown &&
+      cypher &&
+      revealsPatientIdentity(cypher, { unlabelledAsPerson: federated })
+    ) {
       await auditRefusal({
         participantId: scope?.participantId,
         question,

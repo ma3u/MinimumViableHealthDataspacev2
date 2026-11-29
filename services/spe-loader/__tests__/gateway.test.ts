@@ -392,7 +392,13 @@ describe.skipIf(!hasOpenssl)("the gateway over mutual TLS", () => {
         "MATCH (p) CALL apoc.load.json('http://x') YIELD value RETURN count(*)",
         "outside",
       ],
-      ["MATCH (p:Patient) RETURN p.name, p.birthDate", "row_level"],
+      ["MATCH (p:Patient) RETURN p.gender AS g", "row_level"],
+      // who a patient is, as a key beside a count (#475, #1236)
+      [
+        "MATCH (p:Patient) RETURN p.name AS name, count(*) AS n",
+        "patient_identity",
+      ],
+      ["MATCH (n) RETURN n.name AS name, count(*) AS n", "patient_identity"],
       // a count the mask cannot see (#1236, answer-shape.ts)
       ["MATCH (p:Patient) RETURN toString(count(p)) AS n", "disguised_count"],
     ];
