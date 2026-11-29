@@ -53,7 +53,7 @@ describe("the admin area knows every label its pages take from elsewhere", () =>
         simulated: false,
       }).text,
     ];
-    expect(texts).toHaveLength(15);
+    expect(texts).toHaveLength(17);
     expect(missing(texts)).toEqual([]);
   });
 

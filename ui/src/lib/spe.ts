@@ -258,7 +258,11 @@ export function isSpeColdStart(v: unknown): v is SpeColdStartBody {
   );
 }
 
-/** The six audit event types of #774 on the ADR-045 chain `spe`. */
+/**
+ * The audit event types on the ADR-045 chain `spe`: the six of #774, and the
+ * two the proxy records from the TLS handshake pinned to the SPE CA (ADR-105):
+ * a workspace that presents no attested certificate, and one that does again.
+ */
 export const SPE_EVENT_TYPES = [
   "spe.attestation",
   "spe.key_release",
@@ -266,6 +270,8 @@ export const SPE_EVENT_TYPES = [
   "spe.workspace_loaded",
   "spe.workspace_destroyed",
   "spe.optout_synced",
+  "spe.unattested",
+  "spe.attested",
 ] as const;
 
 export type SpeEventType = (typeof SPE_EVENT_TYPES)[number];
@@ -277,6 +283,8 @@ export const SPE_EVENT_LABELS: Record<SpeEventType, string> = {
   "spe.workspace_loaded": "Workspace loaded",
   "spe.workspace_destroyed": "Workspace destroyed",
   "spe.optout_synced": "Opt-outs synced (Art. 71)",
+  "spe.unattested": "No attested certificate",
+  "spe.attested": "Attested again",
 };
 
 export interface SpeAuditEvent {
