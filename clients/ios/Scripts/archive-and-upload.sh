@@ -112,8 +112,11 @@ for p in ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovi
 import plistlib, sys
 d = plistlib.load(open(sys.argv[1], "rb"))
 app_id = d.get("Entitlements", {}).get("application-identifier", "")
-# A distribution profile provisions no specific devices.
-if app_id == f"{sys.argv[3]}.{sys.argv[2]}" and not d.get("ProvisionedDevices"):
+# A distribution profile provisions no specific devices. An Xcode-managed one
+# is left out: manual signing refuses it ("is Xcode managed, but signing
+# settings require a manually managed profile", build 18, 2026-11-29).
+if (app_id == f"{sys.argv[3]}.{sys.argv[2]}" and not d.get("ProvisionedDevices")
+        and not d.get("IsXcodeManaged")):
     print(f"{d['CreationDate'].isoformat()}\t{d.get('Name', '')}")
 PY
 )"
