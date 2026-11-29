@@ -1,0 +1,194 @@
+{
+  "timestamp": "2026-11-29T10:00:00.000Z",
+  "deploymentTarget": "azure",
+  "resourceGroup": "rg-mvhd-dev",
+  "services": [
+    {
+      "name": "evhns-mvhd-b53a0449",
+      "type": "Microsoft.EventHub/namespaces",
+      "service": "Event Hubs (Kafka)",
+      "category": "data",
+      "status": "ready",
+      "state": "Active",
+      "sku": "Standard, 1 TU",
+      "details": [
+        "Kafka endpoint on",
+        "3 of 10 event hubs",
+        "the push data plane's broker; cannot be stopped"
+      ],
+      "billing": "always",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.EventHub/namespaces/evhns-mvhd-b53a0449/overview",
+      "adr": "ADR-096"
+    },
+    {
+      "name": "mvhd-pg-b53a0449",
+      "type": "Microsoft.DBforPostgreSQL/flexibleServers",
+      "service": "PostgreSQL Flexible Server",
+      "category": "data",
+      "status": "ready",
+      "state": "Ready",
+      "sku": "Standard_B1ms",
+      "details": [
+        "PostgreSQL 16",
+        "32 GB storage",
+        "Keycloak, EDC, Vault and the CFM"
+      ],
+      "billing": "office",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.DBforPostgreSQL/flexibleServers/mvhd-pg-b53a0449/overview",
+      "adr": "ADR-041"
+    },
+    {
+      "name": "stmvhddev3e2079",
+      "type": "Microsoft.Storage/storageAccounts",
+      "service": "Storage account",
+      "category": "data",
+      "status": "ready",
+      "state": "Succeeded",
+      "sku": "Standard_LRS",
+      "details": ["8 file shares, 60 GiB quota"],
+      "billing": "always",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.Storage/storageAccounts/stmvhddev3e2079/overview"
+    },
+    {
+      "name": "kv-mvhd-b53a0449",
+      "type": "Microsoft.KeyVault/vaults",
+      "service": "Key Vault",
+      "category": "security",
+      "status": "ready",
+      "state": "Succeeded",
+      "sku": "—",
+      "details": ["every app secret as a keyvaultref"],
+      "billing": "usage",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.KeyVault/vaults/kv-mvhd-b53a0449/overview",
+      "adr": "ADR-036"
+    },
+    {
+      "name": "id-mvhd-claude-federation",
+      "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+      "service": "Managed identity",
+      "category": "security",
+      "status": "ready",
+      "state": "Succeeded",
+      "sku": "—",
+      "details": [],
+      "billing": "usage",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-mvhd-claude-federation/overview"
+    },
+    {
+      "name": "mvhd-env",
+      "type": "Microsoft.App/managedEnvironments",
+      "service": "Container Apps environment",
+      "category": "platform",
+      "status": "ready",
+      "state": "Succeeded",
+      "sku": "—",
+      "details": [],
+      "billing": "always",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.App/managedEnvironments/mvhd-env/overview"
+    },
+    {
+      "name": "acrmvhdehds",
+      "type": "Microsoft.ContainerRegistry/registries",
+      "service": "Container Registry",
+      "category": "platform",
+      "status": "ready",
+      "state": "Succeeded",
+      "sku": "Basic",
+      "details": [],
+      "billing": "always",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.ContainerRegistry/registries/acrmvhdehds/overview"
+    },
+    {
+      "name": "mvhd-logs",
+      "type": "Microsoft.OperationalInsights/workspaces",
+      "service": "Log Analytics",
+      "category": "platform",
+      "status": "ready",
+      "state": "Succeeded",
+      "sku": "PerGB2018",
+      "details": ["30 days retention", "1 GB daily cap"],
+      "billing": "usage",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.OperationalInsights/workspaces/mvhd-logs/overview"
+    },
+    {
+      "name": "mvhd-offhours-start",
+      "type": "Microsoft.App/jobs",
+      "service": "Container Apps job",
+      "category": "jobs",
+      "status": "ready",
+      "state": "last run Succeeded",
+      "sku": "Schedule",
+      "details": [
+        "cron 17 5,6 * * 1-5 (UTC)",
+        "last started 2026-11-27T05:17:00Z"
+      ],
+      "billing": "usage",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.App/jobs/mvhd-offhours-start/overview"
+    },
+    {
+      "name": "mvhd-offhours-stop",
+      "type": "Microsoft.App/jobs",
+      "service": "Container Apps job",
+      "category": "jobs",
+      "status": "ready",
+      "state": "last run Succeeded",
+      "sku": "Schedule",
+      "details": [
+        "cron 13 18,19 * * * (UTC)",
+        "last started 2026-11-28T22:58:02Z"
+      ],
+      "billing": "usage",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.App/jobs/mvhd-offhours-stop/overview"
+    },
+    {
+      "name": "mvhd-spe-idle-stop",
+      "type": "Microsoft.App/jobs",
+      "service": "Container Apps job",
+      "category": "jobs",
+      "status": "ready",
+      "state": "last run Succeeded",
+      "sku": "Schedule",
+      "details": [
+        "cron */15 * * * * (UTC)",
+        "last started 2026-11-29T14:30:00Z"
+      ],
+      "billing": "usage",
+      "portalUrl": "https://portal.azure.com/#@/resource/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-mvhd-dev/providers/Microsoft.App/jobs/mvhd-spe-idle-stop/overview"
+    }
+  ],
+  "fileShares": [
+    {
+      "name": "neo4j-data",
+      "quotaGiB": 10
+    },
+    {
+      "name": "neo4j-logs",
+      "quotaGiB": 5
+    },
+    {
+      "name": "observability-data",
+      "quotaGiB": 20
+    },
+    {
+      "name": "pg-data",
+      "quotaGiB": 20
+    },
+    {
+      "name": "spe-extracts",
+      "quotaGiB": 1
+    },
+    {
+      "name": "trustee-data",
+      "quotaGiB": 1
+    },
+    {
+      "name": "trustee-keys",
+      "quotaGiB": 1
+    },
+    {
+      "name": "vault-data",
+      "quotaGiB": 2
+    }
+  ],
+  "warnings": []
+}

@@ -182,6 +182,60 @@ export async function listContainerApps(
 }
 
 // ───────────────────────────────────────────────────────────────────────────
+// Any resource in the group (the managed services beside the apps)
+// ───────────────────────────────────────────────────────────────────────────
+
+export interface ArmResource {
+  id: string;
+  name: string;
+  type: string;
+  location?: string;
+  kind?: string;
+  sku?: { name?: string; tier?: string; capacity?: number };
+  properties?: Record<string, unknown>;
+}
+
+/** Every page of an ARM list. */
+async function armList<T>(path: string): Promise<T[]> {
+  const result: T[] = [];
+  let next: string | undefined = path;
+  while (next) {
+    const page: { value: T[]; nextLink?: string } = await armGet(next);
+    result.push(...page.value);
+    next = page.nextLink;
+  }
+  return result;
+}
+
+/** Every resource in the group, with its provisioning state. */
+export async function listResourceGroupResources(
+  subscriptionId: string,
+  resourceGroup: string,
+): Promise<ArmResource[]> {
+  return armList<ArmResource>(
+    `/subscriptions/${subscriptionId}/resourceGroups/${resourceGroup}` +
+      `/resources?$expand=provisioningState&api-version=2021-04-01`,
+  );
+}
+
+/** One resource by its id, at the api-version its provider wants. */
+export async function getArmResource(
+  id: string,
+  apiVersion: string,
+): Promise<ArmResource> {
+  return armGet<ArmResource>(`${id}?api-version=${apiVersion}`);
+}
+
+/** The children of a resource, for example a storage account's file shares. */
+export async function listArmChildren(
+  id: string,
+  child: string,
+  apiVersion: string,
+): Promise<ArmResource[]> {
+  return armList<ArmResource>(`${id}/${child}?api-version=${apiVersion}`);
+}
+
+// ───────────────────────────────────────────────────────────────────────────
 // Azure Monitor metrics
 // ───────────────────────────────────────────────────────────────────────────
 

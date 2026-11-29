@@ -43,6 +43,19 @@ const AZURE_FILES_EUR_PER_GB = 0.0528;
 const AZURE_FILES_TRANSACTIONS_EUR = 9.2;
 
 const ACR_BASIC_EUR_PER_DAY = 0.1466;
+
+// Event Hubs Standard, West Europe, from the retail price API (EUR, read
+// 2026-11-29). A throughput unit bills every hour the namespace exists: it
+// cannot be stopped off hours (ADR-096). The price list also carries a
+// "Standard Kafka Endpoint" meter at EUR 0.0808 an hour; whether the bill
+// charges it on top is for the first invoice with the namespace to show, so
+// the model leaves it out, as ADR-096's estimate of about EUR 20 does.
+export const EVENT_HUBS_RATES = {
+  throughputUnitEurPerHour: 0.0269,
+  ingressEurPerMillionEvents: 0.0251,
+  kafkaEndpointEurPerHour: 0.0808,
+  readOn: "2026-11-29",
+} as const;
 const LOG_ANALYTICS_EUR_PER_GB = 2.38;
 
 // ACI confidential container groups for the two SPE workspaces (ADR-069,
@@ -107,8 +120,15 @@ export interface AciGroupSpec {
   schedule: AcaSchedule;
 }
 
+export interface EventHubsSpec {
+  name: string;
+  throughputUnits: number;
+  ingressMillionEvents: number; // a month
+}
+
 export interface AzureEnvironmentInputs {
   pgFlex: PgFlexSpec;
+  eventHubs?: EventHubsSpec;
   aciGroups?: AciGroupSpec[];
   fileSharesGib: number; // sum of share quotas, an upper bound on data stored
   logAnalyticsGb: number;
@@ -144,6 +164,7 @@ export interface AzureEnvironmentCost {
   pgFlexStorageEur: number;
   aciEur: number;
   aciGroups: AciGroupCost[];
+  eventHubsEur: number;
   filesEur: number;
   registryEur: number;
   logsEur: number;
@@ -209,8 +230,8 @@ export function aciGroupMonthlyEur(group: AciGroupSpec): AciGroupCost {
 /**
  * Monthly cost of the environment: Container Apps on the off-hours schedule
  * with the subscription's free grant taken off, plus the managed Postgres, the
- * ACI confidential SPE workspaces when there are any, and the services every
- * deployment pays for.
+ * Event Hubs namespace, the ACI confidential SPE workspaces when there are
+ * any, and the services every deployment pays for.
  */
 export function costForEnvironment(
   specs: AcaAppSpec[],
@@ -230,6 +251,13 @@ export function costForEnvironment(
   const pg = pgFlexMonthlyEur(inputs.pgFlex);
   const aciGroups = (inputs.aciGroups ?? []).map(aciGroupMonthlyEur);
   const aciEur = aciGroups.reduce((sum, g) => sum + g.totalEur, 0);
+  const eh = inputs.eventHubs;
+  const eventHubsEur = eh
+    ? eh.throughputUnits *
+        EVENT_HUBS_RATES.throughputUnitEurPerHour *
+        HOURS_PER_MONTH +
+      eh.ingressMillionEvents * EVENT_HUBS_RATES.ingressEurPerMillionEvents
+    : 0;
   const filesEur =
     inputs.fileSharesGib * AZURE_FILES_EUR_PER_GB +
     AZURE_FILES_TRANSACTIONS_EUR;
@@ -249,6 +277,7 @@ export function costForEnvironment(
     pgFlexStorageEur: pg.storageEur,
     aciEur,
     aciGroups,
+    eventHubsEur,
     filesEur,
     registryEur,
     logsEur,
@@ -257,6 +286,7 @@ export function costForEnvironment(
       computeEur +
       pg.totalEur +
       aciEur +
+      eventHubsEur +
       filesEur +
       registryEur +
       logsEur +

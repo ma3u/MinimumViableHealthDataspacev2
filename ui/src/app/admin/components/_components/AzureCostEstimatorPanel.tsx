@@ -3,6 +3,7 @@
 import {
   ACI_CONFIDENTIAL_RATES,
   AZURE_BILLED,
+  EVENT_HUBS_RATES,
   AZURE_EGRESS_FREE_GIB,
   costForEnvironment,
   formatEur,
@@ -23,6 +24,7 @@ import {
   ACA_APP_SPECS,
   ACI_SPE_DETAILS,
   ACI_SPE_GROUPS,
+  AZURE_EVENT_HUBS,
   AZURE_PG_FLEX,
   COMPUTED_STORAGE_GIB,
   EGRESS_INFRA_BASELINE_GB,
@@ -35,6 +37,7 @@ import {
 } from "./constants";
 import { computeEgressGiB } from "./helpers";
 import type { ComponentInfo } from "./types";
+import type { FileShare } from "@/lib/managed-services";
 import { useT } from "@/lib/i18n/translate";
 
 function Card({
@@ -61,12 +64,18 @@ function Card({
 export function AzureCostEstimatorPanel({
   liveComponents,
   participantCount,
+  liveShares = [],
 }: {
   liveComponents: ComponentInfo[];
   participantCount: number;
+  /** The file shares as ARM reports them; the fallback quotas when empty. */
+  liveShares?: FileShare[];
 }) {
   const t = useT("admin");
-  const storageGiB = COMPUTED_STORAGE_GIB;
+  const storageGiB =
+    liveShares.length > 0
+      ? liveShares.reduce((s, f) => s + f.quotaGiB, 0)
+      : COMPUTED_STORAGE_GIB;
   const egressGiB = computeEgressGiB(participantCount);
 
   // Prefer the live memory reservation from the API, in case ops changed it.
@@ -85,6 +94,7 @@ export function AzureCostEstimatorPanel({
     () =>
       costForEnvironment(specs, {
         pgFlex: AZURE_PG_FLEX,
+        eventHubs: AZURE_EVENT_HUBS,
         aciGroups: ACI_SPE_GROUPS,
         fileSharesGib: storageGiB,
         logAnalyticsGb: LOG_ANALYTICS_GB_PER_MONTH,
@@ -96,7 +106,11 @@ export function AzureCostEstimatorPanel({
   const totalVcpu = specs.reduce((s, a) => s + a.cpu, 0);
   const totalMemGiB = specs.reduce((s, a) => s + a.memGiB, 0);
   const platformEur =
-    cost.filesEur + cost.logsEur + cost.registryEur + cost.egressEur;
+    cost.eventHubsEur +
+    cost.filesEur +
+    cost.logsEur +
+    cost.registryEur +
+    cost.egressEur;
 
   return (
     <div className="border border-(--border) rounded-xl p-5 mt-10 space-y-6">
@@ -121,15 +135,20 @@ export function AzureCostEstimatorPanel({
           </span>
           <span
             className="flex items-center gap-1.5"
-            title={t(
-              "Azure Files share quotas: neo4j-data {a} + neo4j-logs {b} + pg-data {c} + vault-data {d} GiB (scripts/azure/env.sh).",
-              {
-                a: SHARE_NEO4J_DATA_GIB,
-                b: SHARE_NEO4J_LOGS_GIB,
-                c: SHARE_PG_DATA_GIB,
-                d: SHARE_VAULT_DATA_GIB,
-              },
-            )}
+            title={
+              liveShares.length > 0
+                ? liveShares.map((f) => `${f.name} ${f.quotaGiB}`).join(" + ") +
+                  " GiB"
+                : t(
+                    "Azure Files share quotas: neo4j-data {a} + neo4j-logs {b} + pg-data {c} + vault-data {d} GiB (scripts/azure/env.sh).",
+                    {
+                      a: SHARE_NEO4J_DATA_GIB,
+                      b: SHARE_NEO4J_LOGS_GIB,
+                      c: SHARE_PG_DATA_GIB,
+                      d: SHARE_VAULT_DATA_GIB,
+                    },
+                  )
+            }
           >
             <HardDrive size={13} />
             {t("Files:")}{" "}
@@ -217,7 +236,7 @@ export function AzureCostEstimatorPanel({
         <p className="text-[11px] text-(--text-secondary) mb-2 uppercase tracking-wide">
           {t("Database and platform")}
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
           <div className="border border-(--border) rounded-lg p-3 bg-(--surface)/40 lg:col-span-1">
             <div className="flex items-center gap-1 text-(--text-secondary) mb-0.5">
               <Database size={11} />
@@ -234,6 +253,17 @@ export function AzureCostEstimatorPanel({
               (ADR-041, ADR-046)
             </div>
           </div>
+          <Card
+            title="Event Hubs (Kafka)"
+            eur={cost.eventHubsEur}
+            detail={t(
+              "Standard, {tu} throughput unit, 24×7: it cannot be stopped off hours (ADR-096) · retail price list {date}",
+              {
+                tu: AZURE_EVENT_HUBS.throughputUnits,
+                date: EVENT_HUBS_RATES.readOn,
+              },
+            )}
+          />
           <Card
             title="Azure Files (Standard LRS)"
             eur={cost.filesEur}
