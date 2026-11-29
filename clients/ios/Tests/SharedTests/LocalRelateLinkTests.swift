@@ -42,7 +42,11 @@ struct LocalRelateLinkTests {
     for host in ["10.0.0.5", "172.20.1.1", "192.168.0.2", "127.0.0.1", "my-mac.local", "fd00::1"] {
       #expect(LocalRelateLink.isLocal(host), "\(host)")
     }
-    for host in ["172.32.0.1", "11.0.0.1", "example.com"] {
+    // Names on the internet that only look private: the whole host must be an address or a Bonjour name.
+    for host in [
+      "172.32.0.1", "11.0.0.1", "example.com", "10.0.0.1.evil.com", "192.168.1.1.nip.io",
+      "10.0.0.1.local.evil.com", "evil.com#.local", "10.0.0.01x", "fd00.evil.com", "fe80::1.evil.com", ".local",
+    ] {
       #expect(!LocalRelateLink.isLocal(host), "\(host)")
     }
   }

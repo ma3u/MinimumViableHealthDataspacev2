@@ -16,3 +16,7 @@ ui/src/content/localized-images.json
 scripts/eehrxf/validation-report.json
 scripts/eehrxf/validation-details.json
 scripts/eehrxf/samples/
+
+# Klarbefund 3D view: 3d-force-graph 1.80.1 byte for byte as the npm package ships it, and the page copied
+# from relate-hackathon-team scripts/graph3d.html at the pinned commit
+clients/ios/Sources/MeinBefund/Graph3D/

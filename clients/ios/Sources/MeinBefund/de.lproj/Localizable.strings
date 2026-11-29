@@ -699,3 +699,16 @@
 "By default the model on this iPhone answers, so your question never reaches a network at all. You may instead choose your own Azure resource or Anthropic key, in which case your phone talks to your service directly and neither your key nor your values reach the app provider at all. Whichever is in use is named on the screen before you send.\n\nNo model vendor uses your values for training." = "Standardmäßig antwortet das Modell auf diesem iPhone, Ihre Frage erreicht also gar kein Netz. Sie können stattdessen Ihre eigene Azure-Ressource oder Ihren Anthropic-Schlüssel wählen. Dann spricht Ihr iPhone direkt mit Ihrem Dienst, und weder Ihr Schlüssel noch Ihre Werte erreichen den Anbieter dieser App. Was gerade verwendet wird, steht vor dem Senden auf dem Bildschirm.\n\nKein Modellanbieter nutzt Ihre Werte für Training.";
 "Send year of birth and sex" = "Geburtsjahr und Geschlecht senden";
 "From your Profile, to this Mac only, so it can work out scores that depend on age and sex. Only the year is sent, never the day. Nothing about you goes to the EHDS hub or into a report for your doctor." = "Aus Ihrem Profil, nur an diesen Mac, damit er Werte berechnen kann, die von Alter und Geschlecht abhängen. Gesendet wird nur das Jahr, nie der Tag. Nichts über Sie geht an den EHDS-Hub oder in einen Befund für Ihre Praxis.";
+
+/* The health graph on this iPhone in 3D */
+"Your health graph in 3D" = "Ihr Gesundheitsgraph in 3D";
+"The same graph as on the Mac: the six health risks, your values on their markers and the evidence behind them. Turn it with one finger, zoom with two, tap a node for its details." = "Derselbe Graph wie auf dem Mac: die sechs Gesundheitsrisiken, Ihre Werte zu ihren Markern und die Evidenz dahinter. Mit einem Finger drehen, mit zwei zoomen, auf einen Knoten tippen für Details.";
+"Your health graph" = "Ihr Gesundheitsgraph";
+"Overview" = "Übersicht";
+"The 3D view is missing from this build of Klarbefund." = "Die 3D-Ansicht fehlt in diesem Build von Klarbefund.";
+"Switch on the graph on this iPhone first." = "Schalten Sie zuerst den Graphen auf diesem iPhone ein.";
+"Klarbefund could not read the graph on this iPhone: %@" = "Klarbefund konnte den Graphen auf diesem iPhone nicht lesen: %@";
+
+/* Export to my Mac: a klarbefund://relate link from outside the app waits for the person's confirmation. */
+"Pair with this Mac?" = "Mit diesem Mac verbinden?";
+"A link asks to send your values to %@ at %@. Pair only if this is your own Mac showing Klarbefund's QR code right now." = "Ein Link möchte Ihre Werte an %1$@ unter %2$@ senden. Verbinden Sie nur, wenn das Ihr eigener Mac ist, der gerade den QR-Code von Klarbefund zeigt.";

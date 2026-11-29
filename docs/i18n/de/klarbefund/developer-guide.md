@@ -405,6 +405,33 @@ Cypher-Abfrage aus der Bibliothek, ausgeführt über einen nur lesenden Zugriff.
 Relate erlaubt einen Zugriff pro Speicher und Prozess, deshalb wird der
 schreibende geschlossen, bevor der lesende öffnet.
 
+Jeder Aufbau legt auch die Wissensebene an (`seedKnowledge()`): die
+Gesundheitsrisiken, die Marker, die Leitlinien für sie nennen,
+Leitlinienbereiche, Studien und Leitlinien. Sie ist für alle gleich und steckt
+in der Bibliothek, es wird also nichts heruntergeladen. Darauf zeigt
+[`Graph3DPhoneView`](../../clients/ios/Sources/MeinBefund/Graph3DPhoneView.swift)
+den Graphen in 3D: die Seite des Macs (relate-hackathon-team
+`scripts/graph3d.html`, gebaut von derselben Funktion `graph3DPage`) mit einem
+Layout fürs Telefon. Die Seite und 3d-force-graph 1.80.1 (MIT, mit three.js,
+Byte für Byte die `dist`-Datei des npm-Pakets) liegen im Bundle unter
+`Graph3D/`, die Ansicht lädt also nichts aus dem Netz und speichert nichts.
+Wenn sich der Bibliotheksstand in `project.yml` ändert, wird
+`scripts/graph3d.html` von diesem Commit nach `Graph3D/` kopiert.
+Die Seite spricht Deutsch, wenn die App es tut: Die Basis-URL trägt
+`?lang=de`, das die Seite liest; Werte und Namen aus dem Graphen behalten ihre
+eigenen Worte.
+
+Ab dieser Version ist der Graph standardmäßig an. Beim ersten Start einer
+Version, die das mitbringt, übernimmt `migrateIfNeeded(reports:)` (aufgerufen
+in `ContentView`, nachdem die Befunde geladen sind) die Befunde, die schon auf
+dem Telefon liegen, einmal in ihn: Ein ausgeschalteter Graph wird eingeschaltet
+und gebaut, ein eingeschalteter neu gebaut, damit er die Wissensebene bekommt.
+Der versiegelte `ReportStore` bleibt die Quelle; der Graph bleibt eine
+Projektion davon. Der Schlüssel `red.mabu.meinbefund.graph.migrated.2`
+(`.demo` bei Demostarts) hält fest, dass das gelaufen ist, sodass ein Graph,
+den jemand danach ausschaltet, aus bleibt. Braucht eine spätere Version wieder
+eine Übernahme, erhöht sie die Zahl im Schlüssel.
+
 ### Export über WLAN
 
 1. Der Empfänger auf dem Mac (`health-graph receive`) erzeugt einmal ein

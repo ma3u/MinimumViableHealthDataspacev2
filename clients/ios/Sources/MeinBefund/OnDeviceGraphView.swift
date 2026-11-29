@@ -57,6 +57,16 @@ struct OnDeviceGraphView: View {
 
   @ViewBuilder
   private var contents: some View {
+    Section {
+      NavigationLink {
+        Graph3DPhoneView()
+      } label: {
+        Label("Your health graph in 3D", systemImage: "cube.transparent")
+      }
+      .accessibilityIdentifier("graph-3d")
+    } footer: {
+      Text("The same graph as on the Mac: the six health risks, your values on their markers and the evidence behind them. Turn it with one finger, zoom with two, tap a node for its details.")
+    }
     Section("In the graph") {
       if let s = graph.summary {
         LabeledContent("Reports", value: "\(s.reports)")

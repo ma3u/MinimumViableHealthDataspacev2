@@ -397,6 +397,31 @@ list on the screen is a named Cypher query from the library, run on a
 read-only handle. Relate allows one handle per store per process, so the
 writer is closed before the reader opens.
 
+Each build also seeds the knowledge layer (`seedKnowledge()`): the health
+risks, the markers guidelines name for them, guideline ranges, studies and
+guidelines. It is the same for everyone and ships inside the library, so
+nothing is downloaded. On it,
+[`Graph3DPhoneView`](../../clients/ios/Sources/MeinBefund/Graph3DPhoneView.swift)
+shows the graph in 3D: the Mac's page (relate-hackathon-team
+`scripts/graph3d.html`, built by the same `graph3DPage`) with a phone layout.
+The page and 3d-force-graph 1.80.1 (MIT, three.js inside, byte for byte the
+npm package's `dist` file) are in the bundle under `Graph3D/`, so the view
+loads nothing from the network and keeps nothing on disk. When the library pin
+in `project.yml` moves, copy `scripts/graph3d.html` at that commit into
+`Graph3D/`.
+The page speaks German when the app does: the base URL carries `?lang=de`,
+which the page reads; values and names from the graph keep their own words.
+
+From this version the graph is on by default. On the first launch of a version
+that brings it, `migrateIfNeeded(reports:)` (called from `ContentView` after the
+reports are loaded) brings the reports already on the phone into it once: a
+graph that was off is switched on and built, one that was on is rebuilt to get
+the knowledge layer. The sealed `ReportStore` stays the source; the graph is
+still a projection of it. The tag `red.mabu.meinbefund.graph.migrated.2`
+(`.demo` for demo launches) records that it ran, so a person who switches the
+graph off afterwards keeps it off. A later version that needs another
+migration raises the number in the tag.
+
 ### Export over Wi-Fi
 
 1. The Mac's receiver (`health-graph receive`) makes a P-256 certificate and
