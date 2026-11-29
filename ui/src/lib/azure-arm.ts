@@ -296,6 +296,24 @@ export async function getContainerAppMetrics(
 /**
  * ACA memory strings look like "0.5Gi" or "1Gi". Convert to bytes.
  */
+/**
+ * What an app reserves, summed over its containers: sidecars count (the CFM
+ * agents are six containers in one app). Init containers do not, as they end
+ * before the app runs.
+ */
+export function appReservation(app: {
+  properties: ContainerAppResourceProperties;
+}): { cpu: number; memBytes: number } {
+  const containers = app.properties.template?.containers ?? [];
+  return containers.reduce(
+    (acc, c) => ({
+      cpu: acc.cpu + (c.resources?.cpu ?? 0),
+      memBytes: acc.memBytes + parseMemoryToBytes(c.resources?.memory),
+    }),
+    { cpu: 0, memBytes: 0 },
+  );
+}
+
 export function parseMemoryToBytes(memory: string | undefined): number {
   if (!memory) return 0;
   const match = memory.match(/^([\d.]+)\s*(Gi|Mi|G|M)?$/i);

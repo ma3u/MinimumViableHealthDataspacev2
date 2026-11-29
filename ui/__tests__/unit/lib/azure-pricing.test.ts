@@ -88,20 +88,29 @@ describe("costForEnvironment", () => {
   });
 
   it("keeps the live stack in the range the schedule predicts", () => {
-    // 13 apps since the nine EDC 0.18 apps left and siglet came in (#927),
-    // all stopped off hours (ADR-053): about €221 compute and €289 in all
-    expect(cost.apps).toHaveLength(13);
-    expect(cost.apps.map((a) => a.name)).toContain("mvhd-siglet");
+    // 19 apps, read 2026-11-29: the CFM v0.1.0 (#1285), the push data plane
+    // (ADR-095), the EUDI verifier (#182), the Trustee and Grafana joined the
+    // 13 left after #927. All stop off hours (ADR-053): about €375 compute.
+    expect(cost.apps).toHaveLength(19);
+    expect(cost.apps.map((a) => a.name)).toEqual(
+      expect.arrayContaining([
+        "mvhd-siglet",
+        "mvhd-cfm-agents",
+        "mvhd-eudi-verifier",
+        "mvhd-observability",
+      ]),
+    );
+    // The EDC 0.18 apps are gone for good (#927).
     expect(
       cost.apps.filter((a) =>
-        /^mvhd-(cfm-|dp-|tenant-mgr|provision-mgr)/.test(a.name),
+        /^mvhd-(dp-|tenant-mgr|provision-mgr)/.test(a.name),
       ),
     ).toEqual([]);
     expect(cost.apps.every((a) => a.idleEur === 0)).toBe(true);
-    expect(cost.computeEur).toBeGreaterThan(190);
-    expect(cost.computeEur).toBeLessThan(250);
-    expect(cost.totalEur).toBeGreaterThan(260);
-    expect(cost.totalEur).toBeLessThan(320);
+    expect(cost.computeEur).toBeGreaterThan(340);
+    expect(cost.computeEur).toBeLessThan(410);
+    expect(cost.totalEur).toBeGreaterThan(410);
+    expect(cost.totalEur).toBeLessThan(480);
   });
 
   it("adds nothing for SPE workspaces when there are none", () => {

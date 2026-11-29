@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-03-23T06:22:21.086Z",
+  "timestamp": "2026-11-29T10:00:00.000Z",
   "dockerAvailable": true,
   "participants": [
     {
@@ -13,64 +13,64 @@
       "components": [
         {
           "name": "Control Plane",
-          "container": "health-dataspace-controlplane",
+          "container": "mvhd-controlplane",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.76,
-          "memMB": 268.2,
-          "uptime": "12h 49m"
+          "cpu": 3.1,
+          "memMB": 612.4,
+          "uptime": "—"
         },
         {
           "name": "Data Plane (siglet)",
-          "container": "health-dataspace-siglet",
-          "status": "running",
+          "container": "mvhd-siglet",
+          "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 14.2,
-          "uptime": "12h 49m"
+          "cpu": 0.9,
+          "memMB": 141.2,
+          "uptime": "—"
         },
         {
           "name": "Identity Hub",
-          "container": "health-dataspace-identityhub",
+          "container": "mvhd-identityhub",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.11,
-          "memMB": 195.7,
-          "uptime": "12h 49m"
+          "cpu": 1.4,
+          "memMB": 301.9,
+          "uptime": "—"
         },
         {
           "name": "Issuer Service",
-          "container": "health-dataspace-issuerservice",
+          "container": "mvhd-issuerservice",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 1.25,
-          "memMB": 192.6,
-          "uptime": "12h 49m"
+          "cpu": 0.7,
+          "memMB": 287.3,
+          "uptime": "—"
         },
         {
           "name": "Keycloak",
-          "container": "health-dataspace-keycloak",
+          "container": "mvhd-keycloak",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 743.6,
-          "uptime": "12h 49m"
+          "cpu": 2.2,
+          "memMB": 742.0,
+          "uptime": "—"
         },
         {
           "name": "Vault",
-          "container": "health-dataspace-vault",
+          "container": "mvhd-vault",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 4.97,
-          "memMB": 232,
-          "uptime": "12h 49m"
+          "cpu": 0.5,
+          "memMB": 96.3,
+          "uptime": "—"
         }
       ]
     },
     {
       "id": "b7f3fa0e-badd-479c-be33-7dd539a18986",
-      "displayName": "Institut de Recherche Sant\u00e9",
-      "organization": "Institut de Recherche Sant\u00e9",
+      "displayName": "Institut de Recherche Santé",
+      "organization": "Institut de Recherche Santé",
       "role": "HDAB",
       "did": "did:web:identityhub%3A7083:irs",
       "state": "ACTIVATED",
@@ -78,57 +78,57 @@
       "components": [
         {
           "name": "Control Plane",
-          "container": "health-dataspace-controlplane",
+          "container": "mvhd-controlplane",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.76,
-          "memMB": 268.2,
-          "uptime": "12h 49m"
+          "cpu": 3.1,
+          "memMB": 612.4,
+          "uptime": "—"
         },
         {
           "name": "Data Plane (siglet)",
-          "container": "health-dataspace-siglet",
-          "status": "running",
+          "container": "mvhd-siglet",
+          "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 14.2,
-          "uptime": "12h 49m"
+          "cpu": 0.9,
+          "memMB": 141.2,
+          "uptime": "—"
         },
         {
           "name": "Identity Hub",
-          "container": "health-dataspace-identityhub",
+          "container": "mvhd-identityhub",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.11,
-          "memMB": 195.7,
-          "uptime": "12h 49m"
+          "cpu": 1.4,
+          "memMB": 301.9,
+          "uptime": "—"
         },
         {
           "name": "Issuer Service",
-          "container": "health-dataspace-issuerservice",
+          "container": "mvhd-issuerservice",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 1.25,
-          "memMB": 192.6,
-          "uptime": "12h 49m"
+          "cpu": 0.7,
+          "memMB": 287.3,
+          "uptime": "—"
         },
         {
           "name": "Keycloak",
-          "container": "health-dataspace-keycloak",
+          "container": "mvhd-keycloak",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 743.6,
-          "uptime": "12h 49m"
+          "cpu": 2.2,
+          "memMB": 742.0,
+          "uptime": "—"
         },
         {
           "name": "Vault",
-          "container": "health-dataspace-vault",
+          "container": "mvhd-vault",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 4.97,
-          "memMB": 232,
-          "uptime": "12h 49m"
+          "cpu": 0.5,
+          "memMB": 96.3,
+          "uptime": "—"
         }
       ]
     },
@@ -143,57 +143,57 @@
       "components": [
         {
           "name": "Control Plane",
-          "container": "health-dataspace-controlplane",
+          "container": "mvhd-controlplane",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.76,
-          "memMB": 268.2,
-          "uptime": "12h 49m"
+          "cpu": 3.1,
+          "memMB": 612.4,
+          "uptime": "—"
         },
         {
           "name": "Data Plane (siglet)",
-          "container": "health-dataspace-siglet",
-          "status": "running",
+          "container": "mvhd-siglet",
+          "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 14.2,
-          "uptime": "12h 49m"
+          "cpu": 0.9,
+          "memMB": 141.2,
+          "uptime": "—"
         },
         {
           "name": "Identity Hub",
-          "container": "health-dataspace-identityhub",
+          "container": "mvhd-identityhub",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.11,
-          "memMB": 195.7,
-          "uptime": "12h 49m"
+          "cpu": 1.4,
+          "memMB": 301.9,
+          "uptime": "—"
         },
         {
           "name": "Issuer Service",
-          "container": "health-dataspace-issuerservice",
+          "container": "mvhd-issuerservice",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 1.25,
-          "memMB": 192.6,
-          "uptime": "12h 49m"
+          "cpu": 0.7,
+          "memMB": 287.3,
+          "uptime": "—"
         },
         {
           "name": "Keycloak",
-          "container": "health-dataspace-keycloak",
+          "container": "mvhd-keycloak",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 743.6,
-          "uptime": "12h 49m"
+          "cpu": 2.2,
+          "memMB": 742.0,
+          "uptime": "—"
         },
         {
           "name": "Vault",
-          "container": "health-dataspace-vault",
+          "container": "mvhd-vault",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 4.97,
-          "memMB": 232,
-          "uptime": "12h 49m"
+          "cpu": 0.5,
+          "memMB": 96.3,
+          "uptime": "—"
         }
       ]
     },
@@ -208,57 +208,57 @@
       "components": [
         {
           "name": "Control Plane",
-          "container": "health-dataspace-controlplane",
+          "container": "mvhd-controlplane",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.76,
-          "memMB": 268.2,
-          "uptime": "12h 49m"
+          "cpu": 3.1,
+          "memMB": 612.4,
+          "uptime": "—"
         },
         {
           "name": "Data Plane (siglet)",
-          "container": "health-dataspace-siglet",
-          "status": "running",
+          "container": "mvhd-siglet",
+          "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 14.2,
-          "uptime": "12h 49m"
+          "cpu": 0.9,
+          "memMB": 141.2,
+          "uptime": "—"
         },
         {
           "name": "Identity Hub",
-          "container": "health-dataspace-identityhub",
+          "container": "mvhd-identityhub",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.11,
-          "memMB": 195.7,
-          "uptime": "12h 49m"
+          "cpu": 1.4,
+          "memMB": 301.9,
+          "uptime": "—"
         },
         {
           "name": "Issuer Service",
-          "container": "health-dataspace-issuerservice",
+          "container": "mvhd-issuerservice",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 1.25,
-          "memMB": 192.6,
-          "uptime": "12h 49m"
+          "cpu": 0.7,
+          "memMB": 287.3,
+          "uptime": "—"
         },
         {
           "name": "Keycloak",
-          "container": "health-dataspace-keycloak",
+          "container": "mvhd-keycloak",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 743.6,
-          "uptime": "12h 49m"
+          "cpu": 2.2,
+          "memMB": 742.0,
+          "uptime": "—"
         },
         {
           "name": "Vault",
-          "container": "health-dataspace-vault",
+          "container": "mvhd-vault",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 4.97,
-          "memMB": 232,
-          "uptime": "12h 49m"
+          "cpu": 0.5,
+          "memMB": 96.3,
+          "uptime": "—"
         }
       ]
     },
@@ -273,127 +273,207 @@
       "components": [
         {
           "name": "Control Plane",
-          "container": "health-dataspace-controlplane",
+          "container": "mvhd-controlplane",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.76,
-          "memMB": 268.2,
-          "uptime": "12h 49m"
+          "cpu": 3.1,
+          "memMB": 612.4,
+          "uptime": "—"
         },
         {
           "name": "Data Plane (siglet)",
-          "container": "health-dataspace-siglet",
-          "status": "running",
+          "container": "mvhd-siglet",
+          "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 14.2,
-          "uptime": "12h 49m"
+          "cpu": 0.9,
+          "memMB": 141.2,
+          "uptime": "—"
         },
         {
           "name": "Identity Hub",
-          "container": "health-dataspace-identityhub",
+          "container": "mvhd-identityhub",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.11,
-          "memMB": 195.7,
-          "uptime": "12h 49m"
+          "cpu": 1.4,
+          "memMB": 301.9,
+          "uptime": "—"
         },
         {
           "name": "Issuer Service",
-          "container": "health-dataspace-issuerservice",
+          "container": "mvhd-issuerservice",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 1.25,
-          "memMB": 192.6,
-          "uptime": "12h 49m"
+          "cpu": 0.7,
+          "memMB": 287.3,
+          "uptime": "—"
         },
         {
           "name": "Keycloak",
-          "container": "health-dataspace-keycloak",
+          "container": "mvhd-keycloak",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 0.12,
-          "memMB": 743.6,
-          "uptime": "12h 49m"
+          "cpu": 2.2,
+          "memMB": 742.0,
+          "uptime": "—"
         },
         {
           "name": "Vault",
-          "container": "health-dataspace-vault",
+          "container": "mvhd-vault",
           "status": "healthy",
           "severity": "healthy",
-          "cpu": 4.97,
-          "memMB": 232,
-          "uptime": "12h 49m"
+          "cpu": 0.5,
+          "memMB": 96.3,
+          "uptime": "—"
         }
       ]
     }
   ],
   "infrastructure": [
     {
+      "name": "Data Plane (push)",
+      "container": "mvhd-dataplane",
+      "layer": "edc-core",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 1.2,
+      "memMB": 298.6,
+      "uptime": "—"
+    },
+    {
       "name": "NATS",
-      "container": "health-dataspace-nats",
+      "container": "mvhd-nats",
+      "layer": "edc-core",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 0.4,
+      "memMB": 24.8,
+      "uptime": "—"
+    },
+    {
+      "name": "CFM Agents",
+      "container": "mvhd-cfm-agents",
+      "layer": "provisioning",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 0.8,
+      "memMB": 214.7,
+      "uptime": "—"
+    },
+    {
+      "name": "CFM Provision Manager",
+      "container": "mvhd-cfm-pmanager",
+      "layer": "provisioning",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 0.3,
+      "memMB": 41.0,
+      "uptime": "—"
+    },
+    {
+      "name": "CFM Tenant Manager",
+      "container": "mvhd-cfm-tmanager",
+      "layer": "provisioning",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 0.3,
+      "memMB": 38.5,
+      "uptime": "—"
+    },
+    {
+      "name": "EUDI Verifier",
+      "container": "mvhd-eudi-verifier",
+      "layer": "identity",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 0.6,
+      "memMB": 318.4,
+      "uptime": "—"
+    },
+    {
+      "name": "Trustee",
+      "container": "mvhd-trustee",
+      "layer": "trust",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 0.2,
+      "memMB": 62.1,
+      "uptime": "—"
+    },
+    {
+      "name": "Catalog Enricher",
+      "container": "mvhd-catalog-enricher",
       "layer": "infrastructure",
       "status": "healthy",
       "severity": "healthy",
-      "cpu": 0.86,
-      "memMB": 21.8,
-      "uptime": "12h 49m"
+      "cpu": 0.2,
+      "memMB": 58.9,
+      "uptime": "—"
+    },
+    {
+      "name": "Claude Federation",
+      "container": "mvhd-claude-federation",
+      "layer": "infrastructure",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 0.3,
+      "memMB": 121.5,
+      "uptime": "—"
     },
     {
       "name": "Neo4j",
-      "container": "health-dataspace-neo4j",
+      "container": "mvhd-neo4j",
       "layer": "infrastructure",
-      "status": "running",
+      "status": "healthy",
       "severity": "healthy",
-      "cpu": 0.44,
-      "memMB": 1113.1,
-      "uptime": "12h 49m"
+      "cpu": 4.8,
+      "memMB": 2310.0,
+      "uptime": "—"
     },
     {
       "name": "Neo4j Proxy",
-      "container": "health-dataspace-neo4j-proxy",
+      "container": "mvhd-neo4j-proxy",
       "layer": "infrastructure",
       "status": "healthy",
       "severity": "healthy",
-      "cpu": 0,
-      "memMB": 26.1,
-      "uptime": "12h 49m"
+      "cpu": 1.1,
+      "memMB": 148.2,
+      "uptime": "—"
     },
     {
       "name": "PostgreSQL",
-      "container": "health-dataspace-postgres",
+      "container": "mvhd-pg-b53a0449",
       "layer": "infrastructure",
-      "status": "healthy",
-      "severity": "healthy",
-      "cpu": 1.77,
-      "memMB": 90.9,
-      "uptime": "12h 49m"
-    },
-    {
-      "name": "Traefik",
-      "container": "health-dataspace-traefik",
-      "layer": "infrastructure",
-      "status": "running",
-      "severity": "healthy",
+      "status": "unknown",
+      "severity": "unknown",
       "cpu": 0,
-      "memMB": 127.6,
-      "uptime": "12h 49m"
+      "memMB": 0,
+      "uptime": "—"
     },
     {
       "name": "UI",
-      "container": "health-dataspace-ui",
+      "container": "mvhd-ui",
       "layer": "infrastructure",
-      "status": "running",
+      "status": "healthy",
       "severity": "healthy",
-      "cpu": 0.47,
-      "memMB": 25.2,
-      "uptime": "0m"
+      "cpu": 2.6,
+      "memMB": 512.7,
+      "uptime": "—"
+    },
+    {
+      "name": "Observability (Grafana)",
+      "container": "mvhd-observability",
+      "layer": "operations",
+      "status": "healthy",
+      "severity": "healthy",
+      "cpu": 1.9,
+      "memMB": 884.6,
+      "uptime": "—"
     }
   ],
   "summary": {
     "totalParticipants": 5,
     "degradedParticipants": 0,
-    "totalInfra": 6
+    "totalInfra": 14
   },
   "clusterMetrics": {
     "currentCpu": 10.87,
@@ -408,5 +488,8 @@
       "peakMemMB": 0,
       "samples": 0
     }
-  }
+  },
+  "metricsSource": "azure-monitor",
+  "deploymentTarget": "azure",
+  "metricsShared": true
 }
