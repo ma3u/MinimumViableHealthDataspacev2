@@ -2,6 +2,10 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Config, type Driver, type Session } from "neo4j-driver";
+import {
+  clientCertificateProvider,
+  type ClientFiles,
+} from "./spe-client-cert.js";
 
 // ---------------------------------------------------------------------------
 // Neo4j drivers: the hub graph, and the SPE workspaces
@@ -52,12 +56,21 @@ export function federationAvailable(): boolean {
   return spe2Driver != null || spe1Workspace;
 }
 
+/** One SPE the federation asks; `workspace` is false for the hub graph as SPE-1. */
+export interface SpeTarget {
+  label: string;
+  driver: Driver;
+  workspace: boolean;
+}
+
 /** Returns all active SPE labels and their drivers */
-export function getSpeDrivers(): Array<{ label: string; driver: Driver }> {
-  const spes: Array<{ label: string; driver: Driver }> = [];
-  if (!spe1Workspace) spes.push({ label: "SPE-1", driver });
-  else if (spe1Driver) spes.push({ label: "SPE-1", driver: spe1Driver });
-  if (spe2Driver) spes.push({ label: "SPE-2", driver: spe2Driver });
+export function getSpeDrivers(): SpeTarget[] {
+  const spes: SpeTarget[] = [];
+  if (!spe1Workspace) spes.push({ label: "SPE-1", driver, workspace: false });
+  else if (spe1Driver)
+    spes.push({ label: "SPE-1", driver: spe1Driver, workspace: true });
+  if (spe2Driver)
+    spes.push({ label: "SPE-2", driver: spe2Driver, workspace: true });
   return spes;
 }
 
@@ -79,10 +92,15 @@ export function setSpe2Driver(d: Driver | null): void {
  * only; the driver refuses trust settings on a `+s` scheme, so the scheme
  * becomes the plain one with encryption switched on in the config. Without a
  * CA the URI is used as given (compose: plain Bolt on the compose network).
+ *
+ * With the coordinator's client certificate (ADR-106) the connection also
+ * presents it, which a workspace running with client_auth REQUIRE demands
+ * on top of the password. Without a CA there is no TLS to present it in.
  */
 export function workspaceDriverOptions(
   uri: string,
   ca: { pem?: string; file?: string },
+  client?: ClientFiles | null,
 ): { uri: string; config: Config } {
   if (!ca.pem && !ca.file) return { uri, config: {} };
   let file = ca.file;
@@ -100,6 +118,9 @@ export function workspaceDriverOptions(
       encrypted: "ENCRYPTION_ON",
       trust: "TRUST_CUSTOM_CA_SIGNED_CERTIFICATES",
       trustedCertificates: [file],
+      ...(client
+        ? { clientCertificate: clientCertificateProvider(client) }
+        : {}),
     },
   };
 }

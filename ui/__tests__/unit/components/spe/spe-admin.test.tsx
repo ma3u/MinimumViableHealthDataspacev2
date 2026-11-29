@@ -90,11 +90,12 @@ describe("the static fixtures", () => {
     }
   });
 
-  it("admin_audit.json carries all eight SPE event types, all simulated", () => {
+  it("admin_audit.json carries all nine SPE event types, all simulated", () => {
     const types = new Set(STATIC_AUDIT.speEvents.map((e) => e.eventType));
     expect([...types].sort()).toEqual([
       "spe.attestation",
       "spe.attested",
+      "spe.federated_query",
       "spe.key_refused",
       "spe.key_release",
       "spe.optout_synced",
@@ -447,7 +448,7 @@ describe("SpePermitBindingsView (/admin/policies)", () => {
 describe("SpeAuditSection (/admin/audit)", () => {
   it("lists the events with readable labels and the evidence summary", () => {
     render(<SpeAuditSection events={STATIC_AUDIT.speEvents} />);
-    expect(screen.getByText("(12 of 12)")).toBeInTheDocument();
+    expect(screen.getByText("(13 of 13)")).toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).getAllByText("Key released")).toHaveLength(2);
     expect(within(table).getByText("Key refused")).toBeInTheDocument();
@@ -457,7 +458,9 @@ describe("SpeAuditSection (/admin/audit)", () => {
       within(table).getByText("No attested certificate"),
     ).toBeInTheDocument();
     expect(within(table).getByText("Attested again")).toBeInTheDocument();
-    expect(within(table).getAllByText("Simulated")).toHaveLength(12);
+    // ADR-100: a federated query as the workspace's gateway recorded it.
+    expect(within(table).getByText("Federated query")).toBeInTheDocument();
+    expect(within(table).getAllByText("Simulated")).toHaveLength(13);
     expect(
       within(table).getByText("Opt-outs synced (Art. 71)"),
     ).toBeInTheDocument();
@@ -476,7 +479,7 @@ describe("SpeAuditSection (/admin/audit)", () => {
       name: "Secure processing event types",
     });
     await userEvent.click(within(group).getByLabelText("Key released"));
-    expect(screen.getByText("(10 of 12)")).toBeInTheDocument();
+    expect(screen.getByText("(11 of 13)")).toBeInTheDocument();
     expect(
       within(screen.getByRole("table")).queryByText("Key released"),
     ).toBeNull();
@@ -490,7 +493,7 @@ describe("SpeAuditSection (/admin/audit)", () => {
     await userEvent.click(
       within(group).getByLabelText("Opt-outs synced (Art. 71)"),
     );
-    expect(screen.getByText("(11 of 12)")).toBeInTheDocument();
+    expect(screen.getByText("(12 of 13)")).toBeInTheDocument();
     expect(
       within(screen.getByRole("table")).queryByText(
         "Opt-outs synced (Art. 71)",
@@ -501,7 +504,7 @@ describe("SpeAuditSection (/admin/audit)", () => {
   it("filters by SPE", async () => {
     render(<SpeAuditSection events={STATIC_AUDIT.speEvents} />);
     await userEvent.selectOptions(screen.getByLabelText("SPE"), "SPE-1");
-    expect(screen.getByText("(4 of 12)")).toBeInTheDocument();
+    expect(screen.getByText("(5 of 13)")).toBeInTheDocument();
   });
 
   it("says when there is nothing recorded", () => {

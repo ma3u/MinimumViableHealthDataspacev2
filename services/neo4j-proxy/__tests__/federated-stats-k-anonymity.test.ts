@@ -5,7 +5,7 @@
  * asks for more, never less. A total never gives a suppressed SPE count back.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
-import { combineCounts } from "../src/k-anonymity.js";
+import { combineCounts } from "@health-dataspace/query-rules";
 
 const mockRun = vi.fn();
 const mockClose = vi.fn();
@@ -203,5 +203,12 @@ describe("combineCounts", () => {
   it("is 0 for nothing, and filters nothing with k = 0", () => {
     expect(combineCounts([0, 0], 5)).toBe(0);
     expect(combineCounts([1, 2], 0)).toBe(3);
+  });
+  it("leaves out a count a gateway already masked, which it never knows (ADR-100)", () => {
+    expect(combineCounts([12, "<5"], 5)).toBe(12);
+    expect(combineCounts(["<5", "<5"], 5)).toBe("<5");
+    expect(combineCounts([3, "<5"], 5)).toBe("<5");
+    expect(combineCounts([12, 3, 4, "<5"], 5)).toBe(19);
+    expect(combineCounts([0, "<5"], 5)).toBe("<5");
   });
 });

@@ -1,0 +1,10 @@
+# Build context is the repository root (services/neo4j-proxy/Dockerfile);
+# only the proxy and the query rules it builds from go in.
+*
+!services/neo4j-proxy/package.json
+!services/neo4j-proxy/package-lock.json
+!services/neo4j-proxy/tsconfig.json
+!services/neo4j-proxy/src
+!packages/query-rules/package.json
+!packages/query-rules/tsconfig.json
+!packages/query-rules/src

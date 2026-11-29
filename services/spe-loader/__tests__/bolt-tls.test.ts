@@ -28,8 +28,10 @@ import {
   BoltTlsKeyError,
   boltTlsKeyPem,
   settleBoltTls,
+  speCaFromEnv,
   throwawayBoltTls,
   writeBoltTls,
+  writeLoaderTls,
 } from "../src/bolt-tls.js";
 import type { UnlockOutcome } from "../src/load.js";
 import { tlsKeyPath } from "../src/spes.js";
@@ -294,5 +296,104 @@ describe("settleBoltTls (spe-unlock, ADR-105 decisions 2 and 3)", () => {
     expect(s.attested).toBe(true);
     expect(s.outcome).toEqual(refused);
     expect(readFileSync(join(out, "public.crt"), "utf8")).toBe("certificate\n");
+  });
+});
+
+/**
+ * ADR-106: Bolt requires a client certificate. Neo4j trusts what is in
+ * <bolt-tls>/trusted: the SPE CA, for the coordinator, and a self-signed
+ * client certificate spe-unlock makes on every boot for the loaders inside
+ * the group, whose key goes to the in-memory loader-tls volume only. Written
+ * whether or not the workspace attested, so a refused workspace's spe-ingest
+ * still reaches its Neo4j to record the refusal.
+ */
+describe("the Bolt trusted directory and the loader's certificate (ADR-106)", () => {
+  const CA_PEM = `${armour("CERTIFICATE", "BEGIN")}\nMIIB\n${armour(
+    "CERTIFICATE",
+    "END",
+  )}\n`;
+  let loader: string;
+  beforeEach(() => {
+    loader = mkdtempSync(join(tmpdir(), "spe-loader-tls-"));
+  });
+  afterEach(() => rmSync(loader, { recursive: true, force: true }));
+
+  it("speCaFromEnv takes the PEM or base64 of it, and refuses anything else", () => {
+    expect(speCaFromEnv(CA_PEM)).toBe(CA_PEM);
+    expect(speCaFromEnv(Buffer.from(CA_PEM).toString("base64"))).toBe(CA_PEM);
+    expect(() => speCaFromEnv(undefined)).toThrow(/not set/);
+    expect(() => speCaFromEnv("bm90IGEgY2VydA==")).toThrow(/not a PEM/);
+  });
+
+  it("writes the SPE CA and a fresh clientAuth-only certificate to trusted, its key 0600 to loader-tls", () => {
+    const written = writeLoaderTls(out, loader, CA_PEM);
+    expect(
+      written.map((p) => p.replace(out, "<bolt>").replace(loader, "<loader>")),
+    ).toEqual([
+      "<bolt>/trusted/spe-ca.crt",
+      "<bolt>/trusted/loader.crt",
+      "<loader>/client.crt",
+      "<loader>/client.key",
+    ]);
+    expect(readFileSync(join(out, "trusted/spe-ca.crt"), "utf8")).toBe(CA_PEM);
+    expect(mode(join(loader, "client.key"))).toBe(0o600);
+    expect(mode(join(out, "trusted/loader.crt"))).toBe(0o644);
+    const cert = new X509Certificate(readFileSync(join(loader, "client.crt")));
+    expect(readFileSync(join(out, "trusted/loader.crt"), "utf8")).toBe(
+      readFileSync(join(loader, "client.crt"), "utf8"),
+    );
+    // For TLS clients only, not a CA and no name to serve: nothing chains to
+    // it, and it cannot pass for the workspace.
+    expect(cert.keyUsage).toEqual(["1.3.6.1.5.5.7.3.2"]);
+    expect(cert.ca).toBe(false);
+    expect(cert.subjectAltName).toBeUndefined();
+    expect(cert.subject).toBe(cert.issuer);
+    const key = createPrivateKey(readFileSync(join(loader, "client.key")));
+    expect(cert.checkPrivateKey(key)).toBe(true);
+    // The key stays in the loader volume, never in Neo4j's directory.
+    expect(existsSync(join(out, "trusted/client.key"))).toBe(false);
+    // Another boot, another key.
+    writeLoaderTls(out, loader, CA_PEM);
+    expect(
+      new X509Certificate(readFileSync(join(loader, "client.crt")))
+        .fingerprint256,
+    ).not.toBe(cert.fingerprint256);
+  });
+
+  it("settleBoltTls writes them for an attested and for a refused workspace", () => {
+    const base: UnlockOutcome = {
+      loadId: "load-1",
+      speId: "SPE-1",
+      permitId: "permit-test",
+      policyHash: null,
+      keyPath: "default/spe-1/extract-key",
+      ok: false,
+      stage: "attestation",
+      reason: "attestation failed",
+    };
+    settleBoltTls(
+      { outcome: base, plaintext: null, tlsKey: null },
+      {
+        dir: out,
+        certificateFile: join(secrets, "public.crt"),
+        loader: { dir: loader, speCaPem: CA_PEM },
+      },
+    );
+    expect(existsSync(join(out, "trusted/spe-ca.crt"))).toBe(true);
+    expect(existsSync(join(loader, "client.key"))).toBe(true);
+    rmSync(join(out, "trusted"), { recursive: true });
+    settleBoltTls(
+      {
+        outcome: { ...base, ok: true, stage: undefined, reason: undefined },
+        plaintext: Buffer.from("extract"),
+        tlsKey: boltTlsKeyPem(ecKey("pkcs8")),
+      },
+      {
+        dir: out,
+        certificateFile: join(secrets, "public.crt"),
+        loader: { dir: loader, speCaPem: CA_PEM },
+      },
+    );
+    expect(existsSync(join(out, "trusted/loader.crt"))).toBe(true);
   });
 });

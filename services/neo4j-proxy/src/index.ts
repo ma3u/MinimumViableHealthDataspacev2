@@ -44,6 +44,7 @@ import {
   workspaceDriverOptions,
 } from "./db.js";
 import { app } from "./app.js";
+import { coordinatorFiles } from "./spe-client-cert.js";
 import { dcpDiscoveryTick, startDcpDiscoveryLoop } from "./dcp-discovery.js";
 
 // Route modules register on the shared app in the original order; the
@@ -150,10 +151,13 @@ export function startWorkspace(
     );
     return;
   }
-  const opts = workspaceDriverOptions(uri, {
-    pem: NEO4J_SPE_CA_CERT,
-    file: NEO4J_SPE_CA_FILE,
-  });
+  // The coordinator's client certificate, which a workspace with Bolt
+  // client_auth REQUIRE demands (ADR-106); none configured, none presented.
+  const opts = workspaceDriverOptions(
+    uri,
+    { pem: NEO4J_SPE_CA_CERT, file: NEO4J_SPE_CA_FILE },
+    coordinatorFiles(),
+  );
   const config = { ...opts.config, connectionTimeout: SPE_CONNECT_TIMEOUT_MS };
   const create = () =>
     neo4j.driver(opts.uri, neo4j.auth.basic(user, password), config);

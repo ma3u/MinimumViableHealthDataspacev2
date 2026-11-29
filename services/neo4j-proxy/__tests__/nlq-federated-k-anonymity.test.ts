@@ -38,7 +38,7 @@ const {
   federatedAnswer,
   suppressSmallCells,
   suppressSmallGroups,
-} = await import("../src/k-anonymity.js");
+} = await import("@health-dataspace/query-rules");
 import supertest from "supertest";
 
 const request = supertest(app);

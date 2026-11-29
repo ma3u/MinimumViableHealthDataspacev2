@@ -6,20 +6,37 @@
 # FHIR Bundle JSON, OMOP CSV/JSON, or HealthDCAT-AP JSON-LD.
 # =============================================================================
 
+# Build context is the repository root, for packages/query-rules, the query
+# rules the workspaces' gateway builds from too (ADR-100 decision 2):
+#   docker build -f services/neo4j-proxy/Dockerfile -t mvhd/neo4j-proxy:local .
+# Dockerfile.dockerignore keeps the context to the proxy and the package.
+#
+# The build stage mirrors the repository (/src/services/neo4j-proxy beside
+# /src/packages/query-rules): npm's lockfile names the package by its path
+# relative to the proxy, ../../packages/query-rules, and npm ci fails on any
+# other layout. The runtime gets the package as a copy inside node_modules
+# instead of npm's link, so it needs no such layout.
+
 FROM node:22-alpine AS builder
-WORKDIR /app
-COPY package.json package-lock.json* ./
+WORKDIR /src/services/neo4j-proxy
+COPY packages/query-rules/package.json packages/query-rules/tsconfig.json /src/packages/query-rules/
+COPY packages/query-rules/src /src/packages/query-rules/src
+COPY services/neo4j-proxy/package.json services/neo4j-proxy/package-lock.json ./
 RUN npm ci --ignore-scripts
-COPY tsconfig.json ./
-COPY src/ ./src/
+COPY services/neo4j-proxy/tsconfig.json ./
+COPY services/neo4j-proxy/src/ ./src/
 RUN npm run build
+RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force && \
+    rm node_modules/@health-dataspace/query-rules && \
+    mkdir node_modules/@health-dataspace/query-rules && \
+    cp -R /src/packages/query-rules/package.json /src/packages/query-rules/dist node_modules/@health-dataspace/query-rules/
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
-COPY package.json package-lock.json* ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
-COPY --from=builder /app/dist ./dist
+COPY services/neo4j-proxy/package.json ./
+COPY --from=builder /src/services/neo4j-proxy/node_modules ./node_modules
+COPY --from=builder /src/services/neo4j-proxy/dist ./dist
 
 EXPOSE 9090
 # Container Apps takes its probes from the app definition, not the image; this

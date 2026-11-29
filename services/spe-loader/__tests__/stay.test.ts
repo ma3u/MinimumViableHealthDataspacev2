@@ -81,6 +81,23 @@ describe("ingest --stay (#833)", () => {
     await expect(run).resolves.toBe(3);
   });
 
+  it("starts the gateway after the load and stops it on SIGTERM (ADR-100)", async () => {
+    const signals = new EventEmitter();
+    const order: string[] = [];
+    const stop = vi.fn(async () => void order.push("stop"));
+    const run = ingestCommand(workDir(), true, {
+      load: vi.fn(async () => (order.push("load"), 0)),
+      log: vi.fn(),
+      signals,
+      serve: vi.fn(async () => (order.push("serve"), stop)),
+    });
+    expect((await settlesWithin(run, 50)).settled).toBe(false);
+    expect(order).toEqual(["load", "serve"]);
+    signals.emit("SIGTERM");
+    await expect(run).resolves.toBe(0);
+    expect(order).toEqual(["load", "serve", "stop"]);
+  });
+
   it("without --stay is a one-shot job: resolves with the load's code", async () => {
     const signals = new EventEmitter();
     const run = ingestCommand(workDir(), false, {

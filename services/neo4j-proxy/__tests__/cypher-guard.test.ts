@@ -44,7 +44,7 @@ vi.mock("neo4j-driver", () => ({
 }));
 
 const { refusedCypher, withoutComments } = await import(
-  "../src/cypher-guard.js"
+  "@health-dataspace/query-rules"
 );
 const { auditPermits, buildQueryAuditEvent } = await import(
   "../src/audit-chain.js"

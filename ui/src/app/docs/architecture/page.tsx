@@ -865,10 +865,10 @@ export default function ArchitecturePage() {
                       area="docsArchitecture"
                       tags={{
                         opt: ext(
-                          "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/opt-out.ts#L144",
+                          "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/opt-out.ts#L141",
                         ),
                         kan: ext(
-                          "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/k-anonymity.ts#L59",
+                          "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/k-anonymity.ts#L140",
                         ),
                       }}
                     >

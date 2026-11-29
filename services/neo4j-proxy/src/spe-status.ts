@@ -61,7 +61,11 @@ export type SpeEventType =
   // The proxy's own observation of the pinned TLS handshake (ADR-105,
   // spe-channel.ts): no attested certificate, and attested again.
   | "spe.unattested"
-  | "spe.attested";
+  | "spe.attested"
+  // A federated query a workspace's gateway answered or refused to run,
+  // recorded in the workspace under the query's federationQueryId
+  // (ADR-100 decisions 2 and 4).
+  | "spe.federated_query";
 
 /** Events the proxy observes itself rather than reads from a workspace. */
 const OBSERVED_BY_PROXY: ReadonlySet<SpeEventType> = new Set([
@@ -196,6 +200,45 @@ export function withTimeout<T>(
     timer.unref();
   });
   return Promise.race([p, late]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * How long a gateway's query may stay "started" (recorded, not finished)
+ * before the sync takes it as failed. Until then it is left for the next
+ * sync, so the chain gets its outcome and not the state before it: an event
+ * is copied once.
+ */
+export const FEDERATED_QUERY_UNFINISHED_MS = 10 * 60_000;
+
+/**
+ * The events the sync may copy now: a gateway's query only once it has an
+ * outcome, or as failed once it has had none for too long (the gateway
+ * answers only after the outcome is written, so nothing left the workspace).
+ */
+export function settledEvents(events: SpeEvent[], now: Date): SpeEvent[] {
+  const out: SpeEvent[] = [];
+  for (const e of events) {
+    if (
+      e.type !== "spe.federated_query" ||
+      (e.outcome as string) !== "started"
+    ) {
+      out.push(e);
+      continue;
+    }
+    const age = now.getTime() - Date.parse(e.at);
+    if (!(age > FEDERATED_QUERY_UNFINISHED_MS)) continue;
+    out.push({
+      ...e,
+      outcome: "failure",
+      detail: {
+        ...e.detail,
+        unfinished: true,
+        reason:
+          "the gateway recorded the query but no outcome; no answer left the workspace",
+      },
+    });
+  }
+  return out;
 }
 
 export async function readWorkspace(d: Driver): Promise<WorkspaceRead> {
@@ -473,8 +516,17 @@ export function buildSpeAuditEvent(
   meta: { recorded: string },
 ): Record<string, unknown> {
   const byProxy = OBSERVED_BY_PROXY.has(e.type);
+  const federated = e.type === "spe.federated_query";
   const details: Array<[string, string]> = [
-    ["source", byProxy ? "neo4j-proxy" : "spe-loader"],
+    [
+      "source",
+      byProxy ? "neo4j-proxy" : federated ? "spe-gateway" : "spe-loader",
+    ],
+    ...(federated && typeof e.detail.federationQueryId === "string"
+      ? ([["federationQueryId", e.detail.federationQueryId]] as Array<
+          [string, string]
+        >)
+      : []),
     ["speId", e.speId],
     ["permitId", e.permitId ?? ""],
     ["policyHash", e.policyHash ?? ""],
@@ -537,18 +589,27 @@ export function buildSpeAuditEvent(
     ...(e.outcome !== "success" && typeof e.detail.reason === "string"
       ? { outcomeDesc: e.detail.reason }
       : {}),
-    agent: byProxy
+    agent: federated
       ? [
+          // The coordinator asked; the workspace's gateway recorded it.
           { who: { display: PROXY }, requestor: true },
-          { who: { display: `${e.speId} workspace` }, requestor: false },
-        ]
-      : [
           {
-            who: { display: `${e.speId} workspace (spe-loader)` },
-            requestor: true,
+            who: { display: `${e.speId} workspace (gateway)` },
+            requestor: false,
           },
-          { who: { display: TRUSTEE_OPERATOR }, requestor: false },
-        ],
+        ]
+      : byProxy
+        ? [
+            { who: { display: PROXY }, requestor: true },
+            { who: { display: `${e.speId} workspace` }, requestor: false },
+          ]
+        : [
+            {
+              who: { display: `${e.speId} workspace (spe-loader)` },
+              requestor: true,
+            },
+            { who: { display: TRUSTEE_OPERATOR }, requestor: false },
+          ],
     source: {
       observer: { display: PROXY },
       type: [
@@ -594,6 +655,11 @@ async function appendSpeEvent(
         teeType: e.teeType,
         attestationScope: e.attestationScope,
         simulated: e.simulated,
+        // One query from the hub's entry to every workspace's (ADR-100
+        // decision 4).
+        ...(typeof e.detail.federationQueryId === "string"
+          ? { federationQueryId: e.detail.federationQueryId }
+          : {}),
       },
     },
   );
@@ -615,7 +681,7 @@ export async function syncSpeAudit(
     if (!read) continue;
     try {
       const destroyed = await noteLoad(id, read, now);
-      for (const e of [...destroyed, ...read.events]) {
+      for (const e of [...destroyed, ...settledEvents(read.events, now())]) {
         if (synced.has(`spe:${e.eventId}`)) continue;
         const ev = await appendSpeEvent(e, now);
         if (!ev.duplicate) appended.push(ev);

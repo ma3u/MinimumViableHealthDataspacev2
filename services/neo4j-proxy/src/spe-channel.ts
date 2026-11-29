@@ -11,6 +11,7 @@ import {
   SPE_CONNECT_TIMEOUT_MS,
 } from "./config.js";
 import { logger } from "./logger.js";
+import { coordinatorPems, type ClientPems } from "./spe-client-cert.js";
 import type { SpeEvent } from "./spe-status.js";
 
 // ---------------------------------------------------------------------------
@@ -105,13 +106,18 @@ export function probePinnedTls(
   endpoint: Endpoint,
   ca: string,
   timeoutMs: number,
+  client?: ClientPems | null,
 ): Promise<ChannelProbe> {
   return new Promise((resolve) => {
     let done = false;
+    // The coordinator's certificate when there is one: a workspace with Bolt
+    // client_auth REQUIRE (ADR-106) would otherwise end the handshake on its
+    // side. Still no Bolt and no password.
     const socket = tlsConnect({
       host: endpoint.host,
       port: endpoint.port,
       ca,
+      ...(client ? { key: client.key, cert: client.cert } : {}),
       servername: isIP(endpoint.host) ? undefined : endpoint.host,
       rejectUnauthorized: true,
     });
@@ -309,6 +315,19 @@ export function channelTargets(): ChannelTarget[] {
   return out;
 }
 
+/** The coordinator's PEMs, or null when unset or unreadable (logged). */
+function coordinatorPemsOrNull(): ClientPems | null {
+  try {
+    return coordinatorPems();
+  } catch (err) {
+    logger.warn(
+      { err },
+      "the coordinator's client certificate is not readable",
+    );
+    return null;
+  }
+}
+
 let caCache: string | null | undefined;
 /** The SPE CA the workspace drivers trust, or null when none is configured. */
 export function speCaPem(): string | null {
@@ -330,6 +349,8 @@ export interface ChannelSyncDeps {
   now?: () => Date;
   targets?: ChannelTarget[];
   ca?: string | null;
+  /** The coordinator's key and certificate; from the environment when unset. */
+  client?: ClientPems | null;
   probe?: typeof probePinnedTls;
   timeoutMs?: number;
 }
@@ -348,10 +369,12 @@ export async function syncSpeChannels(
   const probe = deps.probe ?? probePinnedTls;
   const targets = deps.targets ?? channelTargets();
   const timeoutMs = deps.timeoutMs ?? SPE_CONNECT_TIMEOUT_MS;
+  const client =
+    deps.client === undefined ? coordinatorPemsOrNull() : deps.client;
   const probes = await Promise.all(
     targets.map(async (t) => ({
       t,
-      p: await probe(t.endpoint, ca, timeoutMs).catch(
+      p: await probe(t.endpoint, ca, timeoutMs, client).catch(
         (): ChannelProbe => ({
           ok: false,
           failure: "handshake_failed",

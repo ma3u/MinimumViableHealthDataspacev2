@@ -32,9 +32,10 @@ import {
 import { hostDataMatchesPolicy, inspectPlatform } from "./platform.js";
 import { policyHash, workloadFrom } from "./policy-hash.js";
 import { renderResourcePolicy } from "./trustee-policy.js";
-import { settleBoltTls } from "./bolt-tls.js";
+import { settleBoltTls, speCaFromEnv } from "./bolt-tls.js";
 import { keyPath, speByNumber, tlsKeyPath } from "./spes.js";
 import { provisionTlsKey } from "./tls-key.js";
+import { createGateway, gatewayFromEnv, neo4jStore } from "./gateway.js";
 
 // ---------------------------------------------------------------------------
 // spe-loader: one image, the subcommands of ADR-068's extract and workspace
@@ -58,13 +59,19 @@ const USAGE = `spe-loader <command> [options]
           [--bolt-tls <dir> --bolt-cert <public.crt>]
                                                      also fetch the TLS key and write Neo4j's Bolt directory;
                                                      no key: a throwaway one and no data (ADR-105)
+          [--loader-tls <dir>]                       also the Bolt trusted directory (the SPE CA from
+                                                     SPE_BOLT_CLIENT_CA, this boot's loader certificate) and
+                                                     the loader's client key in <dir> (ADR-106)
   ingest  --spe <1|2> --work <dir> [--stay]          load what unlock left into the workspace; --stay keeps
-                                                     running until SIGTERM (ACI sidecar), without it a one-shot
+          [--gateway <bolt-tls dir>]                 running until SIGTERM (ACI sidecar), without it a one-shot;
+                                                     --gateway also serves POST /federated/run with mutual TLS
+                                                     on the key in <dir> (ADR-100; SPE_GATEWAY_* settings)
   load    --spe <1|2> --in <file.enc>                unlock + ingest (compose one-shot)
 
 Options for export/extract: --permit <id> (SPE_PERMIT_ID), --workload <file.json> or
 --policy-hash <sha256:...> (SPE_POLICY_HASH). Trustee: TRUSTEE_URL, TRUSTEE_ADMIN_TOKEN_FILE,
-TRUSTEE_CERT_FILE. Neo4j: HUB_NEO4J_URI/_USER/_PASSWORD, WORKSPACE_NEO4J_URI/_USER/_PASSWORD.
+TRUSTEE_CERT_FILE. Neo4j: HUB_NEO4J_URI/_USER/_PASSWORD, WORKSPACE_NEO4J_URI/_USER/_PASSWORD,
+WORKSPACE_NEO4J_CLIENT_CERT_FILE/_KEY_FILE (a client certificate, ADR-106).
 Exit codes: 0 done, 1 error, 2 a database or Trustee did not answer, 3 the key was refused.`;
 
 const env = (name: string, fallback = ""): string =>
@@ -89,9 +96,22 @@ async function connect(
   const password = passwordFile
     ? readFileSync(passwordFile, "utf8").trim()
     : env(`${prefix}_NEO4J_PASSWORD`, "healthdataspace");
+  // A client certificate for a Neo4j whose Bolt requires one (ADR-106):
+  // spe-unlock's loader certificate, as files. The driver takes a provider
+  // object on every URI scheme; a plain one only on +s and +ssc.
+  const certfile = process.env[`${prefix}_NEO4J_CLIENT_CERT_FILE`];
+  const keyfile = process.env[`${prefix}_NEO4J_CLIENT_KEY_FILE`];
   const driver = neo4j.driver(
     uri,
     neo4j.auth.basic(env(`${prefix}_NEO4J_USER`, "neo4j"), password),
+    certfile && keyfile
+      ? {
+          clientCertificate: {
+            getClientCertificate: () => ({ certfile, keyfile }),
+            hasUpdate: () => false,
+          },
+        }
+      : {},
   );
   for (let i = 1; ; i++) {
     try {
@@ -229,6 +249,8 @@ async function main(): Promise<number> {
       rekey: { type: "boolean", default: false },
       "bolt-tls": { type: "string" },
       "bolt-cert": { type: "string" },
+      "loader-tls": { type: "string" },
+      gateway: { type: "string" },
     },
     allowPositionals: false,
   });
@@ -433,6 +455,17 @@ async function main(): Promise<number> {
         throw new Error("--bolt-tls is for unlock (the ACI init container)");
       if (boltDir && !values["bolt-cert"])
         throw new Error("--bolt-tls needs --bolt-cert <public.crt>");
+      // ADR-106: checked before Trustee is asked, so a template without the
+      // SPE CA fails at once rather than after the attestation.
+      const loaderDir = values["loader-tls"] as string | undefined;
+      if (loaderDir && !boltDir)
+        throw new Error("--loader-tls goes with --bolt-tls");
+      const loader = loaderDir
+        ? {
+            dir: loaderDir,
+            speCaPem: speCaFromEnv(process.env.SPE_BOLT_CLIENT_CA),
+          }
+        : undefined;
       const envelope = readFileSync(values.in as string);
       const platform = inspectPlatform(process.env, log);
       const kbs = kbsClient({
@@ -460,6 +493,7 @@ async function main(): Promise<number> {
         const settled = settleBoltTls(result, {
           dir: boltDir,
           certificateFile: values["bolt-cert"] as string,
+          loader,
           log,
         });
         result = {
@@ -513,6 +547,8 @@ async function main(): Promise<number> {
     case "ingest": {
       const spe = speByNumber(String(values.spe));
       const stay = Boolean(values.stay);
+      const gatewayDir = values.gateway as string | undefined;
+      if (gatewayDir && !stay) throw new Error("--gateway goes with --stay");
       return ingestCommand(
         (values.work as string | undefined) ?? "/work",
         stay,
@@ -520,6 +556,9 @@ async function main(): Promise<number> {
           load: (outcome, plaintext) =>
             runIngest(spe.n, outcome, plaintext, stay),
           log,
+          serve: gatewayDir
+            ? () => serveGateway(spe.id, gatewayDir)
+            : undefined,
         },
       );
     }
@@ -527,6 +566,31 @@ async function main(): Promise<number> {
       process.stderr.write(`${USAGE}\n`);
       return command ? 1 : 0;
   }
+}
+
+/**
+ * The gateway on the key spe-unlock wrote (ADR-100 decision 2), with its
+ * own driver to the workspace, closed with it on SIGTERM.
+ */
+async function serveGateway(
+  speId: string,
+  boltTlsDir: string,
+): Promise<() => Promise<void>> {
+  const ws = await connect("WORKSPACE", "bolt://localhost:7687", 120);
+  const { options, port } = gatewayFromEnv(
+    process.env,
+    boltTlsDir,
+    speId,
+    neo4jStore(ws, speId),
+    log,
+  );
+  const server = createGateway(options);
+  await new Promise<void>((resolve) => server.listen(port, resolve));
+  log(`gateway: POST /federated/run on port ${port}, mutual TLS`);
+  return async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await ws.close();
+  };
 }
 
 async function runIngest(
