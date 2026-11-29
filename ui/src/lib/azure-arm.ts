@@ -314,7 +314,7 @@ export function appReservation(app: {
   );
 }
 
-export function parseMemoryToBytes(memory: string | undefined): number {
+function parseMemoryToBytes(memory: string | undefined): number {
   if (!memory) return 0;
   const match = memory.match(/^([\d.]+)\s*(Gi|Mi|G|M)?$/i);
   if (!match) return 0;
