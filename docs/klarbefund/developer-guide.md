@@ -397,6 +397,19 @@ list on the screen is a named Cypher query from the library, run on a
 read-only handle. Relate allows one handle per store per process, so the
 writer is closed before the reader opens.
 
+Each build also seeds the knowledge layer (`seedKnowledge()`): the health
+risks, the markers guidelines name for them, guideline ranges, studies and
+guidelines. It is the same for everyone and ships inside the library, so
+nothing is downloaded. On it,
+[`Graph3DPhoneView`](../../clients/ios/Sources/MeinBefund/Graph3DPhoneView.swift)
+shows the graph in 3D: the Mac's page (relate-hackathon-team
+`scripts/graph3d.html`, built by the same `graph3DPage`) with a phone layout.
+The page and 3d-force-graph 1.80.1 (MIT, three.js inside, byte for byte the
+npm package's `dist` file) are in the bundle under `Graph3D/`, so the view
+loads nothing from the network and keeps nothing on disk. When the library pin
+in `project.yml` moves, copy `scripts/graph3d.html` at that commit into
+`Graph3D/`.
+
 ### Export over Wi-Fi
 
 1. The Mac's receiver (`health-graph receive`) makes a P-256 certificate and

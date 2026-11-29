@@ -166,6 +166,10 @@ final class OnDeviceGraph: ObservableObject {
     do {
       let store = try HealthStore(path: storeURL.path)
       try store.initSchema()
+      // The knowledge layer, the same for everyone and nothing about the person: the health
+      // risks, the markers guidelines name for them and the guideline ranges. The risk map
+      // reads it; it ships inside the library, so nothing is downloaded.
+      _ = try store.seedKnowledge()
       for bundle in bundles {
         _ = try store.receiveReport(JSON.object(bundle.data), reportId: bundle.id)
       }
@@ -197,7 +201,10 @@ final class OnDeviceGraph: ObservableObject {
     let summary = Summary(
       reports: try store.count("DiagnosticReport"),
       labValues: Int(counts["lab"] ?? "") ?? 0,
-      codedAnalytes: try store.count("LoincCode"),
+      // Only codes the person's values carry: the knowledge layer brings codes of its own.
+      codedAnalytes: Int(
+        try store.rows(cypher: "MATCH (:Observation)-[:CODED_BY]->(lc:LoincCode) RETURN count(DISTINCT lc) AS n")
+          .first?["n"] ?? "") ?? 0,
       unmapped: Int(counts["unmapped"] ?? "") ?? 0,
       copies: Int(counts["copies"] ?? "") ?? 0,
       weekly: Int(counts["weekly"] ?? "") ?? 0,

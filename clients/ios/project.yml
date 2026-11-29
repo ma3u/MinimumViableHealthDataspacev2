@@ -28,11 +28,11 @@ packages:
   # what a TestFlight build contains.
   HealthGraph:
     url: https://github.com/ma3u/relate-hackathon-team
-    # af354b2 (merge of its PR #1): builds against Relate 1.1.0 (records are
-    # `Record`, read via `.dictionary`) and holds Relate to 1.1.x, so a new
-    # minor no longer breaks a fresh resolve. Also brings the anamnesis,
-    # protocols and 3D graph code added on main since 2f3b111.
-    revision: af354b2a40c6439453e4af0892b1dba4c6274db5
+    # e25b0e7 (main after its PR #37): the knowledge layer the risk map reads
+    # (health risks, the markers guidelines name for them, guideline ranges) and
+    # the short doctor's letter, whose red and yellow rules colour the map.
+    # Holds Relate to 1.1.x, as af354b2 did.
+    revision: e25b0e71d67a5b9926fd1156e2215c3f5e836bfe
 
 targets:
   # Mirrors the SwiftPM `Shared` target so the app and the parity tool compile
