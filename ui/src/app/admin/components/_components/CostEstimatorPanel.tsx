@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BarChart2, Database, Users } from "lucide-react";
 import { formatEur, HOURS_PER_MONTH } from "@/lib/azure-pricing";
 import {
@@ -23,6 +23,12 @@ export function CostEstimatorPanel({
 }) {
   const t = useT("admin");
   const [count, setCount] = useState(participantCount);
+  // Follow the live count until the operator moves the slider: the page
+  // renders before the control plane has answered.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!touched.current) setCount(participantCount);
+  }, [participantCount]);
   const cost = stackitCost(count);
   const perParticipant = count > 0 ? cost.participantsEur / count : 0;
 
@@ -45,7 +51,10 @@ export function CostEstimatorPanel({
               min={1}
               max={200}
               value={count}
-              onChange={(e) => setCount(Number(e.target.value))}
+              onChange={(e) => {
+                touched.current = true;
+                setCount(Number(e.target.value));
+              }}
               className="w-28 accent-emerald-500"
             />
             <span className="font-mono font-semibold text-(--text-primary) w-6 text-right">
@@ -234,6 +243,11 @@ export function CostEstimatorPanel({
           {t(
             "STACKIT public price list (pim.api.stackit.cloud, 2026-10-03) · EUR excl. VAT · {h} h/month · 60 % data holders · no container registry or support plan",
             { h: HOURS_PER_MONTH },
+          )}
+        </p>
+        <p className="text-[9px] text-(--text-secondary) mt-1 text-center">
+          {t(
+            "Not like for like: these servers run 24×7, while the Azure estimate stops everything off hours (ADR-053). The two confidential SPE workspaces (ADR-068) are not priced on STACKIT.",
           )}
         </p>
       </div>

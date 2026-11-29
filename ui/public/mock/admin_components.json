@@ -1,176 +1,254 @@
 {
-  "timestamp": "2026-03-22T20:58:55.602Z",
+  "timestamp": "2026-11-29T10:00:00.000Z",
   "dockerAvailable": true,
-  "metricsSource": "none",
+  "metricsSource": "azure-monitor",
   "deploymentTarget": "azure",
   "components": [
     {
-      "container": "health-dataspace-controlplane",
+      "container": "mvhd-controlplane",
       "component": "Control Plane",
       "layer": "edc-core",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 0.76,
+      "status": "running",
+      "uptime": "—",
+      "cpu": 3.1,
       "mem": {
-        "usedMB": 264.8,
-        "limitMB": 16030.8,
-        "percent": 1.7
+        "usedMB": 612.4,
+        "limitMB": 1024.0,
+        "percent": 59.8
       }
     },
     {
-      "container": "health-dataspace-siglet",
+      "container": "mvhd-siglet",
       "component": "Data Plane (siglet)",
       "layer": "edc-core",
       "status": "running",
-      "uptime": "12h 49m",
-      "cpu": 0.12,
+      "uptime": "—",
+      "cpu": 0.9,
       "mem": {
-        "usedMB": 14.2,
-        "limitMB": 16030.8,
-        "percent": 0.1
+        "usedMB": 141.2,
+        "limitMB": 512.0,
+        "percent": 27.6
       }
     },
     {
-      "container": "health-dataspace-identityhub",
+      "container": "mvhd-dataplane",
+      "component": "Data Plane (push)",
+      "layer": "edc-core",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 1.2,
+      "mem": {
+        "usedMB": 298.6,
+        "limitMB": 1024.0,
+        "percent": 29.2
+      }
+    },
+    {
+      "container": "mvhd-nats",
+      "component": "NATS",
+      "layer": "edc-core",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.4,
+      "mem": {
+        "usedMB": 24.8,
+        "limitMB": 512.0,
+        "percent": 4.8
+      }
+    },
+    {
+      "container": "mvhd-cfm-tmanager",
+      "component": "CFM Tenant Manager",
+      "layer": "provisioning",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.3,
+      "mem": {
+        "usedMB": 38.5,
+        "limitMB": 512.0,
+        "percent": 7.5
+      }
+    },
+    {
+      "container": "mvhd-cfm-pmanager",
+      "component": "CFM Provision Manager",
+      "layer": "provisioning",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.3,
+      "mem": {
+        "usedMB": 41.0,
+        "limitMB": 512.0,
+        "percent": 8.0
+      }
+    },
+    {
+      "container": "mvhd-cfm-agents",
+      "component": "CFM Agents",
+      "layer": "provisioning",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.8,
+      "mem": {
+        "usedMB": 214.7,
+        "limitMB": 3072.0,
+        "percent": 7.0
+      }
+    },
+    {
+      "container": "mvhd-identityhub",
       "component": "Identity Hub",
       "layer": "identity",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 0.14,
+      "status": "running",
+      "uptime": "—",
+      "cpu": 1.4,
       "mem": {
-        "usedMB": 173.9,
-        "limitMB": 16030.8,
-        "percent": 1.1
+        "usedMB": 301.9,
+        "limitMB": 512.0,
+        "percent": 59.0
       }
     },
     {
-      "container": "health-dataspace-issuerservice",
+      "container": "mvhd-issuerservice",
       "component": "Issuer Service",
       "layer": "identity",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 0.12,
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.7,
       "mem": {
-        "usedMB": 188.9,
-        "limitMB": 16030.8,
-        "percent": 1.2
+        "usedMB": 287.3,
+        "limitMB": 512.0,
+        "percent": 56.1
       }
     },
     {
-      "container": "health-dataspace-keycloak",
+      "container": "mvhd-keycloak",
       "component": "Keycloak",
       "layer": "identity",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 0.12,
+      "status": "running",
+      "uptime": "—",
+      "cpu": 2.2,
       "mem": {
-        "usedMB": 696.6,
-        "limitMB": 16030.8,
-        "percent": 4.3
+        "usedMB": 742.0,
+        "limitMB": 2048.0,
+        "percent": 36.2
       }
     },
     {
-      "container": "health-dataspace-vault",
-      "component": "Vault",
-      "layer": "identity",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 2.26,
-      "mem": {
-        "usedMB": 226.7,
-        "limitMB": 16030.8,
-        "percent": 1.4
-      }
-    },
-    {
-      "container": "health-dataspace-vault-bootstrap",
-      "component": "Vault Bootstrap",
+      "container": "mvhd-eudi-verifier",
+      "component": "EUDI Verifier",
       "layer": "identity",
       "status": "running",
-      "uptime": "3h 26m",
-      "cpu": 0,
+      "uptime": "—",
+      "cpu": 0.6,
       "mem": {
-        "usedMB": 0,
-        "limitMB": 16030.8,
-        "percent": 0
+        "usedMB": 318.4,
+        "limitMB": 1536.0,
+        "percent": 20.7
       }
     },
     {
-      "container": "health-dataspace-nats",
-      "component": "NATS",
+      "container": "mvhd-vault",
+      "component": "Vault",
+      "layer": "trust",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.5,
+      "mem": {
+        "usedMB": 96.3,
+        "limitMB": 1536.0,
+        "percent": 6.3
+      }
+    },
+    {
+      "container": "mvhd-trustee",
+      "component": "Trustee",
+      "layer": "trust",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.2,
+      "mem": {
+        "usedMB": 62.1,
+        "limitMB": 512.0,
+        "percent": 12.1
+      }
+    },
+    {
+      "container": "mvhd-catalog-enricher",
+      "component": "Catalog Enricher",
       "layer": "infrastructure",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 1.77,
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.2,
       "mem": {
-        "usedMB": 27.8,
-        "limitMB": 16030.8,
-        "percent": 0.2
+        "usedMB": 58.9,
+        "limitMB": 512.0,
+        "percent": 11.5
       }
     },
     {
-      "container": "health-dataspace-neo4j",
+      "container": "mvhd-claude-federation",
+      "component": "Claude Federation",
+      "layer": "infrastructure",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 0.3,
+      "mem": {
+        "usedMB": 121.5,
+        "limitMB": 1024.0,
+        "percent": 11.9
+      }
+    },
+    {
+      "container": "mvhd-neo4j",
       "component": "Neo4j",
       "layer": "infrastructure",
       "status": "running",
-      "uptime": "3h 26m",
-      "cpu": 0.45,
+      "uptime": "—",
+      "cpu": 4.8,
       "mem": {
-        "usedMB": 1132.6,
-        "limitMB": 16030.8,
-        "percent": 7.1
+        "usedMB": 2310.0,
+        "limitMB": 4096.0,
+        "percent": 56.4
       }
     },
     {
-      "container": "health-dataspace-neo4j-proxy",
+      "container": "mvhd-neo4j-proxy",
       "component": "Neo4j Proxy",
       "layer": "infrastructure",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 0,
-      "mem": {
-        "usedMB": 27.4,
-        "limitMB": 16030.8,
-        "percent": 0.2
-      }
-    },
-    {
-      "container": "health-dataspace-postgres",
-      "component": "PostgreSQL",
-      "layer": "infrastructure",
-      "status": "healthy",
-      "uptime": "3h 26m",
-      "cpu": 2.58,
-      "mem": {
-        "usedMB": 93.8,
-        "limitMB": 16030.8,
-        "percent": 0.6
-      }
-    },
-    {
-      "container": "health-dataspace-traefik",
-      "component": "Traefik",
-      "layer": "infrastructure",
       "status": "running",
-      "uptime": "3h 26m",
-      "cpu": 0.05,
+      "uptime": "—",
+      "cpu": 1.1,
       "mem": {
-        "usedMB": 36,
-        "limitMB": 16030.8,
-        "percent": 0.2
+        "usedMB": 148.2,
+        "limitMB": 512.0,
+        "percent": 28.9
       }
     },
     {
-      "container": "health-dataspace-ui",
+      "container": "mvhd-ui",
       "component": "UI",
       "layer": "infrastructure",
       "status": "running",
-      "uptime": "3h 26m",
-      "cpu": 0.64,
+      "uptime": "—",
+      "cpu": 2.6,
       "mem": {
-        "usedMB": 99.6,
-        "limitMB": 16030.8,
-        "percent": 0.6
+        "usedMB": 512.7,
+        "limitMB": 2048.0,
+        "percent": 25.0
+      }
+    },
+    {
+      "container": "mvhd-observability",
+      "component": "Observability (Grafana)",
+      "layer": "operations",
+      "status": "running",
+      "uptime": "—",
+      "cpu": 1.9,
+      "mem": {
+        "usedMB": 884.6,
+        "limitMB": 2048.0,
+        "percent": 43.2
       }
     }
   ],

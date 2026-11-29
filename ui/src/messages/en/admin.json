@@ -991,5 +991,19 @@
   "To connect a wallet, sign in with your account first. You connect it on the next page.": "To connect a wallet, sign in with your account first. You connect it on the next page.",
   "Sign in with your account": "Sign in with your account",
   "Already have an account?": "Already have an account?",
-  "Sign in with your password, then connect your wallet.": "Sign in with your password, then connect your wallet."
+  "Sign in with your password, then connect your wallet.": "Sign in with your password, then connect your wallet.",
+  "Both hash chains re-verified on every refresh, refused requests, failed audit writes": "Both hash chains re-verified on every refresh, refused requests, failed audit writes",
+  "Connector Fabric Manager": "Connector Fabric Manager",
+  "DSP negotiations and transfers by state, the ones that did not complete and why": "DSP negotiations and transfers by state, the ones that did not complete and why",
+  "EDC contracts and transfers": "EDC contracts and transfers",
+  "EHDS audit trail": "EHDS audit trail",
+  "Load and stress test": "Load and stress test",
+  "Operations": "Operations",
+  "Secrets & Attestation": "Secrets & Attestation",
+  "k6 runs: users, p95 by kind, which container saturates": "k6 runs: users, p95 by kind, which container saturates",
+  "Not like for like: these servers run 24×7, while the Azure estimate stops everything off hours (ADR-053). The two confidential SPE workspaces (ADR-068) are not priced on STACKIT.": "Not like for like: these servers run 24×7, while the Azure estimate stops everything off hours (ADR-053). The two confidential SPE workspaces (ADR-068) are not priced on STACKIT.",
+  "Grafana dashboards": "Grafana dashboards",
+  "Sign in with Keycloak. Grafana stops off hours with the rest of the hub (ADR-053), so the links answer Mon-Fri 07:00-20:00 Berlin time.": "Sign in with Keycloak. Grafana stops off hours with the rest of the hub (ADR-053), so the links answer Mon-Fri 07:00-20:00 Berlin time.",
+  "Deployed components": "Deployed components",
+  "{up} of {n} up": "{up} of {n} up"
 }

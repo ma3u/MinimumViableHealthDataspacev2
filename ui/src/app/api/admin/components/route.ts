@@ -3,13 +3,19 @@ import http from "node:http";
 import { contextNames, listContexts } from "@/lib/edc/participants";
 import { runQuery } from "@/lib/neo4j";
 import {
+  appReservation,
   azureResourceGroup,
   azureSubscriptionId,
   getContainerAppMetrics,
   isAzureDeployment,
   listContainerApps,
-  parseMemoryToBytes,
 } from "@/lib/azure-arm";
+import {
+  componentForApp,
+  DEPLOYED_COMPONENTS,
+  LAYER_ORDER,
+  type ComponentLayer,
+} from "@/lib/deployed-components";
 
 import { cached } from "@/lib/server-cache";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
@@ -53,83 +59,34 @@ function dockerGet<T>(path: string): Promise<T> {
   });
 }
 
-// Map container names → participant and component role
+// The local containers, from the one catalogue of deployed components. Vault's
+// bootstrap and PostgreSQL run only on the compose stack.
 interface ServiceMapping {
   container: string;
   component: string;
-  layer: "edc-core" | "identity" | "infrastructure";
-  participant?: string; // undefined = shared
+  layer: ComponentLayer;
 }
 
 const SERVICE_MAP: ServiceMapping[] = [
-  {
-    container: "health-dataspace-controlplane",
-    component: "Control Plane",
-    layer: "edc-core",
-  },
-  // siglet is the data plane on EDC 1.0 (runtimes/edc/README.md); the two
-  // JAD data planes left with EDC 0.18 (#927).
-  {
-    container: "health-dataspace-siglet",
-    component: "Data Plane (siglet)",
-    layer: "edc-core",
-  },
-  {
-    container: "health-dataspace-identityhub",
-    component: "Identity Hub",
-    layer: "identity",
-  },
-  {
-    container: "health-dataspace-issuerservice",
-    component: "Issuer Service",
-    layer: "identity",
-  },
-  {
-    container: "health-dataspace-keycloak",
-    component: "Keycloak",
-    layer: "identity",
-  },
-  {
-    container: "health-dataspace-vault",
-    component: "Vault",
-    layer: "identity",
-  },
+  ...DEPLOYED_COMPONENTS.filter((c) => c.docker !== "").map((c) => ({
+    container: c.docker,
+    component: c.component,
+    layer: c.layer,
+  })),
   {
     container: "health-dataspace-vault-bootstrap",
     component: "Vault Bootstrap",
-    layer: "identity",
+    layer: "trust",
   },
   {
     container: "health-dataspace-postgres",
     component: "PostgreSQL",
     layer: "infrastructure",
   },
-  {
-    container: "health-dataspace-nats",
-    component: "NATS",
-    layer: "infrastructure",
-  },
-  {
-    container: "health-dataspace-neo4j",
-    component: "Neo4j",
-    layer: "infrastructure",
-  },
-  {
-    container: "health-dataspace-neo4j-proxy",
-    component: "Neo4j Proxy",
-    layer: "infrastructure",
-  },
-  {
-    container: "health-dataspace-traefik",
-    component: "Traefik",
-    layer: "infrastructure",
-  },
-  {
-    container: "health-dataspace-ui",
-    component: "UI",
-    layer: "infrastructure",
-  },
 ];
+
+/** Docker's name filter matches any of these prefixes. */
+const DOCKER_NAME_FILTER = ["health-dataspace", "mvhd-lgtm"];
 
 // ---------------------------------------------------------------------------
 // Docker container stats parsing
@@ -222,29 +179,6 @@ interface ParticipantInfo {
   profileCount: number;
 }
 
-// ---------------------------------------------------------------------------
-// ACA topology mapping (subset of the full Docker SERVICE_MAP — only the apps
-// actually deployed on Azure Container Apps via scripts/azure/*.sh)
-// ---------------------------------------------------------------------------
-
-interface AcaMapping {
-  component: string;
-  layer: "edc-core" | "identity" | "infrastructure";
-}
-
-const ACA_SERVICE_MAP: Record<string, AcaMapping> = {
-  "mvhd-controlplane": { component: "Control Plane", layer: "edc-core" },
-  "mvhd-siglet": { component: "Data Plane (siglet)", layer: "edc-core" },
-  "mvhd-identityhub": { component: "Identity Hub", layer: "identity" },
-  "mvhd-issuerservice": { component: "Issuer Service", layer: "identity" },
-  "mvhd-keycloak": { component: "Keycloak", layer: "identity" },
-  "mvhd-vault": { component: "Vault", layer: "identity" },
-  "mvhd-nats": { component: "NATS", layer: "infrastructure" },
-  "mvhd-neo4j": { component: "Neo4j", layer: "infrastructure" },
-  "mvhd-neo4j-proxy": { component: "Neo4j Proxy", layer: "infrastructure" },
-  "mvhd-ui": { component: "UI", layer: "infrastructure" },
-};
-
 /**
  * Enumerate Container Apps in the configured resource group and populate the
  * `components` array with the same shape Docker would produce, using Azure
@@ -267,14 +201,14 @@ async function loadAcaComponents(
 
   await Promise.all(
     apps.map(async (app) => {
-      const mapping = ACA_SERVICE_MAP[app.name];
-      if (!mapping) return;
+      // An app that is not in the catalogue is still deployed, so it is
+      // listed under its own name rather than hidden.
+      const mapping = componentForApp(app.name);
 
-      const container = app.properties.template?.containers?.[0];
-      const cpuReservation = container?.resources?.cpu ?? 0;
-      const memReservationBytes = parseMemoryToBytes(
-        container?.resources?.memory,
-      );
+      // The reservation of every container, sidecars included (the CFM
+      // agents are six containers in one app, the verifier two).
+      const { cpu: cpuReservation, memBytes: memReservationBytes } =
+        appReservation(app);
 
       let sample;
       try {
@@ -362,7 +296,7 @@ async function buildComponentsResponse() {
     try {
       const containers = await dockerGet<DockerContainer[]>(
         "/containers/json?all=true&filters=" +
-          encodeURIComponent(JSON.stringify({ name: ["health-dataspace"] })),
+          encodeURIComponent(JSON.stringify({ name: DOCKER_NAME_FILTER })),
       );
       dockerAvailable = true;
 
@@ -421,10 +355,10 @@ async function buildComponentsResponse() {
     } catch {
       // Docker socket not available — fall back to unknown topology
       const fallbackMap = isAzureDeployment()
-        ? Object.entries(ACA_SERVICE_MAP).map(([container, m]) => ({
-            container,
-            component: m.component,
-            layer: m.layer,
+        ? DEPLOYED_COMPONENTS.filter((c) => c.aca !== "").map((c) => ({
+            container: c.aca,
+            component: c.component,
+            layer: c.layer,
           }))
         : SERVICE_MAP;
       for (const svc of fallbackMap) {
@@ -497,11 +431,13 @@ async function buildComponentsResponse() {
   }
 
   // Sort components by layer order then name
-  const layerOrder = { "edc-core": 0, identity: 1, infrastructure: 2 };
+  const layerRank = (l: string) => {
+    const i = LAYER_ORDER.indexOf(l as ComponentLayer);
+    return i < 0 ? LAYER_ORDER.length : i;
+  };
   components.sort(
     (a, b) =>
-      (layerOrder[a.layer as keyof typeof layerOrder] ?? 9) -
-        (layerOrder[b.layer as keyof typeof layerOrder] ?? 9) ||
+      layerRank(a.layer) - layerRank(b.layer) ||
       a.component.localeCompare(b.component),
   );
 

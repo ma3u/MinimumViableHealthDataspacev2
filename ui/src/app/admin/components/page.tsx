@@ -8,11 +8,13 @@ import { ClusterResourceBanner } from "./_components/ClusterResourceBanner";
 import { ComponentRow } from "./_components/ComponentRow";
 import { CostEstimatorPanel } from "./_components/CostEstimatorPanel";
 import { CriticalBanner } from "./_components/CriticalBanner";
+import { OperatorLinksPanel } from "./_components/OperatorLinksPanel";
 import { ParticipantTopologySection } from "./_components/ParticipantTopologySection";
 import { ResourceSummary } from "./_components/ResourceSummary";
 import { SpeTopologySection } from "./_components/SpeTopologySection";
 import { TopoComponentCard } from "./_components/TopoComponentCard";
 import { T, useT } from "@/lib/i18n/translate";
+import { AZURE_POSTGRES_SERVER, LAYER_ORDER } from "@/lib/deployed-components";
 import {
   LAYER_META,
   MAX_HISTORY,
@@ -142,10 +144,39 @@ export default function AdminComponentsPage() {
   const timestamp =
     viewMode === "layer" ? snapshot?.timestamp : topology?.timestamp;
 
-  const participantCount =
+  // The participants are the control plane's contexts (ADR-078), or the
+  // seeded ones in Neo4j while it is down. Whichever view loaded last knows.
+  const participantRoles =
     viewMode === "participant"
-      ? topology?.summary.totalParticipants ?? 5
-      : snapshot?.participants.length ?? 5;
+      ? topology?.participants.map((p) => p.role)
+      : snapshot?.participants.map((p) => p.role);
+  const knownParticipants = participantRoles?.length;
+  const participantCount = knownParticipants || 5;
+  const roleCounts = Object.entries(
+    (participantRoles ?? []).reduce<Record<string, number>>((acc, r) => {
+      acc[r] = (acc[r] ?? 0) + 1;
+      return acc;
+    }, {}),
+  ).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  // Every deployed component, and how many are up right now.
+  const deployed =
+    viewMode === "participant"
+      ? topology
+        ? [
+            ...(topology.participants[0]?.components ?? []),
+            // The Flexible Server is not a Container App and the layer
+            // view does not list it, so the two views count the same.
+            ...topology.infrastructure.filter(
+              (c) => c.container !== AZURE_POSTGRES_SERVER,
+            ),
+          ]
+        : undefined
+      : snapshot?.components;
+  const deployedCount = deployed?.length;
+  const upCount = deployed?.filter(
+    (c) => c.status === "healthy" || c.status === "running",
+  ).length;
 
   return (
     <div className="min-h-screen bg-(--bg)">
@@ -163,6 +194,60 @@ export default function AdminComponentsPage() {
             {t("LIVE MONITORING")}
           </div>
         </div>
+
+        {/* What an operator checks first: who is in the dataspace and
+            whether the deployment is up. */}
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"
+          data-testid="deployment-summary"
+        >
+          <div className="border border-(--border) rounded-xl p-4 bg-(--surface)/40">
+            <div className="text-xs text-(--text-secondary) flex items-center gap-1.5">
+              <Users size={13} />
+              {t("Participants")}
+            </div>
+            <div
+              className="font-mono text-2xl font-bold text-(--text-primary) mt-1"
+              data-testid="participant-count"
+            >
+              {knownParticipants ?? "…"}
+            </div>
+            {roleCounts.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-2">
+                {roleCounts.map(([role, n]) => (
+                  <span
+                    key={role}
+                    className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                      ROLE_COLORS[role] ||
+                      "bg-gray-500/20 text-(--text-secondary)"
+                    }`}
+                  >
+                    {role} · {n}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="border border-(--border) rounded-xl p-4 bg-(--surface)/40">
+            <div className="text-xs text-(--text-secondary) flex items-center gap-1.5">
+              <HardDrive size={13} />
+              {t("Deployed components")}
+            </div>
+            <div
+              className="font-mono text-2xl font-bold text-(--text-primary) mt-1"
+              data-testid="component-count"
+            >
+              {deployedCount ?? "…"}
+            </div>
+            {deployedCount !== undefined && (
+              <div className="text-[11px] text-(--text-secondary) mt-2">
+                {t("{up} of {n} up", { up: upCount ?? 0, n: deployedCount })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <OperatorLinksPanel />
 
         {/* Controls bar */}
         <div className="flex items-center justify-between mb-6 flex-wrap gap-2">
@@ -453,7 +538,7 @@ export default function AdminComponentsPage() {
             )}
 
             {/* Component tables per layer */}
-            {["edc-core", "identity", "infrastructure"].map((layer) => {
+            {LAYER_ORDER.map((layer) => {
               const items = grouped[layer];
               if (!items || items.length === 0) return null;
               const meta = LAYER_META[layer];

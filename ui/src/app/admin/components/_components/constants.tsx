@@ -1,6 +1,13 @@
 "use client";
 
-import { HardDrive, Server, Shield } from "lucide-react";
+import {
+  Activity,
+  HardDrive,
+  KeyRound,
+  Layers,
+  Server,
+  Shield,
+} from "lucide-react";
 import type { AcaAppSpec, AciGroupSpec, PgFlexSpec } from "@/lib/azure-pricing";
 import type { Severity } from "./types";
 
@@ -17,14 +24,29 @@ export const LAYER_META: Record<
     icon: Server,
     color: "text-(--accent)",
   },
+  provisioning: {
+    label: "Connector Fabric Manager",
+    icon: Layers,
+    color: "text-(--accent)",
+  },
   identity: {
-    label: "Identity & Trust",
+    label: "Identity",
     icon: Shield,
+    color: "text-(--accent)",
+  },
+  trust: {
+    label: "Secrets & Attestation",
+    icon: KeyRound,
     color: "text-(--accent)",
   },
   infrastructure: {
     label: "Infrastructure",
     icon: HardDrive,
+    color: "text-(--warning-text)",
+  },
+  operations: {
+    label: "Operations",
+    icon: Activity,
     color: "text-(--warning-text)",
   },
 };
@@ -81,34 +103,38 @@ export const KNOWN_BROKEN_ACA_APPS = new Set<string>([
   "mvhd-issuerservice",
 ]);
 
-// Mirrors the live Container Apps in rg-mvhd-dev (read 2026-10-03), with
-// sidecars added to their app (Vault's unseal sidecar). Since #927 without the
-// nine EDC 0.18 apps (the CFM managers, its four agents and shim, the two JAD
-// data planes); siglet, the data plane on EDC 1.0, sized as
-// scripts/azure/17-siglet.sh creates it. Since ADR-053 every
-// app stops outside Mon-Fri 07-20, Keycloak, Vault and the federation gateway
-// included; the UI stays reachable at min=0 with the offline notice, which
-// costs next to nothing. The live panel replaces memGiB with the reservation
-// the API reports, so this list is the fallback for names, CPU and schedule.
+// Mirrors the Container Apps in rg-mvhd-dev, read 2026-11-29, one row per app
+// of lib/deployed-components.ts. CPU and memory are the sum over the app's
+// containers, sidecars included (Vault's unseal sidecar, the verifier's gate,
+// the six CFM agents in one app); init containers end before the app runs and
+// are left out. Since ADR-053 every app stops outside Mon-Fri 07-20; the UI
+// stays reachable at min=0 with the offline notice, which costs next to
+// nothing. The live panel replaces memGiB with the reservation the API
+// reports, so this list is the fallback for names, CPU and schedule.
+// mvhd-postgres is retired (ADR-041 phase 4).
 export const ACA_APP_SPECS: AcaAppSpec[] = [
-  { name: "mvhd-neo4j", cpu: 1.0, memGiB: 2.0, schedule: "office" },
-  { name: "mvhd-controlplane", cpu: 1.0, memGiB: 2.0, schedule: "office" },
+  { name: "mvhd-neo4j", cpu: 2.0, memGiB: 4.0, schedule: "office" },
+  { name: "mvhd-controlplane", cpu: 0.5, memGiB: 1.0, schedule: "office" },
   { name: "mvhd-siglet", cpu: 0.25, memGiB: 0.5, schedule: "office" },
-  { name: "mvhd-identityhub", cpu: 0.5, memGiB: 1.0, schedule: "office" },
-  { name: "mvhd-issuerservice", cpu: 0.5, memGiB: 1.0, schedule: "office" },
-  { name: "mvhd-ui", cpu: 0.5, memGiB: 1.0, schedule: "office" },
+  { name: "mvhd-dataplane", cpu: 0.5, memGiB: 1.0, schedule: "office" },
   { name: "mvhd-nats", cpu: 0.25, memGiB: 0.5, schedule: "office" },
-  { name: "mvhd-neo4j-proxy", cpu: 0.25, memGiB: 0.5, schedule: "office" },
-  { name: "mvhd-catalog-enricher", cpu: 0.25, memGiB: 0.5, schedule: "office" },
+  { name: "mvhd-cfm-tmanager", cpu: 0.25, memGiB: 0.5, schedule: "office" },
+  { name: "mvhd-cfm-pmanager", cpu: 0.25, memGiB: 0.5, schedule: "office" },
+  { name: "mvhd-cfm-agents", cpu: 1.5, memGiB: 3.0, schedule: "office" },
+  { name: "mvhd-identityhub", cpu: 0.25, memGiB: 0.5, schedule: "office" },
+  { name: "mvhd-issuerservice", cpu: 0.25, memGiB: 0.5, schedule: "office" },
   { name: "mvhd-keycloak", cpu: 1.0, memGiB: 2.0, schedule: "office" },
+  { name: "mvhd-eudi-verifier", cpu: 0.75, memGiB: 1.5, schedule: "office" },
   { name: "mvhd-vault", cpu: 0.75, memGiB: 1.5, schedule: "office" },
-  { name: "mvhd-claude-federation", cpu: 0.5, memGiB: 1.0, schedule: "office" },
   // The access body's Trustee (KBS, Attestation Service, RVPS) for the SPEs of
   // ADR-068, operated as if by MedReg DE (#774). It holds no row-level data,
   // so it stays on ACA (ADR-012).
   { name: "mvhd-trustee", cpu: 0.25, memGiB: 0.5, schedule: "office" },
-  // mvhd-postgres is retired (ADR-041 phase 4); nothing used it after the
-  // move to the Flexible Server below.
+  { name: "mvhd-neo4j-proxy", cpu: 0.25, memGiB: 0.5, schedule: "office" },
+  { name: "mvhd-catalog-enricher", cpu: 0.25, memGiB: 0.5, schedule: "office" },
+  { name: "mvhd-claude-federation", cpu: 0.5, memGiB: 1.0, schedule: "office" },
+  { name: "mvhd-ui", cpu: 1.0, memGiB: 2.0, schedule: "office" },
+  { name: "mvhd-observability", cpu: 1.0, memGiB: 2.0, schedule: "office" },
 ];
 
 // ADR-069, #774: the two SPE workspaces are ACI confidential container

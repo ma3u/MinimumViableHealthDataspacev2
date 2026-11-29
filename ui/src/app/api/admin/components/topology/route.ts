@@ -3,13 +3,20 @@ import http from "node:http";
 import { contextNames, listContexts } from "@/lib/edc/participants";
 import { runQuery } from "@/lib/neo4j";
 import {
+  appReservation,
   azureResourceGroup,
   azureSubscriptionId,
   getContainerAppMetrics,
   isAzureDeployment,
   listContainerApps,
-  parseMemoryToBytes,
 } from "@/lib/azure-arm";
+import {
+  AZURE_POSTGRES_SERVER,
+  DEPLOYED_COMPONENTS,
+  LAYER_ORDER,
+  componentForApp,
+  type ComponentLayer,
+} from "@/lib/deployed-components";
 
 import { cached } from "@/lib/server-cache";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
@@ -233,46 +240,30 @@ const PARTICIPANT_SERVICES: ServiceDef[] = [
   },
 ];
 
+// Everything else the hub deploys is shared by every participant, from the
+// one catalogue (lib/deployed-components.ts). PostgreSQL is the Flexible Server
+// on Azure (ADR-041): not a Container App, so it has no ACA metrics and shows
+// as unknown rather than as missing.
+const PARTICIPANT_ACA = new Set(PARTICIPANT_SERVICES.map((s) => s.aca));
 const INFRA_SERVICES: ServiceDef[] = [
   {
     name: "PostgreSQL",
     docker: "health-dataspace-postgres",
-    // On Azure, the Flexible Server (ADR-041). Not a Container App, so it has
-    // no ACA metrics and shows as unknown rather than as missing.
-    aca: "mvhd-pg-b53a0449",
+    aca: AZURE_POSTGRES_SERVER,
     layer: "infrastructure",
   },
-  {
-    name: "NATS",
-    docker: "health-dataspace-nats",
-    aca: "mvhd-nats",
-    layer: "infrastructure",
-  },
-  {
-    name: "Neo4j",
-    docker: "health-dataspace-neo4j",
-    aca: "mvhd-neo4j",
-    layer: "infrastructure",
-  },
-  {
-    name: "Neo4j Proxy",
-    docker: "health-dataspace-neo4j-proxy",
-    aca: "mvhd-neo4j-proxy",
-    layer: "infrastructure",
-  },
-  {
-    name: "Traefik",
-    docker: "health-dataspace-traefik",
-    aca: "", // ACA has its own ingress, no equivalent app
-    layer: "infrastructure",
-  },
-  {
-    name: "UI",
-    docker: "health-dataspace-ui",
-    aca: "mvhd-ui",
-    layer: "infrastructure",
-  },
+  ...DEPLOYED_COMPONENTS.filter((c) => !PARTICIPANT_ACA.has(c.aca)).map(
+    (c) => ({
+      name: c.component,
+      docker: c.docker,
+      aca: c.aca,
+      layer: c.layer,
+    }),
+  ),
 ];
+
+/** Docker's name filter matches any of these prefixes. */
+const DOCKER_NAME_FILTER = ["health-dataspace", "mvhd-lgtm"];
 
 interface ResolvedMetrics {
   status: string;
@@ -381,11 +372,9 @@ async function loadAcaMetrics(): Promise<Map<string, ResolvedMetrics> | null> {
   const map = new Map<string, ResolvedMetrics>();
   await Promise.all(
     apps.map(async (app) => {
-      const container = app.properties.template?.containers?.[0];
-      const cpuReservation = container?.resources?.cpu ?? 0;
-      const memReservationBytes = parseMemoryToBytes(
-        container?.resources?.memory,
-      );
+      // Every container's reservation, sidecars included.
+      const { cpu: cpuReservation, memBytes: memReservationBytes } =
+        appReservation(app);
 
       let sample: Awaited<ReturnType<typeof getContainerAppMetrics>> | null =
         null;
@@ -492,7 +481,7 @@ async function buildTopologyResponse() {
     try {
       dockerContainers = await dockerGet<DockerContainer[]>(
         "/containers/json?all=true&filters=" +
-          encodeURIComponent(JSON.stringify({ name: ["health-dataspace"] })),
+          encodeURIComponent(JSON.stringify({ name: DOCKER_NAME_FILTER })),
       );
       dockerOk = true;
       metricsSource = "docker";
@@ -614,9 +603,27 @@ async function buildTopologyResponse() {
 
   // ── 5. Build infrastructure rows (skip services with no equivalent on
   //       the active runtime — e.g. Traefik on ACA) ──
-  const infraComponents: InfraComponent[] = INFRA_SERVICES.filter((svc) =>
-    isAzure ? svc.aca !== "" : true,
-  ).map((svc) => {
+  // An app in the resource group that the catalogue does not know is still
+  // deployed: it is listed under its own name rather than hidden.
+  const knownAca = new Set(
+    [...PARTICIPANT_SERVICES, ...INFRA_SERVICES].map((svc) => svc.aca),
+  );
+  const unknownApps: ServiceDef[] = isAzure
+    ? [...(acaMetrics?.keys() ?? [])]
+        .filter((app) => !knownAca.has(app))
+        .map((app) => {
+          const c = componentForApp(app);
+          return { name: c.component, docker: "", aca: app, layer: c.layer };
+        })
+    : [];
+  for (const svc of unknownApps) {
+    serviceMetrics.set(containerLabel(svc), await resolveService(svc));
+  }
+  const deployedInfra = [...INFRA_SERVICES, ...unknownApps].filter((svc) =>
+    isAzure ? svc.aca !== "" : svc.docker !== "",
+  );
+
+  const infraComponents: InfraComponent[] = deployedInfra.map((svc) => {
     const m = serviceMetrics.get(containerLabel(svc)) ?? UNKNOWN_METRICS;
     return {
       name: svc.name,
@@ -630,8 +637,14 @@ async function buildTopologyResponse() {
     };
   });
 
+  // In the order the page draws the layers, then by name.
+  const layerRank = (l: string) => {
+    const i = LAYER_ORDER.indexOf(l as ComponentLayer);
+    return i < 0 ? LAYER_ORDER.length : i;
+  };
   infraComponents.sort(
-    (a, b) => a.layer.localeCompare(b.layer) || a.name.localeCompare(b.name),
+    (a, b) =>
+      layerRank(a.layer) - layerRank(b.layer) || a.name.localeCompare(b.name),
   );
 
   const severityOrder = { critical: 0, warning: 1, unknown: 2, healthy: 3 };
@@ -653,9 +666,7 @@ async function buildTopologyResponse() {
   // them would under-report the real cluster footprint by `shareDivisor`.
   const clusterContainers = new Set<string>([
     ...PARTICIPANT_SERVICES.map(containerLabel),
-    ...INFRA_SERVICES.filter((svc) => (isAzure ? svc.aca !== "" : true)).map(
-      containerLabel,
-    ),
+    ...deployedInfra.map(containerLabel),
   ]);
   let clusterCpu = 0;
   let clusterMemMB = 0;

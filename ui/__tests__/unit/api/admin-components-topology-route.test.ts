@@ -8,6 +8,7 @@
  * the Azure path, error handling.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { DEPLOYED_COMPONENTS, LAYER_ORDER } from "@/lib/deployed-components";
 
 /* ── Mocks ── */
 
@@ -534,8 +535,23 @@ describe("GET /api/admin/components/topology — Docker unavailable", () => {
     setupDockerUnavailable();
     const res = await GET();
     const data = await res.json();
-    // INFRA_SERVICES has 6 entries since the CFM managers and agents left (#927)
-    expect(data.infrastructure.length).toBe(6);
+    // PostgreSQL and every component of lib/deployed-components.ts that has
+    // a container here and is not one of a participant's six services
+    const expected =
+      1 +
+      DEPLOYED_COMPONENTS.filter(
+        (c) =>
+          c.docker !== "" &&
+          ![
+            "mvhd-controlplane",
+            "mvhd-siglet",
+            "mvhd-identityhub",
+            "mvhd-issuerservice",
+            "mvhd-keycloak",
+            "mvhd-vault",
+          ].includes(c.aca),
+      ).length;
+    expect(data.infrastructure.length).toBe(expected);
   });
 
   it("returns participants with unknown component status without Docker", async () => {
@@ -559,12 +575,15 @@ describe("sorting", () => {
     setupDockerUnavailable();
     const res = await GET();
     const data = await res.json();
-    const layerNames = data.infrastructure.map(
-      (c: { layer: string; name: string }) => `${c.layer}:${c.name}`,
+    const rows = data.infrastructure as { layer: string; name: string }[];
+    // In the order the page draws the layers, alphabetically within
+    const sorted = [...rows].sort(
+      (a, b) =>
+        LAYER_ORDER.indexOf(a.layer as (typeof LAYER_ORDER)[number]) -
+          LAYER_ORDER.indexOf(b.layer as (typeof LAYER_ORDER)[number]) ||
+        a.name.localeCompare(b.name),
     );
-    // Should be sorted by layer, alphabetically within
-    const sorted = [...layerNames].sort();
-    expect(layerNames).toEqual(sorted);
+    expect(rows).toEqual(sorted);
   });
 
   it("sorts participants by severity then name", async () => {
@@ -831,7 +850,7 @@ describe("response structure", () => {
     const res = await GET();
     const data = await res.json();
     for (const infra of data.infrastructure) {
-      expect(infra.layer).toBe("infrastructure");
+      expect(LAYER_ORDER).toContain(infra.layer);
     }
   });
 });
