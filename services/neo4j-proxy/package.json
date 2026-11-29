@@ -6,14 +6,17 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "tsc",
+    "build:rules": "tsc -p ../../packages/query-rules",
+    "build": "npm run build:rules && tsc",
     "start": "node --import ./dist/tracing.js dist/index.js",
+    "predev": "npm run build:rules",
     "dev": "tsx watch src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@health-dataspace/query-rules": "file:../../packages/query-rules",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/exporter-logs-otlp-http": "^0.301.2",
     "@opentelemetry/exporter-trace-otlp-http": "^0.301.2",

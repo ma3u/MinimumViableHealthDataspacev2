@@ -9,6 +9,11 @@ export interface IngestCommandDeps {
   log: (msg: string) => void;
   /** Where SIGTERM/SIGINT come from (the process unless a test says otherwise). */
   signals?: StayOptions["source"];
+  /**
+   * With --stay only: starts what serves the workspace after the load (the
+   * gateway, ADR-100 decision 2) and returns how to stop it.
+   */
+  serve?: () => Promise<() => Promise<void>>;
 }
 
 /**
@@ -32,8 +37,10 @@ export async function ingestCommand(
   // The plain extract has done its job; the data now lives in Neo4j's memory-backed store.
   if (plaintext) rmSync(file, { force: true });
   if (stay) {
+    const stop = deps.serve ? await deps.serve() : undefined;
     deps.log("loaded; staying up so the pod keeps running");
     await stayUp({ source: deps.signals, log: deps.log });
+    await stop?.();
   }
   return code;
 }

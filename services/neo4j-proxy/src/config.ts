@@ -76,6 +76,35 @@ export const TRUSTEE_OPERATOR =
 export const TRUSTEE_VERIFIER =
   process.env.TRUSTEE_VERIFIER ??
   (SPE_ENVIRONMENT === "azure" ? "snp" : "sample");
+// The workspaces' gateways (ADR-100 decision 2, spe-dispatch.ts): a federated
+// query goes to POST <url>/federated/run with mutual TLS. The proxy presents
+// the coordinator's client certificate, signed by the SPE CA
+// (scripts/azure/sign-coordinator-cert.sh), and trusts NEO4J_SPE_CA_* for the
+// workspace's. Key and certificate as PEM text or as files; the key is never
+// logged. A workspace with a gateway URL is asked only through it.
+export const NEO4J_SPE1_GATEWAY_URL =
+  process.env.NEO4J_SPE1_GATEWAY_URL || undefined;
+export const NEO4J_SPE2_GATEWAY_URL =
+  process.env.NEO4J_SPE2_GATEWAY_URL || undefined;
+export const NEO4J_SPE_CLIENT_KEY =
+  process.env.NEO4J_SPE_CLIENT_KEY || undefined;
+export const NEO4J_SPE_CLIENT_KEY_FILE =
+  process.env.NEO4J_SPE_CLIENT_KEY_FILE || undefined;
+export const NEO4J_SPE_CLIENT_CERT =
+  process.env.NEO4J_SPE_CLIENT_CERT || undefined;
+export const NEO4J_SPE_CLIENT_CERT_FILE =
+  process.env.NEO4J_SPE_CLIENT_CERT_FILE || undefined;
+/** How long the proxy waits for one gateway's answer. */
+export const SPE_GATEWAY_TIMEOUT_MS = int("SPE_GATEWAY_TIMEOUT_MS", 30000);
+/**
+ * The direct path: a workspace without a gateway URL is asked over Bolt, as
+ * before ADR-100 step 4. On unless set to "false": the compose stack has no
+ * gateway. On Azure it is set to "false" together with the gateway URLs and
+ * the client key (the Key Vault wiring that follows ADR-100 step 4), so no
+ * workspace is asked over Bolt there once the gateways are rolled out. The hub graph standing in for
+ * SPE-1 is not a workspace and is always read directly.
+ */
+export const SPE_DIRECT_BOLT = process.env.SPE_DIRECT_BOLT !== "false";
 /** Where each SPE runs, for an SPE whose workspace has not said so itself. */
 export const SPE1_RUNS_ON = process.env.SPE1_RUNS_ON;
 export const SPE2_RUNS_ON = process.env.SPE2_RUNS_ON;

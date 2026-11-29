@@ -9,143 +9,30 @@
  * full-text, GraphRAG or a model. `releasable()` checks the nodes again before
  * a FHIR resource leaves the proxy.
  *
- * The twin of this rewrite for the UI's own research reads is
- * ui/src/lib/opt-out.ts; the two share their test vectors.
+ * The rewrite is packages/query-rules/src/opt-out.ts. Its twin for the UI's
+ * own research reads is ui/src/lib/opt-out.ts; the two share their test
+ * vectors.
  */
 import type { Session, QueryResult } from "neo4j-driver";
+import {
+  OPTED_OUT_LABEL,
+  forSecondaryUse,
+  type OptOutScope,
+} from "@health-dataspace/query-rules";
+
+// The rewrite itself is in the package the workspaces' gateway builds from
+// too (packages/query-rules, ADR-100 decision 2); this file adds what needs a
+// Neo4j session, and the check before release.
+export {
+  OPTED_OUT_LABEL,
+  PERSON_LABELS,
+  secondaryUseView,
+  forSecondaryUse,
+  type OptOutScope,
+} from "@health-dataspace/query-rules";
+
 /** The third argument of Session.run. */
 type TransactionConfig = NonNullable<Parameters<Session["run"]>[2]>;
-
-/** The marker label the opt-out route sets and the reversal removes. */
-export const OPTED_OUT_LABEL = "OptedOut";
-
-/** Labels that hold data about one person: FHIR R4 resources and OMOP CDM rows. */
-export const PERSON_LABELS: readonly string[] = [
-  "Patient",
-  "Encounter",
-  "Condition",
-  "Observation",
-  "MedicationRequest",
-  "MedicationStatement",
-  "Procedure",
-  "DiagnosticReport",
-  "Immunization",
-  "AllergyIntolerance",
-  "OMOPPerson",
-  "OMOPConditionOccurrence",
-  "OMOPMeasurement",
-  "OMOPDrugExposure",
-  "OMOPVisitOccurrence",
-  "OMOPProcedureOccurrence",
-  "OMOPObservation",
-];
-
-const PERSON = new Set(PERSON_LABELS);
-
-/** The label names in a label expression such as `Patient`, `A:B` or `(A|B)&C`. */
-function labelNames(expr: string): string[] {
-  return expr.match(/[A-Za-z_]\w*/g) ?? [];
-}
-
-/**
- * The query with every node pattern on a person-level label narrowed to
- * persons who have not opted out: `(p:Patient)` becomes
- * `(p:(Patient)&!OptedOut)`. String literals and comments are left alone, a
- * pattern that already names the marker is left alone, and the legacy `A:B`
- * conjunction is turned into `A&B` so it can be combined.
- *
- * Nodes matched without a label (`()-[:HAS_CONDITION]->(c)`) are not touched:
- * the guard covers the patterns the templates, the full-text tier, GraphRAG
- * and the model write, and the tests pin which ones.
- */
-export function secondaryUseView(cypher: string): string {
-  let out = "";
-  let i = 0;
-  const n = cypher.length;
-  while (i < n) {
-    const ch = cypher[i];
-    // string literals
-    if (ch === "'" || ch === '"') {
-      let j = i + 1;
-      while (j < n && cypher[j] !== ch) j += cypher[j] === "\\" ? 2 : 1;
-      out += cypher.slice(i, j + 1);
-      i = j + 1;
-      continue;
-    }
-    // comments
-    if (ch === "/" && cypher[i + 1] === "/") {
-      const j = cypher.indexOf("\n", i);
-      const end = j === -1 ? n : j;
-      out += cypher.slice(i, end);
-      i = end;
-      continue;
-    }
-    if (ch === "/" && cypher[i + 1] === "*") {
-      const j = cypher.indexOf("*/", i + 2);
-      const end = j === -1 ? n : j + 2;
-      out += cypher.slice(i, end);
-      i = end;
-      continue;
-    }
-    if (ch !== "(") {
-      out += ch;
-      i++;
-      continue;
-    }
-    // A node pattern: "(" ws [variable] ws ":" label-expression
-    const head = /^\(\s*([A-Za-z_]\w*)?\s*:\s*/.exec(cypher.slice(i));
-    if (!head) {
-      out += ch;
-      i++;
-      continue;
-    }
-    const start = i + head[0].length;
-    let j = start;
-    let depth = 0;
-    while (j < n) {
-      const c = cypher[j];
-      if (c === "(") depth++;
-      else if (c === ")") {
-        if (depth === 0) break;
-        depth--;
-      } else if (depth === 0 && (/\s/.test(c) || c === "{")) {
-        // `A :B` is still one expression
-        const rest = /^\s*:\s*/.exec(cypher.slice(j));
-        if (c !== "{" && rest) {
-          j += rest[0].length;
-          continue;
-        }
-        break;
-      }
-      j++;
-    }
-    const expr = cypher.slice(start, j).replace(/\s+/g, "");
-    const names = labelNames(expr);
-    if (
-      expr &&
-      names.some((l) => PERSON.has(l)) &&
-      !names.includes(OPTED_OUT_LABEL)
-    ) {
-      const joined = expr.replace(/:/g, "&");
-      out += `(${head[1] ?? ""}:(${joined})&!${OPTED_OUT_LABEL}`;
-    } else {
-      out += cypher.slice(i, j);
-    }
-    i = j;
-  }
-  return out;
-}
-
-/** Where a secondary-use query may include persons who opted out. */
-export interface OptOutScope {
-  /** An approved Art. 71(4) exception on the permit the query runs under. */
-  art71Exception?: boolean;
-}
-
-/** The Cypher to run for secondary use: narrowed unless an exception applies. */
-export function forSecondaryUse(cypher: string, scope?: OptOutScope): string {
-  return scope?.art71Exception ? cypher : secondaryUseView(cypher);
-}
 
 /** session.run for secondary use: the same query, without persons who opted out. */
 export function runSecondaryUse(

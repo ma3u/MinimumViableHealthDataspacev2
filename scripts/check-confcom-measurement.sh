@@ -2,7 +2,7 @@
 set -euo pipefail
 # =============================================================================
 # What `az confcom acipolicygen` measures into an SPE workspace's ccePolicy
-# (ADR-069 decision 2, ADR-105 Context, #1236, discussion #1319)
+# (ADR-069 decision 2, ADR-105 Context, ADR-106, #1236, discussion #1319)
 # =============================================================================
 #   scripts/check-confcom-measurement.sh [<template.json>]
 #
@@ -14,7 +14,9 @@ set -euo pipefail
 #
 #   differs   an image digest, an environment value, the init container's
 #             securityContext runAsGroup (ADR-105: Neo4j's group reads the
-#             TLS key), the Neo4j bind address 127.0.0.1 (changed or removed)
+#             TLS key), the Neo4j bind address 127.0.0.1 (changed or removed),
+#             Neo4j's Bolt client_auth OPTIONAL -> REQUIRE (ADR-106: who may
+#             connect to Bolt is part of the permit's hash)
 #   the same  the contents of the secret volume, the exposed port
 #
 # The "same" rows are asserted too: when a future confcom starts measuring
@@ -124,6 +126,17 @@ on_group "
     else . + [{name: \"NEO4J_server_default__listen__address\", value: \"127.0.0.1\"}] end)" \
   "${WORK}/copy.json" "${WORK}/base.json"
 
+# Bolt client_auth (ADR-106): a template parameter, OPTIONAL until the
+# rollout switches it. The base gets the literal OPTIONAL, so the row compares
+# exactly OPTIONAL with REQUIRE whether or not confcom resolves defaults.
+client_auth="NEO4J_dbms_ssl_policy_bolt_client__auth"
+jq -e ".resources[] | select(.type == ${CG}) | .properties.containers[${neo4j_idx}].properties.environmentVariables
+  | any(.[]; .name == \"${client_auth}\")" "${WORK}/base.json" >/dev/null ||
+  { echo "the Neo4j container has no ${client_auth} (ADR-106 depends on it)" >&2; exit 2; }
+on_group ".containers[${neo4j_idx}].properties.environmentVariables |= map(if .name == \"${client_auth}\" then .value = \"OPTIONAL\" else . end)" \
+  "${WORK}/base.json" "${WORK}/base-auth.json"
+mv "${WORK}/base-auth.json" "${WORK}/base.json"
+
 # What the rows need from the template
 [ "$(group '.initContainers | length')" -ge 1 ] || { echo "no init container" >&2; exit 2; }
 run_as_group="$(group '.initContainers[0].properties.securityContext.runAsGroup // empty')"
@@ -153,6 +166,7 @@ CASES=(
   "run-as-group|differs|${init_name} securityContext runAsGroup ${run_as_group} -> $((run_as_group + 1))"
   "bind-address|differs|${neo4j_name} ${listen}: ${listen_value} -> 0.0.0.0"
   "bind-removed|differs|${neo4j_name} ${listen}: removed"
+  "client-auth|differs|${neo4j_name} ${client_auth}: OPTIONAL -> REQUIRE"
   "secret|same|secret volume: other contents"
   "port|same|exposed port ${ports}: each +1"
 )
@@ -166,6 +180,8 @@ on_group ".containers[${neo4j_idx}].properties.environmentVariables |= map(if .n
   "${WORK}/base.json" "${WORK}/bind-address.json"
 on_group ".containers[${neo4j_idx}].properties.environmentVariables |= map(select(.name != \"${listen}\"))" \
   "${WORK}/base.json" "${WORK}/bind-removed.json"
+on_group ".containers[${neo4j_idx}].properties.environmentVariables |= map(if .name == \"${client_auth}\" then .value = \"REQUIRE\" else . end)" \
+  "${WORK}/base.json" "${WORK}/client-auth.json"
 # shellcheck disable=SC2016 # $s is jq's
 on_group '.volumes |= map(if .secret then .secret |= with_entries(.value = $s) else . end)' \
   "${WORK}/base.json" "${WORK}/secret.json" --arg s "$SECRET_B"
@@ -251,4 +267,4 @@ if [ "$failed" -ne 0 ]; then
   exit 1
 fi
 echo
-echo "confcom ${CONFCOM_VERSION}: HOST_DATA covers images, environment, runAsGroup and the bind address; not secret contents or ports"
+echo "confcom ${CONFCOM_VERSION}: HOST_DATA covers images, environment, runAsGroup, the bind address and Bolt client_auth; not secret contents or ports"

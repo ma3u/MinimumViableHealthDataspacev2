@@ -2,7 +2,9 @@
  * The quick refusals for Cypher that an LLM wrote or a caller sent (#779).
  *
  * The barrier against writes is the read-only session (`readSession` in
- * db.ts): Neo4j refuses any write in it, procedures included. These patterns
+ * services/neo4j-proxy/src/db.ts, and the gateway's read session in
+ * services/spe-loader/src/gateway.ts): Neo4j refuses any write in it,
+ * procedures included. These patterns
  * only give a clear message before the database is asked.
  *
  * Reads that reach outside the graph are a different matter: read mode does

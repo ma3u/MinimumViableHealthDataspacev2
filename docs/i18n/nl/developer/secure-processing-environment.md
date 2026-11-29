@@ -154,7 +154,7 @@ Elke groep heeft drie containers, gebouwd uit
 - **`spe-unlock`** (init-container): attesteert met `kbs-client`, gebouwd met
   de feature `snp-attester`, haalt de sleutel en ontsleutelt het extract naar
   het `emptyDir`-volume `work`.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L133) en 4 GiB, opslag in het
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L158) en 4 GiB, opslag in het
   `emptyDir`-volume `neo4j-data`, Bolt met verplichte TLS, HTTP uit. Neo4j is
   **een werkruimte per vergunning, geen langlevende opslag** ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision)
   beslissing 3): het bevat de gegevens alleen in het geheugen en op tijdelijke
@@ -199,10 +199,10 @@ start haar in plaats daarvan ([`docs/gotchas.md`](../gotchas.md), 2026-11-01).
    beide werkruimten via Bolt met TLS (`POST /federated/query`,
    `GET /federated/stats`).
 4. **Outputcontroles voordat er iets vertrekt.** Groepen kleiner dan k vallen
-   weg en cellen onder k worden `<k`, met k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L94),
-   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/k-anonymity.ts));
+   weg en cellen onder k worden `<k`, met k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L138),
+   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/k-anonymity.ts));
    patiënten die hun opt-out-recht hebben uitgeoefend, worden uitgesloten
-   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/neo4j-proxy/src/opt-out.ts)).
+   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/opt-out.ts)).
 5. **Alleen aggregaten gaan terug** naar de UI, via de proxy.
 
 **Het audittrail.** De proxy leest elke minuut de events van elke werkruimte en

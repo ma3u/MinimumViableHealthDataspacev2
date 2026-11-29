@@ -17,6 +17,10 @@ import {
 // - A self-signed certificate for a throwaway key, written by spe-unlock when
 //   Trustee released no key, so Neo4j still starts, empty, with a certificate
 //   the proxy does not trust (decision 3).
+// - A self-signed client certificate for the loaders inside the group
+//   (spe-ingest and its gateway), made by spe-unlock on every boot and
+//   trusted by Neo4j by itself, once Bolt requires a client certificate
+//   (ADR-106).
 //
 // Node has no API for either, and the key must not leave the process to make
 // them (no openssl on a temporary key file), so this is the small part of DER
@@ -83,6 +87,7 @@ const OID = {
   keyUsage: "2.5.29.15",
   extKeyUsage: "2.5.29.37",
   serverAuth: "1.3.6.1.5.5.7.3.1",
+  clientAuth: "1.3.6.1.5.5.7.3.2",
 } as const;
 
 const ECDSA_SHA256 = seq(oid(OID.ecdsaWithSha256));
@@ -129,6 +134,19 @@ function serverExtensions(dnsNames: readonly string[]): Buffer[] {
     extension(OID.keyUsage, bits(Buffer.from([0x80]), 7), true),
     extension(OID.extKeyUsage, seq(oid(OID.serverAuth))),
     subjectAltName(dnsNames),
+  ];
+}
+
+/**
+ * The extensions of a TLS client certificate: clientAuth only and no name to
+ * serve, so it cannot pass for a server, and not a CA, so nothing chains to
+ * it even where it is trusted.
+ */
+function clientExtensions(): Buffer[] {
+  return [
+    extension(OID.basicConstraints, seq(), true),
+    extension(OID.keyUsage, bits(Buffer.from([0x80]), 7), true),
+    extension(OID.extKeyUsage, seq(oid(OID.clientAuth))),
   ];
 }
 
@@ -201,6 +219,30 @@ export function selfSignedCertificate(
   dnsNames: readonly string[],
   opts: { now?: Date; days?: number } = {},
 ): string {
+  return selfSigned(key, subject, serverExtensions(dnsNames), opts);
+}
+
+/**
+ * A self-signed TLS client certificate for `key`: clientAuth only, not a CA,
+ * valid from an hour ago for `days` (default 2: one boot). PEM.
+ */
+export function selfSignedClientCertificate(
+  key: Buffer | KeyObject,
+  subject: Subject,
+  opts: { now?: Date; days?: number } = {},
+): string {
+  return selfSigned(key, subject, clientExtensions(), {
+    days: 2,
+    ...opts,
+  });
+}
+
+function selfSigned(
+  key: Buffer | KeyObject,
+  subject: Subject,
+  extensions: Buffer[],
+  opts: { now?: Date; days?: number },
+): string {
   const k = ecPrivateKey(key);
   const spki = createPublicKey(k).export({ type: "spki", format: "der" });
   const now = opts.now ?? new Date();
@@ -217,7 +259,7 @@ export function selfSignedCertificate(
     seq(time(from), time(until)),
     name(subject),
     spki,
-    tlv(0xa3, seq(...serverExtensions(dnsNames))),
+    tlv(0xa3, seq(...extensions)),
   );
   return pem("CERTIFICATE", signed(tbs, k));
 }

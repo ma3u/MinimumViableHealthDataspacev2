@@ -211,6 +211,8 @@ services:
       NEO4J_SPE1_USER: "neo4j"
       NEO4J_SPE1_PASSWORD: "healthdataspace"
       SPE_ENVIRONMENT: "local"
+      # The workspaces have no gateway here: Bolt, the direct path (ADR-100).
+      SPE_DIRECT_BOLT: "true"
       TRUSTEE_URL: "http://health-dataspace-trustee:8080"
       TRUSTEE_VERIFIER: "sample"
 

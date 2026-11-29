@@ -295,22 +295,22 @@
     },
     "security/threat-model-hub": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Bedrohungsmodell: der EHDS Integration Hub",
         "summary": "STRIDE für den Hub auf Azure: Datenflüsse und Vertrauensgrenzen, die vier Angreifer, ein Austausch mit jeder Bedrohung an ihrem Schritt und jede Gegenmaßnahme mit dem Code, dem Test oder der Entscheidung, die sie belegt; was die Demo hinnimmt, was echte Daten brauchen und wie man jede Zeile prüft."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Modèle de menaces : le hub d’intégration EEDS",
         "summary": "STRIDE pour le hub sur Azure : flux de données et frontières de confiance, les quatre attaquants, un échange avec chaque menace à son étape, et chaque mesure avec le code, le test ou la décision qui la prouve ; ce que la démo accepte, ce que demandent des données réelles et comment vérifier chaque ligne."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Dreigingsmodel: de EHDS Integration Hub",
         "summary": "STRIDE voor de hub op Azure: de gegevensstromen en vertrouwensgrenzen, de vier aanvallers, één uitwisseling met elke dreiging bij haar stap, en elke maatregel met de code, de test of het besluit dat haar aantoont; wat de demo accepteert, wat echte gegevens vragen en hoe u elke rij controleert."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Modelo de amenazas: el hub de integración del EEDS",
         "summary": "STRIDE para el hub en Azure: los flujos de datos y los límites de confianza, los cuatro atacantes, un intercambio con cada amenaza en su paso y cada mitigación con el código, la prueba o la decisión que la demuestra; lo que acepta la demo, lo que exigen los datos reales y cómo verificar cada fila."
       }

@@ -3404,7 +3404,9 @@ paths:
                       ADR-045 chain (ADR-068, #774); and what the proxy saw
                       of the TLS handshake pinned to the SPE CA, a workspace
                       with no attested certificate (spe.unattested) and one
-                      attested again (spe.attested), ADR-105.
+                      attested again (spe.attested), ADR-105; and each
+                      federated query a workspace's gateway recorded, with
+                      its federationQueryId (spe.federated_query), ADR-100.
                     type: array
                     items:
                       type: object
@@ -3422,6 +3424,7 @@ paths:
                               spe.optout_synced,
                               spe.unattested,
                               spe.attested,
+                              spe.federated_query,
                             ]
                         recorded: { type: [string, "null"] }
                         speId: { type: [string, "null"] }

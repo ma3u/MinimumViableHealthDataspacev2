@@ -1508,6 +1508,12 @@
       "file": "ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md",
       "title": "The workspace TLS key is made beside Trustee and released only to the attested workspace; a refusal is the proxy's record",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-106",
+      "file": "ADR-106-bolt-requires-the-coordinators-client-certificate.md",
+      "title": "Bolt stays on 7687 and requires the coordinator's client certificate",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {

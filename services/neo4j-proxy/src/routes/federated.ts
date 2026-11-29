@@ -1,7 +1,6 @@
 import { type Request, type Response, type NextFunction } from "express";
-import neo4j from "neo4j-driver";
 import { MIN_COHORT_SIZE } from "../config.js";
-import { driver, getSpeDrivers, readSession } from "../db.js";
+import { getSpeDrivers } from "../db.js";
 import { app, heavyLimiter } from "../app.js";
 import { auditContext, logTransferEvent } from "../audit.js";
 import {
@@ -15,23 +14,22 @@ import {
   auditPermits,
   auditUnavailable,
 } from "../audit-chain.js";
-import { refusedCypher } from "../cypher-guard.js";
+import { refusedCypher } from "@health-dataspace/query-rules";
 import { logger } from "../logger.js";
-import { secondaryUseSession } from "../opt-out.js";
 import {
   combineCounts,
   suppressSmallCells,
   federatedAnswer,
   isRowLevelAboutPersons,
   withheldRowLevel,
-} from "../k-anonymity.js";
+} from "@health-dataspace/query-rules";
 import { noteSpeQueried } from "../spe-status.js";
 import {
-  federationTxConfig,
   logDispatch,
   newFederationQueryId,
   tagFederatedResponse,
 } from "../federation-query.js";
+import { askSpe, permitIdOf } from "../spe-dispatch.js";
 
 /** A refused federated query is recorded before the refusal goes out. */
 async function auditFederatedRefusal(
@@ -201,33 +199,29 @@ app.post(
       noteSpeQueried(spes.map((s) => s.label));
       const allResults: Array<{ source: string; records: any[] }> = [];
 
-      // Dispatch to all SPEs in parallel
+      // Dispatch to all SPEs in parallel: each workspace through its gateway,
+      // which records the query and masks its own counts (ADR-100 decision
+      // 2), or over Bolt where the compose stack has no gateway.
+      const permitId = permitIdOf(scope);
       await Promise.all(
-        spes.map(async ({ label, driver: d }) => {
-          // Art. 71 (ADR-062): each SPE answers without the persons who opted out.
-          // Read-only: the database refuses a write the regex above misses.
-          const session = secondaryUseSession(readSession(d), scope);
+        spes.map(async (spe) => {
+          const { label } = spe;
           const started = Date.now();
           try {
-            const result = await session.run(
-              // nosemgrep: cypher-built-from-request-input -- caller-supplied Cypher by design, in a read-only session; WRITE_PATTERN and checkReIdentification above
+            const { rows: records, via } = await askSpe(spe, {
+              federationQueryId,
               cypher,
               params,
-              federationTxConfig(federationQueryId),
-            );
-            const records = result.records.map((r) => {
-              const obj: Record<string, any> = { _source: label };
-              r.keys.forEach((key) => {
-                const val = r.get(key);
-                obj[String(key)] = neo4j.isInt(val) ? val.toNumber() : val;
-              });
-              return obj;
+              minK,
+              permitId,
+              scope,
             });
             allResults.push({ source: label, records });
             logDispatch({
               federationQueryId,
               route: "/federated/query",
               spe: label,
+              via,
               outcome: "answered",
               rows: records.length,
               ms: Date.now() - started,
@@ -251,8 +245,6 @@ app.post(
               source: label,
               records: [{ _source: label, _error: "SPE query failed" }],
             });
-          } finally {
-            await session.close();
           }
         }),
       );
@@ -345,85 +337,70 @@ app.get(
       // One id for this query in every log it touches (ADR-100 decision 4).
       const federationQueryId = newFederationQueryId();
       tagFederatedResponse(res, federationQueryId);
-      const tx = federationTxConfig(federationQueryId);
+      // A count as an SPE released it: a number, or "<k" when its gateway
+      // masked it (ADR-100 decision 2); the coordinator never sees that one.
+      type Count = number | string;
+      const count = (v: unknown): Count =>
+        typeof v === "number" || typeof v === "string" ? v : 0;
       const stats: Array<{
         source: string;
-        patients: number;
-        encounters: number;
-        conditions: number;
-        observations: number;
-        topConditions: Array<{ name: string; count: number }>;
-        genderBreakdown: Array<{ gender: string; count: number }>;
+        patients: Count;
+        encounters: Count;
+        conditions: Count;
+        observations: Count;
+        topConditions: Array<{ name: string; count: Count }>;
+        genderBreakdown: Array<{ gender: string; count: Count }>;
       }> = [];
 
       await Promise.all(
-        spes.map(async ({ label, driver: d }) => {
-          // Art. 71 (ADR-062): the statistics leave out the persons who opted out.
-          const session = secondaryUseSession(d.session({ database: "neo4j" }));
+        spes.map(async (spe) => {
+          const { label } = spe;
+          // Art. 71 (ADR-062): the statistics leave out the persons who
+          // opted out, in askSpe on the Bolt path and in the gateway.
+          const ask = async (cypher: string) =>
+            (
+              await askSpe(spe, {
+                federationQueryId,
+                cypher,
+                params: {},
+                minK,
+                permitId: null,
+              })
+            ).rows;
           const started = Date.now();
           try {
             // Get counts
-            const counts = await session.run(
-              `
+            const [row] = await ask(`
               MATCH (p:Patient) WITH count(p) AS patients
               MATCH (e:Encounter) WITH patients, count(e) AS encounters
               MATCH (c:Condition) WITH patients, encounters, count(c) AS conditions
               MATCH (o:Observation) WITH patients, encounters, conditions, count(o) AS observations
               RETURN patients, encounters, conditions, observations
-            `,
-              {},
-              tx,
-            );
-
-            const row = counts.records[0];
-            const patients = row
-              ? neo4j.integer.toNumber(row.get("patients"))
-              : 0;
-            const encounters = row
-              ? neo4j.integer.toNumber(row.get("encounters"))
-              : 0;
-            const conditions = row
-              ? neo4j.integer.toNumber(row.get("conditions"))
-              : 0;
-            const observations = row
-              ? neo4j.integer.toNumber(row.get("observations"))
-              : 0;
+            `);
 
             // Top conditions
-            const topCond = await session.run(
-              `
+            const topConditions = (
+              await ask(`
               MATCH (c:Condition)
               RETURN c.name AS name, count(*) AS cnt
               ORDER BY cnt DESC LIMIT 10
-            `,
-              {},
-              tx,
-            );
-            const topConditions = topCond.records.map((r) => ({
-              name: r.get("name"),
-              count: neo4j.integer.toNumber(r.get("cnt")),
-            }));
+            `)
+            ).map((r) => ({ name: r.name, count: count(r.cnt) }));
 
             // Gender breakdown
-            const genders = await session.run(
-              `
+            const genderBreakdown = (
+              await ask(`
               MATCH (p:Patient)
               RETURN p.gender AS gender, count(*) AS cnt
-            `,
-              {},
-              tx,
-            );
-            const genderBreakdown = genders.records.map((r) => ({
-              gender: r.get("gender"),
-              count: neo4j.integer.toNumber(r.get("cnt")),
-            }));
+            `)
+            ).map((r) => ({ gender: r.gender, count: count(r.cnt) }));
 
             stats.push({
               source: label,
-              patients,
-              encounters,
-              conditions,
-              observations,
+              patients: count(row?.patients),
+              encounters: count(row?.encounters),
+              conditions: count(row?.conditions),
+              observations: count(row?.observations),
               topConditions,
               genderBreakdown,
             });
@@ -445,8 +422,6 @@ app.get(
               ms: Date.now() - started,
             });
             throw err;
-          } finally {
-            await session.close();
           }
         }),
       );
@@ -473,9 +448,12 @@ app.get(
       }));
 
       // The totals across SPEs, which must not give a suppressed count back.
-      const combine = (counts: number[]) => {
+      const combine = (counts: Count[]) => {
         const c = combineCounts(counts, minK);
-        if (c !== counts.reduce((n, v) => n + v, 0)) filtered += 1;
+        const plain = counts.every((v) => typeof v === "number")
+          ? (counts as number[]).reduce((n, v) => n + v, 0)
+          : null;
+        if (c !== plain) filtered += 1;
         return c;
       };
       const totals = {
@@ -486,7 +464,7 @@ app.get(
       };
 
       // Merge top conditions across SPEs
-      const condMap = new Map<string, number[]>();
+      const condMap = new Map<string, Count[]>();
       stats.forEach((s) =>
         s.topConditions.forEach(({ name, count }) =>
           condMap.set(name, [...(condMap.get(name) ?? []), count]),
@@ -499,7 +477,7 @@ app.get(
         .slice(0, 10);
 
       // Merge gender breakdown
-      const genderMap = new Map<string, number[]>();
+      const genderMap = new Map<string, Count[]>();
       stats.forEach((s) =>
         s.genderBreakdown.forEach(({ gender, count }) =>
           genderMap.set(gender, [...(genderMap.get(gender) ?? []), count]),

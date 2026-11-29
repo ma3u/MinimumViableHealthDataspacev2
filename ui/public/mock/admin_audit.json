@@ -654,6 +654,18 @@
   ],
   "speEvents": [
     {
+      "id": "spe-evt-0013",
+      "eventType": "spe.federated_query",
+      "recorded": "2026-10-30T09:12:31Z",
+      "speId": "SPE-1",
+      "permitId": "hdab-medreg-spe-2026-001",
+      "policyHash": "sha256:4c1f9e27b3a85d06e2f7c91a48b0d35e6f2a17c8d94b03e5a6f1c28d7b49e0a3",
+      "teeType": "none",
+      "attestationScope": "none",
+      "simulated": true,
+      "outcome": "success"
+    },
+    {
       "id": "spe-evt-0010",
       "eventType": "spe.optout_synced",
       "recorded": "2026-10-30T07:03:44Z",
