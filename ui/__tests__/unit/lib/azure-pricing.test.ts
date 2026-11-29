@@ -78,6 +78,7 @@ describe("costForEnvironment", () => {
     expect(cost.totalEur).toBeCloseTo(
       cost.computeEur +
         cost.pgFlexEur +
+        cost.eventHubsEur +
         cost.filesEur +
         cost.registryEur +
         cost.logsEur +
@@ -111,6 +112,21 @@ describe("costForEnvironment", () => {
     expect(cost.computeEur).toBeLessThan(410);
     expect(cost.totalEur).toBeGreaterThan(410);
     expect(cost.totalEur).toBeLessThan(480);
+  });
+
+  it("bills Event Hubs around the clock, one throughput unit about €20", () => {
+    const withEh = costForEnvironment(ACA_APP_SPECS, {
+      ...inputs,
+      eventHubs: {
+        name: "evhns",
+        throughputUnits: 1,
+        ingressMillionEvents: 1,
+      },
+    });
+    // 0.0269 €/h × 730 h + 1 M events × 0.0251 € (ADR-096)
+    expect(withEh.eventHubsEur).toBeCloseTo(19.66, 1);
+    expect(withEh.totalEur - cost.totalEur).toBeCloseTo(withEh.eventHubsEur, 6);
+    expect(cost.eventHubsEur).toBe(0);
   });
 
   it("adds nothing for SPE workspaces when there are none", () => {

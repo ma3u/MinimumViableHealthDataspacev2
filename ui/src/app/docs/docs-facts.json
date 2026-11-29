@@ -22,6 +22,10 @@
       "methods": ["POST"]
     },
     {
+      "path": "/api/admin/components/managed",
+      "methods": ["GET"]
+    },
+    {
       "path": "/api/admin/components",
       "methods": ["GET"]
     },
@@ -1552,8 +1556,8 @@
   },
   "openapi": {
     "version": "3.1.0",
-    "paths": 102,
-    "operations": 132
+    "paths": 103,
+    "operations": 133
   },
   "workflowJobs": {
     "test.yml": [

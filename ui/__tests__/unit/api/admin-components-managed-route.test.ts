@@ -1,0 +1,235 @@
+/**
+ * GET /api/admin/components/managed: the managed Azure services beside the
+ * Container Apps, read from ARM with the UI's identity. ARM is stubbed; the
+ * env readers stay real, so each test turns the Azure path on with stubEnv.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const mockList = vi.fn();
+const mockGet = vi.fn();
+const mockChildren = vi.fn();
+
+vi.mock("@/lib/azure-arm", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/azure-arm")>()),
+  listResourceGroupResources: (...a: unknown[]) => mockList(...a),
+  getArmResource: (...a: unknown[]) => mockGet(...a),
+  listArmChildren: (...a: unknown[]) => mockChildren(...a),
+}));
+
+import { GET } from "@/app/api/admin/components/managed/route";
+import { __resetCacheForTests } from "@/lib/server-cache";
+import { managedStatus } from "@/lib/managed-services";
+
+const RG = "/subscriptions/sub-123/resourceGroups/rg-mvhd-dev/providers";
+const res = (type: string, name: string, extra: object = {}) => ({
+  id: `${RG}/${type}/${name}`,
+  name,
+  type,
+  ...extra,
+});
+
+const RESOURCES = [
+  res("Microsoft.App/containerApps", "mvhd-ui"),
+  res("Microsoft.ContainerInstance/containerGroups", "mvhd-spe-1"),
+  res("Microsoft.DBforPostgreSQL/flexibleServers", "mvhd-pg-b53a0449"),
+  res("Microsoft.EventHub/namespaces", "evhns-mvhd-b53a0449"),
+  res("Microsoft.Storage/storageAccounts", "stmvhddev3e2079", {
+    sku: { name: "Standard_LRS" },
+    properties: { provisioningState: "Succeeded" },
+  }),
+  res("Microsoft.KeyVault/vaults", "kv-mvhd-b53a0449", {
+    properties: { provisioningState: "Succeeded" },
+  }),
+  res("Microsoft.App/jobs", "mvhd-offhours-stop"),
+];
+
+function armDetails(id: string) {
+  if (id.includes("flexibleServers"))
+    return res(
+      "Microsoft.DBforPostgreSQL/flexibleServers",
+      "mvhd-pg-b53a0449",
+      {
+        sku: { name: "Standard_B1ms", tier: "Burstable" },
+        properties: {
+          state: "Stopped",
+          version: "16",
+          storage: { storageSizeGB: 32 },
+        },
+      },
+    );
+  if (id.includes("EventHub"))
+    return res("Microsoft.EventHub/namespaces", "evhns-mvhd-b53a0449", {
+      sku: { name: "Standard", tier: "Standard", capacity: 1 },
+      properties: { status: "Active", kafkaEnabled: true },
+    });
+  if (id.includes("jobs"))
+    return res("Microsoft.App/jobs", "mvhd-offhours-stop", {
+      properties: {
+        configuration: {
+          triggerType: "Schedule",
+          scheduleTriggerConfig: { cronExpression: "13 18,19 * * *" },
+        },
+      },
+    });
+  throw new Error(`unexpected ${id}`);
+}
+
+function armChildren(id: string, child: string) {
+  if (child === "eventhubs") return [{}, {}, {}];
+  if (child === "fileServices/default/shares")
+    return [
+      { name: "neo4j-data", properties: { shareQuota: 10 } },
+      { name: "vault-data", properties: { shareQuota: 2 } },
+    ];
+  if (child === "executions")
+    return [
+      {
+        properties: { status: "Succeeded", startTime: "2026-11-28T18:13:00Z" },
+      },
+      { properties: { status: "Failed", startTime: "2026-11-28T21:52:49Z" } },
+    ];
+  throw new Error(`unexpected ${id}/${child}`);
+}
+
+beforeEach(() => {
+  __resetCacheForTests();
+  mockList.mockReset();
+  mockGet.mockReset();
+  mockChildren.mockReset();
+  mockList.mockResolvedValue(RESOURCES);
+  mockGet.mockImplementation(async (id: string) => armDetails(id));
+  mockChildren.mockImplementation(async (id: string, c: string) =>
+    armChildren(id, c),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+function azure() {
+  vi.stubEnv("DEPLOYMENT_TARGET", "azure");
+  vi.stubEnv("AZURE_SUBSCRIPTION_ID", "sub-123");
+  vi.stubEnv("AZURE_RESOURCE_GROUP", "rg-mvhd-dev");
+}
+
+describe("GET /api/admin/components/managed", () => {
+  it("lists nothing off Azure: the compose stack runs these as containers", async () => {
+    vi.stubEnv("DEPLOYMENT_TARGET", "docker");
+    const data = await (await GET()).json();
+    expect(data).toMatchObject({ deploymentTarget: "docker", services: [] });
+    expect(mockList).not.toHaveBeenCalled();
+  });
+
+  it("leaves out the apps and the SPE groups, which have their own sections", async () => {
+    azure();
+    const data = await (await GET()).json();
+    const types = data.services.map((s: { type: string }) => s.type);
+    expect(types).not.toContain("Microsoft.App/containerApps");
+    expect(types).not.toContain("Microsoft.ContainerInstance/containerGroups");
+    expect(data.services).toHaveLength(5);
+  });
+
+  it("reports the Flexible Server stopped off hours, billed office hours", async () => {
+    azure();
+    const data = await (await GET()).json();
+    const pg = data.services.find(
+      (s: { name: string }) => s.name === "mvhd-pg-b53a0449",
+    );
+    expect(pg).toMatchObject({
+      status: "stopped",
+      state: "Stopped",
+      sku: "Standard_B1ms",
+      billing: "office",
+      adr: "ADR-041",
+    });
+    expect(pg.details).toContain("32 GB storage");
+  });
+
+  it("reports Event Hubs active, 24x7, with its hub count", async () => {
+    azure();
+    const data = await (await GET()).json();
+    const eh = data.services.find(
+      (s: { name: string }) => s.name === "evhns-mvhd-b53a0449",
+    );
+    expect(eh).toMatchObject({
+      status: "ready",
+      sku: "Standard, 1 TU",
+      billing: "always",
+      adr: "ADR-096",
+    });
+    expect(eh.details).toContain("3 of 10 event hubs");
+  });
+
+  it("lists the file shares with their quotas", async () => {
+    azure();
+    const data = await (await GET()).json();
+    expect(data.fileShares).toEqual([
+      { name: "neo4j-data", quotaGiB: 10 },
+      { name: "vault-data", quotaGiB: 2 },
+    ]);
+  });
+
+  it("shows a job's newest run, here a failure", async () => {
+    azure();
+    const data = await (await GET()).json();
+    const job = data.services.find(
+      (s: { name: string }) => s.name === "mvhd-offhours-stop",
+    );
+    expect(job).toMatchObject({
+      category: "jobs",
+      status: "failed",
+      state: "last run Failed",
+    });
+    expect(job.details[0]).toBe("cron 13 18,19 * * * (UTC)");
+  });
+
+  it("keeps the rest when one provider fails, and says which", async () => {
+    azure();
+    mockGet.mockImplementation(async (id: string) => {
+      if (id.includes("EventHub")) throw new Error("403 Forbidden");
+      return armDetails(id);
+    });
+    const data = await (await GET()).json();
+    expect(data.services).toHaveLength(5);
+    expect(data.warnings.join()).toContain("evhns-mvhd-b53a0449");
+  });
+
+  it("answers with a warning, not an error, when ARM cannot list the group", async () => {
+    azure();
+    mockList.mockRejectedValue(new Error("no identity"));
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.services).toEqual([]);
+    expect(data.warnings[0]).toContain("rg-mvhd-dev");
+  });
+});
+
+describe("managedStatus", () => {
+  it("folds Azure's states into four", () => {
+    expect(managedStatus("Ready")).toBe("ready");
+    expect(managedStatus("Active")).toBe("ready");
+    expect(managedStatus("Stopped")).toBe("stopped");
+    expect(managedStatus("Failed")).toBe("failed");
+    expect(managedStatus("Updating")).toBe("unknown");
+    expect(managedStatus(undefined)).toBe("unknown");
+  });
+});
+
+describe("the static mock", () => {
+  it("has the response's shape", () => {
+    const mock = JSON.parse(
+      readFileSync(
+        path.resolve("public/mock/admin_components_managed.json"),
+        "utf8",
+      ),
+    );
+    expect(mock.deploymentTarget).toBe("azure");
+    expect(mock.services.length).toBeGreaterThan(5);
+    expect(mock.fileShares.length).toBeGreaterThan(0);
+    expect(mock.warnings).toEqual([]);
+  });
+});
