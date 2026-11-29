@@ -57,6 +57,14 @@ const ADR_100 = adr(
   "100",
   "ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md",
 );
+const ADR_105 = adr(
+  "105",
+  "ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md",
+);
+const ADR_106 = adr(
+  "106",
+  "ADR-106-bolt-requires-the-coordinators-client-certificate.md",
+);
 const ATTESTATION = page("SPE attestation", "/admin/attestation");
 const AUDIT = page("Audit & Provenance", "/admin/audit");
 const QUERY = page("Federated query", "/query");
@@ -308,9 +316,9 @@ export const SPE_ACT_REQUIREMENTS: SpeActRequirement[] = [
     article: "Art. 18(2)(c), (d)",
     requirement:
       "User management that works across the federation, and encrypted, authenticated traffic between instances.",
-    demo: "TLS between the coordinator and the workspaces; the workspaces do not yet authenticate each other.",
+    demo: "Mutual TLS between the coordinator and each workspace, live since 2026-11-29: a workspace's server key comes from Trustee, released only to its attested workload (ADR-105), and its gateway and Bolt accept only the coordinator's client certificate, signed by the SPE CA (ADR-106). Not yet: the CA is still the operator's, not the access body's, the workspaces do not authenticate each other, and there is no user management across the federation.",
     status: "partial",
-    evidence: [issue(1236)],
+    evidence: [ADR_100, ADR_105, ADR_106, issue(1236)],
   },
   {
     id: "local-only",
