@@ -49,9 +49,14 @@ test.describe("Admin → Components (J600–J609)", () => {
   test("J602 participant list is non-empty (control plane or Neo4j fallback)", async ({
     page,
   }) => {
-    // Wait for the API snapshot call to complete
+    // Wait for the call that lists participants: the snapshot or the
+    // topology. The page also reads /api/admin/components/managed, which has
+    // none, and it may answer first.
     const resp = await page.waitForResponse(
-      (r) => r.url().includes("/api/admin/components") && r.status() === 200,
+      (r) =>
+        ["/api/admin/components", "/api/admin/components/topology"].includes(
+          new URL(r.url()).pathname,
+        ) && r.status() === 200,
       { timeout: 30_000 },
     );
     const data = await resp.json();
@@ -68,8 +73,12 @@ test.describe("Admin → Components (J600–J609)", () => {
   test("J604 Docker warning hidden when Azure Monitor provides metrics", async ({
     page,
   }) => {
+    // metricsSource comes with the snapshot and the topology, not /managed.
     const resp = await page.waitForResponse(
-      (r) => r.url().includes("/api/admin/components") && r.status() === 200,
+      (r) =>
+        ["/api/admin/components", "/api/admin/components/topology"].includes(
+          new URL(r.url()).pathname,
+        ) && r.status() === 200,
       { timeout: 30_000 },
     );
     const data = await resp.json();

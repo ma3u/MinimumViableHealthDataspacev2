@@ -47,8 +47,7 @@ test.describe("Admin → Azure regression (J610–J619)", () => {
     await page.goto("/admin/components");
     const resp = await page.waitForResponse(
       (r) =>
-        r.url().includes("/api/admin/components") &&
-        !r.url().includes("/topology") &&
+        new URL(r.url()).pathname === "/api/admin/components" &&
         r.status() === 200,
       { timeout: 30_000 },
     );

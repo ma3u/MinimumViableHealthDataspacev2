@@ -8,6 +8,7 @@ import { ClusterResourceBanner } from "./_components/ClusterResourceBanner";
 import { ComponentRow } from "./_components/ComponentRow";
 import { CostEstimatorPanel } from "./_components/CostEstimatorPanel";
 import { CriticalBanner } from "./_components/CriticalBanner";
+import { ManagedServicesSection } from "./_components/ManagedServicesSection";
 import { OperatorLinksPanel } from "./_components/OperatorLinksPanel";
 import { ParticipantTopologySection } from "./_components/ParticipantTopologySection";
 import { ResourceSummary } from "./_components/ResourceSummary";
@@ -21,6 +22,7 @@ import {
   REFRESH_INTERVAL,
   ROLE_COLORS,
 } from "./_components/constants";
+import type { ManagedServicesResponse } from "@/lib/managed-services";
 import type {
   ComponentInfo,
   HistoryEntry,
@@ -41,6 +43,23 @@ export default function AdminComponentsPage() {
   const [topology, setTopology] = useState<TopologyData | null>(null);
   const peaksRef = useRef<Map<string, PeakEntry>>(new Map());
   const [_peakV, setPeakV] = useState(0);
+
+  // The managed Azure services: read once, they change state twice a day.
+  const [managed, setManaged] = useState<ManagedServicesResponse | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetchApi("/api/admin/components/managed")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: ManagedServicesResponse | null) => {
+        if (live && data && Array.isArray(data.services)) setManaged(data);
+      })
+      .catch(() => {
+        /* the section stays hidden */
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Shared state
   const [viewMode, setViewMode] = useState<ViewMode>("participant");
@@ -614,6 +633,8 @@ export default function AdminComponentsPage() {
 
         {/* Where the SPEs run: the ACI confidential groups and the Trustee
             (ADR-068, #774). Outside the view toggle, so it is fetched once. */}
+        <ManagedServicesSection data={managed} />
+
         <SpeTopologySection />
 
         {/* Cost estimates. On Azure, the running deployment first and the
@@ -624,11 +645,13 @@ export default function AdminComponentsPage() {
             surfaces as soon as any Azure signal is present, e.g. when the
             snapshot call raced the Azure Monitor role binding. */}
         {(snapshot?.deploymentTarget === "azure" ||
+          managed?.deploymentTarget === "azure" ||
           snapshot?.metricsSource === "azure-monitor" ||
           topology?.metricsShared === true) && (
           <AzureCostEstimatorPanel
             liveComponents={snapshot?.components ?? []}
             participantCount={participantCount}
+            liveShares={managed?.fileShares}
           />
         )}
         <CostEstimatorPanel participantCount={participantCount} />

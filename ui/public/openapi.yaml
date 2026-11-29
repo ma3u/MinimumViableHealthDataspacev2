@@ -3704,6 +3704,71 @@ paths:
         "403": { description: "Needs EDC_ADMIN" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
+  /api/admin/components/managed:
+    get:
+      tags: [Admin]
+      summary: The managed Azure services beside the Container Apps
+      description: >
+        Every resource in the hub's resource group other than the Container
+        Apps and the SPE container groups, read through ARM with the UI's
+        identity (Reader): the PostgreSQL Flexible Server, Event Hubs, the
+        storage account and its file shares, Key Vault, the registry, Log
+        Analytics, the environment and the scheduled jobs with their newest
+        run. Empty off Azure, where the same roles are containers.
+      x-required-roles: [EDC_ADMIN]
+      responses:
+        "200":
+          description: The managed services and file shares
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  [timestamp, deploymentTarget, services, fileShares, warnings]
+                properties:
+                  timestamp: { type: string, format: date-time }
+                  deploymentTarget:
+                    { type: string, enum: [azure, docker, unknown] }
+                  resourceGroup: { type: string }
+                  services:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        type:
+                          {
+                            type: string,
+                            example: Microsoft.EventHub/namespaces,
+                          }
+                        service: { type: string, example: Event Hubs (Kafka) }
+                        category:
+                          {
+                            type: string,
+                            enum: [data, security, platform, jobs],
+                          }
+                        status:
+                          {
+                            type: string,
+                            enum: [ready, stopped, failed, unknown],
+                          }
+                        state: { type: string, example: Active }
+                        sku: { type: string }
+                        details: { type: array, items: { type: string } }
+                        billing: { type: string, enum: [office, always, usage] }
+                        adr: { type: string }
+                        portalUrl: { type: string, format: uri }
+                  fileShares:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        quotaGiB: { type: integer }
+                  warnings: { type: array, items: { type: string } }
+        "403": { description: "Needs EDC_ADMIN" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
   /api/admin/policies:
     get:
       tags: [Admin]

@@ -1,0 +1,41 @@
+meta {
+  name: 34 Managed Azure services
+  type: http
+  seq: 34
+}
+
+get {
+  url: {{baseUrl}}/api/admin/components/managed
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+  res.body: isJson
+}
+
+tests {
+  test("says where it runs", function () {
+    expect(["azure", "docker", "unknown"]).to.include(
+      res.getBody().deploymentTarget,
+    );
+  });
+  test("lists services and file shares as arrays", function () {
+    expect(res.getBody().services).to.be.an("array");
+    expect(res.getBody().fileShares).to.be.an("array");
+  });
+  test("on Azure, names the Flexible Server and Event Hubs", function () {
+    const body = res.getBody();
+    if (body.deploymentTarget !== "azure") return;
+    const kinds = body.services.map((s) => s.type.toLowerCase());
+    expect(kinds).to.include("microsoft.dbforpostgresql/flexibleservers");
+    expect(kinds).to.include("microsoft.eventhub/namespaces");
+  });
+}
+
+docs {
+  The managed Azure services beside the Container Apps, read from ARM with the
+  UI's identity (Reader on the resource group). On the compose stack the list
+  is empty: the same roles are containers.
+}

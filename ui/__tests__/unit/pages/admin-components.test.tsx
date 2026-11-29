@@ -687,14 +687,19 @@ describe("refresh controls", () => {
   it("calls fetchApi on manual refresh click", async () => {
     const user = userEvent.setup();
     render(<AdminComponentsPage />);
+    // The managed services are read once; the topology on every refresh.
+    const topologyCalls = () =>
+      mockFetchApi.mock.calls.filter(
+        (c) => c[0] === "/api/admin/components/topology",
+      ).length;
     await waitFor(() => {
-      expect(mockFetchApi).toHaveBeenCalledTimes(1);
+      expect(topologyCalls()).toBe(1);
     });
 
     await user.click(screen.getByText("Refresh"));
 
     await waitFor(() => {
-      expect(mockFetchApi).toHaveBeenCalledTimes(2);
+      expect(topologyCalls()).toBe(2);
     });
   });
 });

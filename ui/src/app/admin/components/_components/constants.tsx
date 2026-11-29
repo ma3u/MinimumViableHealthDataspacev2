@@ -8,7 +8,12 @@ import {
   Server,
   Shield,
 } from "lucide-react";
-import type { AcaAppSpec, AciGroupSpec, PgFlexSpec } from "@/lib/azure-pricing";
+import type {
+  AcaAppSpec,
+  AciGroupSpec,
+  EventHubsSpec,
+  PgFlexSpec,
+} from "@/lib/azure-pricing";
 import type { Severity } from "./types";
 
 export const REFRESH_INTERVAL = 30_000;
@@ -178,6 +183,15 @@ export const AZURE_PG_FLEX: PgFlexSpec = {
   schedule: "office",
 };
 
+// ADR-096: the push data plane's Kafka broker, Standard tier, one throughput
+// unit. It cannot be stopped, so it bills around the clock. The ingress is a
+// guess for a demo hub: a million events a month costs cents.
+export const AZURE_EVENT_HUBS: EventHubsSpec = {
+  name: "evhns-mvhd-b53a0449",
+  throughputUnits: 1,
+  ingressMillionEvents: 1,
+};
+
 // Azure Files share quotas in scripts/azure/env.sh. Standard LRS bills data
 // stored, so the quotas are an upper bound. pg-data has had no reader since
 // ADR-041; it is billed until someone deletes the share by hand.
@@ -189,11 +203,18 @@ export const SHARE_PG_DATA_GIB = 20;
 
 export const SHARE_VAULT_DATA_GIB = 2;
 
+// observability-data (16-observability-app.sh) and the Trustee's and the SPE
+// extracts' shares, 1 GiB each (21-aci-confidential-spe.sh).
+const SHARE_OTHER_GIB = 20 + 3 * 1;
+
+// The fallback when the page cannot read the shares from ARM: on Azure the
+// live quotas from /api/admin/components/managed take its place.
 export const COMPUTED_STORAGE_GIB =
   SHARE_NEO4J_DATA_GIB +
   SHARE_NEO4J_LOGS_GIB +
   SHARE_PG_DATA_GIB +
-  SHARE_VAULT_DATA_GIB;
+  SHARE_VAULT_DATA_GIB +
+  SHARE_OTHER_GIB;
 
 // Billable ingestion into mvhd-logs over the 30 days to 2026-10-03 (Usage
 // table).
