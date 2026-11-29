@@ -12,9 +12,8 @@ set -euo pipefail
 # without being refused. This pins it, one change at a time, on a copy of the
 # real template (default scripts/azure/aci/spe-workspace.template.json):
 #
-#   differs   an image digest, an environment value, the init container's
-#             securityContext runAsGroup (ADR-105: Neo4j's group reads the
-#             TLS key), the Neo4j bind address 127.0.0.1 (changed or removed),
+#   differs   an image digest, an environment value, the Neo4j bind
+#             address 127.0.0.1 (changed or removed),
 #             Neo4j's Bolt client_auth OPTIONAL -> REQUIRE (ADR-106: who may
 #             connect to Bolt is part of the permit's hash)
 #   the same  the contents of the secret volume, the exposed port
@@ -37,7 +36,12 @@ set -euo pipefail
 #
 # Prints a table (and appends it to $GITHUB_STEP_SUMMARY in Actions). Exits
 # 1 when a row is not what is expected, 2 when the template lacks what a row
-# needs (no init container, no runAsGroup, no Neo4j container).
+# needs (no init container, no Neo4j container).
+#
+# The user and group the loader runs as (1000:7474, so Neo4j's group reads
+# the TLS key, ADR-105) are the image's USER since 2026-11-29: ACI refuses a
+# securityContext other than privileged. They are in the image, and the
+# image digest row covers them.
 # =============================================================================
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TEMPLATE="${1:-${ROOT}/scripts/azure/aci/spe-workspace.template.json}"
@@ -139,9 +143,6 @@ mv "${WORK}/base-auth.json" "${WORK}/base.json"
 
 # What the rows need from the template
 [ "$(group '.initContainers | length')" -ge 1 ] || { echo "no init container" >&2; exit 2; }
-run_as_group="$(group '.initContainers[0].properties.securityContext.runAsGroup // empty')"
-[[ "$run_as_group" =~ ^[0-9]+$ ]] ||
-  { echo "the init container has no numeric securityContext.runAsGroup (ADR-105 depends on it)" >&2; exit 2; }
 init_name="$(group '.initContainers[0].name')"
 neo4j_name="$(group ".containers[${neo4j_idx}].name")"
 listen="$(group ".containers[${neo4j_idx}].properties.environmentVariables[] | select(.name | endswith(\"listen__address\")) | .name" | head -1)"
@@ -163,7 +164,6 @@ CASES=(
   "base-again|same|the base copy, measured a second time (determinism)"
   "image|differs|${init_name} image: another digest"
   "env|differs|${env_container} ${env_name}: another value"
-  "run-as-group|differs|${init_name} securityContext runAsGroup ${run_as_group} -> $((run_as_group + 1))"
   "bind-address|differs|${neo4j_name} ${listen}: ${listen_value} -> 0.0.0.0"
   "bind-removed|differs|${neo4j_name} ${listen}: removed"
   "client-auth|differs|${neo4j_name} ${client_auth}: OPTIONAL -> REQUIRE"
@@ -175,7 +175,6 @@ cp "${WORK}/base.json" "${WORK}/base-again.json"
 on_group '.initContainers[0].properties.image = $b' "${WORK}/base.json" "${WORK}/image.json" --arg b "$IMAGE_B"
 on_group ".containers[${env_cidx}].properties.environmentVariables[${env_vidx}].value += \"-changed\"" \
   "${WORK}/base.json" "${WORK}/env.json"
-on_group '.initContainers[0].properties.securityContext.runAsGroup += 1' "${WORK}/base.json" "${WORK}/run-as-group.json"
 on_group ".containers[${neo4j_idx}].properties.environmentVariables |= map(if .name == \"${listen}\" then .value |= sub(\"127\\\\.0\\\\.0\\\\.1\"; \"0.0.0.0\") else . end)" \
   "${WORK}/base.json" "${WORK}/bind-address.json"
 on_group ".containers[${neo4j_idx}].properties.environmentVariables |= map(select(.name != \"${listen}\"))" \
@@ -267,4 +266,4 @@ if [ "$failed" -ne 0 ]; then
   exit 1
 fi
 echo
-echo "confcom ${CONFCOM_VERSION}: HOST_DATA covers images, environment, runAsGroup, the bind address and Bolt client_auth; not secret contents or ports"
+echo "confcom ${CONFCOM_VERSION}: HOST_DATA covers images, environment, the bind address and Bolt client_auth; not secret contents or ports"

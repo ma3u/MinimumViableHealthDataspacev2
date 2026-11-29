@@ -267,7 +267,7 @@ jobs:
   # `az confcom acipolicygen` measures is what a copy of the template cannot
   # change and still get the keys (ADR-069 decision 2, ADR-105). Pins it one
   # change at a time on a copy of the template with public images: image
-  # digest, environment, runAsGroup and the bind address change it; secret
+  # digest, environment and the bind address change it; secret
   # contents and ports do not. No Azure login, no private registry.
   # -----------------------------------------------------------------------
   confcom-measurement:

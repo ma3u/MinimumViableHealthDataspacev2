@@ -64,7 +64,13 @@ COPY trustee/policies ./trustee/policies
 COPY trustee/reference-values-local.json trustee/workload-local.json ./trustee/
 COPY neo4j/init-schema.cypher neo4j/register-fhir-dataset-hdcatap-spe1.cypher neo4j/register-fhir-dataset-hdcatap-spe2.cypher ./neo4j/
 RUN ln -s /app/dist/cli.js /usr/local/bin/spe-loader && chmod 0755 /app/dist/cli.js
-# The image's `node` user. The access body's tools (trustee-setup, extract)
-# run as root in compose because they write Trustee's key volume.
-USER 1000
+# The image's `node` user, with Neo4j's group 7474 as its primary group: the
+# Bolt TLS key spe-unlock writes (0640) then belongs to group 7474, so Neo4j
+# (neo4j:neo4j, 7474:7474) reads it and spe-ingest, the same uid, too
+# (ADR-105). Set here, not as the ACI template's securityContext: ACI accepts
+# only "privileged" there and refuses the deployment otherwise
+# (SecurityContextNotSupported, 2026-11-29). The access body's tools
+# (trustee-setup, extract) run as root in compose because they write
+# Trustee's key volume.
+USER 1000:7474
 ENTRYPOINT ["spe-loader"]

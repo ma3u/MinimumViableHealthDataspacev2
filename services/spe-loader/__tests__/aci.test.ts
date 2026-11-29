@@ -241,11 +241,16 @@ describe("the workspace template (ADR-105)", () => {
     });
   });
 
-  it("writes the key as uid 1000 with Neo4j's group 7474, so Neo4j reads it and spe-ingest still reads /work", () => {
-    expect(unlockC.securityContext).toEqual({
-      runAsUser: 1000,
-      runAsGroup: 7474,
-    });
+  it("writes the key as uid 1000 with Neo4j's group 7474, set in the image: ACI refuses a securityContext other than privileged", () => {
+    // ACI answered SecurityContextNotSupported to runAsUser/runAsGroup
+    // (2026-11-29); the image's USER carries them instead.
+    for (const c of [...group.initContainers, ...group.containers])
+      expect((c.properties as Props).securityContext, c.name).toBeUndefined();
+    const dockerfile = readFileSync(
+      resolve(__dirname, "../Dockerfile"),
+      "utf8",
+    );
+    expect(dockerfile).toMatch(/^USER 1000:7474$/m);
   });
 
   it("spe-ingest serves the gateway on the key, with what it trusts in the measured environment (ADR-100)", () => {
@@ -254,11 +259,6 @@ describe("the workspace template (ADR-105)", () => {
     expect(c.slice(0, 2)).toEqual(["spe-loader", "ingest"]);
     expect(c).toContain("--stay");
     expect(c[c.indexOf("--gateway") + 1]).toBe("/bolt-tls");
-    // Neo4j's group, so the 0640 key spe-unlock wrote is readable.
-    expect(ingestC.securityContext).toEqual({
-      runAsUser: 1000,
-      runAsGroup: 7474,
-    });
     // An environment value, not the secret volume: confcom measures it, so
     // a copy with another CA has another policy hash and gets no key.
     expect(env(ingestC, "SPE_GATEWAY_CLIENT_CA")).toBe(

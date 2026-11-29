@@ -55,8 +55,10 @@ against the permit's policy hash, and only then releases the key. No key, no
 data.
 
 **What the policy hash covers.** `az confcom acipolicygen` measures image
-digests, environment values and the init container's `runAsGroup`, so
-changing any of them changes HOST_DATA. It does not measure the contents of
+digests and environment values, so changing any of them changes HOST_DATA.
+The loader's user and group (1000:7474) are the image's `USER`: ACI refuses
+a `securityContext` other than `privileged` (`SecurityContextNotSupported`,
+2026-11-29), and the image digest covers them. It does not measure the contents of
 the secret volume or the exposed ports
 ([ADR-105](../../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)
 Context). [`scripts/check-confcom-measurement.sh`](../../../scripts/check-confcom-measurement.sh)
