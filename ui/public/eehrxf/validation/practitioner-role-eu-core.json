@@ -11,7 +11,7 @@
   "resources": [
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[10]",
+      "origin": "facade-sample.json#entry[34]",
       "passed": true,
       "issues": [
         {

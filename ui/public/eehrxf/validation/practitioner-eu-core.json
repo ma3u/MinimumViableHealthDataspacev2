@@ -11,44 +11,6 @@
   "resources": [
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[16]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Practitioner",
-          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Practitioner",
-        "id": "loader-prac-0001",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/practitioner-eu-core"
-          ]
-        },
-        "identifier": [
-          {
-            "system": "https://ehds.mabu.red/fhir/sid/practitioner",
-            "value": "loader-prac-0001"
-          }
-        ],
-        "active": true,
-        "name": [
-          {
-            "text": "Dr. Lukas Vogel",
-            "family": "Vogel",
-            "given": ["Lukas"],
-            "prefix": ["Dr."]
-          }
-        ],
-        "gender": "male"
-      }
-    },
-    {
-      "source": "facade",
       "origin": "facade-sample.json#entry[2]",
       "passed": true,
       "issues": [
@@ -83,6 +45,43 @@
           }
         ],
         "gender": "male"
+      }
+    },
+    {
+      "source": "facade",
+      "origin": "facade-sample.json#entry[32]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Practitioner",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Practitioner",
+        "id": "prac-sanne-dekker",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/practitioner-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/practitioner",
+            "value": "prac-sanne-dekker"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "text": "Sanne Dekker",
+            "family": "Dekker",
+            "given": ["Sanne"]
+          }
+        ],
+        "gender": "female"
       }
     },
     {
@@ -125,7 +124,7 @@
     },
     {
       "source": "facade",
-      "origin": "facade-sample.json#entry[8]",
+      "origin": "facade-sample.json#entry[90]",
       "passed": true,
       "issues": [
         {
@@ -137,7 +136,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Practitioner",
-        "id": "prac-sanne-dekker",
+        "id": "loader-prac-0001",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/practitioner-eu-core"
@@ -146,18 +145,19 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/practitioner",
-            "value": "prac-sanne-dekker"
+            "value": "loader-prac-0001"
           }
         ],
         "active": true,
         "name": [
           {
-            "text": "Sanne Dekker",
-            "family": "Dekker",
-            "given": ["Sanne"]
+            "text": "Dr. Lukas Vogel",
+            "family": "Vogel",
+            "given": ["Lukas"],
+            "prefix": ["Dr."]
           }
         ],
-        "gender": "female"
+        "gender": "male"
       }
     },
     {
