@@ -52,6 +52,16 @@ export function keyPath(n: SpeNumber): string {
 }
 
 /**
+ * The Trustee resource that holds an SPE's Bolt server key (ADR-100
+ * decision 3), released under the extract key's rule
+ * (trustee/policies/resource-azure.rego.tmpl), so only an attested workspace
+ * of the permit can present the workspace's certificate.
+ */
+export function tlsKeyPath(n: SpeNumber): string {
+  return `default/spe-${n}/tls-key`;
+}
+
+/**
  * The half of the eligible patients an SPE holds. `sorted` is already in
  * the hub's order; floor(n / 2) is Cypher's integer division, so an odd
  * count gives SPE-2 the extra patient, as seed-spe2.py did.

@@ -32,7 +32,9 @@ import {
 import { hostDataMatchesPolicy, inspectPlatform } from "./platform.js";
 import { policyHash, workloadFrom } from "./policy-hash.js";
 import { renderResourcePolicy } from "./trustee-policy.js";
-import { keyPath, speByNumber } from "./spes.js";
+import { settleBoltTls } from "./bolt-tls.js";
+import { keyPath, speByNumber, tlsKeyPath } from "./spes.js";
+import { provisionTlsKey } from "./tls-key.js";
 
 // ---------------------------------------------------------------------------
 // spe-loader: one image, the subcommands of ADR-068's extract and workspace
@@ -49,7 +51,13 @@ const USAGE = `spe-loader <command> [options]
   encrypt --in <file.jsonl> --out <file.enc>         seal it under a new key and put the key into Trustee
   extract --spe <1|2> --out <file.enc> [--record-permit]
                                                      export + encrypt in memory: no plaintext on disk
+  tls-key --spe <1|2> --fqdn <name> --csr-out <file.csr> [--rekey]
+                                                     a new Bolt TLS key into Trustee (default/spe-<n>/tls-key),
+                                                     only its signing request out; kept when <file.csr> exists
   unlock  --spe <1|2> --in <file.enc> --work <dir>   attest, fetch the key, decrypt into <dir> (init container)
+          [--bolt-tls <dir> --bolt-cert <public.crt>]
+                                                     also fetch the TLS key and write Neo4j's Bolt directory;
+                                                     no key: a throwaway one and no data (ADR-105)
   ingest  --spe <1|2> --work <dir> [--stay]          load what unlock left into the workspace; --stay keeps
                                                      running until SIGTERM (ACI sidecar), without it a one-shot
   load    --spe <1|2> --in <file.enc>                unlock + ingest (compose one-shot)
@@ -216,6 +224,11 @@ async function main(): Promise<number> {
       "attestation-policy": { type: "string" },
       "reference-values": { type: "string" },
       stay: { type: "boolean", default: false },
+      fqdn: { type: "string" },
+      "csr-out": { type: "string" },
+      rekey: { type: "boolean", default: false },
+      "bolt-tls": { type: "string" },
+      "bolt-cert": { type: "string" },
     },
     allowPositionals: false,
   });
@@ -387,10 +400,39 @@ async function main(): Promise<number> {
       log(`sealed ${header.speId}'s extract to ${values.out}`);
       return 0;
     }
+    case "tls-key": {
+      // ADR-105 decision 1: run in the Trustee admin job, never on a laptop.
+      const spe = speByNumber(String(values.spe));
+      const fqdn = values.fqdn as string | undefined;
+      const csrOut = values["csr-out"] as string | undefined;
+      if (!fqdn || !csrOut)
+        throw new Error("tls-key needs --fqdn <name> and --csr-out <file.csr>");
+      const admin = kbsAdmin({
+        url: trusteeUrl(),
+        adminTokenFile: adminToken(),
+        certFile: process.env.TRUSTEE_CERT_FILE,
+        binary: process.env.KBS_CLIENT,
+      });
+      await provisionTlsKey({
+        admin,
+        n: spe.n,
+        fqdn,
+        csrOut,
+        rekey: Boolean(values.rekey),
+        withTrustee: (call) => withTrustee(call),
+        log,
+      });
+      return 0;
+    }
     case "unlock":
     case "load": {
       const spe = speByNumber(String(values.spe));
       if (!values.in) throw new Error(`${command} needs --in <file.enc>`);
+      const boltDir = values["bolt-tls"] as string | undefined;
+      if (boltDir && command !== "unlock")
+        throw new Error("--bolt-tls is for unlock (the ACI init container)");
+      if (boltDir && !values["bolt-cert"])
+        throw new Error("--bolt-tls needs --bolt-cert <public.crt>");
       const envelope = readFileSync(values.in as string);
       const platform = inspectPlatform(process.env, log);
       const kbs = kbsClient({
@@ -405,10 +447,26 @@ async function main(): Promise<number> {
           spe,
           attempts: Number(env("TRUSTEE_ATTEMPTS", "40")),
           intervalMs: Number(env("TRUSTEE_INTERVAL_MS", "15000")),
+          // ADR-105: the Bolt key in the same session, only for a workspace
+          // that serves Bolt with TLS (ACI); compose speaks plain Bolt.
+          ...(boltDir ? { tlsKeyPath: tlsKeyPath(spe.n) } : {}),
           log,
         });
       } finally {
         kbs.close();
+      }
+      if (boltDir) {
+        // Before anything else is written: with no key, no data either.
+        const settled = settleBoltTls(result, {
+          dir: boltDir,
+          certificateFile: values["bolt-cert"] as string,
+          log,
+        });
+        result = {
+          outcome: settled.outcome,
+          plaintext: settled.plaintext,
+          tlsKey: null,
+        };
       }
       const a = result.outcome.attestation;
       const matches = hostDataMatchesPolicy(
@@ -445,7 +503,9 @@ async function main(): Promise<number> {
             ? "unlocked; the sidecar loads it"
             : `refused: ${result.outcome.reason}`,
         );
-        // 0 either way: the pod must start so the refusal can be recorded and read.
+        // 0 either way: the group must start, so spe-ingest records the
+        // refusal in the workspace; the proxy, which cannot read a workspace
+        // that has no key, records it as unattested (ADR-105 decision 3).
         return 0;
       }
       return runIngest(spe.n, result.outcome, result.plaintext, false);
