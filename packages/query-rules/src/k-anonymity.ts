@@ -91,6 +91,109 @@ export function withheldRowLevel(k: number): KOutcome {
 
 const isError = (row: Row) => row._error !== undefined;
 
+/**
+ * A Neo4j driver Integer, by shape, so this package needs no driver: the
+ * proxy converts only a record's top-level values, and a count inside a map
+ * or a list arrives as an object the mask would not see as a number.
+ */
+function isDriverInteger(
+  v: unknown,
+): v is { toNumber(): number; inSafeRange(): boolean; toString(): string } {
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    typeof (v as { toNumber?: unknown }).toNumber === "function" &&
+    typeof (v as { inSafeRange?: unknown }).inSafeRange === "function" &&
+    typeof (v as { low?: unknown }).low === "number" &&
+    typeof (v as { high?: unknown }).high === "number"
+  );
+}
+
+const isPlainMap = (v: unknown): v is Row =>
+  typeof v === "object" &&
+  v !== null &&
+  !Array.isArray(v) &&
+  Object.getPrototypeOf(v) === Object.prototype;
+
+/** A value with every driver Integer, at any depth, made a number. */
+export function plainValue(v: unknown): unknown {
+  if (isDriverInteger(v)) return v.inSafeRange() ? v.toNumber() : v.toString();
+  if (Array.isArray(v)) return v.map(plainValue);
+  if (isPlainMap(v)) {
+    const out: Row = {};
+    for (const [key, x] of Object.entries(v)) out[key] = plainValue(x);
+    return out;
+  }
+  return v;
+}
+
+/** One text per value, the same for equal values at any depth, key order aside. */
+function canonical(v: unknown): string {
+  const p = plainValue(v);
+  const walk = (x: unknown): unknown => {
+    if (Array.isArray(x)) return x.map(walk);
+    if (isPlainMap(x)) {
+      const out: Row = {};
+      for (const key of Object.keys(x).sort()) out[key] = walk(x[key]);
+      return out;
+    }
+    return x;
+  };
+  return JSON.stringify(walk(p)) ?? "undefined";
+}
+
+const isSmallCount = (v: unknown, k: number) =>
+  typeof v === "number" && Number.isInteger(v) && v > 0 && v < k;
+
+/**
+ * Masks the counts below k in one value. A map is masked key by key, as a
+ * row is (a score is left, a share goes when a count beside it went); a
+ * list's elements are masked under the list's own key. Returns the masked
+ * value and the number of counts masked.
+ */
+function maskValue(
+  key: string,
+  v: unknown,
+  k: number,
+): { value: unknown; masked: number } {
+  if (SCORE_KEY.test(key)) return { value: v, masked: 0 };
+  if (isSmallCount(v, k)) return { value: `<${k}`, masked: 1 };
+  if (Array.isArray(v)) {
+    let masked = 0;
+    const value = v.map((x) => {
+      const out = maskValue(key, x, k);
+      masked += out.masked;
+      return out.value;
+    });
+    return { value, masked };
+  }
+  if (isPlainMap(v)) {
+    const out = maskMap(v, k);
+    return { value: out.map, masked: out.masked };
+  }
+  return { value: v, masked: 0 };
+}
+
+function maskMap(map: Row, k: number): { map: Row; masked: number } {
+  let masked = 0;
+  const out: Row = {};
+  for (const [key, v] of Object.entries(map)) {
+    if (key === "_source") {
+      out[key] = v;
+      continue;
+    }
+    const m = maskValue(key, v, k);
+    masked += m.masked;
+    out[key] = m.value;
+  }
+  if (masked > 0) {
+    for (const [key, v] of Object.entries(map)) {
+      if (typeof v === "number" && SHARE_KEY.test(key)) out[key] = `<${k}`;
+    }
+  }
+  return { map: out, masked };
+}
+
 export function suppressSmallGroups(
   contributions: Contribution[],
   k: number,
@@ -104,9 +207,13 @@ export function suppressSmallGroups(
       if (key !== "_source" && key !== "_error") keys.add(key);
     }),
   );
+  // A map or a list compares by its contents: as `${...}` every map was
+  // "[object Object]", so k different persons returned as maps made one
+  // group of k and passed.
   const groupKey = (row: Row) =>
     Array.from(keys)
-      .map((key) => `${key}=${row[key]}`)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}=${canonical(row[key])}`)
       .join("|");
   const groups = new Map<string, Row[]>();
   rows.forEach((row) => {
@@ -139,24 +246,13 @@ export function suppressSmallGroups(
 
 export function suppressSmallCells(rows: Row[], k: number): KOutcome {
   let filtered = 0;
+  // Counts are found at any depth: `RETURN {n: count(p)}` and
+  // `RETURN collect(n)` put them in a map or a list, which the mask used to
+  // pass whole.
   const masked = rows.map((row) => {
-    const small = Object.entries(row).filter(
-      ([key, v]) =>
-        key !== "_source" &&
-        !SCORE_KEY.test(key) &&
-        typeof v === "number" &&
-        Number.isInteger(v) &&
-        v > 0 &&
-        v < k,
-    );
-    if (small.length === 0) return row;
-    filtered += small.length;
-    const out: Row = { ...row };
-    for (const [key] of small) out[key] = `<${k}`;
-    for (const [key, v] of Object.entries(row)) {
-      if (typeof v === "number" && SHARE_KEY.test(key)) out[key] = `<${k}`;
-    }
-    return out;
+    const out = maskMap(plainValue(row) as Row, k);
+    filtered += out.masked;
+    return out.map;
   });
   return {
     rows: masked,
