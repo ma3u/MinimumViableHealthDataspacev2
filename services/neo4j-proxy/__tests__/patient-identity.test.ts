@@ -76,3 +76,111 @@ describe("revealsPatientIdentity", () => {
     expect(blocked).toEqual(["patient_journey"]);
   });
 });
+
+// #1236: the same rule on the SPE paths, where a count masks a small group but
+// not the key it groups by.
+const { patientIdentityRead, readsPersonData, anonymiseAnswer } = await import(
+  "@health-dataspace/query-rules"
+);
+
+describe("a query about persons without their label (#1236)", () => {
+  it("is still masked", () => {
+    const cypher =
+      "MATCH (n)-[:HAS_CONDITION]->(c:Condition) RETURN c.display AS condition, count(DISTINCT n) AS n";
+    expect(readsPersonData(cypher)).toBe(true);
+    const out = anonymiseAnswer(
+      cypher,
+      [{ source: "SPE-1", records: [{ condition: "rare", n: 2 }] }],
+      5,
+    );
+    expect(out.rows[0].n).toBe("<5");
+  });
+
+  it("is found by a property only a person has", () => {
+    expect(
+      readsPersonData("MATCH (n) WHERE n.yearOfBirth < 1950 RETURN count(n)"),
+    ).toBe(true);
+    expect(readsPersonData("MATCH (d:HealthDataset) RETURN count(d)")).toBe(
+      false,
+    );
+  });
+});
+
+describe("patient identity, as a key beside a count (#1236)", () => {
+  it.each([
+    ["a name beside a count", "MATCH (p:Patient) RETURN p.name, count(*)"],
+    [
+      "the opt-out rewrite's label expression",
+      "MATCH (p:(Patient)&!OptedOut) RETURN p.name AS who, count(*) AS n",
+    ],
+    [
+      "a label in a WHERE",
+      "MATCH (p) WHERE p:Patient RETURN p.city AS c, count(*) AS n",
+    ],
+    [
+      "a label compared as text",
+      "MATCH (x) WHERE 'Patient' IN labels(x) RETURN x.name, count(*)",
+    ],
+    [
+      "a patient found by their records",
+      "MATCH (x)-[:HAS_CONDITION]->(c:Condition) RETURN x.name, count(c)",
+    ],
+    [
+      "the other way round",
+      "MATCH (c:Condition)<-[:HAS_CONDITION]-(x) RETURN x.family, count(c)",
+    ],
+    [
+      "an OMOP person id",
+      "MATCH (op:OMOPPerson) RETURN op.personId AS id, count(*) AS n",
+    ],
+    [
+      "a record id",
+      "MATCH (p:Patient)-[:HAS_CONDITION]->(c) RETURN elementId(p), count(c)",
+    ],
+    [
+      "both ends of MAPPED_TO",
+      "MATCH (a)-[:MAPPED_TO]->(b) RETURN b.personId, count(*)",
+    ],
+  ])("refuses %s", (_what, cypher) => {
+    expect(patientIdentityRead(cypher)).not.toBeNull();
+  });
+
+  it("names the variable and what is read", () => {
+    expect(
+      patientIdentityRead("MATCH (p:Patient) RETURN p.name, count(*)"),
+    ).toBe("p.name says who a patient is");
+  });
+
+  it("on the SPE paths, a node with no label may be a patient", () => {
+    const cypher = "MATCH (n) RETURN n.name AS name, count(*) AS c";
+    expect(patientIdentityRead(cypher)).toBeNull();
+    expect(
+      patientIdentityRead(cypher, { unlabelledAsPerson: true }),
+    ).not.toBeNull();
+  });
+
+  it("CALL (r) { } imports a variable, it is not a node", () => {
+    expect(
+      patientIdentityRead(
+        "UNWIND $rows AS r CALL (r) { MATCH (c:Condition {code: r.code}) RETURN count(c) AS n } RETURN r.code AS code, n",
+        { unlabelledAsPerson: true },
+      ),
+    ).toBeNull();
+  });
+
+  it("the end of a clinical relationship is a record, not a patient", () => {
+    expect(
+      patientIdentityRead(
+        "MATCH (p:Patient)-[:HAS_CONDITION]->(c) RETURN c.name AS condition, count(DISTINCT p) AS n",
+        { unlabelledAsPerson: true },
+      ),
+    ).toBeNull();
+  });
+
+  it("lets every template but the patient journey through, across SPEs too", () => {
+    const blocked = QUERY_TEMPLATES.filter((t) =>
+      revealsPatientIdentity(t.cypher, { unlabelledAsPerson: true }),
+    ).map((t) => t.name);
+    expect(blocked).toEqual(["patient_journey"]);
+  });
+});

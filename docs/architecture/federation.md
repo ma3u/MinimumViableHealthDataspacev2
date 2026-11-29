@@ -125,6 +125,14 @@ n WHERE n = 3`) is refused as well; filtering on a count per person
   (`WITH p, count(c) AS n WHERE n > 2`) is not. The answer is a 403 with the
   column and the reason; a refused shape that reaches the mask anyway is
   withheld as `"disguised_count"`.
+- Who a patient is never leaves, as a key beside a count either: the mask
+  hides `count: 1`, not the name next to it. `/federated/query`, a federated
+  `/nlq` and each workspace's gateway refuse a query that reads a patient's
+  name, address, record id (`personId`, `id(p)`, `elementId(p)`), returns a
+  birth date or the node itself (`packages/query-rules/src/patient-identity.ts`).
+  A patient is found by label, by label expression, by a clinical
+  relationship (`(n)-[:HAS_CONDITION]->`), and, in a workspace, any node
+  with no label may be one.
 - A row-level answer about persons is not asked of a federation (rule 3);
   from one SPE it keeps the earlier group rule (`suppressSmallGroups`).
 

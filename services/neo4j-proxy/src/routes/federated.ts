@@ -14,7 +14,11 @@ import {
   auditPermits,
   auditUnavailable,
 } from "../audit-chain.js";
-import { refusedAnswer, refusedCypher } from "@health-dataspace/query-rules";
+import {
+  patientIdentityRead,
+  refusedAnswer,
+  refusedCypher,
+} from "@health-dataspace/query-rules";
 import { logger } from "../logger.js";
 import {
   combineCounts,
@@ -167,6 +171,25 @@ app.post(
           federationQueryId,
         );
         res.status(403).json({ error: `Query blocked: ${disguised}` });
+        return;
+      }
+      // Who a patient is never leaves a federation (#475, #1236): a count
+      // masks a small group, not the name it groups by. A workspace holds
+      // patients, so a node with no label counts as one.
+      const identity = patientIdentityRead(cypher, {
+        unlabelledAsPerson: true,
+      });
+      if (identity) {
+        await auditFederatedRefusal(
+          callerId,
+          cypher,
+          `patient identity (#475): ${identity}`,
+          auditPermits(scope),
+          federationQueryId,
+        );
+        res.status(403).json({
+          error: `Query blocked: ${identity}. Research questions are answered with counts and clinical values, not with who a patient is.`,
+        });
         return;
       }
 

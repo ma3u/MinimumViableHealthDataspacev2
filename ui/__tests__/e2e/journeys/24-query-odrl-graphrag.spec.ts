@@ -792,12 +792,13 @@ test.describe("D · Federated Search with Policy Scoping", () => {
   });
 
   test("J365 federated results include _policyId tag", async () => {
-    // After 24d implementation, results will include _policyId
+    // After 24d implementation, results will include _policyId. A name is
+    // refused on this endpoint (#475, #1236), so the question is a count.
     const r = await proxyFetch("/federated/query", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        cypher: "MATCH (p:Patient) RETURN p.name AS name LIMIT 5",
+        cypher: "MATCH (p:Patient) RETURN p.gender AS gender, count(*) AS n",
       }),
     });
     expect(r.ok).toBe(true);
@@ -936,7 +937,8 @@ test.describe("D · Federated Search with Policy Scoping", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        cypher: "MATCH (p:Patient) RETURN p LIMIT 5",
+        // the node itself is refused here (#475, #1236): ask for a count
+        cypher: "MATCH (p:Patient) RETURN count(p) AS n",
       }),
     });
     expect(r.ok).toBe(true);

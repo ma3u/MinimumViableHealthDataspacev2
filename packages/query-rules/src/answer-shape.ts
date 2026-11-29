@@ -64,7 +64,7 @@ const AGGREGATE_CALL =
 const COUNT_SUBQUERY = /(?<![\w.$])count\s*\{/i;
 
 /** Strings and comments out of the way, so `'count('` is not a count. */
-function scrub(cypher: string): string {
+export function scrub(cypher: string): string {
   let out = "";
   let i = 0;
   while (i < cypher.length) {
@@ -558,6 +558,21 @@ function shapeOfPart(part: string, persons: Set<string>): AnswerShape {
       };
   }
   return { kind: "aggregate", derived: pending.map((d) => d.column) };
+}
+
+/**
+ * The body of the final RETURN of each part of a query (a UNION has several),
+ * of text already scrubbed: what reaches the caller. A RETURN inside a
+ * CALL { } sub-query feeds the outer query and is not one of them.
+ */
+export function finalReturnBodies(text: string): string[] {
+  return unionParts(text).map((part) => {
+    const projs = projections(part);
+    const last = projs
+      .map((p) => p.clause === "RETURN" && p.depth === 0)
+      .lastIndexOf(true);
+    return last < 0 ? "" : projs[last].body;
+  });
 }
 
 export function answerShape(cypher: string): AnswerShape {
