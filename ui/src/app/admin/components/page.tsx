@@ -8,6 +8,7 @@ import { ClusterResourceBanner } from "./_components/ClusterResourceBanner";
 import { ComponentRow } from "./_components/ComponentRow";
 import { CostEstimatorPanel } from "./_components/CostEstimatorPanel";
 import { CriticalBanner } from "./_components/CriticalBanner";
+import { AttentionPanel } from "./_components/AttentionPanel";
 import { ManagedServicesSection } from "./_components/ManagedServicesSection";
 import { OperatorLinksPanel } from "./_components/OperatorLinksPanel";
 import { ParticipantTopologySection } from "./_components/ParticipantTopologySection";
@@ -51,7 +52,13 @@ export default function AdminComponentsPage() {
     fetchApi("/api/admin/components/managed")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: ManagedServicesResponse | null) => {
-        if (live && data && Array.isArray(data.services)) setManaged(data);
+        if (live && data && Array.isArray(data.services)) {
+          setManaged({
+            ...data,
+            certificates: data.certificates ?? [],
+            backups: data.backups ?? [],
+          });
+        }
       })
       .catch(() => {
         /* the section stays hidden */
@@ -265,6 +272,8 @@ export default function AdminComponentsPage() {
             )}
           </div>
         </div>
+
+        <AttentionPanel managed={managed} />
 
         <OperatorLinksPanel />
 

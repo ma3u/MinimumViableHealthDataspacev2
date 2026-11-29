@@ -198,5 +198,16 @@
   "EHDS Approval": "EHDS-goedkeuring",
   "Register (JSON-LD)": "Register (JSON-LD)",
   "Federation agreement": "Federatieovereenkomst",
-  "Tools and standards": "Hulpmiddelen en standaarden"
+  "Tools and standards": "Hulpmiddelen en standaarden",
+  "Request reassessment": "Herbeoordeling aanvragen",
+  "Flag the permit": "Vergunning melden",
+  "Renew": "Vernieuwen",
+  "Snooze": "Uitstellen",
+  "Approved permits of the holder:": "Goedgekeurde vergunningen van de houder:",
+  "Close the request": "Verzoek afsluiten",
+  "Credential requests from the operator": "Verzoeken van de beheerder over bewijsstukken",
+  "Expired or expiring attestations the access body decides on. Close each with what you decided; it goes on the audit trail.": "Verlopen of bijna verlopen attesten waarover de instantie voor toegang tot gezondheidsgegevens beslist. Sluit elk verzoek af met uw besluit; het wordt vastgelegd in de audittrail.",
+  "Only the access body closes a request": "Alleen de instantie voor toegang tot gezondheidsgegevens sluit een verzoek af",
+  "The request could not be closed": "Het verzoek kon niet worden afgesloten",
+  "What you decided": "Uw besluit"
 }

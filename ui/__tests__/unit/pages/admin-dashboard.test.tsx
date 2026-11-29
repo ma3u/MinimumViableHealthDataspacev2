@@ -41,6 +41,8 @@ function setupMocks(opts?: {
   tenantsOk?: boolean;
   policies?: unknown;
   policiesOk?: boolean;
+  topology?: unknown;
+  audit?: unknown;
 }) {
   mockFetchApi.mockImplementation((url: string) => {
     if (url === "/api/admin/tenants") {
@@ -49,9 +51,30 @@ function setupMocks(opts?: {
     if (url === "/api/admin/policies") {
       return mockResponse(opts?.policies ?? {}, opts?.policiesOk ?? true);
     }
+    if (url === "/api/admin/components/topology") {
+      return mockResponse(opts?.topology ?? {});
+    }
+    if (url === "/api/admin/audit") {
+      return mockResponse(opts?.audit ?? {});
+    }
     return mockResponse({});
   });
 }
+
+const TOPOLOGY = (down: number) => ({
+  participants: [
+    {
+      components: [
+        { container: "mvhd-controlplane", severity: "healthy" },
+        { container: "mvhd-siglet", severity: "healthy" },
+      ],
+    },
+  ],
+  infrastructure: [
+    { container: "mvhd-neo4j", severity: down > 0 ? "critical" : "healthy" },
+    { container: "mvhd-ui", severity: "healthy" },
+  ],
+});
 
 const SUMMARY = {
   totalTenants: 3,
@@ -243,9 +266,14 @@ describe("AdminDashboard", () => {
     render(<AdminDashboard />);
 
     await waitFor(() => {
-      // Quick ops grid contains Deploy Patch, Flush Cache, Audit Logs, Test Latency
-      expect(screen.getByText("Deploy Patch")).toBeInTheDocument();
-      expect(screen.getByText("Flush Cache")).toBeInTheDocument();
+      // Quick ops go where they say; none pretends to deploy or flush.
+      expect(screen.getByText("Attestation")).toBeInTheDocument();
+      expect(screen.getByText("Grafana").closest("a")).toHaveAttribute(
+        "href",
+        "https://grafana.ehds.mabu.red/d/mvhd-ehds-audit/ehds-audit-trail",
+      );
+      expect(screen.queryByText("Deploy Patch")).not.toBeInTheDocument();
+      expect(screen.queryByText("Flush Cache")).not.toBeInTheDocument();
       // Bottom cards link to compliance and components
       expect(screen.getByText("EDC Components")).toBeInTheDocument();
       expect(screen.getByText("GDPR Compliance Check")).toBeInTheDocument();
@@ -402,13 +430,86 @@ describe("AdminDashboard", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders system status badge", async () => {
+  it("says all components are up when the topology says so", async () => {
+    setupMocks({ tenants: { summary: SUMMARY }, topology: TOPOLOGY(0) });
+    render(<AdminDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("health-badge")).toHaveTextContent(
+        "All 4 components up",
+      );
+    });
+    expect(screen.queryByText("SYSTEMS NOMINAL")).not.toBeInTheDocument();
+  });
+
+  it("says how many are down, never nominal, when one is", async () => {
+    setupMocks({ tenants: { summary: SUMMARY }, topology: TOPOLOGY(1) });
+    render(<AdminDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("health-badge")).toHaveTextContent(
+        "1 of 4 components down",
+      );
+    });
+  });
+
+  it("does not call it all up while one component is unknown", async () => {
+    const topology = TOPOLOGY(0);
+    topology.infrastructure[1].severity = "unknown";
+    setupMocks({ tenants: { summary: SUMMARY }, topology });
+    render(<AdminDashboard />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("health-badge")).toHaveTextContent(
+        "3 of 4 components up",
+      );
+    });
+  });
+
+  it("says it does not know when the topology is missing", async () => {
     setupMocks({ tenants: { summary: SUMMARY } });
     render(<AdminDashboard />);
 
     await waitFor(() => {
-      expect(screen.getByText("SYSTEMS NOMINAL")).toBeInTheDocument();
+      expect(screen.getByTestId("health-badge")).toHaveTextContent(
+        "Component health unknown",
+      );
     });
+  });
+
+  it("shows the audit trail's newest events, not invented ones", async () => {
+    setupMocks({
+      tenants: { summary: SUMMARY },
+      audit: {
+        transfers: [
+          {
+            timestamp: "2026-03-10T08:00:00Z",
+            providerName: "AlphaKlinik Berlin",
+            consumerName: "PharmaCo Research AG",
+            asset: "T2D cohort",
+            status: "COMPLETED",
+          },
+        ],
+        speEvents: [
+          {
+            recorded: "2026-10-30T09:12:31Z",
+            eventType: "spe.federated_query",
+            speId: "SPE-1",
+            outcome: "success",
+          },
+        ],
+      },
+    });
+    render(<AdminDashboard />);
+
+    const feed = await screen.findByTestId("admin-activity");
+    const titles = [...feed.querySelectorAll("p.font-bold")].map(
+      (p) => p.textContent,
+    );
+    expect(titles).toEqual(["spe.federated_query", "T2D cohort"]);
+    expect(
+      screen.queryByText("DDoS attempt mitigated"),
+    ).not.toBeInTheDocument();
   });
 
   /* ─── 11. Quick-link descriptions ─── */
@@ -429,7 +530,7 @@ describe("AdminDashboard", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Next automated audit scheduled/),
+        screen.getByText(/against the EHDS and GDPR requirements/),
       ).toBeInTheDocument();
     });
   });

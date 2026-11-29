@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { effectiveStatus } from "@/lib/credential-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +62,15 @@ export async function GET() {
      ORDER BY p.name, vc.credentialType`,
     );
 
-    return NextResponse.json({ credentials });
+    // The stored status is what was true at issuance; past expiresAt the
+    // credential is expired whatever the graph says.
+    const now = new Date();
+    return NextResponse.json({
+      credentials: credentials.map((c) => ({
+        ...c,
+        status: effectiveStatus(c.status, c.expiresAt, now),
+      })),
+    });
   } catch (err) {
     console.error("GET /api/credentials error:", err);
     return NextResponse.json({ error: "Neo4j unavailable" }, { status: 502 });

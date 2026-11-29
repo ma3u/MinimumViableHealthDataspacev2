@@ -19,7 +19,12 @@ export interface AdminAuditRecord {
     | "permit-revoke"
     | "request-decision"
     | "spe-import"
-    | "import-review";
+    | "import-review"
+    | "credential-reassess"
+    | "credential-flag-permit"
+    | "credential-renew"
+    | "credential-snooze"
+    | "credential-request-close";
   outcome: "success" | "failure" | "refused";
   actorId: string;
   actorRole: string;

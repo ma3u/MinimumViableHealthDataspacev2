@@ -40,6 +40,21 @@ describe("TopoComponentCard", () => {
     expect(screen.getByText("Broken")).toBeInTheDocument();
   });
 
+  it("does not call a busy app broken: a warning is load, not a fault", () => {
+    render(
+      <TopoComponentCard
+        comp={{
+          ...listed("warning"),
+          name: "Neo4j",
+          container: "health-dataspace-neo4j",
+          status: "running",
+          cpu: 196,
+        }}
+      />,
+    );
+    expect(screen.queryByText("Broken")).not.toBeInTheDocument();
+  });
+
   it("does not call siglet broken while its status is unknown: it is not listed", () => {
     render(
       <TopoComponentCard

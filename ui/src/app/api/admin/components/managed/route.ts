@@ -13,6 +13,8 @@ import {
   MANAGED_SERVICE_NAMES as N,
   managedStatus,
   portalUrl,
+  type BackupInfo,
+  type CertificateInfo,
   type FileShare,
   type ManagedService,
   type ManagedServicesResponse,
@@ -30,7 +32,28 @@ const CACHE_TTL_MS = 60_000;
 const SHOWN_ELSEWHERE = new Set([
   "microsoft.app/containerapps",
   "microsoft.containerinstance/containergroups",
+  // Read through their environment, into the certificate list.
+  "microsoft.app/managedenvironments/managedcertificates",
+  "microsoft.app/managedenvironments/certificates",
 ]);
+
+/**
+ * The graph has no backup: Neo4j Community has no online backup, and no job
+ * dumps it. The seeds rebuild the clinical data, but the audit chain
+ * (AuditChain, AuditEvent; EHDS Art. 50 evidence) lives only there.
+ */
+const NEO4J_BACKUP: BackupInfo = {
+  target: "Neo4j (mvhd-neo4j)",
+  configured: false,
+  note: "no backup job; the seeds rebuild the clinical graph, not the audit chain",
+};
+
+interface Collected {
+  shares: FileShare[];
+  certificates: CertificateInfo[];
+  backups: BackupInfo[];
+  warnings: string[];
+}
 
 type Props = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -60,8 +83,7 @@ function base(
 /** Reads what the generic list leaves out; one provider failing spares the rest. */
 async function describe(
   r: ArmResource,
-  shares: FileShare[],
-  warnings: string[],
+  { shares, certificates, backups, warnings }: Collected,
 ): Promise<ManagedService | null> {
   const type = r.type.toLowerCase();
   if (SHOWN_ELSEWHERE.has(type)) return null;
@@ -73,11 +95,25 @@ async function describe(
         const p = obj(full.properties);
         const s = base(full, N.postgres, "data", str(p.state));
         s.sku = full.sku?.name ?? s.sku;
+        const b = obj(p.backup);
+        const retention = num(b.backupRetentionDays);
+        const earliest = str(b.earliestRestoreDate);
         s.details = [
           `PostgreSQL ${str(p.version)}`,
           `${num(obj(p.storage).storageSizeGB) ?? "?"} GB storage`,
+          retention === undefined ? "" : `backups kept ${retention} days`,
           "Keycloak, EDC, Vault and the CFM",
-        ];
+        ].filter(Boolean);
+        backups.push({
+          target: `PostgreSQL (${full.name})`,
+          configured: retention !== undefined,
+          retentionDays: retention,
+          earliestRestore: earliest || undefined,
+          note:
+            str(b.geoRedundantBackup) === "Enabled"
+              ? "automatic, geo-redundant"
+              : "automatic, same region",
+        });
         s.billing = "office";
         s.adr = "ADR-041";
         return s;
@@ -160,8 +196,33 @@ async function describe(
         s.billing = "usage";
         return s;
       }
-      case "microsoft.app/managedenvironments":
+      case "microsoft.app/managedenvironments": {
+        // The custom domains' certificates: ACA's managed ones renew
+        // themselves, uploaded ones do not; both are listed with their end.
+        for (const [child, kind] of [
+          ["managedCertificates", "managed"],
+          ["certificates", "uploaded"],
+        ] as const) {
+          try {
+            for (const c of await listArmChildren(r.id, child, "2024-03-01")) {
+              const p = obj(c.properties);
+              const expires = str(p.expirationDate);
+              if (!expires) continue;
+              certificates.push({
+                name: c.name,
+                subject: str(p.subjectName) || str(p.subjectNameStr) || c.name,
+                expires,
+                kind,
+              });
+            }
+          } catch (err) {
+            warnings.push(
+              `${child} of ${r.name}: ${String(err).slice(0, 200)}`,
+            );
+          }
+        }
         return base(r, N.environment, "platform", listed);
+      }
       case "microsoft.app/jobs": {
         const full = await getArmResource(r.id, "2024-03-01");
         const c = obj(obj(full.properties).configuration);
@@ -216,6 +277,8 @@ async function buildManagedResponse(): Promise<ManagedServicesResponse> {
       deploymentTarget: isAzureDeployment() ? "azure" : "docker",
       services: [],
       fileShares: [],
+      certificates: [],
+      backups: [],
       warnings: [],
     };
   }
@@ -231,14 +294,26 @@ async function buildManagedResponse(): Promise<ManagedServicesResponse> {
       resourceGroup,
       services: [],
       fileShares: [],
+      certificates: [],
+      backups: [],
       warnings: [`ARM list of ${resourceGroup}: ${String(err)}`],
     };
   }
 
-  const fileShares: FileShare[] = [];
+  const collected: Collected = {
+    shares: [],
+    certificates: [],
+    backups: [],
+    warnings,
+  };
   const services = (
-    await Promise.all(resources.map((r) => describe(r, fileShares, warnings)))
+    await Promise.all(resources.map((r) => describe(r, collected)))
   ).filter((s): s is ManagedService => s !== null);
+  const fileShares = collected.shares;
+  const certificates = collected.certificates.sort((a, b) =>
+    a.expires.localeCompare(b.expires),
+  );
+  const backups = [...collected.backups, NEO4J_BACKUP];
 
   services.sort(
     (a, b) =>
@@ -255,6 +330,8 @@ async function buildManagedResponse(): Promise<ManagedServicesResponse> {
     resourceGroup,
     services,
     fileShares,
+    certificates,
+    backups,
     warnings,
   };
 }

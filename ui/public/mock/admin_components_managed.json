@@ -31,6 +31,7 @@
       "details": [
         "PostgreSQL 16",
         "32 GB storage",
+        "backups kept 7 days",
         "Keycloak, EDC, Vault and the CFM"
       ],
       "billing": "office",
@@ -188,6 +189,40 @@
     {
       "name": "vault-data",
       "quotaGiB": 2
+    }
+  ],
+  "certificates": [
+    {
+      "name": "auth-ehds-mabu-red",
+      "subject": "auth.ehds.mabu.red",
+      "expires": "2026-12-12T09:14:00Z",
+      "kind": "managed"
+    },
+    {
+      "name": "ehds-mabu-red",
+      "subject": "ehds.mabu.red",
+      "expires": "2027-02-03T11:02:00Z",
+      "kind": "managed"
+    },
+    {
+      "name": "grafana-ehds-mabu-red",
+      "subject": "grafana.ehds.mabu.red",
+      "expires": "2027-02-20T08:40:00Z",
+      "kind": "managed"
+    }
+  ],
+  "backups": [
+    {
+      "target": "PostgreSQL (mvhd-pg-b53a0449)",
+      "configured": true,
+      "retentionDays": 7,
+      "earliestRestore": "2026-11-22T06:17:00Z",
+      "note": "automatic, same region"
+    },
+    {
+      "target": "Neo4j (mvhd-neo4j)",
+      "configured": false,
+      "note": "no backup job; the seeds rebuild the clinical graph, not the audit chain"
     }
   ],
   "warnings": []

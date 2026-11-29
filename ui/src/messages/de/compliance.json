@@ -198,5 +198,16 @@
   "EHDS Approval": "EHDS-Genehmigung",
   "Register (JSON-LD)": "Register (JSON-LD)",
   "Federation agreement": "Föderationsvereinbarung",
-  "Tools and standards": "Werkzeuge und Standards"
+  "Tools and standards": "Werkzeuge und Standards",
+  "Request reassessment": "Neubewertung anfordern",
+  "Flag the permit": "Genehmigung melden",
+  "Renew": "Erneuern",
+  "Snooze": "Zurückstellen",
+  "Approved permits of the holder:": "Genehmigte Datengenehmigungen des Inhabers:",
+  "Close the request": "Anfrage abschließen",
+  "Credential requests from the operator": "Nachweis-Anfragen des Betreibers",
+  "Expired or expiring attestations the access body decides on. Close each with what you decided; it goes on the audit trail.": "Abgelaufene oder bald ablaufende Nachweise, über die die Zugangsstelle entscheidet. Schließen Sie jede Anfrage mit Ihrer Entscheidung ab; sie wird im Audit-Trail festgehalten.",
+  "Only the access body closes a request": "Nur die Zugangsstelle schließt eine Anfrage ab",
+  "The request could not be closed": "Die Anfrage konnte nicht abgeschlossen werden",
+  "What you decided": "Ihre Entscheidung"
 }

@@ -26,6 +26,12 @@ export const ADMIN_EVENTS = [
   "request-decision",
   "spe-import",
   "import-review",
+  // Credential actions from the operator's attention list (#1344)
+  "credential-reassess",
+  "credential-flag-permit",
+  "credential-renew",
+  "credential-snooze",
+  "credential-request-close",
 ] as const;
 export type AdminEvent = (typeof ADMIN_EVENTS)[number];
 
@@ -37,6 +43,11 @@ const ACTION: Record<AdminEvent, "C" | "U" | "E"> = {
   "request-decision": "U",
   "spe-import": "C",
   "import-review": "U",
+  "credential-reassess": "C",
+  "credential-flag-permit": "C",
+  "credential-renew": "E",
+  "credential-snooze": "U",
+  "credential-request-close": "U",
 };
 
 export interface AdminAuditInput {
@@ -46,7 +57,7 @@ export interface AdminAuditInput {
   actorId: string;
   /** EDC_ADMIN, HDAB_AUTHORITY, DATA_USER, DATA_HOLDER or system */
   actorRole: string;
-  /** What was acted on: "SPE-1", a permit id, a request id, an import id. */
+  /** What was acted on: "SPE-1", a permit id, a request id, an import id, a credential id. */
   target: string;
   /** A short value that says what happened, e.g. "APPROVED" or "SPE-2". */
   detail?: string;

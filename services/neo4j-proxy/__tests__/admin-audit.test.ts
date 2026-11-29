@@ -32,6 +32,38 @@ describe("admin audit events (#1236, draft SPE act Art. 16(3)(c), (f))", () => {
     ).toBeNull();
   });
 
+  it("accepts the credential actions from the operator's attention list (#1344)", () => {
+    for (const event of [
+      "credential-reassess",
+      "credential-flag-permit",
+      "credential-renew",
+      "credential-snooze",
+      "credential-request-close",
+    ]) {
+      expect(
+        adminAuditInput({
+          event,
+          outcome: "success",
+          actorId: "edcadmin",
+          actorRole: "EDC_ADMIN",
+          target: "vc:data-quality-label:clinic-lmc",
+        }),
+      ).toMatchObject({ event });
+    }
+    expect(
+      buildAdminAuditEvent(
+        {
+          event: "credential-renew",
+          outcome: "success",
+          actorId: "edcadmin",
+          actorRole: "EDC_ADMIN",
+          target: "vc:membership:lmc",
+        },
+        { id: "a1", recorded: "2026-11-29T12:00:00Z" },
+      ).action,
+    ).toBe("E");
+  });
+
   it("writes a FHIR AuditEvent naming who acted on what, and nothing else", () => {
     const r = buildAdminAuditEvent(
       {

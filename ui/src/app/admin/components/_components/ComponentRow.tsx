@@ -5,6 +5,14 @@ import { Sparkline } from "./Sparkline";
 import { StatusBadge } from "./StatusBadge";
 import type { ComponentInfo, HistoryEntry } from "./types";
 
+/** "acr.azurecr.io/mvhd/ui:9f3c2a1" → "ui:9f3c2a1"; a digest is shortened. */
+export function imageTag(image: string | undefined): string | undefined {
+  if (!image) return undefined;
+  const last = image.split("/").pop() ?? image;
+  const at = last.indexOf("@sha256:");
+  return at >= 0 ? `${last.slice(0, at)}@${last.slice(at + 8, at + 20)}` : last;
+}
+
 export function ComponentRow({
   comp,
   history,
@@ -23,6 +31,14 @@ export function ComponentRow({
           {comp.component}
           <InfoPopover name={comp.component} />
         </span>
+        {(comp.image || comp.revision) && (
+          <span
+            className="block text-[10px] font-mono font-normal text-(--text-secondary) truncate max-w-56"
+            title={[comp.image, comp.revision].filter(Boolean).join("\n")}
+          >
+            {imageTag(comp.image) ?? comp.revision}
+          </span>
+        )}
       </td>
       <td className="py-2.5 px-3">
         <StatusBadge status={comp.status} />

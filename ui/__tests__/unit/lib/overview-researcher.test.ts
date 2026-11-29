@@ -258,7 +258,7 @@ describe("buildResearcherView", () => {
         credentials: read("credentials").credentials.map(
           (c: { credentialId: string; expiresAt: string }) =>
             c.credentialId.includes("purpose")
-              ? { ...c, expiresAt: "2027-06-20T00:00:00Z" }
+              ? { ...c, expiresAt: "2027-06-20T00:00:00Z", status: "active" }
               : c,
         ),
         matrix: read("compliance").matrix.map((r: { consumerId: string }) =>

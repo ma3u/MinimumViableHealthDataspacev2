@@ -32,10 +32,12 @@ vi.mock("@/lib/edc", () => ({
 // test turns the Azure path on with vi.stubEnv.
 const mockListContainerApps = vi.fn();
 const mockAppMetrics = vi.fn();
+const mockArmResource = vi.fn();
 vi.mock("@/lib/azure-arm", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/azure-arm")>()),
   listContainerApps: (...args: unknown[]) => mockListContainerApps(...args),
   getContainerAppMetrics: (...args: unknown[]) => mockAppMetrics(...args),
+  getArmResource: (...args: unknown[]) => mockArmResource(...args),
 }));
 
 const mockRunQuery = vi.fn();
@@ -761,6 +763,38 @@ describe("on Azure Container Apps", () => {
     ]);
     const data = await (await GET()).json();
     expect(data.participants[0].health).toBe("critical");
+  });
+
+  it("reads the Flexible Server's state from ARM, not Unknown", async () => {
+    mockListContainerApps.mockResolvedValue([app("mvhd-controlplane")]);
+    const pgState = (state: string) =>
+      mockArmResource.mockResolvedValue({
+        id: "x",
+        name: "mvhd-pg-b53a0449",
+        type: "Microsoft.DBforPostgreSQL/flexibleServers",
+        properties: { state },
+      });
+    const pg = async () =>
+      (await (await GET()).json()).infrastructure.find(
+        (c: { container: string }) => c.container === "mvhd-pg-b53a0449",
+      );
+
+    pgState("Ready");
+    expect(await pg()).toMatchObject({
+      status: "healthy",
+      severity: "healthy",
+    });
+
+    __resetCacheForTests();
+    pgState("Stopped");
+    expect(await pg()).toMatchObject({
+      status: "stopped",
+      severity: "critical",
+    });
+
+    __resetCacheForTests();
+    mockArmResource.mockRejectedValue(new Error("403"));
+    expect(await pg()).toMatchObject({ status: "unknown" });
   });
 });
 

@@ -16,6 +16,10 @@ export interface ComponentInfo {
   uptime: string;
   cpu: number;
   mem: MemInfo;
+  /** The image the component runs, registry and tag (what is deployed). */
+  image?: string;
+  /** The Container App's active revision; Azure only. */
+  revision?: string;
 }
 
 interface ParticipantInfo {
