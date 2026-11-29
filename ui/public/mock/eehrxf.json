@@ -545,7 +545,7 @@
       "reference: Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted",
       "synthea: Seeded Synthea sample, cut to the resource types scripts/load_fhir_neo4j.py loads"
     ],
-    "inputsDigest": "cb83719359f31c92"
+    "inputsDigest": "afab4c826175630e"
   },
   "planned": [
     {

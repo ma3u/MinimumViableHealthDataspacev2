@@ -226,8 +226,48 @@ describe("care actors in the FHIR facade", () => {
   it("leaves a record without a link as the mapper made it", () => {
     const obs = labValue("obs-x", "Some laboratory");
     const before = JSON.stringify(obs);
-    expect(applyCareActors([obs], [prescribed])).toHaveLength(3);
+    // The link starts from mr-1, which is not among the records: nothing is
+    // served for it.
+    expect(applyCareActors([obs], [prescribed])).toEqual([]);
     expect(JSON.stringify(obs)).toBe(before);
+  });
+
+  it("serves a wearable only with its own patient's records", () => {
+    const ring = {
+      resourceId: "dev-P2-fitness-ring",
+      deviceName: "Fictional fitness ring",
+      typeText: "Consumer wearable, not a medical device",
+    };
+    const p2Steps = toFhirResource(
+      "Observation",
+      { resourceId: "obs-p2-steps", code: "41950-7", category: "activity" },
+      "P2",
+    );
+    const links: ActorLink[] = [
+      {
+        type: "Observation",
+        id: "obs-steps",
+        rel: "MEASURED_BY",
+        label: "Device",
+        actor: TRACKER,
+      },
+      {
+        type: "Observation",
+        id: "obs-p2-steps",
+        rel: "MEASURED_BY",
+        label: "Device",
+        actor: ring,
+      },
+    ];
+    // Both patients' links handed over, as the facade sample once did.
+    const p1 = applyCareActors([steps()], links, "P1");
+    const p2 = applyCareActors([p2Steps], links, "P2");
+    expect(p1.map((a) => [a.id, a.patient])).toEqual([
+      ["dev-P1-fitness-tracker", { reference: "Patient/P1" }],
+    ]);
+    expect(p2.map((a) => [a.id, a.patient])).toEqual([
+      ["dev-P2-fitness-ring", { reference: "Patient/P2" }],
+    ]);
   });
 
   it("reads a result row, and skips one that is not a link", () => {
