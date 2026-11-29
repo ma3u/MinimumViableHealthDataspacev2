@@ -50,7 +50,7 @@ run_suite() {
 
 for suite in $SUITES; do
   case "$suite" in
-    dsp)  run_suite "EHDS dataspace checks"    "run-ehds-dataspace-checks.sh"   "dsp-tck" ;;
+    dsp)  run_suite "EHDS dataspace checks"    "run-ehds-dataspace-checks.sh"   "dataspace-checks" ;;
     dcp)  run_suite "EHDS identity checks"      "run-ehds-identity-checks.sh" "dcp"     ;;
     ehds) run_suite "EHDS Health-Domain"         "run-ehds-tests.sh" "ehds"   ;;
     *)    echo "Unknown suite: $suite (valid: dsp, dcp, ehds)" ;;
@@ -71,7 +71,7 @@ mkdir -p "$(dirname "$SUMMARY_FILE")"
   echo "  \"reports\": {"
 
   first_report=true
-  for dir in dsp-tck dcp ehds; do
+  for dir in dataspace-checks dcp ehds; do
     latest=$(ls -t "${REPORT_DIR}/${dir}/"*.json 2>/dev/null | head -1) || latest=""
     if [ -n "$latest" ]; then
       if [ "$first_report" = true ]; then first_report=false; else echo ","; fi

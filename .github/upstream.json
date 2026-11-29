@@ -47,7 +47,7 @@
       "repo": "eclipse-dataspacetck/dsp-tck",
       "known": "v1.0.2",
       "prerelease": false,
-      "where": ".github/workflows/compliance.yml",
+      "where": "docker-compose.tck.yml",
       "issue": 971
     },
     {

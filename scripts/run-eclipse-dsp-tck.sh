@@ -27,6 +27,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# The release pinned in docker-compose.tck.yml (#971), unless overridden.
+DSP_TCK_VERSION="${DSP_TCK_VERSION:-$(sed -n 's/^x-dsp-tck-image:.*dsp-tck-runtime:${DSP_TCK_VERSION:-\([^}]*\)}.*/\1/p' "$ROOT/docker-compose.tck.yml")}"
+[ -n "$DSP_TCK_VERSION" ] || { echo "No dsp-tck version in docker-compose.tck.yml" >&2; exit 2; }
+export DSP_TCK_VERSION
 # the Management API key of the throwaway simpl-edc container, nothing else
 export SIMPL_MGMT_KEY="${SIMPL_MGMT_KEY:-tck-only}"
 MODE="hub"
@@ -122,7 +126,7 @@ if [ "$((passed + failed))" -eq 0 ]; then
 fi
 grep '] FAILED: ' "$LOG" | sed 's/.*FAILED: //' >"$REPORT_DIR/failures.txt" || true
 {
-  printf 'DSP TCK %s against %s: %s passed, %s failed\n' "${DSP_TCK_VERSION:-1.0.2}" "$CUT" "$passed" "$failed"
+  printf 'DSP TCK %s against %s: %s passed, %s failed\n' "$DSP_TCK_VERSION" "$CUT" "$passed" "$failed"
   if [ "$MODE" = "simpl" ]; then
     # tests that need a TCK hook simpl-edc does not have: the connector as
     # consumer (CN_C, TP_C), and transfers on a seeded agreement (TP)

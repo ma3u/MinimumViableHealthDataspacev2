@@ -99,7 +99,7 @@ EOF
 echo "## Integration Test Summary" >> "${REPORT_FILE}"
 echo "" >> "${REPORT_FILE}"
 
-DSP_JSON=$(latest_json "test-results/dsp-tck")
+DSP_JSON=$(latest_json "test-results/dataspace-checks")
 DCP_JSON=$(latest_json "test-results/dcp")
 EHDS_JSON=$(latest_json "test-results/ehds")
 
@@ -110,14 +110,14 @@ get_rate()  { grep -o "\"passRate\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" "$1" 2>/
 cat >> "${REPORT_FILE}" << EOF
 | Suite | Total | Passed | Failed | Skipped | Pass Rate |
 | ----- | ----: | -----: | -----: | ------: | --------: |
-| DSP 2025-1 TCK | $(get_field "${DSP_JSON}" total) | $(get_field "${DSP_JSON}" passed) | $(get_field "${DSP_JSON}" failed) | $(get_field "${DSP_JSON}" skipped) | $(get_rate "${DSP_JSON}") |
+| EHDS dataspace checks (DSP 2025-1) | $(get_field "${DSP_JSON}" total) | $(get_field "${DSP_JSON}" passed) | $(get_field "${DSP_JSON}" failed) | $(get_field "${DSP_JSON}" skipped) | $(get_rate "${DSP_JSON}") |
 | DCP v1.0 Compliance | $(get_field "${DCP_JSON}" total) | $(get_field "${DCP_JSON}" passed) | $(get_field "${DCP_JSON}" failed) | $(get_field "${DCP_JSON}" skipped) | $(get_rate "${DCP_JSON}") |
 | EHDS Health-Domain | $(get_field "${EHDS_JSON}" total) | $(get_field "${EHDS_JSON}" passed) | $(get_field "${EHDS_JSON}" failed) | $(get_field "${EHDS_JSON}" skipped) | $(get_rate "${EHDS_JSON}") |
 
 EOF
 
 # Detailed sections
-render_suite "${DSP_JSON}" "DSP 2025-1 Technology Compatibility Kit"
+render_suite "${DSP_JSON}" "EHDS dataspace checks (DSP 2025-1), the hub's own, not the Eclipse TCK"
 render_suite "${DCP_JSON}" "DCP v1.0 Compliance Tests"
 render_suite "${EHDS_JSON}" "EHDS Health-Domain Compliance Tests"
 

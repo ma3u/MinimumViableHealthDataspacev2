@@ -571,7 +571,7 @@ const EHDS_CHECKS: ReactNode = (
 );
 
 const SUITE_NAMES: Record<string, [string, ReactNode]> = {
-  "dsp-tck-results": ["DSP 2025-1 checks", DSP_CHECKS],
+  "dataspace-checks-results": ["DSP 2025-1 checks", DSP_CHECKS],
   "dcp-compliance-results": ["DCP v1.0 checks", DCP_CHECKS],
   "ehds-compliance-results": ["EHDS Domain", EHDS_CHECKS],
   "bruno-api-results": ["API collection (CI)", "Bruno, persona folders"],
