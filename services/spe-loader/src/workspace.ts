@@ -241,6 +241,15 @@ export async function recordEvents(
   events: SpeEventRecord[],
 ): Promise<void> {
   if (events.length === 0) return;
+  // The hub's sync reads only the events after the last one it copied
+  // (services/neo4j-proxy/src/spe-status.ts, readWorkspace), and every
+  // federated query adds one, so both lookups have an index.
+  await session.run(
+    "CREATE INDEX spe_event_id IF NOT EXISTS FOR (e:SpeEvent) ON (e.eventId)",
+  );
+  await session.run(
+    "CREATE INDEX spe_event_at IF NOT EXISTS FOR (e:SpeEvent) ON (e.at)",
+  );
   await session.run(
     `UNWIND $events AS e
      MERGE (ev:SpeEvent {eventId: e.eventId})

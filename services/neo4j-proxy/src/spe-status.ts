@@ -241,7 +241,20 @@ export function settledEvents(events: SpeEvent[], now: Date): SpeEvent[] {
   return out;
 }
 
-export async function readWorkspace(d: Driver): Promise<WorkspaceRead> {
+/**
+ * Which of a workspace's events a read returns. `false`: none (the status
+ * page and the inbox need the attestation only). `{ since: null }`: all.
+ * `{ since, loadId }`: those at or after `since`, while the workspace still
+ * holds load `loadId`; a new load is a new store, so it is read whole.
+ */
+export type EventsWanted =
+  | false
+  | { since: string | null; loadId?: string | null };
+
+export async function readWorkspace(
+  d: Driver,
+  wanted: EventsWanted = false,
+): Promise<WorkspaceRead> {
   const session = d.session({
     database: "neo4j",
     defaultAccessMode: neo4j.session.READ,
@@ -249,13 +262,25 @@ export async function readWorkspace(d: Driver): Promise<WorkspaceRead> {
   try {
     const res = await withTimeout(
       session.run(
-        `OPTIONAL MATCH (s:SpeAttestation)
-         WITH s ORDER BY s.updatedAt DESC LIMIT 1
-         CALL { MATCH (p:Patient) RETURN count(p) AS patients }
-         CALL { OPTIONAL MATCH (e:SpeEvent) WITH e ORDER BY e.at
-                RETURN collect(e {.*}) AS events }
-         RETURN s {.*} AS attestation, patients, events`,
-        {},
+        wanted === false
+          ? `OPTIONAL MATCH (s:SpeAttestation)
+             WITH s ORDER BY s.updatedAt DESC LIMIT 1
+             CALL { MATCH (p:Patient) RETURN count(p) AS patients }
+             RETURN s {.*} AS attestation, patients, [] AS events`
+          : `OPTIONAL MATCH (s:SpeAttestation)
+             WITH s ORDER BY s.updatedAt DESC LIMIT 1
+             WITH s, CASE WHEN $since IS NOT NULL AND s.loadId = $loadId
+                          THEN $since END AS since
+             CALL { MATCH (p:Patient) RETURN count(p) AS patients }
+             CALL { WITH since
+                    OPTIONAL MATCH (e:SpeEvent)
+                    WHERE since IS NULL OR e.at >= since
+                    WITH e ORDER BY e.at
+                    RETURN collect(e {.*}) AS events }
+             RETURN s {.*} AS attestation, patients, events`,
+        wanted === false
+          ? {}
+          : { since: wanted.since, loadId: wanted.loadId ?? null },
         { timeout: SPE_READ_TIMEOUT_MS },
       ),
       SPE_READ_TIMEOUT_MS,
@@ -451,6 +476,7 @@ function targets(): Target[] {
 
 async function readAll(
   skip: ReadonlySet<string> = new Set(),
+  wanted: (id: string) => EventsWanted = () => false,
 ): Promise<Array<{ target: Target; read: WorkspaceRead | null }>> {
   return Promise.all(
     targets()
@@ -461,7 +487,10 @@ async function readAll(
         if (!target.driver || skip.has(target.id))
           return { target, read: null };
         try {
-          return { target, read: await readWorkspace(target.driver) };
+          return {
+            target,
+            read: await readWorkspace(target.driver, wanted(target.id)),
+          };
         } catch (err) {
           logger.warn({ err, spe: target.id }, "SPE workspace did not answer");
           return { target, read: null };
@@ -627,8 +656,119 @@ export function buildSpeAuditEvent(
 /** Event ids already on the chain, so a sync does not lock it for each again. */
 const synced = new Set<string>();
 
+/**
+ * How far each workspace's events are on the chain: the load they belong to
+ * and the `at` from which the next sync reads. Every federated query adds an
+ * event, so reading them all each minute grew without end (#1236). Kept on
+ * the hub's (:SpeWorkspace) too, so a restarted proxy does not read and
+ * re-append every event either.
+ */
+interface Watermark {
+  loadId: string | null;
+  through: string | null;
+}
+const watermarks = new Map<string, Watermark>();
+let watermarksLoaded = false;
+
+/**
+ * Read from this far before the watermark: two writers in a workspace (the
+ * loader and the gateway) stamp `at` before they commit, so an event can
+ * land a moment after a later one was read. The overlap costs nothing: an
+ * event already copied is skipped by its id.
+ */
+export const SPE_EVENT_OVERLAP_MS = 5 * 60_000;
+
 export function resetSpeAuditCache(): void {
   synced.clear();
+  watermarks.clear();
+  watermarksLoaded = false;
+}
+
+/** What the next sync asks a workspace for. */
+export function eventsWanted(id: string): EventsWanted {
+  const w = watermarks.get(id);
+  if (!w || !w.through) return { since: null };
+  const t = Date.parse(w.through);
+  return {
+    since: Number.isFinite(t)
+      ? new Date(t - SPE_EVENT_OVERLAP_MS).toISOString()
+      : null,
+    loadId: w.loadId,
+  };
+}
+
+/**
+ * The next watermark after copying `events`: the oldest query still waiting
+ * for its outcome (it must be read again), else the newest event copied, else
+ * what it was. A new load starts from nothing.
+ */
+export function nextWatermark(
+  previous: Watermark | undefined,
+  loadId: string | null,
+  events: SpeEvent[],
+  now: Date,
+): Watermark {
+  const settled = new Set(settledEvents(events, now).map((e) => e.eventId));
+  const waiting = events
+    .filter((e) => !settled.has(e.eventId))
+    .map((e) => e.at)
+    .sort();
+  if (waiting.length > 0) return { loadId, through: waiting[0] };
+  const newest = events
+    .map((e) => e.at)
+    .sort()
+    .at(-1);
+  if (newest) return { loadId, through: newest };
+  return previous && previous.loadId === loadId
+    ? previous
+    : { loadId, through: null };
+}
+
+async function loadWatermarks(): Promise<void> {
+  if (watermarksLoaded) return;
+  const session = driver.session({
+    database: "neo4j",
+    defaultAccessMode: neo4j.session.READ,
+  });
+  try {
+    const res = await session.run(
+      `MATCH (w:SpeWorkspace)
+       WHERE w.eventsSyncedThrough IS NOT NULL
+       RETURN w.speId AS id, w.eventsLoadId AS loadId,
+              w.eventsSyncedThrough AS through`,
+    );
+    for (const r of res.records) {
+      watermarks.set(String(r.get("id")), {
+        loadId: str(r.get("loadId")),
+        through: str(r.get("through")),
+      });
+    }
+    watermarksLoaded = true;
+  } finally {
+    await session.close();
+  }
+}
+
+async function saveWatermark(id: string, w: Watermark): Promise<void> {
+  const before = watermarks.get(id);
+  watermarks.set(id, w);
+  const same = before
+    ? before.loadId === w.loadId && before.through === w.through
+    : w.through === null;
+  if (same) return;
+  const session = driver.session({ database: "neo4j" });
+  try {
+    await session.executeWrite((tx) =>
+      tx.run(
+        `MERGE (w:SpeWorkspace {speId: $id})
+           ON CREATE SET w.createdAt = datetime()
+         SET w.eventsLoadId = $loadId, w.eventsSyncedThrough = $through`,
+        { id, loadId: w.loadId, through: w.through },
+      ),
+    );
+  } finally {
+    await session.close();
+  }
 }
 
 /**
@@ -681,11 +821,23 @@ export async function syncSpeAudit(
     if (!read) continue;
     try {
       const destroyed = await noteLoad(id, read, now);
-      for (const e of [...destroyed, ...settledEvents(read.events, now())]) {
+      const at = now();
+      for (const e of [...destroyed, ...settledEvents(read.events, at)]) {
         if (synced.has(`spe:${e.eventId}`)) continue;
         const ev = await appendSpeEvent(e, now);
         if (!ev.duplicate) appended.push(ev);
       }
+      // Only once every event read is on the chain: a failed append leaves
+      // the watermark where it was, so the next run reads that event again.
+      await saveWatermark(
+        id,
+        nextWatermark(
+          watermarks.get(id),
+          str(read.attestation?.loadId),
+          read.events,
+          at,
+        ),
+      );
     } catch (err) {
       logger.warn({ err, spe: id }, "SPE events not yet on the audit chain");
     }
@@ -1062,7 +1214,13 @@ export async function runSpeSync(
   }
   running = true;
   try {
-    const reads = await readAll();
+    await loadWatermarks().catch((err) =>
+      logger.warn(
+        { err },
+        "SPE event watermarks not read; reading every event",
+      ),
+    );
+    const reads = await readAll(new Set(), eventsWanted);
     const readOf = new Map(reads.map(({ target, read }) => [target.id, read]));
     await syncOptOuts(
       driver,
