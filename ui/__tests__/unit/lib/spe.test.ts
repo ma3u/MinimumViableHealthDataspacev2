@@ -172,7 +172,8 @@ describe("attestationAnchor", () => {
 });
 
 describe("speEventLabel", () => {
-  it("reads each of the eight event types", () => {
+  it("reads each of the nine event types", () => {
+    expect(speEventLabel("spe.federated_query")).toBe("Federated query");
     expect(speEventLabel("spe.unattested")).toBe("No attested certificate");
     expect(speEventLabel("spe.attested")).toBe("Attested again");
     expect(speEventLabel("spe.attestation")).toBe("Attestation");

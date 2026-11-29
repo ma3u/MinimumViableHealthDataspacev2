@@ -261,7 +261,9 @@ export function isSpeColdStart(v: unknown): v is SpeColdStartBody {
 /**
  * The audit event types on the ADR-045 chain `spe`: the six of #774, and the
  * two the proxy records from the TLS handshake pinned to the SPE CA (ADR-105):
- * a workspace that presents no attested certificate, and one that does again.
+ * a workspace that presents no attested certificate, and one that does again;
+ * and each federated query a workspace's gateway recorded under the query's
+ * federationQueryId (ADR-100 decisions 2 and 4).
  */
 export const SPE_EVENT_TYPES = [
   "spe.attestation",
@@ -272,6 +274,7 @@ export const SPE_EVENT_TYPES = [
   "spe.optout_synced",
   "spe.unattested",
   "spe.attested",
+  "spe.federated_query",
 ] as const;
 
 export type SpeEventType = (typeof SPE_EVENT_TYPES)[number];
@@ -285,6 +288,7 @@ export const SPE_EVENT_LABELS: Record<SpeEventType, string> = {
   "spe.optout_synced": "Opt-outs synced (Art. 71)",
   "spe.unattested": "No attested certificate",
   "spe.attested": "Attested again",
+  "spe.federated_query": "Federated query",
 };
 
 export interface SpeAuditEvent {

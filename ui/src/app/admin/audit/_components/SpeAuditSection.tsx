@@ -32,6 +32,8 @@ const EVENT_CLASSES: Record<string, string> = {
     "bg-(--role-admin-bg) text-(--role-admin-text) border border-(--role-admin-border)",
   "spe.attested":
     "bg-(--role-holder-bg) text-(--role-holder-text) border border-(--role-holder-border)",
+  "spe.federated_query":
+    "bg-(--role-user-bg) text-(--role-user-text) border border-(--role-user-border)",
 };
 
 function SimulatedMarker({ simulated }: { simulated: boolean | null }) {
