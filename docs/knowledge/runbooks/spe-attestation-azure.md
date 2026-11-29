@@ -170,11 +170,33 @@ mutual TLS`. Without a client certificate the gateway refuses the
    chain `spe` gets one `spe.federated_query` per workspace and query, with
    the query's `federationQueryId`.
 
-Bolt stays exposed on 7687 after this rollout: the proxy's minute sync, its
+Bolt stays on 7687 after this rollout: the proxy's minute sync, its
 opt-out writes, the transfer imports and the push inbox, `/spe/status` and
 the pinned handshake of ADR-105 read or write the workspaces over Bolt, and
-the gateway answers queries only. Closing it (Neo4j on `127.0.0.1` through a
-measured environment value) waits for a decision on those paths.
+the gateway answers queries only.
+
+**Rollout of ADR-106 (Bolt requires the coordinator's client certificate).**
+[ADR-106](../../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md). The groups of the gateway rollout already ask
+Bolt clients for a certificate: `spe-unlock` writes the SPE CA and this
+boot's loader certificate into `bolt-tls/trusted`, the loader's key into
+`loader-tls`, and the template's `boltClientAuth` is `OPTIONAL`. A client
+without a certificate still gets in; one with an untrusted certificate does
+not. `REQUIRE` must not go live before the proxy presents the coordinator's
+certificate, or the federation and the chain's sync lose every workspace at
+once. In this order:
+
+1. The Key Vault step above (8): the proxy gets `NEO4J_SPE_CLIENT_KEY` and
+   `NEO4J_SPE_CLIENT_CERT` and presents them on Bolt, the gateway and the
+   pinned handshake.
+2. `--check`: no new `spe.unattested`, and `/admin/attestation` shows both
+   workspaces as before.
+3. `--bolt-client-auth REQUIRE --policy --workspaces`. `--bolt-client-auth
+REQUIRE` refuses while the proxy has no client key and certificate (it
+   reads the names of its settings, never a value). The value is measured,
+   so this is a new policy hash, recorded on the permit.
+4. `--check`.
+
+Back to `OPTIONAL`: `--bolt-client-auth OPTIONAL --policy --workspaces`.
 
 ## First attestation and pinning the reference values
 
@@ -376,6 +398,8 @@ az container show  -n mvhd-spe-1 -g rg-mvhd-dev --query instanceView.state -o ts
 | A federated query answers SPE-<n> with `_error: "SPE query failed"`; the proxy logs `gateway answered 503`                                                                                         | The workspace could not write its `SpeEvent` for the query, so its gateway answered nothing (ADR-100, fail closed); `spe-ingest` logs `not recorded, not answered`                                                                       | Check Neo4j in that group (`az container logs --container-name neo4j`); the next query is recorded again once it answers                                                                     |
 | The proxy logs `gateway answered 403`                                                                                                                                                              | `refused` in the answer names the rule the coordinator should have applied first; `only the coordinator's certificate is accepted` means the proxy presented another certificate than the one `--coordinator-cert` signed                | The first: a bug in the coordinator, report it. The second: the proxy's `NEO4J_SPE_CLIENT_*` settings                                                                                        |
 | The proxy logs `has no gateway configured and SPE_DIRECT_BOLT is off`                                                                                                                              | A workspace without `NEO4J_SPE<n>_GATEWAY_URL` while the direct path is off                                                                                                                                                              | Set the URL (`https://<fqdn>:8443`), or `SPE_DIRECT_BOLT=true` until it is                                                                                                                   |
+| After `--bolt-client-auth REQUIRE`, the proxy logs `SPE-<n> not answering yet` and the chain gets no new events                                                                                    | The proxy presents no client certificate, or one the SPE CA did not sign; Neo4j's `debug.log` says `Empty client certificate chain` or `PKIX path building failed`                                                                       | Give the proxy the coordinator's certificate (the Key Vault step), or `--bolt-client-auth OPTIONAL --policy --workspaces`                                                                    |
+| `spe-ingest` loops on `workspace did not answer` with `client_auth` REQUIRE                                                                                                                        | It has no loader certificate: `spe-unlock` ran without `--loader-tls` or `SPE_BOLT_CLIENT_CA`                                                                                                                                            | The template sets both; redeploy with `--workspaces`                                                                                                                                         |
 
 ## Related
 

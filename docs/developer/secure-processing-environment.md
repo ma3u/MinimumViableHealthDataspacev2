@@ -181,7 +181,13 @@ Each group has three containers, built from
   TLS key, made beside Trustee and held there, and writes it into the
   in-memory volume `bolt-tls` that Neo4j serves Bolt from; without it, a
   throwaway key and no data ([ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)).
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L142) and 4 GiB, store in the
+  It also writes who may connect to Bolt into `bolt-tls/trusted`: the SPE
+  CA, for the coordinator's client certificate, and a self-signed client
+  certificate it makes on every boot for `spe-ingest`, whose key goes to the
+  in-memory volume `loader-tls` only ([ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md)). Neo4j's JVM
+  refuses a certificate whose extendedKeyUsage is `serverAuth` only, so a
+  workspace's own certificate cannot pass as a client.
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L158) and 4 GiB, store in the
   `emptyDir` volume `neo4j-data`, Bolt with TLS required, HTTP off. Neo4j is
   **not a long-lived store**: it holds the data only in memory and on
   ephemeral storage inside the TEE. There is one workspace per data holder,
@@ -379,18 +385,21 @@ second workspace for it; ADR-101 makes that the exception.
 
 ## 12. What is not done yet
 
-- **Bolt is still open to the outside.** [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md) decision 2 makes the
-  gateway the one way in, with Neo4j on `127.0.0.1` only. The proxy still
-  reads each workspace over Bolt for more than queries: the minute sync of
-  the `SpeEvent`s onto the chain (the one decision 4 relies on), the Art. 71
-  opt-out labels it writes into the workspaces, the transfer imports and the
-  push inbox ([ADR-095](../ADRs/ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md)), `/spe/status` and the pinned handshake of
-  [ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md) decision 3. The gateway has one endpoint, for queries only
-  (decision 7), so closing Bolt needs a decision on how those reach a
-  workspace; until then port 7687 stays exposed beside the gateway's 8443.
+- **Bolt asks for a client certificate but does not require one yet.**
+  Bolt stays on 7687 ([ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md), which amends ADR-100
+  decision 2): the proxy's minute sync of the `SpeEvent`s, the Art. 71
+  opt-out writes, the transfer imports, the push inbox
+  ([ADR-095](../ADRs/ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md)),
+  `/spe/status` and the pinned handshake of ADR-105 all use it, and a
+  gateway endpoint for each would grow the trusted computing base. Instead
+  Neo4j trusts only the SPE CA and each boot's loader certificate for Bolt
+  clients. With `client_auth` `OPTIONAL` (the template's default) a client
+  without a certificate still gets in; `REQUIRE` follows once the proxy
+  presents the coordinator's.
 - **The proxy is not switched to the gateways on Azure yet.** Its client key
   reaches it from Key Vault as a `keyvaultref` in the step after ADR-100
-  step 4; until then it asks the workspaces over Bolt as before.
+  step 4; until then it asks the workspaces over Bolt as before, without a
+  client certificate.
 - **The access body does not yet run its own Trustee.** Trustee's shares sit
   in the hub's subscription, so the subscription owner could read them. For
   the sovereignty claim to hold, MedReg DE runs Trustee in a subscription of
@@ -424,3 +433,4 @@ Issues: [#774](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/774
 | [ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md)                                 | The SEV-SNP TCB is checked against a minimum per component                              | Proposed                                   |
 | [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)           | The proxy coordinates a federation of attested workspaces                               | Accepted (2026-11-25)                      |
 | [ADR-101](../ADRs/ADR-101-zero-trust-access-in-place-not-a-copy-per-permit.md)                    | Zero trust, one workspace per holder, a permit as a governed view and a key, not a copy | Accepted (2026-11-26)                      |
+| [ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md)                   | Bolt stays on 7687 and requires the coordinator's client certificate                    | Proposed (2026-11-29)                      |

@@ -153,7 +153,7 @@ Jede Gruppe hat drei Container, gebaut aus
 - **`spe-unlock`** (Init-Container): attestiert mit `kbs-client`, gebaut mit dem
   Feature `snp-attester`, holt den Schlüssel und entschlüsselt den Extrakt in das
   `emptyDir`-Volume `work`.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L142) und 4 GiB, Speicher im
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L158) und 4 GiB, Speicher im
   `emptyDir`-Volume `neo4j-data`, Bolt mit verpflichtendem TLS, HTTP aus. Neo4j ist
   **ein Workspace je Datengenehmigung, kein langlebiger Speicher** ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision), Entscheidung 3): Es
   hält die Daten nur im Arbeitsspeicher und auf flüchtigem Speicher innerhalb der TEE.
