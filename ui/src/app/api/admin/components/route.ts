@@ -95,6 +95,7 @@ const DOCKER_NAME_FILTER = ["health-dataspace", "mvhd-lgtm"];
 interface DockerContainer {
   Id: string;
   Names: string[];
+  Image?: string;
   State: string;
   Status: string;
 }
@@ -167,6 +168,8 @@ interface ComponentInfo {
   uptime: string;
   cpu: number;
   mem: { usedMB: number; limitMB: number; percent: number };
+  image?: string;
+  revision?: string;
 }
 
 interface ParticipantInfo {
@@ -252,6 +255,8 @@ async function loadAcaComponents(
         uptime: "—",
         cpu,
         mem: { usedMB, limitMB, percent: memPct },
+        image: app.properties.template?.containers?.[0]?.image,
+        revision: app.properties.latestRevisionName,
       });
     }),
   );
@@ -349,7 +354,14 @@ async function buildComponentsResponse() {
             /* ignore stats failures */
           }
 
-          components.push({ ...svc, status: healthStatus, uptime, cpu, mem });
+          components.push({
+            ...svc,
+            status: healthStatus,
+            uptime,
+            cpu,
+            mem,
+            image: container.Image,
+          });
         }),
       );
     } catch {

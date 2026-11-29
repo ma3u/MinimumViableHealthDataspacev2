@@ -18,6 +18,7 @@ import { ApplicationPanel } from "./_components/ApplicationPanel";
 import { DecisionClock } from "./_components/DecisionClock";
 import { TrustedIssuers } from "./_components/TrustedIssuers";
 import { StagedImports } from "./_components/StagedImports";
+import { CredentialRequests } from "./_components/CredentialRequests";
 import { COMPLIANCE_LABELS } from "./_components/constants";
 import { complianceLevel, isUndecided, rowKey } from "./_components/helpers";
 import type {
@@ -754,6 +755,9 @@ export default function CompliancePage() {
 
         {/* ── Imports waiting for the access body (#1236, draft SPE act Art. 4) ── */}
         <StagedImports />
+
+        {/* ── Credential requests the operator passed on (#1344) ── */}
+        <CredentialRequests />
 
         {/* ── Phase 18: Trust Center Section ── */}
         <div

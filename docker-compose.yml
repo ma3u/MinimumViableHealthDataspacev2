@@ -21,6 +21,15 @@ services:
       - neo4j_logs:/logs
       - ./neo4j/import:/var/lib/neo4j/import
       - ./neo4j/plugins:/plugins
+    # Without one, /admin/components could only say "running", never
+    # "healthy". The HTTP port answers once the database accepts queries; the
+    # plugins (GDS, APOC) make the first start slow, hence the start period.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:7474 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
     restart: unless-stopped
 
   # Second Neo4j instance — simulates a second Secure Processing Environment (SPE)

@@ -443,8 +443,8 @@
       "name": "PostgreSQL",
       "container": "mvhd-pg-b53a0449",
       "layer": "infrastructure",
-      "status": "unknown",
-      "severity": "unknown",
+      "status": "healthy",
+      "severity": "healthy",
       "cpu": 0,
       "memMB": 0,
       "uptime": "—"

@@ -121,6 +121,46 @@ export function ManagedServicesSection({
           </div>
         );
       })}
+      {data.backups.length > 0 && (
+        <div className="mb-3" data-testid="managed-backups">
+          <p className="text-[11px] text-(--text-secondary) mb-1 uppercase tracking-wide">
+            {t("Backups")}
+          </p>
+          <ul className="text-[11px] text-(--text-secondary) space-y-0.5">
+            {data.backups.map((b) => (
+              <li key={b.target}>
+                <span
+                  className={
+                    b.configured
+                      ? "text-(--success-text)"
+                      : "text-(--warning-text)"
+                  }
+                >
+                  {b.configured ? "●" : "▲"}
+                </span>{" "}
+                <span className="text-(--text-primary)">{b.target}</span>
+                {b.retentionDays !== undefined &&
+                  ` · ${t("kept {n} days", { n: b.retentionDays })}`}
+                {b.earliestRestore &&
+                  ` · ${t("restore from {date}", {
+                    date: b.earliestRestore.slice(0, 10),
+                  })}`}
+                {` · ${b.note}`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {data.certificates.length > 0 && (
+        <p className="text-[11px] text-(--text-secondary) mb-2">
+          {t("TLS certificates:")}{" "}
+          <span className="font-mono">
+            {data.certificates
+              .map((c) => `${c.subject} ${c.expires.slice(0, 10)}`)
+              .join(" · ")}
+          </span>
+        </p>
+      )}
       {data.fileShares.length > 0 && (
         <p className="text-[11px] text-(--text-secondary)">
           {t("File shares:")}{" "}
