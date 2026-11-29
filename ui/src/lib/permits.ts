@@ -53,9 +53,21 @@ export const CRITERIA_LABELS: Record<Criterion, string> = {
   h: "All other requirements of Chapter IV are met",
 };
 
+/**
+ * A period in months ends on the same day of the month, or on the month's
+ * last day when that day does not exist (Regulation (EEC, Euratom) No
+ * 1182/71, Art. 3(2)(c)): 29 November plus three months is 28 February, not
+ * 1 March.
+ */
 export function addMonths(d: Date, months: number): Date {
   const r = new Date(d);
+  const day = r.getUTCDate();
+  r.setUTCDate(1);
   r.setUTCMonth(r.getUTCMonth() + months);
+  const last = new Date(
+    Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  r.setUTCDate(Math.min(day, last));
   return r;
 }
 
