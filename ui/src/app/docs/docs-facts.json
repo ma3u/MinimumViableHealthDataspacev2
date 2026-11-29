@@ -1507,7 +1507,7 @@
       "id": "ADR-105",
       "file": "ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md",
       "title": "The workspace TLS key is made beside Trustee and released only to the attested workspace; a refusal is the proxy's record",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

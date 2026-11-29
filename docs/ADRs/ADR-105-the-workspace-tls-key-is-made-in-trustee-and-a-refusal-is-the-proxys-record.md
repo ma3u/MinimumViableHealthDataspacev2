@@ -2,7 +2,7 @@
 
 Date: 2026-11-29
 
-**Status:** Proposed (2026-11-29). Options chosen by the maintainer on 2026-11-29; the text awaits acceptance.
+**Status:** Accepted (2026-11-29)
 **Amends:** [ADR-069](ADR-069-two-spe-workspaces-as-aci-confidential-containers.md) decisions 1 and 6, and [ADR-100](ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md) decision 3 (how the key reaches Trustee). Neither is edited.
 **Relates to:** [ADR-068](ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md), [ADR-045](ADR-045-observability-and-regulatory-audit-trail.md)
 **Tracks:** [#1236](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1236) (ADR-100 step 3), [discussion #1319](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1319)
