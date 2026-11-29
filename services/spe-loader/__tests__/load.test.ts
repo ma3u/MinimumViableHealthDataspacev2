@@ -5,11 +5,12 @@
  * all end with the refusal on record and nothing of the permit's data in
  * the workspace.
  */
+import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { newExtractKey, seal } from "../src/crypto.js";
 import { KbsError, type Kbs } from "../src/kbs.js";
 import { ingest, unlock, type WorkspacePort } from "../src/load.js";
-import { SPES } from "../src/spes.js";
+import { SPES, tlsKeyPath } from "../src/spes.js";
 import type { SpeAttestationRecord, SpeEventRecord } from "../src/workspace.js";
 import { earToken, sampleJsonl } from "./helpers.js";
 
@@ -270,5 +271,165 @@ describe("unlock and ingest", () => {
       simulated: false,
       label: "Attested: SEV-SNP node",
     });
+  });
+});
+
+/**
+ * The Bolt server key (ADR-100 decision 3, #1236) is asked for in the same
+ * kbs-client session, against the same token, as the extract key, and only
+ * once Trustee released that one. It never reaches a log or unlock.json.
+ */
+describe("unlock and the Bolt TLS key", () => {
+  const TLS = "default/spe-2/tls-key";
+
+  function tlsPem(): Buffer {
+    const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+    return Buffer.from(
+      privateKey.export({ type: "pkcs8", format: "pem" }) as string,
+    );
+  }
+
+  /** Answers each path from `resources`; a missing path is a policy denial. */
+  function byPath(resources: Record<string, Buffer>) {
+    return vi.fn(async (path: string, _token: string) => {
+      const r = resources[path];
+      if (!r) throw new KbsError("Access denied by policy", true);
+      return Buffer.from(r);
+    });
+  }
+
+  it("fetches the TLS key with the extract key's token once that was released", async () => {
+    const key = newExtractKey();
+    const pem = tlsPem();
+    const getResource = byPath({
+      "default/spe-2/extract-key": key,
+      [TLS]: pem,
+    });
+    const logged: string[] = [];
+    const { outcome, plaintext, tlsKey } = await unlock(sealed(key), {
+      kbs: fakeKbs({ getResource }),
+      spe: SPE2,
+      tlsKeyPath: tlsKeyPath(2),
+      log: (m) => logged.push(m),
+    });
+    expect(outcome.ok).toBe(true);
+    expect(plaintext).not.toBeNull();
+    expect(getResource.mock.calls.map((c) => c[0])).toEqual([
+      "default/spe-2/extract-key",
+      TLS,
+    ]);
+    // One token for both: the same attested workload gets the two.
+    expect(getResource.mock.calls[1][1]).toBe(getResource.mock.calls[0][1]);
+    expect(tlsKey?.toString("utf8")).toBe(pem.toString("utf8"));
+    expect(outcome.tlsKey).toEqual({
+      path: TLS,
+      releasedAt: expect.any(String),
+    });
+    const body = pem.toString("utf8").split("\n")[1];
+    expect(JSON.stringify(outcome)).not.toContain(body);
+    expect(logged.join("\n")).not.toContain(body);
+  });
+
+  it("does not ask for the TLS key when it was not configured", async () => {
+    const key = newExtractKey();
+    const getResource = byPath({ "default/spe-2/extract-key": key });
+    const { outcome, tlsKey } = await unlock(sealed(key), {
+      kbs: fakeKbs({ getResource }),
+      spe: SPE2,
+    });
+    expect(getResource).toHaveBeenCalledOnce();
+    expect(tlsKey).toBeNull();
+    expect(outcome.tlsKey).toBeUndefined();
+  });
+
+  it("does not ask for the TLS key when the attestation failed", async () => {
+    const getResource = vi.fn();
+    const { tlsKey, outcome } = await unlock(sealed(newExtractKey()), {
+      kbs: fakeKbs({
+        attest: vi
+          .fn()
+          .mockRejectedValue(
+            new KbsError("PolicyDeny: evidence refused", true),
+          ),
+        getResource,
+      }),
+      spe: SPE2,
+      tlsKeyPath: TLS,
+    });
+    expect(outcome.stage).toBe("attestation");
+    expect(getResource).not.toHaveBeenCalled();
+    expect(tlsKey).toBeNull();
+  });
+
+  it("does not ask for the TLS key when Trustee refused the extract key", async () => {
+    const getResource = byPath({});
+    const { tlsKey, outcome } = await unlock(sealed(newExtractKey()), {
+      kbs: fakeKbs({
+        attest: vi.fn().mockResolvedValue(earToken("sample", "warning")),
+        getResource,
+      }),
+      spe: SPE2,
+      tlsKeyPath: TLS,
+    });
+    expect(outcome).toMatchObject({ ok: false, stage: "key" });
+    expect(getResource.mock.calls.map((c) => c[0])).toEqual([
+      "default/spe-2/extract-key",
+    ]);
+    expect(tlsKey).toBeNull();
+    expect(outcome.tlsKey).toBeUndefined();
+  });
+
+  it("still fetches it when the released key does not open the extract", async () => {
+    const pem = tlsPem();
+    const { outcome, tlsKey } = await unlock(sealed(newExtractKey()), {
+      kbs: fakeKbs({
+        getResource: byPath({
+          "default/spe-2/extract-key": newExtractKey(),
+          [TLS]: pem,
+        }),
+      }),
+      spe: SPE2,
+      tlsKeyPath: TLS,
+    });
+    expect(outcome).toMatchObject({ ok: false, stage: "decrypt" });
+    expect(tlsKey?.toString("utf8")).toBe(pem.toString("utf8"));
+    expect(outcome.tlsKey?.releasedAt).toEqual(expect.any(String));
+  });
+
+  it("records a refused TLS key without changing the extract's outcome", async () => {
+    const key = newExtractKey();
+    const logged: string[] = [];
+    const { outcome, plaintext, tlsKey } = await unlock(sealed(key), {
+      kbs: fakeKbs({
+        getResource: byPath({ "default/spe-2/extract-key": key }),
+      }),
+      spe: SPE2,
+      tlsKeyPath: TLS,
+      log: (m) => logged.push(m),
+    });
+    expect(outcome.ok).toBe(true);
+    expect(plaintext).not.toBeNull();
+    expect(tlsKey).toBeNull();
+    expect(outcome.tlsKey).toEqual({
+      path: TLS,
+      reason: expect.stringContaining(`Trustee refused ${TLS}`),
+    });
+    expect(logged.some((m) => m.startsWith("no Bolt TLS key"))).toBe(true);
+  });
+
+  it("refuses a released resource that is not a private key, without quoting it", async () => {
+    const key = newExtractKey();
+    const junk = Buffer.from("bm90LWEta2V5LWJ1dC1zZWNyZXQ=");
+    const { outcome, tlsKey } = await unlock(sealed(key), {
+      kbs: fakeKbs({
+        getResource: byPath({ "default/spe-2/extract-key": key, [TLS]: junk }),
+      }),
+      spe: SPE2,
+      tlsKeyPath: TLS,
+    });
+    expect(outcome.ok).toBe(true);
+    expect(tlsKey).toBeNull();
+    expect(outcome.tlsKey?.reason).toMatch(/not PEM/);
+    expect(JSON.stringify(outcome)).not.toContain("bm90LWEta2V5");
   });
 });

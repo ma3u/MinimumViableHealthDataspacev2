@@ -415,6 +415,8 @@
   "Workspace loaded": "Workspace geladen",
   "Workspace destroyed": "Workspace gelöscht",
   "Opt-outs synced (Art. 71)": "Widersprüche synchronisiert (Art. 71)",
+  "No attested certificate": "Kein attestiertes Zertifikat",
+  "Attested again": "Wieder attestiert",
   "All SPEs": "Alle SPEs",
   "No secure processing events recorded": "Keine Ereignisse der sicheren Verarbeitung erfasst",
   "Recorded": "Erfasst",

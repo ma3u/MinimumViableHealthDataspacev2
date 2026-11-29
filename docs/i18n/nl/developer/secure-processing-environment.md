@@ -154,7 +154,7 @@ Elke groep heeft drie containers, gebouwd uit
 - **`spe-unlock`** (init-container): attesteert met `kbs-client`, gebouwd met
   de feature `snp-attester`, haalt de sleutel en ontsleutelt het extract naar
   het `emptyDir`-volume `work`.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L126) en 4 GiB, opslag in het
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L133) en 4 GiB, opslag in het
   `emptyDir`-volume `neo4j-data`, Bolt met verplichte TLS, HTTP uit. Neo4j is
   **een werkruimte per vergunning, geen langlevende opslag** ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision)
   beslissing 3): het bevat de gegevens alleen in het geheugen en op tijdelijke
