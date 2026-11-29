@@ -21,6 +21,10 @@ final class LocalRelateExport: ObservableObject {
   @Published private(set) var busy = false
   @Published private(set) var lastResult: String?
   @Published var notice: String?
+  /// A `klarbefund://relate` link that arrived from outside the app (a tapped link, another app):
+  /// it is paired only after the person confirms the Mac it names. A scanned or pasted code is the
+  /// person's own action and pairs at once.
+  @Published var offered: LocalRelateLink?
   /// The person's decisions, apart from EHDS: reports, and device trends.
   @Published private(set) var sendsReports = false
   @Published private(set) var sendsWearables = false
@@ -76,7 +80,17 @@ final class LocalRelateExport: ObservableObject {
 
   // MARK: - Pairing
 
-  /// From a scanned, tapped or pasted `klarbefund://relate` link.
+  /// From a link that arrived from outside the app: held until the person confirms it.
+  func offer(_ text: String) {
+    notice = nil
+    do {
+      offered = try LocalRelateLink.parse(text)
+    } catch {
+      notice = Self.explain(error)
+    }
+  }
+
+  /// From a scanned or pasted `klarbefund://relate` link, or a confirmed offer.
   func pair(with text: String) async {
     notice = nil
     let candidate: LocalRelateLink
@@ -86,6 +100,12 @@ final class LocalRelateExport: ObservableObject {
       notice = Self.explain(error)
       return
     }
+    await pair(candidate)
+  }
+
+  /// Checks the Mac a link names and keeps the pairing.
+  func pair(_ candidate: LocalRelateLink) async {
+    notice = nil
     busy = true
     defer { busy = false }
     do {
@@ -108,6 +128,13 @@ final class LocalRelateExport: ObservableObject {
   }
 
   private func remember(_ candidate: LocalRelateLink) {
+    // Another Mac (another certificate) starts with nothing switched on: what goes to it is decided
+    // again, so a new pairing can never inherit a "send my reports" meant for the old one.
+    if link?.fingerprint != candidate.fingerprint {
+      setSendsReports(false)
+      setSendsWearables(false)
+      setSendsPerson(false)
+    }
     link = candidate
     if let data = try? JSONEncoder().encode(candidate) { Keychain.set(data, for: Self.linkTag) }
     // A new Mac starts empty: send everything again.
@@ -169,7 +196,7 @@ final class LocalRelateExport: ObservableObject {
       lastResult = String(localized: "\(link.name) cannot be reached over Wi-Fi right now. Nothing was sent; you can send over a USB cable instead.")
       return
     }
-    var sent = (UserDefaults.standard.dictionary(forKey: Self.sentTag) as? [String: String]) ?? [:]
+    var sent = SentRecord.load(Self.sentTag)
     var reportsSent = 0
     var values = 0
     var failed: [String] = []
@@ -180,10 +207,10 @@ final class LocalRelateExport: ObservableObject {
       let key = report.id.uuidString.lowercased()
       // Switching year of birth and sex on (or changing them) sends each
       // report again, so the Mac gets them without a separate request.
-      let print =
+      let print = SentRecord.digest(
         LocalGraphExport.fingerprint(
           coded: EHDSConnection.fingerprint(report), unmapped: report.extraction.unmapped)
-        + (personSent.map { "|person:\($0.year ?? 0)-\($0.sex.rawValue)" } ?? "")
+          + (personSent.map { "|person:\($0.year ?? 0)-\($0.sex.rawValue)" } ?? ""))
       guard all || sent[key] != print else { continue }
       do {
         let (status, body) = try await request(

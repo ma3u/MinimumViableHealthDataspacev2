@@ -81,17 +81,31 @@ public struct LocalRelateLink: Codable, Sendable, Equatable {
   /// address, or a Bonjour `.local` name.
   public static func isLocal(_ host: String) -> Bool {
     let h = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
-    if h == "localhost" || h.hasSuffix(".local") { return true }
-    let parts = h.split(separator: ".").compactMap { Int($0) }
-    if parts.count == 4, parts.allSatisfy({ (0...255).contains($0) }) {
+    if h == "localhost" { return true }
+    // A Bonjour name: letters, digits and hyphens before ".local", nothing a DNS server out there answers.
+    if h.hasSuffix(".local") {
+      let name = h.dropLast(".local".count)
+      return !name.isEmpty
+        && name.split(separator: ".", omittingEmptySubsequences: false).allSatisfy { label in
+          !label.isEmpty && label.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        }
+    }
+    // An IPv4 literal: exactly four numbers. Every label counts, so "10.0.0.1.example.com" (a name on
+    // the internet) is not mistaken for 10.0.0.1.
+    let labels = h.split(separator: ".", omittingEmptySubsequences: false)
+    let parts = labels.compactMap { label in label.allSatisfy(\.isASCII) ? Int(label) : nil }
+    if labels.count == 4, parts.count == 4, parts.allSatisfy({ (0...255).contains($0) }) {
       switch (parts[0], parts[1]) {
       case (10, _), (127, _), (192, 168), (169, 254): return true
       case (172, let b) where (16...31).contains(b): return true
       default: return false
       }
     }
+    // An IPv6 literal, and only a real one (hex digits, colons, a zone after "%").
     if h.contains(":") {
-      return h == "::1" || h.hasPrefix("fc") || h.hasPrefix("fd") || h.hasPrefix("fe80")
+      let address = h.split(separator: "%", maxSplits: 1).first.map(String.init) ?? h
+      guard address.allSatisfy({ $0 == ":" || $0.isHexDigit }) else { return false }
+      return address == "::1" || address.hasPrefix("fc") || address.hasPrefix("fd") || address.hasPrefix("fe80")
     }
     return false
   }

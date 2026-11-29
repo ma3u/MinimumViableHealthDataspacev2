@@ -319,7 +319,10 @@ final class EHDSConnection: ObservableObject {
   /// True when this phone may send values: an account the app created, so a
   /// record of the person's own and never a synthetic demo record.
   var canSendReports: Bool {
-    account?.createdByApp == true && isConnected
+    // Only once the person has said "This is my account": a connect link can start a pairing with
+    // someone else's account, and nothing may reach it before the person has seen whose it is.
+    guard account?.createdByApp == true, case .connected = state else { return false }
+    return true
   }
 
   /// The person's one decision: their reports go to their record, or not.
@@ -362,14 +365,14 @@ final class EHDSConnection: ObservableObject {
     guard sendsReportsSince != nil, canSendReports, let hub else { return }
     syncing = true
     defer { syncing = false }
-    var sent = (UserDefaults.standard.dictionary(forKey: Self.sentTag) as? [String: String]) ?? [:]
+    var sent = SentRecord.load(Self.sentTag)
     var reportsSent = 0
     var values = 0
     var refused = 0
     var failed: [String] = []
     for report in reports where !report.extraction.coded.isEmpty {
       let key = report.id.uuidString.lowercased()
-      let print = Self.fingerprint(report)
+      let print = SentRecord.digest(Self.fingerprint(report))
       guard all || sent[key] != print else { continue }
       do {
         let token = try await freshToken()
@@ -884,9 +887,18 @@ struct URLSessionEHDSTransport: EHDSTransport {
   private func run(_ request: URLRequest) async throws -> (status: Int, body: Data) {
     var request = request
     request.timeoutInterval = 20
-    let (data, response) = try await URLSession.shared.data(for: request)
+    let (data, response) = try await Self.session.data(for: request)
     return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
   }
+
+  /// No cache, no cookies on disk: the hub's answers (the person's record among them) are never
+  /// kept in `Caches/Cache.db`, outside the sealed store and outside "Delete all my data".
+  private static let session: URLSession = {
+    let config = URLSessionConfiguration.ephemeral
+    config.urlCache = nil
+    config.requestCachePolicy = .reloadIgnoringLocalCacheData
+    return URLSession(configuration: config)
+  }()
 }
 
 /// The few Keychain calls the connection needs, all `ThisDeviceOnly`.

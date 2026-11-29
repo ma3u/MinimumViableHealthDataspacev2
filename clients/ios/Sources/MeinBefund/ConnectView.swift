@@ -1,5 +1,6 @@
 import Shared
 import SwiftUI
+import UniformTypeIdentifiers
 import VisionKit
 
 /// "Connect to EHDS": the phone's half of #473 (ADR-049).
@@ -413,7 +414,9 @@ struct AccountCredentials: View {
       HStack {
         Text(account.username).font(.body.monospaced()).textSelection(.enabled)
         Button("Copy username", systemImage: "doc.on.doc") {
-          UIPasteboard.general.string = account.username
+          UIPasteboard.general.setItems(
+            [[UTType.utf8PlainText.identifier: account.username]],
+            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(90)])
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
@@ -433,7 +436,9 @@ struct AccountCredentials: View {
         .buttonStyle(.borderless)
         .accessibilityIdentifier("account-reveal")
         Button("Copy password", systemImage: "doc.on.doc") {
-          UIPasteboard.general.string = account.password
+          UIPasteboard.general.setItems(
+            [[UTType.utf8PlainText.identifier: account.password]],
+            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(90)])
         }
         .labelStyle(.iconOnly)
         .buttonStyle(.borderless)

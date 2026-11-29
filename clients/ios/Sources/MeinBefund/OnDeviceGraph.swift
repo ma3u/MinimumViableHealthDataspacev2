@@ -92,6 +92,22 @@ final class OnDeviceGraph: ObservableObject {
     }
   }
 
+  /// From this version on the graph is where the person's values are kept for viewing and asking
+  /// on the phone (the 3D view, the trends, the counts); the sealed reports stay the originals it
+  /// is built from. Once, on the first launch of this version, the reports already on the phone
+  /// are brought into it: a graph that was off is switched on and built, one that was on is
+  /// rebuilt so it gets the knowledge layer. Switching it off afterwards stays off.
+  func migrateIfNeeded(reports: [LabReport]) async {
+    guard !UserDefaults.standard.bool(forKey: Self.migratedTag) else { return }
+    UserDefaults.standard.set(true, forKey: Self.migratedTag)
+    if enabled {
+      await rebuild(reports)
+    } else {
+      await setEnabled(true, reports: reports)
+    }
+  }
+  private static var migratedTag: String { "red.mabu.meinbefund.graph.migrated.2" + (demo ? ".demo" : "") }
+
   func setIncludesWearables(_ on: Bool, reports: [LabReport]) async {
     includesWearables = on
     UserDefaults.standard.set(on, forKey: Self.wearablesTag)
@@ -106,12 +122,31 @@ final class OnDeviceGraph: ObservableObject {
 
   // MARK: - Building
 
+  /// Reports that changed while a build was running: built next, so the graph never keeps values the
+  /// phone no longer has (a report deleted, everything erased, mid-build).
+  private var queued: [LabReport]?
+
   /// Rebuilds the graph from scratch, so it always mirrors the reports on this
   /// phone (a deleted report leaves the graph too). Runs off the main actor.
   func rebuild(_ reports: [LabReport]) async {
-    guard enabled, !busy else { return }
+    guard enabled else { return }
+    guard !busy else {
+      queued = reports
+      return
+    }
     busy = true
     defer { busy = false }
+    var next: [LabReport]? = reports
+    while let current = next, enabled {
+      queued = nil
+      await build(current)
+      next = queued
+    }
+    // Switched off while a build ran: what that build wrote goes too.
+    if !enabled { delete() }
+  }
+
+  private func build(_ reports: [LabReport]) async {
     let bundles: [(id: String, data: Data)] =
       reports
       .filter { !($0.extraction.coded.isEmpty && $0.extraction.unmapped.isEmpty) }
@@ -166,6 +201,10 @@ final class OnDeviceGraph: ObservableObject {
     do {
       let store = try HealthStore(path: storeURL.path)
       try store.initSchema()
+      // The knowledge layer, the same for everyone and nothing about the person: the health
+      // risks, the markers guidelines name for them and the guideline ranges. The risk map
+      // reads it; it ships inside the library, so nothing is downloaded.
+      _ = try store.seedKnowledge()
       for bundle in bundles {
         _ = try store.receiveReport(JSON.object(bundle.data), reportId: bundle.id)
       }
@@ -197,7 +236,10 @@ final class OnDeviceGraph: ObservableObject {
     let summary = Summary(
       reports: try store.count("DiagnosticReport"),
       labValues: Int(counts["lab"] ?? "") ?? 0,
-      codedAnalytes: try store.count("LoincCode"),
+      // Only codes the person's values carry: the knowledge layer brings codes of its own.
+      codedAnalytes: Int(
+        try store.rows(cypher: "MATCH (:Observation)-[:CODED_BY]->(lc:LoincCode) RETURN count(DISTINCT lc) AS n")
+          .first?["n"] ?? "") ?? 0,
       unmapped: Int(counts["unmapped"] ?? "") ?? 0,
       copies: Int(counts["copies"] ?? "") ?? 0,
       weekly: Int(counts["weekly"] ?? "") ?? 0,
