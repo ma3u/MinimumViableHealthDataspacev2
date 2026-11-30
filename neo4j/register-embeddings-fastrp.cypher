@@ -75,17 +75,25 @@ RETURN graphName, nodeCount, relationshipCount;
 // ── 3. Compute and persist FastRP embeddings ──
 // iterationWeights = [0.0, 1.0, 1.0, 1.0] → skip L0, weight hops 1–3 equally.
 // normalizationStrength = 0.0 → preserve raw degree information.
-CALL gds.fastRP.write(
+// Streamed and written 2,000 nodes per transaction. gds.fastRP.write wrote
+// them in a few large transactions at once, and on the live hub (286,644
+// projected nodes, a 1.05 GiB transaction pool shared by every transaction)
+// that ran out of memory: "The memory pool limit was exceeded" (#1167,
+// found by running each statement of this file on the hub, 2026-11-30).
+CALL gds.fastRP.stream(
   'health-dataspace-rp',
   {
     embeddingDimension: 256,
     iterationWeights: [0.0, 1.0, 1.0, 1.0],
     normalizationStrength: 0.0,
-    randomSeed: 20260418,
-    writeProperty: 'embedding'
+    randomSeed: 20260418
   }
-) YIELD nodePropertiesWritten, computeMillis
-RETURN nodePropertiesWritten, computeMillis;
+) YIELD nodeId, embedding
+CALL {
+  WITH nodeId, embedding
+  MATCH (n) WHERE id(n) = nodeId
+  SET n.embedding = embedding
+} IN TRANSACTIONS OF 2000 ROWS;
 
 // ── 4. Drop the projection — embeddings are now persisted on nodes ──
 CALL gds.graph.drop('health-dataspace-rp') YIELD graphName
@@ -93,10 +101,9 @@ RETURN graphName;
 
 // ── 5. Mark embedded nodes with a shared label so a single vector index
 //       covers the full 5-layer set without Neo4j-5 multi-label syntax ──
-// In batches, and only where the label is missing: in one transaction, the
-// live hub ran out of transaction memory once it held the generator's 200
-// patients as well ("The memory pool limit was exceeded", 1.5 GB heap,
-// neo4j-seed run 46412283879, #1167).
+// In batches, and only where the label is missing, so a large graph does not
+// hold every embedded node in one transaction. (The hub's out-of-memory in
+// neo4j-seed run 46412283879 was the write above, not this; #1167.)
 MATCH (n) WHERE n.embedding IS NOT NULL AND NOT n:Embedded
 CALL { WITH n SET n:Embedded } IN TRANSACTIONS OF 1000 ROWS;
 
