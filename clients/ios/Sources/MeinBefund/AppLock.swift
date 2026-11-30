@@ -10,11 +10,29 @@ import Shared
 /// itself. A phone with no passcode at all has nothing to check against and
 /// nothing the device lock would have protected either; the lock then opens,
 /// which is the same posture as before the lock existed.
+///
+/// A `klarbefund://` link pairs a Mac or connects an EHDS account, so it is
+/// held while the app is locked (`LockedLinks`) and handed on in `opened`
+/// once the person has unlocked. The views act on `opened`, never on the URL
+/// itself.
 @MainActor
 final class AppLock: ObservableObject {
-  @Published private(set) var locked: Bool
+  @Published private(set) var locked: Bool {
+    didSet {
+      if !locked, let url = links.unlocked() { opened = OpenedLink(url: url) }
+    }
+  }
+  /// The latest link the app may act on: passed the lock, or arrived while open.
+  @Published private(set) var opened: OpenedLink?
+  private var links = LockedLinks()
   private var leftAt: Date?
   private var authenticating = false
+
+  /// A link, with an identity of its own so the same URL twice is two events.
+  struct OpenedLink: Equatable {
+    let id = UUID()
+    let url: URL
+  }
 
   var policy: AppLockPolicy {
     AppLockPolicy(enabled: Self.enabledByDefaults, graceSeconds: 0)
@@ -31,15 +49,32 @@ final class AppLock: ObservableObject {
   /// build with the seed itself.
   private static var enabledByDefaults: Bool {
     #if DEBUG
+      if testing { return true }
       if DemoSeed.isRequested { return false }
     #endif
     return UserDefaults.standard.object(forKey: AppLockPolicy.defaultsKey) as? Bool ?? true
   }
 
-  /// The app left the foreground: note when, and lock if the policy is on.
+  #if DEBUG
+    /// `-MBAppLockTest`: the UI tests' lock. On even with the demo data, no
+    /// system prompt (a simulator has no passcode to ask for), and Unlock
+    /// opens. Compiled out of a release build.
+    private static var testing: Bool {
+      ProcessInfo.processInfo.arguments.contains("-MBAppLockTest")
+    }
+  #endif
+
+  /// Every `klarbefund://` link comes in here; it is acted on now, or after the unlock.
+  func open(_ url: URL) {
+    if let url = links.receive(url, locked: locked) { opened = OpenedLink(url: url) }
+  }
+
+  /// The app left the foreground: note when, lock if the policy is on, and
+  /// drop a link that was still waiting for the unlock.
   func didEnterBackground() {
     leftAt = Date()
     if policy.enabled { locked = true }
+    links.drop()
   }
 
   /// The app is in front again: challenge if one is due, open if the lock is off.
@@ -49,6 +84,9 @@ final class AppLock: ObservableObject {
       return
     }
     guard locked, !authenticating else { return }
+    #if DEBUG
+      if Self.testing { return }  // waits for Unlock, as after a cancelled prompt
+    #endif
     guard policy.challengeDue(leftAt: leftAt, now: Date()) else {
       locked = false
       return
@@ -60,6 +98,12 @@ final class AppLock: ObservableObject {
   /// cancelled or failed attempt.
   func authenticate() async {
     guard !authenticating else { return }
+    #if DEBUG
+      if Self.testing {
+        locked = false
+        return
+      }
+    #endif
     authenticating = true
     defer { authenticating = false }
     let context = LAContext()

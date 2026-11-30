@@ -118,7 +118,9 @@ drawn by [`SyntheticSheet`](../../clients/ios/Sources/Shared/SyntheticSheet.swif
 
 A demo launch never locks: the app lock reads the seed flag and stays open,
 so the UI tests and the screenshot script run where nobody can answer a
-passcode prompt. On a release build neither the flag nor the exception exists.
+passcode prompt. `-MBAppLockTest` turns the lock back on for
+[`AppLockUITests`](../../clients/ios/Tests/UITests/AppLockUITests.swift), with Unlock in place of the system prompt.
+On a release build neither the flags nor the exceptions exist.
 
 Screenshots for the documentation and the App Store come from one script,
 which launches each screen by argument rather than by scripted taps, so a
@@ -200,7 +202,12 @@ The app lock ([ADR-060](../ADRs/ADR-060-the-app-locks-with-face-id-and-answers-p
 is two types. [`AppLockPolicy`](../../clients/ios/Sources/Shared/AppLockPolicy.swift) in Shared decides _whether_ a challenge is due
 and is pure, so [`AppLockPolicyTests`](../../clients/ios/Tests/SharedTests/AppLockPolicyTests.swift) runs on a Mac; [`AppLock`](../../clients/ios/Sources/MeinBefund/AppLock.swift) in the app asks
 [LocalAuthentication](https://developer.apple.com/documentation/localauthentication) _how_, Face ID, Touch ID or the passcode, and
-[`PrivacyCover`](../../clients/ios/Sources/MeinBefund/PrivacyCover.swift) draws the cover the app switcher sees. The same ADR says why
+[`PrivacyCover`](../../clients/ios/Sources/MeinBefund/PrivacyCover.swift) draws the cover the app switcher sees. While the lock is up
+the cover hides the app's own windows rather than lying over them, so nothing
+under it is drawn or reachable by VoiceOver or a keyboard. A `klarbefund://`
+link goes through `AppLock.open`: one that arrives under the lock waits for the
+unlock ([`LockedLinks`](../../clients/ios/Sources/Shared/AppLockPolicy.swift)) and is dropped if the app leaves the foreground still
+locked, so a link cannot pair a Mac or start a connection behind the cover. The same ADR says why
 certificate pinning and jailbreak detection were declined.
 
 ## The dictionary is generated, never copied

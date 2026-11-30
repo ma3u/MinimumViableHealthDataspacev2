@@ -33,3 +33,30 @@ public struct AppLockPolicy: Sendable, Equatable {
   /// The state to start in: locked when the policy is on, open otherwise.
   public var locksAtLaunch: Bool { enabled }
 }
+
+/// What a `klarbefund://` link may do while the app is locked: nothing yet.
+/// A link that arrives under the lock waits here, the latest one only, and is
+/// acted on once the person has unlocked. It is dropped when the app leaves
+/// the foreground still locked, so a link nobody followed up does not fire a
+/// day later. The rule is pure so it can be tested without a device.
+public struct LockedLinks: Sendable, Equatable {
+  public private(set) var held: URL?
+
+  public init() {}
+
+  /// The link to act on now, or nil when it has to wait for the unlock.
+  public mutating func receive(_ url: URL, locked: Bool) -> URL? {
+    guard locked else { return url }
+    held = url
+    return nil
+  }
+
+  /// The link that waited, once the app is unlocked; nil when none did.
+  public mutating func unlocked() -> URL? {
+    defer { held = nil }
+    return held
+  }
+
+  /// The app left the foreground: a waiting link goes.
+  public mutating func drop() { held = nil }
+}
