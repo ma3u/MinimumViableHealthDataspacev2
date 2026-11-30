@@ -93,7 +93,12 @@ RETURN graphName;
 
 // ── 5. Mark embedded nodes with a shared label so a single vector index
 //       covers the full 5-layer set without Neo4j-5 multi-label syntax ──
-MATCH (n) WHERE n.embedding IS NOT NULL SET n:Embedded;
+// In batches, and only where the label is missing: in one transaction, the
+// live hub ran out of transaction memory once it held the generator's 200
+// patients as well ("The memory pool limit was exceeded", 1.5 GB heap,
+// neo4j-seed run 46412283879, #1167).
+MATCH (n) WHERE n.embedding IS NOT NULL AND NOT n:Embedded
+CALL { WITH n SET n:Embedded } IN TRANSACTIONS OF 1000 ROWS;
 
 // ── 6. Native vector index (cosine, 256-d) — one per graph rather than
 //       one per label, reflecting that GraphRAG compares across layers ──
