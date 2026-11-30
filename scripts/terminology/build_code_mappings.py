@@ -554,17 +554,12 @@ SET cm.sourceSystem = 'http://snomed.info/sct', cm.sourceVersion = m.sourceVersi
 MERGE (cm)-[:TO_CODE]->(o)
 // The rare disease's own SNOMED CT concept, created when no patient's
 // condition brought it in: without it the mapping has no FROM_CODE and the
-// explorer cannot show the chain (Tuberculosis on the hub, 2026-11-30). Some
-// seeds stored the id as an integer, so both forms count as present.
+// explorer cannot show the chain (Tuberculosis on the hub, 2026-11-30). The
+// key is a string, as every terminology key is (#1231).
 WITH cm, m
-OPTIONAL MATCH (asInt:SnomedConcept {conceptId: toInteger(m.source)})
-FOREACH (_ IN CASE WHEN asInt IS NULL THEN [1] ELSE [] END |
-  MERGE (n:SnomedConcept {conceptId: m.source})
-  ON CREATE SET n.display = m.sourceDisplay, n.name = m.sourceDisplay + ' (SNOMED)',
-                n.active = true)
-WITH cm, m, asInt
-OPTIONAL MATCH (asText:SnomedConcept {conceptId: m.source})
-WITH cm, coalesce(asText, asInt) AS s
+MERGE (s:SnomedConcept {conceptId: m.source})
+ON CREATE SET s.display = m.sourceDisplay, s.name = m.sourceDisplay + ' (SNOMED)',
+              s.active = true
 MERGE (cm)-[:FROM_CODE]->(s);
 """
 
