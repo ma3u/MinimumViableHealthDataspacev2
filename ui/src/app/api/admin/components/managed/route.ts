@@ -20,6 +20,7 @@ import {
   type ManagedServicesResponse,
 } from "@/lib/managed-services";
 import { cached } from "@/lib/server-cache";
+import { presentedCertificateEnd } from "@/lib/tls-certificate";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 
 export const dynamic = "force-dynamic";
@@ -87,7 +88,11 @@ async function describe(
 ): Promise<ManagedService | null> {
   const type = r.type.toLowerCase();
   if (SHOWN_ELSEWHERE.has(type)) return null;
-  const listed = str(obj(r.properties).provisioningState);
+  // The group list (`$expand=provisioningState`) puts the state at the top
+  // level and leaves `properties` out; 30 of 40 resources read as unknown
+  // while this looked only in `properties` (#1342).
+  const listed =
+    str(r.provisioningState) || str(obj(r.properties).provisioningState);
   try {
     switch (type) {
       case "microsoft.dbforpostgresql/flexibleservers": {
@@ -199,21 +204,29 @@ async function describe(
       case "microsoft.app/managedenvironments": {
         // The custom domains' certificates: ACA's managed ones renew
         // themselves, uploaded ones do not; both are listed with their end.
+        // ARM gives a managed one no expirationDate, so its end is read from
+        // the certificate the domain presents (#1342).
         for (const [child, kind] of [
           ["managedCertificates", "managed"],
           ["certificates", "uploaded"],
         ] as const) {
           try {
-            for (const c of await listArmChildren(r.id, child, "2024-03-01")) {
-              const p = obj(c.properties);
-              const expires = str(p.expirationDate);
-              if (!expires) continue;
-              certificates.push({
-                name: c.name,
-                subject: str(p.subjectName) || str(p.subjectNameStr) || c.name,
-                expires,
-                kind,
-              });
+            const found = await listArmChildren(r.id, child, "2024-03-01");
+            const read = await Promise.all(
+              found.map(async (c) => {
+                const p = obj(c.properties);
+                const subject =
+                  str(p.subjectName) || str(p.subjectNameStr) || c.name;
+                const expires =
+                  str(p.expirationDate) ||
+                  (await presentedCertificateEnd(subject)) ||
+                  "";
+                return { name: c.name, subject, expires, kind };
+              }),
+            );
+            for (const c of read) {
+              if (c.expires) certificates.push(c);
+              else warnings.push(`certificate ${c.subject}: no end date`);
             }
           } catch (err) {
             warnings.push(
