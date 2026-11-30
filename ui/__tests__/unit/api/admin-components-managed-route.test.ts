@@ -141,7 +141,7 @@ beforeEach(() => {
   mockChildren.mockReset();
   mockCertEnd.mockReset();
   mockList.mockResolvedValue(RESOURCES);
-  mockCertEnd.mockResolvedValue("2027-03-03T23:59:59.000Z");
+  mockCertEnd.mockResolvedValue({ end: "2027-03-03T23:59:59.000Z" });
   mockGet.mockImplementation(async (id: string) => armDetails(id));
   mockChildren.mockImplementation(async (id: string, c: string) =>
     armChildren(id, c),
@@ -335,6 +335,17 @@ describe("GET /api/admin/components/managed, what ARM really returns (#1342)", (
     expect(data.warnings).toContain(
       "certificate auth.ehds.mabu.red: no end date",
     );
+  });
+
+  it("puts an expired managed certificate in front, though its date is unreadable", async () => {
+    azure();
+    mockCertEnd.mockResolvedValue({ expired: true });
+    const data = await (await GET()).json();
+    const auth = data.certificates.find(
+      (c: { subject: string }) => c.subject === "auth.ehds.mabu.red",
+    );
+    expect(Date.parse(auth.expires)).toBeLessThanOrEqual(Date.now());
+    expect(data.warnings).toContain("certificate auth.ehds.mabu.red: expired");
   });
 });
 

@@ -2,15 +2,13 @@
  * presentedCertificateEnd reads a certificate's end from the handshake,
  * because ARM gives an ACA managed certificate no expirationDate (#1342).
  * node:tls is replaced by a fake socket; nothing leaves the machine.
- * A chain that does not verify is read only when it has merely expired.
+ * The handshake verifies the chain; an expired one is reported without a date.
  */
 import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 class FakeSocket extends EventEmitter {
   validTo: string | undefined = "Mar  3 23:59:59 2027 GMT";
-  authorized = true;
-  authorizationError: Error | null = null;
   destroyed = false;
   onTimeout: (() => void) | undefined;
   getPeerCertificate() {
@@ -27,7 +25,7 @@ class FakeSocket extends EventEmitter {
 }
 
 let socket: FakeSocket;
-let behaviour: "connect" | "error" | "hang";
+let behaviour: "connect" | "hang" | Error;
 const mockConnect = vi.fn();
 
 vi.mock("node:tls", () => ({
@@ -35,6 +33,9 @@ vi.mock("node:tls", () => ({
 }));
 
 import { presentedCertificateEnd } from "@/lib/tls-certificate";
+
+const fault = (message: string, code: string) =>
+  Object.assign(new Error(message), { code });
 
 beforeEach(() => {
   socket = new FakeSocket();
@@ -44,10 +45,10 @@ beforeEach(() => {
     queueMicrotask(() => {
       if (behaviour === "connect") {
         onSecure();
-      } else if (behaviour === "error") {
-        socket.emit("error", new Error("ECONNREFUSED"));
-      } else {
+      } else if (behaviour === "hang") {
         socket.onTimeout?.();
+      } else {
+        socket.emit("error", behaviour);
       }
     });
     return socket;
@@ -55,20 +56,22 @@ beforeEach(() => {
 });
 
 describe("presentedCertificateEnd", () => {
-  it("returns the end of the presented certificate as an ISO date", async () => {
-    await expect(presentedCertificateEnd("auth.ehds.mabu.red")).resolves.toBe(
-      "2027-03-03T23:59:59.000Z",
-    );
-    expect(mockConnect.mock.calls[0][0]).toMatchObject({
+  it("returns the end of a verified certificate as an ISO date", async () => {
+    await expect(
+      presentedCertificateEnd("auth.ehds.mabu.red"),
+    ).resolves.toEqual({ end: "2027-03-03T23:59:59.000Z" });
+    const opts = mockConnect.mock.calls[0][0];
+    expect(opts).toMatchObject({
       host: "auth.ehds.mabu.red",
       servername: "auth.ehds.mabu.red",
       port: 443,
     });
+    expect(opts).not.toHaveProperty("rejectUnauthorized");
     expect(socket.destroyed).toBe(true);
   });
 
   it("is null when the host refuses or does not answer in time", async () => {
-    behaviour = "error";
+    behaviour = new Error("ECONNREFUSED");
     await expect(presentedCertificateEnd("ehds.mabu.red")).resolves.toBeNull();
     socket = new FakeSocket();
     behaviour = "hang";
@@ -76,24 +79,15 @@ describe("presentedCertificateEnd", () => {
     expect(socket.destroyed).toBe(true);
   });
 
-  it("still dates a certificate whose one fault is that it expired", async () => {
-    socket.authorized = false;
-    socket.authorizationError = Object.assign(
-      new Error("certificate has expired"),
-      { code: "CERT_HAS_EXPIRED" },
-    );
-    socket.validTo = "Nov  1 23:59:59 2026 GMT";
-    await expect(presentedCertificateEnd("ehds.mabu.red")).resolves.toBe(
-      "2026-11-01T23:59:59.000Z",
-    );
+  it("reports a certificate that has expired, without a date", async () => {
+    behaviour = fault("certificate has expired", "CERT_HAS_EXPIRED");
+    await expect(presentedCertificateEnd("ehds.mabu.red")).resolves.toEqual({
+      expired: true,
+    });
   });
 
-  it("trusts no date from a chain with any other fault", async () => {
-    socket.authorized = false;
-    socket.authorizationError = Object.assign(
-      new Error("self-signed certificate"),
-      { code: "DEPTH_ZERO_SELF_SIGNED_CERT" },
-    );
+  it("is null for any other verification fault", async () => {
+    behaviour = fault("self-signed certificate", "DEPTH_ZERO_SELF_SIGNED_CERT");
     await expect(presentedCertificateEnd("ehds.mabu.red")).resolves.toBeNull();
   });
 

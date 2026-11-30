@@ -217,14 +217,24 @@ async function describe(
                 const p = obj(c.properties);
                 const subject =
                   str(p.subjectName) || str(p.subjectNameStr) || c.name;
+                const listedEnd = str(p.expirationDate);
+                const presented = listedEnd
+                  ? null
+                  : await presentedCertificateEnd(subject);
+                // An expired certificate cannot be read for its date (the
+                // handshake refuses it); it has ended by now at the latest,
+                // which is enough to put it in front of the operator.
                 const expires =
-                  str(p.expirationDate) ||
-                  (await presentedCertificateEnd(subject)) ||
-                  "";
-                return { name: c.name, subject, expires, kind };
+                  listedEnd ||
+                  (presented && "end" in presented ? presented.end : "") ||
+                  (presented ? new Date().toISOString() : "");
+                return { name: c.name, subject, expires, kind, presented };
               }),
             );
-            for (const c of read) {
+            for (const { presented, ...c } of read) {
+              if (presented && "expired" in presented) {
+                warnings.push(`certificate ${c.subject}: expired`);
+              }
               if (c.expires) certificates.push(c);
               else warnings.push(`certificate ${c.subject}: no end date`);
             }
