@@ -20,16 +20,16 @@ All on-screen steps use one persona, `researcher` (PharmaCo Research AG, data us
 appears on the query page itself, so nobody has to sign in as a second persona. Steps 5 to 7
 are files on GitHub. Open them in tabs before the call.
 
-| #   | Min  | Where                                                                                                                                                    | What to show                                                                                                                                                                                                                        |
-| --- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | 1:00 | `/catalog`                                                                                                                                               | HealthDCAT-AP Release 8 catalogue. Open "Synthea Synthetic FHIR R4 Patient Cohort" (AlphaKlinik Berlin): FHIR R4, transformed to OMOP CDM. Everything is synthetic, every organisation fictional.                                   |
-| 2   | 1:30 | `/query`, "Policy Scope" and "Data permits (Art. 68)"                                                                                                    | The access body's permit `hdab-medreg-pharmaco-2026-001` for the OMOP CDM v5.4 Analytics Warehouse: purposes allowed, re-identification prohibited, valid until 2028-12-31. The query engine enforces it (ODRL).                    |
-| 3   | 2:00 | `/query`, type **Patients with rheumatoid arthritis**                                                                                                    | One row: Rheumatoid Arthritis, 21 of 216 patients, 9.72%. Point at "k = 5" and "ODRL Enforced", then open "Cypher" to show the query the question became.                                                                           |
-| 4   | 1:00 | `/query`, chip **Patients with diabetes**                                                                                                                | Three rows. Two of them show `<5`: groups under five never leave. That is the same rule the cohort run in step 6 follows.                                                                                                           |
-| 5   | 3:00 | Briefing, "Mapping test against the hub"                                                                                                                 | The hub's 31 SNOMED CT codes against NeDRex: 20 through the disorder's SNOMED xref, 3 through ICD-10, 8 not at all. Rheumatoid arthritis: 69896004 to `mondo.0008383`, 77 DrugCentral and 35 CTD-only indications.                  |
-| 6   | 3:00 | [`mondo-0008383.json`](../../scripts/nedrex/cohorts/mondo-0008383.json) and [its provenance](../../scripts/nedrex/cohorts/mondo-0008383.provenance.json) | The Circe JSON ATLAS imports. Concept set 0: OMOP 80809. Concept set 1: 60 RxNorm ingredients. The provenance file names NeDRex 2.2.13, CC BY 4.0, the 17 drugs with no RxNorm ingredient and the 35 CTD-only indications left out. |
-| 7   | 2:00 | The run, below                                                                                                                                           | 21 persons enter, all 21 were exposed to an indicated drug: prednisone 19, ibuprofen 14, none of the 58 DMARDs and biologics. Our synthetic data has no methotrexate patient. Say that it is the generator's limit.                 |
-| 8   | 1:30 | Briefing, "Proposed joint test"                                                                                                                          | What we ask: a DIAMOnD or ROBUST module for rheumatoid arthritis, candidate drugs with an RxNorm or UNII id, and the licence that lets the dump run inside a processing environment.                                                |
+| #   | Min  | Where                                                                                                                                                    | What to show                                                                                                                                                                                                                                                                                                          |
+| --- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 1:00 | `/catalog`                                                                                                                                               | HealthDCAT-AP Release 8 catalogue. Open "Synthea Synthetic FHIR R4 Patient Cohort" (AlphaKlinik Berlin): FHIR R4, transformed to OMOP CDM. Everything is synthetic, every organisation fictional.                                                                                                                     |
+| 2   | 1:30 | `/query`, "Policy Scope" and "Data permits (Art. 68)"                                                                                                    | The access body's permit `hdab-medreg-pharmaco-2026-001` for the OMOP CDM v5.4 Analytics Warehouse: purposes allowed, re-identification prohibited, valid until 2028-12-31. The query engine enforces it (ODRL).                                                                                                      |
+| 3   | 2:00 | `/query`, type **Patients with rheumatoid arthritis**                                                                                                    | One row: Rheumatoid Arthritis, its patients and share (live hub: 23 patients of 423; re-measure the share before the walk, below). Point at "k = 5" and "ODRL Enforced", then open "Cypher" to show the query the question became.                                                                                    |
+| 4   | 1:00 | `/query`, chip **Patients with diabetes**                                                                                                                | Three rows. Two of them show `<5`: groups under five never leave. That is the same rule the cohort run in step 6 follows.                                                                                                                                                                                             |
+| 5   | 3:00 | Briefing, "Mapping test against the hub"                                                                                                                 | The hub's 31 SNOMED CT codes against NeDRex: 20 through the disorder's SNOMED xref, 3 through ICD-10, 8 not at all. Rheumatoid arthritis: 69896004 to `mondo.0008383`, 77 DrugCentral and 35 CTD-only indications.                                                                                                    |
+| 6   | 3:00 | [`mondo-0008383.json`](../../scripts/nedrex/cohorts/mondo-0008383.json) and [its provenance](../../scripts/nedrex/cohorts/mondo-0008383.provenance.json) | The Circe JSON ATLAS imports. Concept set 0: OMOP 80809. Concept set 1: 60 RxNorm ingredients. The provenance file names NeDRex 2.2.13, CC BY 4.0, the 17 drugs with no RxNorm ingredient and the 35 CTD-only indications left out.                                                                                   |
+| 7   | 2:00 | The run, below                                                                                                                                           | The cohort enters and every member was exposed to an indicated drug, prednisone and ibuprofen above all, none of the 58 DMARDs and biologics (local stack: 21, prednisone 19, ibuprofen 14; re-measure on the live hub, below). Our synthetic data has no methotrexate patient. Say that it is the generator's limit. |
+| 8   | 1:30 | Briefing, "Proposed joint test"                                                                                                                          | What we ask: a DIAMOnD or ROBUST module for rheumatoid arthritis, candidate drugs with an RxNorm or UNII id, and the licence that lets the dump run inside a processing environment.                                                                                                                                  |
 
 Total 15:00. For ten minutes, drop steps 1 and 4 and cut step 5 to two minutes.
 
@@ -49,9 +49,10 @@ answered the wrong thing in the rehearsal of 28 November 2026 and have their own
 since #1167's fix (`condition_medications`, `condition_by_gender`):
 
 - "What are the most prescribed medications for patients with rheumatoid arthritis?" gives the
-  medications by patients in the cohort of 21: prednisone 19, ibuprofen 14, lisinopril 5; the
-  smaller ones show `<5`.
-- "Show me patients with rheumatoid arthritis by gender" gives 11 female and 10 male.
+  medications by patients in the cohort of 23 on the live hub: prednisone 19, ibuprofen 14,
+  lisinopril 5; the smaller ones show `<5`.
+- "Show me patients with rheumatoid arthritis by gender" gives 13 female and 10 male on the
+  live hub.
 
 Both agree with the cohort run of step 7, which counts the same patients in OMOP.
 
@@ -81,6 +82,21 @@ Local compose stack, signed in as `researcher`, graph seeded with `seed-nedrex.c
 | 6   | 1 condition concept, 60 drug ingredients, 17 drugs without an ingredient, 35 CTD-only indications left out |
 | 7   | entry 21, after the inclusion rule 21, female 11, male 10, prednisone 19, ibuprofen 14                     |
 
+## Live hub (30 November 2026)
+
+The table above is the local stack. The walk runs on the live hub, which until 30 November held
+only 2 patients with rheumatoid arthritis: the local stack's 200 generated patients, the
+cohort's 21 among them, had never been seeded there ([#1167](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1167#issuecomment-7271626005)).
+Since [#1358](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1358) the live hub's seed carries them too, so it holds 423 patients and a
+cohort of 23 (the 21 and 2 from Synthea).
+
+Measured live on 30 November ([Demo smoke run 46417661359](https://github.com/ma3u/MinimumViableHealthDataspacev2/actions/runs/46417661359), DATA_USER):
+
+- medications in the cohort of 23: prednisone 19, ibuprofen 14, lisinopril 5;
+- by gender: 13 female, 10 male.
+
+Not yet measured live: step 3's share and step 7's cohort run. Re-measure both before the walk.
+
 ## Before the day
 
 - [x] Rehearsal on the local stack, 28 November (above)
@@ -91,3 +107,4 @@ Local compose stack, signed in as `researcher`, graph seeded with `seed-nedrex.c
       06:17 UTC ([runbook](../knowledge/runbooks/live-demo-off-hours.md), ADR-053). Check it an hour
       before the call with `scripts/azure/check-keycloak-health.sh`.
 - [ ] Open the GitHub tabs for steps 5 to 7 and the static site as fallback.
+- [ ] Re-measure on the live hub step 3's share (`condition_prevalence`) and step 7's cohort run, and put the live figures in the walk table.
