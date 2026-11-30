@@ -89,3 +89,6 @@ services/eudi-wallet-backend/certs/
 services/eudi-wallet-backend/overlay/.gradle/
 # Self-hosted verifier (ADR-066): the dev keystore from scripts/eudi/make-verifier-keystore.sh --dev
 services/eudi-verifier/certs/
+
+# Neo4j dumps from scripts/backup-neo4j.sh (ADR-107): synthetic patients and the audit chain
+/backups/

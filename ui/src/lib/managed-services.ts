@@ -86,6 +86,14 @@ export interface BackupInfo {
   configured: boolean;
   retentionDays?: number;
   earliestRestore?: string; // ISO date
+  /** The newest backup (ISO), its size, and for Neo4j (ADR-107) its check */
+  lastBackup?: string;
+  sizeBytes?: number;
+  auditEvents?: number;
+  /** The newest dump was restored and every audit chain in it intact */
+  verified?: boolean;
+  /** The backups may exist, but the hub may not read where they are */
+  unreadable?: boolean;
   note: string;
 }
 
@@ -99,6 +107,19 @@ export interface ManagedServicesResponse {
   backups: BackupInfo[];
   /** Why the list is empty or short: no ARM access, a provider that failed */
   warnings: string[];
+}
+
+/** A size for a person: 912 B, 3.4 MB, 1.2 GB (decimal units, as Azure bills). */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1000) return `${bytes} B`;
+  const units = ["kB", "MB", "GB", "TB"];
+  let v = bytes / 1000;
+  let i = 0;
+  while (v >= 1000 && i < units.length - 1) {
+    v /= 1000;
+    i++;
+  }
+  return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
 }
 
 /** The resource's overview in the Azure portal. */

@@ -19,6 +19,7 @@ import {
   type ManagedService,
   type ManagedServicesResponse,
 } from "@/lib/managed-services";
+import { pickNeo4jBackup, readNeo4jBackup } from "@/lib/neo4j-backup";
 import { cached } from "@/lib/server-cache";
 import { presentedCertificateEnd } from "@/lib/tls-certificate";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
@@ -38,21 +39,12 @@ const SHOWN_ELSEWHERE = new Set([
   "microsoft.app/managedenvironments/certificates",
 ]);
 
-/**
- * The graph has no backup: Neo4j Community has no online backup, and no job
- * dumps it. The seeds rebuild the clinical data, but the audit chain
- * (AuditChain, AuditEvent; EHDS Art. 50 evidence) lives only there.
- */
-const NEO4J_BACKUP: BackupInfo = {
-  target: "Neo4j (mvhd-neo4j)",
-  configured: false,
-  note: "no backup job; the seeds rebuild the clinical graph, not the audit chain",
-};
-
 interface Collected {
   shares: FileShare[];
   certificates: CertificateInfo[];
   backups: BackupInfo[];
+  /** Each storage account's answer about the graph's dumps (ADR-107) */
+  neo4jBackups: (BackupInfo | null)[];
   warnings: string[];
 }
 
@@ -84,7 +76,7 @@ function base(
 /** Reads what the generic list leaves out; one provider failing spares the rest. */
 async function describe(
   r: ArmResource,
-  { shares, certificates, backups, warnings }: Collected,
+  { shares, certificates, backups, neo4jBackups, warnings }: Collected,
 ): Promise<ManagedService | null> {
   const type = r.type.toLowerCase();
   if (SHOWN_ELSEWHERE.has(type)) return null;
@@ -170,6 +162,8 @@ async function describe(
             `file shares of ${r.name}: ${String(err).slice(0, 200)}`,
           );
         }
+        // The graph's dumps: a blob container in this account (ADR-107).
+        neo4jBackups.push(await readNeo4jBackup(r.name));
         return s;
       }
       case "microsoft.keyvault/vaults": {
@@ -327,6 +321,7 @@ async function buildManagedResponse(): Promise<ManagedServicesResponse> {
     shares: [],
     certificates: [],
     backups: [],
+    neo4jBackups: [],
     warnings,
   };
   const services = (
@@ -336,7 +331,10 @@ async function buildManagedResponse(): Promise<ManagedServicesResponse> {
   const certificates = collected.certificates.sort((a, b) =>
     a.expires.localeCompare(b.expires),
   );
-  const backups = [...collected.backups, NEO4J_BACKUP];
+  const backups = [
+    ...collected.backups,
+    pickNeo4jBackup(collected.neo4jBackups),
+  ];
 
   services.sort(
     (a, b) =>
