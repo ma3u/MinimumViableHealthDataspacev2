@@ -12,6 +12,11 @@
 import { NextResponse } from "next/server";
 import type { Role } from "@/lib/auth";
 import {
+  auditRole,
+  recordAdminEvent,
+  recordAdminEventAfter,
+} from "@/lib/admin-audit";
+import {
   ArmError,
   azureResourceGroup,
   azureSubscriptionId,
@@ -303,4 +308,75 @@ export async function speColdStartGate(
     }),
   );
   return speColdStartResponse(entries, started);
+}
+
+/**
+ * Starts both workspaces when someone who may start one signs in (ADR-108):
+ * the cold start takes 3 to 4 minutes, and it runs while they find their
+ * way to the page or the query that needs it, instead of after. The roles
+ * are the ones whose query may start a stopped workspace already
+ * (SPE_QUERY_START_ROLES); a patient's sign-in starts nothing.
+ *
+ * Only a workspace ARM reports stopped is started; one that runs or starts
+ * is left alone, and so is one ARM cannot tell about. Each start goes on the
+ * admin audit chain first, as a press of Start does (#1236): if the chain
+ * cannot take it, nothing starts. The idle stop (ADR-072 decision 5) stops
+ * a workspace nobody queries 30 minutes later.
+ *
+ * Never throws. The sign-in does not wait for it (lib/auth.ts).
+ */
+export async function startSpesAtSignIn(
+  actorId: string,
+  roles: string[],
+  now: number = Date.now(),
+): Promise<SpeId[]> {
+  if (!spePowerAvailable()) return [];
+  if (!roles.some((r) => (SPE_QUERY_START_ROLES as string[]).includes(r))) {
+    return [];
+  }
+  const arm = await readArmPower();
+  const stopped = SPE_IDS.filter((id) => {
+    const power = arm[id];
+    return power ? spePowerState(power, undefined, now) === "stopped" : false;
+  });
+  if (stopped.length === 0) return [];
+
+  const actor = { actorId, actorRole: auditRole(roles) };
+  try {
+    for (const id of stopped) {
+      await recordAdminEvent({
+        event: "spe-start",
+        outcome: "success",
+        target: id,
+        reason: "Started at sign-in (ADR-108)",
+        ...actor,
+      });
+    }
+  } catch (err) {
+    console.warn(
+      `[spe-power] nothing started at sign-in, the audit chain did not record it: ${errorText(
+        err,
+      )}`,
+    );
+    return [];
+  }
+
+  const outcomes = await Promise.all(
+    stopped.map((id) => powerGroup("start", id)),
+  );
+  for (const o of outcomes) {
+    if (!o.ok) {
+      console.warn(
+        `[spe-power] a sign-in could not start ${o.id}: ${o.status} ${o.message}`,
+      );
+      await recordAdminEventAfter({
+        event: "spe-start",
+        outcome: "failure",
+        target: o.id,
+        reason: `ARM ${o.status}`,
+        ...actor,
+      });
+    }
+  }
+  return outcomes.filter((o) => o.ok).map((o) => o.id);
 }
