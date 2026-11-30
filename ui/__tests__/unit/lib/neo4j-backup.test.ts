@@ -110,7 +110,7 @@ describe("readNeo4jBackup", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (url.startsWith("http://identity.test")) {
+        if (new URL(url).host === "identity.test") {
           expect(new URL(url).searchParams.get("resource")).toBe(
             "https://storage.azure.com/",
           );
