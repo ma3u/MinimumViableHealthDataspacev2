@@ -41,7 +41,7 @@ services:
   traefik:
     # v3.4 negotiated Docker API 1.24, which Docker 29 refuses (min 1.40), so
     # its Docker provider discovered nothing and every *.localhost name 404d (#190).
-    image: traefik:v3.7
+    image: traefik:v3.8
     container_name: health-dataspace-traefik
     command:
       - "--api.insecure=true"
@@ -1001,7 +1001,7 @@ services:
   #   docker compose -f docker-compose.yml -f docker-compose.jad.yml --profile streaming up -d kafka
   kafka:
     profiles: ["streaming"]
-    image: apache/kafka:4.3.2
+    image: apache/kafka:4.4.0
     container_name: health-dataspace-kafka
     environment:
       KAFKA_NODE_ID: "1"
