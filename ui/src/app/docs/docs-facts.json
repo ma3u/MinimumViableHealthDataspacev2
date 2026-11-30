@@ -1528,6 +1528,12 @@
       "status": "Accepted"
     },
     {
+      "id": "ADR-107",
+      "file": "ADR-107-the-graph-is-dumped-after-the-evening-stop-and-restored-before-it-is-kept.md",
+      "title": "The graph is dumped after the evening stop, and each dump is restored before it is kept",
+      "status": "Proposed"
+    },
+    {
       "id": "ADR-108",
       "file": "ADR-108-spe-workspaces-start-at-sign-in.md",
       "title": "The SPE workspaces start when someone who may use them signs in",

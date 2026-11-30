@@ -104,6 +104,12 @@ DATAPLANE_APP="${DATAPLANE_APP:-mvhd-dataplane}"
 # the backend and starts after the CFM apps, before the UI comes online. It was
 # in no list and ran every night until 2026-11-29.
 EUDI_VERIFIER_APP="${EUDI_VERIFIER_APP:-mvhd-eudi-verifier}"
+# The graph's nightly dump (ADR-107, 24-neo4j-backup.sh), from the moment the
+# job exists; left out while it does not. Neo4j Community dumps only a stopped
+# store, so the stop starts it once the apps are down, and the start waits
+# for a running one before Neo4j takes the store lock back.
+NEO4J_BACKUP_JOB="${NEO4J_BACKUP_JOB:-mvhd-neo4j-backup}"
+NEO4J_BACKUP_WAIT_SECONDS="${NEO4J_BACKUP_WAIT_SECONDS:-1200}"
 # ADR-072: off by default, started on demand; true restores the morning start.
 SPE_START_WITH_STACK="${SPE_START_WITH_STACK:-false}"
 SPE_IDLE_STOP_MINUTES="${SPE_IDLE_STOP_MINUTES:-30}"
@@ -138,6 +144,29 @@ dataplane_present() { az containerapp show --name "$DATAPLANE_APP" --resource-gr
                         --query name -o tsv >/dev/null 2>&1; }
 verifier_present() { az containerapp show --name "$EUDI_VERIFIER_APP" --resource-group "$RESOURCE_GROUP" \
                        --query name -o tsv >/dev/null 2>&1; }
+backup_job_present() { [ -n "$(az containerapp job show --name "$NEO4J_BACKUP_JOB" --resource-group "$RESOURCE_GROUP" \
+                         --query name -o tsv 2>/dev/null || true)" ]; }
+start_backup() {  # ADR-107: Neo4j is stopped now, the one time its store can be dumped
+  backup_job_present || { log "Neo4j backup: ${NEO4J_BACKUP_JOB} does not exist (24-neo4j-backup.sh)"; return 0; }
+  log "Neo4j backup: az containerapp job start ${NEO4J_BACKUP_JOB}"
+  az containerapp job start --name "$NEO4J_BACKUP_JOB" --resource-group "$RESOURCE_GROUP" -o none ||
+    warn "could not start ${NEO4J_BACKUP_JOB}: tonight's graph is not backed up"
+}
+wait_for_backup() {  # the start: a running dump holds the store lock Neo4j needs
+  backup_job_present || return 0
+  local waited=0 running
+  while :; do
+    running=$(az containerapp job execution list --name "$NEO4J_BACKUP_JOB" --resource-group "$RESOURCE_GROUP" \
+      --query "length([?properties.status=='Running'])" -o tsv 2>/dev/null || true)
+    [ "${running:-0}" = 0 ] && return 0
+    if [ "$waited" -ge "$NEO4J_BACKUP_WAIT_SECONDS" ]; then
+      warn "${NEO4J_BACKUP_JOB} still runs after ${waited} s: starting anyway, Neo4j waits for the store lock"
+      return 0
+    fi
+    log "a Neo4j backup is running; waiting (${waited} s)"
+    sleep 20; waited=$((waited + 20))
+  done
+}
 spe_groups() {  # the SPE container groups that exist, one per line
   local g
   for g in "${SPE_GROUPS[@]}"; do
@@ -335,6 +364,7 @@ do_stop() {
   if verifier_present; then apps+=("$EUDI_VERIFIER_APP"); fi
   log "stopping ${#apps[@]} apps"
   "${SCRIPT_DIR}/set-app-power.sh" stop "${apps[@]}"
+  start_backup
 
   # Last, because Keycloak, Vault and the EDC services hold connections to it.
   local state
@@ -362,6 +392,7 @@ do_start() {
   # A start brings back every active revision, and an old one without traffic
   # still runs replicas (an old Neo4j revision held the store lock, 2026-10-04).
   "${SCRIPT_DIR}/retire-stale-revisions.sh" || warn "A stale revision could not be deactivated, see above"
+  wait_for_backup
 
   # Trustee first: a workspace started on demand attests to it (ADR-069).
   # The workspaces themselves stay stopped until the hub starts one

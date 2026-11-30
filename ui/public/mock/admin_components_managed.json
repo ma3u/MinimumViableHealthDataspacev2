@@ -221,8 +221,13 @@
     },
     {
       "target": "Neo4j (mvhd-neo4j)",
-      "configured": false,
-      "note": "no backup job; the seeds rebuild the clinical graph, not the audit chain"
+      "configured": true,
+      "retentionDays": 35,
+      "lastBackup": "2026-11-27T19:21:07.000Z",
+      "sizeBytes": 182417920,
+      "auditEvents": 4211,
+      "verified": true,
+      "note": "nightly dump after the evening stop, 19 in daily/"
     }
   ],
   "warnings": []
