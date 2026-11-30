@@ -309,9 +309,13 @@ export default function AdminComponentsPage() {
               <>
                 <span>{t("{n} services", { n: totalServices })}</span>
                 <span>·</span>
-                <span className="text-(--success-text)">
-                  {t("{n} healthy", { n: healthyCount })}
-                </span>
+                {/* Container Apps report running or stopped, never a
+                    health check, so on Azure the count was always 0. */}
+                {snapshot.deploymentTarget !== "azure" && (
+                  <span className="text-(--success-text)">
+                    {t("{n} healthy", { n: healthyCount })}
+                  </span>
+                )}
                 <span className="text-(--accent)">
                   {t("{n} running", { n: runningCount })}
                 </span>

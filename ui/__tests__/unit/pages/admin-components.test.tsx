@@ -582,6 +582,27 @@ describe("layer view", () => {
   it("renders summary stats for layer view", async () => {
     await renderLayerView();
     expect(screen.getByText("4 services")).toBeInTheDocument();
+    expect(screen.getByText("3 healthy")).toBeInTheDocument();
+    expect(screen.getByText("1 running")).toBeInTheDocument();
+  });
+
+  it("leaves out the healthy count on Azure, where no service reports one", async () => {
+    const azure = {
+      ...MOCK_SNAPSHOT,
+      deploymentTarget: "azure",
+      components: MOCK_SNAPSHOT.components.map((c) => ({
+        ...c,
+        status: "running",
+      })),
+    };
+    mockFetchApi.mockImplementation((url: string) => {
+      if (url.includes("topology")) return mockResponse(MOCK_TOPOLOGY);
+      if (url.includes("components")) return mockResponse(azure);
+      return mockResponse({});
+    });
+    await renderLayerView();
+    expect(screen.getByText("4 running")).toBeInTheDocument();
+    expect(screen.queryByText(/\d+ healthy/)).not.toBeInTheDocument();
   });
 
   it("shows total CPU usage", async () => {
