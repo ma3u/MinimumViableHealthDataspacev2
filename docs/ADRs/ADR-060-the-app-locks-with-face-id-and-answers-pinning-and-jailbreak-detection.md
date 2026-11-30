@@ -27,7 +27,10 @@ record decides all three.
    in Settings; the footer says what that means. A phone without a passcode
    has nothing to check against, and the lock opens, which is the posture
    the device itself has. The Face ID usage string is in `project.yml` and
-   translated.
+   translated. While locked, the app's own windows are hidden, not only
+   covered, and a `klarbefund://` link waits until the person has unlocked
+   (2026-11-30: before, a link paired a Mac or opened the EHDS connection
+   behind the cover).
 2. **Certificate pinning, declined.** The app talks to two hosts the person
    chose or confirmed (the hub, the explanation service), over TLS that
    App Transport Security enforces against the system trust store, with no

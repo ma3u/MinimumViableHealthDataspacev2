@@ -43,3 +43,41 @@ struct AppLockPolicyTests {
     #expect(AppLockPolicy(graceSeconds: -5).graceSeconds == 0)
   }
 }
+
+@Suite("Links under the app lock")
+struct LockedLinksTests {
+  let pair = URL(string: "klarbefund://relate?host=192.168.1.20")!
+  let connect = URL(string: "klarbefund://connect?ehds=https%3A%2F%2Fehds.mabu.red")!
+
+  @Test("open: a link is acted on at once")
+  func open() {
+    var links = LockedLinks()
+    #expect(links.receive(pair, locked: false) == pair)
+    #expect(links.unlocked() == nil)
+  }
+
+  @Test("locked: a link waits for the unlock, and is acted on once")
+  func waits() {
+    var links = LockedLinks()
+    #expect(links.receive(pair, locked: true) == nil)
+    #expect(links.held == pair)
+    #expect(links.unlocked() == pair)
+    #expect(links.unlocked() == nil)
+  }
+
+  @Test("locked: only the latest link waits")
+  func latest() {
+    var links = LockedLinks()
+    _ = links.receive(pair, locked: true)
+    _ = links.receive(connect, locked: true)
+    #expect(links.unlocked() == connect)
+  }
+
+  @Test("leaving the app still locked drops the waiting link")
+  func dropped() {
+    var links = LockedLinks()
+    _ = links.receive(pair, locked: true)
+    links.drop()
+    #expect(links.unlocked() == nil)
+  }
+}

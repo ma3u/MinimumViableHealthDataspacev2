@@ -11,7 +11,13 @@ struct KlarbefundApp: App {
   @StateObject private var lock = AppLock()
 
   var body: some Scene {
-    WindowGroup { ContentView() }
+    WindowGroup {
+      ContentView()
+        .environmentObject(lock)
+        // Every klarbefund:// link goes through the lock: one that arrives
+        // while it is locked waits until the person has unlocked (ADR-060).
+        .onOpenURL { lock.open($0) }
+    }
       .onChange(of: scenePhase) { _, phase in
         // `.inactive` is the moment the switcher snapshot is taken;
         // `.background` is already too late to cover it.
@@ -1568,6 +1574,7 @@ struct ProvenanceBadge: View {
 /// names no line, so the cure is structural rather than a smaller edit.
 /// Connect to EHDS (#473): its sheet, and the link that opens it.
 private struct ConnectSheet: ViewModifier {
+  @EnvironmentObject private var lock: AppLock
   @ObservedObject var model: AppModel
   @ObservedObject var connection: EHDSConnection
 
@@ -1577,9 +1584,10 @@ private struct ConnectSheet: ViewModifier {
         ConnectView(connection: connection) { model.showingConnect = false }
       }
       // The patient screen's "Open in Klarbefund", and the camera app reading
-      // the QR code, both arrive here as a klarbefund://connect link.
-      .onOpenURL { url in
-        guard url.scheme == "klarbefund", url.host == "connect" else { return }
+      // the QR code, both arrive here as a klarbefund://connect link, once
+      // the app lock has let it through.
+      .onChange(of: lock.opened) { _, link in
+        guard let url = link?.url, url.scheme == "klarbefund", url.host == "connect" else { return }
         model.showingConnect = true
         connection.connect(with: url.absoluteString)
       }
@@ -1589,6 +1597,7 @@ private struct ConnectSheet: ViewModifier {
 /// Export to my Mac (Relate): its sheet, and the klarbefund://relate link
 /// the Mac's receiver shows as a QR code (the camera app opens it here too).
 private struct LocalRelateSheet: ViewModifier {
+  @EnvironmentObject private var lock: AppLock
   @ObservedObject var model: AppModel
   @ObservedObject var export: LocalRelateExport
 
@@ -1599,8 +1608,8 @@ private struct LocalRelateSheet: ViewModifier {
           model.showingLocalRelate = false
         }
       }
-      .onOpenURL { url in
-        guard url.scheme == "klarbefund", url.host == "relate" else { return }
+      .onChange(of: lock.opened) { _, link in
+        guard let url = link?.url, url.scheme == "klarbefund", url.host == "relate" else { return }
         model.showingLocalRelate = true
         export.offer(url.absoluteString)  // paired only once the person confirms the Mac it names
       }

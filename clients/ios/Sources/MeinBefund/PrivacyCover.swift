@@ -14,9 +14,18 @@ import UIKit
 /// own controller above that view, so leaving the app with the profile, the
 /// trends or a report open would photograph the sheet uncovered. The cover
 /// takes a window of its own, above every presentation.
+///
+/// The lock screen does more than cover: it hides the app's own windows, so
+/// what is under it is neither drawn, nor reachable by VoiceOver or a
+/// hardware keyboard, nor the target of a keyboard left up from before. The
+/// windows keep their state (an open sheet, text half typed) and come back as
+/// they were on unlock.
 @MainActor
 enum PrivacyCover {
   private static var window: UIWindow?
+  /// The app's windows hidden by the lock, and which of them was key.
+  private static var hidden: [UIWindow] = []
+  private static weak var key: UIWindow?
 
   /// The blind: shown while the app is not in front, deaf to touches.
   static func show() { show(unlock: nil) }
@@ -30,6 +39,7 @@ enum PrivacyCover {
         host.rootView = CoverView(unlock: unlock)
       }
       existing.isUserInteractionEnabled = unlock != nil
+      if unlock != nil, let scene = existing.windowScene { hideContent(in: scene) }
       return
     }
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -46,13 +56,34 @@ enum PrivacyCover {
     cover.rootViewController = host
     // Visible, never key: taking key status would dismiss a keyboard mid-edit
     // and the text under it with it.
+    host.view.accessibilityViewIsModal = true
     cover.isHidden = false
     window = cover
+    if unlock != nil { hideContent(in: scene) }
   }
 
   static func hide() {
+    showContent()
     window?.isHidden = true
     window = nil
+  }
+
+  /// The lock is up: the app's windows go, keyboard first.
+  private static func hideContent(in scene: UIWindowScene) {
+    for content in scene.windows where content !== window && !content.isHidden {
+      if content.isKeyWindow { key = content }
+      content.endEditing(true)
+      content.isHidden = true
+      hidden.append(content)
+    }
+  }
+
+  /// Unlocked: the windows come back as they were, the key one key again.
+  private static func showContent() {
+    for content in hidden { content.isHidden = false }
+    (key ?? hidden.first)?.makeKey()
+    hidden = []
+    key = nil
   }
 }
 

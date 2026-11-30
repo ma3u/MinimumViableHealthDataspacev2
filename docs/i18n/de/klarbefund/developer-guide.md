@@ -125,7 +125,9 @@ von [`SyntheticSheet`](../../clients/ios/Sources/Shared/SyntheticSheet.swift) ge
 
 Ein Demostart sperrt nie: Die App-Sperre liest das Seed-Flag und bleibt offen,
 sodass die UI-Tests und das Screenshot-Skript dort laufen, wo niemand eine
-Code-Abfrage beantworten kann. In einem Release-Build existieren weder das Flag noch die Ausnahme.
+Code-Abfrage beantworten kann. `-MBAppLockTest` schaltet die Sperre für
+[`AppLockUITests`](../../clients/ios/Tests/UITests/AppLockUITests.swift) wieder ein, mit „Entsperren“ statt der Systemabfrage.
+In einem Release-Build existieren weder die Flags noch die Ausnahmen.
 
 Screenshots für die Dokumentation und den App Store stammen aus einem Skript,
 das jeden Bildschirm per Argument statt per gescripteter Tipps startet, sodass
@@ -207,7 +209,12 @@ Die App-Sperre ([ADR-060](../ADRs/ADR-060-the-app-locks-with-face-id-and-answers
 besteht aus zwei Typen. [`AppLockPolicy`](../../clients/ios/Sources/Shared/AppLockPolicy.swift) in Shared entscheidet, _ob_ eine Abfrage fällig ist,
 und ist rein, sodass [`AppLockPolicyTests`](../../clients/ios/Tests/SharedTests/AppLockPolicyTests.swift) auf einem Mac läuft; [`AppLock`](../../clients/ios/Sources/MeinBefund/AppLock.swift) in der App fragt
 [LocalAuthentication](https://developer.apple.com/documentation/localauthentication), _wie_, per Face ID, Touch ID oder Code, und
-[`PrivacyCover`](../../clients/ios/Sources/MeinBefund/PrivacyCover.swift) zeichnet die Abdeckung, die der App-Umschalter sieht. Dieselbe ADR begründet, warum
+[`PrivacyCover`](../../clients/ios/Sources/MeinBefund/PrivacyCover.swift) zeichnet die Abdeckung, die der App-Umschalter sieht. Solange die Sperre aktiv ist,
+blendet die Abdeckung die Fenster der App aus, statt nur über ihnen zu liegen: Darunter wird
+nichts gezeichnet, und weder VoiceOver noch eine Tastatur erreicht es. Ein `klarbefund://`-Link
+geht durch `AppLock.open`: Kommt er bei aktiver Sperre, wartet er auf das Entsperren
+([`LockedLinks`](../../clients/ios/Sources/Shared/AppLockPolicy.swift)) und verfällt, wenn die App gesperrt in den Hintergrund geht. So kann ein
+Link hinter der Abdeckung weder einen Mac koppeln noch eine Verbindung beginnen. Dieselbe ADR begründet, warum
 Certificate Pinning und Jailbreak-Erkennung abgelehnt wurden.
 
 ## Das Wörterbuch wird generiert, nie kopiert
