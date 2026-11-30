@@ -56,7 +56,7 @@ export const ATTENTION_MESSAGES = [
  * A newest dump this old is a warning (ADR-107): the dump follows each
  * evening stop, and a long weekend with a holiday leaves at most five days.
  */
-export const BACKUP_STALE_DAYS = 7;
+const BACKUP_STALE_DAYS = 7;
 
 /** A credential or certificate this close to its end is a warning. */
 const EXPIRY_WARNING_DAYS = 30;

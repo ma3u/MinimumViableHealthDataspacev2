@@ -10,9 +10,9 @@
 import { getManagedIdentityToken } from "@/lib/azure-arm";
 import type { BackupInfo } from "@/lib/managed-services";
 
-export const NEO4J_BACKUP_TARGET = "Neo4j (mvhd-neo4j)";
+const NEO4J_BACKUP_TARGET = "Neo4j (mvhd-neo4j)";
 /** The lifecycle rule's days for daily/ (24-neo4j-backup.sh). */
-export const NEO4J_DAILY_RETENTION_DAYS = 35;
+const NEO4J_DAILY_RETENTION_DAYS = 35;
 
 const STORAGE_RESOURCE = "https://storage.azure.com/";
 const STORAGE_API_VERSION = "2021-08-06";
@@ -25,7 +25,7 @@ export const NO_NEO4J_BACKUP: BackupInfo = {
   note: "no backup job; the seeds rebuild the clinical graph, not the audit chain",
 };
 
-export function backupContainer(): string {
+function backupContainer(): string {
   return process.env.NEO4J_BACKUP_CONTAINER || "neo4j-backup";
 }
 
@@ -38,7 +38,7 @@ export interface BackupBlob {
 }
 
 /** An answer from the Blob service that was not 2xx. */
-export class BlobError extends Error {
+class BlobError extends Error {
   constructor(
     message: string,
     readonly status: number,
