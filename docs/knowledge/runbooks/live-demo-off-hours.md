@@ -13,15 +13,16 @@ Azure triggers it, not GitHub ([ADR-058](../../ADRs/ADR-058-azure-triggers-the-o
 two Container Apps jobs run `scripts/azure/offhours.sh` on Azure's own cron,
 signed in as the managed identity `id-mvhd-offhours`. Nobody logs in for it.
 
-| When (UTC)              | What                                                      | Berlin time                     | Who                                    |
-| ----------------------- | --------------------------------------------------------- | ------------------------------- | -------------------------------------- |
-| Mon to Fri 05:17, 06:17 | Start: Postgres, then core apps, EDC, CFM, UI goes online | 07:17, whichever run falls then | ACA job `mvhd-offhours-start`          |
-| Every day 18:13, 19:13  | Stop: UI goes offline, all other apps stop, Postgres last | 20:13, whichever run falls then | ACA job `mvhd-offhours-stop`           |
-| Mon to Fri 07:17        | Start again if the job did not (else nothing)             | 08:17 CET / 09:17 CEST          | `aca-schedule.yml`, if GitHub fires it |
-| Every day 20:13         | Stop again if the job did not (else nothing)              | 21:13 CET / 22:13 CEST          | `aca-schedule.yml`, if GitHub fires it |
-| Mon to Fri, 05:00–17:55 | Catalog crawler, every five minutes                       | office hours                    |                                        |
-| Berlin public holiday   | No start; the stack stays stopped                         |                                 |                                        |
-| Date in `KEEP_UP_DATES` | No evening stop on that date (committed, for events)      |                                 |                                        |
+| When (UTC)              | What                                                      | Berlin time                     | Who                                                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mon to Fri 05:17, 06:17 | Start: Postgres, then core apps, EDC, CFM, UI goes online | 07:17, whichever run falls then | ACA job `mvhd-offhours-start`                                                                                                                                        |
+| Every day 18:13, 19:13  | Stop: UI goes offline, all other apps stop, Postgres last | 20:13, whichever run falls then | ACA job `mvhd-offhours-stop`                                                                                                                                         |
+| Mon to Fri 07:17        | Start again if the job did not (else nothing)             | 08:17 CET / 09:17 CEST          | `aca-schedule.yml`, if GitHub fires it                                                                                                                               |
+| Every day 20:13         | Stop again if the job did not (else nothing)              | 21:13 CET / 22:13 CEST          | `aca-schedule.yml`, if GitHub fires it                                                                                                                               |
+| Mon to Fri, 05:00–17:55 | Catalog crawler, every five minutes                       | office hours                    |                                                                                                                                                                      |
+| Berlin public holiday   | No start; the stack stays stopped                         |                                 |                                                                                                                                                                      |
+| Date in `KEEP_UP_DATES` | No evening stop on that date (committed, for events)      |                                 |                                                                                                                                                                      |
+| After each evening stop | Neo4j dump, restored and checked, to blob `neo4j-backup`  | about 20:15                     | ACA job `mvhd-neo4j-backup` ([ADR-107](../../ADRs/ADR-107-the-graph-is-dumped-after-the-evening-stop-and-restored-before-it-is-kept.md), [runbook](neo4j-backup.md)) |
 
 Azure's cron is UTC, so each job fires at two hours, one for winter time and one
 for summer time. The job passes `BERLIN_HOUR` (20 for the stop, 7 for the

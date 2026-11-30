@@ -39,7 +39,9 @@ interface CachedToken {
   expiresAt: number; // epoch ms
 }
 
-let cachedArmToken: CachedToken | null = null;
+const cachedTokens = new Map<string, CachedToken>();
+
+const ARM_RESOURCE = "https://management.azure.com/";
 
 // Short enough that a dead managed-identity endpoint or unreachable ARM
 // doesn't stall the /admin/components topology route until Next.js gives up
@@ -55,9 +57,21 @@ const ARM_FETCH_TIMEOUT_MS = 8_000;
  * protocol used on VMs.
  */
 async function getArmAccessToken(): Promise<string> {
+  return getManagedIdentityToken(ARM_RESOURCE);
+}
+
+/**
+ * A token for another audience, with the same identity: Azure Storage
+ * (`https://storage.azure.com/`) for the graph's dumps (ADR-107). The role on
+ * the data decides what it may read; Reader on the group gives none.
+ */
+export async function getManagedIdentityToken(
+  resource: string,
+): Promise<string> {
   const now = Date.now();
-  if (cachedArmToken && cachedArmToken.expiresAt - 60_000 > now) {
-    return cachedArmToken.token;
+  const cachedToken = cachedTokens.get(resource);
+  if (cachedToken && cachedToken.expiresAt - 60_000 > now) {
+    return cachedToken.token;
   }
 
   const endpoint = process.env.IDENTITY_ENDPOINT;
@@ -69,7 +83,7 @@ async function getArmAccessToken(): Promise<string> {
   }
 
   const url = new URL(endpoint);
-  url.searchParams.set("resource", "https://management.azure.com/");
+  url.searchParams.set("resource", resource);
   url.searchParams.set("api-version", "2019-08-01");
 
   const res = await fetch(url.toString(), {
@@ -86,7 +100,7 @@ async function getArmAccessToken(): Promise<string> {
   }
   const body = (await res.json()) as IdentityTokenResponse;
   const expiresAt = Number(body.expires_on) * 1000 || now + 3_300_000;
-  cachedArmToken = { token: body.access_token, expiresAt };
+  cachedTokens.set(resource, { token: body.access_token, expiresAt });
   return body.access_token;
 }
 

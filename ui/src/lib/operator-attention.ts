@@ -45,9 +45,18 @@ export const ATTENTION_MESSAGES = [
   "Expires in {n} days ({date}) · uploaded, renew it by hand",
   "No backup job; the seeds rebuild the clinical graph, not the audit chain",
   "No backup configured",
+  "The hub may not read the dumps: Storage Blob Data Reader on the container",
+  "The newest dump did not restore, or its audit chain check failed ({date})",
+  "The newest dump is {n} days old ({date})",
   "The newest run failed",
   "Azure reports it failed: {state}",
 ] as const;
+
+/**
+ * A newest dump this old is a warning (ADR-107): the dump follows each
+ * evening stop, and a long weekend with a holiday leaves at most five days.
+ */
+const BACKUP_STALE_DAYS = 7;
 
 /** A credential or certificate this close to its end is a warning. */
 const EXPIRY_WARNING_DAYS = 30;
@@ -117,17 +126,53 @@ export function attentionItems(
   }
 
   for (const b of managed?.backups ?? []) {
-    if (b.configured) continue;
-    items.push({
-      severity: "warning",
-      kind: "backup",
-      title: b.target,
-      message: {
-        key: b.target.startsWith("Neo4j")
-          ? "No backup job; the seeds rebuild the clinical graph, not the audit chain"
-          : "No backup configured",
-      },
-    });
+    const base = { kind: "backup" as const, title: b.target };
+    if (b.unreadable) {
+      items.push({
+        ...base,
+        severity: "warning",
+        message: {
+          key: "The hub may not read the dumps: Storage Blob Data Reader on the container",
+        },
+      });
+      continue;
+    }
+    if (!b.configured) {
+      items.push({
+        ...base,
+        severity: "warning",
+        message: {
+          key: b.target.startsWith("Neo4j")
+            ? "No backup job; the seeds rebuild the clinical graph, not the audit chain"
+            : "No backup configured",
+        },
+      });
+      continue;
+    }
+    if (!b.lastBackup) continue;
+    const date = b.lastBackup.slice(0, 10);
+    if (b.verified === false) {
+      items.push({
+        ...base,
+        severity: "critical",
+        message: {
+          key: "The newest dump did not restore, or its audit chain check failed ({date})",
+          params: { date },
+        },
+      });
+      continue;
+    }
+    const age = Math.floor((now.getTime() - Date.parse(b.lastBackup)) / DAY_MS);
+    if (age > BACKUP_STALE_DAYS) {
+      items.push({
+        ...base,
+        severity: "warning",
+        message: {
+          key: "The newest dump is {n} days old ({date})",
+          params: { n: age, date },
+        },
+      });
+    }
   }
 
   for (const s of managed?.services ?? []) {

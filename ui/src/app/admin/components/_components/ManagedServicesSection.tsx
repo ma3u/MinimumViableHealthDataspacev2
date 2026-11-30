@@ -5,6 +5,7 @@ import {
   MANAGED_BILLING_LABELS,
   MANAGED_CATEGORY_LABELS,
   MANAGED_CATEGORY_ORDER,
+  formatBytes,
   type ManagedService,
   type ManagedServicesResponse,
   type ManagedStatus,
@@ -131,12 +132,12 @@ export function ManagedServicesSection({
               <li key={b.target}>
                 <span
                   className={
-                    b.configured
+                    b.configured && b.verified !== false
                       ? "text-(--success-text)"
                       : "text-(--warning-text)"
                   }
                 >
-                  {b.configured ? "●" : "▲"}
+                  {b.configured && b.verified !== false ? "●" : "▲"}
                 </span>{" "}
                 <span className="text-(--text-primary)">{b.target}</span>
                 {b.retentionDays !== undefined &&
@@ -145,6 +146,19 @@ export function ManagedServicesSection({
                   ` · ${t("restore from {date}", {
                     date: b.earliestRestore.slice(0, 10),
                   })}`}
+                {b.lastBackup &&
+                  ` · ${t("newest dump {date}", {
+                    date: b.lastBackup.slice(0, 16).replace("T", " "),
+                  })}`}
+                {b.sizeBytes !== undefined && ` · ${formatBytes(b.sizeBytes)}`}
+                {b.auditEvents !== undefined &&
+                  ` · ${t("{n} audit events", { n: b.auditEvents })}`}
+                {b.verified !== undefined &&
+                  ` · ${
+                    b.verified
+                      ? t("restore and chain checked")
+                      : t("restore or chain check failed")
+                  }`}
                 {` · ${b.note}`}
               </li>
             ))}

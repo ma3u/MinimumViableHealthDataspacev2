@@ -123,6 +123,65 @@ describe("attentionItems", () => {
     expect(items[0].message.key).toContain("not the audit chain");
   });
 
+  describe("the graph's nightly dump (ADR-107)", () => {
+    const neo4j = (over: object) =>
+      managed({
+        backups: [
+          {
+            target: "Neo4j (mvhd-neo4j)",
+            configured: true,
+            lastBackup: "2026-11-27T19:21:07Z",
+            sizeBytes: 182_000_000,
+            auditEvents: 4211,
+            verified: true,
+            note: "",
+            ...over,
+          },
+        ],
+      });
+
+    it("asks nothing of a recent dump whose restore and chain check passed", () => {
+      expect(attentionItems(NOW, [], neo4j({}))).toEqual([]);
+    });
+
+    it("calls a dump that failed its check critical, with its date", () => {
+      const [item] = attentionItems(NOW, [], neo4j({ verified: false }));
+      expect(item).toMatchObject({
+        severity: "critical",
+        kind: "backup",
+        message: { params: { date: "2026-11-27" } },
+      });
+      expect(item.message.key).toContain("audit chain check failed");
+    });
+
+    it("warns when the newest dump is more than 7 days old", () => {
+      expect(
+        attentionItems(NOW, [], neo4j({ lastBackup: "2026-11-23T19:21:07Z" })),
+      ).toEqual([]);
+      const [item] = attentionItems(
+        NOW,
+        [],
+        neo4j({ lastBackup: "2026-11-20T19:21:07Z" }),
+      );
+      expect(item).toMatchObject({
+        severity: "warning",
+        message: {
+          key: "The newest dump is {n} days old ({date})",
+          params: { n: 8, date: "2026-11-20" },
+        },
+      });
+    });
+
+    it("says so when the hub may not read the container", () => {
+      const [item] = attentionItems(
+        NOW,
+        [],
+        neo4j({ configured: false, unreadable: true, lastBackup: undefined }),
+      );
+      expect(item.message.key).toContain("Storage Blob Data Reader");
+    });
+  });
+
   it("puts a failed job first", () => {
     const items = attentionItems(
       NOW,
@@ -188,7 +247,24 @@ describe("attentionItems", () => {
             kind: "uploaded",
           },
         ],
-        backups: [{ target: "Other", configured: false, note: "" }],
+        backups: [
+          { target: "Other", configured: false, note: "" },
+          { target: "Neo4j", configured: false, unreadable: true, note: "" },
+          {
+            target: "Neo4j",
+            configured: true,
+            lastBackup: "2026-11-01T19:00:00Z",
+            verified: false,
+            note: "",
+          },
+          {
+            target: "Neo4j",
+            configured: true,
+            lastBackup: "2026-11-01T19:00:00Z",
+            verified: true,
+            note: "",
+          },
+        ],
       }),
     ).map((i) => i.message.key);
     for (const k of keys) expect(ATTENTION_MESSAGES).toContain(k);
