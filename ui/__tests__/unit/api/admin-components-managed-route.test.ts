@@ -18,6 +18,12 @@ vi.mock("@/lib/azure-arm", async (importOriginal) => ({
   listArmChildren: (...a: unknown[]) => mockChildren(...a),
 }));
 
+const mockReadBackup = vi.fn();
+vi.mock("@/lib/neo4j-backup", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/neo4j-backup")>()),
+  readNeo4jBackup: (...a: unknown[]) => mockReadBackup(...a),
+}));
+
 import { GET } from "@/app/api/admin/components/managed/route";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { managedStatus } from "@/lib/managed-services";
@@ -122,6 +128,8 @@ beforeEach(() => {
   mockList.mockReset();
   mockGet.mockReset();
   mockChildren.mockReset();
+  mockReadBackup.mockReset();
+  mockReadBackup.mockResolvedValue(null);
   mockList.mockResolvedValue(RESOURCES);
   mockGet.mockImplementation(async (id: string) => armDetails(id));
   mockChildren.mockImplementation(async (id: string, c: string) =>
@@ -249,6 +257,36 @@ describe("GET /api/admin/components/managed, backups and certificates", () => {
         configured: false,
       }),
     ]);
+  });
+
+  it("reads the graph's newest dump from the storage account (ADR-107)", async () => {
+    azure();
+    const dump = {
+      target: "Neo4j (mvhd-neo4j)",
+      configured: true,
+      retentionDays: 35,
+      lastBackup: "2026-11-27T19:21:07.000Z",
+      sizeBytes: 182417920,
+      auditEvents: 4211,
+      verified: true,
+      note: "nightly dump after the evening stop, 19 in daily/",
+    };
+    mockReadBackup.mockResolvedValue(dump);
+    const data = await (await GET()).json();
+    expect(mockReadBackup).toHaveBeenCalledWith("stmvhddev3e2079");
+    expect(data.backups[1]).toEqual(dump);
+  });
+
+  it("says when the hub may not read the dumps", async () => {
+    azure();
+    mockReadBackup.mockResolvedValue({
+      target: "Neo4j (mvhd-neo4j)",
+      configured: false,
+      unreadable: true,
+      note: "the hub may not read neo4j-backup in stmvhddev3e2079 (Storage Blob Data Reader)",
+    });
+    const data = await (await GET()).json();
+    expect(data.backups[1]).toMatchObject({ unreadable: true });
   });
 
   it("lists the environment's certificates with their end, once", async () => {
