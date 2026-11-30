@@ -10,6 +10,7 @@ import path from "node:path";
 const mockList = vi.fn();
 const mockGet = vi.fn();
 const mockChildren = vi.fn();
+const mockCertEnd = vi.fn();
 
 vi.mock("@/lib/azure-arm", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/azure-arm")>()),
@@ -22,6 +23,11 @@ const mockReadBackup = vi.fn();
 vi.mock("@/lib/neo4j-backup", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/neo4j-backup")>()),
   readNeo4jBackup: (...a: unknown[]) => mockReadBackup(...a),
+}));
+
+// The TLS handshake that reads a managed certificate's end (ARM gives none).
+vi.mock("@/lib/tls-certificate", () => ({
+  presentedCertificateEnd: (...a: unknown[]) => mockCertEnd(...a),
 }));
 
 import { GET } from "@/app/api/admin/components/managed/route";
@@ -43,14 +49,15 @@ const RESOURCES = [
   res("Microsoft.EventHub/namespaces", "evhns-mvhd-b53a0449"),
   res("Microsoft.Storage/storageAccounts", "stmvhddev3e2079", {
     sku: { name: "Standard_LRS" },
-    properties: { provisioningState: "Succeeded" },
+    provisioningState: "Succeeded",
   }),
+  // As the group list returns it: the state at the top, no properties.
   res("Microsoft.KeyVault/vaults", "kv-mvhd-b53a0449", {
-    properties: { provisioningState: "Succeeded" },
+    provisioningState: "Succeeded",
   }),
   res("Microsoft.App/jobs", "mvhd-offhours-stop"),
   res("Microsoft.App/managedEnvironments", "mvhd-env", {
-    properties: { provisioningState: "Succeeded" },
+    provisioningState: "Succeeded",
   }),
   // Listed by the group too; read through the environment, so not twice.
   res(
@@ -102,17 +109,27 @@ function armChildren(id: string, child: string) {
       { name: "neo4j-data", properties: { shareQuota: 10 } },
       { name: "vault-data", properties: { shareQuota: 2 } },
     ];
+  // ARM's real shape: a managed certificate has no expirationDate.
   if (child === "managedCertificates")
     return [
       {
         name: "auth-ehds",
         properties: {
           subjectName: "auth.ehds.mabu.red",
+          provisioningState: "Succeeded",
+        },
+      },
+    ];
+  if (child === "certificates")
+    return [
+      {
+        name: "verifier-upload",
+        properties: {
+          subjectName: "verifier.ehds.mabu.red",
           expirationDate: "2026-12-12T09:14:00Z",
         },
       },
     ];
-  if (child === "certificates") return [];
   if (child === "executions")
     return [
       {
@@ -130,7 +147,9 @@ beforeEach(() => {
   mockChildren.mockReset();
   mockReadBackup.mockReset();
   mockReadBackup.mockResolvedValue(null);
+  mockCertEnd.mockReset();
   mockList.mockResolvedValue(RESOURCES);
+  mockCertEnd.mockResolvedValue({ end: "2027-03-03T23:59:59.000Z" });
   mockGet.mockImplementation(async (id: string) => armDetails(id));
   mockChildren.mockImplementation(async (id: string, c: string) =>
     armChildren(id, c),
@@ -289,20 +308,82 @@ describe("GET /api/admin/components/managed, backups and certificates", () => {
     expect(data.backups[1]).toMatchObject({ unreadable: true });
   });
 
-  it("lists the environment's certificates with their end, once", async () => {
+  it("lists the environment's certificates with their end, soonest first, once", async () => {
     azure();
     const data = await (await GET()).json();
     expect(data.certificates).toEqual([
       {
+        name: "verifier-upload",
+        subject: "verifier.ehds.mabu.red",
+        expires: "2026-12-12T09:14:00Z",
+        kind: "uploaded",
+      },
+      {
         name: "auth-ehds",
         subject: "auth.ehds.mabu.red",
-        expires: "2026-12-12T09:14:00Z",
+        expires: "2027-03-03T23:59:59.000Z",
         kind: "managed",
       },
     ]);
     expect(data.services.map((s: { type: string }) => s.type)).not.toContain(
       "Microsoft.App/managedEnvironments/managedCertificates",
     );
+  });
+});
+
+describe("GET /api/admin/components/managed, what ARM really returns (#1342)", () => {
+  it("reads the state the group list puts at the top level", async () => {
+    azure();
+    const data = await (await GET()).json();
+    const kv = data.services.find(
+      (s: { name: string }) => s.name === "kv-mvhd-b53a0449",
+    );
+    expect(kv).toMatchObject({ status: "ready", state: "Succeeded" });
+    const env = data.services.find(
+      (s: { name: string }) => s.name === "mvhd-env",
+    );
+    expect(env).toMatchObject({ status: "ready", state: "Succeeded" });
+  });
+
+  it("still reads a state from properties, where a provider puts it there", async () => {
+    azure();
+    mockList.mockResolvedValue([
+      res("Microsoft.KeyVault/vaults", "kv-mvhd-b53a0449", {
+        properties: { provisioningState: "Failed" },
+      }),
+    ]);
+    const data = await (await GET()).json();
+    expect(data.services[0]).toMatchObject({ status: "failed" });
+  });
+
+  it("reads a managed certificate's end from the domain, since ARM has none", async () => {
+    azure();
+    await GET();
+    expect(mockCertEnd).toHaveBeenCalledWith("auth.ehds.mabu.red");
+    expect(mockCertEnd).not.toHaveBeenCalledWith("verifier.ehds.mabu.red");
+  });
+
+  it("says which certificate it could not date, and leaves it out", async () => {
+    azure();
+    mockCertEnd.mockResolvedValue(null);
+    const data = await (await GET()).json();
+    expect(
+      data.certificates.map((c: { subject: string }) => c.subject),
+    ).toEqual(["verifier.ehds.mabu.red"]);
+    expect(data.warnings).toContain(
+      "certificate auth.ehds.mabu.red: no end date",
+    );
+  });
+
+  it("puts an expired managed certificate in front, though its date is unreadable", async () => {
+    azure();
+    mockCertEnd.mockResolvedValue({ expired: true });
+    const data = await (await GET()).json();
+    const auth = data.certificates.find(
+      (c: { subject: string }) => c.subject === "auth.ehds.mabu.red",
+    );
+    expect(Date.parse(auth.expires)).toBeLessThanOrEqual(Date.now());
+    expect(data.warnings).toContain("certificate auth.ehds.mabu.red: expired");
   });
 });
 

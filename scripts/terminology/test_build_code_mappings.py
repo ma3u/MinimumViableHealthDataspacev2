@@ -85,6 +85,13 @@ class SeedTest(unittest.TestCase):
         for sct, orpha in builder.ORPHA_MATCH.items():
             self.assertIn(f"sct:{sct}->orpha:{orpha}@", SEED)
 
+    def test_a_rare_disease_brings_its_snomed_concept(self):
+        # No patient on the hub has tuberculosis, so its concept came from
+        # nowhere and the mapping had no FROM_CODE (2026-11-30).
+        self.assertEqual(SEED.count(builder.ORPHA_CYPHER), 1)
+        self.assertIn("MERGE (s:SnomedConcept {conceptId: m.source})", builder.ORPHA_CYPHER)
+        self.assertNotIn("MATCH (s:SnomedConcept {conceptId: m.source})", builder.ORPHA_CYPHER)
+
     def test_every_hub_snomed_code_is_checked_against_the_gps(self):
         flagged = set()
         for s in statements():

@@ -206,6 +206,8 @@ export interface ArmResource {
   location?: string;
   kind?: string;
   sku?: { name?: string; tier?: string; capacity?: number };
+  /** Top level, not in `properties`, when listed with `$expand=provisioningState`. */
+  provisioningState?: string;
   properties?: Record<string, unknown>;
 }
 
