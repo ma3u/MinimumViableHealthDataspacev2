@@ -73,6 +73,11 @@ jobs:
           SEED_DIR=$(mktemp -d)
           cp neo4j/*.cypher "$SEED_DIR/"
           cp neo4j/seed.sh "$SEED_DIR/seed.sh"
+          # The generator's 200 patients (seed 42), the local stack's and the
+          # NeDRex demo's population (#1167). Generated here, not committed:
+          # 2 MB of MERGE statements, the same on every run.
+          python3 scripts/generate-graph-seed.py > "$SEED_DIR/generated-graph-seed.cypher"
+          grep -c "MERGE (p:Patient" "$SEED_DIR/generated-graph-seed.cypher"
           cat > "$SEED_DIR/Dockerfile" <<'DOCKERFILE'
           # Same tag as docker-compose.yml (ADR-029: no floating tags).
           FROM neo4j:5.26.28-community

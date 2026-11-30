@@ -263,6 +263,20 @@ fi
 
 run_file "$SEED_DIR"/init-schema.cypher "schema"
 run_file "$SEED_DIR"/insert-synthetic-schema-data.cypher "synthetic data"
+# Issue #1167: the 200 patients of scripts/generate-graph-seed.py (seed 42,
+# the same every run), the population the local stack and the NeDRex demo
+# use: its rheumatoid arthritis cohort of 21 is among them. The seed image
+# carries the generated file (neo4j-seed.yml writes it at build time); a run
+# from neo4j/ (CI's e2e, run-e2e-local.sh) has none and keeps its smaller
+# graph. Loaded before the migrations below, which correct what the generator
+# writes (organisation names, SNOMED CT and RxNorm codes, keys), as they do
+# locally. MERGE only.
+if [ -f "$SEED_DIR"/generated-graph-seed.cypher ]; then
+  run_file "$SEED_DIR"/generated-graph-seed.cypher "generator population: 200 patients (scripts/generate-graph-seed.py, #1167)"
+else
+  echo ""
+  echo "=== generator population: no generated-graph-seed.cypher in ${SEED_DIR}; skipped (only the seed image carries it, #1167) ==="
+fi
 run_file "$SEED_DIR"/register-dsp-marketplace.cypher "DSP marketplace"
 run_file "$SEED_DIR"/register-fhir-dataset-hdcatap.cypher "FHIR DCAT-AP"
 run_file "$SEED_DIR"/register-fhir-dataset-hdcatap-spe2.cypher "FHIR DCAT-AP SPE2"
