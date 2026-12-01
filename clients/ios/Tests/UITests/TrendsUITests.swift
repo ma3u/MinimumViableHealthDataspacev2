@@ -160,4 +160,20 @@ final class TrendsUITests: XCTestCase {
       app.buttons.matching(identifier: "trend-point-resting-heart-rate").count, 0,
       "a wearable metric is never a tappable lab measurement")
   }
+
+  /// The search field suggests measures while typing; picking one leaves only its chart.
+  func testSearchSuggestsAMeasureAndShowsOnlyIt() {
+    let app = openTrends()
+    let field = AppDriver.require(app.searchFields.firstMatch, "the search field")
+    field.tap()
+    field.typeText("ferr")
+    let suggestion = AppDriver.require(
+      app.descendants(matching: .any).matching(identifier: "trends-suggestion").firstMatch, "a suggestion")
+    XCTAssertTrue(suggestion.label.localizedCaseInsensitiveContains("ferritin"), "it suggests ferritin")
+    suggestion.tap()
+    AppDriver.require(app.buttons.matching(identifier: "trend-point-ferritin").firstMatch, "ferritin's chart")
+    let others = app.buttons.matching(NSPredicate(
+      format: "identifier BEGINSWITH 'trend-point-' AND NOT (identifier == 'trend-point-ferritin')"))
+    XCTAssertEqual(others.count, 0, "no other analyte's chart")
+  }
 }

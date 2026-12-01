@@ -712,3 +712,5 @@
 /* Export to my Mac: a klarbefund://relate link from outside the app waits for the person's confirmation. */
 "Pair with this Mac?" = "Mit diesem Mac verbinden?";
 "A link asks to send your values to %@ at %@. Pair only if this is your own Mac showing Klarbefund's QR code right now." = "Ein Link möchte Ihre Werte an %1$@ unter %2$@ senden. Verbinden Sie nur, wenn das Ihr eigener Mac ist, der gerade den QR-Code von Klarbefund zeigt.";
+
+"Search a measure: LDL, HbA1c, ferritin…" = "Messwert suchen: LDL, HbA1c, Ferritin …";
