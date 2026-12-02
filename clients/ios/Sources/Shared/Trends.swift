@@ -300,3 +300,46 @@ public enum Trends {
     }
   }
 }
+
+// ── Search ─────────────────────────────────────────────────────────────────
+extension Trends {
+  /// Lower case, without accents or the German ß/umlaut difference, so "hämo", "Hamo" and "HAEMO"
+  /// meet "Hämoglobin".
+  static func fold(_ s: String) -> String {
+    s.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+      .replacingOccurrences(of: "ß", with: "ss")
+  }
+
+  /// What a series can be found by: its name in the app's language, the label the laboratory
+  /// printed, its LOINC code and its dictionary key.
+  static func haystack(_ s: TrendSeries, title: String) -> String {
+    fold([title, s.label, s.loinc ?? "", s.analyteKey].joined(separator: " "))
+  }
+
+  /// The series whose name, printed label or LOINC code holds every word of the query, in the order
+  /// given. An empty query keeps them all.
+  public static func matching(_ series: [TrendSeries], query: String, title: (TrendSeries) -> String) -> [TrendSeries] {
+    let words = fold(query).split(whereSeparator: \.isWhitespace).map(String.init)
+    guard !words.isEmpty else { return series }
+    return series.filter { s in
+      let hay = haystack(s, title: title(s))
+      return words.allSatisfy { hay.contains($0) }
+    }
+  }
+
+  /// Suggestions while typing: names that start with the query first, then the rest that match,
+  /// each name once, at most `limit`. With an empty query, the first names in the given order.
+  public static func suggestions(_ series: [TrendSeries], query: String, title: (TrendSeries) -> String, limit: Int = 8) -> [String] {
+    let q = fold(query).trimmingCharacters(in: .whitespaces)
+    let found = matching(series, query: query, title: title)
+    let starts = q.isEmpty ? found : found.filter { fold(title($0)).hasPrefix(q) || fold($0.label).hasPrefix(q) }
+    let rest = found.filter { s in !starts.contains(where: { $0.id == s.id }) }
+    var seen = Set<String>(), out: [String] = []
+    for s in starts + rest {
+      let name = title(s)
+      if seen.insert(name).inserted { out.append(name) }
+      if out.count == limit { break }
+    }
+    return out
+  }
+}

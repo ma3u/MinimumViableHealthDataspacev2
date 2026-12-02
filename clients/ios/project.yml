@@ -19,7 +19,7 @@ settings:
     MARKETING_VERSION: "1.0"
     # Rises with every upload: App Store Connect refuses a build number it has
     # already seen, and it refuses it after the upload, having spent minutes.
-    CURRENT_PROJECT_VERSION: "19"
+    CURRENT_PROJECT_VERSION: "21"
 
 packages:
   # Health graph on this iPhone: Relate (Neo4j's embedded graph database,
@@ -28,11 +28,12 @@ packages:
   # what a TestFlight build contains.
   HealthGraph:
     url: https://github.com/ma3u/relate-hackathon-team
-    # 83ea545 (main after its PR #38): the knowledge layer the 3D view shows
-    # (health risks, their markers, guideline ranges, studies and guidelines)
-    # and the 3D page in English and German. Sources/MeinBefund/Graph3D/graph3d.html
-    # is scripts/graph3d.html at this commit. Holds Relate to 1.1.x, as af354b2 did.
-    revision: 83ea54515708c03bbc01423d5a652d3969d90af4
+    # 7d3f9ac (main after its PR #47): the knowledge layer the 3D view shows
+    # (health risks, their markers, guideline ranges, studies and guidelines),
+    # the 3D page in English and German, and every value on the time spiral, a day
+    # as a ribbon along it. Sources/MeinBefund/Graph3D/graph3d.html is
+    # scripts/graph3d.html at this commit. Holds Relate to 1.1.x, as af354b2 did.
+    revision: 7d3f9acad0bafc01adde34e9083bd2c9c9d04181
 
 targets:
   # Mirrors the SwiftPM `Shared` target so the app and the parity tool compile
