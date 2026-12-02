@@ -787,7 +787,7 @@
           <h1><span class="w" style="animation-delay: 0.25s">EDC</span> <span class="w" style="animation-delay: 0.32s">0.x</span> <span class="w" style="animation-delay: 0.39s">to</span> <span class="w" style="animation-delay: 0.46s">1.0:</span> <span class="w" style="animation-delay: 0.53s">what</span> <span class="w" style="animation-delay: 0.60s">changes,</span> <span class="w" style="animation-delay: 0.67s">and</span> <span class="w" style="animation-delay: 0.74s">what</span> <span class="w" style="animation-delay: 0.81s">to</span> <span class="w" style="animation-delay: 0.88s">plan</span> <span class="w" style="animation-delay: 0.95s">for</span></h1>
           <p class="sub">
             Data model, APIs, data plane and signalling, from moving the EHDS Integration Hub from EDC
-            0.18 to 1.0.0-RC8 in fifteen days.
+            0.18 to 1.0.0-RC8 in fifteen days, and from porting Tractus-X EDC with the Industry Core.
           </p>
           <div class="version-jump" aria-hidden="true">
             <div class="v old" style="--c: var(--old)">0.x</div>
@@ -1581,24 +1581,25 @@
 
         <!-- what this means for Tractus-X EDC -->
         <section data-id-slide="tractus-x">
-          <p class="eyebrow">WHAT THIS MEANS FOR TRACTUS-X EDC · 28 NOVEMBER 2026</p>
-          <h2 class="h2">Two steps behind. Spike 1.0 now, not 0.18 first.</h2>
+          <p class="eyebrow">WHAT THIS MEANS FOR TRACTUS-X EDC · 2 DECEMBER 2026</p>
+          <h2 class="h2">Main is on 0.18.2. 1.0 is the next step, and it runs.</h2>
           <p class="stand">
-            Tractus-X EDC <b>0.12.3</b> (2026-11-13) builds on EDC <b>0.17.0</b>. The 0.18 upgrade is open
-            and labelled <i>later</i> (#2933); we found no 1.0 issue.
+            Tractus-X EDC <b>0.12.3</b> (2026-11-13) builds on EDC <b>0.17.0</b>. Main moved to EDC
+            <b>0.18.2</b> on 1 December (#2933, closed); there is no 1.0 issue yet. We ported a fork to
+            <b>1.0.0-RC8</b> to find out what it takes.
           </p>
           <div class="row body">
             <div class="card fragment" style="--c: var(--ok)">
               <span class="tag">SKIP AHEAD</span>
-              <p>0.18 gets a fix now and then, and 1.0 is a different product. Spike 1.0 on the RC with your own extensions.</p>
+              <p>0.18.2 is the bridge, and it gets a fix now and then. 1.0 is a different product: start the port now, on the RC.</p>
             </div>
             <div class="card fragment" style="--c: var(--accent)">
-              <span class="tag">TO CHECK: EXTENSIONS</span>
-              <p>Catena-X constraints bound to a scope, or 1.0 refuses them. One participant context per company. The EDR: ask your own data plane.</p>
+              <span class="tag">EXTENSIONS</span>
+              <p>Catena-X scopes mapped to DCP scopes, BPN lists as right operands, the EDR read from your own data plane. Done on the fork: next slides.</p>
             </div>
             <div class="card fragment" style="--c: var(--amber)">
               <span class="tag">YOUR APPS</span>
-              <p>Management API v3 answers 404 on 1.0. Twin registry access, IRS and the SDK move to v5 in one release train.</p>
+              <p>Management API v3 answers 404 on 1.0. A single participant runtime keeps v4 with an API key; v5 needs OAuth2. The SDK, TestLab and ICHub need a v4 dialect.</p>
             </div>
             <div class="card fragment" style="--c: var(--l5)">
               <span class="tag">LIVE AGREEMENTS</span>
@@ -1608,18 +1609,226 @@
           <p class="foot">
             <a href="https://github.com/eclipse-tractusx/tractusx-edc/releases/tag/0.12.3" target="_blank" rel="noopener">tractusx-edc 0.12.3</a>
             ·
-            <a href="https://github.com/eclipse-tractusx/tractusx-edc/issues/2933" target="_blank" rel="noopener">tractusx-edc#2933</a>
+            <a href="https://github.com/eclipse-tractusx/tractusx-edc/issues/2933" target="_blank" rel="noopener">tractusx-edc#2933 (closed 1 Dec)</a>
             ·
             <a href="https://eclipse-edc.github.io/blog/2026/03/06/the-path-to-version-1-for-the-eclipse-dataspace-components/" target="_blank" rel="noopener">The path to version 1</a>
           </p>
           <aside class="notes">
-            [2:00] This is the slide for you. Tractus-X EDC is on EDC 0.17, and the 0.18 upgrade waits.
-            My advice: do not ship a 0.18 line, spike 1.0 now. The extension card is questions from our
-            record, not a reading of your code: what happens to your BPN and framework agreement
-            constraints, your one connector per company, your EDR cache. The apps card is the one to
-            take to release planning: every app that calls the connector moves to v5 together. And live
-            agreements are the question we never had, because we started on synthetic data.
+            [1:30] This is the slide for you. Main went to EDC 0.18.2 on Monday, good: that is the
+            bridge. My advice is not to stop there for long. 1.0 is a different product, and the port
+            takes weeks, not days. The extension card is what we had to change; the next slides show
+            it running. The apps card is the one for release planning: v3 is gone, and every app that
+            calls the connector needs a v4 or v5 client. Live agreements are the question we could not
+            answer on a laptop.
           </aside>
+        </section>
+
+        <!-- Tractus-X EDC on 1.0: the port -->
+        <section id="tractus-x-edc10" data-id-slide="tx-port">
+          <p class="eyebrow">TRACTUS-X EDC ON 1.0.0-RC8 · A FORK, NOT A RELEASE</p>
+          <h2 class="h2">We ported Tractus-X EDC to 1.0 and ran the Industry Core on it</h2>
+          <p class="stand">
+            <code>ma3u/tractusx-edc</code>, branch <code>edc-1.0</code>: <b>44 commits, 280 files</b>,
+            +7,182 / −3,061. Three connectors for Bob, Alice and Charlie, IdentityHub and IssuerService
+            1.0.0-RC8, BDRS, a Digital Twin Registry and the Industry Core Hub, on one laptop.
+          </p>
+          <div class="row body">
+            <div class="card fragment" style="--c: var(--accent)">
+              <span class="tag">RUNTIME</span>
+              <p>Single participant runtime on the 1.0 base. Management API v4 with an API key.</p>
+              <p>DSP 2025-1, and DSP 0.8 backported onto the 1.0 dsp-lib. Jackson 3.</p>
+            </div>
+            <div class="card fragment" style="--c: var(--l2)">
+              <span class="tag">IDENTITY</span>
+              <p>Catena-X scopes mapped to DCP scopes. VCDM 2.0 JOSE credentials from IssuerService 1.0.</p>
+              <p>Trusted issuers per dataspace profile, STS per participant context.</p>
+            </div>
+            <div class="card fragment" style="--c: var(--amber)">
+              <span class="tag">POLICY</span>
+              <p>cx-policy compiled against 1.0. A right operand can be a list: <code>BusinessPartnerNumber isAnyOf</code> two BPNs.</p>
+              <p>DataUsageEndDefinition in the policy monitor.</p>
+            </div>
+            <div class="card fragment" style="--c: var(--ok)">
+              <span class="tag">DATA PLANE AND EDR</span>
+              <p>siglet issues and checks the tokens; a small proxy serves the data and sets <code>Edc-Bpn</code>.</p>
+              <p>The EDR API reads the token from the consumer's data plane. Agreement retirement is native.</p>
+            </div>
+          </div>
+          <p class="foot">
+            <a href="https://github.com/ma3u/tractusx-edc/tree/edc-1.0" target="_blank" rel="noopener">ma3u/tractusx-edc edc-1.0</a>
+            ·
+            <a href="https://github.com/ma3u/tractusx-edc10-stack" target="_blank" rel="noopener">ma3u/tractusx-edc10-stack</a>
+            ·
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/docs/industry-core-on-edc10.md" target="_blank" rel="noopener">The Industry Core on Tractus-X EDC 1.0</a>
+          </p>
+          <aside class="notes">
+            [1:30] Same method as for the hub: a spike on the RC, then the full gate. The four cards
+            follow the PR series we would propose. The runtime is the classic single participant one,
+            so the Management API stays on v4 with an API key; that kept the SDK and TestLab changes
+            small. The data plane is the part where 1.0 and Tractus-X differ most: EDC ships none, so
+            siglet checks the tokens and a small proxy stands in for the Tractus-X data plane.
+          </aside>
+        </section>
+
+        <!-- Tractus-X EDC on 1.0: the gate -->
+        <section data-id-slide="tx-results">
+          <p class="eyebrow">THE GATE · 2 DECEMBER 2026 · FROM EMPTY VOLUMES</p>
+          <h2 class="h2">Every suite green on RC8</h2>
+          <table class="cmp body">
+            <thead>
+              <tr>
+                <th>SUITE</th>
+                <th>RESULT</th>
+                <th>WHAT IT CHECKS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="fragment">
+                <td>E2E</td>
+                <td class="new" style="color: var(--ok)">18 / 18</td>
+                <td class="todo">Offer, catalog, negotiation, transfer, EDR, data, refusals, <code>POST /v4/edrs</code></td>
+              </tr>
+              <tr class="fragment">
+                <td>TestLab</td>
+                <td class="new" style="color: var(--ok)">4 / 4 · 17 passed, 1 skipped · CX-0126 all pass</td>
+                <td class="todo">Tractus-X EDC E2E TCK; connector-dtr-smoke; part type twin, PartTypeInformation, TC-17, BOM as planned, CX-0127 serialized parts</td>
+              </tr>
+              <tr class="fragment">
+                <td>ICHub</td>
+                <td class="new" style="color: var(--ok)">all checks pass</td>
+                <td class="todo">Share a part type through ICHub, then discover and read it as a partner, over EDC 1.0</td>
+              </tr>
+              <tr class="fragment">
+                <td>DCP TCK 1.2.2</td>
+                <td class="new" style="color: var(--ok)">19 / 19 · 35 / 35 · 41 / 41</td>
+                <td class="todo">IdentityHub and IssuerService 1.0.0-RC8</td>
+              </tr>
+              <tr class="fragment">
+                <td>Bruno</td>
+                <td class="new" style="color: var(--ok)">128 requests · 307 / 307 tests</td>
+                <td class="todo">Data exchange; Industry Core end to end with partner, BOM and serialized parts; onboarding and identity</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="stand fragment">
+            TestLab and ICHub talk to the connectors through an SDK dialect for Management API v4
+            (working name <code>neptune</code>).
+          </p>
+          <aside class="notes">
+            [1:00] Every run starts from empty volumes: the stack onboards the participants, issues
+            their credentials and registers their BPNs before the first test. The Bruno collections are
+            the readable version: every request says what it shows, and the refusals are tests too.
+            The live demo comes next.
+          </aside>
+        </section>
+
+        <!-- Tractus-X EDC on 1.0: findings -->
+        <section data-id-slide="tx-findings">
+          <p class="eyebrow">WHAT THE PORT FOUND</p>
+          <h2 class="h2">Six findings, and where each one goes</h2>
+          <table class="cmp body">
+            <thead>
+              <tr>
+                <th>WHERE</th>
+                <th>FINDING</th>
+                <th></th>
+                <th>NEXT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="fragment">
+                <td>BDRS 0.7.0</td>
+                <td class="new" colspan="2">Rejects VCDM 2.0 presentations and cannot read 2.0 status lists: no 1.0 participant can resolve a BPN</td>
+                <td class="todo" style="width: 28%">Fix in PR #560, open</td>
+              </tr>
+              <tr class="fragment">
+                <td>Data plane</td>
+                <td class="new" colspan="2">No <code>Edc-Bpn</code> header: the 1.0 signalling flow passes only the asset's metadata, and the registry needs the BPN</td>
+                <td class="todo" style="width: 28%">Proxy maps DID to BPN, fails closed. To discuss: the Tractus-X data plane on 1.0</td>
+              </tr>
+              <tr class="fragment">
+                <td>cx-policy</td>
+                <td class="new" colspan="2">1.0 turns a list of BPNs into a <code>List&lt;String&gt;</code>; a policy with two BPNs got 400</td>
+                <td class="todo" style="width: 28%">Fixed in the fork; part of the PR series</td>
+              </tr>
+              <tr class="fragment">
+                <td>DCP</td>
+                <td class="new" colspan="2">An expired cached presentation: every DSP request 401, minutes after the first exchange</td>
+                <td class="todo" style="width: 28%">Fixed in the fork; checking 0.18.2</td>
+              </tr>
+              <tr class="fragment">
+                <td>IssuerService</td>
+                <td class="new" colspan="2">Approves an issuance without attested claims, retries the mapping 80 times; the holder stays <code>REQUESTED</code></td>
+                <td class="todo" style="width: 28%">Issue for eclipse-edc/IdentityHub</td>
+              </tr>
+              <tr class="fragment">
+                <td>BDRS, issuer</td>
+                <td class="new" colspan="2">A malformed BPN is stored (204); a holder whose id is a DID cannot be deleted</td>
+                <td class="todo" style="width: 28%">Two issues</td>
+              </tr>
+            </tbody>
+          </table>
+          <aside class="notes">
+            [2:00] The first two matter most to this room. BDRS: without the fix no EDC 1.0 participant
+            gets past the BPN lookup, and the fix is backward compatible. The Edc-Bpn header: the
+            registry decides on it what a partner sees, and 1.0 has no hook to set it. Our proxy fails
+            closed, but the real answer belongs to the Tractus-X data plane. The last two came from the
+            onboarding collection.
+          </aside>
+        </section>
+
+        <!-- Tractus-X EDC on 1.0: contribution waves -->
+        <section data-id-slide="tx-waves">
+          <p class="eyebrow">HOW WE WOULD LIKE TO CONTRIBUTE</p>
+          <h2 class="h2">Small PRs, one topic each, in four waves</h2>
+          <div class="timeline" style="grid-template-columns: repeat(4, 1fr)">
+            <div class="tl fragment" style="--c: var(--ok)">
+              <div class="d">WAVE 1 · NOW</div>
+              <h3>Works on today's releases</h3>
+              BDRS with VCDM 2.0, the TestLab CX-0126 cases, three ICHub fixes, three issues.
+              <div class="gate">branches ready<br />BDRS PR #560 open</div>
+            </div>
+            <div class="tl fragment" style="--c: var(--accent)">
+              <div class="d">WAVE 2 · AFTER YOUR YES</div>
+              <h3>The EDC 1.0 migration</h3>
+              An issue first, then eight PRs from the fork. Each one builds and tests on its own.
+              <div class="gate">44 commits<br />runtime, SPI, policy,<br />DCP, EDR, schema, TCKs</div>
+            </div>
+            <div class="tl fragment" style="--c: var(--amber)">
+              <div class="d">WAVE 3 · AFTER WAVE 2</div>
+              <h3>SDK, TestLab, ICHub</h3>
+              The SDK dialect for Management API v4, TestLab binding 1.0 connectors through it, ICHub on the SDK release.
+            </div>
+            <div class="tl fragment" style="--c: var(--l5)">
+              <div class="d">WAVE 4 · TO AGREE</div>
+              <h3>Collections and a stack</h3>
+              The Bruno collections, a Docker Compose stack for 1.0, CX-0127 as TestLab cases.
+            </div>
+          </div>
+          <p class="foot">
+            <a href="https://github.com/ma3u/tractusx-edc10-stack/blob/main/CONTRIBUTION-PLAN.md" target="_blank" rel="noopener">The contribution plan</a>
+            ·
+            <a href="https://github.com/eclipse-tractusx/bpn-did-resolution-service/pull/560" target="_blank" rel="noopener">bpn-did-resolution-service#560</a>
+          </p>
+          <aside class="notes">
+            [1:30] No mega PR. Wave 1 can be reviewed today, because it works on the current releases.
+            Wave 2 is the one I need your decision on: is a PR series from the fork welcome, and who
+            owns 1.0 in tractusx-edc? Waves 3 and 4 follow from that.
+          </aside>
+        </section>
+
+        <!-- Tractus-X EDC on 1.0: questions for the maintainers -->
+        <section data-id-slide="tx-asks">
+          <p class="eyebrow">FOR THE MAINTAINERS</p>
+          <h2 class="h2">Five questions</h2>
+          <ol class="body" style="font-size: 32px; line-height: 1.5">
+            <li class="fragment"><b>EDC 1.0 in tractusx-edc:</b> is there a plan and an owner? Is a PR series from the fork welcome?</li>
+            <li class="fragment"><b>Reviewers</b> for tractusx-edc, the SDK and TestLab, and for the Industry Core tests?</li>
+            <li class="fragment"><b>The Bruno collections:</b> which repository, and which format?</li>
+            <li class="fragment"><b>The SDK dialect</b> for Management API v4: name and version line?</li>
+            <li class="fragment"><b>The starter kit:</b> is an EDC 1.0 profile wanted?</li>
+          </ol>
+          <aside class="notes">[open] Ask, then listen. Write the answers into the contribution plan the same day.</aside>
         </section>
 
         <!-- 13 · start now or wait -->
