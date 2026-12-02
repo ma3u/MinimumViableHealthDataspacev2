@@ -42,10 +42,13 @@ public enum CloudAnalysis {
     /// tells the model to treat it as possibly misread.
     public let status: String
 
+    /// The label comes off the paper, so it is screened before any model reads it: hidden
+    /// characters go, and text that reads like an instruction to an AI is withheld
+    /// (`UntrustedText`). The unit is screened the same way. The person sees the result in the sheet.
     public init(from coded: CodedLabValue) {
-      self.label = coded.raw.label
+      self.label = UntrustedText.screened(coded.raw.label)
       self.value = coded.raw.value
-      self.unit = coded.coding.ucum
+      self.unit = UntrustedText.screened(coded.coding.ucum)
       self.loinc = coded.coding.loinc
       self.referenceLow = coded.raw.referenceLow
       self.referenceHigh = coded.raw.referenceHigh
