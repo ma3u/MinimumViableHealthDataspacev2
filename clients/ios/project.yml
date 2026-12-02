@@ -165,8 +165,17 @@ targets:
           # link needs the Associated Domains capability on the App ID.
           - CFBundleURLName: red.mabu.meinbefund.connect
             CFBundleURLSchemes: [klarbefund]
-        # The compose stack is plain http on localhost; the live hub is https.
-        # Local networking only, nothing on the internet is exempted.
+        # Needed in Release too, for "Export to my Mac": the receiver is an IP
+        # address or a Bonjour .local name on the person's own network (Wi-Fi
+        # or Personal Hotspot), with a self-signed certificate the app pins
+        # (PinnedCertificate in LocalRelateExport.swift). ATS blocks IP
+        # addresses by default since iOS 17 and refuses a self-signed chain
+        # even when a delegate accepts it, so without this key pairing fails.
+        # The key lifts ATS only for IP addresses, .local and unqualified
+        # names; LocalRelateLink still demands https and a private address,
+        # and every named host on the internet (the live hub) keeps full ATS.
+        # In Debug it also lets the compose stack's plain http on localhost
+        # through.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 
