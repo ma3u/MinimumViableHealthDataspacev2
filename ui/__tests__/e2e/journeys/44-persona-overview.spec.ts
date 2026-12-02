@@ -40,6 +40,14 @@ const IRS = "did:web:irs.fr:hdab";
 const SEED_WINDOW = "&dateFrom=2025-10-01&dateTo=2026-09-30";
 
 /**
+ * The last day of that window, as the overview's `asOf`. The overview's
+ * twelve months end in the month of `asOf`, today by default: read today, the
+ * newest month lies after the seed and holds no seeded access at all, so a
+ * test of the latest month fails as soon as the calendar leaves the window.
+ */
+const SEED_AS_OF = "2026-09-30";
+
+/**
  * Skip when the persona overview seed has not been applied to this graph.
  * Probes the patient list, which needs a session since ADR-044 (#404): call
  * it after the login. Under a patient login the list holds only their own
@@ -250,7 +258,11 @@ test.describe("Issue #271 · M2 access body overview", () => {
     page,
   }) => {
     await loginAsAdmin(page);
-    const view = await apiGet(page, "/api/overview?persona=hdab");
+    // IRS's refused attempts are seeded from April to September 2026.
+    const view = await apiGet(
+      page,
+      `/api/overview?persona=hdab&asOf=${SEED_AS_OF}`,
+    );
     const s = view.signals.find(
       (x: { code: string }) => x.code === "access-attempt-after-refusal",
     );
@@ -269,8 +281,22 @@ test.describe("Issue #271 · M2 access body overview", () => {
     const overdue = view.signals.filter(
       (s: { code: string }) => s.code === "decision-overdue",
     );
-    expect(overdue.length).toBeGreaterThanOrEqual(2);
-    expect(overdue[0].article).toContain("Art. 68(4)");
+    // Regulation (EU) 2025/327: a data permit is issued or refused within
+    // three months of a complete application (Art. 68(4)); a health data
+    // request is assessed within three months of receipt (Art. 69(4)). Both
+    // are my clocks, so the signals mix, and their order says nothing; since
+    // 2026-12-01 the seeded request (req-pharmaco-20260901-demo) is overdue too.
+    const kindOf = (nodeId: string) =>
+      view.nodes.find((n: { id: string }) => n.id === nodeId)?.kind;
+    const applications = overdue.filter(
+      (s: { nodeId: string }) => kindOf(s.nodeId) === "Access application",
+    );
+    const requests = overdue.filter(
+      (s: { nodeId: string }) => kindOf(s.nodeId) === "Health data request",
+    );
+    expect(applications.length).toBeGreaterThanOrEqual(2);
+    for (const s of applications) expect(s.article).toContain("Art. 68(4)");
+    for (const s of requests) expect(s.article).toContain("Art. 69(4)");
     const me = view.nodes.find((n: { id: string }) => n.id === "me");
     expect(me.measure).toContain("Pending applications");
     expect(me.range.high).toBe(2);
