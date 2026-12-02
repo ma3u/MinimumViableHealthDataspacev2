@@ -16,6 +16,7 @@ import {
   chainOfTrust,
   credentialState,
   decisionClock,
+  monthlySeries,
   monthRange,
   permitState,
   rankSignals,
@@ -208,7 +209,7 @@ export function buildResearcherView(input: ResearcherViewInput): OverviewView {
     attachSeries(
       meNode,
       {
-        series: aggregateMonthly(served, months, () => "x")["x"],
+        series: monthlySeries(served, months),
         unit: "accesses",
         measure: "My accesses per month",
         higherIsWorse: false,

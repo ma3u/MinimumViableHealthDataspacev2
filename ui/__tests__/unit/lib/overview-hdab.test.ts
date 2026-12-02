@@ -285,4 +285,25 @@ describe("buildHdabView", () => {
       "Contract",
     );
   });
+
+  it("survives a past asOf with a consumer whose events all came later (#1372)", () => {
+    // An overview read for 2026-09-30 on a graph where another run recorded
+    // events on 2026-12-02 for a consumer with none in the twelve months.
+    const LATE = "did:web:late.example:research";
+    const view = buildHdabView(
+      input({
+        asOf: "2026-09-30",
+        events: [
+          ...EVENTS,
+          ev(LATE, "2026-12-02T10:00:00Z", { statusCode: 403 }),
+          ev(LATE, "2026-12-02T10:05:00Z"),
+        ],
+      }),
+    );
+    const late = view.nodes.find((n) => n.id === `p:${LATE}`);
+    expect(late?.series).toHaveLength(12);
+    expect(late?.series?.every((p) => p.value === 0)).toBe(true);
+    const irs = view.nodes.find((n) => n.id === `p:${IRS}`);
+    expect(irs?.series?.at(-1)?.value).toBeGreaterThan(0);
+  });
 });
