@@ -786,8 +786,8 @@
           <canvas class="cover-net" id="cover-net" width="1920" height="1080" aria-hidden="true"></canvas>
           <h1><span class="w" style="animation-delay: 0.25s">EDC</span> <span class="w" style="animation-delay: 0.32s">0.x</span> <span class="w" style="animation-delay: 0.39s">to</span> <span class="w" style="animation-delay: 0.46s">1.0:</span> <span class="w" style="animation-delay: 0.53s">what</span> <span class="w" style="animation-delay: 0.60s">changes,</span> <span class="w" style="animation-delay: 0.67s">and</span> <span class="w" style="animation-delay: 0.74s">what</span> <span class="w" style="animation-delay: 0.81s">to</span> <span class="w" style="animation-delay: 0.88s">plan</span> <span class="w" style="animation-delay: 0.95s">for</span></h1>
           <p class="sub">
-            Data model, APIs, data plane and signalling, from moving the EHDS Integration Hub from EDC
-            0.18 to 1.0.0-RC8 in fifteen days, and from porting Tractus-X EDC with the Industry Core.
+            Porting Tractus-X EDC and the Industry Core to EDC 1.0.0-RC8: what changed, what we found, and
+            how we would like to contribute. With what we learned moving the EHDS Integration Hub.
           </p>
           <div class="version-jump" aria-hidden="true">
             <div class="v old" style="--c: var(--old)">0.x</div>
@@ -863,7 +863,7 @@
         </section>
 
         <!-- 3 · our path -->
-        <section data-id-slide="path">
+        <section data-id-slide="path" data-visibility="hidden">
           <p class="eyebrow">WHAT WE DID</p>
           <h2 class="h2">Spike to production-like on Azure in two days, then one RC a week</h2>
           <div class="timeline">
@@ -920,7 +920,7 @@
         </section>
 
         <!-- 4 · four areas -->
-        <section data-id-slide="areas">
+        <section data-id-slide="areas" data-visibility="hidden">
           <p class="eyebrow">FOUR AREAS TO PLAN</p>
           <h2 class="h2">Where the migration work is</h2>
           <div class="areas">
@@ -1107,7 +1107,7 @@
         </section>
 
         <!-- catalogue and HealthDCAT-AP -->
-        <section data-id-slide="catalogue">
+        <section data-id-slide="catalogue" data-visibility="hidden">
           <p class="eyebrow" style="color: var(--l2)">2 · APIs, CONTINUED: THE CATALOGUE</p>
           <h2 class="h2">The catalogue moved into the Connector</h2>
           <table class="cmp body" style="margin-top: 22px; font-size: 21px">
@@ -1182,7 +1182,7 @@
         </section>
 
         <!-- CFM onboarding -->
-        <section data-id-slide="cfm">
+        <section data-id-slide="cfm" data-visibility="hidden">
           <p class="eyebrow" style="color: var(--l2)">ONBOARDING WITH CFM</p>
           <h2 class="h2">CFM puts a participant onto a 1.0 control plane in one call</h2>
           <div class="row body">
@@ -1262,7 +1262,7 @@
         </section>
 
         <!-- siglets: the three data planes -->
-        <section data-id-slide="siglets">
+        <section data-id-slide="siglets" data-visibility="hidden">
           <p class="eyebrow" style="color: var(--l4)">3 · DATA PLANE · REPLACED, NOT MIGRATED</p>
           <h2 class="h2">Three data planes: pull, attested push, a Kafka stream</h2>
           <div class="row body" style="margin-top: 32px">
@@ -1411,7 +1411,7 @@
         </section>
 
         <!-- Kafka example -->
-        <section data-id-slide="kafka">
+        <section data-id-slide="kafka" data-visibility="hidden">
           <p class="eyebrow" style="color: var(--l2)">EXAMPLE: A LONG-RUNNING SENSOR STREAM OVER KAFKA<span class="status" style="--c: var(--amber)">LOCAL</span></p>
           <h2 class="h2">A Kafka stream is one transfer request away</h2>
           <div class="row body" style="gap: 40px; margin-top: 30px">
@@ -1503,7 +1503,7 @@
         </section>
 
         <!-- 11 · RC breaks -->
-        <section data-id-slide="rc-breaks">
+        <section data-id-slide="rc-breaks" data-visibility="hidden">
           <p class="eyebrow">RC TO RC</p>
           <h2 class="h2">Every break was in something our own scripts write</h2>
           <table class="cmp body">
@@ -1737,6 +1737,71 @@
           </aside>
         </section>
 
+        <!-- Tractus-X EDC on 1.0: the Bruno Industry Core suite, click path in Bruno Desktop -->
+        <section data-id-slide="tx-bruno">
+          <style>
+            .bru-wrap { display: flex; gap: 36px; margin-top: 34px; align-items: flex-start; }
+            .bru-stage { position: relative; width: 1160px; flex: none; aspect-ratio: 1372 / 860; border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); background: #1b1b1b; }
+            .bru-stage img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+            .bru-stage img.bru-f7 { opacity: 1; }
+            .bru-cur { position: absolute; left: 55%; top: 50%; width: 0; height: 0; opacity: 0; z-index: 3; }
+            .bru-cur svg { position: absolute; left: -4px; top: -3px; width: 36px; height: 36px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.7)); }
+            .bru-ring { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border-radius: 50%; border: 4px solid var(--amber); opacity: 0; }
+            .bru-steps { list-style: none; margin: 0; padding: 0; font-size: 24px; line-height: 1.3; }
+            .bru-steps li { padding: 11px 16px; margin-bottom: 8px; border-left: 6px solid transparent; border-radius: 10px; opacity: .38; }
+            .bru-steps li b { color: var(--ink); }
+            .bru-steps li span { display: block; font-size: 19px; color: var(--muted); }
+            section.present .bru-stage img.bru-f7 { opacity: 0; }
+            section.present .bru-stage img.bru-f1 { animation: bru-f1 24s linear infinite; } section.present .bru-stage img.bru-f2 { animation: bru-f2 24s linear infinite; } section.present .bru-stage img.bru-f3 { animation: bru-f3 24s linear infinite; } section.present .bru-stage img.bru-f4 { animation: bru-f4 24s linear infinite; } section.present .bru-stage img.bru-f5 { animation: bru-f5 24s linear infinite; } section.present .bru-stage img.bru-f6 { animation: bru-f6 24s linear infinite; } section.present .bru-stage img.bru-f7 { animation: bru-f7 24s linear infinite; }
+            section.present .bru-cur { animation: bru-cur 24s ease-in-out infinite; }
+            section.present .bru-ring { animation: bru-ring 24s linear infinite; }
+            section.present .bru-steps li.bru-s1 { animation: bru-s1 24s linear infinite; } section.present .bru-steps li.bru-s2 { animation: bru-s2 24s linear infinite; } section.present .bru-steps li.bru-s3 { animation: bru-s3 24s linear infinite; } section.present .bru-steps li.bru-s4 { animation: bru-s4 24s linear infinite; } section.present .bru-steps li.bru-s5 { animation: bru-s5 24s linear infinite; } section.present .bru-steps li.bru-s6 { animation: bru-s6 24s linear infinite; }
+            @keyframes bru-f1 { 0%{opacity:1} 16.2%{opacity:1} 17%{opacity:0} 25%{opacity:0} 25.8%{opacity:1} 33.2%{opacity:1} 34%{opacity:0} 100%{opacity:0} } @keyframes bru-f2 { 0%{opacity:0} 17%{opacity:0} 17.8%{opacity:1} 24.2%{opacity:1} 25%{opacity:0} 100%{opacity:0} } @keyframes bru-f3 { 0%{opacity:0} 34%{opacity:0} 34.8%{opacity:1} 41.2%{opacity:1} 42%{opacity:0} 100%{opacity:0} } @keyframes bru-f4 { 0%{opacity:0} 42%{opacity:0} 42.8%{opacity:1} 51.2%{opacity:1} 52%{opacity:0} 100%{opacity:0} } @keyframes bru-f5 { 0%{opacity:0} 52%{opacity:0} 52.8%{opacity:1} 59.2%{opacity:1} 60%{opacity:0} 100%{opacity:0} } @keyframes bru-f6 { 0%{opacity:0} 60%{opacity:0} 60.8%{opacity:1} 71.2%{opacity:1} 72%{opacity:0} 100%{opacity:0} } @keyframes bru-f7 { 0%{opacity:0} 72%{opacity:0} 72.8%{opacity:1} 98.5%{opacity:1} 100%{opacity:0} }
+            @keyframes bru-cur { 0%{left:55%;top:50%;opacity:0} 3%{left:55%;top:50%;opacity:1} 7%,10%{left:6.9%;top:12.1%;opacity:1} 14%,16.5%{left:95.7%;top:5.2%;opacity:1} 21%,23.5%{left:92%;top:15.3%;opacity:1} 27%,29%{left:12%;top:19%;opacity:1} 32%,34%{left:97.3%;top:12.9%;opacity:1} 39%,41.5%{left:75.2%;top:17.2%;opacity:1} 48%,51.5%{left:71.4%;top:8.6%;opacity:1} 57%,60%{left:32.2%;top:57.3%;opacity:1} 63%,100%{left:32.2%;top:57.3%;opacity:0} }
+            @keyframes bru-ring { 0%{transform:translate(-50%,-50%) scale(.2);opacity:0} 8.0%{transform:translate(-50%,-50%) scale(.2);opacity:0} 8.5%{transform:translate(-50%,-50%) scale(1);opacity:.95} 10.5%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 15.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 16%{transform:translate(-50%,-50%) scale(1);opacity:.95} 18%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 22.0%{transform:translate(-50%,-50%) scale(.2);opacity:0} 22.5%{transform:translate(-50%,-50%) scale(1);opacity:.95} 24.5%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 27.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 28%{transform:translate(-50%,-50%) scale(1);opacity:.95} 30%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 32.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 33%{transform:translate(-50%,-50%) scale(1);opacity:.95} 35%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 40.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 41%{transform:translate(-50%,-50%) scale(1);opacity:.95} 43%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 50.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 51%{transform:translate(-50%,-50%) scale(1);opacity:.95} 53%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 58.5%{transform:translate(-50%,-50%) scale(.2);opacity:0} 59%{transform:translate(-50%,-50%) scale(1);opacity:.95} 61%{transform:translate(-50%,-50%) scale(1.9);opacity:0} 100%{transform:translate(-50%,-50%) scale(.2);opacity:0} }
+            @keyframes bru-s1{0%,13%{opacity:1;border-left-color:var(--accent);background:var(--card)} 14%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s2{0%,14%{opacity:.38;border-left-color:transparent;background:transparent} 15%,24%{opacity:1;border-left-color:var(--accent);background:var(--card)} 25%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s3{0%,25%{opacity:.38;border-left-color:transparent;background:transparent} 26%,40%{opacity:1;border-left-color:var(--accent);background:var(--card)} 41%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s4{0%,41%{opacity:.38;border-left-color:transparent;background:transparent} 42%,50%{opacity:1;border-left-color:var(--accent);background:var(--card)} 51%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s5{0%,51%{opacity:.38;border-left-color:transparent;background:transparent} 52%,71%{opacity:1;border-left-color:var(--accent);background:var(--card)} 72%,100%{opacity:.38;border-left-color:transparent;background:transparent}} @keyframes bru-s6{0%,72%{opacity:.38;border-left-color:transparent;background:transparent} 73%,100%{opacity:1;border-left-color:var(--accent);background:var(--card)}}
+            @media (prefers-reduced-motion: reduce) {
+              section.present .bru-stage *, section.present .bru-steps li { animation: none !important; }
+              section.present .bru-stage img.bru-f7 { opacity: 1; } .bru-cur { display: none; }
+              .bru-steps li { opacity: 1; }
+            }
+          </style>
+          <p class="eyebrow">BRUNO DESKTOP · TRACTUS-X EDC 1.0 INDUSTRY CORE · 2 DECEMBER 2026</p>
+          <h2 class="h2">The Industry Core suite: 77 requests, 186 tests, all green</h2>
+          <div class="bru-wrap">
+            <div class="bru-stage" role="img" aria-label="Click path in Bruno Desktop: open the Tractus-X EDC 1.0 Industry Core collection, choose the edc10-local environment, send one request and read its four passing tests, then run all 77 requests in the Runner: 77 passed, 0 failed">
+              <img class="bru-f1" src="img/bruno-1.jpg" alt="" />
+              <img class="bru-f2" src="img/bruno-2.jpg" alt="" />
+              <img class="bru-f3" src="img/bruno-3.jpg" alt="" />
+              <img class="bru-f4" src="img/bruno-4.jpg" alt="" />
+              <img class="bru-f5" src="img/bruno-5.jpg" alt="" />
+              <img class="bru-f6" src="img/bruno-6.jpg" alt="" />
+              <img class="bru-f7" src="img/bruno-7.jpg" alt="" />
+              <div class="bru-cur" aria-hidden="true">
+                <div class="bru-ring"></div>
+                <svg viewBox="0 0 24 24"><path d="M3 2l15 9-6.5 1.6L15 20l-3 1.4-3.5-7.4L3 18z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round" /></svg>
+              </div>
+            </div>
+            <ol class="bru-steps">
+              <li class="bru-s1"><b>1 · Open the collection</b><span>Tractus-X EDC 1.0 Industry Core, folders 00 to 07</span></li>
+              <li class="bru-s2"><b>2 · Environment <code>edc10-local</code></b><span>Bob, Alice and Charlie on EDC 1.0.0-RC8</span></li>
+              <li class="bru-s3"><b>3 · One request: Send</b><span>00-Preflight / 02: all three connectors have a pull data plane</span></li>
+              <li class="bru-s4"><b>4 · Its tests</b><span>4 of 4 passed</span></li>
+              <li class="bru-s5"><b>5 · Runner → Run 77 Requests</b><span>provide, consume, refusals, partner, BOM, serialized parts, cleanup</span></li>
+              <li class="bru-s6"><b>6 · 77 passed, 0 failed</b><span>186 tests, about 80 s</span></li>
+            </ol>
+          </div>
+          <p class="foot">
+            <a href="https://github.com/ma3u/tractusx-edc10-industry-core" target="_blank" rel="noopener">ma3u/tractusx-edc10-industry-core</a>
+            · recorded in Bruno Desktop 3.4.2 on the local stack · CLI: <code>bru run --env edc10-local --sandbox safe -r</code>
+          </p>
+          <aside class="notes">
+            [1:00] The click path I will show live in Bruno Desktop. Open the collection, choose the
+            local environment, send one request and look at its tests, then the Runner: all 77
+            requests, 186 tests, about 80 seconds. The refusals are tests too.
+          </aside>
+        </section>
+
         <!-- Tractus-X EDC on 1.0: findings -->
         <section data-id-slide="tx-findings">
           <p class="eyebrow">WHAT THE PORT FOUND</p>
@@ -1905,7 +1970,7 @@
         </section>
 
         <!-- 13 · start now or wait -->
-        <section data-id-slide="when">
+        <section data-id-slide="when" data-visibility="hidden">
           <p class="eyebrow">START NOW OR WAIT FOR 1.0.0 FINAL?</p>
           <h2 class="h2">Start now. Go to production on the final release.</h2>
           <div class="row body">
