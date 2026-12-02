@@ -46,6 +46,7 @@ import {
   type ResearchShape,
   type StudyShape,
 } from "@/lib/overview/patient";
+import { eventWindow } from "@/lib/overview/derive";
 import type { FhirBundle } from "@/lib/overview/observations";
 import type { OverviewView } from "@/lib/overview/types";
 
@@ -153,9 +154,7 @@ export async function GET(req: Request): Promise<Response> {
       ? ownPatientIdForSession(session)
       : null;
   const patientId = own ?? url.searchParams.get("patientId") ?? "P1";
-  const since = new Date(asOf);
-  since.setUTCMonth(since.getUTCMonth() - 12);
-  since.setUTCDate(1);
+  const { since, until } = eventWindow(asOf);
 
   try {
     const origin = url.origin;
@@ -232,7 +231,7 @@ export async function GET(req: Request): Promise<Response> {
     const recordLog = await runQuery<AccessLogEntry>(
       `MATCH (te:TransferEvent)-[:READ]->(p:Patient)
        WHERE coalesce(p.id, p.resourceId, elementId(p)) = $patientId
-         AND te.timestamp >= datetime($since)
+         AND te.timestamp >= datetime($since) AND te.timestamp < datetime($until)
        WITH te, coalesce(te.consumerDid, te.participant) AS consumerDid
        OPTIONAL MATCH (c:Participant {participantId: consumerDid})
        RETURN te.eventId AS id,
@@ -247,12 +246,12 @@ export async function GET(req: Request): Promise<Response> {
               te.responseBytes AS responseBytes
        ORDER BY te.timestamp DESC
        LIMIT 2000`,
-      { patientId, since: since.toISOString() },
+      { patientId, since: since.toISOString(), until: until.toISOString() },
     );
     const accessLog = holder
       ? await runQuery<AccessLogEntry>(
           `MATCH (te:TransferEvent)
-           WHERE te.providerDid = $did AND te.timestamp >= datetime($since)
+           WHERE te.providerDid = $did AND te.timestamp >= datetime($since) AND te.timestamp < datetime($until)
            WITH te, coalesce(te.consumerDid, te.participant) AS consumerDid
            OPTIONAL MATCH (c:Participant {participantId: consumerDid})
            RETURN te.eventId AS id,
@@ -267,7 +266,11 @@ export async function GET(req: Request): Promise<Response> {
                   te.responseBytes AS responseBytes
            ORDER BY te.timestamp DESC
            LIMIT 2000`,
-          { did: holder.did, since: since.toISOString() },
+          {
+            did: holder.did,
+            since: since.toISOString(),
+            until: until.toISOString(),
+          },
         )
       : [];
 
@@ -325,9 +328,7 @@ async function hdabView(
   const fromUser = username ? userToParticipantId(username, roles) : "";
   const meDid =
     requestedMe ?? (fromUser.endsWith(":hdab") ? fromUser : DEFAULT_HDAB.did);
-  const since = new Date(asOf);
-  since.setUTCMonth(since.getUTCMonth() - 12);
-  since.setUTCDate(1);
+  const { since, until } = eventWindow(asOf);
   try {
     const origin = url.origin;
     const [compliance, register, credentials, contractRows, events, meRows] =
@@ -357,7 +358,7 @@ async function hdabView(
         ),
         runQuery<HdabAccessEvent>(
           `MATCH (te:TransferEvent)
-           WHERE te.timestamp >= datetime($since)
+           WHERE te.timestamp >= datetime($since) AND te.timestamp < datetime($until)
            WITH te, coalesce(te.consumerDid, te.participant) AS consumerDid
            OPTIONAL MATCH (c:Participant {participantId: consumerDid})
            OPTIONAL MATCH (p:Participant {participantId: te.providerDid})
@@ -376,7 +377,7 @@ async function hdabView(
                   te.responseBytes AS responseBytes
            ORDER BY te.timestamp DESC
            LIMIT 5000`,
-          { since: since.toISOString() },
+          { since: since.toISOString(), until: until.toISOString() },
         ),
         runQuery<{ did: string; name: string }>(
           `MATCH (p:Participant {participantId: $did})
@@ -437,9 +438,7 @@ async function hospitalView(
     !fromUser.endsWith(":hdab")
       ? fromUser
       : DEFAULT_HOLDER.did);
-  const since = new Date(asOf);
-  since.setUTCMonth(since.getUTCMonth() - 12);
-  since.setUTCDate(1);
+  const { since, until } = eventWindow(asOf);
   try {
     const origin = url.origin;
     const [
@@ -478,7 +477,7 @@ async function hospitalView(
       ),
       runQuery<HdabAccessEvent>(
         `MATCH (te:TransferEvent)
-           WHERE te.timestamp >= datetime($since) AND te.providerDid = $did
+           WHERE te.timestamp >= datetime($since) AND te.timestamp < datetime($until) AND te.providerDid = $did
            WITH te, coalesce(te.consumerDid, te.participant) AS consumerDid
            OPTIONAL MATCH (c:Participant {participantId: consumerDid})
            OPTIONAL MATCH (ds:HealthDataset {datasetId: te.datasetId})
@@ -495,7 +494,7 @@ async function hospitalView(
                   te.responseBytes AS responseBytes
            ORDER BY te.timestamp DESC
            LIMIT 5000`,
-        { since: since.toISOString(), did: meDid },
+        { since: since.toISOString(), until: until.toISOString(), did: meDid },
       ),
       runQuery<{ did: string; name: string }>(
         `MATCH (p:Participant {participantId: $did})
@@ -571,9 +570,7 @@ async function researcherView(
     !fromUser.endsWith(":hdab")
       ? fromUser
       : DEFAULT_USER.did);
-  const since = new Date(asOf);
-  since.setUTCMonth(since.getUTCMonth() - 12);
-  since.setUTCDate(1);
+  const { since, until } = eventWindow(asOf);
   try {
     const origin = url.origin;
     const [
@@ -612,7 +609,7 @@ async function researcherView(
       ),
       runQuery<HdabAccessEvent>(
         `MATCH (te:TransferEvent)
-           WHERE te.timestamp >= datetime($since)
+           WHERE te.timestamp >= datetime($since) AND te.timestamp < datetime($until)
              AND coalesce(te.consumerDid, te.participant) = $did
            OPTIONAL MATCH (ds:HealthDataset {datasetId: te.datasetId})
            RETURN te.eventId AS id,
@@ -627,7 +624,7 @@ async function researcherView(
                   te.responseBytes AS responseBytes
            ORDER BY te.timestamp DESC
            LIMIT 5000`,
-        { since: since.toISOString(), did: meDid },
+        { since: since.toISOString(), until: until.toISOString(), did: meDid },
       ),
       runQuery<{ did: string; name: string }>(
         `MATCH (p:Participant {participantId: $did})

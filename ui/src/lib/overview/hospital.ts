@@ -14,6 +14,7 @@ import {
   aggregateMonthly,
   chainOfTrust,
   credentialState,
+  monthlySeries,
   monthRange,
   permitState,
   rankSignals,
@@ -316,7 +317,7 @@ export function buildHospitalView(input: HospitalViewInput): OverviewView {
         chain.findings.some((f) => f.code === "access-attempt-after-refusal"));
     const monthly = showRefused
       ? {
-          series: aggregateMonthly(mineRefused, months, () => "x")["x"],
+          series: monthlySeries(mineRefused, months),
           unit: "refusals",
           measure: "Refused attempts per month",
           range: { low: 0, high: 0, text: "0 refusals expected" },
@@ -324,7 +325,7 @@ export function buildHospitalView(input: HospitalViewInput): OverviewView {
         }
       : mineServed.length > 0
         ? {
-            series: aggregateMonthly(mineServed, months, () => "x")["x"],
+            series: monthlySeries(mineServed, months),
             unit: "accesses",
             measure: "Accesses per month",
             higherIsWorse: false,

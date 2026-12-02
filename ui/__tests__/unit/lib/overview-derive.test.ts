@@ -16,8 +16,10 @@ import {
   credentialState,
   daysBetween,
   decisionClock,
+  eventWindow,
   isOutOfRange,
   monthRange,
+  monthlySeries,
   permitState,
   rankSignals,
   severityMax,
@@ -215,6 +217,35 @@ describe("monthRange and aggregateMonthly", () => {
     expect(bytes["dataset:synthea-fhir-r4-mvd"].map((p) => p.value)).toEqual([
       1500, 0,
     ]);
+  });
+});
+
+describe("monthlySeries and eventWindow (#1372)", () => {
+  const months = monthRange("2026-09-30", 12);
+  it("gives twelve zeros when no event falls in the months, never undefined", () => {
+    const later = [{ accessedAt: "2026-12-02T10:00:00Z" }];
+    expect(aggregateMonthly(later, months, () => "x")["x"]).toBeUndefined();
+    const series = monthlySeries(later, months);
+    expect(series).toHaveLength(12);
+    expect(series.every((p) => p.value === 0)).toBe(true);
+    expect(series.at(-1)?.date).toBe("2026-09-01");
+  });
+  it("counts the events per month like aggregateMonthly", () => {
+    const series = monthlySeries(
+      [
+        { accessedAt: "2026-09-02T08:15:00Z" },
+        { accessedAt: "2026-09-09T11:15:00Z" },
+        { accessedAt: "2026-04-02T08:15:00Z" },
+      ],
+      months,
+    );
+    expect(series.at(-1)?.value).toBe(2);
+    expect(series.find((p) => p.date === "2026-04-01")?.value).toBe(1);
+  });
+  it("reads from the first of the month a year before to the end of the asOf day", () => {
+    const { since, until } = eventWindow("2026-09-30");
+    expect(since.toISOString()).toBe("2025-09-01T00:00:00.000Z");
+    expect(until.toISOString()).toBe("2026-10-01T00:00:00.000Z");
   });
 });
 
