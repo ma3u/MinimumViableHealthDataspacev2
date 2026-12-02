@@ -134,6 +134,23 @@ export function monthRange(asOf: string | Date, months = 12): string[] {
   return out;
 }
 
+/**
+ * The access events an overview reads: from the first of the month twelve
+ * months before `asOf` up to the end of the `asOf` day. Without the upper
+ * bound an overview read for a past date also counted the events recorded
+ * since, and a consumer whose events all fell after it got no monthly series
+ * and took the view down with a 502 (#1372).
+ */
+export function eventWindow(asOf: string): { since: Date; until: Date } {
+  const since = new Date(asOf);
+  since.setUTCMonth(since.getUTCMonth() - 12);
+  since.setUTCDate(1);
+  const until = new Date(asOf);
+  until.setUTCHours(0, 0, 0, 0);
+  until.setUTCDate(until.getUTCDate() + 1);
+  return { since, until };
+}
+
 export interface AccessEvent {
   id?: string;
   /** ISO timestamp */
@@ -172,6 +189,22 @@ export function aggregateMonthly<E extends { accessedAt: string }>(
     result[key] = months.map((date, i) => ({ date, value: values[i] }));
   }
   return result;
+}
+
+/**
+ * Events per month as one series over `months`, zero-filled. Unlike
+ * `aggregateMonthly(...)[key]` it is never undefined: a consumer whose
+ * events all fall outside the months (an overview read with a past `asOf`
+ * while later events exist) gets twelve zeros, not a crash (#1372).
+ */
+export function monthlySeries<E extends { accessedAt: string }>(
+  events: E[],
+  months: string[],
+): SeriesPoint[] {
+  return (
+    aggregateMonthly(events, months, () => "x")["x"] ??
+    months.map((date) => ({ date, value: 0 }))
+  );
 }
 
 export type CredentialState = "active" | "expiring" | "expired" | "revoked";

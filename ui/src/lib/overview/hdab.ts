@@ -16,6 +16,7 @@ import {
   chainOfTrust,
   credentialState,
   decisionClock,
+  monthlySeries,
   monthRange,
   permitState,
   rankSignals,
@@ -429,7 +430,7 @@ export function buildHdabView(input: HdabViewInput): OverviewView {
         chain.findings.some((f) => f.code === "access-attempt-after-refusal"));
     const monthly = showRefused
       ? {
-          series: aggregateMonthly(refused, months, () => "x")["x"],
+          series: monthlySeries(refused, months),
           unit: "refusals",
           measure: "Refused accesses per month",
           range: { low: 0, high: 0, text: "0 refusals expected" },
@@ -437,7 +438,7 @@ export function buildHdabView(input: HdabViewInput): OverviewView {
         }
       : served.length > 0
         ? {
-            series: aggregateMonthly(served, months, () => "x")["x"],
+            series: monthlySeries(served, months),
             unit: "accesses",
             measure: "Accesses per month",
             higherIsWorse: false,
