@@ -1,12 +1,4 @@
 {
   "_comment": "Read by scripts/check-npm-audit.py (pre-push hook and Dependency Audit). One entry per advisory, never per package. An expired entry fails the gate; renew it only with a reason that is still true.",
-  "exceptions": [
-    {
-      "advisory": "GHSA-ghv9-86vm-4v8m",
-      "package": "cross-spawn 7.0.6 (ui, via eslint 8.57.1, dev only)",
-      "reason": "Command injection only on Windows when spawning batch files; eslint runs on macOS and Linux and spawns none. The patched releases (7.1.0 to 8.0.0) are from 28-29 Nov 2026, too new to adopt yet.",
-      "issue": "1368",
-      "expires": "2026-12-16"
-    }
-  ]
+  "exceptions": []
 }
