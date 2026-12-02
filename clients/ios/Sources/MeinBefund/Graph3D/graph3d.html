@@ -168,7 +168,7 @@ const T = {
       "Life's Essential 8, FINDRISC, AUDIT-C, MEDAS-14, PHQ-2, and structured history for tobacco, family, medication and diet. " +
       "Their questions (olive) carry LOINC codes (grey), every answer the SNOMED CT concept it asserts (cyan); your stored answers are lime. " +
       "Each protocol points at the health risks it informs. Answer them in the overview on the right: what your data already says is prefilled.",
-    hintMeasures: "Every lab value (green) and Apple Watch week (blue) on a time spiral: one turn per year, the oldest at the bottom, the newest at the top; a small cluster is one day (one report, one week). Grey LOINC codes tie together the values of one marker; purple: guideline ranges.",
+    hintMeasures: "Every lab value (green) and Apple Watch week (blue) on a time spiral: one turn per year, the oldest at the bottom, the newest at the top; a short stretch along it is one day (one report, one week). Grey LOINC codes tie together the values of one marker; purple: guideline ranges.",
     hintDocuments: "Adds you (white), the scanned reports (dark green), their documents, how they were scanned (provenance) and the labs, around the same time spiral of your values.",
     hintEverything: "Adds the evidence, the anamnesis protocols and the OMOP research copy (orange): each of your values in the format a research study would receive.",
     topic: "A topic: the studies and guidelines about it",
@@ -189,7 +189,7 @@ const T = {
     thisMonth: "this month", monthsAgo: m => `${m} months ago`, yearsAgo: y => `${y.toFixed(1)} years ago`,
     now: "now", depthYears: k => k === 1 ? "1 year ago" : `${k} years ago`,
     months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-    spiral: "on a time spiral (one turn per year, the oldest at the bottom; a small cluster is one day)",
+    spiral: "on a time spiral (one turn per year, the oldest at the bottom; a short stretch along it is one day)",
     explain: {
       HealthRisk: (n, S) => `"${n}", a health risk the knowledge layer tracks: a condition, not a diagnosis, and nothing in the graph says you have it. Around it: the risk scores that estimate it (pink), the lab markers guidelines name for it (grey), every value of yours on them ${S}, red when outside the lab's range, the guideline ranges (purple), the studies and guidelines behind it, and orange arrows to the conditions it makes more likely, or that make it more likely, in people who have them.`,
       RiskScore: n => `The score "${n}": the lab markers it is calculated from, your values on them over time, the risk it estimates, and the studies behind it.`,
@@ -363,7 +363,7 @@ const T = {
       "Life's Essential 8, FINDRISC, AUDIT-C, MEDAS-14, PHQ-2 und strukturierte Fragen zu Tabak, Familie, Medikamenten und Ernährung. " +
       "Ihre Fragen (oliv) tragen LOINC-Codes (grau), jede Antwort das SNOMED-CT-Konzept, für das sie steht (cyan); Ihre gespeicherten Antworten sind hellgrün. " +
       "Jeder Fragebogen zeigt auf die Gesundheitsrisiken, über die er etwas sagt. Beantworten Sie sie in der Übersicht rechts: Was Ihre Daten schon sagen, ist vorausgefüllt.",
-    hintMeasures: "Jeder Laborwert (grün) und jede Apple-Watch-Woche (blau) auf einer Zeitspirale: eine Umdrehung pro Jahr, die ältesten unten, die neuesten oben; eine kleine Gruppe ist ein Tag (ein Befund, eine Woche). Graue LOINC-Codes verbinden die Werte eines Markers; lila: Leitlinienbereiche.",
+    hintMeasures: "Jeder Laborwert (grün) und jede Apple-Watch-Woche (blau) auf einer Zeitspirale: eine Umdrehung pro Jahr, die ältesten unten, die neuesten oben; ein kurzes Stück entlang der Spirale ist ein Tag (ein Befund, eine Woche). Graue LOINC-Codes verbinden die Werte eines Markers; lila: Leitlinienbereiche.",
     hintDocuments: "Dazu kommen Sie selbst (weiß), die gescannten Befunde (dunkelgrün), ihre Dokumente, wie sie gescannt wurden (Provenienz), und die Labore, um dieselbe Zeitspirale Ihrer Werte.",
     hintEverything: "Dazu kommen die Evidenz, die Anamnese-Fragebögen und die OMOP-Forschungskopie (orange): jeder Ihrer Werte in dem Format, das eine Forschungsstudie bekäme.",
     topic: "Ein Thema: die Studien und Leitlinien dazu",
@@ -387,7 +387,7 @@ const T = {
     thisMonth: "diesen Monat", monthsAgo: m => m === 1 ? "vor 1 Monat" : `vor ${m} Monaten`, yearsAgo: y => `vor ${y.toFixed(1).replace(".", ",")} Jahren`,
     now: "jetzt", depthYears: k => k === 1 ? "vor 1 Jahr" : `vor ${k} Jahren`,
     months: ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
-    spiral: "auf einer Zeitspirale (eine Umdrehung pro Jahr, die ältesten unten; eine kleine Gruppe ist ein Tag)",
+    spiral: "auf einer Zeitspirale (eine Umdrehung pro Jahr, die ältesten unten; ein kurzes Stück entlang der Spirale ist ein Tag)",
     explain: {
       HealthRisk: (n, S) => `„${n}“, ein Gesundheitsrisiko, das die Wissensschicht verfolgt: eine Erkrankung, keine Diagnose, und nichts im Graphen sagt, dass Sie sie haben. Darum herum: die Risikoscores, die es schätzen (rosa), die Labormarker, die Leitlinien dafür nennen (grau), jeder Ihrer Werte darauf ${S}, rot außerhalb des Laborbereichs, die Leitlinienbereiche (lila), die Studien und Leitlinien dahinter und orange Pfeile zu den Erkrankungen, die es bei Betroffenen wahrscheinlicher macht oder die es wahrscheinlicher machen.`,
       RiskScore: n => `Der Score „${n}“: die Labormarker, aus denen er berechnet wird, Ihre Werte darauf im Zeitverlauf, das Risiko, das er schätzt, und die Studien dahinter.`,
@@ -819,8 +819,10 @@ function setData(keep) {
 
 // ── Time spiral ───────────────────────────────────────────────────────────
 // Values sorted by date on a helix: one turn per year (the same month lines up
-// vertically), the oldest at the bottom, the newest at the top; the values of one
-// day form a small cluster (one report, one Apple Watch week).
+// vertically), the oldest at the bottom, the newest at the top. The values of one
+// day (one report, one Apple Watch week) lie on the spiral as a short ribbon along
+// it, at most three rows wide, so a report of a hundred values stays on the line
+// at its date instead of standing beside it as a column.
 const DATED = new Set(["Lab value", "Apple Watch week", "OMOPMeasurement"]);
 let spiralPinned = [], spiralMarks = [];
 function clearSpiral() {
@@ -836,14 +838,18 @@ function layoutSpiral(nodes, c) {
   const years = Math.max((t1 - t0) / (365.25 * 864e5), 0.25);
   const R = 90 + Math.min(150, pts.length * 0.1), H = Math.max(180, years * 130);
   const at = t => ({ a: 2 * Math.PI * (t - Date.UTC(y0, 0, 1)) / (365.25 * 864e5), y: c.y - H / 2 + (t - t0) / ((t1 - t0) || 1) * H });
-  const sameDay = {};
-  pts.forEach(({ m, t }) => {
-    // Values of one day form a small round cluster (golden-angle packing), not a long spoke.
-    const k = sameDay[t] = (sameDay[t] || 0) + 1, { a, y } = at(t);
-    const rho = 5 * Math.sqrt(k - 1), phi = (k - 1) * 2.39996, r = R + rho * Math.cos(phi);
-    m.fx = m.x = c.x + r * Math.cos(a); m.fy = m.y = y + rho * Math.sin(phi); m.fz = m.z = c.z + r * Math.sin(a);
-    m.vx = m.vy = m.vz = 0;
-    spiralPinned.push(m);
+  const days = new Map();
+  pts.forEach(q => { if (!days.has(q.t)) days.set(q.t, []); days.get(q.t).push(q.m); });
+  const STEP = 6, rise = H / years / (2 * Math.PI);   // spacing; height per radian of the helix
+  days.forEach((ms, t) => {
+    // One day's values: a ribbon along the spiral, centred on its date, rising with the helix.
+    const { a, y } = at(t), rows = ms.length <= 6 ? 1 : ms.length <= 30 ? 2 : 3, cols = Math.ceil(ms.length / rows);
+    ms.forEach((m, j) => {
+      const da = (Math.floor(j / rows) - (cols - 1) / 2) * STEP / R, r = R + ((j % rows) - (rows - 1) / 2) * STEP;
+      m.fx = m.x = c.x + r * Math.cos(a + da); m.fy = m.y = y + da * rise; m.fz = m.z = c.z + r * Math.sin(a + da);
+      m.vx = m.vy = m.vz = 0;
+      spiralPinned.push(m);
+    });
   });
   for (let yr = y0; yr <= new Date(t1).getUTCFullYear(); yr++) {
     const t = Math.max(t0, Date.UTC(yr, 0, 1)), { a, y } = at(t);

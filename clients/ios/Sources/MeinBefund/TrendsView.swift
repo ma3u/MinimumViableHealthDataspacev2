@@ -36,12 +36,19 @@ struct TrendsView: View {
   @State private var onlyWithHistory = false
   @State private var order: Trends.Order = .attention
   @State private var places: Set<RangePlacement> = []
+  /// The search field: a measure by name, by the label the laboratory printed, or by LOINC code.
+  @State private var query = ""
 
-  private var series: [TrendSeries] {
+  private static func title(_ s: TrendSeries) -> String { AnalyteNames.title(s.analyteKey) }
+
+  /// What the filters show, before the search.
+  private var filtered: [TrendSeries] {
     var all = Trends.series(from: reports, sex: sex, order: order)
     if onlyWithHistory { all = Trends.withHistory(all) }
     return Trends.placed(all, in: places)
   }
+
+  private var series: [TrendSeries] { Trends.matching(filtered, query: query, title: Self.title) }
 
   /// How many of everything sits where, whatever the filter is showing.
   private var everything: [TrendSeries] { Trends.series(from: reports, sex: sex, order: order) }
@@ -49,7 +56,9 @@ struct TrendsView: View {
   var body: some View {
     NavigationStack {
       Group {
-        if series.isEmpty {
+        if series.isEmpty && !query.isEmpty {
+          ContentUnavailableView.search(text: query)
+        } else if series.isEmpty {
           ContentUnavailableView {
             Label("Nothing to plot yet", systemImage: "chart.xyaxis.line")
           } description: {
@@ -95,6 +104,15 @@ struct TrendsView: View {
       }
       .navigationTitle("Trends")
       .navigationBarTitleDisplayMode(.inline)
+      .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                  prompt: Text("Search a measure: LDL, HbA1c, ferritin…"))
+      .searchSuggestions {
+        // While typing: the measures that match, names starting with the text first.
+        ForEach(Trends.suggestions(filtered, query: query, title: Self.title), id: \.self) { name in
+          Label(name, systemImage: "chart.xyaxis.line").searchCompletion(name)
+            .accessibilityIdentifier("trends-suggestion")
+        }
+      }
       .toolbar {
         ToolbarItem(placement: .confirmationAction) { Button("Done", action: onClose) }
       }
