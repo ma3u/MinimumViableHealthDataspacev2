@@ -194,6 +194,30 @@ describe("GET /api/admin/spe", () => {
     });
   });
 
+  it("says the proxy was slow, not unreachable, when it does not answer in time", async () => {
+    mockFetch.mockRejectedValue(
+      new DOMException(
+        "The operation was aborted due to timeout",
+        "TimeoutError",
+      ),
+    );
+    const body = (await (await GET()).json()) as SpeStatusResponse;
+    expect(body.fallback?.reason).toBe(
+      "The query proxy did not answer within 15 s",
+    );
+  });
+
+  it("waits longer for the proxy than the proxy waits for a booting workspace", async () => {
+    // The proxy reads a workspace for up to 10 s and closes the session for
+    // up to 2 s (SPE_READ_TIMEOUT_MS): a shorter wait here took the whole
+    // status down while SPE-1 was starting (2026-11-30).
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    proxyAnswers({ "/spe/status": () => json(PROXY_STATUS) });
+    await GET();
+    expect(timeout).toHaveBeenCalledWith(15_000);
+    timeout.mockRestore();
+  });
+
   it("falls back when /spe/status answers in a shape it does not know", async () => {
     proxyAnswers({ "/spe/status": () => json({ hello: "world" }) });
     const body = (await (await GET()).json()) as SpeStatusResponse;

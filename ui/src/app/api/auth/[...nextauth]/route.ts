@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { speSignInEvents } from "@/lib/spe-sign-in";
 
 /**
  * Next.js 15 aggressively caches server-side fetch() by default. NextAuth v4
@@ -13,7 +14,12 @@ import { authOptions } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
-const handler = NextAuth(authOptions);
+// The sign-in starts the SPE workspaces (ADR-108). Added here, on the server
+// only: lib/auth.ts is imported by client components too.
+const handler = NextAuth({
+  ...authOptions,
+  events: { ...authOptions.events, ...speSignInEvents },
+});
 
 // Log configuration on startup (server-side only)
 if (typeof window === "undefined") {

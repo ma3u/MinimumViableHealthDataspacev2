@@ -22,7 +22,16 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const PROXY_TIMEOUT_MS = 5_000;
+/**
+ * How long the status waits for the proxy. It must outlast the proxy's own
+ * wait for a workspace, or one workspace that is still booting takes the
+ * whole answer down: the proxy reads each workspace for up to
+ * SPE_READ_TIMEOUT_MS (10 s) and then closes the session for up to 2 s, and
+ * probes Trustee for 3 s beside that (services/neo4j-proxy/src/spe-status.ts).
+ * At 5 s a starting SPE-1 made the page say the proxy was unreachable and
+ * show no attestation for SPE-2 either (2026-11-30).
+ */
+const PROXY_TIMEOUT_MS = 15_000;
 
 /** The holders of the two demo SPEs (#774): fictional, as everywhere. */
 const SPE_HOLDERS: Record<string, string> = {
@@ -244,8 +253,14 @@ export async function GET(): Promise<NextResponse> {
     } else {
       reason = `The query proxy's /spe/status answered ${resp.status}`;
     }
-  } catch {
-    reason = "The query proxy is unreachable";
+  } catch (err) {
+    // A timeout means the proxy took the call and did not answer in time; it
+    // is not the same as a proxy nobody can reach. AbortSignal.timeout()
+    // rejects with a DOMException, which is not an Error in every runtime.
+    reason =
+      (err as { name?: unknown } | null)?.name === "TimeoutError"
+        ? `The query proxy did not answer within ${PROXY_TIMEOUT_MS / 1000} s`
+        : "The query proxy is unreachable";
   }
 
   return NextResponse.json({
