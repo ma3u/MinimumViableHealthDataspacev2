@@ -1,4 +1,9 @@
-import { type NextAuthOptions, type User } from "next-auth";
+import {
+  type Account,
+  type NextAuthOptions,
+  type Profile,
+  type User,
+} from "next-auth";
 import type { OAuthConfig } from "next-auth/providers/oauth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import type { AssuranceLevel } from "@/lib/assurance";
@@ -139,6 +144,33 @@ function extractRealmRoles(
   if (account?.id_token) addFrom(decodeJwtPayload(account.id_token));
 
   return [...collected];
+}
+
+/**
+ * The roles a sign-in carries, as the jwt callback stores them: a wallet
+ * sign-in's own, or Keycloak's realm roles plus the derived participant type.
+ * For NextAuth's sign-in event, which runs before any token is read.
+ */
+export function rolesAtSignIn({
+  user,
+  account,
+  profile,
+}: {
+  user: User;
+  account: Account | null;
+  profile?: Profile;
+}): string[] {
+  const walletRoles = (user as { roles?: string[] }).roles;
+  if (walletRoles) return walletRoles;
+  if (!account || !profile) return [];
+  const p = profile as Record<string, unknown>;
+  const roles = extractRealmRoles(p, account);
+  const derived = deriveParticipantType(
+    roles,
+    (p.preferred_username as string) ?? "",
+  );
+  if (derived && !roles.includes(derived)) roles.push(derived);
+  return roles;
 }
 
 export const authOptions: NextAuthOptions = {
