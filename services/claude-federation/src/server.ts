@@ -214,7 +214,7 @@ export function createApp(
       const { subject } = await verifyUser(idToken, userAuth);
 
       const parsed = JSON.parse(await readBody(request)) as AnalyseRequest;
-      const { values, question, provider } = vet(parsed);
+      const { values, question, provider, withheld } = vet(parsed);
 
       // Logged without a single measurement in it. The count and the codes are
       // enough to debug a bad request; the numbers are the thing we are here to
@@ -226,6 +226,8 @@ export function createApp(
           subject: subject.slice(0, 8),
           valueCount: values.length,
           codes: values.map((v) => v.loinc),
+          // A count only: the withheld text is the attacker's, not ours to log.
+          withheld,
         }),
       );
 

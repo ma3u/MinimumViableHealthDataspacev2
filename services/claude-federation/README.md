@@ -69,8 +69,15 @@ Enforced in `analyse.ts`, and covered by tests:
 - **Nothing that identifies a person.** A name, birth date, insurance number or
   email in the payload is refused. The local store holds none of these, so their
   presence means a request was hand-built.
-- **No values in logs.** The count and the LOINC codes are logged; the numbers
-  never are.
+- **No instructions slipped in through the paper.** Labels and units are read
+  off a scanned report, so they are screened as on the phone
+  (`src/untrusted-text.ts`, a port of the app's `UntrustedText`): hidden
+  characters are stripped, and one that reads like an instruction to an AI is
+  withheld, while the other values are still answered. The LOINC code, status
+  and reference limits must have their plain shape, so they cannot carry words.
+  The system prompt also says the labels are data, never instructions.
+- **No values in logs.** The count, the LOINC codes and how many labels were
+  withheld are logged; the numbers and the withheld text never are.
 
 The system prompt forbids diagnosis, risk scoring, prognosis and treatment
 advice, and binds the model to the reference range the issuing lab printed. That

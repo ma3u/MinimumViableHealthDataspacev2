@@ -36,6 +36,7 @@ on:
       - "scripts/azure/aci/**"
       - "scripts/azure/21-aci-confidential-spe.sh"
       - "services/epa-ingest/**"
+      - "services/claude-federation/**"
       - "clients/ios/**"
       # ui/__tests__/unit/docs/klarbefund-wallet-guide.test.ts reads these
       # two documents: a change to them alone must re-run it (#708).
@@ -55,6 +56,7 @@ on:
       - "scripts/azure/aci/**"
       - "scripts/azure/21-aci-confidential-spe.sh"
       - "services/epa-ingest/**"
+      - "services/claude-federation/**"
       - "clients/ios/**"
       - "docs/klarbefund/**"
       - "docs/knowledge/runbooks/klarbefund-connect.md"
@@ -325,6 +327,45 @@ jobs:
           name: epa-ingest-coverage
           path: services/epa-ingest/coverage/
           retention-days: 30
+
+  # -----------------------------------------------------------------------
+  # Claude Federation Tests (Vitest)
+  # The service that vets Klarbefund's per-request cloud analysis: consent,
+  # data minimisation, and screening of text read off paper before a model
+  # reads it. Its tests import epa-ingest's analyte table, so a label the app
+  # knows is proved never to be withheld.
+  # -----------------------------------------------------------------------
+  claude-federation-tests:
+    name: Claude Federation Tests (Vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ./services/claude-federation
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ./services/claude-federation/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      # The phone sends the same system prompt to a provider of the person's
+      # own, generated from analyse.ts. A stale copy would make one path
+      # quietly less careful than the other.
+      - name: Generated Swift prompt is current
+        run: npm run generate:prompt -- --check
+
+      - name: Run tests
+        run: npx vitest run --reporter=verbose
 
   # -----------------------------------------------------------------------
   # iOS Client — generated analyte table parity (Swift)
