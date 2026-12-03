@@ -73,15 +73,33 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+      # Each cron names its action. Until 2026-12-03 the start compared against
+      # "17 6 * * 1-5" after #1282 had moved the cron to "17 7": every start
+      # fallback ran as a stop, and a late one stopped the stack at 17:05 and
+      # 10:03 Berlin. An unknown cron now does nothing, and a scheduled stop
+      # never acts in office hours (Mon-Fri 07:00-19:59 Berlin): GitHub fires
+      # crons hours late, and a late stop would take the live demo down.
       - id: decide
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "action=${{ inputs.action }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "17 6 * * 1-5" ]; then
-            echo "action=$(./scripts/azure/offhours.sh decide start)" >> "$GITHUB_OUTPUT"
+            action="${{ inputs.action }}"
+          elif [ "$SCHEDULE" = "17 7 * * 1-5" ]; then
+            action=$(./scripts/azure/offhours.sh decide start)
+          elif [ "$SCHEDULE" = "13 20 * * *" ]; then
+            dow=$(TZ=Europe/Berlin date +%u); hour=$(TZ=Europe/Berlin date +%-H)
+            if [ "$dow" -le 5 ] && [ "$hour" -ge 7 ] && [ "$hour" -lt 20 ]; then
+              echo "::notice::stop fallback fired late, at $(TZ=Europe/Berlin date +%R) Berlin in office hours: no stop"
+              action=noop
+            else
+              action=$(./scripts/azure/offhours.sh decide stop)
+            fi
           else
-            echo "action=$(./scripts/azure/offhours.sh decide stop)" >> "$GITHUB_OUTPUT"
+            echo "::warning::unknown schedule '$SCHEDULE': no action"
+            action=noop
           fi
+          echo "action=$action" >> "$GITHUB_OUTPUT"
 
   stop:
     name: Stop Everything
