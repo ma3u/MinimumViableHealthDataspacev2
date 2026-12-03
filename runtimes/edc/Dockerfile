@@ -10,8 +10,20 @@ FROM --platform=$BUILDPLATFORM gradle:9.8.2-jdk21-alpine AS build
 ARG RUNTIME
 WORKDIR /src
 COPY . .
+# Maven Central answers 429 when several builds on GitHub's runners fetch at once
+# (the nightly's four launchers and the DCP TCK, 2026-12-02). Only that is
+# retried, after a pause; what was fetched stays in the cache mount. A failing
+# test or any other error still fails the build at once.
 RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
-    gradle --no-daemon -q ":${RUNTIME}:test" ":${RUNTIME}:shadowJar"
+    for attempt in 1 2 3 4; do \
+      if gradle --no-daemon -q ":${RUNTIME}:test" ":${RUNTIME}:shadowJar" > /tmp/gradle.log 2>&1; then \
+        cat /tmp/gradle.log; exit 0; \
+      fi; \
+      cat /tmp/gradle.log; \
+      if [ "$attempt" -eq 4 ] || ! grep -q "status code 429" /tmp/gradle.log; then exit 1; fi; \
+      echo "Maven Central rate limit (429), attempt $attempt; retrying in $((attempt * 60)) s"; \
+      sleep $((attempt * 60)); \
+    done
 
 FROM eclipse-temurin:21.0.13_9-jre-alpine
 ARG RUNTIME

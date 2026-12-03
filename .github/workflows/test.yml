@@ -339,7 +339,7 @@ jobs:
     name: iOS Analyte Parity (Swift)
     needs: changes
     if: needs.changes.outputs.ios == 'true'
-    runs-on: macos-latest
+    runs-on: macos-26 # macos-latest waited for a runner until cancelled (2026-12-02); codeql-swift gets macos-26 ones
     timeout-minutes: 30
     defaults:
       run:
