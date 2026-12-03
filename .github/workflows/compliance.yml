@@ -106,10 +106,13 @@ jobs:
   edc-images:
     name: EDC 1.0 launcher (${{ matrix.runtime }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # 30, not 20: the build waits out a Maven Central 429 for up to 6 minutes
+    timeout-minutes: 30
     if: github.event_name != 'workflow_dispatch' || inputs.target == 'local'
     strategy:
       fail-fast: true
+      # Four parallel Gradle builds drew 429s from Maven Central (2026-12-02)
+      max-parallel: 2
       matrix:
         include:
           - runtime: controlplane
