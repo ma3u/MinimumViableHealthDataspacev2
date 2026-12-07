@@ -32,9 +32,9 @@ import { useT } from "@/lib/i18n/translate";
  * the SPE and then imports, and no data is pulled before the SPE runs.
  */
 /** How often a starting workspace is asked again for the import. */
-export const START_POLL_MS = 20_000;
+const START_POLL_MS = 20_000;
 /** A cold start takes 3 to 4 minutes; after this the user is asked to retry. */
-export const START_GIVE_UP_MS = 10 * 60_000;
+const START_GIVE_UP_MS = 10 * 60_000;
 
 export default function SpeImport({
   transferId,
