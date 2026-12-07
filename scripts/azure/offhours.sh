@@ -279,9 +279,12 @@ decide() {
 # evening stop, so a demo never meets a cold start. The proxy unreachable
 # means nobody can query a workspace: its start time alone decides. A start
 # time ARM does not report leaves the group running (the evening stop still
-# comes).
+# comes). A workspace with imports waiting in its staging area for the access
+# body (the proxy's stagedImports, #1236) is never idle: they live in its
+# memory only, and stopping it lost three of them on 2026-12-07. The evening
+# stop still stops it.
 idle_stop() {
-  local minutes="$SPE_IDLE_STOP_MINUTES" now today hold status g id state started last ref idle
+  local minutes="$SPE_IDLE_STOP_MINUTES" now today hold status g id state started last ref idle staged
   if ! [[ "$minutes" =~ ^[0-9]+$ ]] || [ "$minutes" -eq 0 ]; then
     log "idle stop off (SPE_IDLE_STOP_MINUTES=${minutes})"; return 0
   fi
@@ -310,6 +313,10 @@ idle_stop() {
     started=$(az container show --name "$g" --resource-group "$RESOURCE_GROUP" \
       --query "containers[?name=='neo4j'] | [0].instanceView.currentState.startTime" -o tsv 2>/dev/null || true)
     last=$(jq -r --arg id "$id" '.spes[]? | select(.id == $id) | .lastQueriedAt // empty' <<<"$status")
+    staged=$(jq -r --arg id "$id" '.spes[]? | select(.id == $id) | .stagedImports // 0' <<<"$status")
+    if [[ "$staged" =~ ^[0-9]+$ ]] && [ "$staged" -gt 0 ]; then
+      log "  $g: ${staged} staged import(s) wait for the access body, keeps running"; continue
+    fi
     started=$(to_epoch "$started"); last=$(to_epoch "$last")
     if [ -z "$started" ]; then
       warn "$g runs, but ARM reports no start time: left running"; continue

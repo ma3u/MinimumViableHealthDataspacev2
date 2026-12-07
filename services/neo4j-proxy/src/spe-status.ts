@@ -110,6 +110,12 @@ export interface SpeEntry {
    * the hub started keeping it. The idle stop reads it.
    */
   lastQueriedAt: string | null;
+  /**
+   * Imports waiting in this workspace's staging area for the access body
+   * (#1236); null when the workspace did not answer. The idle stop keeps a
+   * workspace holding any running: they live in its memory only.
+   */
+  stagedImports: number | null;
 }
 
 /**
@@ -172,6 +178,8 @@ export interface WorkspaceRead {
   attestation: Record<string, unknown> | null;
   patients: number;
   events: SpeEvent[];
+  /** Pending (:StagedImport) nodes; 0 for a workspace that never staged one. */
+  stagedImports: number;
 }
 
 const str = (v: unknown): string | null =>
@@ -266,18 +274,22 @@ export async function readWorkspace(
           ? `OPTIONAL MATCH (s:SpeAttestation)
              WITH s ORDER BY s.updatedAt DESC LIMIT 1
              CALL { MATCH (p:Patient) RETURN count(p) AS patients }
-             RETURN s {.*} AS attestation, patients, [] AS events`
+             CALL { OPTIONAL MATCH (si:StagedImport {status: 'PENDING'})
+                    RETURN count(si) AS staged }
+             RETURN s {.*} AS attestation, patients, [] AS events, staged`
           : `OPTIONAL MATCH (s:SpeAttestation)
              WITH s ORDER BY s.updatedAt DESC LIMIT 1
              WITH s, CASE WHEN $since IS NOT NULL AND s.loadId = $loadId
                           THEN $since END AS since
              CALL { MATCH (p:Patient) RETURN count(p) AS patients }
+             CALL { OPTIONAL MATCH (si:StagedImport {status: 'PENDING'})
+                    RETURN count(si) AS staged }
              CALL { WITH since
                     OPTIONAL MATCH (e:SpeEvent)
                     WHERE since IS NULL OR e.at >= since
                     WITH e ORDER BY e.at
                     RETURN collect(e {.*}) AS events }
-             RETURN s {.*} AS attestation, patients, events`,
+             RETURN s {.*} AS attestation, patients, events, staged`,
         wanted === false
           ? {}
           : { since: wanted.since, loadId: wanted.loadId ?? null },
@@ -310,6 +322,7 @@ export async function readWorkspace(
         (r?.get("attestation") as Record<string, unknown> | null) ?? null,
       patients: neo4j.integer.toNumber(r?.get("patients") ?? 0),
       events,
+      stagedImports: neo4j.integer.toNumber(r?.get("staged") ?? 0),
     };
   } finally {
     // A session on a hung connection may not close either.
@@ -421,6 +434,7 @@ export function speEntry(
       status === "refused" ? str(a?.reason) : null,
     ),
     lastQueriedAt: speLastQueriedAt(id),
+    stagedImports: read ? read.stagedImports : null,
   };
 }
 

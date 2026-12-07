@@ -333,7 +333,10 @@ function group(name: string, state: string, startedSecondsAgo?: number) {
   }
 }
 
-function proxyStatus(lastQueried: Record<string, number | null>) {
+function proxyStatus(
+  lastQueried: Record<string, number | null>,
+  staged: Record<string, number | null> = {},
+) {
   writeFileSync(
     join(dir, "spe_status"),
     JSON.stringify({
@@ -341,6 +344,7 @@ function proxyStatus(lastQueried: Record<string, number | null>) {
       spes: Object.entries(lastQueried).map(([id, ago]) => ({
         id,
         lastQueriedAt: ago === null ? null : iso(ago),
+        stagedImports: staged[id] ?? 0,
       })),
     }),
   );
@@ -367,6 +371,23 @@ describe(
       expect(stops(log)).toEqual(["mvhd-spe-2"]);
       expect(stderr).toContain(
         "mvhd-spe-1: last used 10 min ago, keeps running",
+      );
+    });
+
+    it("keeps a group whose staging area holds imports for the access body", () => {
+      // 2026-12-07: SPE-1 idle 30 minutes was stopped with three staged
+      // imports in memory, and they were gone.
+      group("mvhd-spe-1", "Running", 2 * 3600);
+      group("mvhd-spe-2", "Running", 2 * 3600);
+      proxyStatus(
+        { "SPE-1": 45 * 60, "SPE-2": 45 * 60 },
+        { "SPE-1": 3, "SPE-2": null },
+      );
+      const { status, stderr, log } = idle();
+      expect(status, stderr).toBe(0);
+      expect(stops(log)).toEqual(["mvhd-spe-2"]);
+      expect(stderr).toContain(
+        "mvhd-spe-1: 3 staged import(s) wait for the access body, keeps running",
       );
     });
 
