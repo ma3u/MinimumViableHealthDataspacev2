@@ -10,9 +10,12 @@ set -euo pipefail
 # too. This check fails instead.
 #
 #   1. config:  each container carries the feature keys it needs;
-#   2. log:     from RC9, the runtime logged those features at startup
-#               (RC8 logs none: skipped, and said so); no runtime logged
-#               EDC's in-memory vault warning;
+#   2. log:     from RC9, the runtime logged those features at startup;
+#               EDC logs the selection at debug level only (FeatureFilter
+#               in Runtime-Metamodel's boot), so at the default level the
+#               line is absent and the check is skipped, and says so (RC8
+#               logs none either); no runtime logged EDC's in-memory vault
+#               warning;
 #   3. storage: every participant context in a runtime's own database is
 #               served by that runtime (control plane: its DSP version
 #               endpoint; IdentityHub and issuers: the DID document), and an
@@ -108,12 +111,16 @@ for r in "${RUNTIMES[@]}"; do
   logs="$(docker logs "$name" 2>&1 || true)"
   rc="$(rc_of "$image")"
 
+  # EDC logs "Feature 'edc.feature.x': 'value', ..." at debug level only
+  feature_log=yes
+  grep -qF "Feature 'edc.feature." <<<"$logs" || feature_log=no
   for f in $features; do
     key="edc.feature.${f%%=*}" value="${f#*=}"
     if grep -qxF "${key}=${value}" <<<"$env"; then ok "config $key" "$value"; else bad "config $key" "missing, want $value"; fi
     if [ "$rc" != final ] && [ "$rc" -lt "$FIRST_RC_WITH_FEATURES" ]; then
       continue
     fi
+    [ "$feature_log" = yes ] || continue
     if grep -F "$key" <<<"$logs" | grep -qF "$value"; then
       ok "log $key" "$value"
     else
@@ -122,6 +129,8 @@ for r in "${RUNTIMES[@]}"; do
   done
   if [ "$rc" != final ] && [ "$rc" -lt "$FIRST_RC_WITH_FEATURES" ]; then
     skipped "log edc.feature.*" "${image##*:} logs no features (from RC${FIRST_RC_WITH_FEATURES})"
+  elif [ "$feature_log" = no ]; then
+    skipped "log edc.feature.*" "logged at debug level only; the storage check below proves them"
   fi
   if grep -qF "$INMEM_VAULT_WARNING" <<<"$logs"; then
     bad "vault" "the runtime logged the in-memory vault warning"
