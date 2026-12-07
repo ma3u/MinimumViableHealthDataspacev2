@@ -532,6 +532,53 @@ describe("GET /spe/imports", () => {
     expect(spe1.run.mock.calls[0][1]).toEqual({ datasetIds: ["tp-1", "tp-2"] });
   });
 
+  it("lists the transfers waiting in a staging area, without their data or who sent them", async () => {
+    const spe1 = fakeDriver();
+    spe1.run.mockImplementation(async (query: string) =>
+      query.includes("StagedImport")
+        ? {
+            records: [
+              row({
+                s: {
+                  importId: "imp-1",
+                  speId: "SPE-1",
+                  datasetId: "tp-1",
+                  consumer: "ctx-pharmaco",
+                  records: 42,
+                  byType: "{}",
+                  stagedAt: "2026-12-07T07:31:00Z",
+                },
+              }),
+              row({
+                s: {
+                  importId: "imp-2",
+                  speId: "SPE-1",
+                  datasetId: "tp-other",
+                  records: 5,
+                  byType: "{}",
+                  stagedAt: "2026-12-07T07:32:00Z",
+                },
+              }),
+            ],
+          }
+        : { records: [] },
+    );
+    speDrivers.mockReturnValue([{ label: "SPE-1", driver: spe1.driver }]);
+
+    const res = await request.get("/spe/imports?datasetIds=tp-1");
+
+    expect(res.status).toBe(200);
+    expect(res.body.imports).toEqual([]);
+    expect(res.body.staged).toEqual([
+      {
+        datasetId: "tp-1",
+        speId: "SPE-1",
+        records: 42,
+        stagedAt: "2026-12-07T07:31:00Z",
+      },
+    ]);
+  });
+
   it("does not ask a workspace the UI names in skip, and lists it unreachable", async () => {
     const spe1 = fakeDriver();
     const spe2 = fakeDriver();
@@ -543,8 +590,13 @@ describe("GET /spe/imports", () => {
     const res = await request.get("/spe/imports?datasetIds=tp-1&skip=SPE-2");
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ imports: [], unreachable: ["SPE-2"] });
-    expect(spe1.run).toHaveBeenCalledTimes(1);
+    expect(res.body).toEqual({
+      imports: [],
+      staged: [],
+      unreachable: ["SPE-2"],
+    });
+    // What it holds, and what waits in its staging area.
+    expect(spe1.run).toHaveBeenCalledTimes(2);
     expect(spe2.driver.session).not.toHaveBeenCalled();
   });
 

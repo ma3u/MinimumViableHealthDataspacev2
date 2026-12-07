@@ -6,7 +6,7 @@
  * edc: prefix field normalization, and DID resolution.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 /* ── Mocks ── */
@@ -647,6 +647,103 @@ describe("DataTransferPage", () => {
       expect(badge.className).not.toContain("role-admin-bg");
     });
 
+    describe("a closed import the workspace does not show", () => {
+      const closed = {
+        "@id": "tp-closed",
+        state: "TERMINATED",
+        assetId: "fhir-patient-bundle",
+        contractId: "agr-001",
+        source: "controlplane",
+        stateTimestamp: 1793966000000,
+        errorDetail: "Closed after import into SPE-1",
+      };
+      const withImports = (answer: Record<string, unknown>) =>
+        mockFetchApi.mockImplementation((url: string) => {
+          if (url === "/api/participants") return mockResponse(PARTICIPANTS);
+          if (url.startsWith("/api/transfers?")) return mockResponse([closed]);
+          if (url.startsWith("/api/negotiations")) {
+            return mockResponse([NEGOTIATIONS_FINALIZED[0]]);
+          }
+          if (url.startsWith("/api/spe-imports?ids=tp-closed")) {
+            return mockResponse(answer);
+          }
+          return mockResponse({});
+        });
+
+      it("says a staged import waits for the access body, with no 3D link", async () => {
+        withImports({
+          imports: [],
+          staged: [{ datasetId: "tp-closed", speId: "SPE-1", records: 42 }],
+          unreachable: [],
+          notUp: [],
+        });
+        render(<DataTransferPage />);
+        const rows = await rowsOf();
+        const banner = await within(rows[0]).findByTestId(
+          "closed-after-import",
+        );
+        await waitFor(() =>
+          expect(banner.textContent).toMatch(
+            /42 records wait in the staging area of SPE-1/,
+          ),
+        );
+        expect(within(banner).queryByText("Show in 3D")).toBeNull();
+      });
+
+      it("says a stopped workspace holds no import, with no 3D link", async () => {
+        withImports({
+          imports: [],
+          staged: [],
+          unreachable: ["SPE-1"],
+          notUp: [{ id: "SPE-1", state: "stopped" }],
+        });
+        render(<DataTransferPage />);
+        const rows = await rowsOf();
+        const banner = await within(rows[0]).findByTestId(
+          "closed-after-import",
+        );
+        await waitFor(() =>
+          expect(banner.textContent).toMatch(
+            /SPE-1 is stopped, so it holds no import/,
+          ),
+        );
+        expect(within(banner).queryByText("Show in 3D")).toBeNull();
+      });
+
+      it("says a running workspace no longer holds it, with no 3D link", async () => {
+        withImports({ imports: [], staged: [], unreachable: [], notUp: [] });
+        render(<DataTransferPage />);
+        const rows = await rowsOf();
+        const banner = await within(rows[0]).findByTestId(
+          "closed-after-import",
+        );
+        await waitFor(() =>
+          expect(banner.textContent).toMatch(
+            /SPE-1 no longer holds this import/,
+          ),
+        );
+        expect(within(banner).queryByText("Show in 3D")).toBeNull();
+      });
+
+      it("keeps the 3D link when a workspace did not answer", async () => {
+        withImports({
+          imports: [],
+          staged: [],
+          unreachable: ["SPE-1"],
+          notUp: [],
+        });
+        render(<DataTransferPage />);
+        const rows = await rowsOf();
+        const banner = await within(rows[0]).findByTestId(
+          "closed-after-import",
+        );
+        await waitFor(() =>
+          expect(banner.textContent).toMatch(/The data is in SPE-1/),
+        );
+        expect(within(banner).getByText("Show in 3D")).toBeTruthy();
+      });
+    });
+
     it("resolves the provider's DID to its name", async () => {
       setupDefaultMocks();
       render(<DataTransferPage />);
@@ -1035,7 +1132,8 @@ describe("DataTransferPage", () => {
       );
     });
 
-    it("says a stopped workspace is starting, and that an import lasts until it stops", async () => {
+    it("starts a stopped workspace first and imports once it runs, without a second click", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
       let attempt = 0;
       mockFetchApi.mockImplementation((url: string) => {
         if (url === "/api/transfers/tp-live/import") {
@@ -1070,20 +1168,70 @@ describe("DataTransferPage", () => {
         }
         return mockResponse({});
       });
+      const user = userEvent.setup({
+        advanceTimers: vi.advanceTimersByTime,
+      });
+      try {
+        render(<DataTransferPage />);
+
+        const section = await screen.findByTestId("contracts-list");
+        await user.click(within(section).getByTestId("spe-import-run"));
+
+        expect(
+          (await within(section).findByTestId("spe-import-starting"))
+            .textContent,
+        ).toMatch(
+          /Starting SPE-1\. That takes about 4 minutes; the import runs as soon as it is up/,
+        );
+        expect(within(section).queryByTestId("spe-import-error")).toBeNull();
+        // The button waits with it; nothing to click again.
+        expect(
+          within(section).getByTestId("spe-import-run").textContent,
+        ).toMatch(/Starting SPE-1/);
+        expect(attempt).toBe(1);
+
+        await act(async () => {
+          vi.advanceTimersByTime(20_000);
+        });
+        const done = await within(section).findByTestId("spe-import-done");
+        expect(attempt).toBe(2);
+        expect(done.textContent).toMatch(/in memory until it stops/);
+        expect(within(section).queryByTestId("spe-import-starting")).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("says a stopped workspace this user may not start is stopped", async () => {
+      mockFetchApi.mockImplementation((url: string) => {
+        if (url === "/api/transfers/tp-live/import") {
+          return Promise.resolve({
+            json: () =>
+              Promise.resolve({
+                error: "SPE-1 is stopped",
+                spe: { id: "SPE-1", state: "stopped" },
+                started: false,
+              }),
+            ok: false,
+            status: 503,
+          });
+        }
+        if (url === "/api/participants") return mockResponse(PARTICIPANTS);
+        if (url.startsWith("/api/transfers")) {
+          return mockResponse([LIVE, ...TRANSFERS]);
+        }
+        if (url.startsWith("/api/negotiations")) {
+          return mockResponse(NEGOTIATIONS_FINALIZED);
+        }
+        return mockResponse({});
+      });
       const user = userEvent.setup();
       render(<DataTransferPage />);
-
       const section = await screen.findByTestId("contracts-list");
       await user.click(within(section).getByTestId("spe-import-run"));
-
       expect(
-        (await within(section).findByTestId("spe-import-starting")).textContent,
-      ).toMatch(/SPE-1 is starting\. That takes about 4 minutes/);
-      expect(within(section).queryByTestId("spe-import-error")).toBeNull();
-
-      await user.click(within(section).getByTestId("spe-import-run"));
-      const done = await within(section).findByTestId("spe-import-done");
-      expect(done.textContent).toMatch(/in memory until it stops/);
+        (await within(section).findByTestId("spe-import-error")).textContent,
+      ).toMatch(/SPE-1 is stopped\. Ask an operator or the access body/);
       expect(within(section).queryByTestId("spe-import-starting")).toBeNull();
     });
 

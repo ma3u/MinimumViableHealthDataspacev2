@@ -2777,7 +2777,9 @@ paths:
       summary: Which transfers the SPE workspaces hold already
       description: >-
         The duplicate check behind My data (#876): for each transfer id, the
-        SPE that holds it, since when and with how many records. An SPE that
+        SPE that holds it, since when and with how many records. A transfer
+        waiting in a staging area for the access body (#1236) is listed in
+        `staged`, with its record count and never its data. An SPE that
         does not answer is listed in `unreachable`.
       parameters:
         - name: ids
@@ -2802,6 +2804,15 @@ paths:
                         speId: { type: string }
                         records: { type: integer }
                         importedAt: { type: string, format: date-time }
+                  staged:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        datasetId: { type: string }
+                        speId: { type: string }
+                        records: { type: integer }
+                        stagedAt: { type: string, format: date-time }
                   unreachable: { type: array, items: { type: string } }
         "400": { description: ids is required }
         "401": { $ref: "#/components/responses/Unauthorized" }
