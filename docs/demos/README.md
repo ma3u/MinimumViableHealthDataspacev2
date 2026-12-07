@@ -89,22 +89,15 @@ audio and `narration.json`. The rendered videos are not in the repository.
 
 ## Tractus-X Community Days talk
 
-[`ui/public/presentations/tractus-x-community-days/`](../../ui/public/presentations/tractus-x-community-days/index.html),
-on GitHub Pages at
-[ma3u.github.io/MinimumViableHealthDataspacev2/presentations/tractus-x-community-days/](https://ma3u.github.io/MinimumViableHealthDataspacev2/presentations/tractus-x-community-days/).
 "EDC 0.x to 1.0: what changes, and what to plan for", for the Eclipse Tractus-X
-community. Eighteen slides, about 30 minutes plus questions, on the data model,
-the APIs, the catalogue, onboarding with CFM, the three data planes the hub
-runs (siglet for pull, and push into an attested workspace and a Kafka stream
-on the DataPlane SDK), Data Plane Signaling, the RC-to-RC breaks, what this
-means for Tractus-X EDC (its EDC version on 2026-11-28, and what to do now) and
-when to migrate, with a checklist the audience can tick. The health use cases
-are kept as our examples, not as the subject. The facts are the ones in
+community, moved to the repository of the Tractus-X EDC 1.0 stack:
+[ma3u.github.io/tractusx-edc10-stack](https://ma3u.github.io/tractusx-edc10-stack/),
+source in [ma3u/tractusx-edc10-stack/presentation](https://github.com/ma3u/tractusx-edc10-stack/tree/main/presentation),
+narrated with captions. The old address,
+`ui/public/presentations/tractus-x-community-days/`, redirects there (slide
+anchors included). The facts on the hub's migration are still the ones in
 [discussion #1092](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1092)
-and #930. Push and Kafka are marked LOCAL: they run on the compose stack only
-and their ADR is ADR-095 (accepted, still on the data plane branch; the Matchbox ADR is ADR-097); update those slides when they land on main
-and on Azure, and when the 24-hour ECG run passes. Not narrated. Speaker notes
-on S.
+and #930.
 
 ## Guides
 
