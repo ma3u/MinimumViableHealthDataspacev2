@@ -6,7 +6,7 @@ Technical documentation for developing, testing, and deploying the Health Datasp
 
 ## JAD Stack Architecture
 
-The full JAD stack runs **15 Docker services** via `docker-compose.yml` + `docker-compose.jad.yml`, on EDC 1.0.0-RC5 with siglet as the data plane and no CFM, as Azure does: the hub provisions participants itself ([ADR-078](ADRs/ADR-078-edc-1-on-container-apps-without-cfm.md)). CFM 0.0.7 runs only under the `cfm` profile below ([ADR-085](ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)). The three EDC launchers are built from `runtimes/edc` (`mvhd/edc-<runtime>:1.0.0-RC5`).
+The full JAD stack runs **15 Docker services** via `docker-compose.yml` + `docker-compose.jad.yml`, on EDC 1.0.0-RC9 with siglet as the data plane and no CFM, as Azure does: the hub provisions participants itself ([ADR-078](ADRs/ADR-078-edc-1-on-container-apps-without-cfm.md)). CFM 0.0.7 runs only under the `cfm` profile below ([ADR-085](ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)). The three EDC launchers are built from `runtimes/edc` (`mvhd/edc-<runtime>:1.0.0-RC9`).
 
 | Service         | Port          | Traefik Route      | Purpose                                                         | Depends On          |
 | --------------- | ------------- | ------------------ | --------------------------------------------------------------- | ------------------- |

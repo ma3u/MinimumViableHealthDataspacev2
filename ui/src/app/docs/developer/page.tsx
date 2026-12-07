@@ -67,9 +67,9 @@ const OWASP = "https://owasp.org/Top10/2021/";
 const BSI_C5 =
   "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/CloudComputing/ComplianceControlsCatalogue/2020/C5_2020.pdf";
 const EDC_RELEASE =
-  "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC5";
+  "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9";
 const IDENTITYHUB_RELEASE =
-  "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC5";
+  "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC9";
 const JAD_README =
   "https://github.com/Metaform/jad/blob/4a7e5bd096c58814748e956cc9329586ad309698/README.md#L3";
 const CFM = "https://github.com/Metaform/connector-fabric-manager";
@@ -608,7 +608,7 @@ export default function DeveloperGuidePage() {
               vars={{ n: STACK_SERVICES.length }}
             >
               {
-                "The JAD (Joint Architecture Demo) stack runs {n} Docker Compose services from <c>docker-compose.yml</c> + <c>docker-compose.jad.yml</c>, on EDC 1.0.0-RC5 with siglet as the data plane and no CFM, as Azure does (<a>ADR-078</a>). Compose builds the three EDC launchers from <c>runtimes/edc</c> on the first run."
+                "The JAD (Joint Architecture Demo) stack runs {n} Docker Compose services from <c>docker-compose.yml</c> + <c>docker-compose.jad.yml</c>, on EDC 1.0.0-RC9 with siglet as the data plane and no CFM, as Azure does (<a>ADR-078</a>). Compose builds the three EDC launchers from <c>runtimes/edc</c> on the first run."
               }
             </T>
           </p>
