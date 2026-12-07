@@ -11,7 +11,8 @@ import { speStatus } from "../spe-status.js";
  * workspace recorded itself (the SpeAttestation node the loader writes), its
  * live patient count, and whether it answers at all; Trustee from the
  * configuration plus a reachability probe, and when each workspace was last
- * queried (lastQueriedAt, ADR-072; the idle stop reads it). The UI's
+ * queried (lastQueriedAt, ADR-072) and how many imports wait in its staging
+ * area (stagedImports, #1236); the idle stop reads both. The UI's
  * GET /api/admin/spe forwards this.
  *
  * Read only. The writes that follow from what the workspaces hold (their
