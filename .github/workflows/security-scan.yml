@@ -104,12 +104,12 @@ jobs:
         image:
           - quay.io/keycloak/keycloak:26.8.2
           - postgres:17.7-alpine
-          - neo4j:5.26.33-community
+          - neo4j:5.26.34-community
           - nats:2.15.3-alpine
           - natsio/nats-box:0.20.2
           # the broker of the Kafka transfer types (ADR-095, profile streaming)
-          - apache/kafka:4.3.2
-          - traefik:v3.7
+          - apache/kafka:4.4.0
+          - traefik:v3.8
           - hashicorp/vault:2.2
           # nginx (the CFM shim), curl (jad-seed) and JAD's 0.18 data plane
           # left compose with #927. The EDC 1.0 launchers are built here
