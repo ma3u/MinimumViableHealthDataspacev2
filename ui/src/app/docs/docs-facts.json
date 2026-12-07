@@ -1626,7 +1626,7 @@
   },
   "toolVersions": {
     "vitest": "5.0.2",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "next": "15.5.29",
     "gitleaks": "8.27.2",
     "trivy": "0.69.3"
@@ -1635,7 +1635,7 @@
     "/docs": "2026-11-10",
     "/docs/user-guide": "2026-11-24",
     "/docs/developer": "2026-12-03",
-    "/docs/developer/quality-gates": "2026-12-03",
+    "/docs/developer/quality-gates": "2026-12-07",
     "/docs/developer/api": "2026-11-29",
     "/docs/developer/reference": "2026-11-29",
     "/docs/developer/[slug]": "2026-11-30",
