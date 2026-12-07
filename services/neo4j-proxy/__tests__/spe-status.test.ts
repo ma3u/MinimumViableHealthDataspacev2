@@ -173,8 +173,9 @@ function statusResult(
   attestation: Row | null,
   patients: number,
   events: Row[],
+  staged = 0,
 ) {
-  return { records: [record({ attestation, patients, events })] };
+  return { records: [record({ attestation, patients, events, staged })] };
 }
 
 let fetchSpy: ReturnType<typeof vi.spyOn>;
@@ -260,6 +261,7 @@ describe("GET /spe/status", () => {
           status: "ready",
           attestation: ATTESTATION,
           lastQueriedAt: null,
+          stagedImports: 0,
         },
         expect.objectContaining({
           id: "SPE-2",
@@ -280,6 +282,24 @@ describe("GET /spe/status", () => {
     );
   });
 
+  it("counts the imports waiting in a workspace's staging area, for the idle stop", async () => {
+    spe1.run.mockResolvedValue(
+      statusResult(speAttestation("SPE-1", "load-1"), 108, [], 3),
+    );
+    spe2.run.mockResolvedValue(
+      statusResult(speAttestation("SPE-2", "load-2"), 108, []),
+    );
+    fetchSpy.mockResolvedValue(new Response("", { status: 401 }));
+
+    const res = await request.get("/spe/status");
+
+    expect(res.body.spes[0].stagedImports).toBe(3);
+    expect(res.body.spes[1].stagedImports).toBe(0);
+    expect(String(spe1.run.mock.calls[0][0])).toContain(
+      "StagedImport {status: 'PENDING'}",
+    );
+  });
+
   it("shows a workspace that does not answer as unreachable, every field present", async () => {
     spe1.run.mockResolvedValue(
       statusResult(speAttestation("SPE-1", "load-1"), 108, []),
@@ -295,6 +315,7 @@ describe("GET /spe/status", () => {
       id: "SPE-2",
       status: "unreachable",
       patients: null,
+      stagedImports: null,
       attestedAt: null,
       keyReleasedAt: null,
       permitId: null,
@@ -655,6 +676,7 @@ describe("where an SPE runs (runsOn)", () => {
     attestation: { status: "ready", runsOn },
     patients: 108,
     events: [],
+    stagedImports: 0,
   });
 
   it("names the ACI group the deployment configured, over a loader's local default", async () => {
