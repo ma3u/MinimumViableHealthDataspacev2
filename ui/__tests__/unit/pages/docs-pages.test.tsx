@@ -111,7 +111,7 @@ describe("DocsPage (Hub)", () => {
       screen.getByRole("link", { name: "Eclipse EDC 1.0" }),
     ).toHaveAttribute(
       "href",
-      "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC5",
+      "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9",
     );
     expect(screen.getByRole("link", { name: "ADR-078" })).toHaveAttribute(
       "href",

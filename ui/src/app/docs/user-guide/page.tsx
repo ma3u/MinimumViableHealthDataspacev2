@@ -96,9 +96,9 @@ const CYPHER_URL = "https://neo4j.com/docs/cypher-manual/5/";
 const NEO4J_URL = "https://neo4j.com/release-notes/database/neo4j-5-26-28/";
 const KEYCLOAK_URL = "https://github.com/keycloak/keycloak/releases/tag/26.8.0";
 const EDC_URL =
-  "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC5";
+  "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9";
 const IDENTITY_HUB_URL =
-  "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC5";
+  "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC9";
 const CFM_URL = "https://github.com/eclipse-cfm/cfm/releases/tag/v0.0.7";
 const ADR_085 = "docs/ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md";
 const TRUSTEE_URL =
