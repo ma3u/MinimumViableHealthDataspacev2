@@ -486,6 +486,7 @@ describe("GET /api/spe-imports", () => {
     );
     expect(body).toEqual({
       imports: [],
+      staged: [],
       unreachable: ["SPE-2"],
       notUp: [stopped],
     });

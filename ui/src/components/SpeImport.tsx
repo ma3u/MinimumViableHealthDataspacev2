@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -25,7 +25,17 @@ import { useT } from "@/lib/i18n/translate";
  * transfer's data into that workspace's graph, and the result links to the
  * 3D overview of the import. A transfer an SPE holds already says so, and a
  * second import asks first: replace it in the same SPE, or add it to another.
+ *
+ * A stopped workspace is started first (ADR-072): the import route starts it
+ * and answers 503 while it boots, and this component asks again every
+ * START_POLL_MS until the workspace takes the import, so one click starts
+ * the SPE and then imports, and no data is pulled before the SPE runs.
  */
+/** How often a starting workspace is asked again for the import. */
+export const START_POLL_MS = 20_000;
+/** A cold start takes 3 to 4 minutes; after this the user is asked to retry. */
+export const START_GIVE_UP_MS = 10 * 60_000;
+
 export default function SpeImport({
   transferId,
   participantId,
@@ -52,6 +62,15 @@ export default function SpeImport({
   const [expired, setExpired] = useState(false);
   /** Minutes until a workspace that is starting can take the import (ADR-072). */
   const [startingIn, setStartingIn] = useState<number | null>(null);
+  /** The pending retry while the workspace starts, cleared on unmount. */
+  const retry = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startedWaiting = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (retry.current) clearTimeout(retry.current);
+    },
+    [],
+  );
 
   const loadExisting = useCallback(() => {
     fetchApi(`/api/spe-imports?ids=${encodeURIComponent(transferId)}`)
@@ -72,13 +91,17 @@ export default function SpeImport({
   const inChosen = existing.find((e) => e.speId === speId);
   const elsewhere = existing.filter((e) => e.speId !== speId);
 
-  const runImport = async (overwrite: boolean) => {
+  const runImport = async (overwrite: boolean, waiting = false) => {
+    if (retry.current) clearTimeout(retry.current);
+    retry.current = null;
+    if (!waiting) startedWaiting.current = null;
     setBusy(true);
     setError("");
     setExpired(false);
-    setStartingIn(null);
+    if (!waiting) setStartingIn(null);
     setResult(null);
     setConfirming(false);
+    let keepBusy = false;
     try {
       const res = await fetchApi(
         `/api/transfers/${encodeURIComponent(transferId)}/import`,
@@ -106,16 +129,46 @@ export default function SpeImport({
           return;
         }
         // A stopped workspace was started for this import (Azure, ADR-072).
+        // Ask again until it runs, then the same request imports.
         if (res.status === 503 && body.spe?.state === "starting") {
-          setStartingIn(
-            Math.max(1, Math.ceil((body.spe.etaSeconds ?? 240) / 60)),
+          const now = Date.now();
+          startedWaiting.current ??= now;
+          if (now - startedWaiting.current < START_GIVE_UP_MS) {
+            setStartingIn(
+              Math.max(1, Math.ceil((body.spe.etaSeconds ?? 240) / 60)),
+            );
+            keepBusy = true;
+            retry.current = setTimeout(
+              () => void runImport(overwrite, true),
+              START_POLL_MS,
+            );
+            return;
+          }
+          setStartingIn(null);
+          setError(
+            t("{spe} did not start in time; import again in a minute.", {
+              spe: speId,
+            }),
           );
           return;
         }
+        // Stopped, and this user may not start it.
+        if (res.status === 503 && body.spe?.state === "stopped") {
+          setStartingIn(null);
+          setError(
+            t(
+              "{spe} is stopped. Ask an operator or the access body to start it, then import again.",
+              { spe: speId },
+            ),
+          );
+          return;
+        }
+        setStartingIn(null);
         setExpired(!!body.expired);
         setError([body.error, body.detail].filter(Boolean).join(": "));
         return;
       }
+      setStartingIn(null);
       // The static build answers every POST with {ok: true}; the link and
       // the SPE are still the ones the user chose.
       setResult({
@@ -134,9 +187,10 @@ export default function SpeImport({
       loadExisting();
       onImported?.();
     } catch (err) {
+      setStartingIn(null);
       setError(String(err));
     } finally {
-      setBusy(false);
+      if (!keepBusy) setBusy(false);
     }
   };
 
@@ -209,7 +263,9 @@ export default function SpeImport({
             <Database size={12} />
           )}
           {busy
-            ? t("Importing…")
+            ? startingIn !== null
+              ? t("Starting {spe}…", { spe: speId })
+              : t("Importing…")
             : existing.length
               ? t("Import again")
               : t("Import into SPE")}
@@ -273,7 +329,7 @@ export default function SpeImport({
         >
           <Loader2 size={12} className="animate-spin" />
           {t(
-            "{spe} is starting. That takes about {minutes} minutes; import again then.",
+            "Starting {spe}. That takes about {minutes} minutes; the import runs as soon as it is up.",
             { spe: speId, minutes: String(startingIn) },
           )}
         </p>

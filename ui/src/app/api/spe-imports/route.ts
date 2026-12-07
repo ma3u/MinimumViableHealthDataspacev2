@@ -13,7 +13,7 @@ const PROXY_TIMEOUT_MS = 8_000;
  * GET /api/spe-imports?ids=<transfer id>,… — the duplicate check (#876):
  * which of these transfers the SPE workspaces hold already, where, since
  * when and with how many records. My data shows it on each transfer and asks
- * before an import would replace one. {imports, unreachable, notUp}.
+ * before an import would replace one. {imports, staged, unreachable, notUp}.
  *
  * A workspace ARM reports stopped or starting (ADR-072) is not asked and
  * holds nothing: an import lives in the workspace's memory and goes when it
@@ -39,7 +39,12 @@ export async function GET(req: NextRequest) {
   const notUp = await speNotUp();
   const skip = notUp.map((e) => e.id);
   if (skip.length === SPE_IDS.length) {
-    return NextResponse.json({ imports: [], unreachable: skip, notUp });
+    return NextResponse.json({
+      imports: [],
+      staged: [],
+      unreachable: skip,
+      notUp,
+    });
   }
 
   const qs = new URLSearchParams({ datasetIds: ids.join(",") });
@@ -70,6 +75,8 @@ export async function GET(req: NextRequest) {
     : [];
   return NextResponse.json({
     imports: body.imports,
+    // Waiting in a staging area for the access body (#1236), not in the workspace yet.
+    staged: Array.isArray(body.staged) ? body.staged : [],
     unreachable: [...new Set([...skip, ...unreachable])],
     notUp,
   });
