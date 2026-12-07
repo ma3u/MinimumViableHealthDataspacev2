@@ -292,7 +292,8 @@ app.post(
  * GET /spe/imports?datasetIds=a,b&skip=SPE-2
  *
  * The duplicate check: which of these datasets each connected SPE holds,
- * with when and how many records. {imports: [...], unreachable: [speIds]}.
+ * with when and how many records, and which wait in its staging area for
+ * the access body (#1236). {imports: [...], staged: [...], unreachable: [speIds]}.
  * The workspaces are asked side by side, each for at most
  * SPE_CONNECT_TIMEOUT_MS; one that does not answer by then is unreachable.
  * `skip` names workspaces the UI knows are stopped (it asks ARM, ADR-072):
@@ -320,7 +321,7 @@ app.get(
         getSpeDrivers()
           .filter(({ label }) => SPE_IDS.has(label))
           .map(async ({ label, driver }) => {
-            if (skip.has(label)) return { label, held: null };
+            if (skip.has(label)) return { label, held: null, staged: [] };
             const session = driver.session({
               database: "neo4j",
               defaultAccessMode: "READ",
@@ -331,9 +332,26 @@ app.get(
                 SPE_CONNECT_TIMEOUT_MS,
                 `${label} imports`,
               );
-              return { label, held };
+              // An import waits in the staging area until the access body
+              // approves it (#1236): the transfer is closed by then, so the
+              // UI must not say its data is in the workspace yet.
+              const staged = (
+                await withTimeout(
+                  listStaged(session),
+                  SPE_CONNECT_TIMEOUT_MS,
+                  `${label} staged imports`,
+                ).catch(() => [])
+              )
+                .filter((s) => datasetIds.includes(s.datasetId))
+                .map((s) => ({
+                  datasetId: s.datasetId,
+                  speId: label,
+                  records: s.records,
+                  stagedAt: s.stagedAt,
+                }));
+              return { label, held, staged };
             } catch {
-              return { label, held: null };
+              return { label, held: null, staged: [] };
             } finally {
               // A session on a hung connection may not close either.
               await withTimeout(
@@ -346,6 +364,7 @@ app.get(
       );
       res.json({
         imports: reads.flatMap((r) => r.held ?? []),
+        staged: reads.flatMap((r) => r.staged),
         unreachable: reads.filter((r) => !r.held).map((r) => r.label),
       });
     } catch (err) {

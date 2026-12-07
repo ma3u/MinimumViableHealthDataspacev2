@@ -300,7 +300,6 @@
   "imported {date}": "imported {date}",
   "The access to this transfer has expired. Start a new transfer to get the data again.": "The access to this transfer has expired. Start a new transfer to get the data again.",
   "Start a new transfer": "Start a new transfer",
-  "{spe} is starting. That takes about {minutes} minutes; import again then.": "{spe} is starting. That takes about {minutes} minutes; import again then.",
   "The workspace keeps the data in memory until it stops; it is a demo import, not loaded through the Trustee.": "The workspace keeps the data in memory until it stops; it is a demo import, not loaded through the Trustee.",
   "The transfer is closed: the access to the provider's data has ended. Start a new transfer to import it again.": "The transfer is closed: the access to the provider's data has ended. Start a new transfer to import it again.",
   "CLOSED AFTER IMPORT INTO {spe}": "CLOSED AFTER IMPORT INTO {spe}",
@@ -308,5 +307,12 @@
   "The data is in {spe}. The transfer is closed: the access to the provider's data has ended. Start a new transfer to import it again.": "The data is in {spe}. The transfer is closed: the access to the provider's data has ended. Start a new transfer to import it again.",
   "This contract forbids extracting the data: import it into a secure processing environment below.": "This contract forbids extracting the data: import it into a secure processing environment below.",
   "Across several secure processing environments only counts are shared, so a list of records about persons is withheld. Ask for a count, or ask one environment.": "Across several secure processing environments only counts are shared, so a list of records about persons is withheld. Ask for a count, or ask one environment.",
-  "{records} records are in the staging area of {spe}. They join the workspace's data once the health data access body has checked them against the data permit.": "{records} records are in the staging area of {spe}. They join the workspace's data once the health data access body has checked them against the data permit."
+  "{records} records are in the staging area of {spe}. They join the workspace's data once the health data access body has checked them against the data permit.": "{records} records are in the staging area of {spe}. They join the workspace's data once the health data access body has checked them against the data permit.",
+  "Starting {spe}. That takes about {minutes} minutes; the import runs as soon as it is up.": "Starting {spe}. That takes about {minutes} minutes; the import runs as soon as it is up.",
+  "Starting {spe}…": "Starting {spe}…",
+  "{spe} did not start in time; import again in a minute.": "{spe} did not start in time; import again in a minute.",
+  "{spe} is stopped. Ask an operator or the access body to start it, then import again.": "{spe} is stopped. Ask an operator or the access body to start it, then import again.",
+  "{records} records wait in the staging area of {spe}. They join the workspace's data once the health data access body has checked them against the data permit. The transfer is closed: the access to the provider's data has ended.": "{records} records wait in the staging area of {spe}. They join the workspace's data once the health data access body has checked them against the data permit. The transfer is closed: the access to the provider's data has ended.",
+  "{spe} is {state}, so it holds no import: a workspace keeps an import in memory only while it runs. Start a new transfer to import it again once {spe} runs.": "{spe} is {state}, so it holds no import: a workspace keeps an import in memory only while it runs. Start a new transfer to import it again once {spe} runs.",
+  "{spe} no longer holds this import: the workspace keeps an import in memory only while it runs. Start a new transfer to import it again.": "{spe} no longer holds this import: the workspace keeps an import in memory only while it runs. Start a new transfer to import it again."
 }

@@ -2,6 +2,7 @@
 import Link from "next/link";
 
 import { fetchApi } from "@/lib/api";
+import { IS_STATIC } from "@/lib/static-export";
 import { didToName } from "@/lib/participant-name";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -836,6 +837,18 @@ function DataTransferContent() {
   const PAGE_SIZE = 25;
   // Which SPE holds which open transfer, from the duplicate check.
   const [imports, setImports] = useState<Record<string, ExistingImport[]>>({});
+  /** Imports waiting in a staging area for the access body (#1236), by transfer. */
+  const [stagedImports, setStagedImports] = useState<
+    Record<string, { speId: string; records: number }[]>
+  >({});
+  /** Workspaces ARM reports stopped or starting: they hold no import (ADR-072). */
+  const [spesNotUp, setSpesNotUp] = useState<Record<string, string>>({});
+  /**
+   * Every workspace that runs answered the import list, so an import missing
+   * from it is not there. The static build's fixture lists none of its demo
+   * imports, so it never knows.
+   */
+  const [importsKnown, setImportsKnown] = useState(false);
 
   // FHIR viewer
   const [viewingTransferId, setViewingTransferId] = useState<string | null>(
@@ -1082,9 +1095,13 @@ function DataTransferContent() {
   const loadImports = useCallback(async () => {
     if (liveIds.length === 0) {
       setImports({});
+      setStagedImports({});
       return;
     }
     const found: Record<string, ExistingImport[]> = {};
+    const staged: Record<string, { speId: string; records: number }[]> = {};
+    const notUp: Record<string, string> = {};
+    let known = !IS_STATIC;
     for (let i = 0; i < liveIds.length; i += 100) {
       const ids = liveIds
         .slice(i, i + 100)
@@ -1092,15 +1109,35 @@ function DataTransferContent() {
         .join(",");
       try {
         const r = await fetchApi(`/api/spe-imports?ids=${ids}`);
-        const b = (await r.json()) as { imports?: ExistingImport[] };
+        if (!r.ok) known = false;
+        const b = (await r.json()) as {
+          imports?: ExistingImport[];
+          staged?: { datasetId: string; speId: string; records: number }[];
+          notUp?: { id: string; state: string }[];
+          unreachable?: string[];
+        };
         for (const imp of b.imports ?? []) {
           (found[imp.datasetId] ??= []).push(imp);
         }
+        for (const st of b.staged ?? []) {
+          (staged[st.datasetId] ??= []).push({
+            speId: st.speId,
+            records: st.records,
+          });
+        }
+        for (const n of b.notUp ?? []) notUp[n.id] = n.state;
+        const down = new Set((b.notUp ?? []).map((n) => n.id));
+        // A running workspace that did not answer may still hold the import.
+        if ((b.unreachable ?? []).some((id) => !down.has(id))) known = false;
       } catch {
         /* no import status: the rows still work */
+        known = false;
       }
     }
     setImports(found);
+    setStagedImports(staged);
+    setSpesNotUp(notUp);
+    setImportsKnown(known);
   }, [liveIds]);
   useEffect(() => {
     void loadImports();
@@ -1813,6 +1850,17 @@ function DataTransferContent() {
                           const records = (imports[closed["@id"]] ?? []).find(
                             (i) => i.speId === spe,
                           )?.records;
+                          const staged = (
+                            stagedImports[closed["@id"]] ?? []
+                          ).find((i) => i.speId === spe);
+                          const speDown = spesNotUp[spe];
+                          // Only an import the workspace holds can be drawn:
+                          // a staged one waits for the access body (#1236),
+                          // and a workspace that stopped or restarted holds
+                          // none (its store is in memory, ADR-072).
+                          const inSpe =
+                            records !== undefined ||
+                            (!staged && !speDown && !importsKnown);
                           return (
                             <div
                               data-testid="closed-after-import"
@@ -1828,18 +1876,38 @@ function DataTransferContent() {
                                       "{records} records are in {spe}. The transfer is closed: the access to the provider's data has ended. Start a new transfer to import it again.",
                                       { records: String(records), spe },
                                     )
-                                  : t(
-                                      "The data is in {spe}. The transfer is closed: the access to the provider's data has ended. Start a new transfer to import it again.",
-                                      { spe },
-                                    )}
+                                  : staged
+                                    ? t(
+                                        "{records} records wait in the staging area of {spe}. They join the workspace's data once the health data access body has checked them against the data permit. The transfer is closed: the access to the provider's data has ended.",
+                                        {
+                                          records: String(staged.records),
+                                          spe,
+                                        },
+                                      )
+                                    : speDown
+                                      ? t(
+                                          "{spe} is {state}, so it holds no import: a workspace keeps an import in memory only while it runs. Start a new transfer to import it again once {spe} runs.",
+                                          { spe, state: speDown },
+                                        )
+                                      : inSpe
+                                        ? t(
+                                            "The data is in {spe}. The transfer is closed: the access to the provider's data has ended. Start a new transfer to import it again.",
+                                            { spe },
+                                          )
+                                        : t(
+                                            "{spe} no longer holds this import: the workspace keeps an import in memory only while it runs. Start a new transfer to import it again.",
+                                            { spe },
+                                          )}
                               </span>
-                              <Link
-                                href={importViewUrl(closed["@id"], spe)}
-                                className="flex items-center gap-1 underline text-(--accent)"
-                              >
-                                <Box size={12} />
-                                {t("Show in 3D")}
-                              </Link>
+                              {inSpe && (
+                                <Link
+                                  href={importViewUrl(closed["@id"], spe)}
+                                  className="flex items-center gap-1 underline text-(--accent)"
+                                >
+                                  <Box size={12} />
+                                  {t("Show in 3D")}
+                                </Link>
+                              )}
                             </div>
                           );
                         })()}
