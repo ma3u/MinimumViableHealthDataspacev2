@@ -14,7 +14,7 @@ name: mvhd-dsp-tck
 # The dsp-tck release, in this one place (#971): both TCK services use it, the
 # script reads its default from here, and .github/upstream.json's `known`
 # moves with it. DSP_TCK_VERSION overrides it for one run.
-x-dsp-tck-image: &dsp-tck-image eclipsedataspacetck/dsp-tck-runtime:${DSP_TCK_VERSION:-1.0.2}
+x-dsp-tck-image: &dsp-tck-image eclipsedataspacetck/dsp-tck-runtime:${DSP_TCK_VERSION:-1.0.3}
 
 services:
   postgres:
@@ -34,12 +34,12 @@ services:
     command: ["-js"]
 
   controlplane-tck:
-    image: mvhd/edc-controlplane-tck:1.0.0-RC8
+    image: mvhd/edc-controlplane-tck:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: controlplane-tck
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     depends_on:
       postgres:
         condition: service_healthy
@@ -47,9 +47,8 @@ services:
         condition: service_started
     environment:
       # as EDC's VirtualDspTckDockerTest at v1.0.0-RC5, with compose hostnames
-      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
-      # without them RC9 starts on in-memory stores and vault without an error.
-      # RC8 ignores the keys.
+      # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
+      # without them the runtime starts on in-memory stores and vault without an error.
       edc.feature.persistence: "postgres"
       edc.feature.statemachine: "task"
       edc.participant.id: "participantContextId"

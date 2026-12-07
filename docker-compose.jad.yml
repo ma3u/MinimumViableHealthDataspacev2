@@ -299,17 +299,16 @@ services:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-controlplane:1.0.0-RC8
+    image: mvhd/edc-controlplane:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: controlplane
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     container_name: health-dataspace-controlplane
     environment:
-      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
-      # without them RC9 starts on in-memory stores and vault without an error.
-      # RC8 ignores the keys.
+      # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
+      # without them the runtime starts on in-memory stores and vault without an error.
       edc.feature.persistence: "postgres"
       edc.feature.vault: "hashicorp"
       edc.feature.statemachine: "task"
@@ -554,19 +553,18 @@ services:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-identity-hub:1.0.0-RC8
+    image: mvhd/edc-identity-hub:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: identity-hub
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     container_name: health-dataspace-identityhub
     env_file:
       - ./jad/identityhub.env
     environment:
-      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
-      # without them RC9 starts on in-memory stores and vault without an error.
-      # RC8 ignores the keys.
+      # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
+      # without them the runtime starts on in-memory stores and vault without an error.
       edc.feature.persistence: "postgres"
       edc.feature.vault: "hashicorp"
       edc.feature.events: "nats"
@@ -609,19 +607,18 @@ services:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-issuerservice:1.0.0-RC8
+    image: mvhd/edc-issuerservice:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     container_name: health-dataspace-issuerservice
     env_file:
       - ./jad/issuerservice.env
     environment:
-      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
-      # without them RC9 starts on in-memory stores and vault without an error.
-      # RC8 ignores the keys.
+      # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
+      # without them the runtime starts on in-memory stores and vault without an error.
       edc.feature.persistence: "postgres"
       edc.feature.vault: "hashicorp"
       edc.feature.events: "nats"
@@ -675,19 +672,18 @@ services:
   # MembershipCredential only. scripts/seed-test-issuer.sh gives it its
   # identity; Institut de Recherche Santé (irs) holds its membership from it.
   simpl-ga-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC8
+    image: mvhd/edc-issuerservice:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     container_name: health-dataspace-simpl-ga-issuer
     env_file:
       - ./jad/issuerservice.env
     environment: &test-issuer-env
-      # Features EDC loads by configuration from RC9 (Connector #6277 to #6280, #1299);
-      # without them RC9 starts on in-memory stores and vault without an error.
-      # RC8 ignores the keys.
+      # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
+      # without them the runtime starts on in-memory stores and vault without an error.
       edc.feature.persistence: "postgres"
       edc.feature.vault: "hashicorp"
       edc.feature.events: "nats"
@@ -728,12 +724,12 @@ services:
   # scripts/seed-second-data-space.sh (profile wellbeing), which also creates
   # its database: seed-test-issuer.sh names database and user after DB.
   wellbeing-ga-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC8
+    image: mvhd/edc-issuerservice:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     container_name: health-dataspace-wellbeing-ga-issuer
     profiles: ["wellbeing"]
     env_file:
@@ -774,12 +770,12 @@ services:
   # (profile trust-check) to show that a MembershipCredential it signs is
   # refused, then stopped again.
   rogue-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC8
+    image: mvhd/edc-issuerservice:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     container_name: health-dataspace-rogue-issuer
     profiles: ["trust-check"]
     env_file:
@@ -936,12 +932,12 @@ services:
   # older than this service, scripts/seed-dataplane.sh creates the database and
   # the client first.
   dataplane:
-    image: mvhd/edc-dataplane:1.0.0-RC8
+    image: mvhd/edc-dataplane:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: dataplane
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     container_name: health-dataspace-dataplane
     environment:
       DATAPLANE_PORT: "8090"

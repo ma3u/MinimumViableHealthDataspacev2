@@ -3,14 +3,14 @@
   "repos": [
     {
       "repo": "eclipse-edc/Connector",
-      "known": "v1.0.0-RC8",
+      "known": "v1.0.0-RC9",
       "prerelease": true,
       "where": "runtimes/edc/gradle/libs.versions.toml",
       "issue": 930
     },
     {
       "repo": "eclipse-edc/IdentityHub",
-      "known": "v1.0.0-RC8",
+      "known": "v1.0.0-RC9",
       "prerelease": true,
       "where": "runtimes/edc/gradle/libs.versions.toml",
       "issue": 930
@@ -45,7 +45,7 @@
     },
     {
       "repo": "eclipse-dataspacetck/dsp-tck",
-      "known": "v1.0.2",
+      "known": "v1.0.3",
       "prerelease": false,
       "where": "docker-compose.tck.yml",
       "issue": 971

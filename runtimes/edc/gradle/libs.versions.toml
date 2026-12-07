@@ -6,11 +6,11 @@ bouncyCastle = "1.87"
 opentelemetry = "1.68.0"
 shadow = "9.6.1"
 # what EDC's NATS subscribers bring at runtime (negotiation-tasks-subscriber-nats
-# 1.0.0-RC8); the liveness check compiles against it, so keep them equal
+# 1.0.0-RC9); the liveness check compiles against it, so keep them equal
 jnats = "2.27.0"
-# the JUnit EDC 1.0.0-RC8 is built with
+# the JUnit EDC 1.0.0-RC9 is built with
 junit = "6.1.3"
-# the push data plane (ADR-095): the DataPlane SDK EDC 1.0.0-RC8 itself tests
+# the push data plane (ADR-095): the DataPlane SDK EDC 1.0.0-RC9 itself tests
 # against, and the libraries that SDK release is built with
 dataplaneSdk = "1.2.1"
 jackson3 = "3.3.0"
@@ -19,7 +19,7 @@ postgresql = "42.7.15"
 slf4j = "2.0.20"
 # the Kafka transfer types of the push data plane
 kafkaClients = "4.4.0"
-# the Data Plane Signaling TCK, the release EDC 1.0.0-RC8 runs
+# the Data Plane Signaling TCK, the release EDC 1.0.0-RC9 runs
 dpsTck = "1.3.3"
 
 [libraries]

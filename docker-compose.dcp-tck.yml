@@ -16,12 +16,12 @@ name: mvhd-dcp-tck
 
 services:
   identityhub-tck:
-    image: mvhd/edc-identity-hub-tck:1.0.0-RC8
+    image: mvhd/edc-identity-hub-tck:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: identity-hub-tck
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     environment:
       edc.hostname: "identityhub-tck"
       edc.component.id: "DCP-compatibility-test"
@@ -58,12 +58,12 @@ services:
       retries: 60
 
   issuerservice-tck:
-    image: mvhd/edc-issuerservice-tck:1.0.0-RC8
+    image: mvhd/edc-issuerservice-tck:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice-tck
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     environment:
       edc.hostname: "issuerservice-tck"
       edc.component.id: "DCP-issuer-compatibility-test"
@@ -110,12 +110,12 @@ services:
   # it. The DCP settings are the hub's (docker-compose.jad.yml, controlplane),
   # with the TCK's issuer as the one trusted issuer, for the two types it issues.
   controlplane-dcp-tck:
-    image: mvhd/edc-controlplane-dcp-tck:1.0.0-RC8
+    image: mvhd/edc-controlplane-dcp-tck:1.0.0-RC9
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: controlplane-dcp-tck
-        EDC_VERSION: 1.0.0-RC8
+        EDC_VERSION: 1.0.0-RC9
     environment:
       edc.hostname: "controlplane-dcp-tck"
       edc.component.id: "DCP-verifier-compatibility-test"
@@ -165,7 +165,7 @@ services:
       retries: 60
 
   # Started by the script with `run`, once per test package; the release
-  # EDC IdentityHub's own TCK tests pin at v1.0.0-RC8 is 1.2.1.
+  # EDC IdentityHub's own TCK tests pin at v1.0.0-RC9 is 1.2.2.
   dcp-tck:
     image: eclipsedataspacetck/dcp-tck-runtime:${DCP_TCK_VERSION:-1.2.2}
     # published for linux/amd64 only; an arm64 laptop runs it emulated

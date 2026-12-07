@@ -95,7 +95,7 @@ need_tag() {
 # EDC_FEATURE_*: from RC9 EDC loads its SQL, HashiCorp Vault and NATS task
 # extensions only when these select them, and starts on in-memory stores and
 # vault without an error when they are missing (Connector #6277 to #6280,
-# #1299). RC8 ignores them.
+# #1299).
 settings() {
   case "$1" in
     controlplane) cat <<EOF

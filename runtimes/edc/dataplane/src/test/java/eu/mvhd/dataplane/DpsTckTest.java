@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.platform.launcher.TagFilter.excludeTags;
 
 /**
- * The Data Plane Signaling TCK (dps-tck, the release EDC 1.0.0-RC8 runs)
+ * The Data Plane Signaling TCK (dps-tck, the release EDC 1.0.0-RC9 runs)
  * against this data plane's HTTP layer: the per participant context paths,
  * the token check, the 200 or 202 answers and the callbacks. The SDK's own
  * controllers are tested by the SDK; ours are not theirs, so they are tested
