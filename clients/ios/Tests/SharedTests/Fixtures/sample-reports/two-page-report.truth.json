@@ -1,0 +1,326 @@
+{
+  "labDate": "2026-06-22",
+  "rows": [
+    {
+      "label": "Leukozyten",
+      "loinc": "6690-2",
+      "referenceText": "4,0 - 10,0",
+      "refused": false,
+      "unit": "Tsd/µl",
+      "value": 8.9
+    },
+    {
+      "label": "Erythrozyten",
+      "loinc": "789-8",
+      "referenceText": "4,50 - 5,90",
+      "refused": false,
+      "unit": "Mio/µl",
+      "value": 5.12
+    },
+    {
+      "label": "Hämoglobin",
+      "loinc": "718-7",
+      "referenceText": "13,5 - 17,5",
+      "refused": false,
+      "unit": "g/dl",
+      "value": 15.6
+    },
+    {
+      "label": "Hämatokrit",
+      "loinc": "4544-3",
+      "referenceText": "40,0 - 52,0",
+      "refused": false,
+      "unit": "%",
+      "value": 46.1
+    },
+    {
+      "label": "MCV",
+      "loinc": "787-2",
+      "referenceText": "80 - 96",
+      "refused": false,
+      "unit": "fl",
+      "value": 90
+    },
+    {
+      "label": "MCH",
+      "loinc": "785-6",
+      "referenceText": "27,0 - 33,0",
+      "refused": false,
+      "unit": "pg",
+      "value": 30.5
+    },
+    {
+      "label": "MCHC",
+      "loinc": "786-4",
+      "referenceText": "32,0 - 36,0",
+      "refused": false,
+      "unit": "g/dl",
+      "value": 33.8
+    },
+    {
+      "label": "RDW",
+      "loinc": "788-0",
+      "referenceText": "11,5 - 14,5",
+      "refused": false,
+      "unit": "%",
+      "value": 13.4
+    },
+    {
+      "label": "Thrombozyten",
+      "loinc": "777-3",
+      "referenceText": "150 - 400",
+      "refused": false,
+      "unit": "Tsd/µl",
+      "value": 142
+    },
+    {
+      "label": "MPV",
+      "loinc": "32623-1",
+      "referenceText": "7,8 - 11,5",
+      "refused": false,
+      "unit": "fl",
+      "value": 10.8
+    },
+    {
+      "label": "Neutrophile",
+      "loinc": "770-8",
+      "referenceText": "40,0 - 75,0",
+      "refused": false,
+      "unit": "%",
+      "value": 61.2
+    },
+    {
+      "label": "Lymphozyten",
+      "loinc": "736-9",
+      "referenceText": "20,0 - 45,0",
+      "refused": false,
+      "unit": "%",
+      "value": 27.4
+    },
+    {
+      "label": "Monozyten",
+      "loinc": "5905-5",
+      "referenceText": "2,0 - 12,0",
+      "refused": false,
+      "unit": "%",
+      "value": 8.1
+    },
+    {
+      "label": "Eosinophile",
+      "loinc": "713-8",
+      "referenceText": "< 5,0",
+      "refused": false,
+      "unit": "%",
+      "value": 2.6
+    },
+    {
+      "label": "Basophile",
+      "loinc": "706-2",
+      "referenceText": "< 2,0",
+      "refused": false,
+      "unit": "%",
+      "value": 0.7
+    },
+    {
+      "label": "Quick",
+      "loinc": "5894-1",
+      "referenceText": "70 - 130",
+      "refused": false,
+      "unit": "%",
+      "value": 98
+    },
+    {
+      "label": "PTT",
+      "loinc": "3173-2",
+      "referenceText": "25 - 36",
+      "refused": false,
+      "unit": "s",
+      "value": 29
+    },
+    {
+      "label": "Natrium",
+      "loinc": "2951-2",
+      "referenceText": "135 - 145",
+      "refused": false,
+      "unit": "mmol/l",
+      "value": 139
+    },
+    {
+      "label": "Kalium",
+      "loinc": "2823-3",
+      "referenceText": "3,5 - 5,1",
+      "refused": false,
+      "unit": "mmol/l",
+      "value": 4.8
+    },
+    {
+      "label": "Calcium",
+      "loinc": "2000-8",
+      "referenceText": "2,15 - 2,55",
+      "refused": false,
+      "unit": "mmol/l",
+      "value": 2.29
+    },
+    {
+      "label": "Kreatinin",
+      "loinc": "2160-0",
+      "referenceText": "0,70 - 1,20",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 1.31
+    },
+    {
+      "label": "Harnstoff",
+      "loinc": "3091-6",
+      "referenceText": "17 - 48",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 52
+    },
+    {
+      "label": "Harnsäure",
+      "loinc": "3084-1",
+      "referenceText": "3,4 - 7,0",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 7.4
+    },
+    {
+      "label": "Gesamteiweiß",
+      "loinc": "2885-2",
+      "referenceText": "6,4 - 8,3",
+      "refused": false,
+      "unit": "g/dl",
+      "value": 7.1
+    },
+    {
+      "label": "Albumin",
+      "loinc": "1751-7",
+      "referenceText": "3,5 - 5,2",
+      "refused": false,
+      "unit": "g/dl",
+      "value": 4.3
+    },
+    {
+      "label": "Bilirubin gesamt",
+      "loinc": "1975-2",
+      "referenceText": "< 1,2",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 0.9
+    },
+    {
+      "label": "GOT (AST)",
+      "loinc": "1920-8",
+      "referenceText": "< 50",
+      "refused": false,
+      "unit": "U/l",
+      "value": 31
+    },
+    {
+      "label": "GPT (ALT)",
+      "loinc": "1742-6",
+      "referenceText": "< 50",
+      "refused": false,
+      "unit": "U/l",
+      "value": 36
+    },
+    {
+      "label": "GGT",
+      "loinc": "2324-2",
+      "referenceText": "< 60",
+      "refused": false,
+      "unit": "U/l",
+      "value": 71
+    },
+    {
+      "label": "AP",
+      "loinc": "6768-6",
+      "referenceText": "40 - 130",
+      "refused": false,
+      "unit": "U/l",
+      "value": 88
+    },
+    {
+      "label": "LDH",
+      "loinc": "2532-0",
+      "referenceText": "< 250",
+      "refused": false,
+      "unit": "U/l",
+      "value": 204
+    },
+    {
+      "label": "CK",
+      "loinc": "2157-6",
+      "referenceText": "< 190",
+      "refused": false,
+      "unit": "U/l",
+      "value": 164
+    },
+    {
+      "label": "Lipase",
+      "loinc": "3040-3",
+      "referenceText": "13 - 60",
+      "refused": false,
+      "unit": "U/l",
+      "value": 37
+    },
+    {
+      "label": "Glukose",
+      "loinc": "2345-7",
+      "referenceText": "70 - 99",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 112
+    },
+    {
+      "label": "Cholesterin",
+      "loinc": "2093-3",
+      "referenceText": "< 200",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 187
+    },
+    {
+      "label": "HDL-Cholesterin",
+      "loinc": "2085-9",
+      "referenceText": "> 40",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 41
+    },
+    {
+      "label": "LDL-Cholesterin",
+      "loinc": "2089-1",
+      "referenceText": "< 116",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 108
+    },
+    {
+      "label": "Triglyceride",
+      "loinc": "2571-8",
+      "referenceText": "< 150",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 190
+    },
+    {
+      "label": "CRP",
+      "loinc": "1988-5",
+      "referenceText": "< 5,0",
+      "refused": false,
+      "unit": "mg/l",
+      "value": 6.8
+    },
+    {
+      "label": "TSH",
+      "loinc": "3016-3",
+      "referenceText": "0,27 - 4,20",
+      "refused": false,
+      "unit": "mU/l",
+      "value": 3.02
+    }
+  ],
+  "schema": 1
+}

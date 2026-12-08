@@ -12,4 +12,25 @@ DerivedData/
 # The generated app icon is the one image that belongs in the repository.
 # Narrow exception, so the blanket rule above keeps protecting everything else.
 !Sources/MeinBefund/Assets.xcassets/**/*.png
+
+# The synthetic practice sheet, drawn by Tools/SampleSheet: an invented
+# practice, an invented patient, invented values. Named one by one, so no
+# other PDF comes in with them.
+!Tests/SharedTests/Fixtures/three-column-practice-sheet.pdf
+!Tests/SharedTests/Fixtures/three-column-practice-sheet-scan.pdf
+
+# Five more layouts, drawn by `swift run SampleSheet --all`: invented
+# laboratories, patients and values, each as a PDF and as a scan of it.
+# `SampleReportsTests` fails when the folder holds a PDF this tool did not
+# draw.
+!Tests/SharedTests/Fixtures/sample-reports/classic-lab-report.pdf
+!Tests/SharedTests/Fixtures/sample-reports/classic-lab-report-scan.pdf
+!Tests/SharedTests/Fixtures/sample-reports/unit-first-report.pdf
+!Tests/SharedTests/Fixtures/sample-reports/unit-first-report-scan.pdf
+!Tests/SharedTests/Fixtures/sample-reports/cumulative-report.pdf
+!Tests/SharedTests/Fixtures/sample-reports/cumulative-report-scan.pdf
+!Tests/SharedTests/Fixtures/sample-reports/two-page-report.pdf
+!Tests/SharedTests/Fixtures/sample-reports/two-page-report-scan.pdf
+!Tests/SharedTests/Fixtures/sample-reports/english-report.pdf
+!Tests/SharedTests/Fixtures/sample-reports/english-report-scan.pdf
 MeinBefund.xcodeproj/

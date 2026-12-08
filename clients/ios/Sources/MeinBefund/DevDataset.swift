@@ -499,6 +499,42 @@ import Shared
         ],
         unread: ["Folsäure  ng/ml  > 25.0  1.8 - 9.0"]),
 
+      // The synthetic three-column practice list the scan tests import
+      // (`Tests/SharedTests/Fixtures/three-column-practice-sheet.pdf`, drawn by
+      // `Tools/SampleSheet`): the same 22 results, so what the import reads
+      // from that file can be compared with a report that is already here.
+      // The red cell indices follow from haemoglobin, haematocrit and the
+      // count, and LDL from Friedewald. The page shown is drawn like every
+      // other page of this dataset, not in the file's three columns.
+      Sheet(
+        id: "00000000-0000-0000-0000-00000000D022", year: 2026, month: 5, day: 14,
+        title: "Auftragsblatt, Praxis Dr. Beispiel", laboratory: "Praxis Dr. med. Erika Beispiel",
+        source: .labIssuedDigital,
+        rows: [
+          Row("Cholesterin", 228, "mg/dl", nil, 200),
+          Row("Triglyceride", 142, "mg/dl", nil, 150),
+          Row("HDL-Cholesterin", 54, "mg/dl", 40, nil),
+          Row("Non-HDL-Cholesterin", 174, "mg/dl", nil, 145),
+          Row("LDL-Cholesterin", 146, "mg/dl", nil, 116),
+          Row("Leukozyten", 6.4, "G/l", 3.9, 10.2),
+          Row("Erythrozyten", 4.91, "T/l", 4.3, 5.75),
+          Row("Hämoglobin", 14.8, "g/dl", 13.5, 17.2),
+          Row("Hämatokrit", 44.2, "%", 39.5, 50.5),
+          Row("MCV", 90, "fl", 80, 99),
+          Row("MCH/HBE", 30.1, "pg", 27, 33.5),
+          Row("MCHC", 33.5, "g/dl", 31.5, 36),
+          Row("RDW (EVB)", 13.1, "%", 11.5, 15),
+          Row("Thrombozyten", 251, "G/l", 150, 370),
+          Row("Glukose", 94, "mg/dl", 70, 99),
+          Row("HbA1c", 5.4, "%", nil, 5.7),
+          Row("Kreatinin", 0.92, "mg/dl", 0.7, 1.2),
+          Row("GOT (AST)", 27, "U/l", nil, 50),
+          Row("GPT (ALT)", 31, "U/l", nil, 50),
+          Row("Gamma-GT", 38, "U/l", nil, 60),
+          Row("TSH", 1.84, "mU/l", 0.27, 4.2),
+          Row("CRP", 1.2, "mg/l", nil, 5),
+        ]),
+
       // A 24-hour Holter recording's summary, as `HolterReport` reads it: the
       // heart rate's minimum, mean and maximum, the beats counted, the
       // recording's length and the ectopic beats. A report of ECG values, so

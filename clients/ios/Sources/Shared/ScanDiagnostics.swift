@@ -121,23 +121,7 @@ public enum ScanReplay {
   public static func run(_ page: ScanDiagnostics.Page, source: SourceKind = .ocrTranscribed)
     -> ExtractionResult
   {
-    // A page imported from a PDF's own text layer has no Vision passes to
-    // reconcile, only the laboratory's own characters. Replaying it is
-    // re-parsing that text, which is exactly what the import did.
-    if page.cells.isEmpty && page.fragments.isEmpty {
-      return LabLineParser.extract(page.plainText, source: source)
-    }
-    let reconciled = DocumentReconciler.reconcile(cells: page.cells, fragments: page.fragments)
-    if reconciled.rows.isEmpty {
-      return LabLineParser.extract(
-        VisionDocumentReader.readingOrder(page.fragments), source: source)
-    }
-    var result = LabLineParser.extract(rows: reconciled.rows, source: source)
-    let leftovers = VisionDocumentReader.readingOrder(reconciled.orphanedFragments)
-    if !leftovers.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      result = result.merging(LabLineParser.extract(leftovers, source: source))
-    }
-    return result
+    PageExtraction.extract(page, source: source)
   }
 
   public static func run(_ diagnostics: ScanDiagnostics) -> ExtractionResult {
