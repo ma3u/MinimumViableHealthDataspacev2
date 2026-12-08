@@ -158,7 +158,11 @@ The order is fixed and each step has one owner
    prints name, range, result in that order is read like any other sheet.
    [`PageExtraction`](../../clients/ios/Sources/Shared/PageExtraction.swift) keeps whichever reading explains more of the page, and the one the heading
    names where the two read different columns, as on a cumulative report with a
-   column for every visit.
+   column for every visit. Three rules keep a number from the wrong name: the
+   range of a row whose result cell is empty is not its result, a column of
+   results the table pass ran together into one cell is not a result, and a
+   bracket that names a fraction, `Bilirubin (direkt)`, is part of the name
+   ([ADR-109](../ADRs/ADR-109-a-lab-table-is-read-by-its-columns.md), decision 8).
 3. **Parsing.** [`LabLineParser`](../../clients/ios/Sources/Shared/LabLineParser.swift) reads every row. When the ordinary parse finds
    nothing, the sheet readers take their turn: ambulatory blood pressure,
    resting and exercise ECG, Holter, cardiopulmonary exercise test, lactate,

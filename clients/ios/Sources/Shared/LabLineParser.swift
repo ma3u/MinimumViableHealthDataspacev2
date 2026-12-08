@@ -1005,6 +1005,15 @@ public enum LabLineParser {
     let nonBloodSpecimen: String?
   }
 
+  /// Words in brackets that name another measurement than the bare name
+  /// does: the direct or indirect part of bilirubin, free PSA or free T4,
+  /// ionised calcium. Letters only and in capitals, as the bracket is
+  /// compared.
+  static let fractionWords: Set<String> = [
+    "DIREKT", "DIRECT", "INDIREKT", "INDIRECT", "KONJUGIERT", "CONJUGATED", "UNKONJUGIERT",
+    "UNCONJUGATED", "FREI", "FREIES", "FREE", "IONISIERT", "IONIZED", "IONISED",
+  ]
+
   /// A trailing flag, printed between the label and the value.
   ///
   /// This laboratory prints `MCH (EB) + 2.1 fmol`, so the greedy label ends in
@@ -1031,6 +1040,7 @@ public enum LabLineParser {
   static func analyseLabel(_ printed: String) -> LabelAnalysis {
     var candidates: [String] = []
     var nonBlood: String?
+    var fraction = false
 
     func remember(_ text: String) {
       let trimmed = text.trimmingCharacters(in: .whitespaces)
@@ -1082,6 +1092,16 @@ public enum LabLineParser {
         #"^(.*?)\s*[(\[]\s*([^()\[\]]{1,24})\s*[)\]]\s*$"#, in: current)
       {
         let code = m[2].uppercased().filter { $0.isLetter }
+        if fractionWords.contains(code) {
+          // `Bilirubin (direkt)` is not bilirubin with a note. The word is
+          // kept as part of the name, so the row is the fraction's where the
+          // dictionary knows it and no analyte's where it does not, and never
+          // the total's.
+          fraction = true
+          current = "\(m[1]) \(m[2].trimmingCharacters(in: .whitespaces))"
+          remember(current)
+          break
+        }
         if nonBloodSpecimens.contains(code) { nonBlood = nonBlood ?? code }
         current = m[1]
       } else if let m = firstMatch(
@@ -1131,6 +1151,9 @@ public enum LabLineParser {
         for lead in 0...min(limit, total) {
           let trail = total - lead
           guard trail <= limit, lead + trail < tokens.count else { continue }
+          // The word a bracket held names the fraction and is never dropped
+          // as a qualifier: `T4 FREE` is not T4.
+          if fraction, trail > 0 { continue }
           let dropped = tokens[..<lead]
           let kept = tokens[lead..<(tokens.count - trail)]
           guard dropped.allSatisfy(looksLikeLeadingCode),
