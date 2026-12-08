@@ -35,13 +35,24 @@ import Shared
       let unit: String
       var low: Double?
       var high: Double?
+      /// Set where the report prints a limit and not a result, `< 0,6`.
+      var comparator: Shared.Comparator?
 
-      init(_ label: String, _ value: Double, _ unit: String, _ low: Double? = nil, _ high: Double? = nil) {
+      init(
+        _ label: String, _ value: Double, _ unit: String, _ low: Double? = nil, _ high: Double? = nil,
+        comparator: Shared.Comparator? = nil
+      ) {
         self.label = label
         self.value = value
         self.unit = unit
         self.low = low
         self.high = high
+        self.comparator = comparator
+      }
+
+      /// The result as the sheet prints it, with its comparator.
+      var printedValue: String {
+        (comparator.map { "\($0.rawValue) " } ?? "") + Measurement.text(value)
       }
 
       var printedRange: String {
@@ -98,9 +109,10 @@ import Shared
       for (index, row) in sheet.rows.enumerated() {
         let raw = RawLabValue(
           label: row.label, value: row.value, unitRaw: row.unit,
+          comparator: row.comparator,
           referenceLow: row.low, referenceHigh: row.high,
           referenceText: row.printedRange.isEmpty ? nil : row.printedRange,
-          line: "\(row.label)  \(Measurement.text(row.value))  \(row.unit)  \(row.printedRange)",
+          line: "\(row.label)  \(row.printedValue)  \(row.unit)  \(row.printedRange)",
           lineNumber: index + 2,
           region: SourceRegion(
             page: 1, x: 0.07, y: max(0, 0.84 - Double(index) * 0.035), width: 0.86, height: 0.028))
@@ -533,6 +545,188 @@ import Shared
           Row("Gamma-GT", 38, "U/l", nil, 60),
           Row("TSH", 1.84, "mU/l", 0.27, 4.2),
           Row("CRP", 1.2, "mg/l", nil, 5),
+        ]),
+
+      // The five synthetic reports the import tests read as PDFs and as scans
+      // (`Tests/SharedTests/Fixtures/sample-reports`, drawn by
+      // `swift run SampleSheet --all`), each with the values its truth file
+      // holds, so what an import reads from one of those files can be compared
+      // with a report that is already here.
+
+      // Name, result, flag, unit, range: the order most laboratories print.
+      Sheet(
+        id: "00000000-0000-0000-0000-00000000D023", year: 2026, month: 5, day: 14,
+        title: "Laborbefund, Labor Beispielstadt", laboratory: "Labor Beispielstadt MVZ",
+        source: .labIssuedDigital,
+        rows: [
+          Row("Leukozyten", 7.2, "/nl", 3.9, 10.2),
+          Row("Erythrozyten", 4.35, "/pl", 3.9, 5.2),
+          Row("Hämoglobin", 12.9, "g/dl", 12, 15.6),
+          Row("Hämatokrit", 38.7, "%", 35.5, 45.5),
+          Row("MCV", 89, "fl", 80, 99),
+          Row("MCH", 29.7, "pg", 27, 33.5),
+          Row("MCHC", 33.3, "g/dl", 31.5, 36),
+          Row("Thrombozyten", 388, "/nl", 150, 370),
+          Row("Natrium", 140, "mmol/l", 136, 145),
+          Row("Kalium", 4.3, "mmol/l", 3.5, 5.1),
+          Row("Calcium", 2.38, "mmol/l", 2.15, 2.5),
+          Row("Magnesium", 0.84, "mmol/l", 0.66, 1.07),
+          Row("Kreatinin", 0.78, "mg/dl", 0.5, 0.9),
+          Row("Harnstoff", 31, "mg/dl", 17, 43),
+          Row("Harnsäure", 6.3, "mg/dl", 2.4, 5.7),
+          Row("GOT (AST)", 22, "U/l", nil, 35),
+          Row("GPT (ALT)", 19, "U/l", nil, 35),
+          Row("Gamma-GT", 44, "U/l", nil, 40),
+          Row("Alkalische Phosphatase", 71, "U/l", 35, 105),
+          Row("Bilirubin gesamt", 0.6, "mg/dl", nil, 1.2),
+          Row("Glukose nüchtern", 101, "mg/dl", 74, 99),
+          Row("HbA1c", 5.8, "%", nil, 5.7),
+          Row("Cholesterin gesamt", 214, "mg/dl", nil, 200),
+          Row("HDL-Cholesterin", 62, "mg/dl", 45, nil),
+          Row("LDL-Cholesterin", 131, "mg/dl", nil, 116),
+          Row("Triglyceride", 104, "mg/dl", nil, 150),
+          Row("TSH basal", 2.41, "mU/l", 0.27, 4.2),
+          Row("Ferritin", 18, "µg/l", 15, 150),
+          Row("CRP", 0.6, "mg/l", nil, 5, comparator: .lessThan),
+        ]),
+
+      // The unit and the range stand before the value. fT3 and fT4 are not in the
+      // dictionary, so they land in the unmatched list.
+      Sheet(
+        id: "00000000-0000-0000-0000-00000000D024", year: 2026, month: 3, day: 9,
+        title: "Laborwerte, Praxis am Beispielpark", laboratory: "Hausarztpraxis am Beispielpark",
+        source: .labIssuedDigital,
+        rows: [
+          Row("Ferritin", 34, "µg/l", 30, 400),
+          Row("Eisen", 88, "µg/dl", 59, 158),
+          Row("Transferrin", 2.9, "g/l", 2, 3.6),
+          Row("Transferrinsättigung", 22, "%", 16, 45),
+          Row("Vitamin B12", 412, "pg/ml", 197, 771),
+          Row("Folsäure", 7.8, "ng/ml", 3.9, 26.8),
+          Row("25-OH-Vitamin D", 19.4, "ng/ml", 30, 100),
+          Row("Zink", 82, "µg/dl", 60, 120),
+          Row("Selen", 96, "µg/l", 50, 120),
+          Row("Magnesium", 0.79, "mmol/l", 0.66, 1.07),
+          Row("Calcium", 2.31, "mmol/l", 2.15, 2.5),
+          Row("Homocystein", 13.1, "µmol/l", nil, 12),
+          Row("Lp(a)", 41, "nmol/l", nil, 75),
+          Row("Apolipoprotein B", 96, "mg/dl", nil, 100),
+          Row("NT-proBNP", 48, "pg/ml", nil, 125),
+          Row("hs-CRP", 0.8, "mg/l", nil, 3),
+          Row("TSH", 1.12, "mU/l", 0.27, 4.2),
+          Row("fT3", 3.1, "pg/ml", 2, 4.4),
+          Row("fT4", 1.2, "ng/dl", 0.9, 1.7),
+          Row("Cortisol", 14.2, "µg/dl", 6.2, 19.4),
+        ]),
+
+      // A cumulative report, filed under its newest date with that column's
+      // values. Vitamin B12 was not measured at that visit, so its row has
+      // nothing to read.
+      Sheet(
+        id: "00000000-0000-0000-0000-00000000D025", year: 2026, month: 5, day: 14,
+        title: "Kumulativbefund, Labor Beispielstadt", laboratory: "Labor Beispielstadt MVZ",
+        source: .labIssuedDigital,
+        rows: [
+          Row("Glukose nüchtern", 124, "mg/dl", 74, 99),
+          Row("HbA1c", 6.8, "%", nil, 5.7),
+          Row("Kreatinin", 0.86, "mg/dl", 0.5, 0.9),
+          Row("eGFR (CKD-EPI)", 70, "ml/min/1,73m²", 60, nil),
+          Row("Natrium", 140, "mmol/l", 136, 145),
+          Row("Kalium", 4.5, "mmol/l", 3.5, 5.1),
+          Row("Cholesterin gesamt", 178, "mg/dl", nil, 200),
+          Row("HDL-Cholesterin", 53, "mg/dl", 45, nil),
+          Row("LDL-Cholesterin", 96, "mg/dl", nil, 116),
+          Row("Triglyceride", 145, "mg/dl", nil, 150),
+          Row("GOT (AST)", 24, "U/l", nil, 35),
+          Row("GPT (ALT)", 27, "U/l", nil, 35),
+          Row("Gamma-GT", 39, "U/l", nil, 40),
+          Row("Hämoglobin", 13.3, "g/dl", 12, 15.6),
+          Row("CRP", 1.9, "mg/l", nil, 5),
+          Row("TSH basal", 2.05, "mU/l", 0.27, 4.2),
+        ],
+        unread: ["Vitamin B12  pg/ml  197 - 771"]),
+
+      // Two pages, the unit last, H and L as flags.
+      Sheet(
+        id: "00000000-0000-0000-0000-00000000D026", year: 2026, month: 6, day: 22,
+        title: "Laborbefund, Labor Musterhausen", laboratory: "Medizinisches Labor Musterhausen",
+        source: .labIssuedDigital,
+        rows: [
+          Row("Leukozyten", 8.9, "Tsd/µl", 4, 10),
+          Row("Erythrozyten", 5.12, "Mio/µl", 4.5, 5.9),
+          Row("Hämoglobin", 15.6, "g/dl", 13.5, 17.5),
+          Row("Hämatokrit", 46.1, "%", 40, 52),
+          Row("MCV", 90, "fl", 80, 96),
+          Row("MCH", 30.5, "pg", 27, 33),
+          Row("MCHC", 33.8, "g/dl", 32, 36),
+          Row("RDW", 13.4, "%", 11.5, 14.5),
+          Row("Thrombozyten", 142, "Tsd/µl", 150, 400),
+          Row("MPV", 10.8, "fl", 7.8, 11.5),
+          Row("Neutrophile", 61.2, "%", 40, 75),
+          Row("Lymphozyten", 27.4, "%", 20, 45),
+          Row("Monozyten", 8.1, "%", 2, 12),
+          Row("Eosinophile", 2.6, "%", nil, 5),
+          Row("Basophile", 0.7, "%", nil, 2),
+          Row("Quick", 98, "%", 70, 130),
+          Row("PTT", 29, "s", 25, 36),
+          Row("Natrium", 139, "mmol/l", 135, 145),
+          Row("Kalium", 4.8, "mmol/l", 3.5, 5.1),
+          Row("Calcium", 2.29, "mmol/l", 2.15, 2.55),
+          Row("Kreatinin", 1.31, "mg/dl", 0.7, 1.2),
+          Row("Harnstoff", 52, "mg/dl", 17, 48),
+          Row("Harnsäure", 7.4, "mg/dl", 3.4, 7),
+          Row("Gesamteiweiß", 7.1, "g/dl", 6.4, 8.3),
+          Row("Albumin", 4.3, "g/dl", 3.5, 5.2),
+          Row("Bilirubin gesamt", 0.9, "mg/dl", nil, 1.2),
+          Row("GOT (AST)", 31, "U/l", nil, 50),
+          Row("GPT (ALT)", 36, "U/l", nil, 50),
+          Row("GGT", 71, "U/l", nil, 60),
+          Row("AP", 88, "U/l", 40, 130),
+          Row("LDH", 204, "U/l", nil, 250),
+          Row("CK", 164, "U/l", nil, 190),
+          Row("Lipase", 37, "U/l", 13, 60),
+          Row("Glukose", 112, "mg/dl", 70, 99),
+          Row("Cholesterin", 187, "mg/dl", nil, 200),
+          Row("HDL-Cholesterin", 41, "mg/dl", 40, nil),
+          Row("LDL-Cholesterin", 108, "mg/dl", nil, 116),
+          Row("Triglyceride", 190, "mg/dl", nil, 150),
+          Row("CRP", 6.8, "mg/l", nil, 5),
+          Row("TSH", 3.02, "mU/l", 0.27, 4.2),
+        ]),
+
+      // An English report. Sodium, Potassium, Creatinine and Cholesterol are not
+      // in the dictionary under those names, so they land in the unmatched list.
+      Sheet(
+        id: "00000000-0000-0000-0000-00000000D027", year: 2026, month: 4, day: 17,
+        title: "Pathology report, Example City", laboratory: "Example City Pathology Laboratory",
+        source: .labIssuedDigital,
+        rows: [
+          Row("Haemoglobin", 141, "g/L", 130, 170),
+          Row("WBC", 5.8, "10^9/L", 4, 11),
+          Row("Platelets", 264, "10^9/L", 150, 400),
+          Row("RBC", 4.72, "10^12/L", 4.5, 5.5),
+          Row("Haematocrit", 0.42, "L/L", 0.4, 0.5),
+          Row("MCV", 89, "fL", 83, 101),
+          Row("MCH", 29.9, "pg", 27, 32),
+          Row("MCHC", 336, "g/L", 315, 345),
+          Row("Sodium", 140, "mmol/L", 133, 146),
+          Row("Potassium", 4.4, "mmol/L", 3.5, 5.3),
+          Row("Urea", 5.4, "mmol/L", 2.5, 7.8),
+          Row("Creatinine", 82, "µmol/L", 59, 104),
+          Row("Calcium", 2.36, "mmol/L", 2.2, 2.6),
+          Row("Albumin", 44, "g/L", 35, 50),
+          Row("Bilirubin", 11, "µmol/L", nil, 21),
+          Row("ALT", 52, "U/L", nil, 41),
+          Row("AST", 24, "U/L", nil, 40),
+          Row("ALP", 78, "U/L", 30, 130),
+          Row("GGT", 31, "U/L", nil, 60),
+          Row("Glucose", 5.1, "mmol/L", 3, 6),
+          Row("HbA1c", 37, "mmol/mol", 20, 41),
+          Row("Cholesterol", 5.6, "mmol/L", nil, 5),
+          Row("TSH", 1.9, "mIU/L", 0.27, 4.2),
+          Row("Ferritin", 112, "µg/L", 30, 400),
+          Row("Vitamin B12", 131, "pmol/L", 145, 569),
+          Row("CRP", 1, "mg/L", nil, 5, comparator: .lessThan),
         ]),
 
       // A 24-hour Holter recording's summary, as `HolterReport` reads it: the

@@ -11,7 +11,10 @@ import Foundation
 /// both, the page decides: where a printed header names the result column
 /// and the two readings give the same analytes different results, they read
 /// different columns, and the header's is the report's (a cumulative report
-/// read by the grammar is the oldest visit, every row of it). And between
+/// read by the grammar is the oldest visit, every row of it). The same
+/// holds, header or not, where the table has a result column with numbers
+/// in it and the other reading filed as a result the limit of a row whose
+/// result cell is empty (a test listed and not measured). And between
 /// two readings equal in both counts, the reading by columns
 /// stands, because it is the page's own word for what each number is (an
 /// earlier result printed behind the range is then not part of the range,
@@ -80,6 +83,12 @@ public enum PageExtraction {
     // and codes every row of it, one more than the table does where a test
     // was not repeated. The header says which column is this report's.
     if headed, contradicts(established, byLayout) { return byLayout }
+    // Nor are they the better reading when they are not results at all. A
+    // form lists a test that was not measured with its range and an empty
+    // result cell, `Amylase  <160  U/L`; the grammar files the limit as the
+    // result, codes it, and so "codes more". The table has a result column
+    // with numbers in it on this page, so it knows the cell is empty.
+    if !sheet.values.isEmpty, filesRangesAsResults(established, sheet) { return byLayout }
     if byLayout.coded.count != established.coded.count {
       return byLayout.coded.count > established.coded.count ? byLayout : nil
     }
@@ -109,6 +118,37 @@ public enum PageExtraction {
       if !ExtractionAccuracy.sameNumber(value.raw.value, other) { different += 1 }
     }
     return shared >= 3 && different * 2 > shared
+  }
+
+  /// True when the established reading holds, as a result, the limit the
+  /// table prints in the range cell of a row whose result cell is empty.
+  static func filesRangesAsResults(
+    _ established: ExtractionResult, _ sheet: SheetLayout.Reading
+  ) -> Bool {
+    guard !sheet.rangesAlone.isEmpty else { return false }
+    var limits: [String: [Double]] = [:]
+    for row in sheet.rangesAlone {
+      limits[Analytes.normaliseLabel(row.label), default: []] += numbers(in: row.reference)
+    }
+    let read = established.coded.map(\.raw) + established.unmapped.map(\.raw)
+    return read.contains { raw in
+      (limits[Analytes.normaliseLabel(raw.label)] ?? []).contains {
+        ExtractionAccuracy.sameNumber($0, raw.value)
+      }
+    }
+  }
+
+  /// Every number a range prints, with a decimal comma or a point.
+  static func numbers(in text: String) -> [Double] {
+    var found: [Double] = []
+    var rest = Substring(text)
+    while let match = rest.range(of: #"\d+(?:[.,]\d+)?"#, options: .regularExpression) {
+      if let number = Double(rest[match].replacingOccurrences(of: ",", with: ".")) {
+        found.append(number)
+      }
+      rest = rest[match.upperBound...]
+    }
+    return found
   }
 
   /// The reading as it was before `SheetLayout`: table rows by column role

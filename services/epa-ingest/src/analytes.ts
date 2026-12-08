@@ -4159,6 +4159,60 @@ const DEFINITIONS: AnalyteDefinition[] = [
     },
   },
   {
+    key: "bilirubin-direct",
+    description:
+      "The part of bilirubin the liver has already processed (conjugated). Rises when bile cannot drain.",
+    labels: [
+      "Bilirubin direkt",
+      "Direktes Bilirubin",
+      "Bilirubin direct",
+      "Direct Bilirubin",
+      "Bilirubin konjugiert",
+      "Konjugiertes Bilirubin",
+      "Bilirubin conjugated",
+      "Conjugated Bilirubin",
+    ],
+    byUnit: {
+      "mg/dL": c(
+        "1968-7",
+        "Bilirubin.direct [Mass/volume] in Serum or Plasma",
+        "mg/dL",
+      ),
+      "umol/L": c(
+        "14629-0",
+        "Bilirubin.direct [Moles/volume] in Serum or Plasma",
+        "umol/L",
+      ),
+    },
+  },
+  {
+    key: "bilirubin-indirect",
+    description:
+      "The part of bilirubin the liver has not yet processed (unconjugated). Rises when red cells break down faster, and in Gilbert's syndrome.",
+    labels: [
+      "Bilirubin indirekt",
+      "Indirektes Bilirubin",
+      "Bilirubin indirect",
+      "Indirect Bilirubin",
+      "Bilirubin unkonjugiert",
+      "Unkonjugiertes Bilirubin",
+      "Bilirubin unconjugated",
+      "Unconjugated Bilirubin",
+    ],
+    byUnit: {
+      "mg/dL": c(
+        "1971-1",
+        "Bilirubin.indirect [Mass/volume] in Serum or Plasma",
+        "mg/dL",
+      ),
+      "umol/L": c(
+        "14630-8",
+        "Bilirubin.indirect [Moles/volume] in Serum or Plasma",
+        "umol/L",
+      ),
+    },
+  },
+  {
     key: "protein-total",
     description:
       "All protein in serum: mostly albumin plus the immunoglobulins.",
@@ -4686,6 +4740,10 @@ export const ANALYTE_DESCRIPTIONS_DE: Readonly<Record<string, string>> = {
     "Das häufigste Protein im Blut, von der Leber gebildet. Transportiert Hormone und Arzneistoffe und hält Flüssigkeit in den Gefäßen.",
   "bilirubin-total":
     "Der Farbstoff aus abgebautem Hämoglobin, den die Leber verarbeitet. Er macht eine Gelbsucht sichtbar.",
+  "bilirubin-direct":
+    "Der Teil des Bilirubins, den die Leber schon verarbeitet hat (konjugiert). Steigt, wenn die Galle nicht abfließen kann.",
+  "bilirubin-indirect":
+    "Der Teil des Bilirubins, den die Leber noch nicht verarbeitet hat (unkonjugiert). Steigt, wenn rote Blutkörperchen schneller zerfallen, und beim Gilbert-Syndrom.",
   "protein-total":
     "Das gesamte Eiweiß im Serum: überwiegend Albumin und die Immunglobuline.",
   ldh: "Ein Enzym nahezu jeder Zelle, das bei deren Zerfall frei wird. Empfindlich, und nicht auf ein Organ beschränkt.",

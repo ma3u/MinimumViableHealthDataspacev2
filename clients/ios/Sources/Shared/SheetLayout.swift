@@ -69,6 +69,12 @@ public enum SheetLayout {
     public let header: String?
   }
 
+  /// A row of the table with its range and an empty result cell.
+  public struct RangeAlone: Sendable, Equatable {
+    public let label: String
+    public let reference: String
+  }
+
   public struct Reading: Sendable, Equatable {
     public let columns: [Column]
     public let values: [RawLabValue]
@@ -76,6 +82,10 @@ public enum SheetLayout {
     public let unread: [String]
     /// Text the table did not use, for the line grammar to look at.
     public let leftovers: [Fragment]
+    /// Rows that print a range and nothing where the result stands: a test
+    /// that was not measured, on a form that lists it all the same. The
+    /// range is kept so a reading that filed it as the result can be told.
+    public let rangesAlone: [RangeAlone]
     /// Rows with a name, whether or not a value was read from them.
     public let rowCount: Int
     /// The page's skew as it was measured, in y per unit of x.
@@ -332,12 +342,19 @@ public enum SheetLayout {
   }
 
   /// A result cell: a number, with a comparator before it and a unit or the
-  /// laboratory's flag after it, or nil when the cell holds anything else.
+  /// laboratory's flag after it (or a plus before it), or nil when the cell
+  /// holds anything else.
   static func valueCell(_ raw: String) -> ValueCell? {
     var text = raw.trimmingCharacters(in: .whitespaces)
       .replacingOccurrences(of: "≤", with: "<=")
       .replacingOccurrences(of: "≥", with: ">=")
     guard !text.isEmpty, !startsWithInterval(text) else { return nil }
+    // A laboratory that prints its flag before the result: `+ 36.1`. A plus
+    // or an arrow is never part of a result. A minus is left where it is: it
+    // may be the flag for "low" or the sign of a base excess, and a row
+    // reported as unread is the cheaper of the two mistakes.
+    text = text.replacingOccurrences(
+      of: #"^[+↑↓]\s*(?=[<>]?\s*\d)"#, with: "", options: .regularExpression)
     var comparator: String?
     if let match = text.range(of: #"^(<=|>=|<|>)\s*"#, options: .regularExpression) {
       comparator = text[match].trimmingCharacters(in: .whitespaces)
@@ -692,6 +709,7 @@ public enum SheetLayout {
     // The rows, top to bottom.
     var values: [RawLabValue] = []
     var unread: [String] = []
+    var rangesAlone: [RangeAlone] = []
     var claimed = Set<Int>()
     var used = Set<Int>()
     let referencePieces = referenceBand.map(members) ?? []
@@ -773,6 +791,9 @@ public enum SheetLayout {
       let what = [printedLabel, valueText, unitPieces.map(text).joined(separator: " "), referenceText]
         .filter { !$0.isEmpty }.joined(separator: "  ")
 
+      if valueText.isEmpty, !referenceText.isEmpty {
+        rangesAlone.append(RangeAlone(label: name, reference: referenceText))
+      }
       guard let value = valueCell(valueText) else {
         // A name the dictionary knows, with a range or a unit beside it and
         // no number: a result that was printed and not read, or not printed.
@@ -858,6 +879,6 @@ public enum SheetLayout {
     }
     return Reading(
       columns: columns, values: values, unread: unread, leftovers: leftovers,
-      rowCount: rows.count, skew: slope)
+      rangesAlone: rangesAlone, rowCount: rows.count, skew: slope)
   }
 }
