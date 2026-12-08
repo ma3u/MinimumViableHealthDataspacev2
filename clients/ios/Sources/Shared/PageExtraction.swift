@@ -7,8 +7,12 @@ import Foundation
 /// finds the table from the geometry of the text alone and reads it by what
 /// each column holds. Neither is trusted blindly: the reading that codes
 /// more values is kept, and between two that code the same number, the one
-/// that offers fewer rows it could not code. After that the page decides:
-/// where a printed header names the result column, the reading by columns
+/// that offers fewer rows it could not code. Before either count, and after
+/// both, the page decides: where a printed header names the result column
+/// and the two readings give the same analytes different results, they read
+/// different columns, and the header's is the report's (a cumulative report
+/// read by the grammar is the oldest visit, every row of it). And between
+/// two readings equal in both counts, the reading by columns
 /// stands, because it is the page's own word for what each number is (an
 /// earlier result printed behind the range is then not part of the range,
 /// and a name whose result was not read is reported rather than dropped).
@@ -69,6 +73,13 @@ public enum PageExtraction {
     _ sheet: SheetLayout.Reading, over established: ExtractionResult, source: SourceKind
   ) -> ExtractionResult? {
     let byLayout = coded(sheet, source: source)
+    let headed = sheet.columns.contains { $0.role == .value && $0.header != nil }
+    // More rows are not the better reading when they are rows of another
+    // column. A cumulative report prints three visits side by side; the
+    // grammar takes the first number behind the range, the oldest visit,
+    // and codes every row of it, one more than the table does where a test
+    // was not repeated. The header says which column is this report's.
+    if headed, contradicts(established, byLayout) { return byLayout }
     if byLayout.coded.count != established.coded.count {
       return byLayout.coded.count > established.coded.count ? byLayout : nil
     }
@@ -78,8 +89,26 @@ public enum PageExtraction {
     // A line reported as unread is not a fault of the reading that reports
     // it: on a page turned by one degree the recogniser lost a result, the
     // grammar dropped the row without a word and the table named it.
-    if sheet.columns.contains(where: { $0.role == .value && $0.header != nil }) { return byLayout }
+    if headed { return byLayout }
     return byLayout.suspiciousLines.count < established.suspiciousLines.count ? byLayout : nil
+  }
+
+  /// True when the two readings give most of the analytes they share a
+  /// different result: they read different columns. Three shared analytes at
+  /// least, so one misread digit is not a different column.
+  static func contradicts(_ established: ExtractionResult, _ byLayout: ExtractionResult) -> Bool {
+    var results: [String: Double] = [:]
+    for value in byLayout.coded {
+      if let code = value.coding.loinc { results[code] = value.raw.value }
+    }
+    var shared = 0
+    var different = 0
+    for value in established.coded {
+      guard let code = value.coding.loinc, let other = results[code] else { continue }
+      shared += 1
+      if !ExtractionAccuracy.sameNumber(value.raw.value, other) { different += 1 }
+    }
+    return shared >= 3 && different * 2 > shared
   }
 
   /// The reading as it was before `SheetLayout`: table rows by column role

@@ -80,7 +80,31 @@ does, and `SheetLayoutTests` prints one panel in every column order (84
 layouts) and expects the same values each time
 ([ADR-109](../../docs/ADRs/ADR-109-a-lab-table-is-read-by-its-columns.md)).
 They are also the files to hand to someone who wants to try the import
-without a report of their own.
+without a report of their own. The same 22 results are a report of the
+development dataset (`-MBDevData`, "Auftragsblatt, Praxis Dr. Beispiel"), so
+what an import of the file reads can be held against a report already there.
+
+`Tests/SharedTests/Fixtures/sample-reports/` holds five more layouts, each as
+a PDF with its text, as a scan of it and with a `.truth.json` that says what
+the page prints:
+
+| File                 | Columns                                                         | What it is there for                                                                      |
+| -------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `classic-lab-report` | Untersuchung, Ergebnis, flag, Einheit, Referenzbereich          | The layout most laboratories send: decimal commas, `+` and `-`, a result of `< 0,6`       |
+| `unit-first-report`  | Analyt, Einheit, Referenzbereich, Wert                          | The result last, the flag in its cell, two names the dictionary does not know             |
+| `cumulative-report`  | Parameter, Einheit, Referenzbereich, three dated result columns | Read for the newest date; a test not repeated then is reported, not filled from history   |
+| `two-page-report`    | Parameter, Ergebnis, flag, Referenzbereich, Einheit             | Two pages with the header printed again, `H` and `L`, counts in `Tsd/µl`, scan at 150 dpi |
+| `english-report`     | Test, Result, Flag, Units, Reference Interval                   | Decimal points, SI units, four names with no English label in the dictionary              |
+
+`swift run SampleSheet --all Tests/SharedTests/Fixtures/sample-reports` draws
+them from [`Tools/SampleSheet/Sheets.swift`](Tools/SampleSheet/Sheets.swift);
+a new layout is a list of columns and rows there. `SampleReportsTests` imports
+every file the way the app does: a PDF with its text must read whole, a scan
+must not yield a value the page does not print, and a row a scan could not
+read must be in the list the person is shown. How many rows a scan reads is
+the recogniser's doing, so it has a floor and not a number. The test also
+fails when the folder holds a PDF the tool did not draw, which is what keeps
+a real report out of it.
 
 ## A test database
 
@@ -476,7 +500,7 @@ clients/ios/
     AnalyteParity/               generated table behaves like its source
     ScanReplay/                  replays a diagnostics export on a Mac
     LabFile/                     imports a PDF or image on a Mac, as the app would
-    SampleSheet/                 draws the synthetic three-column practice sheet (PDF, or as a scan)
+    SampleSheet/                 draws the synthetic reports the tests import (PDF, scan, truth file)
     IconGen/                     draws the app icon with CoreGraphics
   Tests/SharedTests/             parser and provenance tests
   Scripts/archive-and-upload.sh  archive → App Store Connect → TestFlight

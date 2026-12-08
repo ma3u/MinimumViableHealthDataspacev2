@@ -4,6 +4,8 @@
 //   swift run SampleSheet out.pdf          # with a text layer, as a practice exports it
 //   swift run SampleSheet out.pdf --scan   # the same page as a picture, turned a little,
 //                                          # as a sheet of paper comes back from a scanner
+//   swift run SampleSheet --all <dir>      # the other layouts (`Sheets.swift`), each as a
+//                                          # PDF, as a scan and with its truth file
 //
 // The layout is the one a practice system prints as its "Auftragsblatt":
 // Parameter with the unit in square brackets, Normwert with the range, the
@@ -79,31 +81,11 @@ let sheet: [Line] = [
   .row(Row(label: "CRP", range: "< 5.0", unit: "mg/l", value: "1.2")),
 ]
 
-// A4 in points, origin at the bottom left.
-let page = CGRect(x: 0, y: 0, width: 595.28, height: 841.89)
 let labelX: CGFloat = 65
 let rangeX: CGFloat = 209
 let valueX: CGFloat = 296
 let pitch: CGFloat = 13.5
 let notePitch: CGFloat = 10.5
-
-func font(_ size: CGFloat, bold: Bool = false) -> CTFont {
-  CTFontCreateWithName((bold ? "Helvetica-Bold" : "Helvetica") as CFString, size, nil)
-}
-
-func line(_ text: String, _ font: CTFont) -> CTLine {
-  let attributes = [kCTFontAttributeName: font] as CFDictionary
-  return CTLineCreateWithAttributedString(CFAttributedStringCreate(nil, text as CFString, attributes))
-}
-
-func draw(_ text: String, x: CGFloat, y: CGFloat, font: CTFont, in context: CGContext) {
-  context.textPosition = CGPoint(x: x, y: y)
-  CTLineDraw(line(text, font), context)
-}
-
-func width(_ text: String, _ font: CTFont) -> CGFloat {
-  CGFloat(CTLineGetTypographicBounds(line(text, font), nil, nil, nil))
-}
 
 func drawSheet(in context: CGContext) {
   let body = font(8)
@@ -167,49 +149,37 @@ func drawSheet(in context: CGContext) {
   draw("Darstellung vom 14.05.2026 bis 14.05.2026", x: 378, y: 22, font: font(8), in: context)
 }
 
-/// The page as a picture: grey, 200 dots to the inch, turned a little about
-/// its middle, the way a sheet lies on a scanner's glass.
-func scanned(turnedBy degrees: CGFloat) -> CGImage {
-  let scale: CGFloat = 200.0 / 72.0
-  let width = Int((page.width * scale).rounded())
-  let height = Int((page.height * scale).rounded())
-  let context = CGContext(
-    data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
-    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
-  context.setFillColor(CGColor(gray: 1, alpha: 1))
-  context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-  context.translateBy(x: CGFloat(width) / 2, y: CGFloat(height) / 2)
-  context.rotate(by: degrees * .pi / 180)
-  context.translateBy(x: -CGFloat(width) / 2, y: -CGFloat(height) / 2)
-  context.scaleBy(x: scale, y: scale)
-  drawSheet(in: context)
-  return context.makeImage()!
+let arguments = Array(CommandLine.arguments.dropFirst())
+
+func fail(_ message: String, code: Int32) -> Never {
+  FileHandle.standardError.write(Data((message + "\n").utf8))
+  exit(code)
 }
 
-let arguments = CommandLine.arguments.dropFirst()
+// `--all <directory>`: every other layout of `Sheets.swift`, each as a PDF
+// with its text, as a scan of it, and with the file that says what it prints.
+if let flag = arguments.firstIndex(of: "--all") {
+  guard arguments.count > flag + 1 else { fail("usage: swift run SampleSheet --all <directory>", code: 2) }
+  let directory = URL(fileURLWithPath: arguments[flag + 1], isDirectory: true)
+  let only = arguments.firstIndex(of: "--sheet").flatMap {
+    arguments.count > $0 + 1 ? arguments[$0 + 1] : nil
+  }
+  for sheet in Sheets.all where only == nil || only == sheet.stem {
+    for file in try sheet.write(into: directory) { print("wrote \(file.path)") }
+  }
+  exit(0)
+}
+
 guard let path = arguments.first(where: { !$0.hasPrefix("--") }) else {
-  FileHandle.standardError.write(Data("usage: swift run SampleSheet <out.pdf> [--scan]\n".utf8))
-  exit(2)
+  fail(
+    "usage: swift run SampleSheet <out.pdf> [--scan]\n"
+      + "       swift run SampleSheet --all <directory> [--sheet <name>]", code: 2)
 }
 let url = URL(fileURLWithPath: path)
-var box = page
-// A fixed date and no author, so drawing the file again changes as little of
-// it as the PDF writer allows.
-let information =
-  [
-    kCGPDFContextTitle: "Auftragsblatt: alles (synthetisches Testdokument)",
-    kCGPDFContextCreator: "Klarbefund SampleSheet",
-  ] as CFDictionary
-guard let pdf = CGContext(url as CFURL, mediaBox: &box, information) else {
-  FileHandle.standardError.write(Data("cannot write \(path)\n".utf8))
-  exit(1)
-}
-pdf.beginPDFPage(nil)
-if arguments.contains("--scan") {
-  pdf.draw(scanned(turnedBy: 0.7), in: page)
-} else {
-  drawSheet(in: pdf)
-}
-pdf.endPDFPage()
-pdf.closePDF()
+// The page as a picture: grey, 200 dots to the inch, turned by 0.7 degrees,
+// the way a sheet lies on a scanner's glass.
+let written = writePDF(
+  to: url, title: "Auftragsblatt: alles (synthetisches Testdokument)",
+  scan: arguments.contains("--scan") ? Scan() : nil, pages: [drawSheet])
+guard written else { fail("cannot write \(path)", code: 1) }
 print("wrote \(url.path)")
