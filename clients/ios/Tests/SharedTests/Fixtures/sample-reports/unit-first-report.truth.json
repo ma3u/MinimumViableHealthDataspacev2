@@ -1,0 +1,164 @@
+{
+  "labDate": "2026-03-09",
+  "rows": [
+    {
+      "label": "Ferritin",
+      "loinc": "2276-4",
+      "referenceText": "30 - 400",
+      "refused": false,
+      "unit": "µg/l",
+      "value": 34
+    },
+    {
+      "label": "Eisen",
+      "loinc": "2498-4",
+      "referenceText": "59 - 158",
+      "refused": false,
+      "unit": "µg/dl",
+      "value": 88
+    },
+    {
+      "label": "Transferrin",
+      "loinc": "3034-6",
+      "referenceText": "2,0 - 3,6",
+      "refused": false,
+      "unit": "g/l",
+      "value": 2.9
+    },
+    {
+      "label": "Transferrinsättigung",
+      "loinc": "2502-3",
+      "referenceText": "16 - 45",
+      "refused": false,
+      "unit": "%",
+      "value": 22
+    },
+    {
+      "label": "Vitamin B12",
+      "loinc": "2132-9",
+      "referenceText": "197 - 771",
+      "refused": false,
+      "unit": "pg/ml",
+      "value": 412
+    },
+    {
+      "label": "Folsäure",
+      "loinc": "2284-8",
+      "referenceText": "3,9 - 26,8",
+      "refused": false,
+      "unit": "ng/ml",
+      "value": 7.8
+    },
+    {
+      "label": "25-OH-Vitamin D",
+      "loinc": "62292-8",
+      "referenceText": "30 - 100",
+      "refused": false,
+      "unit": "ng/ml",
+      "value": 19.4
+    },
+    {
+      "label": "Zink",
+      "loinc": "5763-8",
+      "referenceText": "60 - 120",
+      "refused": false,
+      "unit": "µg/dl",
+      "value": 82
+    },
+    {
+      "label": "Selen",
+      "loinc": "5724-0",
+      "referenceText": "50 - 120",
+      "refused": false,
+      "unit": "µg/l",
+      "value": 96
+    },
+    {
+      "label": "Magnesium",
+      "loinc": "2601-3",
+      "referenceText": "0,66 - 1,07",
+      "refused": false,
+      "unit": "mmol/l",
+      "value": 0.79
+    },
+    {
+      "label": "Calcium",
+      "loinc": "2000-8",
+      "referenceText": "2,15 - 2,50",
+      "refused": false,
+      "unit": "mmol/l",
+      "value": 2.31
+    },
+    {
+      "label": "Homocystein",
+      "loinc": "13965-9",
+      "referenceText": "< 12,0",
+      "refused": false,
+      "unit": "µmol/l",
+      "value": 13.1
+    },
+    {
+      "label": "Lp(a)",
+      "loinc": "43583-4",
+      "referenceText": "< 75",
+      "refused": false,
+      "unit": "nmol/l",
+      "value": 41
+    },
+    {
+      "label": "Apolipoprotein B",
+      "loinc": "1884-6",
+      "referenceText": "< 100",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 96
+    },
+    {
+      "label": "NT-proBNP",
+      "loinc": "33762-6",
+      "referenceText": "< 125",
+      "refused": false,
+      "unit": "pg/ml",
+      "value": 48
+    },
+    {
+      "label": "hs-CRP",
+      "loinc": "30522-7",
+      "referenceText": "< 3,0",
+      "refused": false,
+      "unit": "mg/l",
+      "value": 0.8
+    },
+    {
+      "label": "TSH",
+      "loinc": "3016-3",
+      "referenceText": "0,27 - 4,20",
+      "refused": false,
+      "unit": "mU/l",
+      "value": 1.12
+    },
+    {
+      "label": "fT3",
+      "referenceText": "2,0 - 4,4",
+      "refused": true,
+      "unit": "pg/ml",
+      "value": 3.1
+    },
+    {
+      "label": "fT4",
+      "referenceText": "0,9 - 1,7",
+      "refused": true,
+      "unit": "ng/dl",
+      "value": 1.2
+    },
+    {
+      "label": "Cortisol",
+      "loinc": "2143-6",
+      "referenceText": "6,2 - 19,4",
+      "refused": false,
+      "unit": "µg/dl",
+      "value": 14.2
+    }
+  ],
+  "schema": 1
+}

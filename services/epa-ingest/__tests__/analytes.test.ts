@@ -246,6 +246,15 @@ describe("a unit the recogniser mangled", () => {
     expect(repairUnit("f1")).toBe("fL");
   });
 
+  it("repairs a cell count's unit to giga and tera, never to grams", () => {
+    // A practice sheet's blood count, 2026-12-08: `G/l` and `T/l` came back
+    // as `G/I` and `T/I`. Lowercased, `G/I` repairs to `g/l`, a gram per
+    // litre, and a leukocyte count is then refused for its unit.
+    expect(normaliseUnit("G/I")).toBe("10*9/L");
+    expect(normaliseUnit("T/I")).toBe("10*12/L");
+    expect(normaliseUnit("g/I")).toBe("g/L");
+  });
+
   it("never rewrites a unit that is already a unit", () => {
     // The guard that makes this safe: a real spelling is resolved before any
     // repair is attempted, so mg/dL can never become something else.

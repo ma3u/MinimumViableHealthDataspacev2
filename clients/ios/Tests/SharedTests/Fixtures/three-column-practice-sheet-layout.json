@@ -1,0 +1,811 @@
+{
+  "about": "A practice system's printed list of results (an \"Auftragsblatt\"), scanned, as the recogniser returned it: three columns, Parameter with the unit in square brackets, Normwert with the range, the unit again and up to twenty lines of explanation in one cell, and the result under its date. The table recogniser found no table on this page, so there are no cells. The positions, the names, the ranges and the recogniser's misreadings ([G/] for [G/l], G/I for G/l, MCV [1] for MCV [fl], mg/al for mg/dl) are the real page's. Every result value, the patient, the birth date and the date are invented, and the results stand where the real page prints them (README rule 1).",
+  "pages": [
+    {
+      "page": 1,
+      "fragments": [
+        {
+          "text": "Darstellung vom 14.05.2026 bis 14.05.2026",
+          "region": {
+            "page": 1,
+            "x": 0.635,
+            "y": 0.015,
+            "width": 0.297,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Seite 2 der Liste \"Auftragsblatt: alles' von Patient: Muster, Max geb.: 03.04.1975",
+          "region": {
+            "page": 1,
+            "x": 0.363,
+            "y": 0.024,
+            "width": 0.57,
+            "height": 0.019
+          }
+        },
+        {
+          "text": "Thrombozyten [G/l]",
+          "region": {
+            "page": 1,
+            "x": 0.111,
+            "y": 0.27,
+            "width": 0.133,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "251",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.272,
+            "width": 0.028,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "150 - 370 G/I",
+          "region": {
+            "page": 1,
+            "x": 0.355,
+            "y": 0.273,
+            "width": 0.082,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "MCHC [g/dl]",
+          "region": {
+            "page": 1,
+            "x": 0.111,
+            "y": 0.283,
+            "width": 0.086,
+            "height": 0.014
+          }
+        },
+        {
+          "text": "33.4",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.285,
+            "width": 0.036,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "31.5 - 36.0 g/dl",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.285,
+            "width": 0.094,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "MCH/HBE [pg]",
+          "region": {
+            "page": 1,
+            "x": 0.11,
+            "y": 0.298,
+            "width": 0.103,
+            "height": 0.014
+          }
+        },
+        {
+          "text": "30.1",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.3,
+            "width": 0.036,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "27.0 - 33.5 pg",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.299,
+            "width": 0.089,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "MCV [1]",
+          "region": {
+            "page": 1,
+            "x": 0.109,
+            "y": 0.313,
+            "width": 0.059,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "90",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.315,
+            "width": 0.02,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "80 - 99 fl",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.315,
+            "width": 0.057,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "Hämatokrit [%]",
+          "region": {
+            "page": 1,
+            "x": 0.109,
+            "y": 0.326,
+            "width": 0.105,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "44.2",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.328,
+            "width": 0.036,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "39.5 - 50.5 %",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.328,
+            "width": 0.084,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "RDW (EVB) [%]",
+          "region": {
+            "page": 1,
+            "x": 0.108,
+            "y": 0.339,
+            "width": 0.114,
+            "height": 0.015
+          }
+        },
+        {
+          "text": "13.1",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.341,
+            "width": 0.036,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "11.5 - 15.0 %",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.343,
+            "width": 0.084,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "Erythrozyten [T/I]",
+          "region": {
+            "page": 1,
+            "x": 0.111,
+            "y": 0.353,
+            "width": 0.119,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "4.91",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.355,
+            "width": 0.036,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "4.30 - 5.75 T/I",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.356,
+            "width": 0.088,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "Leukozyten [G/]",
+          "region": {
+            "page": 1,
+            "x": 0.109,
+            "y": 0.368,
+            "width": 0.117,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "6.4",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.37,
+            "width": 0.028,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "3.9 - 10.2 G/I",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.371,
+            "width": 0.084,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "Kleines Blutbild",
+          "region": {
+            "page": 1,
+            "x": 0.109,
+            "y": 0.382,
+            "width": 0.111,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "<116 mg/dl mg/al",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.393,
+            "width": 0.113,
+            "height": 0.015
+          }
+        },
+        {
+          "text": "Risiko:",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.406,
+            "width": 0.045,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "kardiovaskulären",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.419,
+            "width": 0.107,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "Bei einem niedrigen",
+          "region": {
+            "page": 1,
+            "x": 0.355,
+            "y": 0.427,
+            "width": 0.121,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "<100 mg/dl",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.438,
+            "width": 0.074,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Risiko:",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.449,
+            "width": 0.045,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "kardiovaskulären",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.461,
+            "width": 0.109,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "Bei einem moderaten",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.472,
+            "width": 0.133,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "mindestens 50%)",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.481,
+            "width": 0.111,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Reduktion um",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.494,
+            "width": 0.086,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "<70 mg/dl (und",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.501,
+            "width": 0.095,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Risiko:",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.513,
+            "width": 0.045,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "LDL-Cholesterin [mg/dl]",
+          "region": {
+            "page": 1,
+            "x": 0.108,
+            "y": 0.521,
+            "width": 0.167,
+            "height": 0.016
+          }
+        },
+        {
+          "text": "131",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.523,
+            "width": 0.028,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "kardiovaskulären",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.526,
+            "width": 0.107,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "Bei einem hohen",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.536,
+            "width": 0.107,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "mindestens 50%)",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.545,
+            "width": 0.111,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Reduktion um",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.558,
+            "width": 0.086,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "<55 mg/dl (und",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.567,
+            "width": 0.096,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Risiko:",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.58,
+            "width": 0.045,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "kardiovaskulären",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.589,
+            "width": 0.109,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Bei einem sehr hohen",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.6,
+            "width": 0.135,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "Hypercholesterinamie:",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.609,
+            "width": 0.139,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Behandlung der",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.621,
+            "width": 0.1,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "ESC/EAS (2019) zur",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.63,
+            "width": 0.132,
+            "height": 0.015
+          }
+        },
+        {
+          "text": "Zielwerte der",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.644,
+            "width": 0.08,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "< 116",
+          "region": {
+            "page": 1,
+            "x": 0.355,
+            "y": 0.656,
+            "width": 0.035,
+            "height": 0.009
+          }
+        },
+        {
+          "text": "mg/dl",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.666,
+            "width": 0.037,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "Risiko: < 130 mg/dl",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.674,
+            "width": 0.121,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "kardiovaskulären",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.686,
+            "width": 0.111,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Bei mittlerem",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.696,
+            "width": 0.084,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "Risiko: < 100 mg/dl",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.706,
+            "width": 0.121,
+            "height": 0.015
+          }
+        },
+        {
+          "text": "kardiovaskulären",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.718,
+            "width": 0.109,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "Bei hohem",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.728,
+            "width": 0.074,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "Risiko: < 85 mg/dl",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.738,
+            "width": 0.115,
+            "height": 0.015
+          }
+        },
+        {
+          "text": "kardiovaskulären",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.75,
+            "width": 0.111,
+            "height": 0.015
+          }
+        },
+        {
+          "text": "Bei sehr hohem",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.762,
+            "width": 0.1,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "Non-HDL-Cholesterin [mg/dl]",
+          "region": {
+            "page": 1,
+            "x": 0.108,
+            "y": 0.77,
+            "width": 0.203,
+            "height": 0.019
+          }
+        },
+        {
+          "text": "152",
+          "region": {
+            "page": 1,
+            "x": 0.497,
+            "y": 0.772,
+            "width": 0.028,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "2019):",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.772,
+            "width": 0.045,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "erreicht ist (ESC/EAS",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.78,
+            "width": 0.138,
+            "height": 0.017
+          }
+        },
+        {
+          "text": "wenn der LDL-Zielwert",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.794,
+            "width": 0.143,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "Non-HDL-Zielwerte,",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.804,
+            "width": 0.125,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "Empfohlene",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.815,
+            "width": 0.078,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "mg/dl.",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.826,
+            "width": 0.043,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "Fasten beträgt < 150",
+          "region": {
+            "page": 1,
+            "x": 0.348,
+            "y": 0.836,
+            "width": 0.132,
+            "height": 0.015
+          }
+        },
+        {
+          "text": "Der Richtwert ohne",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.849,
+            "width": 0.115,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "nach 8-12h Fasten",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.86,
+            "width": 0.113,
+            "height": 0.01
+          }
+        },
+        {
+          "text": "Gilt bei Blutentnahme",
+          "region": {
+            "page": 1,
+            "x": 0.352,
+            "y": 0.869,
+            "width": 0.133,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "< 145",
+          "region": {
+            "page": 1,
+            "x": 0.35,
+            "y": 0.881,
+            "width": 0.041,
+            "height": 0.012
+          }
+        },
+        {
+          "text": "Parameter",
+          "region": {
+            "page": 1,
+            "x": 0.109,
+            "y": 0.895,
+            "width": 0.082,
+            "height": 0.016
+          }
+        },
+        {
+          "text": "Normwert",
+          "region": {
+            "page": 1,
+            "x": 0.355,
+            "y": 0.895,
+            "width": 0.076,
+            "height": 0.013
+          }
+        },
+        {
+          "text": "14.05.2026",
+          "region": {
+            "page": 1,
+            "x": 0.496,
+            "y": 0.895,
+            "width": 0.082,
+            "height": 0.013
+          }
+        }
+      ],
+      "cells": []
+    }
+  ]
+}

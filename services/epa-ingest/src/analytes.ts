@@ -334,7 +334,15 @@ export function repairUnit(raw: string): string | null {
         CONFUSABLE_TARGETS[rest % CONFUSABLE_TARGETS.length];
       rest = Math.floor(rest / CONFUSABLE_TARGETS.length);
     }
-    const candidate = UNIT_MAP[characters.join("").toLowerCase()];
+    // Case decides here as in `normaliseUnit`: `G/I` repairs to `G/l`, giga
+    // per litre, never to the gram per litre its lower case would name
+    // (measured on a practice sheet's blood count, 2026-12-08).
+    const repaired = characters.join("");
+    const candidate = /^G\/l$/.test(repaired)
+      ? "10*9/L"
+      : /^T\/l$/.test(repaired)
+        ? "10*12/L"
+        : UNIT_MAP[repaired.toLowerCase()];
     if (candidate) found.add(candidate);
   }
   return found.size === 1 ? [...found][0] : null;
@@ -1254,7 +1262,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "mch",
     description:
       "The average mass of haemoglobin in one red cell. Read with MCV to tell one kind of anaemia from another.",
-    labels: ["MCH", "HbE"],
+    labels: ["MCH", "HbE", "MCH/HBE"],
     byUnit: {
       fmol: c("59468-9", "MCH [Entitic substance]", "fmol"),
       pg: c("785-6", "MCH [Entitic mass] by Automated count", "pg"),

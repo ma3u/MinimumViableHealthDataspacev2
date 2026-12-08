@@ -41,15 +41,7 @@
     static func extract(_ condition: SyntheticSheet.Condition) async throws -> ExtractionResult {
       let image = SyntheticSheet.render(condition)
       let reading = try await VisionDocumentReader.read(image, page: 1)
-      if reading.rows.isEmpty {
-        return LabLineParser.extract(reading.plainText, source: .ocrTranscribed)
-      }
-      var result = LabLineParser.extract(rows: reading.rows, source: .ocrTranscribed)
-      let leftovers = VisionDocumentReader.readingOrder(reading.orphanedFragments)
-      if !leftovers.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        result = result.merging(LabLineParser.extract(leftovers, source: .ocrTranscribed))
-      }
-      return result
+      return PageExtraction.extract(reading, source: .ocrTranscribed)
     }
 
     struct Measured: Codable {

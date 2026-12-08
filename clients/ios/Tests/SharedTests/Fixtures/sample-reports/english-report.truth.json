@@ -1,0 +1,211 @@
+{
+  "labDate": "2026-04-17",
+  "rows": [
+    {
+      "label": "Haemoglobin",
+      "loinc": "718-7",
+      "referenceText": "130 - 170",
+      "refused": false,
+      "unit": "g/L",
+      "value": 141
+    },
+    {
+      "label": "WBC",
+      "loinc": "6690-2",
+      "referenceText": "4.0 - 11.0",
+      "refused": false,
+      "unit": "10^9/L",
+      "value": 5.8
+    },
+    {
+      "label": "Platelets",
+      "loinc": "777-3",
+      "referenceText": "150 - 400",
+      "refused": false,
+      "unit": "10^9/L",
+      "value": 264
+    },
+    {
+      "label": "RBC",
+      "loinc": "789-8",
+      "referenceText": "4.50 - 5.50",
+      "refused": false,
+      "unit": "10^12/L",
+      "value": 4.72
+    },
+    {
+      "label": "Haematocrit",
+      "loinc": "4544-3",
+      "referenceText": "0.40 - 0.50",
+      "refused": false,
+      "unit": "L/L",
+      "value": 0.42
+    },
+    {
+      "label": "MCV",
+      "loinc": "787-2",
+      "referenceText": "83 - 101",
+      "refused": false,
+      "unit": "fL",
+      "value": 89
+    },
+    {
+      "label": "MCH",
+      "loinc": "785-6",
+      "referenceText": "27.0 - 32.0",
+      "refused": false,
+      "unit": "pg",
+      "value": 29.9
+    },
+    {
+      "label": "MCHC",
+      "loinc": "786-4",
+      "referenceText": "315 - 345",
+      "refused": false,
+      "unit": "g/L",
+      "value": 336
+    },
+    {
+      "label": "Sodium",
+      "referenceText": "133 - 146",
+      "refused": true,
+      "unit": "mmol/L",
+      "value": 140
+    },
+    {
+      "label": "Potassium",
+      "referenceText": "3.5 - 5.3",
+      "refused": true,
+      "unit": "mmol/L",
+      "value": 4.4
+    },
+    {
+      "label": "Urea",
+      "loinc": "22664-7",
+      "referenceText": "2.5 - 7.8",
+      "refused": false,
+      "unit": "mmol/L",
+      "value": 5.4
+    },
+    {
+      "label": "Creatinine",
+      "referenceText": "59 - 104",
+      "refused": true,
+      "unit": "µmol/L",
+      "value": 82
+    },
+    {
+      "label": "Calcium",
+      "loinc": "2000-8",
+      "referenceText": "2.20 - 2.60",
+      "refused": false,
+      "unit": "mmol/L",
+      "value": 2.36
+    },
+    {
+      "label": "Albumin",
+      "loinc": "1751-7",
+      "referenceText": "35 - 50",
+      "refused": false,
+      "unit": "g/L",
+      "value": 44
+    },
+    {
+      "label": "Bilirubin",
+      "loinc": "14631-6",
+      "referenceText": "< 21",
+      "refused": false,
+      "unit": "µmol/L",
+      "value": 11
+    },
+    {
+      "label": "ALT",
+      "loinc": "1742-6",
+      "referenceText": "< 41",
+      "refused": false,
+      "unit": "U/L",
+      "value": 52
+    },
+    {
+      "label": "AST",
+      "loinc": "1920-8",
+      "referenceText": "< 40",
+      "refused": false,
+      "unit": "U/L",
+      "value": 24
+    },
+    {
+      "label": "ALP",
+      "loinc": "6768-6",
+      "referenceText": "30 - 130",
+      "refused": false,
+      "unit": "U/L",
+      "value": 78
+    },
+    {
+      "label": "GGT",
+      "loinc": "2324-2",
+      "referenceText": "< 60",
+      "refused": false,
+      "unit": "U/L",
+      "value": 31
+    },
+    {
+      "label": "Glucose",
+      "loinc": "14749-6",
+      "referenceText": "3.0 - 6.0",
+      "refused": false,
+      "unit": "mmol/L",
+      "value": 5.1
+    },
+    {
+      "label": "HbA1c",
+      "loinc": "59261-8",
+      "referenceText": "20 - 41",
+      "refused": false,
+      "unit": "mmol/mol",
+      "value": 37
+    },
+    {
+      "label": "Cholesterol",
+      "referenceText": "< 5.0",
+      "refused": true,
+      "unit": "mmol/L",
+      "value": 5.6
+    },
+    {
+      "label": "TSH",
+      "loinc": "3016-3",
+      "referenceText": "0.27 - 4.20",
+      "refused": false,
+      "unit": "mIU/L",
+      "value": 1.9
+    },
+    {
+      "label": "Ferritin",
+      "loinc": "2276-4",
+      "referenceText": "30 - 400",
+      "refused": false,
+      "unit": "µg/L",
+      "value": 112
+    },
+    {
+      "label": "Vitamin B12",
+      "loinc": "14685-2",
+      "referenceText": "145 - 569",
+      "refused": false,
+      "unit": "pmol/L",
+      "value": 131
+    },
+    {
+      "comparator": "<",
+      "label": "CRP",
+      "loinc": "1988-5",
+      "referenceText": "< 5",
+      "refused": false,
+      "unit": "mg/L",
+      "value": 1
+    }
+  ],
+  "schema": 1
+}

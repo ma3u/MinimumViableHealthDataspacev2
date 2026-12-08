@@ -1,0 +1,134 @@
+{
+  "labDate": "2026-05-14",
+  "rows": [
+    {
+      "label": "Glukose nüchtern",
+      "loinc": "1558-6",
+      "referenceText": "74 - 99",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 124
+    },
+    {
+      "label": "HbA1c",
+      "loinc": "4548-4",
+      "referenceText": "< 5,7",
+      "refused": false,
+      "unit": "%",
+      "value": 6.8
+    },
+    {
+      "label": "Kreatinin",
+      "loinc": "2160-0",
+      "referenceText": "0,50 - 0,90",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 0.86
+    },
+    {
+      "label": "eGFR (CKD-EPI)",
+      "loinc": "62238-1",
+      "referenceText": "> 60",
+      "refused": false,
+      "unit": "ml/min/1,73m²",
+      "value": 70
+    },
+    {
+      "label": "Natrium",
+      "loinc": "2951-2",
+      "referenceText": "136 - 145",
+      "refused": false,
+      "unit": "mmol/l",
+      "value": 140
+    },
+    {
+      "label": "Kalium",
+      "loinc": "2823-3",
+      "referenceText": "3,5 - 5,1",
+      "refused": false,
+      "unit": "mmol/l",
+      "value": 4.5
+    },
+    {
+      "label": "Cholesterin gesamt",
+      "loinc": "2093-3",
+      "referenceText": "< 200",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 178
+    },
+    {
+      "label": "HDL-Cholesterin",
+      "loinc": "2085-9",
+      "referenceText": "> 45",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 53
+    },
+    {
+      "label": "LDL-Cholesterin",
+      "loinc": "2089-1",
+      "referenceText": "< 116",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 96
+    },
+    {
+      "label": "Triglyceride",
+      "loinc": "2571-8",
+      "referenceText": "< 150",
+      "refused": false,
+      "unit": "mg/dl",
+      "value": 145
+    },
+    {
+      "label": "GOT (AST)",
+      "loinc": "1920-8",
+      "referenceText": "< 35",
+      "refused": false,
+      "unit": "U/l",
+      "value": 24
+    },
+    {
+      "label": "GPT (ALT)",
+      "loinc": "1742-6",
+      "referenceText": "< 35",
+      "refused": false,
+      "unit": "U/l",
+      "value": 27
+    },
+    {
+      "label": "Gamma-GT",
+      "loinc": "2324-2",
+      "referenceText": "< 40",
+      "refused": false,
+      "unit": "U/l",
+      "value": 39
+    },
+    {
+      "label": "Hämoglobin",
+      "loinc": "718-7",
+      "referenceText": "12,0 - 15,6",
+      "refused": false,
+      "unit": "g/dl",
+      "value": 13.3
+    },
+    {
+      "label": "CRP",
+      "loinc": "1988-5",
+      "referenceText": "< 5,0",
+      "refused": false,
+      "unit": "mg/l",
+      "value": 1.9
+    },
+    {
+      "label": "TSH basal",
+      "loinc": "3016-3",
+      "referenceText": "0,27 - 4,20",
+      "refused": false,
+      "unit": "mU/l",
+      "value": 2.05
+    }
+  ],
+  "schema": 1
+}

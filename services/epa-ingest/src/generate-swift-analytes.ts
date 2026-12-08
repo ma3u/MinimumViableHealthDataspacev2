@@ -431,22 +431,39 @@ ${reportKinds}
         characters[position] = confusableTargets[rest % confusableTargets.count]
         rest /= confusableTargets.count
       }
-      if let candidate = unitMap[String(characters).lowercased()] { found.insert(candidate) }
+      // Case decides here as in \`normaliseUnit\`: \`G/I\` repairs to giga per
+      // litre, never to the gram per litre its lower case would name.
+      let repaired = String(characters)
+      if repaired == "G/l" {
+        found.insert("10*9/L")
+      } else if repaired == "T/l" {
+        found.insert("10*12/L")
+      } else if let candidate = unitMap[repaired.lowercased()] {
+        found.insert(candidate)
+      }
     }
     return found.count == 1 ? found.first : nil
   }
+
+  /// The codings under their strict key and under their loose key, each list
+  /// in the table's order, so "the first that matches" below is the same
+  /// coding a walk through \`codings\` finds. Built once: a page asks these
+  /// questions for every piece of text on it, and walking all spellings each
+  /// time, collapsing every one of them again, took a second per page
+  /// (2026-12-08).
+  private static let byLabelKey = Dictionary(grouping: codings, by: { $0.labelKey })
+  private static let byLooseKey = Dictionary(
+    grouping: codings, by: { looseLabelKey($0.labelKey) })
 
   /// Resolves a printed label and unit to a coding, or nil, never a guess.
   ///
   /// Strict key first; the loose key only when the strict one finds nothing.
   public static func lookup(label: String, unit: String) -> AnalyteCoding? {
     guard let ucum = normaliseUnit(unit) else { return nil }
-    let key = normaliseLabel(label)
-    if let exact = codings.first(where: { $0.labelKey == key && $0.ucum == ucum }) {
+    if let exact = byLabelKey[normaliseLabel(label)]?.first(where: { $0.ucum == ucum }) {
       return exact
     }
-    let loose = looseLabelKey(label)
-    return codings.first { looseLabelKey($0.labelKey) == loose && $0.ucum == ucum }
+    return byLooseKey[looseLabelKey(label)]?.first { $0.ucum == ucum }
   }
 
   /// True when the dictionary knows this analyte in *some* unit.
@@ -455,10 +472,7 @@ ${reportKinds}
   /// in the unit printed", a distinction that decides whether a row is a gap
   /// in the dictionary or a unit the lab reported unusually.
   public static func knowsLabel(_ label: String) -> Bool {
-    let key = normaliseLabel(label)
-    if codings.contains(where: { $0.labelKey == key }) { return true }
-    let loose = looseLabelKey(label)
-    return codings.contains { looseLabelKey($0.labelKey) == loose }
+    byLabelKey[normaliseLabel(label)] != nil || byLooseKey[looseLabelKey(label)] != nil
   }
 
   /// The analyte a label names, in whatever unit, or nil.
@@ -469,19 +483,14 @@ ${reportKinds}
   /// halves agree. \`HDL Cholesterin\` is the counter-example that makes the
   /// check necessary rather than decorative.
   public static func analyteKey(forLabel label: String) -> String? {
-    let key = normaliseLabel(label)
-    if let hit = codings.first(where: { $0.labelKey == key }) { return hit.analyteKey }
-    let loose = looseLabelKey(label)
-    return codings.first { looseLabelKey($0.labelKey) == loose }?.analyteKey
+    if let hit = byLabelKey[normaliseLabel(label)]?.first { return hit.analyteKey }
+    return byLooseKey[looseLabelKey(label)]?.first?.analyteKey
   }
 
   /// The units this analyte is defined for, for an actionable error message.
   public static func expectedUnits(forLabel label: String) -> [String] {
-    let key = normaliseLabel(label)
-    let strict = codings.filter { $0.labelKey == key }.map { $0.ucum }
-    if !strict.isEmpty { return strict }
-    let loose = looseLabelKey(label)
-    return codings.filter { looseLabelKey($0.labelKey) == loose }.map { $0.ucum }
+    if let strict = byLabelKey[normaliseLabel(label)] { return strict.map { $0.ucum } }
+    return (byLooseKey[looseLabelKey(label)] ?? []).map { $0.ucum }
   }
 }
 `;

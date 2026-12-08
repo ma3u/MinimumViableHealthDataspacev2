@@ -43,15 +43,10 @@
     ) async throws -> ExtractionResult {
       let image = SyntheticSheet.render(condition, page: page, freeTextOnly: freeTextOnly)
       let reading = try await VisionDocumentReader.read(image, page: page)
-      if reading.rows.isEmpty {
-        return LabLineParser.extract(reading.plainText, source: .ocrTranscribed)
-      }
-      var result = LabLineParser.extract(rows: reading.rows, source: .ocrTranscribed)
-      let leftovers = VisionDocumentReader.readingOrder(reading.orphanedFragments)
-      if !leftovers.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        result = result.merging(LabLineParser.extract(leftovers, source: .ocrTranscribed))
-      }
-      return result
+      // The page as the import reads it, by the one function the import
+      // calls. This used to be a copy of it, and a copy measures the app as
+      // it was when the copy was made.
+      return PageExtraction.extract(reading, source: .ocrTranscribed)
     }
 
     /// The safety invariant, checked under every condition.

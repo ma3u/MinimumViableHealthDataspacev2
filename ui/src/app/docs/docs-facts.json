@@ -1538,6 +1538,12 @@
       "file": "ADR-108-spe-workspaces-start-at-sign-in.md",
       "title": "The SPE workspaces start when someone who may use them signs in",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-109",
+      "file": "ADR-109-a-lab-table-is-read-by-its-columns.md",
+      "title": "A lab table is read by its columns, and the page decides between two readers",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {
@@ -1638,17 +1644,17 @@
     "/docs/developer/quality-gates": "2026-12-07",
     "/docs/developer/api": "2026-12-07",
     "/docs/developer/reference": "2026-12-07",
-    "/docs/developer/[slug]": "2026-12-07",
-    "/docs/architecture": "2026-12-07",
-    "/docs/security": "2026-12-07",
-    "/docs/security/[slug]": "2026-12-07",
-    "/docs/klarbefund": "2026-12-07",
-    "/docs/ehds": "2026-12-07",
+    "/docs/developer/[slug]": "2026-12-08",
+    "/docs/architecture": "2026-12-08",
+    "/docs/security": "2026-12-08",
+    "/docs/security/[slug]": "2026-12-08",
+    "/docs/klarbefund": "2026-12-08",
+    "/docs/ehds": "2026-12-08",
     "/docs/ehds/glossary": "2026-11-08",
-    "/docs/ehds/[slug]": "2026-12-07",
+    "/docs/ehds/[slug]": "2026-12-08",
     "/docs/roadmap": "2026-12-07",
-    "/docs/operations": "2026-12-07",
-    "/docs/operations/[slug]": "2026-12-07",
-    "/docs/klarbefund/[slug]": "2026-12-07"
+    "/docs/operations": "2026-12-08",
+    "/docs/operations/[slug]": "2026-12-08",
+    "/docs/klarbefund/[slug]": "2026-12-08"
   }
 }

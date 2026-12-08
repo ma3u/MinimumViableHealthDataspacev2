@@ -194,9 +194,17 @@ public enum LabLineParser {
   /// follows it (`Hb`) is dropped, what precedes it is the label.
   static func unitFromLabel(_ label: String) -> (label: String, unit: String)? {
     let tokens = label.split(whereSeparator: { $0.isWhitespace }).map(String.init)
-    guard let index = tokens.lastIndex(where: { Analytes.normaliseUnit($0) != nil }), index > 0
-    else { return nil }
-    return (tokens[..<index].joined(separator: " "), tokens[index])
+    if let index = tokens.lastIndex(where: { Analytes.normaliseUnit($0) != nil }), index > 0 {
+      return (tokens[..<index].joined(separator: " "), tokens[index])
+    }
+    // In square brackets after the name, `MCV [fl]`: the same unit, with
+    // the brackets a practice system prints around it.
+    if let bracket = SheetLayout.trailingBracket(label), bracket.square,
+      SheetLayout.isUnitNotSpecimen(bracket.inside)
+    {
+      return (bracket.label, bracket.inside)
+    }
+    return nil
   }
 
   private static let lineRegex = try! NSRegularExpression(pattern: linePattern)
@@ -1060,7 +1068,13 @@ public enum LabLineParser {
       if let m = firstMatch(#"^(.*?)\s*\[\s*([A-Za-zÄÖÜäöü]{1,4})\s*\]\s*$"#, in: current) {
         let code = m[2].uppercased()
         // A bracketed matrix is checked against the whitelist, as before.
-        if !bloodSpecimens.contains(code) { nonBlood = nonBlood ?? code }
+        // A bracketed unit is not a matrix: a practice system prints
+        // `MCV [fl]` and `MCH [pg]`, and both were refused as specimens no
+        // code is valid for (2026-12-08). A code both lists know, `[S]`,
+        // stays the serum it is on every sheet that prints it.
+        if !bloodSpecimens.contains(code), !SheetLayout.isUnitNotSpecimen(m[2]) {
+          nonBlood = nonBlood ?? code
+        }
         current = m[1]
       } else if let m = firstMatch(
         // Either delimiter on either side: a recogniser reads `(i.Plasma)` as

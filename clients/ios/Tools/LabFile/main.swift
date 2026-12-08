@@ -74,6 +74,21 @@ if showRows {
       "label \($0.label), value \($0.value), unit \($0.unit), reference \($0.reference.map(String.init) ?? "none"), from \($0.rowsConsidered) rows"
     } ?? "none inferred, falling back to the line grammar"
     print("page \(page.page): \(page.rows.count) rows, \(page.cells.count) cells, \(page.fragments.count) fragments, layout: \(layout)")
+    // What the layout reader made of the same page from its geometry alone:
+    // the columns it found, the role it gave each, and how many rows.
+    if let sheet = SheetLayout.read(
+      page.fragments,
+      aspect: page.imageWidth > 1 ? Double(page.imageHeight) / Double(page.imageWidth) : 1.414)
+    {
+      let columns = sheet.columns.map {
+        String(format: "%@ %.2f-%.2f", $0.role.rawValue, $0.minX, $0.maxX)
+          + ($0.header.map { " \"\($0)\"" } ?? "")
+      }.joined(separator: ", ")
+      print(
+        "  sheet layout: \(sheet.rowCount) rows, \(sheet.values.count) values, \(sheet.unread.count) unread, skew \(String(format: "%.3f", sheet.skew)); \(columns)")
+    } else {
+      print("  sheet layout: none it can be sure of")
+    }
   if showFragments {
     // Position is what a chart needs: a value and a month are related by
     // where they sit, not by the order the recogniser happens to emit them.
