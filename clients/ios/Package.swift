@@ -15,6 +15,7 @@ let package = Package(
     .executableTarget(name: "AnalyteParity", dependencies: ["Shared"], path: "Tools/AnalyteParity"),
     .executableTarget(name: "ScanReplay", dependencies: ["Shared"], path: "Tools/ScanReplay"),
     .executableTarget(name: "LabFile", dependencies: ["Shared"], path: "Tools/LabFile"),
+    .executableTarget(name: "SampleSheet", path: "Tools/SampleSheet"),
     .testTarget(name: "SharedTests", dependencies: ["Shared"], path: "Tests/SharedTests"),
     .executableTarget(name: "IconGen", path: "Tools/IconGen"),
   ]

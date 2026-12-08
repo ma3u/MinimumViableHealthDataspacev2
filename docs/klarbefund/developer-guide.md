@@ -151,6 +151,12 @@ The order is fixed and each step has one owner
    decimal comma is actively harmful. [`DocumentReconciler`](../../clients/ios/Sources/Shared/DocumentReconciler.swift) merges the passes
    and [`TableRoles`](../../clients/ios/Sources/Shared/TableRoles.swift) infers which column holds the label, the value, the unit
    and the range, per table.
+   A second reader looks at the same page: [`SheetLayout`](../../clients/ios/Sources/Shared/SheetLayout.swift) finds the columns
+   from the gutters between the recognised pieces of text, and says what each
+   column is from its heading and from what stands in it, so the order of the
+   columns and the place of the unit do not matter. A practice system that
+   prints name, range, result in that order is read like any other sheet.
+   [`PageExtraction`](../../clients/ios/Sources/Shared/PageExtraction.swift) keeps whichever reading explains more of the page.
 3. **Parsing.** [`LabLineParser`](../../clients/ios/Sources/Shared/LabLineParser.swift) reads every row. When the ordinary parse finds
    nothing, the sheet readers take their turn: ambulatory blood pressure,
    resting and exercise ECG, Holter, cardiopulmonary exercise test, lactate,

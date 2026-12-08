@@ -12,4 +12,10 @@ DerivedData/
 # The generated app icon is the one image that belongs in the repository.
 # Narrow exception, so the blanket rule above keeps protecting everything else.
 !Sources/MeinBefund/Assets.xcassets/**/*.png
+
+# The synthetic practice sheet, drawn by Tools/SampleSheet: an invented
+# practice, an invented patient, invented values. Named one by one, so no
+# other PDF comes in with them.
+!Tests/SharedTests/Fixtures/three-column-practice-sheet.pdf
+!Tests/SharedTests/Fixtures/three-column-practice-sheet-scan.pdf
 MeinBefund.xcodeproj/

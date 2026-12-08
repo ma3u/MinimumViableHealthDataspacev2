@@ -189,15 +189,7 @@ var accuracy = ExtractionAccuracy.Summary()
       print(
         "  page \(page): re-read \(reading.cells.count) cells, \(reading.fragments.count) fragments, "
           + "\(reading.tableCount) table(s)")
-      if reading.rows.isEmpty {
-        merged = merged.merging(LabLineParser.extract(reading.plainText, source: .ocrTranscribed))
-        continue
-      }
-      merged = merged.merging(LabLineParser.extract(rows: reading.rows, source: .ocrTranscribed))
-      let leftovers = VisionDocumentReader.readingOrder(reading.orphanedFragments)
-      if !leftovers.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        merged = merged.merging(LabLineParser.extract(leftovers, source: .ocrTranscribed))
-      }
+      merged = merged.merging(PageExtraction.extract(reading, source: .ocrTranscribed))
     }
     return merged
   }

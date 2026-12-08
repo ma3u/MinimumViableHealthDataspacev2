@@ -160,15 +160,7 @@ public enum LabImport {
         Log.scan.notice("page \(index + 1, privacy: .public) unreadable, left out")
         continue
       }
-      if reading.rows.isEmpty {
-        merged = merged.merging(LabLineParser.extract(reading.plainText, source: .ocrTranscribed))
-        continue
-      }
-      merged = merged.merging(LabLineParser.extract(rows: reading.rows, source: .ocrTranscribed))
-      let leftovers = VisionDocumentReader.readingOrder(reading.orphanedFragments)
-      if !leftovers.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        merged = merged.merging(LabLineParser.extract(leftovers, source: .ocrTranscribed))
-      }
+      merged = merged.merging(PageExtraction.extract(reading, source: .ocrTranscribed))
     }
 
     let document = try original ?? ScanDocument.pdf(pages: images)
@@ -215,6 +207,9 @@ public enum LabImport {
     // the diagnostics record the one that was parsed, so a replay reads it
     // the same way.
     let rebuilt = PDFTextRows.lines(pdf: pdf)
+    // And the same text as positioned pieces, for a table whose columns are
+    // in an order the grammar does not read (`SheetLayout`).
+    let positioned = PDFTextRows.fragments(pdf: pdf)
     for (index, original) in texts.enumerated() {
       var text = original
       var extraction = LabLineParser.extract(original, source: .labIssuedDigital)
@@ -225,14 +220,28 @@ public enum LabImport {
           extraction = alternative
         }
       }
+      var fragments: [DocumentReconciler.TextFragment] = []
+      var size = (width: 0, height: 0)
+      if let positioned, index < positioned.count,
+        let sheet = SheetLayout.read(
+          positioned[index].fragments, aspect: positioned[index].aspect),
+        let byLayout = PageExtraction.preferred(
+          sheet, over: extraction, source: .labIssuedDigital)
+      {
+        extraction = byLayout
+        fragments = positioned[index].fragments
+        size = (positioned[index].width, positioned[index].height)
+        text = VisionDocumentReader.readingOrder(fragments)
+      }
       merged = merged.merging(extraction)
-      // No Vision pass ran, so the record carries the text and nothing else.
-      // `ScanReplay` falls back to it, which keeps a text-layer import as
-      // replayable as a scan.
+      // No Vision pass ran. The record carries the text that was parsed,
+      // and the positioned pieces when the layout reader was the one that
+      // read the page, so `ScanReplay` reads it again the same way.
       pages.append(
         ScanDiagnostics.Page(
-          page: index + 1, imageWidth: 0, imageHeight: 0, tableCount: 0, cells: [], fragments: [],
-          rows: [], orphanedFragments: [], layout: nil, plainText: text, recognitionSeconds: 0))
+          page: index + 1, imageWidth: size.width, imageHeight: size.height, tableCount: 0,
+          cells: [], fragments: fragments, rows: [], orphanedFragments: [], layout: nil,
+          plainText: text, recognitionSeconds: 0))
     }
     return try finish(extraction: merged, pageTexts: texts, pdf: pdf, pages: pages)
   }

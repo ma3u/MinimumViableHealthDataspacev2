@@ -67,6 +67,21 @@ own paper. A waist that could be typed and was then thrown away by the obvious
 Save button. Each was obvious the moment the app was driven and invisible to
 everything else.
 
+## A sheet in an order the grammar does not read
+
+`Tests/SharedTests/Fixtures/three-column-practice-sheet.pdf` is a practice
+system's list of results as it is exported: `Parameter [Einheit] | Normwert |
+date`, 22 results, and for the two lipids a range cell a dozen lines tall with
+the name and the result at its middle. `three-column-practice-sheet-scan.pdf`
+is the same page as a picture, turned by 0.7 degrees. Both are drawn by
+`swift run SampleSheet <out.pdf> [--scan]`; the practice, the patient and every
+value are invented. `SamplePracticeSheetTests` imports both the way the app
+does, and `SheetLayoutTests` prints one panel in every column order (84
+layouts) and expects the same values each time
+([ADR-109](../../docs/ADRs/ADR-109-a-lab-table-is-read-by-its-columns.md)).
+They are also the files to hand to someone who wants to try the import
+without a report of their own.
+
 ## A test database
 
 ```bash
@@ -451,7 +466,7 @@ chosen to prevent.
 ```
 clients/ios/
   project.yml                    XcodeGen spec; the .xcodeproj is generated, not committed
-  Package.swift                  SwiftPM: Shared + the two tools + tests
+  Package.swift                  SwiftPM: Shared + the tools + tests
   Sources/
     Shared/                      parser, provenance model, generated analyte table
       Analytes.generated.swift   GENERATED from analytes.ts, do not edit
@@ -461,6 +476,7 @@ clients/ios/
     AnalyteParity/               generated table behaves like its source
     ScanReplay/                  replays a diagnostics export on a Mac
     LabFile/                     imports a PDF or image on a Mac, as the app would
+    SampleSheet/                 draws the synthetic three-column practice sheet (PDF, or as a scan)
     IconGen/                     draws the app icon with CoreGraphics
   Tests/SharedTests/             parser and provenance tests
   Scripts/archive-and-upload.sh  archive → App Store Connect → TestFlight
