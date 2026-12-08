@@ -106,6 +106,13 @@ the recogniser's doing, so it has a floor and not a number. The test also
 fails when the folder holds a PDF the tool did not draw, which is what keeps
 a real report out of it.
 
+The five are also reports of the development dataset (`-MBDevData`, ids D023
+to D027), each under its printed date with the values of its truth file, the
+cumulative one with its newest column. So an import of one of the files can
+be held against a report that is already there, and the names the dictionary
+does not know (fT3, fT4, the English Sodium, Potassium, Creatinine and
+Cholesterol) are in the unmatched list.
+
 ## A test database
 
 ```bash

@@ -91,6 +91,11 @@ import Foundation
 ///   A row that already has its value is never touched, so a skewed scan
 ///   cannot gain a second one.
 ///
+/// - **A column run together:** a cell of digits the text pass read nothing
+///   in, which begins with the numbers the text pass read on the lines above
+///   it, is treated as empty (`isColumnRunTogether`). Nothing is rewritten:
+///   the row loses a result it never had and is reported as unread.
+///
 /// Fragments are assigned to a cell by their **centre**, not by overlap, so a
 /// fragment can land in exactly one cell and text cannot be duplicated into two
 /// columns. A fragment whose centre falls in no cell is reported in
@@ -221,6 +226,44 @@ public enum DocumentReconciler {
       .joined(separator: " ")
   }
 
+  /// True when a cell's number is the numbers of the lines above it, run
+  /// together.
+  ///
+  /// On a differential count printed `60`, `30`, `8`, `1` under each other
+  /// the table pass returned no result cell for the first two rows and one
+  /// cell, `603081`, on the third, which was then filed as that row's
+  /// percentage (2026-12-08). The text pass read `60` and `30` where they
+  /// stand. So a cell of digits in which the text pass read nothing, and
+  /// which begins with two or more numbers the text pass read above it in
+  /// the same column, is those numbers and not a result of its own.
+  static func isColumnRunTogether(_ cell: Cell, fragments: [TextFragment]) -> Bool {
+    let digits = collapsingWhitespace(cell.text).filter { !$0.isWhitespace }
+    guard digits.count >= 3, digits.allSatisfy({ $0.isNumber || $0 == "," || $0 == "." }) else {
+      return false
+    }
+    let left = cell.region.x
+    let right = cell.region.x + cell.region.width
+    let top = cell.region.y + cell.region.height
+    let above =
+      fragments.filter { fragment in
+        let text = fragment.text.trimmingCharacters(in: .whitespaces)
+        return fragment.region.page == cell.region.page
+          && fragment.region.midX >= left && fragment.region.midX <= right
+          && fragment.region.midY > top
+          && !text.isEmpty && text.allSatisfy { $0.isNumber || $0 == "," || $0 == "." }
+      }
+      // The nearest line first.
+      .sorted { $0.region.midY < $1.region.midY }
+    guard above.count >= 2 else { return false }
+    var run = ""
+    for (count, fragment) in above.enumerated() {
+      run = fragment.text.trimmingCharacters(in: .whitespaces) + run
+      if count >= 1, digits.hasPrefix(run) { return true }
+      if run.count >= digits.count { break }
+    }
+    return false
+  }
+
   /// Reconciles one page.
   public static func reconcile(cells: [Cell], fragments: [TextFragment]) -> Result {
     guard !cells.isEmpty else {
@@ -246,7 +289,10 @@ public enum DocumentReconciler {
       for entry in inside { claimed.insert(entry.index) }
 
       let fromText = collapsingWhitespace(inside.map(\.fragment.text).joined(separator: " "))
-      let fromCell = collapsingWhitespace(cell.text)
+      // A column of results run together into one cell is no result of this
+      // row: left empty, so the row is reported and not filed.
+      let glued = inside.isEmpty && isColumnRunTogether(cell, fragments: fragments)
+      let fromCell = glued ? "" : collapsingWhitespace(cell.text)
 
       // Only an empty cell is ever filled in. See the type's documentation for
       // the measurement that removed the second rule.
