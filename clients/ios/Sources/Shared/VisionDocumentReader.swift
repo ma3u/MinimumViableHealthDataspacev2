@@ -49,7 +49,7 @@ public enum VisionDocumentReader {
     async let tables = recogniseTables(image, page: page)
     async let fragments = recogniseFragments(image, page: page)
     let (cells, tableCount) = try await tables
-    let text = try await fragments
+    let text = await secondLook(image, fragments: try await fragments, page: page)
 
     let result = DocumentReconciler.reconcile(cells: cells, fragments: text)
     return PageReading(
@@ -62,6 +62,25 @@ public enum VisionDocumentReader {
       imageWidth: image.width,
       imageHeight: image.height
     )
+  }
+
+  /// Where the text recogniser runs. Not on Swift's own threads: a
+  /// `VNImageRequestHandler` blocks the thread it is called on, the
+  /// recogniser inside it waits for work it hands to those same threads, and
+  /// there are as many of them as the machine has cores. Ten pages read at
+  /// once, each holding one, and none is left to do the work the first is
+  /// waiting for (2026-12-09: the test suite stood still for three hours,
+  /// every thread in `recogniseBand`). Vision reads one picture at a time
+  /// whoever asks, so a queue of its own costs nothing.
+  private static let recogniser = DispatchQueue(
+    label: "red.mabu.klarbefund.text-recogniser", qos: .userInitiated)
+
+  /// Runs blocking work on the recogniser's queue and waits for it without
+  /// holding a thread.
+  static func offThePool<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
+    try await withCheckedThrowingContinuation { continuation in
+      recogniser.async { continuation.resume(with: Result { try work() }) }
+    }
   }
 
   // MARK: - The table pass
@@ -135,7 +154,7 @@ public enum VisionDocumentReader {
   ) async throws -> [DocumentReconciler.TextFragment] {
     let bands = bandCount(for: image)
     guard bands > 1 else {
-      let whole = try recogniseBand(image, page: page)
+      let whole = try await offThePool { try recogniseBand(image, page: page) }
       // A full page photographed close is still more than the downsampled
       // copy Vision reads can resolve: on a real practice lab sheet, 1870 by
       // 2354 pixels, the whole-page pass returned no fragment for most of
@@ -149,6 +168,147 @@ public enum VisionDocumentReader {
         ? halves : whole
     }
     return try await recogniseBands(image, page: page, bands: bands)
+  }
+
+  /// How many crops of one page are read a second time, at most. A look costs
+  /// about 40 ms, so two seconds; a page that needs more than this many was
+  /// not read at all, and looking at it line by line would not make it one
+  /// that was.
+  static let secondLooks = 48
+
+  /// Reads again, enlarged, the cells the page's own reading came back from
+  /// empty-handed, and returns the fragments with what was found there.
+  ///
+  /// Vision reads a downsampled copy of the page, and what falls out of it is
+  /// not predictable: on the synthetic practice sheet at 200 dpi it was five
+  /// names out of 22, each of them between two names that were read, and on
+  /// the other synthetic layouts the short units. The rest of those rows was
+  /// there, so the app could say that a line was missing and not what it was
+  /// a line of. The table knows where such a cell stands (`SheetLayout.Gap`),
+  /// and a crop of that one cell is read whole.
+  ///
+  /// What a look may add is narrow (`kept`), and it is never a result.
+  static func secondLook(
+    _ image: CGImage, fragments: [DocumentReconciler.TextFragment], page: Int
+  ) async -> [DocumentReconciler.TextFragment] {
+    let aspect = PageExtraction.aspect(width: image.width, height: image.height)
+    var current = fragments
+    var looks = 0
+    // Twice: a row whose name was found on the first round is a row from
+    // then on, and only then is it seen to have no unit.
+    for _ in 0..<2 {
+      guard let sheet = SheetLayout.read(current, aspect: aspect), !sheet.gaps.isEmpty else {
+        return current
+      }
+      let before = current
+      for gap in sheet.gaps {
+        for (crop, magnification) in attempts(at: gap, imageHeight: image.height) {
+          guard looks < secondLooks else { return current }
+          looks += 1
+          let found =
+            (try? await offThePool {
+              reread(
+                image, x: crop.x, y: crop.y, width: crop.width, height: crop.height, page: page,
+                magnification: magnification)
+            }) ?? []
+          let after = kept(found, for: gap, among: current)
+          if after != current {
+            current = after
+            break
+          }
+        }
+      }
+      if current == before { break }
+    }
+    return current
+  }
+
+  /// The crops one gap is looked at through, in order, until one of them
+  /// reads something that may be kept.
+  ///
+  /// Each at the size that makes a line of print some forty pixels tall,
+  /// where the recogniser stops losing thin letters, and once more at
+  /// another size: which of the two reads a piece is not something the
+  /// picture tells in advance. A name can be as wide as its column. A unit
+  /// is looked for in its own column first, then from gutter to gutter, and
+  /// last on its line alone, which is what it took to read an `fl`.
+  static func attempts(at gap: SheetLayout.Gap, imageHeight: Int) -> [(SourceRegion, Int)] {
+    func fitted(_ crop: SourceRegion) -> Int {
+      let pixels = max(1, Double(imageHeight) * crop.height)
+      return min(6, max(2, Int((120 / pixels).rounded(.up))))
+    }
+    func other(_ crop: SourceRegion) -> Int {
+      let size = fitted(crop)
+      return size > 2 ? size - 1 : 3
+    }
+    var out: [(SourceRegion, Int)] = []
+    switch gap.kind {
+    case .name:
+      out = [(gap.region, fitted(gap.region)), (gap.region, other(gap.region))]
+    case .unit:
+      let narrow = gap.narrow
+      let line = SourceRegion(
+        page: narrow.page, x: narrow.x, y: narrow.y + narrow.height / 8, width: narrow.width,
+        height: narrow.height * 3 / 4)
+      out = [
+        (narrow, fitted(narrow)), (gap.region, fitted(gap.region)), (narrow, other(narrow)),
+        (gap.region, other(gap.region)), (line, 2),
+      ]
+    }
+    return out.filter { $0.0.width > 0 && $0.0.height > 0 }
+  }
+
+  /// The page's fragments with what a second look at one cell may add.
+  ///
+  /// Only what stands on the gap's own line counts; the crop is taller than
+  /// the line and catches half of its neighbours.
+  ///
+  /// - A **name** is added only where the first reading has nothing, and
+  ///   only with two letters in it, so the edge of a table's rule is not
+  ///   taken for a name. It goes through the dictionary like any other: one
+  ///   the dictionary does not know is offered uncoded, never filed.
+  /// - A **unit** is added only when the dictionary knows it as a unit, with
+  ///   the litre a recogniser drops or misreads (`U/`, `UЛ`) allowed for. It then takes the
+  ///   place of what the first reading had in that cell and could not use,
+  ///   `UA` for `U/l`; a piece that reaches into another column is left
+  ///   alone, and so is the cell.
+  static func kept(
+    _ found: [DocumentReconciler.TextFragment], for gap: SheetLayout.Gap,
+    among fragments: [DocumentReconciler.TextFragment]
+  ) -> [DocumentReconciler.TextFragment] {
+    func overlaps(_ a: SourceRegion, _ b: SourceRegion) -> Bool {
+      min(a.maxX, b.maxX) - max(a.x, b.x) > 0
+        && min(a.maxY, b.maxY) - max(a.y, b.y) > 0.5 * min(a.height, b.height)
+    }
+    func isUnit(_ text: String) -> Bool {
+      let unit = DocumentReconciler.collapsingWhitespace(text)
+      guard !unit.isEmpty, unit.count <= 16 else { return false }
+      return SheetLayout.unitSpellings(unit).contains { Analytes.normaliseUnit($0) != nil }
+    }
+    var current = fragments
+    for piece in found where gap.holds(piece.region) {
+      switch gap.kind {
+      case .name:
+        guard piece.text.filter(\.isLetter).count >= 2,
+          !current.contains(where: { overlaps($0.region, piece.region) })
+        else { continue }
+        current.append(piece)
+      case .unit:
+        guard isUnit(piece.text) else { continue }
+        let inTheWay = current.indices.filter { overlaps(current[$0].region, piece.region) }
+        // What stood there is replaced only when it is the cell's own and
+        // not a unit itself.
+        guard
+          inTheWay.allSatisfy({
+            gap.contains(current[$0].region) && gap.holds(current[$0].region)
+              && !isUnit(current[$0].text)
+          })
+        else { continue }
+        for index in inTheWay.reversed() { current.remove(at: index) }
+        current.append(piece)
+      }
+    }
+    return current
   }
 
   /// How many fragments carry a digit: the measure of a reading's yield.
@@ -170,7 +330,7 @@ public enum VisionDocumentReader {
       let bottom = min(height, Double(index + 1) * bandHeight + overlap)
       let rect = CGRect(x: 0, y: top, width: Double(image.width), height: bottom - top)
       guard let cropped = image.cropping(to: rect) else { continue }
-      let fragments = try recogniseBand(cropped, page: page)
+      let fragments = try await offThePool { try recogniseBand(cropped, page: page) }
       // Vision's origin is the bottom left of whatever it was given, so a
       // band's coordinates have to be lifted back onto the whole page. Getting
       // this wrong puts a citation on a different analyte, which on a lab sheet
@@ -214,17 +374,36 @@ public enum VisionDocumentReader {
   }
 
   /// Drops the duplicates the overlap produces, keeping the more confident.
+  ///
+  /// Two bands read the lines they share, and not always alike: `mU/I` in
+  /// one and `mUЛ` in the other, at the same place. Kept side by side they
+  /// are a cell that says `mUЛ mU/I`, which is no unit, and the row is
+  /// offered uncoded. So two pieces that cover each other are one piece of
+  /// print whatever each was read as, and the one in the sheet's own script
+  /// is kept before the more confident one.
   static func deduplicated(_ fragments: [DocumentReconciler.TextFragment])
     -> [DocumentReconciler.TextFragment]
   {
+    func covers(_ a: SourceRegion, _ b: SourceRegion) -> Bool {
+      let width = min(a.maxX, b.maxX) - max(a.x, b.x)
+      let height = min(a.maxY, b.maxY) - max(a.y, b.y)
+      guard width > 0, height > 0 else { return false }
+      let shared = width * height
+      let joined = a.width * a.height + b.width * b.height - shared
+      return joined > 0 && shared / joined > 0.6
+    }
+    func rank(_ fragment: DocumentReconciler.TextFragment) -> Double {
+      (fragment.confidence ?? 0) - (DocumentReconciler.hasForeignScript(fragment.text) ? 2 : 0)
+    }
     var kept: [DocumentReconciler.TextFragment] = []
-    for fragment in fragments.sorted(by: { ($0.confidence ?? 0) > ($1.confidence ?? 0) }) {
+    for fragment in fragments.sorted(by: { rank($0) > rank($1) }) {
       let duplicate = kept.contains { other in
-        other.text == fragment.text
-          && abs(other.region.midY - fragment.region.midY)
-            < max(other.region.height, fragment.region.height)
-          && abs(other.region.midX - fragment.region.midX)
-            < max(other.region.width, fragment.region.width)
+        covers(other.region, fragment.region)
+          || (other.text == fragment.text
+            && abs(other.region.midY - fragment.region.midY)
+              < max(other.region.height, fragment.region.height)
+            && abs(other.region.midX - fragment.region.midX)
+              < max(other.region.width, fragment.region.width))
       }
       if !duplicate { kept.append(fragment) }
     }
