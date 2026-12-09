@@ -27,6 +27,7 @@ import {
   OBSERVATION_CATEGORIES,
   ANALYTE_KEYS,
   ANALYTE_LABELS,
+  ANALYTE_UNIT_ALIASES,
   UNIT_SPELLINGS,
   looseLabelKey,
   lookupAnalyte,
@@ -186,6 +187,34 @@ export function renderSwift(
     )
     .join("\n");
 
+  const aliases = Object.entries(ANALYTE_UNIT_ALIASES)
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(
+      ([key, byUnit]) =>
+        `    ${swiftString(key)}: [${Object.entries(byUnit)
+          .map(
+            ([printed, meant]) =>
+              `${swiftString(printed)}: ${swiftString(meant)}`,
+          )
+          .join(", ")}],`,
+    )
+    .join("\n");
+
+  const PART = 200;
+  const rowLines = rows.split("\n");
+  const partCount = Math.ceil(rowLines.length / PART);
+  const partNames = Array.from(
+    { length: partCount },
+    (_, i) => `    codings${i},`,
+  ).join("\n");
+  const parts = Array.from(
+    { length: partCount },
+    (_, i) =>
+      `  private static let codings${i}: [AnalyteCoding] = [\n${rowLines
+        .slice(i * PART, (i + 1) * PART)
+        .join("\n")}\n  ]`,
+  ).join("\n\n");
+
   const units = unitMap
     .map(
       ([printed, ucum]) => `    ${swiftString(printed)}: ${swiftString(ucum)},`,
@@ -279,6 +308,15 @@ public enum Analytes {
 ${units}
   ]
 
+  /// A unit an analyte cannot be measured in, and the unit a sheet means by
+  /// it: analyte key → printed UCUM unit → the unit meant. Austrian sheets
+  /// print a cell count in \`g/l\` for giga per litre; a leukocyte count has
+  /// no mass concentration, so for a cell count, and only for one, that is
+  /// the count. Mirrors \`unitAliases\` in the TypeScript table.
+  public static let unitAliases: [String: [String: String]] = [
+${aliases}
+  ]
+
   /// What each analyte measures, in one or two sentences.
   ///
   /// A definition, never an interpretation of a person's own value: the app
@@ -298,9 +336,18 @@ ${descriptions}
 ${descriptionsDe}
   ]
 
+  /// Every coding, in the table's order.
+  ///
+  /// Written in parts. One array literal of all of them needs, in a build
+  /// that is not optimised, more stack than a thread of Swift's concurrency
+  /// pool has (512 KB): at 2122 codings the first lookup on such a thread
+  /// ended the process with "Thread stack size exceeded" (2026-12-09). Each
+  /// part is built in a frame of its own, so the table can grow.
   public static let codings: [AnalyteCoding] = [
-${rows}
-  ]
+${partNames}
+  ].flatMap { $0 }
+
+${parts}
 
   /// FHIR observation category by LOINC code, for the codes that are not
   /// laboratory tests. Mirrors \`OBSERVATION_CATEGORIES\`.
@@ -378,7 +425,7 @@ ${reportKinds}
     if compact == "T/l" || compact == "T/L" { return "10*12/L" }
     let lower = compact.lowercased()
     if let unit = unitMap[lower] { return unit }
-    if lower.range(of: #"^m[il1|]?/?m(?:in)?/1[.,]73m(2|²)?$"#, options: .regularExpression) != nil {
+    if lower.range(of: #"^m[il1|]?/?m(?:in)?/1[.,]73m\\S?$"#, options: .regularExpression) != nil {
       return "mL/min/{1.73_m2}"
     }
     return dropStrayLeading(compact) ?? repairUnit(raw)
@@ -458,12 +505,20 @@ ${reportKinds}
   /// Resolves a printed label and unit to a coding, or nil, never a guess.
   ///
   /// Strict key first; the loose key only when the strict one finds nothing.
+  ///
+  /// The printed unit first; a unit alias of the analyte only when the analyte
+  /// has no coding in the printed unit, as in the TypeScript lookup.
   public static func lookup(label: String, unit: String) -> AnalyteCoding? {
     guard let ucum = normaliseUnit(unit) else { return nil }
-    if let exact = byLabelKey[normaliseLabel(label)]?.first(where: { $0.ucum == ucum }) {
+    let strict = byLabelKey[normaliseLabel(label)]
+    let loose = byLooseKey[looseLabelKey(label)]
+    if let exact = strict?.first(where: { $0.ucum == ucum })
+      ?? loose?.first(where: { $0.ucum == ucum })
+    {
       return exact
     }
-    return byLooseKey[looseLabelKey(label)]?.first { $0.ucum == ucum }
+    let meant: (AnalyteCoding) -> Bool = { unitAliases[$0.analyteKey]?[ucum] == $0.ucum }
+    return strict?.first(where: meant) ?? loose?.first(where: meant)
   }
 
   /// True when the dictionary knows this analyte in *some* unit.

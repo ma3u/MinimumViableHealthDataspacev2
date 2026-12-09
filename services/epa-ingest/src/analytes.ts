@@ -32,6 +32,9 @@ import type { AnalyteCoding, Taxon } from "./types.js";
  * `data_version` endpoint answered 2.83 before and after the run: all 226
  * present, none deprecated, every display equal to the release's long common
  * name once the two renamed in it (59261-8, 62238-1) were updated here.
+ * The eleven codes added on 2026-12-09 (free T3 and T4, chloride, phosphate,
+ * cholinesterase, urea nitrogen, thrombin time) were looked up the same way
+ * against the same release, each present under the display written here.
  *
  * Raise it only after the same check against the newer release. The German
  * lab profiles pin their own report code to 2.82; a value checked against
@@ -177,6 +180,8 @@ const UNIT_MAP: Record<string, string> = {
   "pmol/l": "pmol/L",
   "mmol/mol": "mmol/mol",
   "u/l": "U/L",
+  // Kilounits per litre, as German sheets print a cholinesterase.
+  "ku/l": "kU/L",
   "iu/l": "[IU]/L",
   "mu/l": "m[IU]/L",
   "miu/l": "m[IU]/L",
@@ -188,6 +193,15 @@ const UNIT_MAP: Record<string, string> = {
   "g/nl": "10*9/L",
   "10^9/l": "10*9/L",
   "10*9/l": "10*9/L",
+  // A power of ten with a leading `x`, as English-language sheets print it:
+  // with a caret, with `E`, or with the superscript flattened by a PDF's
+  // text layer, `X109/L` (measured on a published teaching template,
+  // 2026-12-09). No unit of another dimension is spelled this way.
+  "x10^9/l": "10*9/L",
+  "x10*9/l": "10*9/L",
+  "x109/l": "10*9/L",
+  "xe9/l": "10*9/L",
+  "x10e9/l": "10*9/L",
   "10^3/ul": "10*3/uL",
   "10*3/ul": "10*3/uL",
   "tsd/ul": "10*3/uL",
@@ -195,6 +209,11 @@ const UNIT_MAP: Record<string, string> = {
   "/pl": "10*12/L",
   "10^12/l": "10*12/L",
   "10*12/l": "10*12/L",
+  "x10^12/l": "10*12/L",
+  "x10*12/l": "10*12/L",
+  "x1012/l": "10*12/L",
+  "xe12/l": "10*12/L",
+  "x10e12/l": "10*12/L",
   "10^6/ul": "10*6/uL",
   "10*6/ul": "10*6/uL",
   "mio/ul": "10*6/uL",
@@ -356,7 +375,10 @@ export function repairUnit(raw: string): string | null {
  */
 // `ml/m/1.73m²`: a laboratory that wraps the unit after `ml/` prints the
 // rest as `m/1.73m²`, the "in" lost at the fold (measured on a real PDF).
-const EGFR_UNIT = /^m[il1|]?\/?m(?:in)?\/1[.,]73m(2|²)?$/;
+// The superscript two comes back as any one glyph, a Cyrillic `г` on a
+// scanned cumulative report (2026-12-09), so one glyph of any kind may
+// follow the last `m`.
+const EGFR_UNIT = /^m[il1|]?\/?m(?:in)?\/1[.,]73m\S?$/u;
 
 /** Characters a recogniser prints in front of a unit that are not part of it. */
 const STRAY_LEADING = new Set(["I", "i", "l", "|", "!", ":"]);
@@ -409,7 +431,22 @@ export interface AnalyteDefinition {
   description?: string;
   /** UCUM unit → coding. The unit picks the code, never the label alone. */
   byUnit: Record<string, AnalyteCoding>;
+  /**
+   * A printed unit this analyte cannot be measured in, and the unit a sheet
+   * means by it. Read only when `byUnit` has no coding for the printed unit.
+   *
+   * Austrian sheets print a cell count in `g/l`, lower case, for giga per
+   * litre (measured on a published sample of the Austrian health portal,
+   * 2026-12-09). `normaliseUnit` rightly reads `g/l` as a gram per litre,
+   * because for a haemoglobin or a protein that is what it is. A leukocyte
+   * or platelet count has no mass concentration, so for those analytes, and
+   * only for them, `g/l` is the count.
+   */
+  unitAliases?: Record<string, string>;
 }
+
+/** `g/l` on a cell count is giga per litre: see `unitAliases`. */
+const GIGA_PER_LITRE = { "g/L": "10*9/L" };
 
 const c = (
   loincNumber: string,
@@ -529,6 +566,7 @@ function differential(
       "/uL": c(m.count[0], m.count[1], "/uL"),
       "%": c(m.share[0], m.share[1], "%"),
     },
+    unitAliases: GIGA_PER_LITRE,
   }));
   return [
     ...manual,
@@ -543,6 +581,7 @@ function differential(
         "/uL": c(spec.count[0], spec.count[1], "/uL"),
         "%": c(spec.share[0], spec.share[1], "%"),
       },
+      unitAliases: GIGA_PER_LITRE,
     },
   ];
 }
@@ -596,6 +635,8 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "Gesamtcholesterin",
       "Cholesterin gesamt",
       "Cholesterol total",
+      "Cholesterol",
+      "Total Cholesterol",
     ],
     byUnit: {
       "mg/dL": c(
@@ -621,6 +662,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "Cholesterin LDL",
       "LDL",
       "LDL-C",
+      "LDL Cholesterol",
     ],
     byUnit: {
       "mg/dL": c(
@@ -646,6 +688,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "Cholesterin HDL",
       "HDL",
       "HDL-C",
+      "HDL Cholesterol",
     ],
     byUnit: {
       "mg/dL": c(
@@ -670,6 +713,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "Triglyceride gesamt",
       "Triglyzeride gesamt",
       "TG",
+      "Triglycerides",
     ],
     byUnit: {
       "mg/dL": c(
@@ -921,6 +965,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "Creatinin (Jaffé)",
       "Kreatinin (enzymatisch)",
       "Kreatinin enzymatisch",
+      "Creatinine",
     ],
     byUnit: {
       "mg/dL": c(
@@ -1033,7 +1078,17 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "tsh",
     description:
       "The pituitary's signal to the thyroid. It moves opposite to thyroid hormone, so it is the first test of thyroid function.",
-    labels: ["TSH", "TSH basal", "Thyreotropin"],
+    labels: [
+      "TSH",
+      "TSH basal",
+      "Thyreotropin",
+      "Thyreoidea-stimulierendes Hormon",
+      "Thyroidea stimulierendes Hormon",
+      // As a laboratory system prints it that cuts a name at thirty
+      // characters (the Austrian health portal's published sample).
+      "Thyroidea Stimulierendes Hormo",
+      "Thyroid stimulating hormone",
+    ],
     byUnit: {
       "u[IU]/mL": c(
         "3016-3",
@@ -1044,6 +1099,79 @@ const DEFINITIONS: AnalyteDefinition[] = [
         "3016-3",
         "Thyrotropin [Units/volume] in Serum or Plasma",
         "m[IU]/L",
+      ),
+    },
+  },
+  // The free thyroid hormones. Codes checked against the NLM LOINC table
+  // (release 2.83) on 2026-12-09. Mass and moles are different codes, so the
+  // unit picks: German sheets print fT3 in pg/ml or ng/l and fT4 in ng/dl,
+  // ng/l or pg/ml, and both in pmol/l.
+  {
+    key: "free-t3",
+    description:
+      "The active thyroid hormone that is not bound to protein, the small share that acts on the cells. Read together with TSH and free T4.",
+    labels: [
+      "fT3",
+      "FT3",
+      "freies T3",
+      "T3 frei",
+      "T3, frei",
+      "freies Trijodthyronin",
+      "Free T3",
+      "T3 (free)",
+    ],
+    byUnit: {
+      "pg/mL": c(
+        "3051-0",
+        "Triiodothyronine (T3) Free [Mass/volume] in Serum or Plasma",
+        "pg/mL",
+      ),
+      "ng/L": c(
+        "3051-0",
+        "Triiodothyronine (T3) Free [Mass/volume] in Serum or Plasma",
+        "ng/L",
+      ),
+      "pmol/L": c(
+        "14928-6",
+        "Triiodothyronine (T3) Free [Moles/volume] in Serum or Plasma",
+        "pmol/L",
+      ),
+    },
+  },
+  {
+    key: "free-t4",
+    description:
+      "The thyroid's main hormone, as far as it is not bound to protein. Read together with TSH, which moves opposite to it.",
+    labels: [
+      "fT4",
+      "FT4",
+      "freies T4",
+      "T4 frei",
+      "T4, frei",
+      "freies Thyroxin",
+      "Free T4",
+      "T4 (free)",
+    ],
+    byUnit: {
+      "ng/dL": c(
+        "3024-7",
+        "Thyroxine (T4) free [Mass/volume] in Serum or Plasma",
+        "ng/dL",
+      ),
+      "ng/L": c(
+        "3024-7",
+        "Thyroxine (T4) free [Mass/volume] in Serum or Plasma",
+        "ng/L",
+      ),
+      "pg/mL": c(
+        "3024-7",
+        "Thyroxine (T4) free [Mass/volume] in Serum or Plasma",
+        "pg/mL",
+      ),
+      "pmol/L": c(
+        "14920-3",
+        "Thyroxine (T4) free [Moles/volume] in Serum or Plasma",
+        "pmol/L",
       ),
     },
   },
@@ -1128,7 +1256,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "sodium",
     description:
       "The main salt of the fluid outside cells. Tracks water balance more than salt intake.",
-    labels: ["Natrium", "Na"],
+    labels: ["Natrium", "Na", "Sodium"],
     byUnit: {
       "mmol/L": c(
         "2951-2",
@@ -1141,7 +1269,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "potassium",
     description:
       "The main salt inside cells. The narrow range matters because the heart's rhythm depends on it.",
-    labels: ["Kalium", "K"],
+    labels: ["Kalium", "K", "Potassium"],
     byUnit: {
       "mmol/L": c(
         "2823-3",
@@ -1166,7 +1294,8 @@ const DEFINITIONS: AnalyteDefinition[] = [
   {
     key: "platelets",
     description: "The cell fragments that form the first plug in a wound.",
-    labels: ["Thrombozyten", "Thrombos", "PLT", "Platelets"],
+    labels: ["Thrombozyten", "Thrombos", "PLT", "Platelets", "Platelet Count"],
+    unitAliases: GIGA_PER_LITRE,
     byUnit: {
       "10*9/L": c(
         "777-3",
@@ -1185,6 +1314,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
     description:
       "The number of white cells per volume, the immune system's cells. Rises with infection and inflammation.",
     labels: ["Leukozyten", "Leukos", "WBC", "Leukocytes"],
+    unitAliases: GIGA_PER_LITRE,
     byUnit: {
       "10*9/L": c(
         "6690-2",
@@ -1249,7 +1379,13 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "mcv",
     description:
       "The average volume of one red cell. Small and large cells point to different causes of anaemia, iron and B12 among them.",
-    labels: ["MCV", "Mittleres Erythrozytenvolumen"],
+    labels: [
+      "MCV",
+      "Mittleres Erythrozytenvolumen",
+      "Mean Cell Volume",
+      "Mean Cell Volume (MCV)",
+      "Mean Corpuscular Volume",
+    ],
     byUnit: {
       fL: c(
         "787-2",
@@ -1262,7 +1398,15 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "mch",
     description:
       "The average mass of haemoglobin in one red cell. Read with MCV to tell one kind of anaemia from another.",
-    labels: ["MCH", "HbE", "MCH/HBE"],
+    labels: [
+      "MCH",
+      "HbE",
+      "MCH/HBE",
+      "Mean Cell Hemoglobin",
+      "Mean Cell Hemoglobin (MCH)",
+      "Mean Cell Haemoglobin",
+      "Mean Corpuscular Hemoglobin",
+    ],
     byUnit: {
       fmol: c("59468-9", "MCH [Entitic substance]", "fmol"),
       pg: c("785-6", "MCH [Entitic mass] by Automated count", "pg"),
@@ -1272,7 +1416,12 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "mchc",
     description:
       "The haemoglobin concentration inside the red cells themselves, as opposed to in the blood.",
-    labels: ["MCHC"],
+    labels: [
+      "MCHC",
+      "Mean Cell Hb Conc",
+      "Mean Cell Hb Conc (MCHC)",
+      "Mean Corpuscular Hemoglobin Concentration",
+    ],
     byUnit: {
       "mmol/L": c(
         "59467-1",
@@ -1295,7 +1444,15 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "rdw",
     description:
       "How much the red cells vary in size. A rise often precedes a change in the other red-cell indices.",
-    labels: ["RDW", "RDW-CV", "Erythrozytenverteilungsbreite", "EVB"],
+    labels: [
+      "RDW",
+      "RDW-CV",
+      "Erythrozytenverteilungsbreite",
+      "EVB",
+      "Red Cell Dist Width",
+      "Red Cell Dist Width (RDW)",
+      "Red Cell Distribution Width",
+    ],
     byUnit: {
       "%": c(
         "788-0",
@@ -1308,7 +1465,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
     key: "mpv",
     description:
       "The average volume of one platelet. Young platelets are larger.",
-    labels: ["MPV", "Mittleres Thrombozytenvolumen"],
+    labels: ["MPV", "Mittleres Thrombozytenvolumen", "Mean Platelet Volume"],
     byUnit: {
       fL: c(
         "32623-1",
@@ -1330,7 +1487,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "Segmentkernige",
       "Segmentkernige Granulozyten",
     ],
-    en: ["Neutrophils", "Neutro", "NEUT"],
+    en: ["Neutrophils", "Neutro", "NEUT", "Neutrophil", "Neutrophil (Neut)"],
     count: ["751-8", "Neutrophils [#/volume] in Blood by Automated count"],
     share: ["770-8", "Neutrophils/Leukocytes in Blood by Automated count"],
     manual: [
@@ -1362,7 +1519,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "The white cells of targeted immunity: T cells, B cells and natural killer cells.",
     de: "Lymphozyten",
     long: [],
-    en: ["Lymphocytes", "Lympho", "LYMPH"],
+    en: ["Lymphocytes", "Lympho", "LYMPH", "Lymphocyte", "Lymphocyte (Lymph)"],
     count: ["731-0", "Lymphocytes [#/volume] in Blood by Automated count"],
     share: ["736-9", "Lymphocytes/Leukocytes in Blood by Automated count"],
     manual: [
@@ -1378,7 +1535,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "White cells that become macrophages in tissue and clear debris.",
     de: "Monozyten",
     long: [],
-    en: ["Monocytes", "Mono", "MONO"],
+    en: ["Monocytes", "Mono", "MONO", "Monocyte", "Monocyte (Mono)"],
     count: ["742-7", "Monocytes [#/volume] in Blood by Automated count"],
     share: ["5905-5", "Monocytes/Leukocytes in Blood by Automated count"],
     manual: [
@@ -1393,7 +1550,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
     description: "White cells involved in allergy and in parasitic infection.",
     de: "Eosinophile",
     long: ["Eosinophile Granulozyten"],
-    en: ["Eosinophils", "Eos", "EOS"],
+    en: ["Eosinophils", "Eos", "EOS", "Eosinophil", "Eosinophil (Eos)"],
     count: ["711-2", "Eosinophils [#/volume] in Blood by Automated count"],
     share: ["713-8", "Eosinophils/Leukocytes in Blood by Automated count"],
     manual: [
@@ -1409,7 +1566,7 @@ const DEFINITIONS: AnalyteDefinition[] = [
       "The rarest white cells, carrying histamine and involved in allergic reactions.",
     de: "Basophile",
     long: ["Basophile Granulozyten"],
-    en: ["Basophils", "Baso", "BASO"],
+    en: ["Basophils", "Baso", "BASO", "Basophil", "Basophil (Baso)"],
     count: ["704-7", "Basophils [#/volume] in Blood by Automated count"],
     share: ["706-2", "Basophils/Leukocytes in Blood by Automated count"],
     manual: [
@@ -1463,6 +1620,48 @@ const DEFINITIONS: AnalyteDefinition[] = [
     },
   },
   // ---- Electrolytes and minerals beyond sodium and potassium ----
+  // Chloride and phosphate: codes checked against the NLM LOINC table
+  // (release 2.83) on 2026-12-09. `Phosphor` is how Austrian and some German
+  // sheets name the phosphate they measure.
+  {
+    key: "chloride",
+    description:
+      "The main negatively charged salt of the fluid outside cells. It follows sodium and takes part in the acid-base balance.",
+    labels: ["Chlorid", "Chloride", "Cl"],
+    byUnit: {
+      "mmol/L": c(
+        "2075-0",
+        "Chloride [Moles/volume] in Serum or Plasma",
+        "mmol/L",
+      ),
+    },
+  },
+  {
+    key: "phosphate",
+    description:
+      "A mineral of bone and of the cell's energy carriers. The kidney and the parathyroid glands keep its level.",
+    labels: [
+      "Phosphat",
+      "Phosphat anorganisch",
+      "Anorganisches Phosphat",
+      "Phosphor",
+      "Phosphor anorganisch",
+      "Phosphate",
+      "Phosphorus",
+    ],
+    byUnit: {
+      "mmol/L": c(
+        "14879-1",
+        "Phosphate [Moles/volume] in Serum or Plasma",
+        "mmol/L",
+      ),
+      "mg/dL": c(
+        "2777-1",
+        "Phosphate [Mass/volume] in Serum or Plasma",
+        "mg/dL",
+      ),
+    },
+  },
   {
     key: "calcium",
     description:
@@ -3079,7 +3278,70 @@ const DEFINITIONS: AnalyteDefinition[] = [
       s: c("3173-2", "aPTT in Blood by Coagulation assay", "s"),
     },
   },
+  {
+    // Code checked against the NLM LOINC table (release 2.83) on 2026-12-09.
+    key: "thrombin-time",
+    description:
+      "How fast plasma clots once thrombin is added, the last step of clotting, in which fibrinogen becomes fibrin.",
+    labels: [
+      "Thrombinzeit",
+      "Thrombinzeit (TZ)",
+      "Plasmathrombinzeit",
+      "TZ",
+      "Thrombin time",
+    ],
+    byUnit: {
+      s: c("3243-3", "Thrombin time", "s"),
+    },
+  },
   // ---- Routine chemistry the same sheets print ----
+  // Urea nitrogen is not urea: it is the nitrogen in it, about 47 % of the
+  // mass, and has its own codes. A sheet that prints `BUN` or `Harnstoff-N`
+  // means this one. Cholinesterase is printed in U/l or kU/l. Codes checked
+  // against the NLM LOINC table (release 2.83) on 2026-12-09.
+  {
+    key: "urea-nitrogen",
+    description:
+      "The nitrogen contained in urea, the way some laboratories report urea. A waste product of protein breakdown, cleared by the kidney.",
+    labels: [
+      "BUN",
+      "Harnstoff-N",
+      "Harnstoff-Stickstoff",
+      "Harnstoffstickstoff",
+      "Urea nitrogen",
+      "Blood urea nitrogen",
+    ],
+    byUnit: {
+      "mg/dL": c(
+        "3094-0",
+        "Urea nitrogen [Mass/volume] in Serum or Plasma",
+        "mg/dL",
+      ),
+      "mmol/L": c(
+        "14937-7",
+        "Urea nitrogen [Moles/volume] in Serum or Plasma",
+        "mmol/L",
+      ),
+    },
+  },
+  {
+    key: "cholinesterase",
+    description:
+      "An enzyme the liver makes and releases into the blood. A measure of how much protein the liver is producing.",
+    labels: ["Cholinesterase", "Cholinesterase (CHE)", "CHE"],
+    byUnit: {
+      "U/L": c(
+        "2098-2",
+        "Cholinesterase [Enzymatic activity/volume] in Serum or Plasma",
+        "U/L",
+      ),
+      "kU/L": c(
+        "2098-2",
+        "Cholinesterase [Enzymatic activity/volume] in Serum or Plasma",
+        "kU/L",
+      ),
+    },
+  },
   {
     key: "urea",
     description:
@@ -4396,6 +4658,20 @@ export const ANALYTE_DESCRIPTIONS_DE: Readonly<Record<string, string>> = {
   ast: "Ein Enzym aus Leber, Herz und Muskulatur. Steigt bei Leberschädigung und auch nach Anstrengung oder Muskelverletzung.",
   ggt: "Ein Enzym der Gallenwege, empfindlich gegenüber Alkohol und gegenüber Arzneimitteln, die die Leber verstoffwechselt.",
   tsh: "Das Signal der Hirnanhangsdrüse an die Schilddrüse. Es bewegt sich gegenläufig zum Schilddrüsenhormon und ist daher der erste Test der Schilddrüsenfunktion.",
+  "free-t3":
+    "Das wirksame Schilddrüsenhormon, das nicht an Eiweiß gebunden ist, der kleine Anteil, der auf die Zellen wirkt. Wird zusammen mit TSH und freiem T4 gelesen.",
+  "free-t4":
+    "Das Haupthormon der Schilddrüse, soweit es nicht an Eiweiß gebunden ist. Wird zusammen mit TSH gelesen, das sich gegenläufig bewegt.",
+  chloride:
+    "Das wichtigste negativ geladene Salz der Flüssigkeit außerhalb der Zellen. Es folgt dem Natrium und ist am Säure-Basen-Haushalt beteiligt.",
+  phosphate:
+    "Ein Mineralstoff des Knochens und der Energieträger der Zelle. Niere und Nebenschilddrüsen halten seinen Spiegel.",
+  "thrombin-time":
+    "Wie schnell Plasma gerinnt, nachdem Thrombin zugegeben wurde, der letzte Schritt der Gerinnung, bei dem aus Fibrinogen Fibrin wird.",
+  "urea-nitrogen":
+    "Der im Harnstoff enthaltene Stickstoff, die Form, in der manche Labore den Harnstoff angeben. Ein Abbauprodukt des Eiweißstoffwechsels, das die Niere ausscheidet.",
+  cholinesterase:
+    "Ein Enzym, das die Leber bildet und ins Blut abgibt. Ein Maß dafür, wie viel Eiweiß die Leber herstellt.",
   ferritin:
     "Das Eisenspeicherprotein des Körpers. Steigt auch bei Entzündung, was einen Mangel verdecken kann.",
   "vitamin-b12":
@@ -4893,7 +5169,8 @@ export function lookupAnalyte(label: string, unitRaw: string): LookupResult {
   const ucum = normaliseUnit(unitRaw);
   if (!ucum) return { status: "unknown-unit" };
 
-  const coding = def.byUnit[ucum];
+  const meant = def.byUnit[ucum] ? ucum : def.unitAliases?.[ucum] ?? ucum;
+  const coding = def.byUnit[meant];
   if (!coding) {
     return {
       status: "unit-mismatch",
@@ -4901,8 +5178,18 @@ export function lookupAnalyte(label: string, unitRaw: string): LookupResult {
       expectedUnits: Object.keys(def.byUnit),
     };
   }
-  return { status: "ok", analyteKey: def.key, coding, ucum };
+  return { status: "ok", analyteKey: def.key, coding, ucum: meant };
 }
+
+/**
+ * Every analyte's unit aliases, for the Swift generator: analyte key →
+ * printed UCUM unit → the unit meant.
+ */
+export const ANALYTE_UNIT_ALIASES: Readonly<
+  Record<string, Readonly<Record<string, string>>>
+> = Object.fromEntries(
+  DEFINITIONS.filter((d) => d.unitAliases).map((d) => [d.key, d.unitAliases!]),
+);
 
 /**
  * FHIR's observation category for the codes that are not laboratory tests.

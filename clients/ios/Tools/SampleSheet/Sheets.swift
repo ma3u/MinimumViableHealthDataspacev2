@@ -316,8 +316,9 @@ enum Sheets {
 
   /// The unit before the range and the result last, as a practice system
   /// prints its own list of what a laboratory sent, and the `+` or `-` in the
-  /// result's own cell. Two names the dictionary does not know (`fT3`,
-  /// `fT4`): they are to be offered for review, not coded.
+  /// result's own cell. `fT3` and `fT4` were names the dictionary did not
+  /// know until 2026-12-09 and were then offered for review; it codes them
+  /// now.
   static let unitFirst = TableSheet(
     stem: "unit-first-report",
     title: "Laborwerte (synthetisches Testdokument)",
@@ -374,10 +375,8 @@ enum Sheets {
           title: "Hormone",
           entries: [
             Entry(label: "TSH", value: "1,12", unit: "mU/l", range: "0,27 - 4,20", loinc: "3016-3"),
-            Entry(
-              label: "fT3", value: "3,1", unit: "pg/ml", range: "2,0 - 4,4", loinc: nil, refused: true),
-            Entry(
-              label: "fT4", value: "1,2", unit: "ng/dl", range: "0,9 - 1,7", loinc: nil, refused: true),
+            Entry(label: "fT3", value: "3,1", unit: "pg/ml", range: "2,0 - 4,4", loinc: "3051-0"),
+            Entry(label: "fT4", value: "1,2", unit: "ng/dl", range: "0,9 - 1,7", loinc: "3024-7"),
             Entry(label: "Cortisol", value: "14,2", unit: "µg/dl", range: "6,2 - 19,4", loinc: "2143-6"),
           ]),
       ]
@@ -604,9 +603,9 @@ enum Sheets {
   // MARK: Test | Result | Flag | Units | Reference Interval
 
   /// An English report: decimal points, SI units, the flag in a column of its
-  /// own with a header. Four names the dictionary has no English label for
-  /// (`Sodium`, `Potassium`, `Creatinine`, `Cholesterol`): to be offered for
-  /// review, not coded.
+  /// own with a header. `Sodium`, `Potassium`, `Creatinine` and `Cholesterol`
+  /// had no English label in the dictionary until 2026-12-09 and were then
+  /// offered for review; it codes them now.
   static let english = TableSheet(
     stem: "english-report",
     title: "Laboratory report (synthetic test document)",
@@ -643,16 +642,10 @@ enum Sheets {
         Section(
           title: "Renal and Bone",
           entries: [
-            Entry(
-              label: "Sodium", value: "140", unit: "mmol/L", range: "133 - 146", loinc: nil,
-              refused: true),
-            Entry(
-              label: "Potassium", value: "4.4", unit: "mmol/L", range: "3.5 - 5.3", loinc: nil,
-              refused: true),
+            Entry(label: "Sodium", value: "140", unit: "mmol/L", range: "133 - 146", loinc: "2951-2"),
+            Entry(label: "Potassium", value: "4.4", unit: "mmol/L", range: "3.5 - 5.3", loinc: "2823-3"),
             Entry(label: "Urea", value: "5.4", unit: "mmol/L", range: "2.5 - 7.8", loinc: "22664-7"),
-            Entry(
-              label: "Creatinine", value: "82", unit: "µmol/L", range: "59 - 104", loinc: nil,
-              refused: true),
+            Entry(label: "Creatinine", value: "82", unit: "µmol/L", range: "59 - 104", loinc: "14682-9"),
             Entry(label: "Calcium", value: "2.36", unit: "mmol/L", range: "2.20 - 2.60", loinc: "2000-8"),
             Entry(label: "Albumin", value: "44", unit: "g/L", range: "35 - 50", loinc: "1751-7"),
           ]),
@@ -671,8 +664,8 @@ enum Sheets {
             Entry(label: "Glucose", value: "5.1", unit: "mmol/L", range: "3.0 - 6.0", loinc: "14749-6"),
             Entry(label: "HbA1c", value: "37", unit: "mmol/mol", range: "20 - 41", loinc: "59261-8"),
             Entry(
-              label: "Cholesterol", value: "5.6", unit: "mmol/L", range: "< 5.0", loinc: nil,
-              flag: "H", refused: true),
+              label: "Cholesterol", value: "5.6", unit: "mmol/L", range: "< 5.0", loinc: "14647-2",
+              flag: "H"),
             Entry(label: "TSH", value: "1.9", unit: "mIU/L", range: "0.27 - 4.20", loinc: "3016-3"),
             Entry(label: "Ferritin", value: "112", unit: "µg/L", range: "30 - 400", loinc: "2276-4"),
             Entry(
