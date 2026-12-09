@@ -151,6 +151,12 @@ The order is fixed and each step has one owner
    decimal comma is actively harmful. [`DocumentReconciler`](../../clients/ios/Sources/Shared/DocumentReconciler.swift) merges the passes
    and [`TableRoles`](../../clients/ios/Sources/Shared/TableRoles.swift) infers which column holds the label, the value, the unit
    and the range, per table.
+   Where the table shows a cell the recogniser came back from empty-handed,
+   the name beside a result or the unit of a row, that one cell is cropped
+   from the picture, enlarged and read again (`VisionDocumentReader.secondLook`,
+   ADR-109 decision 9). A name found there goes through the dictionary like
+   any other, a unit is kept only when the dictionary knows it, and a result
+   is never looked for this way.
    A second reader looks at the same page: [`SheetLayout`](../../clients/ios/Sources/Shared/SheetLayout.swift) finds the columns
    from the gutters between the recognised pieces of text, and says what each
    column is from its heading and from what stands in it, so the order of the

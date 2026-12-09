@@ -89,15 +89,9 @@ struct SamplePracticeSheetTests {
     #expect(!wrong.isEmpty)
   }
 
-  @Test("the same page scanned: nothing wrong, nothing invented, and what is missing is reported")
-  func scanned() async throws {
-    let result = try await LabImport.pdf(Self.fixture("three-column-practice-sheet-scan.pdf"))
-    let extraction = result.extraction
-    #expect(extraction.source == .ocrTranscribed)
-    // The recogniser decides how many names it returns, and it differs
-    // between system versions (21 of 22 on macOS 27.2, the name `MCV [fl]`
-    // lost). What must hold on every one of them: no value that the sheet
-    // does not print, under no code but its own.
+  /// A scan's reading against the sheet: no value that the sheet does not
+  /// print, under no code but its own, and no line of the notes as a value.
+  static func expectNothingWrong(_ extraction: ExtractionResult) {
     for value in extraction.coded {
       let row = Self.printed.first { $0.loinc == value.coding.loinc }
       #expect(row != nil, "\(value.raw.label) is not on the sheet")
@@ -106,10 +100,42 @@ struct SamplePracticeSheetTests {
       if let high = value.raw.referenceHigh { #expect(high == row?.high, "\(value.raw.label): upper bound") }
     }
     #expect(extraction.unmapped.isEmpty, "a line of the notes was offered as a value")
-    #expect(extraction.coded.count >= 19)
     #expect(Set(extraction.coded.compactMap(\.coding.loinc)).count == extraction.coded.count)
-    // A row that is not coded is in the list the person is shown.
-    #expect(extraction.coded.count + extraction.suspiciousLines.count >= 20)
+  }
+
+  @Test("the same page scanned, turned by 0.7 degrees: 22 of 22, nothing wrong, nothing invented")
+  func scanned() async throws {
+    let result = try await LabImport.pdf(Self.fixture("three-column-practice-sheet-scan.pdf"))
+    let extraction = result.extraction
+    #expect(extraction.source == .ocrTranscribed)
+    Self.expectNothingWrong(extraction)
+    // Until 2026-12-09 this was 21 of 22 on macOS 27.2: the recogniser
+    // returned no name for `MCV [fl]`, and the row was reported as unread.
+    // The name's cell is read a second time now (`SecondLookTests`). Which
+    // names a recogniser drops differs between system versions; that each
+    // of them is found on the second look is what this asserts.
+    #expect(extraction.coded.count == Self.printed.count)
+    #expect(extraction.suspiciousLines.isEmpty)
+  }
+
+  @Test(
+    "the page as a straight picture, at four resolutions: 22 of 22 at each",
+    arguments: [100.0, 150, 200, 300])
+  func straightPicture(dpi: Double) async throws {
+    // The PDF's page drawn as a picture, which is a flatbed scan of it. At
+    // 200 dpi the first look came back without 5 of the 22 names on macOS
+    // 27.2, `Hämatokrit [%]` and `Glukose [mg/dl]` among them, at 150 dpi
+    // without 7, at 300 without 6: 17 of 22 read, 5 lines reported.
+    let pdf = try Self.fixture("three-column-practice-sheet.pdf")
+    let image = try #require(ScanDocument.rasterise(pdf, page: 1, dpi: CGFloat(dpi)))
+    let reading = try await VisionDocumentReader.read(image, page: 1)
+    let extraction = PageExtraction.extract(reading, source: .ocrTranscribed)
+    Self.expectNothingWrong(extraction)
+    #expect(extraction.coded.count == Self.printed.count)
+    #expect(extraction.suspiciousLines.isEmpty)
+    for row in Self.printed {
+      #expect(extraction.coded.contains { $0.coding.loinc == row.loinc && $0.raw.value == row.value })
+    }
   }
 
   @Test("words that stand together are one piece, and a column's gap ends it")

@@ -102,7 +102,10 @@ a new layout is a list of columns and rows there. `SampleReportsTests` imports
 every file the way the app does: a PDF with its text must read whole, a scan
 must not yield a value the page does not print, and a row a scan could not
 read must be in the list the person is shown. How many rows a scan reads is
-the recogniser's doing, so it has a floor and not a number. The test also
+the recogniser's doing, so it has a floor and not a number. A cell the
+recogniser did not return, a name or a unit, is read a second time from a
+crop of the picture (`SecondLookTests`); since then the practice sheet reads
+22 of 22 as a scan and the five layouts 120 of 131. The test also
 fails when the folder holds a PDF the tool did not draw, which is what keeps
 a real report out of it.
 

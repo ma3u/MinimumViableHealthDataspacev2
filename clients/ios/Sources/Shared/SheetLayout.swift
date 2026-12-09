@@ -75,6 +75,56 @@ public enum SheetLayout {
     public let reference: String
   }
 
+  /// A cell of a row the recogniser returned nothing for, or nothing that can
+  /// be used: the name of a result that has its range beside it, or the unit
+  /// of a row that has its name and its result.
+  ///
+  /// Measured on the synthetic practice sheet at 200 dpi (2026-12-09): the
+  /// page as a whole came back without 5 of its 22 names, `Hämatokrit [%]`
+  /// among them, while every result and every range was read. On the five
+  /// other synthetic layouts it was the unit: `%`, `fl` and `U/l` are the
+  /// shortest pieces on a sheet and the first to go. A crop of the one cell,
+  /// enlarged, read them, in about 40 ms each. So the reading says where
+  /// such a cell is, and whoever holds the picture looks there again
+  /// (`VisionDocumentReader.secondLook`).
+  ///
+  /// The result's own cell is not on this list. A number is the one thing on
+  /// a lab sheet that nothing can check, and an empty result cell is as
+  /// often a test that was not run as a number that was not read.
+  public struct Gap: Sendable, Equatable {
+    public enum Kind: String, Sendable, Equatable {
+      case name
+      case unit
+    }
+    public let kind: Kind
+    /// The cell on the page as it was photographed: its column from gutter
+    /// to gutter, the line and half a line above and below it.
+    public let region: SourceRegion
+    /// The same line over the column only as far as its read pieces reach.
+    /// A piece of two letters, `fl`, is found in a crop that is mostly its
+    /// own and not in one that is mostly white.
+    public let narrow: SourceRegion
+    /// The middle of the line at the middle of `region`, and its height.
+    public let lineMidY: Double
+    public let lineHeight: Double
+    /// The page's turn, so a piece found at another x can be placed on the
+    /// line or off it.
+    public let skew: Double
+
+    /// Whether a piece stands on the gap's own line. The crop is taller than
+    /// the line, and what it catches of the rows above and below is a
+    /// neighbour's cell, half of it cut away.
+    public func holds(_ found: SourceRegion) -> Bool {
+      let expected = lineMidY + skew * (found.midX - region.midX)
+      return abs(found.midY - expected) <= 0.6 * lineHeight
+    }
+
+    /// Whether a piece lies inside the cell, side to side.
+    public func contains(_ found: SourceRegion) -> Bool {
+      found.x >= region.x - 0.004 && found.maxX <= region.maxX + 0.004
+    }
+  }
+
   public struct Reading: Sendable, Equatable {
     public let columns: [Column]
     public let values: [RawLabValue]
@@ -90,6 +140,9 @@ public enum SheetLayout {
     public let rowCount: Int
     /// The page's skew as it was measured, in y per unit of x.
     public let skew: Double
+    /// Cells to look at again: a name that was not read beside its result, a
+    /// unit that was not read or is none the dictionary knows.
+    public let gaps: [Gap]
   }
 
   // MARK: - Geometry
@@ -341,11 +394,27 @@ public enum SheetLayout {
     let unit: String?
   }
 
+  /// A unit as it was read, and as it was printed when the recogniser made
+  /// one of its usual mistakes with a small L: the thin last letter gone,
+  /// `U/` and `G/`; the slash and the letter read as one Cyrillic letter,
+  /// `UЛ`; a capital I in its place, `umoI/L`. A spelling from here is used
+  /// only when the dictionary knows it, and the one that was read comes
+  /// first, so `IU/l` stays what it is.
+  static func unitSpellings(_ raw: String) -> [String] {
+    var out = [raw]
+    if raw.hasSuffix("/") { out.append(raw + "l") }
+    if raw.hasSuffix("Л") { out.append(String(raw.dropLast()) + "/l") }
+    if raw.contains("I") { out.append(raw.replacingOccurrences(of: "I", with: "l")) }
+    return out
+  }
+
   /// A result cell: a number, with a comparator before it and a unit or the
   /// laboratory's flag after it (or a plus before it), or nil when the cell
   /// holds anything else.
   static func valueCell(_ raw: String) -> ValueCell? {
-    var text = raw.trimmingCharacters(in: .whitespaces)
+    // A flag the recogniser returned as its Cyrillic twin, `6,8 Н`, is the
+    // laboratory's H all the same.
+    var text = Analytes.foldHomoglyphs(raw).trimmingCharacters(in: .whitespaces)
       .replacingOccurrences(of: "≤", with: "<=")
       .replacingOccurrences(of: "≥", with: ">=")
     guard !text.isEmpty, !startsWithInterval(text) else { return nil }
@@ -706,6 +775,36 @@ public enum SheetLayout {
         return isUnitNotSpecimen(bracket.inside)
       }.count >= quorum
 
+    // A cell of the table on the page as it was photographed: its column
+    // out to the gutters beside it, at the height its line has there.
+    var gaps: [Gap] = []
+    func gap(_ kind: Gap.Kind, band: Int, on lineBox: Box, page: Int) -> Gap? {
+      let left =
+        band > 0
+        ? (bands[band - 1].upperBound + bands[band].lowerBound) / 2
+        : bands[band].lowerBound - 0.02
+      let right =
+        band + 1 < bands.count ? bands[band + 1].lowerBound - 0.004 : bands[band].upperBound + 0.02
+      let height = max(lineBox.height, line)
+      let midY = lineBox.midY + slope * (left + right) / 2
+      let pad = 0.5 * height + abs(slope) * (right - left) / 2
+      let shift = slope * aspect * aspect * midY
+      let minX = max(0, left - shift)
+      let maxX = min(1, right - shift)
+      let minY = max(0, midY - height / 2 - pad)
+      let maxY = min(1, midY + height / 2 + pad)
+      guard maxX > minX, maxY > minY else { return nil }
+      let narrowMinX = max(minX, bands[band].lowerBound - 0.015 - shift)
+      let narrowMaxX = min(maxX, bands[band].upperBound + 0.015 - shift)
+      return Gap(
+        kind: kind,
+        region: SourceRegion(page: page, x: minX, y: minY, width: maxX - minX, height: maxY - minY),
+        narrow: SourceRegion(
+          page: page, x: narrowMinX, y: minY, width: max(0, narrowMaxX - narrowMinX),
+          height: maxY - minY),
+        lineMidY: midY, lineHeight: height, skew: slope)
+    }
+
     // The rows, top to bottom.
     var values: [RawLabValue] = []
     var unread: [String] = []
@@ -817,11 +916,18 @@ public enum SheetLayout {
       // A thin last letter is the first thing a recogniser loses: `G/`,
       // `U/`. The litre is tried in its place, and kept only when the
       // dictionary knows this name in that unit.
-      let spellings = places.flatMap { $0.hasSuffix("/") ? [$0, $0 + "l"] : [$0] }
+      let spellings = places.flatMap(unitSpellings)
       let unit =
         spellings.first { Analytes.normaliseUnit($0) != nil && codes(name, unit: $0) }
         ?? places.first { Analytes.normaliseUnit($0) != nil }
         ?? ([unitColumn, value.unit ?? ""].first { !$0.isEmpty })
+      // A unit column, and for this row nothing in it the dictionary knows
+      // as a unit: not read, or read as `UA` for `U/l`. Worth a second look.
+      if let unitBand, !spellings.contains(where: { Analytes.normaliseUnit($0) != nil }),
+        let again = gap(.unit, band: unitBand, on: row.box, page: fragments[row.labels[0]].region.page)
+      {
+        gaps.append(again)
+      }
       guard let unit else {
         if nameKnown { unread.append(what) }
         continue
@@ -857,6 +963,12 @@ public enum SheetLayout {
       unread.append("\(text(range))  \(text(index))")
       used.insert(index)
       used.insert(range)
+
+      if let again = gap(
+        .name, band: labelBand, on: boxes[index], page: fragments[index].region.page)
+      {
+        gaps.append(again)
+      }
     }
 
     // What the table used is the header, every piece standing in one of its
@@ -879,6 +991,6 @@ public enum SheetLayout {
     }
     return Reading(
       columns: columns, values: values, unread: unread, leftovers: leftovers,
-      rangesAlone: rangesAlone, rowCount: rows.count, skew: slope)
+      rangesAlone: rangesAlone, rowCount: rows.count, skew: slope, gaps: gaps)
   }
 }
