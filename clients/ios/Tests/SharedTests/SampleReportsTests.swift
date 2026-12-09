@@ -36,11 +36,16 @@ struct SampleReportsTests {
   ]
 
   /// Rows a scan must read exactly, of the rows the sheet prints. Measured
-  /// on macOS 27.2 on 2026-12-08: 18 of 29, 14 of 20, 8 of 16, 23 of 40 and
-  /// 20 of 26. The floors leave room for another system's recogniser.
+  /// on macOS 27.2 on 2026-12-09, with the cells that were not read looked
+  /// at a second time (`SecondLookTests`): 28 of 29, 17 of 20, 13 of 16, 38
+  /// of 40 and 24 of 26. Before that, on 2026-12-08: 18, 14, 8, 23 and 20;
+  /// what was missing was mostly a row whose unit, `%`, `fl` or `U/l`, the
+  /// recogniser had not returned. What is still missing is the dictionary's
+  /// (fT3, fT4, English names) or a range it misread, not a cell. The floors
+  /// leave room for another system's recogniser.
   static let scanFloor = [
-    "classic-lab-report": 14, "unit-first-report": 11, "cumulative-report": 6,
-    "two-page-report": 18, "english-report": 16,
+    "classic-lab-report": 25, "unit-first-report": 15, "cumulative-report": 11,
+    "two-page-report": 34, "english-report": 21,
   ]
 
   static let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
