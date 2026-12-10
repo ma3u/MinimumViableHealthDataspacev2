@@ -161,9 +161,32 @@ public enum PageExtraction {
     var result = LabLineParser.extract(rows: rows, source: source)
     let leftovers = VisionDocumentReader.readingOrder(orphans)
     if !leftovers.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      result = result.merging(LabLineParser.extract(leftovers, source: source))
+      result = result.merging(
+        outsideTheTable(LabLineParser.extract(leftovers, source: source), beside: result))
     }
     return result
+  }
+
+  /// What the grammar read outside the table, without the tests the table
+  /// already gave a result for.
+  ///
+  /// A table prints a test once. Text beside it that names the same test is
+  /// that row read a second time, from pieces the table did not need, or a
+  /// remark about it, and whatever number stands next to it there is not a
+  /// second result. Measured on a published blood count (2026-12-09): the
+  /// table read `Mean Platelet Volume  7.9  fL  7.5-11.0`, and the line left
+  /// over, `Mean Platelet Volume  fL  7.5-11.0  15. An 'H' in this column`,
+  /// gave the same test the value 15 from the number of a legend. While the
+  /// name was unknown to the dictionary both were offered for review; once
+  /// it was known, both were coded.
+  static func outsideTheTable(_ outside: ExtractionResult, beside table: ExtractionResult)
+    -> ExtractionResult
+  {
+    let inTable = Set(table.coded.map(\.coding.codeKey))
+    guard !inTable.isEmpty else { return outside }
+    return ExtractionResult(
+      coded: outside.coded.filter { !inTable.contains($0.coding.codeKey) },
+      unmapped: outside.unmapped, suspiciousLines: outside.suspiciousLines, source: outside.source)
   }
 
   /// The table read from its geometry, and the grammar over the text the
@@ -182,7 +205,8 @@ public enum PageExtraction {
       source: source)
     let rest = VisionDocumentReader.readingOrder(sheet.leftovers)
     if !rest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      result = result.merging(LabLineParser.extract(rest, source: source))
+      result = result.merging(
+        outsideTheTable(LabLineParser.extract(rest, source: source), beside: result))
     }
     return result
   }

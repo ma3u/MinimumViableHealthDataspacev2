@@ -40,11 +40,16 @@ struct SampleReportsTests {
   /// at a second time (`SecondLookTests`): 28 of 29, 17 of 20, 13 of 16, 38
   /// of 40 and 24 of 26. Before that, on 2026-12-08: 18, 14, 8, 23 and 20;
   /// what was missing was mostly a row whose unit, `%`, `fl` or `U/l`, the
-  /// recogniser had not returned. What is still missing is the dictionary's
-  /// (fT3, fT4, English names) or a range it misread, not a cell. The floors
-  /// leave room for another system's recogniser.
+  /// recogniser had not returned. What is still missing is a range the
+  /// recogniser misread, its last digit returned as another glyph (`74-9ął`
+  /// for `74 - 99`) or the range returned twice: the row's value, unit and
+  /// code are right and it is not exact. It is not the dictionary's: the six
+  /// rows it did not know until 2026-12-09 (fT3, fT4, four English names)
+  /// counted as exact while they were refused, and count as exact now that
+  /// they are coded. The cumulative sheet reads 14 since the eGFR unit may
+  /// end in any glyph. The floors leave room for another system's recogniser.
   static let scanFloor = [
-    "classic-lab-report": 25, "unit-first-report": 15, "cumulative-report": 11,
+    "classic-lab-report": 25, "unit-first-report": 15, "cumulative-report": 12,
     "two-page-report": 34, "english-report": 21,
   ]
 
@@ -116,15 +121,23 @@ struct SampleReportsTests {
     #expect(result.extraction.suspiciousLines.contains { $0.contains("Vitamin B12") })
   }
 
-  @Test("a name the dictionary does not know is offered for review, with its result and range")
-  func unknownNames() async throws {
+  /// Until 2026-12-09 these six rows were offered for review: the dictionary
+  /// had no `fT3` and `fT4` and no English name for the other four. What an
+  /// unknown name does is `LabLineParserTests`' to say.
+  @Test("the names the dictionary learned are coded, each by the unit its sheet prints")
+  func learnedNames() async throws {
     let (german, _) = try await Self.read("unit-first-report", scan: false)
-    #expect(Set(german.extraction.unmapped.map(\.raw.label)) == ["fT3", "fT4"])
-    #expect(german.extraction.unmapped.first { $0.raw.label == "fT3" }?.raw.value == 3.1)
+    #expect(german.extraction.unmapped.isEmpty)
+    #expect(german.extraction.coded.first { $0.coding.loinc == "3051-0" }?.raw.value == 3.1)
+    #expect(german.extraction.coded.first { $0.coding.loinc == "3024-7" }?.raw.value == 1.2)
     let (english, _) = try await Self.read("english-report", scan: false)
-    #expect(
-      Set(english.extraction.unmapped.map(\.raw.label))
-        == ["Sodium", "Potassium", "Creatinine", "Cholesterol"])
+    #expect(english.extraction.unmapped.isEmpty)
+    let expected: [(String, Double)] = [
+      ("2951-2", 140), ("2823-3", 4.4), ("14682-9", 82), ("14647-2", 5.6),
+    ]
+    for (loinc, value) in expected {
+      #expect(english.extraction.coded.first { $0.coding.loinc == loinc }?.raw.value == value)
+    }
   }
 
   @Test("a flag beside a result is not part of it, and a result below the limit keeps its sign")

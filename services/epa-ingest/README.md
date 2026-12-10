@@ -113,6 +113,12 @@ transferrin and its saturation, cortisol, albumin, bilirubin, total protein, LDH
 German SI-unit report adds on top (calcium and albumin-corrected calcium, iron, alkaline
 phosphatase, amylase, lipase, IgG, non-HDL cholesterol, estimated average glucose), plus the
 trace elements and vitamins a German check-up panel prints (magnesium, copper, zinc, folate).
+Added from the scan measurements of 2026-12-09 (#1404): free T3 and free T4, chloride,
+phosphate (which Austrian sheets print as `Phosphor`), cholinesterase, thrombin time and urea
+nitrogen (`BUN`, kept apart from urea), and the English names of what the table already coded
+(`Sodium`, `Potassium`, `Creatinine`, `Cholesterol`, `Triglycerides`, `Platelet Count`, the red
+cell indices spelled out). Still refused, because no code was verified for them: `Normotest`,
+segmented and band neutrophils as their own lines, and a troponin T that is not high-sensitivity.
 
 Units follow what laboratories print rather than one convention: `Gpt/l` and `Tpt/l` for cell
 counts, `fmol` for a molar MCH, `µkat/l` for enzyme activity, `µU/ml` for TSH, `l/l` for a

@@ -139,15 +139,17 @@
     },
     {
       "label": "fT3",
+      "loinc": "3051-0",
       "referenceText": "2,0 - 4,4",
-      "refused": true,
+      "refused": false,
       "unit": "pg/ml",
       "value": 3.1
     },
     {
       "label": "fT4",
+      "loinc": "3024-7",
       "referenceText": "0,9 - 1,7",
-      "refused": true,
+      "refused": false,
       "unit": "ng/dl",
       "value": 1.2
     },

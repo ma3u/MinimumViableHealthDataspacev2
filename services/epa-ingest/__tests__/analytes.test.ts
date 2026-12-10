@@ -542,6 +542,8 @@ describe("what nineteen real scans taught (2026-10-04)", () => {
       "mimin/1.73m",
       "ml/min/1,73m²",
       "ml/min/1.73m2",
+      // The superscript read as a Cyrillic letter, on a scanned sheet.
+      "ml/min/1,73mг",
     ]) {
       expect(normaliseUnit(unit)).toBe("mL/min/{1.73_m2}");
     }
@@ -556,5 +558,98 @@ describe("what nineteen real scans taught (2026-10-04)", () => {
     expect(dropStrayLeading("ig/dl")).toBeNull();
     // A real unit is never touched.
     expect(normaliseUnit("iu/l")).toBe("[IU]/L");
+  });
+});
+
+describe("the gaps the scan measurements of 2026-12-09 found", () => {
+  const loinc = (label: string, unit: string) => {
+    const hit = lookupAnalyte(label, unit);
+    return hit.status === "ok" ? hit.coding.loincNumber : hit.status;
+  };
+
+  it("codes the free thyroid hormones by mass and by moles", () => {
+    expect(loinc("fT3", "pg/ml")).toBe("3051-0");
+    expect(loinc("fT3", "ng/l")).toBe("3051-0");
+    expect(loinc("freies T3", "pmol/l")).toBe("14928-6");
+    expect(loinc("fT4", "ng/dl")).toBe("3024-7");
+    expect(loinc("FT4", "pmol/l")).toBe("14920-3");
+    // A total T3 or T4 is another measurement and is not in the table.
+    expect(loinc("T3", "ng/ml")).toBe("unknown-analyte");
+    expect(loinc("T4", "µg/dl")).toBe("unknown-analyte");
+  });
+
+  it("codes chloride, phosphate, cholinesterase and thrombin time", () => {
+    expect(loinc("Chlorid", "mmol/l")).toBe("2075-0");
+    expect(loinc("Chloride", "mmol/l")).toBe("2075-0");
+    expect(loinc("Phosphor", "mmol/l")).toBe("14879-1");
+    expect(loinc("Phosphat", "mg/dl")).toBe("2777-1");
+    expect(loinc("Cholinesterase", "U/l")).toBe("2098-2");
+    expect(loinc("CHE", "kU/l")).toBe("2098-2");
+    expect(loinc("Thrombinzeit", "sec")).toBe("3243-3");
+    // The enzyme that shares a word with phosphate keeps its own code.
+    expect(loinc("Alk. Phosphatase", "U/l")).toBe("6768-6");
+  });
+
+  it("keeps urea nitrogen apart from urea", () => {
+    expect(loinc("BUN", "mg/dl")).toBe("3094-0");
+    expect(loinc("Harnstoff-N", "mmol/l")).toBe("14937-7");
+    expect(loinc("Harnstoff", "mg/dl")).toBe("3091-6");
+    expect(loinc("Urea", "mmol/L")).toBe("22664-7");
+  });
+
+  it("knows the English names of what it already coded", () => {
+    expect(loinc("Sodium", "mmol/L")).toBe("2951-2");
+    expect(loinc("Potassium", "mmol/L")).toBe("2823-3");
+    expect(loinc("Creatinine", "µmol/L")).toBe("14682-9");
+    expect(loinc("Cholesterol", "mmol/L")).toBe("14647-2");
+    expect(loinc("HDL Cholesterol", "mmol/L")).toBe(
+      loinc("HDL-Cholesterin", "mmol/l"),
+    );
+    expect(loinc("Triglycerides", "mmol/L")).toBe(
+      loinc("Triglyceride", "mmol/l"),
+    );
+    expect(loinc("Platelet Count", "10^9/L")).toBe("777-3");
+    expect(loinc("Mean Cell Volume (MCV)", "fL")).toBe("787-2");
+    expect(loinc("Mean Cell Hb Conc (MCHC)", "g/dL")).toBe("786-4");
+    expect(loinc("Neutrophil (Neut)", "%")).toBe("770-8");
+    expect(loinc("Thyroidea Stimulierendes Hormo", "µIU/ml")).toBe("3016-3");
+  });
+
+  it("reads a power of ten with a leading x", () => {
+    for (const unit of ["x10^9/L", "X109/L", "xE9/L", "x10E9/L"]) {
+      expect(normaliseUnit(unit)).toBe("10*9/L");
+    }
+    for (const unit of ["x10^12/L", "X1012/L", "xE12/L"]) {
+      expect(normaliseUnit(unit)).toBe("10*12/L");
+    }
+    expect(normaliseUnit("kU/l")).toBe("kU/L");
+  });
+
+  it("reads g/l on a cell count as giga per litre, and only there", () => {
+    // An Austrian sheet prints its blood count in `g/l`, lower case.
+    const leukocytes = lookupAnalyte("Leukozyten", "g/l");
+    expect(leukocytes.status).toBe("ok");
+    if (leukocytes.status === "ok") {
+      expect(leukocytes.coding.loincNumber).toBe("6690-2");
+      // The unit stored is the one meant, never a gram per litre.
+      expect(leukocytes.ucum).toBe("10*9/L");
+      expect(leukocytes.coding.ucum).toBe("10*9/L");
+    }
+    expect(loinc("Thrombozyten", "g/l")).toBe("777-3");
+    expect(loinc("Segmentkernige", "g/l")).toBe("751-8");
+    expect(loinc("Lymphozyten", "g/l")).toBe("731-0");
+    // The unit itself is untouched: a gram per litre everywhere else.
+    expect(normaliseUnit("g/l")).toBe("g/L");
+    const haemoglobin = lookupAnalyte("Hämoglobin", "g/l");
+    expect(haemoglobin.status === "ok" && haemoglobin.ucum).toBe("g/L");
+    const mchc = lookupAnalyte("MCHC", "g/l");
+    expect(mchc.status === "ok" && mchc.ucum).toBe("g/L");
+    // Red cells are counted in tera, and `g/l` is not that.
+    expect(loinc("Erythrozyten", "g/l")).toBe("unit-mismatch");
+  });
+
+  it("still refuses a name it has no verified code for", () => {
+    expect(loinc("Normotest", "%")).toBe("unknown-analyte");
+    expect(loinc("Band neutrophils", "10^9/L")).toBe("unknown-analyte");
   });
 });
