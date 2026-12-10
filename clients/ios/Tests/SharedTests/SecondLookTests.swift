@@ -230,6 +230,89 @@ struct SecondLookTests {
     #expect(VisionDocumentReader.kept([printed], for: gap, among: joined) == joined)
   }
 
+  // MARK: - A range read with its last number cut
+
+  /// The page with unit column, its Hämoglobin range `13,5 - 17,5` read as
+  /// the scans of 2026-12-09 read such cells: the last digit as other glyphs.
+  static func withGarbledRange(_ garbled: String) throws -> (
+    page: [Fragment], printed: Fragment, garbled: Fragment
+  ) {
+    let page = Self.withUnitColumn(turned: 1.0)
+    let printed = try #require(page.first { $0.text == "13,5 - 17,5" })
+    let wrong = Fragment(text: garbled, region: printed.region)
+    return (page.map { $0 == printed ? wrong : $0 }, printed, wrong)
+  }
+
+  @Test(
+    "a range whose limits cannot be read is a gap, on the range's own line",
+    arguments: ["13,5 - 1ął", "13,5 - 17,ł", "13,5 - 17,5 C.5 - 6.0"])
+  func rangeGap(garbled: String) throws {
+    let (page, printed, _) = try Self.withGarbledRange(garbled)
+    let reading = try #require(SheetLayout.read(page))
+    #expect(reading.values.count == SheetLayoutTests.panel.count)
+    let row = try #require(reading.values.first { $0.label == "Hämoglobin" })
+    #expect(row.referenceText == garbled)
+    let gap = try #require(reading.gaps.first)
+    #expect(reading.gaps.map(\.kind) == [.range])
+    #expect(gap.holds(printed.region))
+    #expect(gap.contains(printed.region))
+    // A coded row with no limits until it is read again.
+    let coded = Self.read(page).coded.first { $0.coding.loinc == "718-7" }
+    #expect(coded?.raw.value == 14.1)
+    #expect(coded?.raw.referenceLow == nil && coded?.raw.referenceHigh == nil)
+  }
+
+  @Test("the range found in its cell gives the row its limits back")
+  func rangeFound() throws {
+    let (page, printed, wrong) = try Self.withGarbledRange("13,5 - 1ął")
+    let gap = try #require(SheetLayout.read(page)?.gaps.first)
+    let second = VisionDocumentReader.kept([printed], for: gap, among: page)
+    #expect(!second.contains(wrong))
+    #expect(second.count == page.count)
+    #expect(SheetLayout.read(second)?.gaps.isEmpty == true)
+    let coded = Self.read(second).coded.first { $0.coding.loinc == "718-7" }
+    #expect(coded?.raw.referenceLow == 13.5)
+    #expect(coded?.raw.referenceHigh == 17.5)
+    #expect(coded?.raw.value == 14.1)
+  }
+
+  /// The second reading may finish what the first one cut, never change it.
+  @Test(
+    "a second reading of a range is kept only when it completes the first",
+    arguments: [
+      ("13,5 - 17,5", "13,5 - 1ął", true), ("74 - 99", "74-9ął", true), ("35 - 50", "35 - 5ął", true),
+      ("3,5 - 5,1", "3,5 - 5,ł", true), ("< 75", "< 75 <15", true),
+      ("2.20 - 2.60", "2.20 - 2.60 C.20 - 6.00.", true),
+      // Another first number, another last number, another form, still cut.
+      ("70 - 99", "74-9ął", false), ("74 - 89", "74-9ął", false), ("< 74", "74-9ął", false),
+      ("74 - 9ął", "74-9ął", false), ("> 75", "< 75 <15", false),
+      // A first reading that was legible needs no second.
+      ("74 - 99", "74 - 99", false),
+    ])
+  func completes(again: String, first: String, kept: Bool) {
+    #expect(VisionDocumentReader.completes(again, first) == kept)
+  }
+
+  @Test("a range that does not complete the first reading leaves the cell as it was")
+  func rangeLeftAlone() throws {
+    let (page, printed, _) = try Self.withGarbledRange("13,5 - 1ął")
+    let gap = try #require(SheetLayout.read(page)?.gaps.first)
+    let other = DocumentReconciler.TextFragment(text: "12,0 - 16,0", region: printed.region)
+    #expect(VisionDocumentReader.kept([other], for: gap, among: page) == page)
+    // Nor is a result taken for a range: the value cell is never a gap.
+    let value = try #require(page.first { $0.text == "14,1" })
+    #expect(!gap.contains(value.region))
+  }
+
+  @Test("a range cell is looked at five times, narrow crop first")
+  func rangeAttempts() throws {
+    let (page, _, _) = try Self.withGarbledRange("13,5 - 1ął")
+    let gap = try #require(SheetLayout.read(page)?.gaps.first)
+    let crops = VisionDocumentReader.attempts(at: gap, imageHeight: 2338)
+    #expect(crops.count == 5)
+    #expect(crops.first?.0 == gap.narrow)
+  }
+
   @Test("a name is looked for twice, a unit five times, narrow crop first")
   func attempts() throws {
     let page = Self.withUnitColumn()

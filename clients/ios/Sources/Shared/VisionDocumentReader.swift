@@ -245,7 +245,7 @@ public enum VisionDocumentReader {
     switch gap.kind {
     case .name:
       out = [(gap.region, fitted(gap.region)), (gap.region, other(gap.region))]
-    case .unit:
+    case .unit, .range:
       let narrow = gap.narrow
       let line = SourceRegion(
         page: narrow.page, x: narrow.x, y: narrow.y + narrow.height / 8, width: narrow.width,
@@ -272,6 +272,12 @@ public enum VisionDocumentReader {
   ///   place of what the first reading had in that cell and could not use,
   ///   `UA` for `U/l`; a piece that reaches into another column is left
   ///   alone, and so is the cell.
+  /// - A **range** is added only when it completes the one the first reading
+  ///   cut short (`completes`): its limits can be read (`limitsAreLegible`),
+  ///   its first number is the first reading's, and its last begins with the
+  ///   digits the first reading had there. `74-9ął` becomes `74 - 99`, never
+  ///   `74 - 89` or `70 - 99`. It then takes the place of the cell's pieces,
+  ///   on the same terms as a unit.
   static func kept(
     _ found: [DocumentReconciler.TextFragment], for gap: SheetLayout.Gap,
     among fragments: [DocumentReconciler.TextFragment]
@@ -306,9 +312,49 @@ public enum VisionDocumentReader {
         else { continue }
         for index in inTheWay.reversed() { current.remove(at: index) }
         current.append(piece)
+      case .range:
+        let inTheWay = current.indices.filter { overlaps(current[$0].region, piece.region) }
+        let before = inTheWay.sorted { current[$0].region.x < current[$1].region.x }
+          .map { current[$0].text }.joined(separator: " ")
+        guard !inTheWay.isEmpty, completes(piece.text, before),
+          inTheWay.allSatisfy({ gap.contains(current[$0].region) && gap.holds(current[$0].region) })
+        else { continue }
+        for index in inTheWay.reversed() { current.remove(at: index) }
+        current.append(piece)
       }
     }
     return current
+  }
+
+  /// True when `again` is `first` with what the recogniser cut off put back:
+  /// a range whose limits can be read, of the same form (an interval or the
+  /// same bound), with the same first number, and a last number that begins
+  /// with the digits `first` had there.
+  static func completes(_ again: String, _ first: String) -> Bool {
+    guard LabLineParser.limitsAreLegible(again),
+      LabLineParser.limitsAreLegible(first) == false
+    else { return false }
+    let range = LabLineParser.parseReferenceRange(again)
+    let was = LabLineParser.parseReferenceRange(first)
+    // The same form: an interval stays one, a bound stays the same bound.
+    guard range.low != nil || range.high != nil,
+      (range.low == nil) == (was.low == nil), (range.high == nil) == (was.high == nil)
+    else { return false }
+    func numbers(_ text: String) -> [String] {
+      text.matches(of: /\d[\d.,]*/).map {
+        String($0.output).replacingOccurrences(of: ",", with: ".")
+          .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+      }
+    }
+    let new = numbers(again)
+    let old = numbers(first)
+    guard let newFirst = new.first, let oldFirst = old.first, newFirst == oldFirst else {
+      return false
+    }
+    // A bound has one number, and it is the same.
+    if new.count == 1 { return true }
+    guard old.count >= 2, !old[1].isEmpty else { return false }
+    return new[1].hasPrefix(old[1])
   }
 
   /// How many fragments carry a digit: the measure of a reading's yield.
