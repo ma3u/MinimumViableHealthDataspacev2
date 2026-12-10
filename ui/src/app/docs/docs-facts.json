@@ -1544,6 +1544,12 @@
       "file": "ADR-109-a-lab-table-is-read-by-its-columns.md",
       "title": "A lab table is read by its columns, and the page decides between two readers",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-110",
+      "file": "ADR-110-a-workspace-starts-on-a-sealed-prebuilt-store.md",
+      "title": "A workspace starts on a sealed, prebuilt Neo4j store",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1645,7 +1651,7 @@
     "/docs/developer/api": "2026-12-07",
     "/docs/developer/reference": "2026-12-07",
     "/docs/developer/[slug]": "2026-12-09",
-    "/docs/architecture": "2026-12-08",
+    "/docs/architecture": "2026-12-10",
     "/docs/security": "2026-12-09",
     "/docs/security/[slug]": "2026-12-09",
     "/docs/klarbefund": "2026-12-09",

@@ -49,6 +49,7 @@ function fakeWorkspace() {
     emptyWorkspace: vi.fn().mockResolvedValue(0),
     applyFile: vi.fn().mockResolvedValue(3),
     countPatients: vi.fn().mockResolvedValue(0),
+    countKeyed: vi.fn().mockResolvedValue(0),
     recordAttestation: vi.fn(async (a: SpeAttestationRecord) => {
       attestations.push(a);
     }),
@@ -90,8 +91,11 @@ describe("unlock and ingest", () => {
       patients: 2,
       nodes: 4,
       relationships: 2,
+      from: "extract",
     });
     expect(ws.writeExtract).toHaveBeenCalledOnce();
+    // No store came with the extract: nothing is counted to look for one.
+    expect(ws.countKeyed).not.toHaveBeenCalled();
     expect(vi.mocked(ws.applyFile).mock.calls.map((c) => c[0])).toEqual([
       "/repo/neo4j/init-schema.cypher",
       "/repo/neo4j/register-fhir-dataset-hdcatap-spe2.cypher",

@@ -11,7 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import neo4j, { type Driver } from "neo4j-driver";
-import { newExtractKey, seal } from "./crypto.js";
+import { newExtractKey, readHeader, seal } from "./crypto.js";
 import { parseJsonl, toJsonl, type ExtractHeader } from "./extract.js";
 import { exportExtract, recordPermit } from "./hub.js";
 import {
@@ -36,6 +36,14 @@ import { settleBoltTls, speCaFromEnv } from "./bolt-tls.js";
 import { keyPath, speByNumber, tlsKeyPath } from "./spes.js";
 import { provisionTlsKey } from "./tls-key.js";
 import { createGateway, gatewayFromEnv, neo4jStore } from "./gateway.js";
+import {
+  buildStore,
+  unpackStore,
+  type BuiltStore,
+  type StoreFacts,
+  type StoreRecord,
+} from "./store.js";
+import { neo4jEngineFromEnv } from "./store-engine.js";
 
 // ---------------------------------------------------------------------------
 // spe-loader: one image, the subcommands of ADR-068's extract and workspace
@@ -51,7 +59,9 @@ const USAGE = `spe-loader <command> [options]
   export  --spe <1|2> [--out <file.jsonl>]           hub graph to a plain extract (for inspection)
   encrypt --in <file.jsonl> --out <file.enc>         seal it under a new key and put the key into Trustee
   extract --spe <1|2> --out <file.enc> [--record-permit]
-                                                     export + encrypt in memory: no plaintext on disk
+          [--store-out <store.enc>]                  export + encrypt in memory: no plaintext on disk;
+                                                     --store-out also seals a prebuilt Neo4j store of it under
+                                                     the same key (ADR-110; only in the store builder image)
   tls-key --spe <1|2> --fqdn <name> --csr-out <file.csr> [--rekey]
                                                      a new Bolt TLS key into Trustee (default/spe-<n>/tls-key),
                                                      only its signing request out; kept when <file.csr> exists
@@ -59,6 +69,9 @@ const USAGE = `spe-loader <command> [options]
           [--bolt-tls <dir> --bolt-cert <public.crt>]
                                                      also fetch the TLS key and write Neo4j's Bolt directory;
                                                      no key: a throwaway one and no data (ADR-105)
+          [--store-in <store.enc> --store-dir <dir>] also lay the prebuilt store into Neo4j's data directory
+                                                     <dir> (ADR-110); absent, not this extract's or not this
+                                                     Neo4j's (SPE_STORE_NEO4J_IMAGE): the extract is loaded
           [--loader-tls <dir>]                       also the Bolt trusted directory (the SPE CA from
                                                      SPE_BOLT_CLIENT_CA, this boot's loader certificate) and
                                                      the loader's client key in <dir> (ADR-106)
@@ -76,7 +89,10 @@ Exit codes: 0 done, 1 error, 2 a database or Trustee did not answer, 3 the key w
 
 const env = (name: string, fallback = ""): string =>
   process.env[name] ?? fallback;
-const log = (msg: string) => process.stderr.write(`[spe-loader] ${msg}\n`);
+// With the time: `az container logs` has none, and on 2026-12-10 that left
+// how long a load takes to be worked out from the hub's audit sync.
+const log = (msg: string) =>
+  process.stderr.write(`[spe-loader] ${new Date().toISOString()} ${msg}\n`);
 
 function cypherDir(): string {
   const configured = process.env.SPE_CYPHER_DIR;
@@ -197,16 +213,30 @@ async function sealAndStore(
   plaintext: Buffer,
   header: ExtractHeader,
   n: 1 | 2,
-): Promise<Buffer> {
+  built?: BuiltStore,
+): Promise<{ envelope: Buffer; storeEnvelope: Buffer | null }> {
   const key = newExtractKey();
   try {
-    const envelope = seal(plaintext, key, {
+    const meta = {
       speId: header.speId,
       permitId: header.permitId,
       keyPath: keyPath(n),
       policyHash: header.policyHash,
       createdAt: header.createdAt,
-    });
+    };
+    const envelope = seal(plaintext, key, meta);
+    // ADR-110: the same key, and the extract's digest in the store's header,
+    // so a store is only ever opened beside the extract it was built from.
+    const storeEnvelope = built
+      ? seal(built.archive, key, {
+          ...meta,
+          content: "neo4j-store",
+          store: {
+            ...built.facts,
+            extractSha256: readHeader(envelope).header.plaintextSha256,
+          },
+        })
+      : null;
     const admin = kbsAdmin({
       url: trusteeUrl(),
       adminTokenFile: adminToken(),
@@ -219,9 +249,32 @@ async function sealAndStore(
         n,
       )} (not written anywhere else)`,
     );
-    return envelope;
+    return { envelope, storeEnvelope };
   } finally {
     key.fill(0);
+  }
+}
+
+/** The opened store into Neo4j's data directory; a failure leaves it empty. */
+function layDownStore(
+  store: { archive: Buffer; facts: StoreFacts },
+  dir: string,
+  record: StoreRecord | undefined,
+): StoreRecord {
+  try {
+    const laid = unpackStore(store.archive, dir);
+    log(
+      `prebuilt store laid into ${dir}: ${laid.files} files, ${laid.bytes} bytes (Neo4j ${store.facts.neo4jVersion})`,
+    );
+    return { laidDown: true, facts: store.facts };
+  } catch (err) {
+    const reason = `the store could not be laid down: ${
+      (err as Error).message
+    }`;
+    log(`${reason}; the extract is loaded instead`);
+    return { ...record, laidDown: false, facts: undefined, reason };
+  } finally {
+    store.archive.fill(0);
   }
 }
 
@@ -251,6 +304,9 @@ async function main(): Promise<number> {
       "bolt-cert": { type: "string" },
       "loader-tls": { type: "string" },
       gateway: { type: "string" },
+      "store-out": { type: "string" },
+      "store-in": { type: "string" },
+      "store-dir": { type: "string" },
     },
     allowPositionals: false,
   });
@@ -387,11 +443,33 @@ async function main(): Promise<number> {
           return 0;
         }
         if (!values.out) throw new Error("extract needs --out <file.enc>");
-        const envelope = await sealAndStore(jsonl, h, spe.n);
+        // ADR-110: built before any key exists, so a build that fails leaves
+        // the key Trustee holds, and the workspaces that use it, alone.
+        const storeOut = values["store-out"] as string | undefined;
+        const built = storeOut
+          ? await buildStore(extract, {
+              engine: neo4jEngineFromEnv(process.env, log),
+              spe,
+              cypherDir: cypherDir(),
+              log,
+            })
+          : undefined;
+        const { envelope, storeEnvelope } = await sealAndStore(
+          jsonl,
+          h,
+          spe.n,
+          built,
+        );
         writeFileSync(values.out as string, envelope);
         log(
           `sealed extract written to ${values.out} (${envelope.length} bytes)`,
         );
+        if (storeOut && storeEnvelope) {
+          writeFileSync(storeOut, storeEnvelope);
+          log(
+            `sealed store written to ${storeOut} (${storeEnvelope.length} bytes)`,
+          );
+        }
         if (values["record-permit"] && hash) {
           const w = hub.session({ database: "neo4j" });
           await recordPermit(w, {
@@ -417,7 +495,7 @@ async function main(): Promise<number> {
       const n = speByNumber(header.speId).n;
       writeFileSync(
         values.out as string,
-        await sealAndStore(plaintext, header, n),
+        (await sealAndStore(plaintext, header, n)).envelope,
       );
       log(`sealed ${header.speId}'s extract to ${values.out}`);
       return 0;
@@ -467,6 +545,18 @@ async function main(): Promise<number> {
           }
         : undefined;
       const envelope = readFileSync(values.in as string);
+      // ADR-110: a prebuilt store beside the extract, for a workspace whose
+      // Neo4j data directory this container can write (the ACI group).
+      const storeIn = values["store-in"] as string | undefined;
+      const storeDir = values["store-dir"] as string | undefined;
+      if (Boolean(storeIn) !== Boolean(storeDir))
+        throw new Error("--store-in and --store-dir go together");
+      if (storeIn && command !== "unlock")
+        throw new Error("--store-in is for unlock (the ACI init container)");
+      const storeEnvelope =
+        storeIn && existsSync(storeIn) ? readFileSync(storeIn) : undefined;
+      if (storeIn && !storeEnvelope)
+        log(`no prebuilt store at ${storeIn}; the extract is loaded instead`);
       const platform = inspectPlatform(process.env, log);
       const kbs = kbsClient({
         url: trusteeUrl(),
@@ -483,6 +573,8 @@ async function main(): Promise<number> {
           // ADR-105: the Bolt key in the same session, only for a workspace
           // that serves Bolt with TLS (ACI); compose speaks plain Bolt.
           ...(boltDir ? { tlsKeyPath: tlsKeyPath(spe.n) } : {}),
+          storeEnvelope,
+          neo4jImage: process.env.SPE_STORE_NEO4J_IMAGE,
           log,
         });
       } finally {
@@ -500,6 +592,20 @@ async function main(): Promise<number> {
           outcome: settled.outcome,
           plaintext: settled.plaintext,
           tlsKey: null,
+          // No Bolt key, no data: in either form.
+          store: settled.plaintext ? result.store : null,
+        };
+      }
+      if (result.store && storeDir && result.plaintext) {
+        result.outcome.store = layDownStore(
+          result.store,
+          storeDir,
+          result.outcome.store,
+        );
+      } else if (result.outcome.store?.facts && !result.plaintext) {
+        result.outcome.store = {
+          laidDown: false,
+          reason: "no data without the key",
         };
       }
       const a = result.outcome.attestation;

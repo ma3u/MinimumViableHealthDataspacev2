@@ -259,6 +259,7 @@ export SPE_PERMIT_ID="hdab-medreg-spe-2026-001"
 export SPE_PULL_IDENTITY="id-mvhd-spe-pull"           # AcrPull for the groups
 export SPE_LOADER_REPO="mvhd-spe-loader"               # in ACR_NAME
 export KBS_CLIENT_ACI_REPO="kbs-client-aci"
+export SPE_STORE_BUILDER_REPO="mvhd-spe-store-builder" # the loader in the workspaces' Neo4j image (ADR-110)
 export TRUSTEE_VERSION="v0.22.0"
 export TRUSTEE_COMMIT="512fed65642015b849f38fb13bfdec7806639987"
 # Trustee, operated as if by MedReg DE (the access body; ADR-068 "Not decided

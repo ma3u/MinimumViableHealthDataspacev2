@@ -5,6 +5,7 @@ import {
   randomBytes,
 } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
+import type { StoreFacts } from "./store.js";
 
 // ---------------------------------------------------------------------------
 // The sealed extract: AES-256-GCM under a key per permit (ADR-068, #774)
@@ -36,6 +37,10 @@ export interface EnvelopeHeader {
   createdAt: string;
   /** SHA-256 of the gzipped plaintext, so a load can say what it opened. */
   plaintextSha256: string;
+  /** Absent on an extract; "neo4j-store" on a prebuilt store (ADR-110). */
+  content?: "neo4j-store";
+  /** What the store holds and which extract and Neo4j image it belongs to. */
+  store?: StoreFacts;
 }
 
 export class ExtractKeyError extends Error {

@@ -8,12 +8,14 @@ import {
 } from "./attestation.js";
 import { boltTlsKeyPem } from "./bolt-tls.js";
 import { ExtractKeyError, open, readHeader } from "./crypto.js";
-import { parseJsonl, type Extract } from "./extract.js";
+import { parseJsonl, readExtractHeader, type Extract } from "./extract.js";
 import { KbsError, type Kbs } from "./kbs.js";
 import type { SpeDefinition } from "./spes.js";
+import { openStore, type StoreFacts, type StoreRecord } from "./store.js";
 import {
   applyCypherFile,
   assertWorkspace,
+  countKeyed,
   countPatients,
   currentLoadId,
   emptyWorkspace,
@@ -65,11 +67,17 @@ export interface UnlockOutcome {
    * Trustee released it, or why not. Never the key itself.
    */
   tlsKey?: { path: string; releasedAt?: string; reason?: string };
+  /** The prebuilt store (ADR-110): laid down, or why the extract is loaded instead. */
+  store?: StoreRecord;
 }
 
 export interface UnlockDeps {
   kbs: Kbs;
   spe: SpeDefinition;
+  /** The sealed prebuilt store that came with the extract, if any (ADR-110). */
+  storeEnvelope?: Buffer;
+  /** The Neo4j image this workspace runs; a store of another image is not used. */
+  neo4jImage?: string;
   /**
    * default/spe-<n>/tls-key (tlsKeyPath): fetched with the same token as the
    * extract key, once Trustee released that one. Unset, it is not asked for.
@@ -132,6 +140,8 @@ export async function unlock(
   plaintext: Buffer | null;
   /** PKCS#8 PEM of the Bolt server key, when tlsKeyPath was given and released. */
   tlsKey: Buffer | null;
+  /** The opened store's files and facts; null when the extract is loaded instead. */
+  store?: { archive: Buffer; facts: StoreFacts } | null;
 }> {
   const now = deps.now ?? (() => new Date());
   const log = deps.log ?? (() => undefined);
@@ -214,6 +224,20 @@ export async function unlock(
   if (tls?.record.reason) log(`no Bolt TLS key: ${tls.record.reason}`);
   try {
     const { plaintext } = open(envelope, key);
+    // The store is opened with the same key and only after the extract was:
+    // it is another form of the same data, never a way around the key.
+    const opened = deps.storeEnvelope
+      ? openStore(deps.storeEnvelope, key, header, deps.neo4jImage)
+      : null;
+    if (opened && !opened.archive)
+      log(`no prebuilt store: ${opened.reason}; the extract is loaded instead`);
+    const storeFields = opened
+      ? {
+          store: opened.archive
+            ? { laidDown: false, facts: opened.facts }
+            : { laidDown: false, reason: opened.reason },
+        }
+      : {};
     return {
       outcome: {
         ...base,
@@ -222,9 +246,11 @@ export async function unlock(
         attestedAt,
         keyReleasedAt,
         ...tlsFields,
+        ...storeFields,
       },
       plaintext,
       tlsKey: tls?.pem ?? null,
+      store: opened?.archive ? opened : null,
     };
   } catch (err) {
     const reason =
@@ -259,6 +285,7 @@ export interface WorkspacePort {
   emptyWorkspace(): Promise<number>;
   applyFile(path: string): Promise<number>;
   countPatients(): Promise<number>;
+  countKeyed(): Promise<number>;
   recordAttestation(a: SpeAttestationRecord): Promise<void>;
   recordEvents(events: SpeEventRecord[]): Promise<void>;
 }
@@ -271,6 +298,7 @@ export function sessionWorkspace(session: Session): WorkspacePort {
     emptyWorkspace: () => emptyWorkspace(session),
     applyFile: (p) => applyCypherFile(session, p),
     countPatients: () => countPatients(session),
+    countKeyed: () => countKeyed(session),
     recordAttestation: (a) => recordAttestation(session, a),
     recordEvents: (e) => recordEvents(session, e),
   };
@@ -288,7 +316,14 @@ export interface IngestDeps {
 }
 
 export type IngestResult =
-  | { status: "ready"; patients: number; nodes: number; relationships: number }
+  | {
+      status: "ready";
+      patients: number;
+      nodes: number;
+      relationships: number;
+      /** How the data got in: written from the extract, or the prebuilt store. */
+      from: "extract" | "store";
+    }
   | { status: "refused"; reason: string; removed: number }
   | { status: "unchanged" };
 
@@ -435,13 +470,53 @@ export async function ingest(
   await ws.recordAttestation(record);
   await ws.recordEvents(events);
 
-  const extract = parseJsonl(plaintext.toString("utf8"));
-  if (
-    extract.header.speId !== deps.spe.id ||
-    extract.header.permitId !== outcome.permitId
-  ) {
+  const text = plaintext.toString("utf8");
+  const header = readExtractHeader(text);
+  if (header.speId !== deps.spe.id || header.permitId !== outcome.permitId) {
     throw new Error("the extract's own header does not match its envelope");
   }
+
+  // ADR-110: spe-unlock laid a prebuilt store into Neo4j's data directory.
+  // It is taken for the load only if Neo4j now holds what the store's sealed
+  // header says; otherwise the extract is written as it always was.
+  const store = outcome.store?.laidDown ? outcome.store.facts : undefined;
+  if (store) {
+    const keyed = await ws.countKeyed();
+    const patients = await ws.countPatients();
+    if (
+      keyed === store.keyed &&
+      patients === store.patients &&
+      store.extractCreatedAt === header.createdAt
+    ) {
+      await ws.recordAttestation({ ...record, status: "ready", patients });
+      await ws.recordEvents([
+        event("spe.workspace_loaded", now().toISOString(), "success", {
+          patients,
+          nodes: store.nodes,
+          relationships: store.relationships,
+          extractCreatedAt: header.createdAt,
+          from: "store",
+          neo4jVersion: store.neo4jVersion,
+        }),
+      ]);
+      log(
+        `ready from the prebuilt store: ${patients} patients (${store.nodes} nodes, ${store.relationships} relationships)`,
+      );
+      return {
+        status: "ready",
+        patients,
+        nodes: store.nodes,
+        relationships: store.relationships,
+        from: "store",
+      };
+    }
+    log(
+      `the prebuilt store does not hold what its header says (${keyed} of ${store.keyed} nodes, ${patients} of ${store.patients} patients); loading the extract instead`,
+    );
+    if (keyed > 0) await ws.emptyWorkspace();
+  }
+
+  const extract = parseJsonl(text);
   const written = await ws.writeExtract(extract);
   await ws.applyFile(join(deps.cypherDir, "init-schema.cypher"));
   await ws.applyFile(
@@ -455,10 +530,11 @@ export async function ingest(
       nodes: written.nodes,
       relationships: written.relationships,
       extractCreatedAt: extract.header.createdAt,
+      from: "extract",
     }),
   ]);
   log(
     `loaded ${patients} patients (${written.nodes} nodes, ${written.relationships} relationships)`,
   );
-  return { status: "ready", patients, ...written };
+  return { status: "ready", patients, ...written, from: "extract" };
 }
