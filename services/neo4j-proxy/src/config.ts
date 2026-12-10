@@ -54,8 +54,10 @@ const int = (name: string, fallback: number) =>
 // The workspaces are connected in the background, never before the proxy
 // listens (ADR-069): each try gives up after SPE_CONNECT_TIMEOUT_MS, and the
 // proxy tries again for as long as it runs, 15 s apart at first, doubling up
-// to SPE_CONNECT_MAX_INTERVAL_MS. A workspace that stops answering later is
-// reconnected by the driver itself.
+// to SPE_CONNECT_MAX_INTERVAL_MS. A status read that asks for a workspace not
+// reached yet ends the wait at once (Nudge in db.ts), so a workspace someone
+// waits for is not found a minute late. A workspace that stops answering
+// later is reconnected by the driver itself.
 export const SPE_CONNECT_TIMEOUT_MS = int("SPE_CONNECT_TIMEOUT_MS", 5000);
 export const SPE_CONNECT_INTERVAL_MS = int("SPE_CONNECT_INTERVAL_MS", 15000);
 export const SPE_CONNECT_MAX_INTERVAL_MS = int(

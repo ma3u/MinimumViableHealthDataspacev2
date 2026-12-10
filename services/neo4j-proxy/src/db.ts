@@ -138,6 +138,8 @@ export interface SpeConnection {
   timeoutMs?: number;
   /** Injected by tests; a real wait otherwise. */
   sleep?: (ms: number) => Promise<void>;
+  /** Ends the wait between two tries early when someone asks for the workspace. */
+  nudge?: Nudge;
   onConnected?: (address: string | undefined, attempt: number) => void;
   /** Called once, on the first failure: logs follow state changes, not tries. */
   onFirstFailure?: (err: unknown) => void;
@@ -150,6 +152,50 @@ const wait = (ms: number) =>
   new Promise<void>((resolve) => {
     setTimeout(resolve, ms).unref();
   });
+
+/**
+ * Cuts the wait between two connection tries short.
+ *
+ * The tries back off to a minute apart, which is right for a workspace that
+ * is stopped for the night and wrong for one that is starting while someone
+ * watches: on 2026-12-10 Neo4j in SPE-1 answered at 05:50:12 and the proxy,
+ * 60 s into its third wait, connected at 05:51:03. A status read that finds a
+ * configured workspace without a driver calls now(): the next try runs at
+ * once and the back-off starts over, so a workspace being waited for is tried
+ * as often as it is asked for, and one nobody asks for as rarely as before.
+ */
+export class Nudge {
+  private end: (() => void) | undefined;
+
+  /** Ends the wait in progress; with none in progress it does nothing. */
+  now(): void {
+    this.end?.();
+  }
+
+  /** Resolves true when nudged, false when the time ran out. */
+  wait(ms: number, sleep: (ms: number) => Promise<void>): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const finish = (nudged: boolean) => {
+        if (this.end !== ended) return;
+        this.end = undefined;
+        resolve(nudged);
+      };
+      const ended = () => finish(true);
+      this.end = ended;
+      void sleep(ms).then(() => finish(false));
+    });
+  }
+}
+
+const nudges: Record<"SPE-1" | "SPE-2", Nudge> = {
+  "SPE-1": new Nudge(),
+  "SPE-2": new Nudge(),
+};
+
+/** The nudge of one workspace's connect loop (index.ts hands it to connectSpe). */
+export function speNudge(id: "SPE-1" | "SPE-2"): Nudge {
+  return nudges[id];
+}
 
 /**
  * Connects an SPE workspace and keeps trying while it does not answer yet.
@@ -185,8 +231,12 @@ export async function connectSpe(
         .then(() => d.close())
         .catch(() => undefined);
       if (attempt < c.attempts) {
-        await sleep(interval);
-        if (c.maxIntervalMs) interval = Math.min(interval * 2, c.maxIntervalMs);
+        const nudged = c.nudge
+          ? await c.nudge.wait(interval, sleep)
+          : (await sleep(interval), false);
+        if (nudged) interval = c.intervalMs;
+        else if (c.maxIntervalMs)
+          interval = Math.min(interval * 2, c.maxIntervalMs);
       }
     }
   }

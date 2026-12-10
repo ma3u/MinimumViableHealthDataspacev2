@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { Driver } from "neo4j-driver";
-import { connectSpe2, getSpeDrivers, setSpe2Driver } from "../src/db.js";
+import { connectSpe2, getSpeDrivers, Nudge, setSpe2Driver } from "../src/db.js";
 
 function fakeDriver(
   answers: boolean,
@@ -124,5 +124,53 @@ describe("connectSpe2", () => {
     });
     expect(ok).toBe(false);
     expect(hung.close).toHaveBeenCalled();
+  });
+
+  // 2026-12-10: Neo4j in SPE-1 answered at 05:50:12 and the proxy, a minute
+  // into its third wait, connected at 05:51:03.
+  it("tries at once when nudged, and starts the back-off over", async () => {
+    const nudge = new Nudge();
+    const waits: number[] = [];
+    // The first two waits run out; the third is cut short by a status read.
+    const sleep = (ms: number) => {
+      waits.push(ms);
+      if (waits.length < 3) return Promise.resolve();
+      if (waits.length === 3) queueMicrotask(() => nudge.now());
+      return waits.length === 3
+        ? new Promise<void>(() => undefined)
+        : Promise.resolve();
+    };
+    const ok = await connectSpe2({
+      create: () => fakeDriver(false) as unknown as Driver,
+      attempts: 5,
+      intervalMs: 15000,
+      maxIntervalMs: 60000,
+      sleep,
+      nudge,
+    });
+    expect(ok).toBe(false);
+    // 60 s was never slept through, and the wait after the nudge is 15 s again.
+    expect(waits).toEqual([15000, 30000, 60000, 15000]);
+  });
+
+  it("a nudge with no wait in progress does nothing, and a late timer ends no later wait", async () => {
+    const nudge = new Nudge();
+    nudge.now();
+    let endFirst: () => void = () => undefined;
+    const first = nudge.wait(
+      1000,
+      () => new Promise<void>((resolve) => (endFirst = resolve)),
+    );
+    nudge.now();
+    expect(await first).toBe(true);
+    const second = nudge.wait(1000, () => new Promise<void>(() => undefined));
+    endFirst(); // the first wait's timer fires late
+    const state = await Promise.race([
+      second.then(() => "ended"),
+      new Promise((resolve) => setTimeout(() => resolve("waiting"), 20)),
+    ]);
+    expect(state).toBe("waiting");
+    nudge.now();
+    expect(await second).toBe(true);
   });
 });
