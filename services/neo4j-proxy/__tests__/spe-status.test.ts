@@ -90,9 +90,8 @@ vi.mock("../src/audit-chain.js", async (importOriginal) => ({
 }));
 
 const { app, main } = await import("../src/index.js");
-const { setSpe2Driver, getSpeDrivers, workspaceDriverOptions } = await import(
-  "../src/db.js"
-);
+const { setSpe2Driver, getSpeDrivers, speNudge, workspaceDriverOptions } =
+  await import("../src/db.js");
 const {
   noteSpeQueried,
   resetSpeActivity,
@@ -732,6 +731,30 @@ describe("start on demand and the idle stop (ADR-072)", () => {
       status: "unreachable",
     });
     expect(res.body.spes[0].status).toBe("ready");
+  });
+
+  // 2026-12-10: the proxy sat out a 60 s wait while SPE-1 already answered.
+  it("has the connect loop try at once when a workspace it has not reached is asked for", async () => {
+    spe1.run.mockResolvedValue(
+      statusResult(speAttestation("SPE-1", "load-1"), 108, []),
+    );
+    setSpe2Driver(null);
+    const nudged = vi.spyOn(speNudge("SPE-2"), "now");
+    try {
+      const res = await request.get("/spe/status");
+      expect(res.body.spes[1]).toMatchObject({
+        id: "SPE-2",
+        status: "unreachable",
+      });
+      expect(nudged).toHaveBeenCalledOnce();
+
+      // One the caller knows is stopped is not tried: nothing is there to answer.
+      nudged.mockClear();
+      await request.get("/spe/status?skip=SPE-2");
+      expect(nudged).not.toHaveBeenCalled();
+    } finally {
+      nudged.mockRestore();
+    }
   });
 
   it("records when the federated statistics asked each workspace", async () => {
