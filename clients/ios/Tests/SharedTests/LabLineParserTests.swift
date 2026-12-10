@@ -75,6 +75,44 @@ struct ReferenceRangeTests {
   func freeText() {
     #expect(LabLineParser.parseReferenceRange("siehe Vorbefund") == .init())
   }
+
+  /// What the recogniser returned for range cells of the synthetic sample
+  /// reports drawn as scans (2026-12-09), and two more of the same kind. The
+  /// parser reads the beginning and took `74-9ął` for 74 to 9.
+  @Test(
+    "a range the recogniser cut or ran on carries no limits",
+    arguments: [
+      "74-9ął", "74 - 9ęśł", "35 - 5ął", "3,5 - 5,ł", "3,5 - 5,zł", "30 - 40ąśł", "60 - 120ął",
+      "< 75 <15", "2.20 - 2.60 C.20 - 6.00.", "12 - 41 U/L 10 - 35", "99 - 74", "3,5 - 5,1.", "3,5 - 5,",
+    ])
+  func garbled(text: String) {
+    #expect(!LabLineParser.limitsAreLegible(text))
+  }
+
+  @Test(
+    "a range as laboratories print it keeps its limits",
+    arguments: [
+      "3,5 - 5,1", "< 200", "> 40", "0,70 - 1,20 mg/dl", "<5,0mg/l", "< 116 mg/dl", "4.0-10.0 x10^9/L",
+      "3.5 - 5.1*", "35-50 g/L", "0.00 – 0.00", "197 bis 771", ": 33-36", "40 - 59 %", "<0.7",
+      "3,5-5,1 *W", "(3,5 - 5,1)", "< 5,0 (Erw.)", "70-99mg/dl", "≤ 5", "150000 - 400000",
+      "Erw. < 5,0 mg/l", "neg.",
+    ])
+  func legible(text: String) {
+    #expect(LabLineParser.limitsAreLegible(text))
+  }
+
+  @Test("a row whose range is garbled keeps its value, its code and the range as read")
+  func garbledRow() {
+    let row = LabLineParser.extract("Glukose 101 mg/dl 74-9ął", source: .ocrTranscribed).coded.first
+    #expect(row?.raw.value == 101)
+    #expect(row?.coding.loinc != nil)
+    #expect(row?.raw.referenceLow == nil)
+    #expect(row?.raw.referenceHigh == nil)
+    #expect(row?.raw.referenceText == "74-9ął")
+    let clean = LabLineParser.extract("Glukose 101 mg/dl 74 - 99", source: .ocrTranscribed).coded.first
+    #expect(clean?.raw.referenceLow == 74)
+    #expect(clean?.raw.referenceHigh == 99)
+  }
 }
 
 @Suite("Line parsing")

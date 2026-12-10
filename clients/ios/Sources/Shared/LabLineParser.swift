@@ -109,6 +109,72 @@ public enum LabLineParser {
     return ReferenceRange()
   }
 
+  /// True when the limits `parseReferenceRange` reads out of a printed
+  /// range can be shown as that range's limits.
+  ///
+  /// The parser reads the beginning of the text and leaves the rest, which is
+  /// right for `3,5 - 5,1 mmol/l` and wrong for what a recogniser makes of a
+  /// small cell. Measured on the synthetic sample reports drawn as scans
+  /// (2026-12-09): `74 - 99` came back as `74-9ął`, `3,5 - 5,1` as
+  /// `3,5 - 5,ł`, `35 - 50` as `35 - 5ął`, and seven rows showed a high limit
+  /// that was a digit short, Albumin 35 to 5. A range whose last number is cut
+  /// short cannot be told from one that is not, so the limits of a printed
+  /// range are kept only when:
+  ///
+  /// - nothing but a unit the dictionary knows, or a footnote star, is glued
+  ///   to the last number read (`9ął` is not a unit);
+  /// - no second range or bound follows (`< 75 <15`, `2.20 - 2.60 C.20 - 6.00`:
+  ///   two readings of a cell, or the next row's range read into this one);
+  /// - the low limit is not above the high one;
+  /// - no number ends in a separator or mixes comma and point (`5,1.` is
+  ///   parsed as 51).
+  ///
+  /// Otherwise the row keeps its value and its code, and the range is shown as
+  /// it was read (`referenceText`), for the person holding the paper to read.
+  /// Nothing is guessed.
+  public static func limitsAreLegible(_ raw: String) -> Bool {
+    let range = parseReferenceRange(raw)
+    guard range.low != nil || range.high != nil else { return true }
+    if let low = range.low, let high = range.high, low > high { return false }
+    var t = withoutLegendMarker(raw)
+      .replacingOccurrences(of: "≤", with: "<")
+      .replacingOccurrences(of: "≥", with: ">")
+    t = t.filter { !"()[]".contains($0) }
+    // Where the last number the parser read ends.
+    let read =
+      #"(?:\d[\d.,]*\s*(?:-|–|—|bis)\s*|(?:<=?|>=?|bis|kleiner|groesser|größer)\s*)(\d[\d.,]*)"#
+    guard let regex = try? NSRegularExpression(pattern: read, options: [.caseInsensitive]),
+      let match = regex.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)),
+      let end = Range(match.range(at: 1), in: t)?.upperBound
+    else { return true }
+    // A number the recogniser cut or ran on: `5,` or `5,1.` (read as 51).
+    let numbers = (0..<match.numberOfRanges).compactMap { Range(match.range(at: $0), in: t) }
+      .flatMap { t[$0].matches(of: /\d[\d.,]*/).map { String($0.output) } }
+    for number in numbers {
+      if number.last == "," || number.last == "." { return false }
+      if number.contains(",") && number.contains(".") { return false }
+    }
+    let rest = t[end...]
+    // What is glued to the number, up to the next space.
+    let glued = String(rest.prefix { !$0.isWhitespace }).trimmingCharacters(in: CharacterSet(charactersIn: "*"))
+    if !glued.isEmpty, Analytes.normaliseUnit(glued) == nil { return false }
+    let after = String(rest.dropFirst(rest.prefix { !$0.isWhitespace }.count))
+    let another = #"(?:[<>]=?\s*\d)|(?:\d[\d.,]*\s*(?:-|–|—|bis)\s*\d)"#
+    return firstMatch(another, in: after, caseInsensitive: true) == nil
+  }
+
+  /// The row with no limits where its printed range does not carry them
+  /// (`limitsAreLegible`). The printed text stays.
+  static func withLegibleLimits(_ raw: RawLabValue) -> RawLabValue {
+    guard raw.referenceLow != nil || raw.referenceHigh != nil, let printed = raw.referenceText,
+      !limitsAreLegible(printed)
+    else { return raw }
+    return RawLabValue(
+      label: raw.label, value: raw.value, unitRaw: raw.unitRaw, comparator: raw.comparator,
+      referenceText: raw.referenceText, line: raw.line, lineNumber: raw.lineNumber,
+      region: raw.region)
+  }
+
   /// The reference column as printed, or nil when there is none.
   ///
   /// Mirrors `printedReference` in `services/epa-ingest/src/parse-lab.ts`.
@@ -1292,7 +1358,7 @@ public enum LabLineParser {
     var coded: [CodedLabValue] = []
     var unmapped: [UnmappedLabValue] = []
 
-    for raw in parsed.values {
+    for raw in parsed.values.map(withLegibleLimits) {
       guard Analytes.normaliseUnit(raw.unitRaw) != nil else {
         unmapped.append(UnmappedLabValue(raw: raw, reason: .unknownUnit))
         continue
