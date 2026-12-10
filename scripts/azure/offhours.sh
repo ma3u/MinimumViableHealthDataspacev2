@@ -34,11 +34,13 @@
 # Holds (stop skipped):
 #   KEEP_UP_DATES          Berlin dates, space separated (below, in the repo)
 #   live-demo-hold-until   tag on the app mvhd-ui, an ISO instant (UTC). The
-#                          Azure job can read it, and Container Apps
-#                          Contributor can write it (runbook live-demo-off-hours.md):
-#                          az resource update -g rg-mvhd-dev -n mvhd-ui \
-#                            --resource-type Microsoft.App/containerApps \
-#                            --set tags.live-demo-hold-until=2026-10-10T22:00Z
+#                          Azure job can read it. Write it through the tags
+#                          API (runbook live-demo-off-hours.md); az resource
+#                          update fails on the app's Key Vault secrets:
+#                          az tag update --operation Merge \
+#                            --tags live-demo-hold-until=2026-10-10T22:00Z \
+#                            --resource-id "$(az containerapp show -n mvhd-ui \
+#                              -g rg-mvhd-dev --query id -o tsv)"
 #   LIVE_DEMO_HOLD_UNTIL   the same as an environment variable (the workflow
 #                          passes its repository variable; the job cannot read
 #                          that, so a hold for the job is the tag)

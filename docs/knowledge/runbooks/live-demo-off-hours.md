@@ -70,12 +70,26 @@ cd ui && LIVE_DEMO_OFFLINE=true npm run dev   # every page shows the notice
 
 ```bash
 # Until when, in UTC. Every scheduled stop before this instant is skipped.
-# The tag on mvhd-ui holds the Azure job and the workflow; Container Apps
-# Contributor is enough to set it.
-az resource update -g rg-mvhd-dev -n mvhd-ui --resource-type Microsoft.App/containerApps \
-  --set tags.live-demo-hold-until=2026-10-10T22:00Z -o none
+# The tag on mvhd-ui holds the Azure job and the workflow.
+az tag update --operation Merge --tags live-demo-hold-until=2026-10-10T22:00Z \
+  --resource-id "$(az containerapp show -n mvhd-ui -g rg-mvhd-dev --query id -o tsv)" -o none
 az containerapp show -n mvhd-ui -g rg-mvhd-dev --query 'tags."live-demo-hold-until"' -o tsv
 ```
+
+Set the tag through the tags API, as above, and not with `az resource update
+--set tags...`: that command reads the whole app and writes it back, and the
+write fails on the app's Key Vault secrets (`ContainerAppSecretInvalid`:
+"value or keyVaultUrl and identity should be provided"). `az tag update`
+touches nothing but the tags and makes no new revision. It needs
+`Microsoft.Resources/tags/write`, which the Container Apps Contributor role
+does not list, so activate the project owner role in PIM first. Run this way
+on 2026-12-10.
+
+The same tag holds the SPE idle stop (ADR-072): while it lies in the future,
+`mvhd-spe-idle-stop` logs `held until ... : no idle stop` and leaves both
+workspaces running. For a demo day, set it to the evening stop
+(`19:00Z` in winter, `18:00Z` in summer) and start the workspaces; the evening
+stop then runs as usual.
 
 The repository variable `LIVE_DEMO_HOLD_UNTIL` still holds the workflow, but
 **not the Azure job**, which cannot read GitHub variables: use the tag.
@@ -122,8 +136,8 @@ put it in.
 ### 5. When you are done
 
 ```bash
-az resource update -g rg-mvhd-dev -n mvhd-ui --resource-type Microsoft.App/containerApps \
-  --remove tags.live-demo-hold-until -o none
+az tag update --operation Delete --tags live-demo-hold-until \
+  --resource-id "$(az containerapp show -n mvhd-ui -g rg-mvhd-dev --query id -o tsv)" -o none
 gh workflow run aca-schedule.yml -f action=stop
 ```
 
