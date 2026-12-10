@@ -279,6 +279,8 @@ describe("the workspace template (ADR-105)", () => {
     );
     expect(dockerfile).toMatch(/^FROM \$\{NEO4J_IMAGE\}$/m);
     expect(dockerfile).toMatch(/SPE_STORE_NEO4J_IMAGE=\$\{NEO4J_IMAGE\}/);
+    // Not root: the last USER is the loader's own, as in its image.
+    expect(dockerfile.match(/^USER .+$/gm)?.at(-1)).toBe("USER 1000:7474");
   });
 
   it("writes the key as uid 1000 with Neo4j's group 7474, set in the image: ACI refuses a securityContext other than privileged", () => {

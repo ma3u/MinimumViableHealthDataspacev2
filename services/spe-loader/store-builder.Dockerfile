@@ -19,10 +19,8 @@ FROM ${LOADER_IMAGE} AS loader
 # hadolint ignore=DL3006
 FROM ${NEO4J_IMAGE}
 ARG NEO4J_IMAGE
-# Root, as the Neo4j image starts: its entrypoint drops to the neo4j user for
-# the database, and the loader reads the files once that has stopped.
-# hadolint ignore=DL3002
-USER root
+# Root only to install; the image ends as the loader's own user (below).
+USER 0:0
 # kbs-client puts the extract's key into Trustee over TLS.
 # hadolint ignore=DL3008
 RUN apt-get update && \
@@ -37,4 +35,9 @@ RUN ln -s /app/dist/cli.js /usr/local/bin/spe-loader && \
 ENV NODE_ENV=production \
     SPE_STORE_NEO4J_IMAGE=${NEO4J_IMAGE}
 WORKDIR /app
+# The loader's user and Neo4j's group, as in the loader image. The Neo4j image
+# takes any user (its directories are world-writable, its entrypoint only
+# drops privileges when it starts as root), so Neo4j and the loader that
+# reads its files afterwards are one user and nothing here runs as root.
+USER 1000:7474
 ENTRYPOINT ["spe-loader"]
