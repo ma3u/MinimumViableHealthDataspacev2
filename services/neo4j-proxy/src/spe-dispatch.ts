@@ -181,6 +181,46 @@ export function postFederatedRun(
   });
 }
 
+const PARAM_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/**
+ * A query as a gateway can run it. The gateway takes JSON, and JSON has no
+ * integer: a driver Integer (`neo4j.int(10)`) serialised as the map
+ * `{low, high}`, and the workspace refused `LIMIT $limit` with a map, so
+ * every template with a limit answered 502 over a gateway while it worked
+ * over Bolt (2026-12-10, "What are the top 10 conditions?"). A plain number
+ * would not do either: the driver in the workspace sends a JSON number as a
+ * float, and LIMIT refuses 10.0.
+ *
+ * So an Integer travels as a number, and the Cypher reads it back as one:
+ * `$limit` becomes `toInteger($limit)`. Only parameters that were Integers
+ * are wrapped; a plain number was a float over Bolt and stays one.
+ */
+export function forGateway(
+  cypher: string,
+  params: Record<string, unknown>,
+): { cypher: string; params: Record<string, unknown> } {
+  const out: Record<string, unknown> = {};
+  let text = cypher;
+  for (const [name, value] of Object.entries(params)) {
+    if (!neo4j.isInt(value)) {
+      out[name] = value;
+      continue;
+    }
+    if (!neo4j.integer.inSafeRange(value))
+      throw new GatewayError(
+        null,
+        `parameter ${name} is an integer a gateway cannot be sent`,
+      );
+    out[name] = neo4j.integer.toNumber(value);
+    if (PARAM_NAME.test(name))
+      text = text
+        .split(new RegExp(`\\$${name}(?![A-Za-z0-9_])`))
+        .join(`toInteger($${name})`);
+  }
+  return { cypher: text, params: out };
+}
+
 /**
  * Asks one SPE. Rows carry `_source`. Throws when the SPE did not answer, or
  * when it is a workspace that may not be asked over Bolt and has no gateway.
@@ -192,12 +232,13 @@ export async function askSpe(
 ): Promise<SpeAnswer> {
   const route = routeOf(spe, c);
   if (route === "gateway") {
+    const wire = forGateway(q.cypher, q.params);
     const answer = await postFederatedRun(
       c.gatewayUrls[spe.label] as string,
       {
         federationQueryId: q.federationQueryId,
-        cypher: q.cypher,
-        params: q.params,
+        cypher: wire.cypher,
+        params: wire.params,
         minK: q.minK,
         permitId: q.permitId,
         scope: { art71Exception: q.scope?.art71Exception === true },
