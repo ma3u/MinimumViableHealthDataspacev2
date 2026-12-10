@@ -164,6 +164,14 @@ export async function countPatients(session: Session): Promise<number> {
   return neo4j.integer.toNumber(res.records[0]?.get("c") ?? 0);
 }
 
+/** Nodes that came from an extract: what a prebuilt store is checked by. */
+export async function countKeyed(session: Session): Promise<number> {
+  const res = await session.run(
+    `MATCH (n) WHERE n.${KEY} IS NOT NULL RETURN count(n) AS c`,
+  );
+  return neo4j.integer.toNumber(res.records[0]?.get("c") ?? 0);
+}
+
 export interface SpeAttestationRecord {
   speId: string;
   holder: string;

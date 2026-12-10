@@ -3,6 +3,31 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-10: a Neo4j started by another program in its own image, three things it does not say
+
+Found while building the prebuilt store of
+[ADR-110](ADRs/ADR-110-a-workspace-starts-on-a-sealed-prebuilt-store.md), where
+`spe-loader` starts Neo4j inside the Neo4j image
+(`services/spe-loader/src/store-engine.ts`):
+
+- **Every `NEO4J_*` variable is a setting.** The image's entrypoint writes each
+  one into `neo4j.conf`, and Neo4j 5 refuses to start on a setting it does not
+  know. A job that has `NEO4J_URI` and `NEO4J_PASSWORD` for the hub's graph
+  must not hand them on. But `NEO4J_HOME`, `NEO4J_EDITION`, `NEO4J_SHA256` and
+  `NEO4J_TARBALL` are the image's own, and without `NEO4J_HOME` it does not
+  start either.
+- **`/data` is not empty in the image.** It ships with empty `databases/` and
+  `transactions/` directories, so "is this an empty Neo4j" means "no file
+  anywhere", not "no entry".
+- **A load leaves three times the database in transaction logs.** 89 MB of
+  logs beside a 35 MB database, until the builder ran with
+  `db.tx_log.rotation.size=4m` and `db.tx_log.rotation.retention_policy=keep_none`:
+  1.5 MB. The store Neo4j starts on later needs only the last checkpoint.
+
+And one of Node's: `mkdirSync(dir, { mode })` and `writeFileSync(file, { mode })`
+are cut by the umask. Files another user's group must write (Neo4j is uid 7474
+with group 7474; the init container is 1000:7474) need an explicit `chmodSync`.
+
 ## 2026-11-26: a gating EEHRxF profile can fail every resource with CI green
 
 `epa-medication-request-de` (gematik ePA, published, so gating) failed all 27
