@@ -95,6 +95,9 @@ public enum SheetLayout {
     public enum Kind: String, Sendable, Equatable {
       case name
       case unit
+      /// A range cell read with its last number cut or run on, `74-9ął`,
+      /// whose limits are not shown (`LabLineParser.limitsAreLegible`).
+      case range
     }
     public let kind: Kind
     /// The cell on the page as it was photographed: its column from gutter
@@ -141,7 +144,8 @@ public enum SheetLayout {
     /// The page's skew as it was measured, in y per unit of x.
     public let skew: Double
     /// Cells to look at again: a name that was not read beside its result, a
-    /// unit that was not read or is none the dictionary knows.
+    /// unit that was not read or is none the dictionary knows, a range whose
+    /// limits cannot be read out of what came back.
     public let gaps: [Gap]
   }
 
@@ -948,6 +952,15 @@ public enum SheetLayout {
           referenceLow: reference.low, referenceHigh: reference.high,
           referenceText: LabLineParser.printedReference(referenceText),
           line: sourceLine, lineNumber: position + 1, region: region))
+
+      // A range the recogniser cut or ran on gives the row no limits. Its
+      // cell is read again, on the line the range was read from.
+      if let referenceBand, !referenceText.isEmpty,
+        !LabLineParser.limitsAreLegible(referenceText), let first = referenceRegion.first,
+        let again = gap(.range, band: referenceBand, on: boxes[first], page: fragments[first].region.page)
+      {
+        gaps.append(again)
+      }
     }
 
     // A result with its range and no name beside it: the recogniser lost
