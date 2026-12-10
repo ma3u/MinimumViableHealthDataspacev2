@@ -106,7 +106,9 @@ the recogniser's doing, so it has a floor and not a number. A cell the
 recogniser did not return, a name or a unit, is read a second time from a
 crop of the picture (`SecondLookTests`); since then the practice sheet reads
 22 of 22 as a scan and the five layouts 121 of 131; the ten that are not
-exact have the right value, unit and code and a range the recogniser misread. The test also
+exact have the right value, unit and code and a range the recogniser misread,
+shown as read and without limits, since a limit taken from it was wrong
+(`74-9ął` gave 74 to 9; ADR-109 decision 10). The test also
 fails when the folder holds a PDF the tool did not draw, which is what keeps
 a real report out of it.
 
