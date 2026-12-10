@@ -13,7 +13,13 @@ import {
   TRUSTEE_URL,
   TRUSTEE_VERIFIER,
 } from "./config.js";
-import { driver, spe1Driver, spe1IsWorkspace, spe2Driver } from "./db.js";
+import {
+  driver,
+  spe1Driver,
+  spe1IsWorkspace,
+  spe2Driver,
+  speNudge,
+} from "./db.js";
 import { logger } from "./logger.js";
 import { OPTED_OUT_LABEL, PERSON_LABELS } from "./opt-out.js";
 import { syncSpeChannels } from "./spe-channel.js";
@@ -498,8 +504,13 @@ async function readAll(
       .map(async (target) => {
         // A workspace the caller knows is stopped (ARM, ADR-072) is not
         // waited for: it is reported unreachable at once.
-        if (!target.driver || skip.has(target.id))
+        if (skip.has(target.id)) return { target, read: null };
+        if (!target.driver) {
+          // Someone asks for a workspace the proxy has not reached yet: the
+          // connect loop tries now rather than at the end of its wait.
+          speNudge(target.id).now();
           return { target, read: null };
+        }
         try {
           return {
             target,

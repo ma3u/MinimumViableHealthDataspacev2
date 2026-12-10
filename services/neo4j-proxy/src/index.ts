@@ -41,6 +41,7 @@ import {
   setSpe2Driver,
   spe1Driver,
   spe2Driver,
+  speNudge,
   workspaceDriverOptions,
 } from "./db.js";
 import { app } from "./app.js";
@@ -133,8 +134,9 @@ async function main() {
 /**
  * Starts connecting one workspace and returns at once. Each try gives up
  * after SPE_CONNECT_TIMEOUT_MS; the tries go on for as long as the proxy
- * runs, 15 s apart at first, up to 60 s. Logged when it fails the first time
- * and when it connects, not per try.
+ * runs, 15 s apart at first, up to 60 s, and at once when a status read asks
+ * for a workspace that is not connected yet (Nudge in db.ts). Logged when it
+ * fails the first time and when it connects, not per try.
  */
 export function startWorkspace(
   label: "SPE-1" | "SPE-2",
@@ -168,6 +170,7 @@ export function startWorkspace(
       intervalMs: SPE_CONNECT_INTERVAL_MS,
       maxIntervalMs: SPE_CONNECT_MAX_INTERVAL_MS,
       timeoutMs: SPE_CONNECT_TIMEOUT_MS,
+      nudge: speNudge(label),
       onConnected: (server, attempt) =>
         logger.info(
           { server, attempt, tls: Boolean(opts.config.encrypted) },
