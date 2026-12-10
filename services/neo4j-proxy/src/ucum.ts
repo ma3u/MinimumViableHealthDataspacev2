@@ -48,6 +48,7 @@ const CODES: ReadonlySet<string> = new Set([
   "mmol/L/s",
   // Enzyme activity and international units
   "U/L",
+  "kU/L",
   "[IU]",
   "[IU]/L",
   "m[IU]/L",
@@ -137,6 +138,7 @@ const PRINTED: Readonly<Record<string, string>> = {
   "pmol/l": "pmol/L",
   "mmol/molhb": "mmol/mol",
   "u/l": "U/L",
+  "ku/l": "kU/L",
   "iu/l": "[IU]/L",
   "mu/l": "m[IU]/L",
   "miu/l": "m[IU]/L",
