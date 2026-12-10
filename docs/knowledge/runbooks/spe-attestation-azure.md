@@ -87,9 +87,9 @@ CONFCOM_VERSION=<new> ./scripts/check-confcom-measurement.sh
   you want to deploy.
 - The stack is up (`scripts/azure/offhours.sh start` off hours): `--extracts`
   reads the hub's Neo4j. Working past 20:13 Berlin: hold the stack with the tag on
-  `mvhd-ui`. Set it with `az tag update`; `az resource update`, as the
-  off-hours runbook has it, fails on the app's secrets ("value or keyVaultUrl
-  and identity should be provided"):
+  `mvhd-ui`. Set it with `az tag update`, as the off-hours runbook has it;
+  `az resource update` fails on the app's secrets ("value or keyVaultUrl and
+  identity should be provided"):
 
   ```bash
   az tag update --operation Merge --tags live-demo-hold-until=2026-11-01T22:00Z \
