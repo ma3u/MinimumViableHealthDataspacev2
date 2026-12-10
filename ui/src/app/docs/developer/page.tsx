@@ -2627,9 +2627,9 @@ PLAYWRIGHT_BASE_URL=http://localhost:3003 \\
               <pre className="text-xs text-(--text-primary) overflow-x-auto">{`# 1. Hold it: no scheduled stop before this instant (UTC). The tag holds
 #    the Azure job and the workflow; the GitHub variable LIVE_DEMO_HOLD_UNTIL
 #    holds only the workflow (ADR-058)
-az resource update -g rg-mvhd-dev -n mvhd-ui \\
-  --resource-type Microsoft.App/containerApps \\
-  --set tags.live-demo-hold-until=2026-10-10T22:00Z -o none
+az tag update --operation Merge \\
+  --tags live-demo-hold-until=2026-10-10T22:00Z \\
+  --resource-id "$(az containerapp show -n mvhd-ui -g rg-mvhd-dev --query id -o tsv)" -o none
 
 # 2. Start it (any day, about ten minutes, green only if a login works)
 gh workflow run aca-schedule.yml -f action=start
@@ -2638,9 +2638,8 @@ gh workflow run aca-schedule.yml -f action=start
 az containerapp job start --name mvhd-catalog-crawler --resource-group rg-mvhd-dev
 
 # 4. Done: release the hold and stop it again
-az resource update -g rg-mvhd-dev -n mvhd-ui \\
-  --resource-type Microsoft.App/containerApps \\
-  --remove tags.live-demo-hold-until -o none
+az tag update --operation Delete --tags live-demo-hold-until \\
+  --resource-id "$(az containerapp show -n mvhd-ui -g rg-mvhd-dev --query id -o tsv)" -o none
 gh workflow run aca-schedule.yml -f action=stop`}</pre>
             </div>
             <ul className="text-(--text-secondary) text-sm space-y-1 list-disc ml-5">
