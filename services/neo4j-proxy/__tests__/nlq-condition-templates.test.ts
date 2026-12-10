@@ -72,6 +72,20 @@ describe("questions about the patients with a condition (#1167)", () => {
     expect(route(q)?.name).toBe(name);
   });
 
+  // 2026-12-10: the sample question on the query page answered with no rows,
+  // because the condition it looked for was "hypertension?".
+  it.each([
+    ["How prevalent is hypertension?", "hypertension"],
+    ["How prevalent is hypertension", "hypertension"],
+    ["What is the prevalence of type 2 diabetes ?", "type 2 diabetes"],
+    ["Patients with rheumatoid arthritis.", "rheumatoid arthritis"],
+    ["How common is asthma?!", "asthma"],
+  ])("looks for the condition in %j without its punctuation", (q, term) => {
+    const m = route(q);
+    expect(m?.name).toBe("condition_prevalence");
+    expect(m?.params).toEqual({ condition: term });
+  });
+
   it("counts patients, never lists them", () => {
     for (const name of ["condition_medications", "condition_by_gender"]) {
       const t = QUERY_TEMPLATES.find((x) => x.name === name)!;

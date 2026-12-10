@@ -10,9 +10,11 @@ import { readFileSync, rmSync } from "node:fs";
 import { createServer, type Server } from "node:https";
 import type { TLSSocket } from "node:tls";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import neo4j from "neo4j-driver";
 import type { SpeTarget } from "../src/db.js";
 import {
   askSpe,
+  forGateway,
   GatewayError,
   permitIdOf,
   routeOf,
@@ -66,6 +68,49 @@ describe("permitIdOf", () => {
     expect(
       permitIdOf({ permits: [{ permitId: "p-1" }, { permitId: "p-2" }] }),
     ).toBe("p-1,p-2");
+  });
+});
+
+describe("forGateway: an integer parameter over JSON (2026-12-10)", () => {
+  const top = `MATCH (c:Condition) RETURN c.display AS condition, count(*) AS count
+               ORDER BY count DESC LIMIT $limit`;
+
+  it("sends a driver Integer as a number and reads it back with toInteger", () => {
+    const wire = forGateway(top, { limit: neo4j.int(10) });
+    // JSON would have written {"low":10,"high":0}, which LIMIT refuses.
+    expect(JSON.parse(JSON.stringify(wire.params))).toEqual({ limit: 10 });
+    expect(wire.cypher).toContain("LIMIT toInteger($limit)");
+    expect(wire.cypher).not.toMatch(/LIMIT \$limit/);
+  });
+
+  it("wraps every use of the parameter, and no other parameter", () => {
+    const wire = forGateway(
+      "MATCH (p:Patient) WHERE p.age > $min AND p.rank <= $limit AND p.n = $limits RETURN count(p) AS n LIMIT $limit",
+      { limit: neo4j.int(5), limits: 2, min: 18, condition: "asthma" },
+    );
+    expect(wire.cypher).toBe(
+      "MATCH (p:Patient) WHERE p.age > $min AND p.rank <= toInteger($limit) AND p.n = $limits RETURN count(p) AS n LIMIT toInteger($limit)",
+    );
+    expect(wire.params).toEqual({
+      limit: 5,
+      limits: 2,
+      min: 18,
+      condition: "asthma",
+    });
+  });
+
+  it("leaves a query without Integers as it is", () => {
+    const params = { since: 2020, condition: "asthma" };
+    expect(forGateway("RETURN $since, $condition", params)).toEqual({
+      cypher: "RETURN $since, $condition",
+      params,
+    });
+  });
+
+  it("refuses an integer a JSON number cannot hold", () => {
+    expect(() =>
+      forGateway("RETURN $big", { big: neo4j.int("9007199254740993") }),
+    ).toThrow(/cannot be sent/);
   });
 });
 

@@ -37,6 +37,16 @@ export interface CypherSection {
   layer?: GraphLayer;
 }
 
+/**
+ * The words a pattern captured as a search term, without the punctuation
+ * that ends the question. "How prevalent is hypertension?" captured
+ * "hypertension?", and no condition's name contains a question mark: the
+ * sample question on the query page answered with no rows (2026-12-10).
+ */
+export function capturedTerm(captured: string | undefined): string {
+  return (captured || "").trim().replace(/[\s?!.]+$/u, "");
+}
+
 interface QueryTemplate {
   name: string;
   patterns: RegExp[];
@@ -133,7 +143,7 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       // "top 5": a number in the condition ("type 2 diabetes") is no limit.
       const numMatch = question.match(/\btop (\d+)\b/i);
       return {
-        condition: (match[1] || "").trim(),
+        condition: capturedTerm(match[1]),
         limit: neo4j.int(numMatch ? parseInt(numMatch[1]) : 10),
       };
     },
@@ -151,7 +161,7 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
              WHERE ${HAS_CONDITION_LIKE}
              RETURN coalesce(p.gender, 'unknown') AS gender, count(p) AS patients
              ORDER BY patients DESC, gender`,
-    extractParams: (match) => ({ condition: (match[1] || "").trim() }),
+    extractParams: (match) => ({ condition: capturedTerm(match[1]) }),
     description: "The patients with a condition, by gender",
     graphLayers: ["L3"],
   },
@@ -216,7 +226,7 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
                     collect(DISTINCT {type: 'Encounter', name: e.name, date: e.date}) AS encounters,
                     collect(DISTINCT {type: 'Condition', name: c.name, onset: c.onsetDate}) AS conditions
              LIMIT 1`,
-    extractParams: (match) => ({ name: (match[1] || "").trim() }),
+    extractParams: (match) => ({ name: capturedTerm(match[1]) }),
     description: "Patient journey with encounters and conditions",
   },
   {
@@ -235,7 +245,7 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
                     round(toFloat(occurrences) / total * 100, 2) AS prevalencePercent
              ORDER BY occurrences DESC
              LIMIT 5`,
-    extractParams: (match) => ({ condition: (match[1] || "").trim() }),
+    extractParams: (match) => ({ condition: capturedTerm(match[1]) }),
     description: "Prevalence of a specific condition",
   },
   {
