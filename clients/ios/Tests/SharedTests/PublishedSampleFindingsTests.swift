@@ -228,6 +228,94 @@ struct PublishedSampleFindingsTests {
     #expect(result.coded.isEmpty, "\(line) was coded as \(result.coded.map(\.coding.display))")
   }
 
+  // MARK: - A word in front of a name is part of the name
+
+  static func analyte(_ row: String) -> String? {
+    LabLineParser.extract(row, source: .labIssuedDigital).coded.first?.coding.analyteKey
+  }
+
+  static func reported(_ row: String) -> String? {
+    LabLineParser.extract(row, source: .labIssuedDigital).unmapped.first?.raw.label
+  }
+
+  /// With `Cholesterol` and `Neutrophils` in the dictionary (2026-12-09) a
+  /// published report's `VLDL Cholesterol` was coded as total cholesterol
+  /// and a template's `Band neutrophils` as the neutrophil count: the rule
+  /// for a practice system's short code dropped the first word. Invented
+  /// values.
+  @Test(
+    "a word in front of a known name is reported with it, never dropped to code the row",
+    arguments: [
+      "VLDL Cholesterol 31 mg/dl 5 - 40", "Band neutrophils 0.4 x10^9/L 0.0 - 0.7",
+      "Segmented neutrophils 3.6 x10^9/L 2.0 - 7.5", "Pankreas Amylase 31 U/l 13 - 53",
+      "Ionisiertes Calcium 1.21 mmol/l 1.15 - 1.29", "Glykiertes Hämoglobin 13.1 g/dl 12 - 16",
+      "Fetales Hämoglobin 0,4 % 0 - 1", "Freies Testosteron 9.1 pg/ml 5 - 20",
+      "Knochen AP 61 U/l 40 - 130",
+    ])
+  func wordInFrontOfAName(row: String) {
+    #expect(Self.analyte(row) == nil)
+    let name = row.split(separator: " ").prefix(2).joined(separator: " ")
+    #expect(Self.reported(row) == name)
+  }
+
+  @Test("a short code in front of the name it abbreviates still comes off")
+  func shortCodeInFront() {
+    #expect(Self.analyte("leuco Leukozyten 6,1 /nl 3.7-10.1") == "leukocytes")
+    #expect(Self.analyte("Leuko Leukozyten 6,1 /nl 3.7-10.1") == "leukocytes")
+    #expect(Self.analyte("Hkt Hämatokrit 42 % 37 - 47") == "haematocrit")
+    #expect(Self.analyte("Hgb Hämoglobin 14,1 g/dl 12 - 16") == "haemoglobin")
+    #expect(Self.analyte("Gluc Glukose 91 mg/dl 70 - 99") == "glucose")
+    #expect(Self.analyte("Mono Monozyten 7 % 2 - 10") == "monocytes")
+    #expect(Self.analyte("thr Thrombozyten 250 /nl 150 - 400") == "platelets")
+    #expect(Self.analyte("VITDT 25-OH Vitamin D 31 ng/ml 30 - 100") == "vitamin-d")
+    // A word that names the same test by itself, the specimen, and the
+    // whole the bare name already is.
+    #expect(Self.analyte("Quick Thromboplastinzeit 98 % 70 - 130") != nil)
+    #expect(Self.analyte("Serum Creatinine 0.9 mg/dl 0.6 - 1.2") == "creatinine")
+    #expect(Self.analyte("Gesamt Eiweiß 7,1 g/dl 6,4 - 8,3") == "protein-total")
+  }
+
+  @Test("the code is what a word abbreviates, not what it shares a letter with")
+  func abbreviation() {
+    #expect(LabLineParser.abbreviates("hkt", "hamatokrit"))
+    #expect(LabLineParser.abbreviates("gluc", "glukose"))
+    #expect(LabLineParser.abbreviates("leuko", "leukozyten"))
+    #expect(!LabLineParser.abbreviates("band", "neutrophils"))
+    #expect(!LabLineParser.abbreviates("pankreas", "amylase"))
+    #expect(!LabLineParser.abbreviates("fetales", "hamoglobin"))
+  }
+
+  /// A name with a word in front is still a test's name, so the table is
+  /// found and the row is reported: only its coding is refused.
+  @Test("recognising a name is wider than coding it")
+  func recognisingIsWider() {
+    #expect(SheetLayout.namesAnalyte("Band neutrophils"))
+    #expect(LabLineParser.namesAKnownAnalyte("VLDL Cholesterol 31"))
+  }
+
+  // MARK: - Text beside the table gives no second result
+
+  /// A published blood count (2026-12-09): the table read the row, and the
+  /// line left over beside it, the same name with its unit and range and the
+  /// number of a legend, `15. An 'H' in this column`, gave the test a second
+  /// result of 15. Invented values.
+  @Test("a test the table gave a result for takes none from the text beside it")
+  func noSecondResultBesideTheTable() {
+    func reading(_ text: String) -> ExtractionResult {
+      LabLineParser.extract(text, source: .ocrTranscribed)
+    }
+    let table = reading("Mean Platelet Volume 8.4 fL 7.5 - 11.0\nPlatelet count 212 K/mcL 150 - 450")
+    let beside = reading(
+      "Mean Platelet Volume fL 7.5 - 11.0 15. An H in this column\nSodium 139 mmol/L 136 - 145")
+    #expect(beside.coded.contains { $0.coding.analyteKey == "mpv" })
+    let kept = PageExtraction.outsideTheTable(beside, beside: table)
+    #expect(!kept.coded.contains { $0.coding.analyteKey == "mpv" })
+    #expect(kept.coded.map(\.coding.analyteKey) == ["sodium"])
+    // With no table reading there is nothing to protect.
+    let none = ExtractionResult(coded: [], unmapped: [], suspiciousLines: [], source: .ocrTranscribed)
+    #expect(PageExtraction.outsideTheTable(beside, beside: none).coded.count == beside.coded.count)
+  }
+
   @Test("a method or a material in brackets is still not part of the name")
   func otherBracketsStillComeOff() {
     #expect(Self.coded("Kreatinin (n. Jaffe)  0,92  mg/dl  0,70 - 1,20").coded.map(\.coding.loinc) == ["2160-0"])

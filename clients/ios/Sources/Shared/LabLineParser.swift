@@ -448,7 +448,9 @@ public enum LabLineParser {
       return out
     }
     func known(_ label: String) -> Bool {
-      analyseLabel(label).candidates.contains { Analytes.knowsLabel($0) || Analytes.knowsLabel("\($0) im Urin") }
+      analyseLabel(label, recognising: true).candidates.contains {
+        Analytes.knowsLabel($0) || Analytes.knowsLabel("\($0) im Urin")
+      }
     }
 
     var out: [(line: String, lineNumber: Int, region: SourceRegion?)] = []
@@ -582,7 +584,7 @@ public enum LabLineParser {
     guard let firstDigit = line.firstIndex(where: { $0.isNumber }) else { return false }
     let head = String(line[..<firstDigit]).trimmingCharacters(in: .whitespaces)
     guard head.count >= 2 else { return false }
-    return analyseLabel(head).candidates.contains { Analytes.knowsLabel($0) }
+    return analyseLabel(head, recognising: true).candidates.contains { Analytes.knowsLabel($0) }
   }
 
   public static func parse(_ text: String) -> ParseResult {
@@ -1037,7 +1039,14 @@ public enum LabLineParser {
   /// or a bare number. That is what reduces `Glukose SI`, `Neutrophile Granu.`
   /// and `HDL-Cholesterin Gen. 4` to labels the dictionary knows, while leaving
   /// `Cholesterin gesamt` and `Bilirubin, gesamt` alone.
-  static func analyseLabel(_ printed: String) -> LabelAnalysis {
+  ///
+  /// `recognising` is for the question whether a text is a test's name at
+  /// all, which finds the table and the rows worth reporting: there `Band
+  /// neutrophils` is a name because `neutrophils` is one. For coding it is
+  /// left false, and a word in front of a name stays part of the name, so
+  /// the row is reported under the name it prints and never coded as the
+  /// test its last word alone would be.
+  static func analyseLabel(_ printed: String, recognising: Bool = false) -> LabelAnalysis {
     var candidates: [String] = []
     var nonBlood: String?
     var fraction = false
@@ -1161,6 +1170,16 @@ public enum LabLineParser {
           else { continue }
           let candidate = kept.joined(separator: " ")
           let candidateKey = Analytes.analyteKey(forLabel: candidate)
+          // A word in front of a name is part of the name. `VLDL Cholesterol`
+          // is not cholesterol and `Band neutrophils` are not the neutrophils.
+          // Unless the word names the same test by itself, `Quick
+          // Thromboplastinzeit`.
+          let partOfTheName = dropped.contains { word in
+            guard namesAPart(word, of: kept.first ?? "") else { return false }
+            let own = Analytes.analyteKey(forLabel: word)
+            return own == nil || own != candidateKey
+          }
+          guard recognising || !partOfTheName else { continue }
           // A code that abbreviates the name it stands before is the practice
           // system's column, whatever else it might spell: `thr Thrombozyten`
           // is platelets although `Thr` is also threonine (2026-10-04).
@@ -1177,6 +1196,55 @@ public enum LabLineParser {
     }
 
     return LabelAnalysis(candidates: candidates, nonBloodSpecimen: nonBlood)
+  }
+
+  /// Words that, in front of a name, make it another measurement: a
+  /// lipoprotein class, a fraction, a cell line. Letters only, in capitals.
+  static let partWords: Set<String> = fractionWords.union([
+    "VLDL", "IDL", "SDLDL", "OXLDL", "NON", "NICHT", "BAND", "BANDS", "STAB", "SEGMENTED",
+    "FREIE", "FREIER", "DIREKTES", "INDIREKTES", "AKTIVES", "ACTIVE", "BIOAKTIVES", "HOLO",
+    "ANTI", "PRO", "ALPHA", "BETA", "GAMMA", "DELTA",
+  ])
+
+  /// Words in front of a name that name no other test: the specimen a blood
+  /// value is measured in, and the whole of what the bare name already is.
+  /// `Serum Creatinine` is the creatinine this table codes.
+  static let neutralWords: Set<String> = ["SERUM", "PLASMA", "BLOOD", "BLUT", "TOTAL", "GESAMT"]
+
+  /// True when a token in front of a name belongs to the name and is not a
+  /// practice system's code for it.
+  ///
+  /// The code column of practice software holds `leuco`, `hdl`, `b12`,
+  /// `VITDT`: lower case or capitals. A word, written as one with a capital
+  /// and small letters, is the name's own first word unless it abbreviates
+  /// what follows (`Leuko Leukozyten`, `Hkt Hämatokrit`) or is one of the
+  /// neutral words. Measured on published English reports (2026-12-09): with
+  /// `Cholesterol` and `Neutrophils` known to the dictionary, `VLDL
+  /// Cholesterol` was coded as total cholesterol and `Band neutrophils` as
+  /// the neutrophil count, each by dropping its first word. The same rule
+  /// had always made `Pankreas Amylase` the total amylase.
+  static func namesAPart(_ token: String, of firstKept: String) -> Bool {
+    let letters = token.uppercased().filter { $0.isLetter }
+    if partWords.contains(letters) { return true }
+    if neutralWords.contains(letters) { return false }
+    let isWord =
+      token.count >= 3 && token.first?.isUppercase == true
+      && token.dropFirst().allSatisfy { $0.isLowercase }
+    guard isWord else { return false }
+    return !abbreviates(Analytes.normaliseLabel(token), Analytes.normaliseLabel(firstKept))
+  }
+
+  /// True when `code` shortens `name`: its beginning, its first three
+  /// letters, or its letters in order from the first on (`hkt`, `hgb`).
+  static func abbreviates(_ code: String, _ name: String) -> Bool {
+    guard let first = code.first, first == name.first else { return false }
+    if name.hasPrefix(code) || (code.count >= 3 && name.hasPrefix(code.prefix(3))) { return true }
+    var rest = Substring(name)
+    for letter in code {
+      guard let at = rest.firstIndex(of: letter) else { return false }
+      rest = rest[rest.index(after: at)...]
+    }
+    return true
   }
 
   /// True for a token that could be a practice system's own short code.

@@ -476,7 +476,7 @@ public enum SheetLayout {
     guard let first = bare.trimmingCharacters(in: .whitespaces).first,
       first.isLetter || first.isNumber, bare.contains(where: \.isLetter)
     else { return false }
-    return LabLineParser.analyseLabel(bare).candidates.contains {
+    return LabLineParser.analyseLabel(bare, recognising: true).candidates.contains {
       Analytes.knowsLabel($0) || Analytes.knowsLabel("\($0) im Urin")
     }
   }
