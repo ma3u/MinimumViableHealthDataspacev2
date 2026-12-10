@@ -36,22 +36,16 @@ struct SampleReportsTests {
   ]
 
   /// Rows a scan must read exactly, of the rows the sheet prints. Measured
-  /// on macOS 27.2 on 2026-12-09, with the cells that were not read looked
-  /// at a second time (`SecondLookTests`): 28 of 29, 17 of 20, 13 of 16, 38
-  /// of 40 and 24 of 26. Before that, on 2026-12-08: 18, 14, 8, 23 and 20;
-  /// what was missing was mostly a row whose unit, `%`, `fl` or `U/l`, the
-  /// recogniser had not returned. What is still missing is a range the
-  /// recogniser misread, its last digit returned as another glyph (`74-9ął`
-  /// for `74 - 99`) or the range returned twice: the row's value, unit and
-  /// code are right and it is not exact; since 2026-12-10 it has no limits
-  /// rather than wrong ones (`wrongLimits`). It is not the dictionary's: the six
-  /// rows it did not know until 2026-12-09 (fT3, fT4, four English names)
-  /// counted as exact while they were refused, and count as exact now that
-  /// they are coded. The cumulative sheet reads 14 since the eGFR unit may
-  /// end in any glyph. The floors leave room for another system's recogniser.
+  /// on macOS 27.2 on 2026-12-10: every row of all five, 29, 20, 16, 40 and
+  /// 26. On 2026-12-09, before a garbled range cell was read a second time
+  /// (`SecondLookTests`, ADR-109 decision 10), 28, 17, 14, 38 and 24: the ten
+  /// missing rows had their value, unit and code and a range the recogniser
+  /// had cut, `74-9ął` for `74 - 99`. On 2026-12-08, before any second look,
+  /// 18, 14, 8, 23 and 20. The floors leave three rows of room for another
+  /// system's recogniser.
   static let scanFloor = [
-    "classic-lab-report": 25, "unit-first-report": 15, "cumulative-report": 12,
-    "two-page-report": 34, "english-report": 21,
+    "classic-lab-report": 26, "unit-first-report": 17, "cumulative-report": 13,
+    "two-page-report": 37, "english-report": 23,
   ]
 
   static let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
