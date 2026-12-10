@@ -43,7 +43,8 @@ struct SampleReportsTests {
   /// recogniser had not returned. What is still missing is a range the
   /// recogniser misread, its last digit returned as another glyph (`74-9ął`
   /// for `74 - 99`) or the range returned twice: the row's value, unit and
-  /// code are right and it is not exact. It is not the dictionary's: the six
+  /// code are right and it is not exact; since 2026-12-10 it has no limits
+  /// rather than wrong ones (`wrongLimits`). It is not the dictionary's: the six
   /// rows it did not know until 2026-12-09 (fT3, fT4, four English names)
   /// counted as exact while they were refused, and count as exact now that
   /// they are coded. The cumulative sheet reads 14 since the eGFR unit may
@@ -104,6 +105,28 @@ struct SampleReportsTests {
     // no part of.
     #expect(summary.found + summary.unreadLines >= summary.truthRows - 2)
     #expect(report.labDate != .wrong)
+    // A limit is the printed range's or none: `74-9ął` was 74 to 9 for
+    // Glukose and `35 - 5ął` 35 to 5 for Albumin before 2026-12-10.
+    #expect(try Self.wrongLimits(stem, result.extraction).isEmpty)
+  }
+
+  /// Rows whose limits are not the ones the truth file's printed range
+  /// gives. A row with no limits is not wrong: its range is shown as read.
+  static func wrongLimits(_ stem: String, _ extraction: ExtractionResult) throws -> [String] {
+    let rows = try truth(stem).rows
+    let raws = extraction.coded.map(\.raw) + extraction.unmapped.map(\.raw)
+    return raws.compactMap { raw in
+      guard raw.referenceLow != nil || raw.referenceHigh != nil,
+        let row = rows.first(where: {
+          Analytes.normaliseLabel($0.label) == Analytes.normaliseLabel(raw.label)
+            && ExtractionAccuracy.sameNumber($0.value, raw.value)
+        }),
+        let printed = row.referenceText
+      else { return nil }
+      let expected = LabLineParser.parseReferenceRange(printed)
+      let got = LabLineParser.ReferenceRange(low: raw.referenceLow, high: raw.referenceHigh)
+      return got == expected ? nil : "\(raw.label): \(raw.referenceText ?? "-")"
+    }
   }
 
   @Test("a cumulative report is read for its newest date, not for the first number behind the range")
