@@ -144,3 +144,36 @@ describe("organisms in the Swift table", () => {
     expect(ldl).not.toContain("taxon:");
   });
 });
+
+describe("the size of the Swift table", () => {
+  it("writes the codings in parts no larger than a small thread stack allows", async () => {
+    // One literal of every coding ended a test process with "Thread stack
+    // size exceeded" once the table passed about two thousand entries
+    // (2026-12-09): an unoptimised build initialises it in a single frame.
+    const swift = await generate();
+    const parts = swift.split(
+      /private static let codings\d+: \[AnalyteCoding\] = \[\n/,
+    );
+    expect(parts.length).toBeGreaterThan(2);
+    for (const part of parts.slice(1)) {
+      const literal = part.slice(0, part.indexOf("\n  ]"));
+      const entries = literal
+        .split("\n")
+        .filter((l) => l.includes("AnalyteCoding("));
+      expect(entries.length).toBeGreaterThan(0);
+      expect(entries.length).toBeLessThanOrEqual(200);
+    }
+    // The public table is their concatenation, in order.
+    expect(swift).toMatch(
+      /public static let codings: \[AnalyteCoding\] = \[\n(    codings\d+,\n)+  \]\.flatMap \{ \$0 \}/,
+    );
+  });
+
+  it("carries the unit aliases of the cell counts and of nothing else", async () => {
+    const swift = await generate();
+    expect(swift).toContain('"leukocytes": ["g/L": "10*9/L"],');
+    expect(swift).toContain('"platelets": ["g/L": "10*9/L"],');
+    expect(swift).not.toContain('"haemoglobin": ["g/L"');
+    expect(swift).not.toContain('"erythrocytes": ["g/L"');
+  });
+});

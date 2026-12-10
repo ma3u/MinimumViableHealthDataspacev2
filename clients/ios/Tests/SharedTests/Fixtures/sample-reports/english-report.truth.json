@@ -67,15 +67,17 @@
     },
     {
       "label": "Sodium",
+      "loinc": "2951-2",
       "referenceText": "133 - 146",
-      "refused": true,
+      "refused": false,
       "unit": "mmol/L",
       "value": 140
     },
     {
       "label": "Potassium",
+      "loinc": "2823-3",
       "referenceText": "3.5 - 5.3",
-      "refused": true,
+      "refused": false,
       "unit": "mmol/L",
       "value": 4.4
     },
@@ -89,8 +91,9 @@
     },
     {
       "label": "Creatinine",
+      "loinc": "14682-9",
       "referenceText": "59 - 104",
-      "refused": true,
+      "refused": false,
       "unit": "µmol/L",
       "value": 82
     },
@@ -168,8 +171,9 @@
     },
     {
       "label": "Cholesterol",
+      "loinc": "14647-2",
       "referenceText": "< 5.0",
-      "refused": true,
+      "refused": false,
       "unit": "mmol/L",
       "value": 5.6
     },
