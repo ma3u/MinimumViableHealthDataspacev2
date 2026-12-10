@@ -200,6 +200,43 @@ REQUIRE` refuses while the proxy has no client key and certificate (it
 
 Back to `OPTIONAL`: `--bolt-client-auth OPTIONAL --policy --workspaces`.
 
+### The prebuilt store (ADR-110)
+
+Since [ADR-110](../../ADRs/ADR-110-a-workspace-starts-on-a-sealed-prebuilt-store.md)
+`--extracts` also seals each extract as a Neo4j store, in the image
+`mvhd-spe-store-builder` (the workspaces' Neo4j image with the loader in it,
+built by `--trustee`), and bakes it into the per-SPE image as
+`/extracts/spe.store.enc`. `spe-unlock` lays it into Neo4j's data volume and
+`spe-ingest` then reports within seconds instead of loading for a minute or
+two.
+
+Rolling it out changes both images and `spe-unlock`'s command, so every
+permit's policy hash changes once. In this order, with the workspaces free
+to be down for the length of it:
+
+```bash
+scripts/azure/21-aci-confidential-spe.sh --trustee
+scripts/azure/21-aci-confidential-spe.sh --extracts --rekey
+scripts/azure/21-aci-confidential-spe.sh --tls-keys
+scripts/azure/21-aci-confidential-spe.sh --policy
+scripts/azure/21-aci-confidential-spe.sh --workspaces
+scripts/azure/21-aci-confidential-spe.sh --check
+```
+
+What `--check` shows when it worked, and when it did not:
+
+| Line                                                                       | Meaning                                                                                                   |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `spe-unlock`: `prebuilt store laid into /neo4j-data: N files`              | the store was opened with the released key and is in place                                                |
+| `spe-ingest`: `ready from the prebuilt store: N patients`                  | Neo4j holds what the store's header says; nothing was loaded                                              |
+| `spe-unlock`: `no prebuilt store: <reason>; the extract is loaded instead` | another extract, another Neo4j image (`NEO4J_VERSION` changed without `--extracts --rekey`), or no store  |
+| `spe-ingest`: `the prebuilt store does not hold what its header says`      | Neo4j started without it or with something else; the extract was loaded, the start took as long as before |
+
+A workspace that loads the extract is as correct as one that starts on the
+store; only slower. `SPE_PREBUILT_STORE=0` on `--extracts` makes images
+without a store. Every `spe-loader` line now starts with the time, so a start
+can be timed from `az container logs` alone.
+
 ## First attestation and pinning the reference values
 
 There is no unlock on first use. With no launch measurement pinned, Trustee's

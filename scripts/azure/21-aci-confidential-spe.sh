@@ -66,6 +66,22 @@ set -euo pipefail
 #   5. --workspaces
 #   6. --check, with one forced refusal (--force-refusal 2, then --end-refusal 2)
 #
+# Rollout of ADR-110 (a prebuilt store beside each extract), once, in this
+# order; spe-unlock's command, environment and mounts change and so do the
+# images, so every permit's policy hash changes once more:
+#   1. --trustee           a loader image that knows a store, and the store
+#                          builder image FROM the workspaces' Neo4j image
+#   2. --extracts --rekey  runs in the store builder; the per-SPE images carry
+#                          /extracts/spe.enc and /extracts/spe.store.enc
+#   3. --tls-keys          keeps the keys and certificates
+#   4. --policy
+#   5. --workspaces
+#   6. --check             spe-ingest logs "ready from the prebuilt store"
+#   SPE_PREBUILT_STORE=0 on --extracts builds images without a store; the
+#   workspaces then load the extract as before, with the same template.
+#   A new NEO4J_VERSION needs --trustee and --extracts --rekey again: a store
+#   is only used by the Neo4j image that wrote it.
+#
 # Rollout of ADR-100 step 4 (the gateway in spe-ingest, port 8443), once, in
 # this order; spe-ingest's command, environment, mounts and group change, so
 # every permit's policy hash changes once more:
@@ -322,6 +338,24 @@ build_images() {
   state_set SPE_LOADER_IMAGE "${ACR_LOGIN_SERVER}/${SPE_LOADER_REPO}@${ldig}"
   ok "spe-loader: ${SPE_LOADER_IMAGE}"
 
+  # ADR-110: the workspaces' Neo4j image with this loader in it, for the
+  # admin job that seals a prebuilt store beside each extract. NEO4J_IMAGE is
+  # the name the workspace template gets too: a store names the image that
+  # wrote it and spe-unlock compares the two.
+  local btag bdig
+  btag="${tag}-neo4j-${NEO4J_VERSION}"
+  bdig="$(digest_of "$SPE_STORE_BUILDER_REPO" "$btag")"
+  if [ -z "$bdig" ]; then
+    log "building ${SPE_STORE_BUILDER_REPO}:${btag} in ACR"
+    az acr build -r "$ACR_NAME" -t "${SPE_STORE_BUILDER_REPO}:${btag}" --platform linux/amd64 \
+      --build-arg "LOADER_IMAGE=${SPE_LOADER_IMAGE}" --build-arg "NEO4J_IMAGE=${NEO4J_IMAGE}" \
+      -f "${REPO_ROOT}/services/spe-loader/store-builder.Dockerfile" "${REPO_ROOT}/services/spe-loader" -o none
+    bdig="$(digest_of "$SPE_STORE_BUILDER_REPO" "$btag")"
+  fi
+  need "$bdig" "the digest of ${SPE_STORE_BUILDER_REPO}:${btag}"
+  state_set SPE_STORE_BUILDER_IMAGE "${ACR_LOGIN_SERVER}/${SPE_STORE_BUILDER_REPO}@${bdig}"
+  ok "store builder: ${SPE_STORE_BUILDER_IMAGE}"
+
   # TRUSTEE_KBS_SOURCE is repo:tag@digest, for the reader; az acr import takes
   # a tag or a digest, not both (InvalidImportImageParameter), so it imports
   # by the digest, and the copy in ACR must carry exactly that digest.
@@ -372,7 +406,7 @@ policygen() {
 }
 
 # ── the admin job (as MedReg DE) ────────────────────────────────────────────
-run_admin() {  # run_admin <command> <args...>: one execution of mvhd-trustee-admin, waited for
+run_admin() {  # run_admin <command> <args...>: one execution of mvhd-trustee-admin, waited for; ADMIN_IMAGE instead of the loader image
   local cmd="$1" execution status="" deadline spec
   shift
   # The execution goes in as a template file, not as flags: `--args` is
@@ -386,7 +420,7 @@ run_admin() {  # run_admin <command> <args...>: one execution of mvhd-trustee-ad
   args_json="$(printf '%s\n' "$@" | jq -R . | jq -sc .)"
   spec="$(mktemp)"
   az containerapp job show -n "$TRUSTEE_ADMIN_JOB" -g "$RG" -o json |
-    jq --arg image "$SPE_LOADER_IMAGE" --arg cmd "$cmd" --argjson args "$args_json" '
+    jq --arg image "${ADMIN_IMAGE:-$SPE_LOADER_IMAGE}" --arg cmd "$cmd" --argjson args "$args_json" '
       .properties.template
       | {containers: [.containers[]
            | if .name == "trustee-admin"
@@ -584,8 +618,16 @@ extracts() {
     err "to do it anyway, followed by: $0 --tls-keys --policy --workspaces"
     exit 1
   fi
-  [ -n "${SPE_LOADER_IMAGE:-}" ] || build_images
-  run_admin bash /app/scripts/extract-all.sh /extracts
+  local store="${SPE_PREBUILT_STORE:-1}"
+  if [ "$store" = 1 ]; then
+    # ADR-110: the store builder is the loader with the workspaces' Neo4j;
+    # built with the loader, so a state.env from before it has none yet.
+    [ -n "${SPE_LOADER_IMAGE:-}" ] && [ -n "${SPE_STORE_BUILDER_IMAGE:-}" ] || build_images
+    ADMIN_IMAGE="$SPE_STORE_BUILDER_IMAGE" run_admin bash /app/scripts/extract-all.sh /extracts --store
+  else
+    [ -n "${SPE_LOADER_IMAGE:-}" ] || build_images
+    run_admin bash /app/scripts/extract-all.sh /extracts
+  fi
   workdir
   tag="$(date -u +%Y%m%d%H%M)"
   for n in 1 2; do
@@ -593,12 +635,18 @@ extracts() {
     [ -s "$WORK/spe.enc" ] || { err "spe-${n}.enc is missing or empty on ${SHARE_SPE_EXTRACTS}"; exit 1; }
     # Ciphertext only: the key went from the job straight into Trustee.
     printf 'FROM %s\nCOPY spe.enc /extracts/spe.enc\n' "$SPE_LOADER_IMAGE" >"$WORK/Dockerfile"
+    if [ "$store" = 1 ]; then
+      # The same data as a Neo4j store, sealed under the same key (ADR-110).
+      files download --share-name "$SHARE_SPE_EXTRACTS" --path "spe-${n}.store.enc" --dest "$WORK/spe.store.enc" -o none
+      [ -s "$WORK/spe.store.enc" ] || { err "spe-${n}.store.enc is missing or empty on ${SHARE_SPE_EXTRACTS}"; exit 1; }
+      printf 'COPY spe.store.enc /extracts/spe.store.enc\n' >>"$WORK/Dockerfile"
+    fi
     az acr build -r "$ACR_NAME" -t "${SPE_LOADER_REPO}-spe${n}:${tag}" --platform linux/amd64 -f "$WORK/Dockerfile" "$WORK" -o none
     dig="$(digest_of "${SPE_LOADER_REPO}-spe${n}" "$tag")"
     need "$dig" "the digest of ${SPE_LOADER_REPO}-spe${n}:${tag}"
     state_set "SPE${n}_LOADER_IMAGE" "${ACR_LOGIN_SERVER}/${SPE_LOADER_REPO}-spe${n}@${dig}"
     ok "SPE-${n}: ${ACR_LOGIN_SERVER}/${SPE_LOADER_REPO}-spe${n}@${dig}"
-    rm -f "$WORK/spe.enc"
+    rm -f "$WORK/spe.enc" "$WORK/spe.store.enc"
   done
   rm -rf "$WORK"; WORK=""
   if [ -n "$held" ]; then
@@ -940,7 +988,7 @@ check() {
     az container show -n "$g" -g "$RG" --query "{group:name, state:instanceView.state, sku:sku, fqdn:ipAddress.fqdn}" -o json
     # The loader prints the attestation verdict and the claims to pin; no secret.
     echo "  ${g} spe-unlock:"
-    az container logs -n "$g" -g "$RG" --container-name spe-unlock 2>/dev/null | grep -E 'attested|refused|pinnable|platform|HOST_DATA' | sed 's/^/    /' || true
+    az container logs -n "$g" -g "$RG" --container-name spe-unlock 2>/dev/null | grep -E 'attested|refused|pinnable|platform|HOST_DATA|prebuilt store' | sed 's/^/    /' || true
     echo "  ${g} spe-ingest:"
     az container logs -n "$g" -g "$RG" --container-name spe-ingest 2>/dev/null | tail -3 | sed 's/^/    /' || true
   done

@@ -130,6 +130,18 @@ export function toJsonl(extract: Extract): string {
   return `${lines.join("\n")}\n`;
 }
 
+/** The header line alone: a load from a prebuilt store reads nothing else. */
+export function readExtractHeader(text: string): ExtractHeader {
+  const end = text.indexOf("\n");
+  const first = (end === -1 ? text : text.slice(0, end)).trim();
+  if (first === "") throw new Error("empty extract");
+  const header = JSON.parse(first) as ExtractHeader;
+  if (header.k !== "header" || header.format !== EXTRACT_FORMAT) {
+    throw new Error(`not an ${EXTRACT_FORMAT} extract`);
+  }
+  return header;
+}
+
 /** Reads an extract back, and refuses one whose counts do not add up. */
 export function parseJsonl(text: string): Extract {
   const lines = text.split("\n").filter((l) => l.trim() !== "");

@@ -33,6 +33,7 @@ function workspace() {
     emptyWorkspace: vi.fn().mockResolvedValue(0),
     applyFile: vi.fn().mockResolvedValue(1),
     countPatients: vi.fn().mockResolvedValue(2),
+    countKeyed: vi.fn().mockResolvedValue(0),
     recordAttestation: vi.fn(
       async (a: SpeAttestationRecord) => void attestations.push(a),
     ),
@@ -239,6 +240,45 @@ describe("the workspace template (ADR-105)", () => {
       mountPath: "/secrets",
       readOnly: true,
     });
+  });
+
+  // ADR-110: the prebuilt store reaches Neo4j the way the key does, through
+  // spe-unlock and a volume of the group, after the key was released.
+  it("spe-unlock lays the prebuilt store into the volume Neo4j has as /data, and knows which Neo4j runs", () => {
+    const c = unlockC.command;
+    expect(c[c.indexOf("--store-in") + 1]).toBe("/extracts/spe.store.enc");
+    expect(c[c.indexOf("--store-dir") + 1]).toBe("/neo4j-data");
+    expect(mount(unlockC, "neo4j-data")).toEqual({
+      name: "neo4j-data",
+      mountPath: "/neo4j-data",
+    });
+    expect(mount(neo4jC, "neo4j-data")).toEqual({
+      name: "neo4j-data",
+      mountPath: "/data",
+    });
+    expect(
+      group.volumes.find((v: { name: string }) => v.name === "neo4j-data"),
+    ).toEqual({ name: "neo4j-data", emptyDir: {} });
+    // The same parameter names the image Neo4j runs and the image a store
+    // must have been written by: they cannot drift apart in a deployment.
+    expect(env(unlockC, "SPE_STORE_NEO4J_IMAGE")).toBe(
+      "[parameters('neo4jImage')]",
+    );
+    expect(
+      group.containers.find((x: { name: string }) => x.name === "neo4j")
+        .properties.image,
+    ).toBe("[parameters('neo4jImage')]");
+    // spe-ingest never sees Neo4j's files: it talks Bolt, as before.
+    expect(mount(byName("spe-ingest"), "neo4j-data")).toBeUndefined();
+  });
+
+  it("the store builder is the loader in the Neo4j image it is told, and says which", () => {
+    const dockerfile = readFileSync(
+      resolve(__dirname, "../store-builder.Dockerfile"),
+      "utf8",
+    );
+    expect(dockerfile).toMatch(/^FROM \$\{NEO4J_IMAGE\}$/m);
+    expect(dockerfile).toMatch(/SPE_STORE_NEO4J_IMAGE=\$\{NEO4J_IMAGE\}/);
   });
 
   it("writes the key as uid 1000 with Neo4j's group 7474, set in the image: ACI refuses a securityContext other than privileged", () => {
