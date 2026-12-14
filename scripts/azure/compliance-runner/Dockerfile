@@ -1,4 +1,4 @@
-FROM alpine:3.24
+FROM alpine:3.25
 # cypher-shell is here because Neo4j on ACA answers on Bolt only: mvhd-neo4j
 # has TCP ingress with targetPort and exposedPort 7687 and no
 # additionalPortMappings, so the transactional HTTP API on 7474 that
