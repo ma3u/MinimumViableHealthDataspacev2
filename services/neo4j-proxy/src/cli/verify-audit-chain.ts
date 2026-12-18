@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Verifies the query audit chain in Neo4j (ADR-045 plane 2, #418): reads every
  * record in order and recomputes each hash and link. Exit 0 intact, 1 broken,

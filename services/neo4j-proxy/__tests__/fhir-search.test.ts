@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * The FHIR facade's search semantics (#1174): token, date, reference and
  * string values read as R4 section 3.1.1 reads them, and the parameters a

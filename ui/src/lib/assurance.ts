@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * The assurance level of a sign-in, as eIDAS defines them (Regulation (EU)
  * No 910/2014, Art. 8), recorded on the session (#708).

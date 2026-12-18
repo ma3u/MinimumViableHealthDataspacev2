@@ -1,4 +1,12 @@
 #!/bin/bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Software bills of materials for every deployable part of the repository,
 # in CycloneDX JSON, written to docs/sbom/ so they are reviewed with the code
 # that changes them (BSI TR-03161 O.TrdP; BSI C5:2020 PSS-02, third-party

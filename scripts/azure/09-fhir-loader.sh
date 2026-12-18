@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Phase 9: Load Synthea FHIR bundles into the Azure Neo4j instance via an
 # ACA Job (mvhd-fhir-loader). Mirrors the mvhd-neo4j-seed pattern in phase 6
 # but runs scripts/load_fhir_neo4j.py against all bundles under

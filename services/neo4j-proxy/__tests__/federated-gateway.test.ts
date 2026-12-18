@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * ADR-100 step 4 (#1236) at the routes: with SPE-2's gateway configured and
  * SPE_DIRECT_BOLT off, POST /federated/query and GET /federated/stats ask

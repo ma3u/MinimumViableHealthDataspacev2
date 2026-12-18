@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Import the subset of the NeDRex open dump the hub needs (#1167).
 
 The REPO4EU open dump of NeDRex 2.2.13 (doi:10.5281/zenodo.23940639, CC BY 4.0)

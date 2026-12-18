@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Build neo4j/seed-code-mappings.cypher: versioned code mappings in L5 (#1219, ADR-103).
 
 Art. 6 of the draft EEHRxF implementing act (Ares(2026)10884928) wants the

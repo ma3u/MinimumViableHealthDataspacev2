@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Runs inside the Azure environment, as the one-shot job of
 # scripts/azure/23-dataplane.sh register (the management API is internal).
 # Registers the push data plane mvhd-dp-<context> for every participant

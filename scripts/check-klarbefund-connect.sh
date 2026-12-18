@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Connect to EHDS (#473, ADR-049), end to end against the compose stack:
 # the patient screen asks for a pairing, the patient approves in Keycloak, the
 # "phone" polls for its token, registers, reads its record, and is disconnected.
