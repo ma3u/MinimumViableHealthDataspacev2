@@ -69,7 +69,7 @@ for arg in "$@"; do
   case "$arg" in
     --show-failure) SHOW_FAILURE=1 ;;
     --start-only) START_ONLY=1 ;;
-    -h | --help) sed -n '3,40p' "$0"; exit 0 ;;
+    -h | --help) sed -n '11,48p' "$0"; exit 0 ;;
     *) echo "unknown argument: $arg" >&2; exit 2 ;;
   esac
 done

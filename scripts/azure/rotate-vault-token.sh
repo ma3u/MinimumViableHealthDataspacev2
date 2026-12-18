@@ -274,5 +274,5 @@ case "$MODE" in
   check) check ;;
   apply) apply ;;
   revoke-root) revoke_root ;;
-  *) sed -n '5,9p' "$0"; exit 64 ;;
+  *) sed -n '13,17p' "$0"; exit 64 ;;
 esac

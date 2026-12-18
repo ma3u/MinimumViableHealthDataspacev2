@@ -35,7 +35,7 @@ STEPS="${SCRIPT_DIR}/dump-neo4j.sh"
 
 log() { echo "[backup-neo4j] $*" >&2; }
 die() { log "$*"; exit 1; }
-usage() { sed -n '5,14p' "$0" >&2; exit 64; }
+usage() { sed -n '13,22p' "$0" >&2; exit 64; }
 
 image_of() { docker inspect -f '{{.Config.Image}}' "$CONTAINER"; }
 data_volume() {

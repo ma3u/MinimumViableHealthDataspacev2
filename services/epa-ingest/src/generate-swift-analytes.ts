@@ -46,6 +46,10 @@ import {
 } from "./analytes.js";
 import type { Taxon } from "./types.js";
 
+// The copyright and licence header the generated file carries (NOTICE.md).
+const LICENSE_HEADER =
+  "/*\n * Copyright (c) 2026 Sopra Steria SE and others\n *\n * This program and the accompanying materials are made available under the\n * terms of the Apache License, Version 2.0 which is available at\n * https://www.apache.org/licenses/LICENSE-2.0.\n *\n * SPDX-License-Identifier: Apache-2.0\n */\n\n";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SWIFT_TARGET = resolve(
   HERE,
@@ -231,7 +235,7 @@ export function renderSwift(
     )
     .join("\n");
 
-  return `// GENERATED FILE, DO NOT EDIT.
+  return `${LICENSE_HEADER}// GENERATED FILE, DO NOT EDIT.
 //
 // Source: ${SOURCE_REL}
 // Regenerate: cd services/epa-ingest && npm run generate:swift

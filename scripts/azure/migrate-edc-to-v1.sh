@@ -506,5 +506,5 @@ case "${1:-}" in
   proxy) cmd_proxy ;;
   ui) cmd_ui ;;
   rollback) cmd_rollback "${2:?name}" ;;
-  *) sed -n '5,15p' "$0"; exit 2 ;;
+  *) sed -n '13,23p' "$0"; exit 2 ;;
 esac

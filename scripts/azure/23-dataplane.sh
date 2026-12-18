@@ -834,7 +834,7 @@ case "$MODE" in
   check-streaming) cmd_check_streaming ;;
   *)
     err "unknown mode ${MODE}"
-    sed -n '6,29p' "${BASH_SOURCE[0]}"
+    sed -n '14,37p' "${BASH_SOURCE[0]}"
     exit 1
     ;;
 esac

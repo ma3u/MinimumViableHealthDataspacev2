@@ -249,5 +249,5 @@ case "${1:-}" in
   4) require_az; phase_4 ;;
   5) require_az; phase_5 ;;
   6) require_az; phase_6 ;;
-  *) sed -n '15,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '23,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

@@ -263,5 +263,5 @@ case "${1:-}" in
   check) cmd_check ;;
   wait) cmd_wait ;;
   deploying) cmd_deploying ;;
-  *) sed -n '5,9p' "$0"; exit 64 ;;
+  *) sed -n '13,17p' "$0"; exit 64 ;;
 esac

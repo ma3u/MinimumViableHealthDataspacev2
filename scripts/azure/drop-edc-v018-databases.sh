@@ -53,7 +53,7 @@ CORE_APPS=("${CONTROLPLANE_APP}:controlplane_v1" "${IDENTITYHUB_APP}:identityhub
 # 2026-03 CFM. mvhd-cfm-* also matches ADR-085's new apps, which would use cfm.
 GONE_APP_PATTERN='^(mvhd-dp-fhir|mvhd-dp-omop|mvhd-tenant-mgr|mvhd-provision-mgr|mvhd-cfm-.*|mvhd-remove-tenants)$'
 
-case "$MODE" in plan | drop) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in plan | drop) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 # The database an env value names, if it is a Postgres URL or a bare PGDATABASE.
 DB_OF_ENV='

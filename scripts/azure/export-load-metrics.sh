@@ -26,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/env.sh"
 
 TESTID="${1:-}"; START="${2:-}"; END="${3:-}"
-[ -n "$TESTID" ] && [ -n "$START" ] && [ -n "$END" ] || { sed -n '2,15p' "$0"; exit 2; }
+[ -n "$TESTID" ] && [ -n "$START" ] && [ -n "$END" ] || { sed -n '10,23p' "$0"; exit 2; }
 OUT="${SCRIPT_DIR}/../../load-tests/results/${TESTID}"
 mkdir -p "$OUT"
 

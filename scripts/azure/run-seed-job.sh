@@ -37,7 +37,7 @@ REPO_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 source "${SCRIPT_DIR}/env.sh"
 
 WHAT="${1:-}"; MODE="${2:-plan}"
-case "$WHAT" in reseed | data-assets) ;; *) sed -n '5,7p' "$0"; exit 2 ;; esac
+case "$WHAT" in reseed | data-assets) ;; *) sed -n '13,15p' "$0"; exit 2 ;; esac
 case "$MODE" in plan | apply) ;; *) err "mode is plan or apply"; exit 2 ;; esac
 
 if [ "$RG" = "$HUB_RG" ]; then

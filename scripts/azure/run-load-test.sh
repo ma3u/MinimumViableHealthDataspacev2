@@ -42,7 +42,7 @@ source "${SCRIPT_DIR}/env.sh"
 SCENARIO="${1:-}"
 case "$SCENARIO" in
   smoke | load | stress | spike | soak | audited | contracts | proxy | signin) ;;
-  *) sed -n '5,13p' "$0"; exit 64 ;;
+  *) sed -n '13,21p' "$0"; exit 64 ;;
 esac
 TESTID="${2:-$(date -u +%Y%m%d-%H%M)-${SCENARIO}-aca}"
 JOB="mvhd-load-test"

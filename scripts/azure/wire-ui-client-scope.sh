@@ -28,7 +28,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 source "${SCRIPT_DIR}/env.sh"
 
 MODE="${1:-apply}"
-case "$MODE" in apply | --check) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in apply | --check) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 KEYCLOAK_URL="${KEYCLOAK_BASE_URL:?no Keycloak address (env.sh)}"
 REALM_FILE="${REPO_ROOT}/jad/keycloak-realm.json"

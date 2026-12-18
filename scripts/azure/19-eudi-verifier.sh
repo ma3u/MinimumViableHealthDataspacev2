@@ -119,7 +119,7 @@ case "$MODE" in
   --check) report; exit 0 ;;
   --upload-keystore) shift; upload_keystore "$@"; exit 0 ;;
   apply) ;;
-  *) sed -n '3,33p' "${BASH_SOURCE[0]}"; exit 2 ;;
+  *) sed -n '11,41p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
 
 # ── 1. The images ───────────────────────────────────────────────────────────

@@ -89,7 +89,7 @@ case "$MODE" in
     ok "${NEO4J_PROXY_APP}: no MATCHBOX_URL, \$validate answers 503"
     exit 0 ;;
   apply) ;;
-  *) sed -n '3,10p' "${BASH_SOURCE[0]}"; exit 2 ;;
+  *) sed -n '11,18p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
 
 # ── 1. The image ────────────────────────────────────────────────────────────

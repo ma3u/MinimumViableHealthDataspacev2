@@ -101,5 +101,5 @@ case "$VERB" in
   push) cmd_push ;;
   check) cmd_check ;;
   tag) echo "$TAG" ;;
-  *) sed -n '5,8p' "$0"; exit 2 ;;
+  *) sed -n '13,16p' "$0"; exit 2 ;;
 esac

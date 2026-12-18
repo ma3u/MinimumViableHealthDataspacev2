@@ -1050,7 +1050,7 @@ force_refusal() {  # force_refusal <n> <on|off>
 # ── arguments ───────────────────────────────────────────────────────────────
 DO_TRUSTEE=0 DO_EXTRACTS=0 DO_TLS=0 DO_POLICY=0 DO_WORKSPACES=0 DO_WIRE=0 DO_UNWIRE=0 DO_CHECK=0
 REKEY=0 REKEY_TLS=0 RV="" REFUSE="" END_REFUSAL="" COORDINATOR_CSR="" CLIENT_AUTH=""
-usage() { sed -n '3,93p' "${BASH_SOURCE[0]}"; exit 2; }
+usage() { sed -n '11,101p' "${BASH_SOURCE[0]}"; exit 2; }
 [ $# -gt 0 ] || usage
 while [ $# -gt 0 ]; do
   case "$1" in

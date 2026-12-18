@@ -71,7 +71,7 @@ while [ $# -gt 0 ]; do
     --run) MODE="run"; shift ;;
     --restore) MODE="restore"; RESTORE_FROM="${2:-}"; shift 2 || shift ;;
     --yes) YES=1; shift ;;
-    *) sed -n '5,16p' "$0"; exit 64 ;;
+    *) sed -n '13,24p' "$0"; exit 64 ;;
   esac
 done
 

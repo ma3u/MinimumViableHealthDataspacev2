@@ -47,7 +47,7 @@ source "${SCRIPT_DIR}/env.sh"
 source "${SCRIPT_DIR}/dataplane/job-lib.sh"
 
 MODE="${1:-plan}"
-case "$MODE" in plan | apply) ;; *) sed -n '5,7p' "$0"; exit 2 ;; esac
+case "$MODE" in plan | apply) ;; *) sed -n '13,15p' "$0"; exit 2 ;; esac
 DB="${DATAPLANE_DB:-dataplane_v1}"
 ROLE="${DATAPLANE_DB_USER:-dataplane}"
 

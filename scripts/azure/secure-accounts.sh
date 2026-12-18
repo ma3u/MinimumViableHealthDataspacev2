@@ -39,7 +39,7 @@ SIGNIN_URL="https://${CUSTOM_DOMAIN}/auth/signin"
 ADMIN="${KEYCLOAK_URL}/admin/realms/edcv"
 REALM_FILE="${REPO_ROOT}/jad/keycloak-realm.json"
 
-usage() { sed -n '5,10p' "$0"; exit 64; }
+usage() { sed -n '13,18p' "$0"; exit 64; }
 [[ $# -ge 1 ]] || usage
 
 admin_token() {

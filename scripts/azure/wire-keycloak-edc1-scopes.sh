@@ -31,7 +31,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 MODE="${1:-apply}"
-case "$MODE" in apply | --check) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in apply | --check) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 if [[ -n "${KEYCLOAK_URL:-}" && -n "${KC_ADMIN_PASSWORD:-}" ]]; then
   log() { echo "[keycloak-edc1] $*"; }

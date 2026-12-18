@@ -96,7 +96,7 @@ jobs:
           # Dependabot bumps the Dockerfile's FROM line and nothing else; this
           # fails that PR until the matrix above moves with it, so the tests
           # never run on a Python the image no longer ships.
-          image=$(sed -n '1s/^FROM python:\([0-9.]*\)-slim.*/\1/p' Dockerfile)
+          image=$(sed -n 's/^FROM python:\([0-9.]*\)-slim.*/\1/p' Dockerfile | head -n 1)
           echo "image: python $image, tests: python ${{ matrix.python }}"
           if [ "$image" != "${{ matrix.python }}" ]; then
             echo "::error::Dockerfile runs python $image, the tests run ${{ matrix.python }}. Update the matrix in python-services-test.yml."

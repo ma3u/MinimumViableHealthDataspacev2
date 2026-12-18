@@ -39,7 +39,7 @@ source "${SCRIPT_DIR}/env.sh"
 
 MODE="${1:-}"
 OLD="${2:-}"
-case "$MODE" in plan | drop) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in plan | drop) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 [[ "$OLD" =~ ^_v1[a-z0-9]*$ ]] || { err "the suffix looks like _v1 or _v1rc6, not '${OLD}'"; exit 64; }
 [ "$OLD" != "$EDC_DB_SUFFIX" ] || { err "${OLD} is the set the apps run on (EDC_DB_SUFFIX); refusing"; exit 1; }
 

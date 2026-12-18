@@ -501,5 +501,5 @@ case "${1:-}" in
   auto-start) a=$(decide start); log "decision: $a"; [ "$a" = start ] && do_start; true ;;
   # auto-idle-stop: the name the ACA job's "auto-${ACTION}" gives it.
   idle-stop|auto-idle-stop) idle_stop ;;
-  *) sed -n '5,12p' "$0"; exit 64 ;;
+  *) sed -n '13,20p' "$0"; exit 64 ;;
 esac

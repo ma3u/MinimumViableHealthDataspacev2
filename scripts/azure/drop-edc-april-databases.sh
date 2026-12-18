@@ -35,7 +35,7 @@ NOT_BEFORE="2026-10-12"
 APRIL_DBS=(controlplane dataplane dataplane_omop identityhub issuerservice)
 APPS=("$CONTROLPLANE_APP" mvhd-identityhub mvhd-issuerservice mvhd-dp-fhir mvhd-dp-omop)
 
-case "$MODE" in plan | drop) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in plan | drop) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 blocked=0
 today=$(TZ=Europe/Berlin date +%F)

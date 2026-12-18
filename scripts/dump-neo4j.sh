@@ -226,5 +226,5 @@ case "${1:-}:${2:-}" in
   dump:?*) cmd_dump "$2" ;;
   verify:?*) cmd_verify "$2" ;;
   load:?*) cmd_load "$2" ;;
-  *) sed -n '5,14p' "$0" >&2; exit 64 ;;
+  *) sed -n '13,22p' "$0" >&2; exit 64 ;;
 esac

@@ -41,7 +41,7 @@ eval "$(get_aca_fqdns)"
 MODE="${1:-deploy}"
 case "$MODE" in
   deploy | --wire-proxy | --bind-domain | --check) ;;
-  *) sed -n '10,14p' "$0"; exit 64 ;;
+  *) sed -n '18,22p' "$0"; exit 64 ;;
 esac
 
 OBS_APP="mvhd-observability"

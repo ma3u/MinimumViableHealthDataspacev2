@@ -31,7 +31,7 @@ for arg in "$@"; do
     --images) WITH_IMAGES=1 ;;
     --scan) WITH_SCAN=1 ;;
     -h | --help)
-      sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+      sed -n '10,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
