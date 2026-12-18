@@ -135,6 +135,30 @@ gh repo sync ma3u/cfm --branch main
 (or "Sync fork" on the fork's page). That fast-forwards `main` only and
 touches no other branch.
 
+**The "Patches on upstream main" check across the two forks.** Upstream
+cfm-dataspace's `main` requires cfm's `main` (a pseudo-version such as
+`v0.1.1-0.20261216135701-9832f14d9542`), and our cfm-dataspace tag replaces
+that module with ma3u/cfm at its tag. Every upstream bump of cfm therefore
+conflicts in `go.sum` with our replace commit, and the merged tree needs cfm
+code our cfm tag does not have yet (on 2026-12-18: `natsclient.InboxPrefix`,
+from eclipse-cfm/cfm's reply-inbox fix). Neither is a patch problem. Since
+2026-12-18 the job handles both
+([`cfm-fork.yml`](../../../.github/workflows/cfm-fork.yml)):
+
+- a merge conflict only in `go.mod` and `go.sum` takes upstream's two files;
+  any other conflict still fails the job;
+- for each `replace` at the tag, it checks out that fork's tag, merges the
+  upstream commit that cfm-dataspace's `main` requires, points the replace at
+  that checkout and runs `go mod tidy`; the tests run on that tree.
+
+So a red cfm-dataspace check now means a patch conflicts with, or fails on,
+both upstream mains together. Our tags stay on the release (ADR-085 decision
+5): nothing is re-tagged for an unreleased `main`. To reproduce locally, merge
+`upstream/main` into a detached checkout of the tag, take `--theirs` for
+`go.sum`, merge the required cfm commit into a checkout of ma3u/cfm's tag, and
+`go mod edit -replace github.com/eclipse-cfm/cfm=<that checkout>` before
+`go mod tidy`.
+
 ## On a new upstream release
 
 The watch opens "Upstream release: eclipse-cfm/cfm vX" with this routine as
