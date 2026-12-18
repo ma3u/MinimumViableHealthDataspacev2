@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * ADR-100 decision 4 (#1236, draft SPE implementing act Art. 18(2)(f)): every
  * federated query has one id, the same on the coordinator's audit record, in

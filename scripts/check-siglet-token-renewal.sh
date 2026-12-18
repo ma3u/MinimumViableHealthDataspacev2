@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # check-siglet-token-renewal.sh: a pull still works after the token's hour
@@ -61,7 +69,7 @@ for arg in "$@"; do
   case "$arg" in
     --show-failure) SHOW_FAILURE=1 ;;
     --start-only) START_ONLY=1 ;;
-    -h | --help) sed -n '3,40p' "$0"; exit 0 ;;
+    -h | --help) sed -n '11,48p' "$0"; exit 0 ;;
     *) echo "unknown argument: $arg" >&2; exit 2 ;;
   esac
 done

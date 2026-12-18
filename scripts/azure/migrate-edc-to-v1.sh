@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Move the EDC apps on Azure from 0.18 to the 1.0 launchers (#881, ADR-078)
 # =============================================================================
@@ -498,5 +506,5 @@ case "${1:-}" in
   proxy) cmd_proxy ;;
   ui) cmd_ui ;;
   rollback) cmd_rollback "${2:?name}" ;;
-  *) sed -n '5,15p' "$0"; exit 2 ;;
+  *) sed -n '13,23p' "$0"; exit 2 ;;
 esac

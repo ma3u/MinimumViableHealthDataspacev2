@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Deprecated shim. This script was renamed to run-ehds-identity-checks.sh on
 # 2026-09-26, because its old name claimed to be a Technology Compatibility
 # Kit and it is not one: it drives administrative APIs with curl and never

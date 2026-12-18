@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # mvhd-eudi-verifier: our own EUDI verifier, so d-you trusts the hub (#182 W1)
@@ -111,7 +119,7 @@ case "$MODE" in
   --check) report; exit 0 ;;
   --upload-keystore) shift; upload_keystore "$@"; exit 0 ;;
   apply) ;;
-  *) sed -n '3,33p' "${BASH_SOURCE[0]}"; exit 2 ;;
+  *) sed -n '11,41p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
 
 # ── 1. The images ───────────────────────────────────────────────────────────

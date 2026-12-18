@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Build the EDC 1.0 launchers for Azure and push them to ACR (#881, ADR-078).
 # =============================================================================
@@ -93,5 +101,5 @@ case "$VERB" in
   push) cmd_push ;;
   check) cmd_check ;;
   tag) echo "$TAG" ;;
-  *) sed -n '5,8p' "$0"; exit 2 ;;
+  *) sed -n '13,16p' "$0"; exit 2 ;;
 esac

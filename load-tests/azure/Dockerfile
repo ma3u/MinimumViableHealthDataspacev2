@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # k6 inside the Azure Container Apps environment (#519), so a run against the
 # live hub writes its metrics to mvhd-observability's Prometheus and shows on
 # grafana.ehds.mabu.red. scripts/azure/run-load-test.sh builds and starts it.

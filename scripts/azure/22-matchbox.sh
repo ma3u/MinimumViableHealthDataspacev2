@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # Phase 22: mvhd-matchbox, the FHIR validator behind the proxy's $validate (ADR-097)
@@ -81,7 +89,7 @@ case "$MODE" in
     ok "${NEO4J_PROXY_APP}: no MATCHBOX_URL, \$validate answers 503"
     exit 0 ;;
   apply) ;;
-  *) sed -n '3,10p' "${BASH_SOURCE[0]}"; exit 2 ;;
+  *) sed -n '11,18p' "${BASH_SOURCE[0]}"; exit 2 ;;
 esac
 
 # ── 1. The image ────────────────────────────────────────────────────────────

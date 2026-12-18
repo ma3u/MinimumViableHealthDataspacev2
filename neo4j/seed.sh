@@ -1,4 +1,12 @@
 #!/bin/bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Neo4j seed runner. Uses cypher-shell over Bolt (port 7687), which is the
 # primary transport for the mvhd-neo4j ACA ingress. No HTTP API dependency.
 set -uo pipefail

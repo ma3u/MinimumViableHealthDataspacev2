@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # The off-hours stop and the morning start of the live demo (ADR-053, ADR-058)
 # =============================================================================
@@ -493,5 +501,5 @@ case "${1:-}" in
   auto-start) a=$(decide start); log "decision: $a"; [ "$a" = start ] && do_start; true ;;
   # auto-idle-stop: the name the ACA job's "auto-${ACTION}" gives it.
   idle-stop|auto-idle-stop) idle_stop ;;
-  *) sed -n '5,12p' "$0"; exit 64 ;;
+  *) sed -n '13,20p' "$0"; exit 64 ;;
 esac

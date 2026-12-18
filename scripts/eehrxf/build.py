@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Write the EEHRxF graph seed and static mock from profiles.json and the report (#1144).
 
 Outputs, both generated, never edited by hand:
@@ -691,6 +699,29 @@ def mock(m: dict, previous: dict | None) -> dict:
     }
 
 
+
+# Copyright and licence header of the generated files (Eclipse Sanagora, NOTICE.md):
+# the committed files carry it, so the generator writes it too.
+_LICENSE = [
+    "Copyright (c) 2026 Sopra Steria SE and others",
+    "",
+    "This program and the accompanying materials are made available under the",
+    "terms of the Apache License, Version 2.0 which is available at",
+    "https://www.apache.org/licenses/LICENSE-2.0.",
+    "",
+    "SPDX-License-Identifier: Apache-2.0",
+]
+
+
+def with_license_header(p: Path, text: str) -> str:
+    if p.suffix == ".cypher":
+        return "".join(f"// {l}".rstrip() + "\n" for l in _LICENSE) + "\n" + text
+    if p.suffix == ".ts":
+        body = "".join(f" * {l}".rstrip() + "\n" for l in _LICENSE)
+        return "/*\n" + body + " */\n\n" + text
+    return text
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if the outputs are out of date")
@@ -710,6 +741,7 @@ def main() -> int:
         NATIONAL_MOCK: json.dumps(national_mock(nm), indent=2, ensure_ascii=False) + "\n",
         **viewer_files(cfg, report, json.loads(DETAILS.read_text(encoding="utf-8"))),
     }
+    want = {p: with_license_header(p, text) for p, text in want.items()}
     def same(p: Path, text: str) -> bool:
         if not p.exists():
             return False

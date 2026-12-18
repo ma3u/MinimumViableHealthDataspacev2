@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # The UI's Keycloak client carries the seven EHDS roles and nothing else (#571).
 # =============================================================================
@@ -20,7 +28,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 source "${SCRIPT_DIR}/env.sh"
 
 MODE="${1:-apply}"
-case "$MODE" in apply | --check) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in apply | --check) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 KEYCLOAK_URL="${KEYCLOAK_BASE_URL:?no Keycloak address (env.sh)}"
 REALM_FILE="${REPO_ROOT}/jad/keycloak-realm.json"

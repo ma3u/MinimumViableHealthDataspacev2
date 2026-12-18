@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Phase 14: Vault keeps its data on the Flexible Server (ADR-046, #455)
 # =============================================================================
@@ -255,5 +263,5 @@ case "${1:-}" in
   2) require_az; phase_2 ;;
   3) require_az; phase_3 ;;
   all) require_az; phase_1; phase_2; phase_3 ;;
-  *) sed -n '19,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '27,33p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

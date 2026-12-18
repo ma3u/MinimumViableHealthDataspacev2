@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Onboards one throwaway participant through CFM on Azure and disposes it
 again, as scripts/check-cfm-onboarding.sh does on the compose stack, from
 inside the environment (the managers and the EDC admin APIs have internal

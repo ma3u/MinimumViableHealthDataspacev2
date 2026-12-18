@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Forges NextAuth sessions for k6 (#519) with the same script the API
 # collection uses (ui/scripts/forge-bruno-session.mjs), into
 # load-tests/.sessions.json (git-ignored; valid 8 hours): SESSIONS_PER_PERSONA

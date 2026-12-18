@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # The off-hours stop and start on Azure's own cron, as a managed identity (ADR-058, #595)
@@ -73,7 +81,7 @@ while [ $# -gt 0 ]; do
     --ref) MODE="ref"; REF="$2"; shift 2 ;;
     --check) MODE="check"; shift ;;
     --dry-run) MODE="dry-run"; shift ;;
-    *) sed -n '5,10p' "$0"; exit 64 ;;
+    *) sed -n '13,18p' "$0"; exit 64 ;;
   esac
 done
 [ -n "$REF" ] || REF="$(git -C "$REPO_ROOT" rev-parse origin/main 2>/dev/null || git -C "$REPO_ROOT" rev-parse HEAD)"

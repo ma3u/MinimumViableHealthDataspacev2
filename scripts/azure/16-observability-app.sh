@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Phase 16: mvhd-observability, the Grafana of the live hub (ADR-045, #418).
 # =============================================================================
@@ -33,7 +41,7 @@ eval "$(get_aca_fqdns)"
 MODE="${1:-deploy}"
 case "$MODE" in
   deploy | --wire-proxy | --bind-domain | --check) ;;
-  *) sed -n '10,14p' "$0"; exit 64 ;;
+  *) sed -n '18,22p' "$0"; exit 64 ;;
 esac
 
 OBS_APP="mvhd-observability"

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # The graph's nightly dump, its restore test and its restore (ADR-107)
@@ -63,7 +71,7 @@ while [ $# -gt 0 ]; do
     --run) MODE="run"; shift ;;
     --restore) MODE="restore"; RESTORE_FROM="${2:-}"; shift 2 || shift ;;
     --yes) YES=1; shift ;;
-    *) sed -n '5,16p' "$0"; exit 64 ;;
+    *) sed -n '13,24p' "$0"; exit 64 ;;
   esac
 done
 

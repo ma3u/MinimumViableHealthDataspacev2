@@ -1,4 +1,12 @@
 #!/bin/bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Black-box checks of the demo hub from the outside, with no credential: what
 # an anonymous caller gets. Every API route must refuse (401), the sign-in
 # pages must redirect, the dotfiles a scanner tries must not exist, TLS 1.0

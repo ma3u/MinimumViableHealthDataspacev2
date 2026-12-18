@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Build the PKCS#12 keystore the self-hosted EUDI verifier signs its requests
 # with (ADR-066, #182 W1). The verifier refuses a self-signed access
 # certificate, so even the development keystore carries a chain.
@@ -155,5 +163,5 @@ real() {
 case "${1:-}" in
   --dev) dev ;;
   --real) shift; real "$@" ;;
-  *) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '10,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

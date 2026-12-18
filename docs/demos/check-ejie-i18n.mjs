@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 // Checks that the EJIE web deck's Spanish translation (ui/public/presentations/
 // euskadi-ejie-2026/i18n/es.json) covers every text element of the English slides, and
 // holds nothing the slides no longer say. The deck looks each element up by its English

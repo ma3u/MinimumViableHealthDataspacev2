@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Pulls the live hub's side of a load test from Azure Monitor (#519): for every
 # container app its replicas, CPU, memory, requests and restarts, and for the
 # Flexible Server its CPU, burst credits and connections, at one-minute grain,
@@ -18,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/env.sh"
 
 TESTID="${1:-}"; START="${2:-}"; END="${3:-}"
-[ -n "$TESTID" ] && [ -n "$START" ] && [ -n "$END" ] || { sed -n '2,15p' "$0"; exit 2; }
+[ -n "$TESTID" ] && [ -n "$START" ] && [ -n "$END" ] || { sed -n '10,23p' "$0"; exit 2; }
 OUT="${SCRIPT_DIR}/../../load-tests/results/${TESTID}"
 mkdir -p "$OUT"
 

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Give the IssuerService on Azure its identity (ADR-055, #503, #881)
 # =============================================================================
@@ -31,7 +39,7 @@ source "${SCRIPT_DIR}/env.sh"
 eval "$(get_aca_fqdns)"
 
 MODE="${1:-}"
-case "$MODE" in seed|verify) ;; *) sed -n '2,8p' "$0"; exit 2 ;; esac
+case "$MODE" in seed|verify) ;; *) sed -n '10,16p' "$0"; exit 2 ;; esac
 EDC_LINE="${EDC_LINE:-v1}"
 case "$EDC_LINE" in v1|v018) ;; *) err "EDC_LINE is v1 or v018, not '${EDC_LINE}'"; exit 2 ;; esac
 # the issuer's database: on 1.0 the set EDC_DB_SUFFIX names (env.sh)

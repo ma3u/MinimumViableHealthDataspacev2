@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Strong passwords for the accounts that are not demo logins, kept in Key Vault.
 # =============================================================================
@@ -31,7 +39,7 @@ SIGNIN_URL="https://${CUSTOM_DOMAIN}/auth/signin"
 ADMIN="${KEYCLOAK_URL}/admin/realms/edcv"
 REALM_FILE="${REPO_ROOT}/jad/keycloak-realm.json"
 
-usage() { sed -n '5,10p' "$0"; exit 64; }
+usage() { sed -n '13,18p' "$0"; exit 64; }
 [[ $# -ge 1 ]] || usage
 
 admin_token() {

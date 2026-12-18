@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # The EHDS Integration Hub login theme on the live Keycloak.
 # =============================================================================
@@ -19,7 +27,7 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 source "${SCRIPT_DIR}/env.sh"
 
 MODE="${1:-deploy}"
-case "$MODE" in deploy | --realm | --check) ;; *) sed -n '5,7p' "$0"; exit 64 ;; esac
+case "$MODE" in deploy | --realm | --check) ;; *) sed -n '13,15p' "$0"; exit 64 ;; esac
 
 KEYCLOAK_URL="${KEYCLOAK_BASE_URL:?no Keycloak address (env.sh)}"
 THEME="ehds-hub"
