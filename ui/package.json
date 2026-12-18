@@ -32,11 +32,11 @@
     }
   },
   "dependencies": {
-    "@scalar/api-reference-react": "^0.9.101",
+    "@scalar/api-reference-react": "^0.9.104",
     "3d-force-graph": "^1.80.3",
-    "jose": "^6.2.19",
+    "jose": "^6.3.1",
     "lucide-react": "^0.577.0",
-    "marked": "^18.4.0",
+    "marked": "^18.4.2",
     "mermaid": "^11.13.0",
     "moment": "^2.31.0",
     "neo4j-driver": "^6.3.2",
@@ -49,39 +49,39 @@
     "swagger-ui-dist": "^5.36.0",
     "three": "^0.187.0",
     "vis-data": "^8.0.6",
-    "vis-timeline": "^8.5.6"
+    "vis-timeline": "^8.6.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
-    "@testing-library/user-event": "^14.6.14",
-    "@types/node": "^22.20.7",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/three": "^0.187.0",
-    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.57.2",
     "@typescript-eslint/typescript-estree": "^8.57.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^8",
     "eslint-config-next": "^15.5.29",
-    "jsdom": "^31.0.1",
-    "knip": "6.51.0",
+    "jsdom": "^31.3.0",
+    "knip": "6.56.0",
     "lightningcss": "1.33.0",
     "pagefind": "1.6.0",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "prettier": "3.1.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5",
     "vitest": "^5.0.2"
   },
   "optionalDependencies": {
-    "@next/swc-linux-arm64-musl": "^16.5.0"
+    "@next/swc-linux-arm64-musl": "^16.5.1"
   }
 }
