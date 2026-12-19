@@ -104,6 +104,24 @@ need_tag() {
 # extensions only when these select them, and starts on in-memory stores and
 # vault without an error when they are missing (Connector #6277 to #6280,
 # #1299).
+#
+# EDC_DID_RESOLVER_CACHE_EXPIRY (ms) on the control plane and the IdentityHub,
+# Azure only (#1430, ADR-111): DID documents are kept an hour instead of the
+# default five minutes, so the DID resolution of a DSP message is a hop once
+# an hour per participant rather than once every five minutes. The hub's DIDs
+# do not change during a day. A re-seed of the identity layer does change
+# them: restart both apps after one (reseed-identity-layer.sh says so).
+# Compose and CI keep the default, because their seeds re-create DIDs while
+# the runtimes run; the TCK stacks keep 0.
+#
+# The NATS task subscribers fetch one task at a time on the control plane, as
+# on compose (#1430): the default fetch of 100 waited 100 ms in each of a
+# negotiation's eight steps. Set as -D because a hyphenated key such as
+# batch-size cannot be spelled as an EDC_ variable. The retry base of 50 ms
+# turns the 2 s wait after a "Task not found" race into 100 ms; EDC v1.0.0
+# fixes that race (eclipse-edc/Connector#6382), and with it the two
+# send.retry keys go. See
+# docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
 settings() {
   case "$1" in
     controlplane) cat <<EOF
@@ -118,6 +136,7 @@ PROBES=edc
 EDC_HOSTNAME=${CONTROLPLANE_APP}
 EDC_PARTICIPANT_ID=did:web:connector
 EDC_IAM_DID_WEB_USE_HTTPS=false
+EDC_DID_RESOLVER_CACHE_EXPIRY=3600000
 EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/json
 EDC_ENCRYPTION_AES_KEY_ALIAS=aes-key-alias
 EDC_EVENTS_NATS_URL=${NATS_URL}
@@ -133,6 +152,12 @@ EDC_IAM_DCP_SCOPES_MANUFACTURER_ID=manufacturer-scope
 EDC_IAM_DCP_SCOPES_MANUFACTURER_TYPE=POLICY
 EDC_IAM_DCP_SCOPES_MANUFACTURER_VALUE=org.eclipse.dspace.dcp.vc.type:ManufacturerCredential:read
 -Dedc.iam.dcp.scopes.manufacturer.prefix.mapping=ManufacturerCredential
+-Dedc.nats.cn.subscriber.batch-size=1
+-Dedc.nats.cn.subscriber.prefetch=1
+-Dedc.nats.tp.subscriber.batch-size=1
+-Dedc.nats.tp.subscriber.prefetch=1
+-Dedc.negotiation.send.retry.base-delay.ms=50
+-Dedc.negotiation.send.retry.limit=12
 -Dedc.iam.dcp.scopes.ehds-participant.id=ehds-participant-scope
 -Dedc.iam.dcp.scopes.ehds-participant.type=POLICY
 -Dedc.iam.dcp.scopes.ehds-participant.value=org.eclipse.dspace.dcp.vc.type:EHDSParticipantCredential:read
@@ -159,6 +184,7 @@ PORTS=7082 7083 7084 7085
 EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/json
 EDC_HOSTNAME=${IDENTITYHUB_APP}
 EDC_IAM_DID_WEB_USE_HTTPS=false
+EDC_DID_RESOLVER_CACHE_EXPIRY=3600000
 EDC_IH_IAM_PUBLICKEY_ALIAS=publickey-alias
 EDC_IAM_ACCESSTOKEN_JTI_VALIDATION=true
 EDC_IAM_CREDENTIAL_RENEWAL_GRACEPERIOD=86400
@@ -348,6 +374,7 @@ AZURE_ONLY = {
     r"^edc\.datasource\.default\.pool\.connections\.max-total$": "the Flexible Server's connection cap",
     r"^siglet__storage_backend__url$": "postgres-vault on Azure, memory locally",
     r"^siglet__vault__signing_key_name$": "postgres-vault on Azure, memory locally",
+    r"^edc\.did\.resolver\.cache\.expiry$": "DIDs cached an hour on Azure; compose re-seeds them while running (#1430)",
 }
 LOCAL_ONLY = {
     r"^edc\.iam\.trustedissuer\.simpl-ga\.": "the Simpl test issuer runs only locally",

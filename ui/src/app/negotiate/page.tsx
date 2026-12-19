@@ -159,7 +159,14 @@ function parseOffers(catalog: Record<string, unknown>): CatalogOffer[] {
   return offers;
 }
 
-/** How long the page follows a negotiation: every 3 s for two minutes. */
+/**
+ * How long the page follows a negotiation: every 3 s for two minutes. Next to
+ * the poll, the page listens to the negotiation's state changes
+ * (/api/negotiations/[id]/events, #1430) and asks again the moment one
+ * arrives, so FINALIZED shows when it happens rather than at the next tick.
+ * The poll stays: the static site has no stream, and the proxy's second
+ * replica may be the one the connector called back.
+ */
 const TRACK_INTERVAL_MS = 3000;
 const TRACK_POLLS = 40;
 
@@ -502,8 +509,9 @@ function NegotiateContent() {
     if (!trackedId) return;
     let polls = 0;
     let stopped = false;
-    const check = async () => {
-      polls += 1;
+    // A check the stream asked for does not count towards the two minutes.
+    const check = async (fromStream = false) => {
+      if (!fromStream) polls += 1;
       try {
         const res = await fetchApi(
           `/api/negotiations?participantId=${selectedCtx}&limit=${DEFAULT_PAGE_SIZE}`,
@@ -534,13 +542,30 @@ function NegotiateContent() {
       }
     };
     void check();
+    // Any error, including the stream's normal end, closes it: EventSource
+    // would otherwise reconnect every few seconds, and the poll is there.
+    const events =
+      !IS_STATIC && typeof EventSource === "function"
+        ? new EventSource(
+            `/api/negotiations/${encodeURIComponent(
+              trackedId,
+            )}/events?participantId=${encodeURIComponent(selectedCtx)}`,
+          )
+        : null;
+    events?.addEventListener("state", () => {
+      if (!stopped) void check(true);
+    });
+    if (events) events.onerror = () => events.close();
     const timer = setInterval(() => {
-      if (stopped) clearInterval(timer);
-      else void check();
+      if (stopped) {
+        clearInterval(timer);
+        events?.close();
+      } else void check();
     }, TRACK_INTERVAL_MS);
     return () => {
       stopped = true;
       clearInterval(timer);
+      events?.close();
     };
   }, [trackedId, selectedCtx]);
 

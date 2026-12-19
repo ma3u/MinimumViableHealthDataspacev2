@@ -1,0 +1,20 @@
+meta {
+  name: 48 No session, follow a negotiation's state (401)
+  type: http
+  seq: 48
+}
+
+get {
+  url: {{baseUrl}}/api/negotiations/does-not-exist/events?participantId={{uiParticipantId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}=not-a-session
+}
+
+assert {
+  res.status: eq 401
+  res.body.error: isString
+}
