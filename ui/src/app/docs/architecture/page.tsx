@@ -119,7 +119,7 @@ const services: ServiceInfo[] = [
   },
   {
     name: "Control Plane",
-    href: "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9",
+    href: "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0",
     port: ":11003",
     depends: "PostgreSQL, Vault, NATS, Keycloak",
     purpose:
@@ -128,7 +128,7 @@ const services: ServiceInfo[] = [
   },
   {
     name: "Identity Hub",
-    href: "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC9",
+    href: "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0",
     port: ":11005",
     depends: "PostgreSQL, Vault, Keycloak",
     purpose: "<dcp>DCP</dcp>: DID resolution, Verifiable Credential storage",
@@ -136,7 +136,7 @@ const services: ServiceInfo[] = [
   },
   {
     name: "Issuer Service",
-    href: "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC9",
+    href: "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0",
     port: ":10013",
     depends: "PostgreSQL, Vault, Keycloak",
     purpose:
@@ -1480,7 +1480,7 @@ export default function ArchitecturePage() {
                   "https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/",
                 ),
                 ih: ext(
-                  "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC9",
+                  "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0",
                 ),
                 kc: ext(
                   "https://github.com/keycloak/keycloak/releases/tag/26.8.0",
@@ -1823,13 +1823,13 @@ export default function ArchitecturePage() {
                       "https://simpl-programme.ec.europa.eu/development/development-status/simpl-open-roadmap-items-q4",
                     ),
                     edc1: ext(
-                      "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9",
+                      "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0",
                     ),
                     dcp: ext(
                       "https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/",
                     ),
                     ihr: ext(
-                      "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0-RC9",
+                      "https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0",
                     ),
                   }}
                 >

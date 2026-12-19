@@ -153,16 +153,18 @@ export function identityManifest(contextId: string, did: string) {
     did,
     active: true,
     roles: ["participant"],
+    // A service id is a URI since IdentityHub 1.0.0 (#1339): the DID with a
+    // fragment. A bare "<context id>-dsp" is refused with 400.
     serviceEndpoints: [
       {
         type: "CredentialService",
         serviceEndpoint: `${CREDENTIAL_SERVICE_BASE}/${contextId}`,
-        id: `${contextId}-credentialservice`,
+        id: `${did}#credential-service`,
       },
       {
         type: "ProtocolEndpoint",
         serviceEndpoint: `${PROTOCOL_BASE}/${contextId}/${DSP_PROFILE}`,
-        id: `${contextId}-dsp`,
+        id: `${did}#dsp`,
       },
     ],
     keys: [
@@ -198,17 +200,31 @@ function stsConfig(contextId: string, did: string) {
   };
 }
 
-/** The MembershipCredential definition on the issuer, by type, as the seed finds it. */
+/**
+ * The credential format of each DCP profile an IssuerService registers
+ * (IdentityHub 1.0.0, #1345: a definition names its profile, not a format).
+ */
+const FORMAT_OF_DCP_PROFILE: Record<string, string> = {
+  "vc20-bssl/jwt": "VC2_0_JOSE",
+  "vc11-sl2021/jwt": "VC1_0_JWT",
+};
+
 /**
  * The issuer's MembershipCredential definition: its id, and the format it
  * issues in. The request names that format. From IdentityHub 1.0.0-RC6 a
- * definition takes the format of the issuer's DCP profile (VC2_0_JOSE by
- * default, IdentityHub #1248), and the holder refuses a delivered credential
- * whose format differs from the request with 403 (RC5 accepted it).
+ * definition takes the format of the issuer's DCP profile (IdentityHub #1248),
+ * and the holder refuses a delivered credential whose format differs from the
+ * request with 403 (RC5 accepted it). Up to RC9 the definition said its
+ * format; from 1.0.0 it names its profile instead (#1345).
  */
 async function membershipDefinition(): Promise<{ id: string; format: string }> {
   const defs = await edcClient.issuer<
-    { id?: string; credentialType?: string; format?: string }[]
+    {
+      id?: string;
+      credentialType?: string;
+      format?: string;
+      profile?: string;
+    }[]
   >(`/v1/participants/${ISSUER_CTX}/credentialdefinitions/query`, "POST", {});
   const def = (Array.isArray(defs) ? defs : []).find(
     (d) => d.credentialType === "MembershipCredential",
@@ -216,7 +232,9 @@ async function membershipDefinition(): Promise<{ id: string; format: string }> {
   if (!def?.id) {
     throw new Error("the issuer has no MembershipCredential definition");
   }
-  return { id: def.id, format: def.format || "VC1_0_JWT" };
+  const format =
+    def.format || FORMAT_OF_DCP_PROFILE[def.profile ?? ""] || "VC1_0_JWT";
+  return { id: def.id, format };
 }
 
 /**

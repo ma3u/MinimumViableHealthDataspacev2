@@ -21,7 +21,13 @@ assert {
 
 tests {
   const cat = res.getBody();
-  const ds = (cat.dataset || [])[0] || {};
+  // The first dataset a researcher can be granted. An offer bound to an
+  // attested purpose (ADR-090, the second data space's bonus-programme-answer)
+  // needs a DataProcessingPurposeCredential PharmaCo does not hold, and the
+  // provider refuses that request as Unauthorized.
+  const grantable = (d) =>
+    !JSON.stringify((d.hasPolicy || [])[0] || {}).includes("attestedPurpose");
+  const ds = (cat.dataset || []).find(grantable) || (cat.dataset || [])[0] || {};
   const offer = (ds.hasPolicy || [])[0] || {};
   bru.setVar("dspAssetId", ds["@id"] || "");
   bru.setVar("dspOfferId", offer["@id"] || "");

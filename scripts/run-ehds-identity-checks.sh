@@ -1065,7 +1065,7 @@ run_purpose_tests() {
   purpose_drop_all "$ak_ctx"
   for body in \
     '{"attestationType":"purpose","id":"premium-setting-purpose-attestation","configuration":{"purpose":"premium-setting","legalBasis":"none"}}' \
-    '{"attestations":["premium-setting-purpose-attestation"],"credentialType":"DataProcessingPurposeCredential","id":"premium-setting-purpose-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://w3id.org/ehds/schema/data-processing-purpose-credential.json","mappings":[{"input":"purpose","output":"credentialSubject.purpose","required":true},{"input":"legalBasis","output":"credentialSubject.legalBasis","required":true},{"input":"since","output":"credentialSubject.since","required":true}],"rules":[],"format":"VC1_0_JWT","validity":"604800"}'; do
+    '{"attestations":["premium-setting-purpose-attestation"],"credentialType":"DataProcessingPurposeCredential","id":"premium-setting-purpose-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://w3id.org/ehds/schema/data-processing-purpose-credential.json","mappings":[{"input":"purpose","output":"credentialSubject.purpose","required":true},{"input":"legalBasis","output":"credentialSubject.legalBasis","required":true},{"input":"since","output":"credentialSubject.since","required":true}],"rules":[],"profile":"vc11-sl2021/jwt","validity":"604800"}'; do
     local what=attestations status
     case "$body" in *credentialType*) what=credentialdefinitions ;; esac
     status=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' -X POST -H "$(auth_header)" -H "Content-Type: application/json" \
