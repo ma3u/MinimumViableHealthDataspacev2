@@ -18,6 +18,7 @@
  *   UPDATE_GOLDEN=1 npx vitest run __tests__/healthdcat-ap.test.ts
  */
 import { readFileSync, writeFileSync } from "node:fs";
+import neo4j from "neo4j-driver";
 import { describe, it, expect } from "vitest";
 import {
   toCatalog,
@@ -25,6 +26,7 @@ import {
   CATALOG_CYPHER,
   EHDS_ELI,
   type DatasetRecord,
+  REAL_WORLD_DATA,
 } from "../src/healthdcat-ap.js";
 
 const RECORDS = new URL(
@@ -267,7 +269,7 @@ describe("toDataset", () => {
     expect(ds["healthdcatap:populationCoverage"]).toBeUndefined();
   });
 
-  it("names no EU dataset type for a real-world source (ADR-094)", () => {
+  it("gives a real-world source the hub's own dataset type (ADR-114)", () => {
     const base = {
       distributions: [],
       publisher: null,
@@ -275,16 +277,52 @@ describe("toDataset", () => {
       hdab: null,
       variables: [],
     };
-    const real = toDataset({
-      ...base,
-      ds: { datasetId: "n", title: "N", hdcatapDctType: "NONE" },
+    const typeOf = (hdcatapDctType?: string) =>
+      (
+        toDataset({
+          ...base,
+          ds: { datasetId: "n", title: "N", hdcatapDctType },
+        }) as Record<string, any>
+      )["dct:type"];
+    // The non-public profile requires a dct:type; the EU list has none for
+    // real-world data, so it is the hub's, and "NONE" from a graph seeded
+    // under ADR-094 reads the same.
+    for (const code of ["REAL_WORLD_DATA", "NONE"]) {
+      expect(typeOf(code)["@id"]).toBe(REAL_WORLD_DATA);
+      expect(typeOf(code)["skos:prefLabel"]["@value"]).toBe("Real-world data");
+    }
+    expect(REAL_WORLD_DATA).toMatch(/\/ns\/dataset-type#REAL_WORLD_DATA$/);
+    expect(typeOf(undefined)["@id"]).toBe(
+      "http://publications.europa.eu/resource/authority/dataset-type/SYNTHETIC_DATA",
+    );
+  });
+
+  it("writes a date the driver returns as a literal (DCAT-AP)", () => {
+    const ds = toDataset({
+      ds: {
+        datasetId: "d",
+        title: "D",
+        // What Cypher's date('2026-11-15') reaches the serialiser as.
+        issued: new neo4j.types.Date(2026, 11, 15),
+        modified: "2026-11-24",
+      },
+      distributions: [],
+      publisher: null,
+      contact: null,
+      hdab: null,
+      variables: [],
     }) as Record<string, any>;
-    expect(real["dct:type"]).toBeUndefined();
-    const plain = toDataset({
-      ...base,
-      ds: { datasetId: "s", title: "S" },
+    expect(ds["dct:issued"]).toBe("2026-11-15");
+    expect(ds["dct:modified"]).toBe("2026-11-24");
+    const bare = toDataset({
+      ds: { datasetId: "b", title: "B" },
+      distributions: [],
+      publisher: null,
+      contact: null,
+      hdab: null,
+      variables: [],
     }) as Record<string, any>;
-    expect(plain["dct:type"]["@id"]).toMatch(/SYNTHETIC_DATA$/);
+    expect(bare["dct:issued"]).toBeUndefined();
   });
 
   it("falls back to the Regulation and to non-public access", () => {
