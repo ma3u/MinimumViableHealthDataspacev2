@@ -101,6 +101,151 @@
     "accessBodyCountry": "DE"
   },
   {
+    "id": "dataset:omop-ig:synthea-fhir-r4-mvd",
+    "title": "OMOP CDM 5.4 extract of the hub's Synthea FHIR R4 sample, mapped with the HL7 FHIR to OMOP IG",
+    "description": "OMOP CDM 5.4 tables made from the hub's Synthea FHIR R4 sample by the maps of the HL7 FHIR to OMOP IG 2.0.0 (Matchbox 4.1.21). 12 people, 112 records in 5 tables (condition_occurrence, measurement, person, procedure_occurrence, visit_occurrence), 1960 to 1999. Not in the extract: MedicationRequest (20); the IG has no map for them. Maps that gave no rows: ObservationMapV4. 20 of 40 measurement rows have no person. Concept columns hold source codes or displays, not OMOP standard concepts: map them with the OHDSI vocabularies before analysis. Made from a labelled copy of the FHIR (keys, dates): as received, the IG's maps reject UUID keys and dateTime onsets.",
+    "license": "CC-BY-SA-4.0",
+    "conformsTo": "https://ohdsi.github.io/CommonDataModel/cdm54.html",
+    "germanProfiles": [],
+    "publisher": "AlphaKlinik Berlin",
+    "theme": "Clinical Research",
+    "datasetType": "AnalyticsData",
+    "legalBasis": "EHDS Article 53 Secondary Use",
+    "recordCount": 112,
+    "healthCategories": ["EHRS"],
+    "populationCoverage": "Synthetic patients generated with Synthea for the hub",
+    "numberOfUniqueIndividuals": 12,
+    "minTypicalAge": null,
+    "maxTypicalAge": null,
+    "temporalStart": "1960-08-20",
+    "temporalEnd": "1999-09-10",
+    "codingSystems": ["LOINC", "SNOMED-CT"],
+    "provenance": "Transformed from FHIR R4 with the StructureMaps of hl7.fhir.uv.omop#2.0.0 in Matchbox 4.1.21, from a copy adapted for the maps (keys, dates); 183 source resources. Synthetic data; it describes no real person.",
+    "variables": [
+      {
+        "columns": [
+          "person_id",
+          "procedure_source_value",
+          "procedure_occurrence_id",
+          "procedure_date",
+          "visit_occurrence_id",
+          "procedure_end_date",
+          "procedure_datetime"
+        ],
+        "name": "procedure_occurrence"
+      },
+      {
+        "columns": [
+          "visit_occurrence_id",
+          "visit_start_date",
+          "visit_end_date",
+          "visit_end_datetime",
+          "visit_source_value",
+          "visit_concept_id",
+          "person_id",
+          "visit_start_datetime"
+        ],
+        "name": "visit_occurrence"
+      },
+      {
+        "columns": [
+          "condition_source_value",
+          "condition_status_concept_id",
+          "person_id",
+          "condition_end_datetime",
+          "condition_status_source_value",
+          "visit_occurrence_id",
+          "condition_type_concept_id",
+          "condition_start_date",
+          "condition_start_datetime",
+          "condition_end_date",
+          "condition_occurrence_id"
+        ],
+        "name": "condition_occurrence"
+      },
+      {
+        "columns": [
+          "year_of_birth",
+          "gender_source_value",
+          "month_of_birth",
+          "gender_concept_id",
+          "day_of_birth",
+          "birth_datetime",
+          "person_id"
+        ],
+        "name": "person"
+      },
+      {
+        "columns": [
+          "measurement_id",
+          "measurement_date",
+          "unit_source_value",
+          "measurement_datetime",
+          "value_as_concept_id",
+          "measurement_source_value",
+          "visit_occurrence_id",
+          "value_as_number",
+          "measurement_type_concept_id",
+          "person_id"
+        ],
+        "name": "measurement"
+      }
+    ],
+    "accessBody": "MedReg DE",
+    "accessBodyCountry": "DE",
+    "providers": [],
+    "consumers": [],
+    "fhirResources": [],
+    "transfers": [],
+    "generatedBy": {
+      "software": "Matchbox 4.1.21",
+      "standard": "hl7.fhir.uv.omop#2.0.0",
+      "standardUrl": "https://hl7.org/fhir/uv/omop/2.0.0/en/",
+      "maps": [
+        "ConditionMapV4",
+        "EncounterVisitMapV4",
+        "MeasurementMapV4",
+        "PersonMapV4",
+        "ProcedureMapV4",
+        "SimpleVitalSignsMapV4"
+      ],
+      "adapted": ["keys", "dates"],
+      "sourceDatasets": ["dataset:synthea-fhir-r4-mvd"]
+    },
+    "quality": [
+      {
+        "table": "condition_occurrence",
+        "rows": 20,
+        "rowsWithoutPerson": 0,
+        "agreementWithHub": 0
+      },
+      {
+        "table": "measurement",
+        "rows": 40,
+        "rowsWithoutPerson": 20,
+        "agreementWithHub": 0.4
+      },
+      {
+        "table": "person",
+        "rows": 12,
+        "rowsWithoutPerson": 0,
+        "agreementWithHub": 0.0833
+      },
+      {
+        "table": "procedure_occurrence",
+        "rows": 20,
+        "rowsWithoutPerson": 0,
+        "agreementWithHub": 1
+      },
+      {
+        "table": "visit_occurrence",
+        "rows": 20,
+        "rowsWithoutPerson": 0,
+        "agreementWithHub": 1
+      }
+    ]
+  },
+  {
     "id": "dataset:prostate-cancer-registry",
     "title": "Prostate Cancer Multi-Centre Registry",
     "description": "Federated registry of prostate cancer outcomes with TNM staging, Gleason scores, treatment protocols in FHIR R4.",

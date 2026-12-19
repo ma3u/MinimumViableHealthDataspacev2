@@ -61,5 +61,21 @@
   "Admitted on": "Toegelaten op",
   "Agreement": "Overeenkomst",
   "Required attestation": "Vereiste attestatie",
-  "Dataset": "Dataset"
+  "Dataset": "Dataset",
+  "How this dataset was made": "Hoe deze dataset is gemaakt",
+  "Made from": "Gemaakt uit",
+  "with the maps of": "met de mappings van",
+  "in": "in",
+  "Maps that gave rows": "Mappings die rijen opleverden",
+  "Run on a copy of the FHIR adapted for the maps, so read the figures as what the maps can do, not what they do with the data as it is": "Uitgevoerd op een voor de mappings aangepaste kopie van de FHIR-gegevens: de cijfers tonen wat de mappings kunnen, niet wat ze met de gegevens doen zoals ze zijn",
+  "Per table: rows, rows without a person, and the share equal to the hub's own transform": "Per tabel: rijen, rijen zonder persoon en het aandeel dat gelijk is aan de eigen transformatie van de hub",
+  "Table": "Tabel",
+  "Rows": "Rijen",
+  "Without person": "Zonder persoon",
+  "Agrees with hub": "Komt overeen met hub",
+  "Standard": "Standaard",
+  "Tables and columns": "Tabellen en kolommen",
+  "People": "Personen",
+  "Period": "Periode",
+  "Coding systems": "Coderingssystemen"
 }
