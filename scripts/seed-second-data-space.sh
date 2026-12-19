@@ -107,7 +107,7 @@ ga_post credentialdefinitions '{
     {"input":"since","output":"credentialSubject.since","required":true}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "604800"
 }'
 AK_CTX=$(curl -sS --max-time 20 -H "Authorization: Bearer ${ATOKEN}" "${EDC_MANAGEMENT_URL}/v5/participants" 2>/dev/null |

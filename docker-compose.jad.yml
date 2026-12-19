@@ -293,18 +293,112 @@ services:
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
+  # EDC 1.0 schema migrations (Connector #6339, IdentityHub #1347)
+  # ---------------------------------------------------------------------------
+  # Since 1.0.0 a runtime no longer creates its tables. Each one waits for a
+  # Flyway container that applies its component's scripts and exits 0. A
+  # database that already holds an RC schema has no Flyway history, so the
+  # container fails loudly there: EDC ships no migration from the RCs, start on
+  # a fresh volume (or recreate the databases of jad/init-postgres-edc1.sql).
+  controlplane-migrations:
+    image: ghcr.io/eclipse-edc/controlplane-migrations:1.0.0
+    container_name: health-dataspace-controlplane-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/controlplane_v1"
+      FLYWAY_USER: "cp"
+      FLYWAY_PASSWORD: "cp"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  identityhub-migrations:
+    image: ghcr.io/eclipse-edc/identityhub-migrations:1.0.0
+    container_name: health-dataspace-identityhub-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/identityhub_v1"
+      FLYWAY_USER: "ih"
+      FLYWAY_PASSWORD: "ih"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  issuerservice-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-issuerservice-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/issuerservice_v1"
+      FLYWAY_USER: "issuer"
+      FLYWAY_PASSWORD: "issuer"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  simpl-ga-issuer-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-simpl-ga-issuer-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/simplga_v1"
+      FLYWAY_USER: "simplga"
+      FLYWAY_PASSWORD: "simplga"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  wellbeing-ga-issuer-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-wellbeing-ga-issuer-migrations
+    profiles: ["wellbeing"]
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/wellbeingga_v1"
+      FLYWAY_USER: "wellbeingga_v1"
+      FLYWAY_PASSWORD: "wellbeingga_v1"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  rogue-issuer-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-rogue-issuer-migrations
+    profiles: ["trust-check"]
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/rogueissuer_v1"
+      FLYWAY_USER: "rogueissuer"
+      FLYWAY_PASSWORD: "rogueissuer"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
   # EDC-V Control Plane — DSP protocol + management APIs
   # ---------------------------------------------------------------------------
   controlplane:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-controlplane:1.0.0-RC9
+    image: mvhd/edc-controlplane:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: controlplane
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-controlplane
     environment:
       # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
@@ -335,7 +429,7 @@ services:
       # REQUESTED (#542). The "No callback address found" and "No provider
       # dispatcher registered" errors it was added for came from the wrong
       # protocol id (#180), not from a missing address.
-      web.http.protocol.virtual: "true"
+      edc.dsp.callback.virtual: "true"
       # In virtual mode a participant context speaks only the DSP profiles named
       # in its own config entry `edc.dsp.profiles`, and nothing here or in CFM
       # writes that entry. Every context therefore answered
@@ -362,18 +456,13 @@ services:
       # up to 100 ms for them, so each of a negotiation's eight steps waited
       # 100 ms: 715-793 ms to FINALIZED, 271-308 ms with these. A fetch that
       # returns at once finds the first task before its row is committed
-      # ("Task not found"), and the retry would wait 2 s: the 50 ms base makes
-      # it 100 ms, the limit of 12 keeps a real failure retried ~7 minutes.
-      # The same two keys pace DSP retries to a silent counterparty. EDC v1.0.0
-      # retries a task not found after its own 100 ms (eclipse-edc/Connector#6382):
-      # after the upgrade from RC9 the two send.retry keys go.
+      # ("Task not found"); EDC 1.0.0 retries that after 100 ms
+      # (edc.nats.*.subscriber.notfound.retry.delay.ms, eclipse-edc/Connector#6382).
       # docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
       edc.nats.cn.subscriber.batch-size: "1"
       edc.nats.cn.subscriber.prefetch: "1"
       edc.nats.tp.subscriber.batch-size: "1"
       edc.nats.tp.subscriber.prefetch: "1"
-      edc.negotiation.send.retry.base-delay.ms: "50"
-      edc.negotiation.send.retry.limit: "12"
 
       # MANDATORY since jad PR #108 — the NATS Event Publishing Extension fails
       # dependency injection without these, and the connector never starts:
@@ -395,7 +484,7 @@ services:
       edc.datasource.default.url: "jdbc:postgresql://postgres:5432/controlplane_v1"
       edc.datasource.default.user: "cp"
       edc.datasource.default.password: "cp"
-      edc.sql.schema.autocreate: "true"
+      # The schema comes from controlplane-migrations (1.0.0 has no Schema Bootstrapper).
       # 1.0 refuses a policy whose actions or left operands are bound to no
       # policy scope. The launcher's EhdsPolicyVocabularyExtension declares the
       # EHDS vocabulary of the standard policies (ADR-077) in a scope EDC never
@@ -455,6 +544,8 @@ services:
     networks:
       - edcv
     depends_on:
+      controlplane-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -569,12 +660,12 @@ services:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-identity-hub:1.0.0-RC9
+    image: mvhd/edc-identity-hub:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: identity-hub
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-identityhub
     env_file:
       - ./jad/identityhub.env
@@ -590,6 +681,8 @@ services:
     networks:
       - edcv
     depends_on:
+      identityhub-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -623,12 +716,12 @@ services:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-issuerservice
     env_file:
       - ./jad/issuerservice.env
@@ -646,6 +739,8 @@ services:
     networks:
       - edcv
     depends_on:
+      issuerservice-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -688,12 +783,12 @@ services:
   # MembershipCredential only. scripts/seed-test-issuer.sh gives it its
   # identity; Institut de Recherche Santé (irs) holds its membership from it.
   simpl-ga-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-simpl-ga-issuer
     env_file:
       - ./jad/issuerservice.env
@@ -715,6 +810,8 @@ services:
     networks:
       - edcv
     depends_on:
+      simpl-ga-issuer-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -740,12 +837,12 @@ services:
   # scripts/seed-second-data-space.sh (profile wellbeing), which also creates
   # its database: seed-test-issuer.sh names database and user after DB.
   wellbeing-ga-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-wellbeing-ga-issuer
     profiles: ["wellbeing"]
     env_file:
@@ -764,6 +861,8 @@ services:
     networks:
       - edcv
     depends_on:
+      wellbeing-ga-issuer-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -786,12 +885,12 @@ services:
   # (profile trust-check) to show that a MembershipCredential it signs is
   # refused, then stopped again.
   rogue-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-rogue-issuer
     profiles: ["trust-check"]
     env_file:
@@ -810,6 +909,8 @@ services:
     networks:
       - edcv
     depends_on:
+      rogue-issuer-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -948,12 +1049,12 @@ services:
   # older than this service, scripts/seed-dataplane.sh creates the database and
   # the client first.
   dataplane:
-    image: mvhd/edc-dataplane:1.0.0-RC9
+    image: mvhd/edc-dataplane:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: dataplane
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-dataplane
     environment:
       DATAPLANE_PORT: "8090"

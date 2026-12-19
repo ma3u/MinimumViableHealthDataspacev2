@@ -117,7 +117,7 @@ INSERT INTO did_resources (
       ],
       "service": [
         {
-          "id": "issuer-service-1",
+          "id": "did:web:issuerservice%3A10016:issuer#issuer-service",
           "type": "IssuerService",
           "serviceEndpoint": "http://issuerservice:10012/api/issuance/v1/participants/issuer"
         }

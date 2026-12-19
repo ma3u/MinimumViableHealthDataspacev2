@@ -1018,7 +1018,9 @@ test("captures the MembershipCredential definition id", function () {
   // the request names the definition's format: from IdentityHub 1.0.0-RC6 it is the issuer's DCP
   // profile's (VC2_0_JOSE by default, IdentityHub #1248), and the holder refuses a delivery whose
   // format differs from its request
-  bru.setVar("membershipDefinitionFormat", def.format || "VC1_0_JWT");
+  // from IdentityHub 1.0.0 a definition names its DCP profile, not a format (#1345)
+  const formatOfProfile = { "vc20-bssl/jwt": "VC2_0_JOSE", "vc11-sl2021/jwt": "VC1_0_JWT" };
+  bru.setVar("membershipDefinitionFormat", def.format || formatOfProfile[def.profile] || "VC1_0_JWT");
 });
 """,
     docs="The issuer resolves a request by definition id, not by type; the type alone answers 400 'Credential definition ID null does not exist'.")

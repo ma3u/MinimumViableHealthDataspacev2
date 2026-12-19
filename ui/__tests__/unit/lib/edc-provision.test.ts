@@ -190,6 +190,28 @@ describe("provisionParticipant", () => {
     });
   });
 
+  it("requests the format of the definition's DCP profile (IdentityHub 1.0.0 #1345)", async () => {
+    happyPath();
+    issuer.mockImplementation(async (path: string) =>
+      path.endsWith("/credentialdefinitions/query")
+        ? [
+            {
+              id: DEFS[0].id,
+              credentialType: "MembershipCredential",
+              profile: "vc20-bssl/jwt",
+            },
+          ]
+        : undefined,
+    );
+    await provisionParticipant(REG);
+    const req = identity.mock.calls.find((c) =>
+      c[0].endsWith("/credentials/request"),
+    );
+    expect(req?.[2]).toMatchObject({
+      credentials: [{ id: "membership-credential-def", format: "VC2_0_JOSE" }],
+    });
+  });
+
   it("takes a request answered with a bare holderPid as accepted", async () => {
     happyPath();
     identity.mockImplementation(async (path: string) => {
@@ -535,6 +557,13 @@ describe("identityManifest", () => {
     const did = `did:web:identityhub%3A7083:${"n".repeat(40)}-abcdef`;
     const m = identityManifest("5e4042a5-462a-4b8c-9b26-ac9974d4d704", did);
     expect(m.keys[0].privateKeyAlias.length).toBeLessThan(93);
+  });
+
+  it("names every service by a URI of the DID, as IdentityHub 1.0.0 requires (#1339)", () => {
+    const did = "did:web:identityhub%3A7083:x";
+    const ids = identityManifest(CTX, did).serviceEndpoints.map((e) => e.id);
+    expect(ids).toEqual([`${did}#credential-service`, `${did}#dsp`]);
+    for (const id of ids) expect(new URL(id).protocol).toBe("did:");
   });
 
   it("points the endpoints at the context", () => {
