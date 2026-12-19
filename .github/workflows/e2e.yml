@@ -165,6 +165,24 @@ jobs:
             sleep 1
           done
 
+      # The PR Gate validates the serialiser's golden, which holds none of the
+      # seeded datasets; four of them broke the SHACL while it passed
+      # (ADR-114). This validates the catalogue the proxy serves from the
+      # full seed, once, on the first shard.
+      - name: Set up Python for the catalogue's SHACL
+        if: matrix.shard == 1
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: HealthDCAT-AP Release 8 conformance of the seeded catalogue
+        if: matrix.shard == 1
+        working-directory: .
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet "pyshacl==0.30.1"
+          python3 scripts/healthdcat-ap/validate.py http://localhost:9090/catalog/datasets
+
       # npm run build, not npx next build: its prebuild writes the site
       # search index (ADR-082) the search journeys read.
       - name: Build

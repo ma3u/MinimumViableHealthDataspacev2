@@ -38,9 +38,12 @@ variables:
 ```
 
 `services/neo4j-proxy/src/healthdcat-ap.ts` serialises it as JSON-LD with the
-EU vocabularies' IRIs; `scripts/healthdcat-ap/validate.py` checks it with the
+EU vocabularies' IRIs (a real-world source, which the EU dataset-type list has
+no concept for, gets the hub's `REAL_WORLD_DATA`,
+[ADR-114](../../ADRs/ADR-114-a-real-world-source-has-the-hubs-own-dataset-type.md)); `scripts/healthdcat-ap/validate.py` checks it with the
 official SHACL for non-public data, in CI on the golden fixture
-(`services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld`). It loads
+(`services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld`). The E2E workflow also validates the catalogue the proxy
+serves from the full seed, which the golden does not hold. It loads
 the class hierarchy the HealthData@EU validator imports, less one triple:
 DCAT 2's `dcat:Catalog rdfs:subClassOf dcat:Dataset` would bring the Dataset
 shapes onto the catalogue node (17 violations). The HealthDCAT-AP team

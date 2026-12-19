@@ -510,6 +510,34 @@ function period(start: unknown, end: unknown) {
     : undefined;
 }
 
+/**
+ * ADR-114: the EU dataset-type list has no concept for a real-world source,
+ * and the non-public profile requires a dct:type, so such a source has the
+ * hub's own (a SHACL Warning, not a Violation). "NONE" is what graphs seeded
+ * under ADR-094 decision 2.1 still say.
+ */
+export const REAL_WORLD_DATA = `${BASE}/ns/dataset-type#REAL_WORLD_DATA`;
+
+function datasetType(code: unknown) {
+  const c = String(code ?? "SYNTHETIC_DATA");
+  return c === "REAL_WORLD_DATA" || c === "NONE"
+    ? {
+        "@id": REAL_WORLD_DATA,
+        "@type": "skos:Concept",
+        "skos:prefLabel": { "@value": "Real-world data", "@language": "en" },
+      }
+    : concept(NAL.datasetType, c, EU_LABELS);
+}
+
+/**
+ * A date as the literal DCAT-AP wants. The seeds write some with Cypher's
+ * date(), which the driver returns as an object of { low, high } integers;
+ * String() gives its ISO form, and leaves a date stored as text as it is.
+ */
+function dateLiteral(value: unknown): string | undefined {
+  return value === null || value === undefined ? undefined : String(value);
+}
+
 /** A dcat:Dataset in Release 8, for the non-public profile. */
 export function toDataset(r: DatasetRecord): Record<string, unknown> {
   const ds = r.ds;
@@ -530,18 +558,7 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
       ? legislation
       : [EHDS_ELI]
     ).map((l) => ({ "@id": l, "@type": "eli:LegalResource" })),
-    // "NONE": the EU dataset-type list has no concept for a description of a
-    // real-world source (ADR-094), and dct:type is only recommended (a SHACL
-    // warning), so such a description names none rather than a wrong one.
-    ...(ds.hdcatapDctType === "NONE"
-      ? {}
-      : {
-          "dct:type": concept(
-            NAL.datasetType,
-            String(ds.hdcatapDctType ?? "SYNTHETIC_DATA"),
-            EU_LABELS,
-          ),
-        }),
+    "dct:type": datasetType(ds.hdcatapDctType),
     "dcat:theme": concept(NAL.dataTheme, "HEAL", EU_LABELS),
     "dcat:keyword": keywords(ds),
     "dct:provenance": {
@@ -613,8 +630,8 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
       ? { "@id": LICENCES[String(ds.license)], "@type": "dct:LicenseDocument" }
       : undefined,
     "foaf:page": { "@id": DOCS_PAGE, "@type": "foaf:Document" },
-    "dct:issued": ds.issued,
-    "dct:modified": ds.modified,
+    "dct:issued": dateLiteral(ds.issued),
+    "dct:modified": dateLiteral(ds.modified),
     "dct:conformsTo": standard(ds.conformsTo),
   };
   // Aggregate statistics, where the dataset's patients are in the graph and

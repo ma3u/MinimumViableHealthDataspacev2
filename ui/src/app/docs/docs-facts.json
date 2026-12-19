@@ -1560,6 +1560,12 @@
       "file": "ADR-111-fewer-hops-per-negotiation-on-azure.md",
       "title": "Fewer hops per negotiation on Azure: measure, cache DIDs for an hour, push the agreement",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-114",
+      "file": "ADR-114-a-real-world-source-has-the-hubs-own-dataset-type.md",
+      "title": "A real-world source has the hub's own dataset type",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
