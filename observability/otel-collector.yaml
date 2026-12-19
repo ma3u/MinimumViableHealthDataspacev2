@@ -156,6 +156,15 @@ processors:
         type: latency
         latency:
           threshold_ms: 1000
+      # Every trace of the connector services, as on Azure (#1430, ADR-111):
+      # a negotiation is one trace of under a second, which 10 % would lose.
+      # They send traces only while their agent is switched on.
+      - name: edc-while-traced
+        type: string_attribute
+        string_attribute:
+          key: service.name
+          values: ["edc-.*"]
+          enabled_regex_matching: true
       - name: sample-the-rest
         type: probabilistic
         probabilistic:

@@ -358,6 +358,22 @@ services:
       edc.nats.tp.subscriber.url: "nats://nats:4222"
       edc.nats.tp.subscriber.autocreate: "true"
       edc.nats.tp.publisher.url: "nats://nats:4222"
+      # One task per fetch (#1430). The default fetch asks for 100 and waits
+      # up to 100 ms for them, so each of a negotiation's eight steps waited
+      # 100 ms: 715-793 ms to FINALIZED, 271-308 ms with these. A fetch that
+      # returns at once finds the first task before its row is committed
+      # ("Task not found"), and the retry would wait 2 s: the 50 ms base makes
+      # it 100 ms, the limit of 12 keeps a real failure retried ~7 minutes.
+      # The same two keys pace DSP retries to a silent counterparty. EDC v1.0.0
+      # retries a task not found after its own 100 ms (eclipse-edc/Connector#6382):
+      # after the upgrade from RC9 the two send.retry keys go.
+      # docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
+      edc.nats.cn.subscriber.batch-size: "1"
+      edc.nats.cn.subscriber.prefetch: "1"
+      edc.nats.tp.subscriber.batch-size: "1"
+      edc.nats.tp.subscriber.prefetch: "1"
+      edc.negotiation.send.retry.base-delay.ms: "50"
+      edc.negotiation.send.retry.limit: "12"
 
       # MANDATORY since jad PR #108 — the NATS Event Publishing Extension fails
       # dependency injection without these, and the connector never starts:

@@ -172,6 +172,12 @@ export EDC_CP_CPU="0.5"
 export EDC_CP_MEMORY="1Gi"
 export EDC_ID_CPU="0.25"
 export EDC_ID_MEMORY="0.5Gi"
+# The IdentityHub on its own (#1430, ADR-111): it signs every token of every
+# DSP message, and the measurement runs it at 0.25 and at 0.5 vCPU. Same as
+# the IssuerService unless overridden for that run:
+#   EDC_IH_CPU=0.5 EDC_IH_MEMORY=1Gi scripts/azure/size-edc.sh mvhd-identityhub
+export EDC_IH_CPU="${EDC_IH_CPU:-$EDC_ID_CPU}"
+export EDC_IH_MEMORY="${EDC_IH_MEMORY:-$EDC_ID_MEMORY}"
 export EDC_JVM_HEAP_OPTS="-XX:MaxRAMPercentage=50"
 # Matchbox's size (ADR-097). Measured locally: about 2.7 GB once an engine
 # is built for the HL7 Europe IGs. The image's JVM takes 70 % of the

@@ -16,6 +16,11 @@
 #   size-edc.sh <app> [<app>]   only these apps
 #   size-edc.sh --check         show what the apps run with now, change nothing
 #
+# The IdentityHub takes EDC_IH_CPU and EDC_IH_MEMORY (env.sh), the same as the
+# IssuerService unless set. #1430 measures it at 0.5 vCPU:
+#   EDC_IH_CPU=0.5 EDC_IH_MEMORY=1Gi size-edc.sh mvhd-identityhub
+# and `size-edc.sh mvhd-identityhub` puts it back.
+#
 # Container Apps bills what an app is given, not what it uses. Over seven days
 # the three apps used 630 MiB of their 4 GiB and under 0.02 of their 2 vCPU
 # (2026-11-11), so they go to 1 vCPU and 2 GiB between them.
@@ -39,6 +44,8 @@ ALL_APPS=("$ISSUER_APP" "$IDENTITYHUB_APP" "$CONTROLPLANE_APP")
 size_of() { # <app>: the cpu and memory env.sh names for it
   if [[ "$1" == "$CONTROLPLANE_APP" ]]; then
     echo "$EDC_CP_CPU $EDC_CP_MEMORY"
+  elif [[ "$1" == "$IDENTITYHUB_APP" ]]; then
+    echo "$EDC_IH_CPU $EDC_IH_MEMORY"
   else
     echo "$EDC_ID_CPU $EDC_ID_MEMORY"
   fi

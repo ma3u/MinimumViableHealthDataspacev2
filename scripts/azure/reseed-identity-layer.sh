@@ -32,6 +32,10 @@
 #               5. holders on the IssuerService scripts/seed-issuer-holders.sh
 #               6. a MembershipCredential each  scripts/request-participant-credentials.sh
 #
+# An apply gives the five DIDs new keys. The control plane and the IdentityHub
+# keep DID documents for an hour on Azure (#1430, ADR-111), so the workflow
+# restarts both after a successful apply; run by hand, restart them yourself.
+#
 # The issuer's own identity and definitions are not touched: Azure has them
 # from issuer-identity-job.sh (#572). Step 3 mirrors every control-plane
 # context, so a failed tenant still there would get an IdentityHub record
