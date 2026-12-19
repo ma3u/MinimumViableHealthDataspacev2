@@ -5,10 +5,12 @@
 @prefix dcatap: <http://data.europa.eu/r5r/> .
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix dpv: <https://w3id.org/dpv#> .
+@prefix dqv: <http://www.w3.org/ns/dqv#> .
 @prefix eli: <http://data.europa.eu/eli/ontology#> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
 @prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
@@ -22,7 +24,7 @@
     dct:publisher <https://ehds.mabu.red/agents/operator> ;
     dct:conformsTo <https://data.health.europa.eu/healthdcat-ap/releases/release-8/> ;
     dcat:themeTaxonomy <http://publications.europa.eu/resource/authority/data-theme> ;
-    dcat:dataset <https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry>, <https://ehds.mabu.red/catalog/datasets/dataset%3Almc-omop-analytics> .
+    dcat:dataset <https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry>, <https://ehds.mabu.red/catalog/datasets/dataset%3Almc-omop-analytics>, <https://ehds.mabu.red/catalog/datasets/dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> .
 
 <http://data.europa.eu/eli/reg/2025/327/oj>
     a eli:LegalResource .
@@ -300,4 +302,393 @@
     a dct:MediaType .
 
 <http://publications.europa.eu/resource/authority/file-type/PARQUET>
+    a dct:MediaTypeOrExtent .
+
+<https://ehds.mabu.red/catalog/datasets/dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd>
+    a dcat:Dataset ;
+    dct:identifier "dataset:omop-ig:synthea-fhir-r4-mvd" ;
+    dct:title "OMOP CDM 5.4 extract of the hub's Synthea FHIR R4 sample, mapped with the HL7 FHIR to OMOP IG"@en ;
+    dct:description "OMOP CDM 5.4 tables made from the hub's Synthea FHIR R4 sample by the maps of the HL7 FHIR to OMOP IG 2.0.0 (Matchbox 4.1.21). 12 people, 112 records in 5 tables (condition_occurrence, measurement, person, procedure_occurrence, visit_occurrence), 1960 to 1999. Not in the extract: MedicationRequest (20); the IG has no map for them. Maps that gave no rows: ObservationMapV4. 20 of 40 measurement rows have no person. Concept columns hold source codes or displays, not OMOP standard concepts: map them with the OHDSI vocabularies before analysis. Made from a labelled copy of the FHIR (keys, dates): as received, the IG's maps reject UUID keys and dateTime onsets."@en ;
+    dct:accessRights <http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC> ;
+    dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
+    dct:type <http://publications.europa.eu/resource/authority/dataset-type/SYNTHETIC_DATA> ;
+    dcat:theme <http://publications.europa.eu/resource/authority/data-theme/HEAL> ;
+    dcat:keyword "Clinical Research"@en, "AnalyticsData"@en, "synthetic data"@en, "EHDS secondary use"@en ;
+    dct:provenance [ a dct:ProvenanceStatement ; rdfs:label "Transformed from FHIR R4 with the StructureMaps of hl7.fhir.uv.omop#2.0.0 in Matchbox 4.1.21, from a copy adapted for the maps (keys, dates); 183 source resources. Synthetic data; it describes no real person." ] ;
+    healthdcatap:healthCategory <https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS> ;
+    healthdcatap:healthTheme <https://hdeu-dcat.data.health.europa.eu/resource/authority/health-theme/HEALTH_PRODUCTS> ;
+    dct:language <http://publications.europa.eu/resource/authority/language/ENG> ;
+    dct:spatial <http://publications.europa.eu/resource/authority/country/USA> ;
+    dcat:landingPage <https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> ;
+    dpv:hasPurpose <https://w3id.org/dpv#ScientificResearch> ;
+    dpv:hasLegalBasis <https://ehds.mabu.red/legal-basis/ehds-data-permit> ;
+    healthdcatap:hasCodingSystem <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/LOINC>, <https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/SNOMED-CT> ;
+    healthdcatap:hasStructuredData "true"^^xsd:boolean ;
+    healthdcatap:numberOfRecords "112"^^xsd:nonNegativeInteger ;
+    healthdcatap:numberOfUniqueIndividuals "12"^^xsd:nonNegativeInteger ;
+    dct:temporal [ a dct:PeriodOfTime ; dcat:startDate "1960-08-20"^^xsd:date ; dcat:endDate "1999-09-10"^^xsd:date ] ;
+    healthdcatap:retentionPeriod [ a dct:PeriodOfTime ; dcat:startDate "1960-08-20"^^xsd:date ; dcat:endDate "2009-09-10"^^xsd:date ] ;
+    healthdcatap:populationCoverage "Synthetic patients generated with Synthea for the hub"@en ;
+    healthdcatap:hasCodeValues "SNOMED-CT:265764009", "LOINC:74006-8", "LOINC:72514-3", "SNOMED-CT:414545008", "SNOMED-CT:15777000", "SNOMED-CT:237602007", "SNOMED-CT:433144002", "SNOMED-CT:431856006", "SNOMED-CT:44054006", "SNOMED-CT:162864005" ;
+    dct:accrualPeriodicity <http://publications.europa.eu/resource/authority/frequency/IRREG> ;
+    dcat:temporalResolution "P1D"^^xsd:duration ;
+    dct:license <https://creativecommons.org/licenses/by-sa/4.0/> ;
+    foaf:page <https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/ehds> ;
+    dct:conformsTo <https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/OMOP-CDM> ;
+    prov:wasGeneratedBy [ a prov:Activity ; rdfs:label "Transformed from FHIR R4 to OMOP CDM 5.4 with the StructureMaps of hl7.fhir.uv.omop#2.0.0"@en ; rdfs:comment "Maps that gave rows: ConditionMapV4, EncounterVisitMapV4, MeasurementMapV4, PersonMapV4, ProcedureMapV4, SimpleVitalSignsMapV4. Run on a copy of the FHIR adapted for the maps: keys, dates."@en ; prov:used <https://ehds.mabu.red/catalog/datasets/dataset%3Asynthea-fhir-r4-mvd>, <https://hl7.org/fhir/uv/omop/2.0.0/en/> ; prov:wasAssociatedWith [ a prov:SoftwareAgent ; rdfs:label "Matchbox 4.1.21" ] ] ;
+    dqv:hasQualityMeasurement [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#agreementWithHubTransform> ; dqv:value "0"^^xsd:decimal ; rdfs:label "condition_occurrence: share of rows equal to the hub's own FHIR to OMOP transform"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#rowsWithoutPerson> ; dqv:value "0"^^xsd:integer ; rdfs:label "condition_occurrence: rows without a person, of 20"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#agreementWithHubTransform> ; dqv:value "0.4"^^xsd:decimal ; rdfs:label "measurement: share of rows equal to the hub's own FHIR to OMOP transform"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#rowsWithoutPerson> ; dqv:value "20"^^xsd:integer ; rdfs:label "measurement: rows without a person, of 40"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#agreementWithHubTransform> ; dqv:value "0.0833"^^xsd:decimal ; rdfs:label "person: share of rows equal to the hub's own FHIR to OMOP transform"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#rowsWithoutPerson> ; dqv:value "0"^^xsd:integer ; rdfs:label "person: rows without a person, of 12"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#agreementWithHubTransform> ; dqv:value "1"^^xsd:decimal ; rdfs:label "procedure_occurrence: share of rows equal to the hub's own FHIR to OMOP transform"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#rowsWithoutPerson> ; dqv:value "0"^^xsd:integer ; rdfs:label "procedure_occurrence: rows without a person, of 20"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#agreementWithHubTransform> ; dqv:value "1"^^xsd:decimal ; rdfs:label "visit_occurrence: share of rows equal to the hub's own FHIR to OMOP transform"@en ], [ a dqv:QualityMeasurement ; dqv:isMeasurementOf <https://ehds.mabu.red/ns/omop-ig#rowsWithoutPerson> ; dqv:value "0"^^xsd:integer ; rdfs:label "visit_occurrence: rows without a person, of 20"@en ] ;
+    healthdcatap:hasVariables <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> ;
+    healthdcatap:hdab <did:web:medreg.de:hdab> ;
+    geodcatap:custodian <did:web:alpha-klinik.de:participant> ;
+    dct:publisher <did:web:alpha-klinik.de:participant> ;
+    dcat:contactPoint [ a vcard:Kind ; vcard:fn "AlphaKlinik Berlin data access desk" ; vcard:hasEmail <mailto:data-access@alphaklinik-berlin.example> ] ;
+    dcat:distribution [ a dcat:Distribution ; dcat:accessURL <https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> ; dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ; dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ; dct:title "condition_occurrence (20 rows, CSV)" ; dct:description "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)" ; dcatap:availability <http://publications.europa.eu/resource/authority/planned-availability/STABLE> ], [ a dcat:Distribution ; dcat:accessURL <https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> ; dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ; dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ; dct:title "measurement (40 rows, CSV)" ; dct:description "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)" ; dcatap:availability <http://publications.europa.eu/resource/authority/planned-availability/STABLE> ], [ a dcat:Distribution ; dcat:accessURL <https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> ; dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ; dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ; dct:title "person (12 rows, CSV)" ; dct:description "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)" ; dcatap:availability <http://publications.europa.eu/resource/authority/planned-availability/STABLE> ], [ a dcat:Distribution ; dcat:accessURL <https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> ; dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ; dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ; dct:title "procedure_occurrence (20 rows, CSV)" ; dct:description "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)" ; dcatap:availability <http://publications.europa.eu/resource/authority/planned-availability/STABLE> ], [ a dcat:Distribution ; dcat:accessURL <https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> ; dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ; dcat:mediaType <https://www.iana.org/assignments/media-types/text/csv> ; dct:format <http://publications.europa.eu/resource/authority/file-type/CSV> ; dct:title "visit_occurrence (20 rows, CSV)" ; dct:description "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)" ; dcatap:availability <http://publications.europa.eu/resource/authority/planned-availability/STABLE> ] .
+
+<https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd>
+    a foaf:Document .
+
+<https://creativecommons.org/licenses/by-sa/4.0/>
+    a dct:LicenseDocument .
+
+<https://ehds.mabu.red/ns/omop-ig#agreementWithHubTransform>
+    a dqv:Metric .
+
+<https://ehds.mabu.red/ns/omop-ig#rowsWithoutPerson>
+    a dqv:Metric .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd>
+    a csvw:TableGroup ;
+    dct:title "OMOP CDM 5.4 tables of the extract, the columns the maps filled" ;
+    csvw:table <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence> .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence>
+    a csvw:Table ;
+    dct:title "condition_occurrence" ;
+    csvw:column <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_end_date>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_end_datetime>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_occurrence_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_source_value>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_start_date>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_start_datetime>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_status_concept_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_status_source_value>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_type_concept_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#person_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#visit_occurrence_id> .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_end_date>
+    a csvw:Column ;
+    csvw:name "condition_end_date" ;
+    csvw:title "Condition end date" ;
+    dct:description "End of the condition" ;
+    csvw:datatype "date" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_end_datetime>
+    a csvw:Column ;
+    csvw:name "condition_end_datetime" ;
+    csvw:title "Condition end datetime" ;
+    dct:description "Condition end datetime" ;
+    csvw:datatype "dateTime" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_occurrence_id>
+    a csvw:Column ;
+    csvw:name "condition_occurrence_id" ;
+    csvw:title "Condition occurrence id" ;
+    dct:description "Condition occurrence id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_source_value>
+    a csvw:Column ;
+    csvw:name "condition_source_value" ;
+    csvw:title "Condition source value" ;
+    dct:description "The condition as the source names it (the IG writes its display)" ;
+    csvw:datatype "string" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_start_date>
+    a csvw:Column ;
+    csvw:name "condition_start_date" ;
+    csvw:title "Condition start date" ;
+    dct:description "Onset of the condition" ;
+    csvw:datatype "date" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_start_datetime>
+    a csvw:Column ;
+    csvw:name "condition_start_datetime" ;
+    csvw:title "Condition start datetime" ;
+    dct:description "Condition start datetime" ;
+    csvw:datatype "dateTime" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_status_concept_id>
+    a csvw:Column ;
+    csvw:name "condition_status_concept_id" ;
+    csvw:title "Condition status concept id" ;
+    dct:description "Condition status concept id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_status_source_value>
+    a csvw:Column ;
+    csvw:name "condition_status_source_value" ;
+    csvw:title "Condition status source value" ;
+    dct:description "Clinical status as recorded" ;
+    csvw:datatype "string" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_type_concept_id>
+    a csvw:Column ;
+    csvw:name "condition_type_concept_id" ;
+    csvw:title "Condition type concept id" ;
+    dct:description "Condition type concept id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#person_id>
+    a csvw:Column ;
+    csvw:name "person_id" ;
+    csvw:title "Person id" ;
+    dct:description "Person, the ADR-098 key of the FHIR Patient" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#visit_occurrence_id>
+    a csvw:Column ;
+    csvw:name "visit_occurrence_id" ;
+    csvw:title "Visit occurrence id" ;
+    dct:description "Visit, the key of the FHIR Encounter" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement>
+    a csvw:Table ;
+    dct:title "measurement" ;
+    csvw:column <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_date>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_datetime>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_source_value>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_type_concept_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#person_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#unit_source_value>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#value_as_concept_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#value_as_number>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#visit_occurrence_id> .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_date>
+    a csvw:Column ;
+    csvw:name "measurement_date" ;
+    csvw:title "Measurement date" ;
+    dct:description "When the value was measured" ;
+    csvw:datatype "date" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_datetime>
+    a csvw:Column ;
+    csvw:name "measurement_datetime" ;
+    csvw:title "Measurement datetime" ;
+    dct:description "Measurement datetime" ;
+    csvw:datatype "dateTime" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_id>
+    a csvw:Column ;
+    csvw:name "measurement_id" ;
+    csvw:title "Measurement id" ;
+    dct:description "Measurement id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_source_value>
+    a csvw:Column ;
+    csvw:name "measurement_source_value" ;
+    csvw:title "Measurement source value" ;
+    dct:description "What was measured, as recorded (LOINC code, or a display for vital signs)" ;
+    csvw:datatype "string" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_type_concept_id>
+    a csvw:Column ;
+    csvw:name "measurement_type_concept_id" ;
+    csvw:title "Measurement type concept id" ;
+    dct:description "Measurement type concept id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#person_id>
+    a csvw:Column ;
+    csvw:name "person_id" ;
+    csvw:title "Person id" ;
+    dct:description "Person, the ADR-098 key of the FHIR Patient" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#unit_source_value>
+    a csvw:Column ;
+    csvw:name "unit_source_value" ;
+    csvw:title "Unit source value" ;
+    dct:description "The unit as recorded" ;
+    csvw:datatype "string" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#value_as_concept_id>
+    a csvw:Column ;
+    csvw:name "value_as_concept_id" ;
+    csvw:title "Value as concept id" ;
+    dct:description "A coded result; holds the source code (for example SNOMED CT), not an OMOP concept" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#value_as_number>
+    a csvw:Column ;
+    csvw:name "value_as_number" ;
+    csvw:title "Value as number" ;
+    dct:description "The measured value" ;
+    csvw:datatype "decimal" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#visit_occurrence_id>
+    a csvw:Column ;
+    csvw:name "visit_occurrence_id" ;
+    csvw:title "Visit occurrence id" ;
+    dct:description "Visit, the key of the FHIR Encounter" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson>
+    a csvw:Table ;
+    dct:title "person" ;
+    csvw:column <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#birth_datetime>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#day_of_birth>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#gender_concept_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#gender_source_value>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#month_of_birth>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#person_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#year_of_birth> .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#birth_datetime>
+    a csvw:Column ;
+    csvw:name "birth_datetime" ;
+    csvw:title "Birth datetime" ;
+    dct:description "Date of birth" ;
+    csvw:datatype "dateTime" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#day_of_birth>
+    a csvw:Column ;
+    csvw:name "day_of_birth" ;
+    csvw:title "Day of birth" ;
+    dct:description "Day of birth" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#gender_concept_id>
+    a csvw:Column ;
+    csvw:name "gender_concept_id" ;
+    csvw:title "Gender concept id" ;
+    dct:description "Gender concept id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#gender_source_value>
+    a csvw:Column ;
+    csvw:name "gender_source_value" ;
+    csvw:title "Gender source value" ;
+    dct:description "Gender as recorded in FHIR" ;
+    csvw:datatype "string" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#month_of_birth>
+    a csvw:Column ;
+    csvw:name "month_of_birth" ;
+    csvw:title "Month of birth" ;
+    dct:description "Month of birth" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#person_id>
+    a csvw:Column ;
+    csvw:name "person_id" ;
+    csvw:title "Person id" ;
+    dct:description "Person, the ADR-098 key of the FHIR Patient" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#year_of_birth>
+    a csvw:Column ;
+    csvw:name "year_of_birth" ;
+    csvw:title "Year of birth" ;
+    dct:description "Year of birth" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence>
+    a csvw:Table ;
+    dct:title "procedure_occurrence" ;
+    csvw:column <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#person_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_date>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_datetime>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_end_date>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_occurrence_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_source_value>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#visit_occurrence_id> .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#person_id>
+    a csvw:Column ;
+    csvw:name "person_id" ;
+    csvw:title "Person id" ;
+    dct:description "Person, the ADR-098 key of the FHIR Patient" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_date>
+    a csvw:Column ;
+    csvw:name "procedure_date" ;
+    csvw:title "Procedure date" ;
+    dct:description "When the procedure was done" ;
+    csvw:datatype "date" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_datetime>
+    a csvw:Column ;
+    csvw:name "procedure_datetime" ;
+    csvw:title "Procedure datetime" ;
+    dct:description "Procedure datetime" ;
+    csvw:datatype "dateTime" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_end_date>
+    a csvw:Column ;
+    csvw:name "procedure_end_date" ;
+    csvw:title "Procedure end date" ;
+    dct:description "Procedure end date" ;
+    csvw:datatype "date" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_occurrence_id>
+    a csvw:Column ;
+    csvw:name "procedure_occurrence_id" ;
+    csvw:title "Procedure occurrence id" ;
+    dct:description "Procedure occurrence id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_source_value>
+    a csvw:Column ;
+    csvw:name "procedure_source_value" ;
+    csvw:title "Procedure source value" ;
+    dct:description "The procedure code as recorded (SNOMED CT)" ;
+    csvw:datatype "string" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#visit_occurrence_id>
+    a csvw:Column ;
+    csvw:name "visit_occurrence_id" ;
+    csvw:title "Visit occurrence id" ;
+    dct:description "Visit, the key of the FHIR Encounter" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence>
+    a csvw:Table ;
+    dct:title "visit_occurrence" ;
+    csvw:column <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#person_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_concept_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_end_date>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_end_datetime>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_occurrence_id>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_source_value>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_start_date>, <https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_start_datetime> .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#person_id>
+    a csvw:Column ;
+    csvw:name "person_id" ;
+    csvw:title "Person id" ;
+    dct:description "Person, the ADR-098 key of the FHIR Patient" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_concept_id>
+    a csvw:Column ;
+    csvw:name "visit_concept_id" ;
+    csvw:title "Visit concept id" ;
+    dct:description "Visit concept id" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_end_date>
+    a csvw:Column ;
+    csvw:name "visit_end_date" ;
+    csvw:title "Visit end date" ;
+    dct:description "End of the visit" ;
+    csvw:datatype "date" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_end_datetime>
+    a csvw:Column ;
+    csvw:name "visit_end_datetime" ;
+    csvw:title "Visit end datetime" ;
+    dct:description "Visit end datetime" ;
+    csvw:datatype "dateTime" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_occurrence_id>
+    a csvw:Column ;
+    csvw:name "visit_occurrence_id" ;
+    csvw:title "Visit occurrence id" ;
+    dct:description "Visit, the key of the FHIR Encounter" ;
+    csvw:datatype "integer" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_source_value>
+    a csvw:Column ;
+    csvw:name "visit_source_value" ;
+    csvw:title "Visit source value" ;
+    dct:description "Encounter type as recorded" ;
+    csvw:datatype "string" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_start_date>
+    a csvw:Column ;
+    csvw:name "visit_start_date" ;
+    csvw:title "Visit start date" ;
+    dct:description "Start of the visit" ;
+    csvw:datatype "date" .
+
+<https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_start_datetime>
+    a csvw:Column ;
+    csvw:name "visit_start_datetime" ;
+    csvw:title "Visit start datetime" ;
+    dct:description "Visit start datetime" ;
+    csvw:datatype "dateTime" .
+
+<https://www.iana.org/assignments/media-types/text/csv>
+    a dct:MediaType .
+
+<http://publications.europa.eu/resource/authority/file-type/CSV>
     a dct:MediaTypeOrExtent .

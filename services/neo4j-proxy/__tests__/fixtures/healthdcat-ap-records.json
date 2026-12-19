@@ -1,5 +1,5 @@
 {
-  "about": "Catalogue records as CATALOG_CYPHER returns them, for the HealthDCAT-AP Release 8 serialiser (#700). Fictional organisations, synthetic datasets. healthdcat-ap-r8.jsonld is what toCatalog() makes of them; CI validates it with the official SHACL (scripts/healthdcat-ap/validate.py).",
+  "about": "Catalogue records as CATALOG_CYPHER returns them, for the HealthDCAT-AP Release 8 serialiser (#700). Fictional organisations, synthetic datasets. healthdcat-ap-r8.jsonld is what toCatalog() makes of them; CI validates it with the official SHACL (scripts/healthdcat-ap/validate.py). The third is an OMOP CDM extract the HL7 FHIR to OMOP IG made, read with CATALOG_CYPHER from a graph seeded with neo4j/register-omop-ig-catalogue.cypher (#1432).",
   "records": [
     {
       "ds": {
@@ -184,6 +184,481 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "ds": {
+        "provSoftware": "Matchbox 4.1.21",
+        "hdcatapPopulationCoverage": "Synthetic patients generated with Synthea for the hub",
+        "hdcatapNumberOfUniqueIndividuals": 12,
+        "provAdapted": ["keys", "dates"],
+        "provSourceDatasets": ["dataset:synthea-fhir-r4-mvd"],
+        "hdcatapHealthThemes": ["HEALTH_PRODUCTS"],
+        "description": "OMOP CDM 5.4 tables made from the hub's Synthea FHIR R4 sample by the maps of the HL7 FHIR to OMOP IG 2.0.0 (Matchbox 4.1.21). 12 people, 112 records in 5 tables (condition_occurrence, measurement, person, procedure_occurrence, visit_occurrence), 1960 to 1999. Not in the extract: MedicationRequest (20); the IG has no map for them. Maps that gave no rows: ObservationMapV4. 20 of 40 measurement rows have no person. Concept columns hold source codes or displays, not OMOP standard concepts: map them with the OHDSI vocabularies before analysis. Made from a labelled copy of the FHIR (keys, dates): as received, the IG's maps reject UUID keys and dateTime onsets.",
+        "hdcatapDatasetType": "AnalyticsData",
+        "language": ["en"],
+        "provStandard": "hl7.fhir.uv.omop#2.0.0",
+        "title": "OMOP CDM 5.4 extract of the hub's Synthea FHIR R4 sample, mapped with the HL7 FHIR to OMOP IG",
+        "hdcatapCodeValues": [
+          "SNOMED-CT:265764009",
+          "LOINC:74006-8",
+          "LOINC:72514-3",
+          "SNOMED-CT:414545008",
+          "SNOMED-CT:15777000",
+          "SNOMED-CT:237602007",
+          "SNOMED-CT:433144002",
+          "SNOMED-CT:431856006",
+          "SNOMED-CT:44054006",
+          "SNOMED-CT:162864005"
+        ],
+        "hdcatapHealthCategories": ["EHRS"],
+        "hdcatapNumberOfRecords": 112,
+        "hdcatapDctType": "SYNTHETIC_DATA",
+        "datasetId": "dataset:omop-ig:synthea-fhir-r4-mvd",
+        "dctTemporalEnd": "1999-09-10",
+        "hdcatapAccessRights": "NON_PUBLIC",
+        "theme": "Clinical Research",
+        "hdcatapCodingSystems": ["LOINC", "SNOMED-CT"],
+        "dctTemporalStart": "1960-08-20",
+        "omopIgQuality": "[{\"table\":\"condition_occurrence\",\"rows\":20,\"rowsWithoutPerson\":0,\"agreementWithHub\":0.0},{\"table\":\"measurement\",\"rows\":40,\"rowsWithoutPerson\":20,\"agreementWithHub\":0.4},{\"table\":\"person\",\"rows\":12,\"rowsWithoutPerson\":0,\"agreementWithHub\":0.0833},{\"table\":\"procedure_occurrence\",\"rows\":20,\"rowsWithoutPerson\":0,\"agreementWithHub\":1.0},{\"table\":\"visit_occurrence\",\"rows\":20,\"rowsWithoutPerson\":0,\"agreementWithHub\":1.0}]",
+        "hdcatapTemporalResolution": "P1D",
+        "hdcatapProvenance": "Transformed from FHIR R4 with the StructureMaps of hl7.fhir.uv.omop#2.0.0 in Matchbox 4.1.21, from a copy adapted for the maps (keys, dates); 183 source resources. Synthetic data; it describes no real person.",
+        "hdcatapRetentionEnd": "2009-09-10",
+        "hdcatapAccrualPeriodicity": "IRREG",
+        "hdcatapLegalBasisForAccess": "EHDS Article 53 Secondary Use",
+        "dctSpatial": ["US-MA"],
+        "license": "CC-BY-SA-4.0",
+        "provStandardUrl": "https://hl7.org/fhir/uv/omop/2.0.0/en/",
+        "hdcatapHasStructuredData": true,
+        "hdcatapApplicableLegislation": [
+          "http://data.europa.eu/eli/reg/2025/327/oj"
+        ],
+        "provMaps": [
+          "ConditionMapV4",
+          "EncounterVisitMapV4",
+          "MeasurementMapV4",
+          "PersonMapV4",
+          "ProcedureMapV4",
+          "SimpleVitalSignsMapV4"
+        ],
+        "hdcatapRetentionStart": "1960-08-20",
+        "conformsTo": "https://ohdsi.github.io/CommonDataModel/cdm54.html",
+        "hdcatapKeywords": [
+          "Clinical Research",
+          "AnalyticsData",
+          "synthetic data",
+          "EHDS secondary use"
+        ]
+      },
+      "distributions": [
+        {
+          "nationalProfiles": [],
+          "distributionId": "dist:dataset:omop-ig:synthea-fhir-r4-mvd:condition_occurrence",
+          "hdcatapApplicableLegislation": [
+            "http://data.europa.eu/eli/reg/2025/327/oj"
+          ],
+          "accessURL": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd",
+          "format": "CSV",
+          "mediaType": "text/csv",
+          "title": "condition_occurrence (20 rows, CSV)"
+        },
+        {
+          "nationalProfiles": [],
+          "distributionId": "dist:dataset:omop-ig:synthea-fhir-r4-mvd:measurement",
+          "hdcatapApplicableLegislation": [
+            "http://data.europa.eu/eli/reg/2025/327/oj"
+          ],
+          "accessURL": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd",
+          "format": "CSV",
+          "mediaType": "text/csv",
+          "title": "measurement (40 rows, CSV)"
+        },
+        {
+          "nationalProfiles": [],
+          "distributionId": "dist:dataset:omop-ig:synthea-fhir-r4-mvd:person",
+          "hdcatapApplicableLegislation": [
+            "http://data.europa.eu/eli/reg/2025/327/oj"
+          ],
+          "accessURL": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd",
+          "format": "CSV",
+          "mediaType": "text/csv",
+          "title": "person (12 rows, CSV)"
+        },
+        {
+          "nationalProfiles": [],
+          "distributionId": "dist:dataset:omop-ig:synthea-fhir-r4-mvd:procedure_occurrence",
+          "hdcatapApplicableLegislation": [
+            "http://data.europa.eu/eli/reg/2025/327/oj"
+          ],
+          "accessURL": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd",
+          "format": "CSV",
+          "mediaType": "text/csv",
+          "title": "procedure_occurrence (20 rows, CSV)"
+        },
+        {
+          "nationalProfiles": [],
+          "distributionId": "dist:dataset:omop-ig:synthea-fhir-r4-mvd:visit_occurrence",
+          "hdcatapApplicableLegislation": [
+            "http://data.europa.eu/eli/reg/2025/327/oj"
+          ],
+          "accessURL": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd",
+          "format": "CSV",
+          "mediaType": "text/csv",
+          "title": "visit_occurrence (20 rows, CSV)"
+        }
+      ],
+      "publisher": {
+        "country": "DE",
+        "trustedHolderBy": "did:web:medreg.de:hdab",
+        "walletType": "business",
+        "participantType": "CLINIC",
+        "source": "seed",
+        "crawlerEnabled": true,
+        "trustedHolderArticle": "Art. 72",
+        "participantId": "did:web:alpha-klinik.de:participant",
+        "trustedHolder": true,
+        "trustedHolderSince": {
+          "year": 2026,
+          "month": 9,
+          "day": 1
+        },
+        "name": "AlphaKlinik Berlin",
+        "dspCatalogUrl": "https://ehds.mabu.red/api/mock-dsp/alpha-klinik",
+        "onboardedAt": {
+          "year": 2026,
+          "month": 1,
+          "day": 15,
+          "hour": 9,
+          "minute": 0,
+          "second": 0,
+          "nanosecond": 0,
+          "timeZoneOffsetSeconds": 0
+        }
+      },
+      "contact": {
+        "contactId": "contact:alphaklinik-berlin",
+        "name": "AlphaKlinik Berlin data access desk",
+        "email": "data-access@alphaklinik-berlin.example"
+      },
+      "hdab": {
+        "participantId": "did:web:medreg.de:hdab",
+        "country": "DE",
+        "walletType": "business",
+        "name": "MedReg DE",
+        "participantType": "HDAB",
+        "onboardedAt": {
+          "year": 2026,
+          "month": 1,
+          "day": 10,
+          "hour": 9,
+          "minute": 0,
+          "second": 0,
+          "nanosecond": 0,
+          "timeZoneOffsetSeconds": 0
+        },
+        "source": "seed",
+        "crawlerEnabled": false
+      },
+      "variables": [
+        {
+          "tables": [
+            {
+              "columns": [
+                {
+                  "name": "condition_end_date",
+                  "description": "End of the condition",
+                  "title": "Condition end date",
+                  "datatype": "date"
+                },
+                {
+                  "name": "condition_end_datetime",
+                  "description": "Condition end datetime",
+                  "title": "Condition end datetime",
+                  "datatype": "dateTime"
+                },
+                {
+                  "name": "condition_occurrence_id",
+                  "description": "Condition occurrence id",
+                  "title": "Condition occurrence id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "condition_source_value",
+                  "description": "The condition as the source names it (the IG writes its display)",
+                  "title": "Condition source value",
+                  "datatype": "string"
+                },
+                {
+                  "name": "condition_start_date",
+                  "description": "Onset of the condition",
+                  "title": "Condition start date",
+                  "datatype": "date"
+                },
+                {
+                  "name": "condition_start_datetime",
+                  "description": "Condition start datetime",
+                  "title": "Condition start datetime",
+                  "datatype": "dateTime"
+                },
+                {
+                  "name": "condition_status_concept_id",
+                  "description": "Condition status concept id",
+                  "title": "Condition status concept id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "condition_status_source_value",
+                  "description": "Clinical status as recorded",
+                  "title": "Condition status source value",
+                  "datatype": "string"
+                },
+                {
+                  "name": "condition_type_concept_id",
+                  "description": "Condition type concept id",
+                  "title": "Condition type concept id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "person_id",
+                  "description": "Person, the ADR-098 key of the FHIR Patient",
+                  "title": "Person id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "visit_occurrence_id",
+                  "description": "Visit, the key of the FHIR Encounter",
+                  "title": "Visit occurrence id",
+                  "datatype": "integer"
+                }
+              ],
+              "name": "condition_occurrence",
+              "tableId": "vars:dataset:omop-ig:synthea-fhir-r4-mvd:condition_occurrence",
+              "title": "condition_occurrence"
+            },
+            {
+              "columns": [
+                {
+                  "name": "measurement_date",
+                  "description": "When the value was measured",
+                  "title": "Measurement date",
+                  "datatype": "date"
+                },
+                {
+                  "name": "measurement_datetime",
+                  "description": "Measurement datetime",
+                  "title": "Measurement datetime",
+                  "datatype": "dateTime"
+                },
+                {
+                  "name": "measurement_id",
+                  "description": "Measurement id",
+                  "title": "Measurement id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "measurement_source_value",
+                  "description": "What was measured, as recorded (LOINC code, or a display for vital signs)",
+                  "title": "Measurement source value",
+                  "datatype": "string"
+                },
+                {
+                  "name": "measurement_type_concept_id",
+                  "description": "Measurement type concept id",
+                  "title": "Measurement type concept id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "person_id",
+                  "description": "Person, the ADR-098 key of the FHIR Patient",
+                  "title": "Person id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "unit_source_value",
+                  "description": "The unit as recorded",
+                  "title": "Unit source value",
+                  "datatype": "string"
+                },
+                {
+                  "name": "value_as_concept_id",
+                  "description": "A coded result; holds the source code (for example SNOMED CT), not an OMOP concept",
+                  "title": "Value as concept id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "value_as_number",
+                  "description": "The measured value",
+                  "title": "Value as number",
+                  "datatype": "decimal"
+                },
+                {
+                  "name": "visit_occurrence_id",
+                  "description": "Visit, the key of the FHIR Encounter",
+                  "title": "Visit occurrence id",
+                  "datatype": "integer"
+                }
+              ],
+              "name": "measurement",
+              "tableId": "vars:dataset:omop-ig:synthea-fhir-r4-mvd:measurement",
+              "title": "measurement"
+            },
+            {
+              "columns": [
+                {
+                  "name": "birth_datetime",
+                  "description": "Date of birth",
+                  "title": "Birth datetime",
+                  "datatype": "dateTime"
+                },
+                {
+                  "name": "day_of_birth",
+                  "description": "Day of birth",
+                  "title": "Day of birth",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "gender_concept_id",
+                  "description": "Gender concept id",
+                  "title": "Gender concept id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "gender_source_value",
+                  "description": "Gender as recorded in FHIR",
+                  "title": "Gender source value",
+                  "datatype": "string"
+                },
+                {
+                  "name": "month_of_birth",
+                  "description": "Month of birth",
+                  "title": "Month of birth",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "person_id",
+                  "description": "Person, the ADR-098 key of the FHIR Patient",
+                  "title": "Person id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "year_of_birth",
+                  "description": "Year of birth",
+                  "title": "Year of birth",
+                  "datatype": "integer"
+                }
+              ],
+              "name": "person",
+              "tableId": "vars:dataset:omop-ig:synthea-fhir-r4-mvd:person",
+              "title": "person"
+            },
+            {
+              "columns": [
+                {
+                  "name": "person_id",
+                  "description": "Person, the ADR-098 key of the FHIR Patient",
+                  "title": "Person id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "procedure_date",
+                  "description": "When the procedure was done",
+                  "title": "Procedure date",
+                  "datatype": "date"
+                },
+                {
+                  "name": "procedure_datetime",
+                  "description": "Procedure datetime",
+                  "title": "Procedure datetime",
+                  "datatype": "dateTime"
+                },
+                {
+                  "name": "procedure_end_date",
+                  "description": "Procedure end date",
+                  "title": "Procedure end date",
+                  "datatype": "date"
+                },
+                {
+                  "name": "procedure_occurrence_id",
+                  "description": "Procedure occurrence id",
+                  "title": "Procedure occurrence id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "procedure_source_value",
+                  "description": "The procedure code as recorded (SNOMED CT)",
+                  "title": "Procedure source value",
+                  "datatype": "string"
+                },
+                {
+                  "name": "visit_occurrence_id",
+                  "description": "Visit, the key of the FHIR Encounter",
+                  "title": "Visit occurrence id",
+                  "datatype": "integer"
+                }
+              ],
+              "name": "procedure_occurrence",
+              "tableId": "vars:dataset:omop-ig:synthea-fhir-r4-mvd:procedure_occurrence",
+              "title": "procedure_occurrence"
+            },
+            {
+              "columns": [
+                {
+                  "name": "person_id",
+                  "description": "Person, the ADR-098 key of the FHIR Patient",
+                  "title": "Person id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "visit_concept_id",
+                  "description": "Visit concept id",
+                  "title": "Visit concept id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "visit_end_date",
+                  "description": "End of the visit",
+                  "title": "Visit end date",
+                  "datatype": "date"
+                },
+                {
+                  "name": "visit_end_datetime",
+                  "description": "Visit end datetime",
+                  "title": "Visit end datetime",
+                  "datatype": "dateTime"
+                },
+                {
+                  "name": "visit_occurrence_id",
+                  "description": "Visit, the key of the FHIR Encounter",
+                  "title": "Visit occurrence id",
+                  "datatype": "integer"
+                },
+                {
+                  "name": "visit_source_value",
+                  "description": "Encounter type as recorded",
+                  "title": "Visit source value",
+                  "datatype": "string"
+                },
+                {
+                  "name": "visit_start_date",
+                  "description": "Start of the visit",
+                  "title": "Visit start date",
+                  "datatype": "date"
+                },
+                {
+                  "name": "visit_start_datetime",
+                  "description": "Visit start datetime",
+                  "title": "Visit start datetime",
+                  "datatype": "dateTime"
+                }
+              ],
+              "name": "visit_occurrence",
+              "tableId": "vars:dataset:omop-ig:synthea-fhir-r4-mvd:visit_occurrence",
+              "title": "visit_occurrence"
+            }
+          ],
+          "groupId": "vars:dataset:omop-ig:synthea-fhir-r4-mvd",
+          "title": "OMOP CDM 5.4 tables of the extract, the columns the maps filled"
         }
       ]
     }
