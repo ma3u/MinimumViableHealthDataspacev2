@@ -10,6 +10,7 @@ What reaches Azure how:
 | Proxy: state stream, negotiation timings       | merging the PR                                          |
 | OTel agent in the EDC images                   | `push-edc1-images.sh` + `migrate-edc-to-v1.sh app …`    |
 | DID cache one hour (CP, IdentityHub)           | `migrate-edc-to-v1.sh app controlplane` / `identityhub` |
+| NATS: one task per fetch (control plane)       | `migrate-edc-to-v1.sh app controlplane`                 |
 | Collector keeps EDC traces, timings panel      | `16-observability-app.sh`                               |
 | Tracing on and off                             | `trace-edc.sh on` / `off`                               |
 | IdentityHub at 0.5 vCPU                        | `EDC_IH_CPU=0.5 EDC_IH_MEMORY=1Gi size-edc.sh …`        |
@@ -53,7 +54,7 @@ scripts/azure/migrate-edc-to-v1.sh diff         # the DID cache is a meant diffe
 scripts/azure/trace-edc.sh check                # "agent in image", tracing=off
 ```
 
-Each `app` waits until its revision is healthy. The settings blocks replay what the apps run with, plus `EDC_DID_RESOLVER_CACHE_EXPIRY=3600000` on the control plane and the IdentityHub. A negotiation on the negotiate page must still reach `FINALIZED`. Rollback of one app: `scripts/azure/migrate-edc-to-v1.sh rollback <name>`.
+Each `app` waits until its revision is healthy. The settings blocks replay what the apps run with, plus `EDC_DID_RESOLVER_CACHE_EXPIRY=3600000` on the control plane and the IdentityHub, and on the control plane the six NATS settings of "The waits between the steps" below, as `-D` in `JAVA_TOOL_OPTIONS`. A negotiation on the negotiate page must still reach `FINALIZED`. Rollback of one app: `scripts/azure/migrate-edc-to-v1.sh rollback <name>`.
 
 ## 3. Collector and dashboard
 
@@ -138,4 +139,4 @@ edc.negotiation.send.retry.base-delay.ms: "50"
 edc.negotiation.send.retry.limit: "12"
 ```
 
-They are not applied yet, on compose or on Azure. On Azure each wait is the same 100 ms, so the gain is the same 0.4 to 0.5 s per negotiation; it is not what makes Azure take seconds. The race itself, a task published before its row is committed, is an upstream EDC defect worth reporting; with it fixed, the base delay can stay at its default.
+They are in `docker-compose.jad.yml` and in the control plane's settings in `migrate-edc-to-v1.sh` (as `-D`, because `batch-size` cannot be spelled as an `EDC_` variable); on compose, warm runs 3 to 7 then took 283–420 ms to FINALIZED. On Azure each wait is the same 100 ms, so the gain is the same 0.4 to 0.5 s per negotiation; it is not what makes Azure take seconds. The race is fixed upstream in EDC v1.0.0 ([eclipse-edc/Connector#6382](https://github.com/eclipse-edc/Connector/pull/6382)): a task not found is retried after its own delay, `edc.nats.cn.subscriber.notfound.retry.delay.ms` (100 ms), so after the upgrade from RC9 the two `send.retry` keys go back to their defaults. The fetch of a batch of 100 (in v1.0.0, of `workers + prefetch`) that waits up to `max-wait` for it is still EDC's default there.

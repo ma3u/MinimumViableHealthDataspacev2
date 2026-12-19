@@ -113,6 +113,15 @@ need_tag() {
 # them: restart both apps after one (reseed-identity-layer.sh says so).
 # Compose and CI keep the default, because their seeds re-create DIDs while
 # the runtimes run; the TCK stacks keep 0.
+#
+# The NATS task subscribers fetch one task at a time on the control plane, as
+# on compose (#1430): the default fetch of 100 waited 100 ms in each of a
+# negotiation's eight steps. Set as -D because a hyphenated key such as
+# batch-size cannot be spelled as an EDC_ variable. The retry base of 50 ms
+# turns the 2 s wait after a "Task not found" race into 100 ms; EDC v1.0.0
+# fixes that race (eclipse-edc/Connector#6382), and with it the two
+# send.retry keys go. See
+# docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
 settings() {
   case "$1" in
     controlplane) cat <<EOF
@@ -143,6 +152,12 @@ EDC_IAM_DCP_SCOPES_MANUFACTURER_ID=manufacturer-scope
 EDC_IAM_DCP_SCOPES_MANUFACTURER_TYPE=POLICY
 EDC_IAM_DCP_SCOPES_MANUFACTURER_VALUE=org.eclipse.dspace.dcp.vc.type:ManufacturerCredential:read
 -Dedc.iam.dcp.scopes.manufacturer.prefix.mapping=ManufacturerCredential
+-Dedc.nats.cn.subscriber.batch-size=1
+-Dedc.nats.cn.subscriber.prefetch=1
+-Dedc.nats.tp.subscriber.batch-size=1
+-Dedc.nats.tp.subscriber.prefetch=1
+-Dedc.negotiation.send.retry.base-delay.ms=50
+-Dedc.negotiation.send.retry.limit=12
 -Dedc.iam.dcp.scopes.ehds-participant.id=ehds-participant-scope
 -Dedc.iam.dcp.scopes.ehds-participant.type=POLICY
 -Dedc.iam.dcp.scopes.ehds-participant.value=org.eclipse.dspace.dcp.vc.type:EHDSParticipantCredential:read
