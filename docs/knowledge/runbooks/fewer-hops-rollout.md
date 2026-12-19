@@ -127,7 +127,7 @@ Measured with the agent off, eight negotiations each, warm runs 3 to 7 (J1091, t
 | ------------------------------------------ | -------------------------- | ------------- |
 | EDC defaults                               | 715–793 ms                 | 769–854 ms    |
 | batch-size 1, prefetch 1, base-delay 50 ms | 271–308 ms                 | 316–381 ms    |
-| EDC 1.0.0, batch-size 1, prefetch 1        | (measured below)           |               |
+| EDC 1.0.0, batch-size 1, prefetch 1        | 209–418 ms                 | 238–449 ms    |
 
 The settings, as environment of the control plane (the `tp` keys do the same for transfers):
 

@@ -184,12 +184,12 @@ public class DcpVerifierTckExtension implements ServiceExtension {
                   "assertionMethod": ["%2$s"],
                   "capabilityInvocation": ["%2$s"],
                   "service": [{
-                    "id": "%4$s-cs",
+                    "id": "%1$s#credential-service",
                     "type": "CredentialService",
                     "serviceEndpoint": "https://example.com/credentialservice"
                   }]
                 }
-                """.formatted(verifierDid, kid, jwk, participantContextId);
+                """.formatted(verifierDid, kid, jwk);
     }
 
     /**

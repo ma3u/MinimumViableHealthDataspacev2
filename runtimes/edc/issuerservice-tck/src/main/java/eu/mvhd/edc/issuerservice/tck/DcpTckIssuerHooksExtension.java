@@ -152,7 +152,7 @@ public class DcpTckIssuerHooksExtension implements ServiceExtension {
                         .active(true)
                         .provisionStsAccount(true)
                         .scopes(List.of("identity-api:admin", "issuer-admin-api:admin"))
-                        .serviceEndpoint(new Service(participantContextId + "-issuer", "IssuerService", issuerServiceUrl))
+                        .serviceEndpoint(new Service(issuerDid + "#issuer-service", "IssuerService", issuerServiceUrl))
                         .key(KeyDescriptor.Builder.newInstance()
                                 .keyId(issuerDid + "#key1")
                                 .privateKeyAlias(participantContextId + "-privatekey-alias")
