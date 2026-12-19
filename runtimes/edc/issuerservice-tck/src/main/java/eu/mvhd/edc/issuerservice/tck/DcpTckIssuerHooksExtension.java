@@ -11,7 +11,6 @@
 package eu.mvhd.edc.issuerservice.tck;
 
 import org.eclipse.edc.iam.did.spi.document.Service;
-import org.eclipse.edc.iam.verifiablecredentials.spi.model.CredentialFormat;
 import org.eclipse.edc.identityhub.spi.participantcontext.IdentityHubParticipantContextService;
 import org.eclipse.edc.identityhub.spi.participantcontext.model.KeyDescriptor;
 import org.eclipse.edc.identityhub.spi.participantcontext.model.KeyPairUsage;
@@ -153,7 +152,7 @@ public class DcpTckIssuerHooksExtension implements ServiceExtension {
                         .active(true)
                         .provisionStsAccount(true)
                         .scopes(List.of("identity-api:admin", "issuer-admin-api:admin"))
-                        .serviceEndpoint(new Service(participantContextId + "-issuer", "IssuerService", issuerServiceUrl))
+                        .serviceEndpoint(new Service(issuerDid + "#issuer-service", "IssuerService", issuerServiceUrl))
                         .key(KeyDescriptor.Builder.newInstance()
                                 .keyId(issuerDid + "#key1")
                                 .privateKeyAlias(participantContextId + "-privatekey-alias")
@@ -190,7 +189,7 @@ public class DcpTckIssuerHooksExtension implements ServiceExtension {
                             .credentialType(type)
                             .id(id)
                             .attestation("tck-test-attestation")
-                            .formatFrom(CredentialFormat.VC1_0_JWT)
+                            .profile("vc11-sl2021/jwt")
                             .participantContextId(participantContextId)
                             .jsonSchemaUrl("https://example.com/schema/%s-schema.json".formatted(type.toLowerCase()))
                             .jsonSchema("{}")

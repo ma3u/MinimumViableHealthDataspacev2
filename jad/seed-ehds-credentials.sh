@@ -122,7 +122,7 @@ HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
       { "input": "ehdsArticle", "output": "credentialSubject.ehdsArticle", "required": false }
     ],
     "rules": [],
-    "format": "VC1_0_JWT",
+    "profile": "vc11-sl2021/jwt",
     "validity": "31536000"
   }')
 [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "204" ] || [ "$HTTP_STATUS" = "409" ] && \
@@ -149,7 +149,7 @@ HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
       { "input": "validUntil", "output": "credentialSubject.validUntil", "required": false }
     ],
     "rules": [],
-    "format": "VC1_0_JWT",
+    "profile": "vc11-sl2021/jwt",
     "validity": "7776000"
   }')
 [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "204" ] || [ "$HTTP_STATUS" = "409" ] && \
@@ -177,7 +177,7 @@ HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
       { "input": "assessor", "output": "credentialSubject.assessor", "required": false }
     ],
     "rules": [],
-    "format": "VC1_0_JWT",
+    "profile": "vc11-sl2021/jwt",
     "validity": "15552000"
   }')
 [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "204" ] || [ "$HTTP_STATUS" = "409" ] && \

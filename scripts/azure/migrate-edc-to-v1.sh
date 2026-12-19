@@ -14,6 +14,7 @@
 #   migrate-edc-to-v1.sh diff               read-only: setting names against local
 #   migrate-edc-to-v1.sh backup             save every app's YAML first
 #   migrate-edc-to-v1.sh app <name>         move one EDC app to 1.0
+#                                           (first run-edc-migrations.sh <name>)
 #   migrate-edc-to-v1.sh siglet             siglet 0.1.6, serving through the proxy
 #   migrate-edc-to-v1.sh proxy              /dataspace/data checks siglet's tokens
 #   migrate-edc-to-v1.sh ui                 the hub provisions and pulls on 1.0
@@ -117,16 +118,16 @@ need_tag() {
 # The NATS task subscribers fetch one task at a time on the control plane, as
 # on compose (#1430): the default fetch of 100 waited 100 ms in each of a
 # negotiation's eight steps. Set as -D because a hyphenated key such as
-# batch-size cannot be spelled as an EDC_ variable. The retry base of 50 ms
-# turns the 2 s wait after a "Task not found" race into 100 ms; EDC v1.0.0
-# fixes that race (eclipse-edc/Connector#6382), and with it the two
-# send.retry keys go. See
+# batch-size cannot be spelled as an EDC_ variable. The "Task not found" race
+# a fetch of one meets is retried after 100 ms by EDC 1.0.0 itself
+# (eclipse-edc/Connector#6382). See
 # docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
 settings() {
   case "$1" in
     controlplane) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-controlplane:${EDC1_TAG}
 DB=controlplane${EDC_DB_SUFFIX}
+UNSET=EDC_SQL_SCHEMA_AUTOCREATE
 EDC_FEATURE_PERSISTENCE=postgres
 EDC_FEATURE_VAULT=hashicorp
 EDC_FEATURE_STATEMACHINE=task
@@ -143,7 +144,8 @@ EDC_EVENTS_NATS_URL=${NATS_URL}
 EDC_EVENTS_NATS_STREAM=edc-events
 EDC_EVENTS_NATS_STREAM_CREATE=true
 EDC_DSP_PROFILES_ENABLE_ALL=true
-WEB_HTTP_PROTOCOL_VIRTUAL=true
+EDC_DSP_CALLBACK_VIRTUAL=true
+UNSET=WEB_HTTP_PROTOCOL_VIRTUAL
 UNSET=EDC_DSP_CALLBACK_ADDRESS
 EDC_IAM_DCP_SCOPES_MEMBERSHIP_ID=membership-scope
 EDC_IAM_DCP_SCOPES_MEMBERSHIP_TYPE=DEFAULT
@@ -156,8 +158,6 @@ EDC_IAM_DCP_SCOPES_MANUFACTURER_VALUE=org.eclipse.dspace.dcp.vc.type:Manufacture
 -Dedc.nats.cn.subscriber.prefetch=1
 -Dedc.nats.tp.subscriber.batch-size=1
 -Dedc.nats.tp.subscriber.prefetch=1
--Dedc.negotiation.send.retry.base-delay.ms=50
--Dedc.negotiation.send.retry.limit=12
 -Dedc.iam.dcp.scopes.ehds-participant.id=ehds-participant-scope
 -Dedc.iam.dcp.scopes.ehds-participant.type=POLICY
 -Dedc.iam.dcp.scopes.ehds-participant.value=org.eclipse.dspace.dcp.vc.type:EHDSParticipantCredential:read
@@ -177,6 +177,7 @@ EOF
     identityhub) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-identity-hub:${EDC1_TAG}
 DB=identityhub${EDC_DB_SUFFIX}
+UNSET=EDC_SQL_SCHEMA_AUTOCREATE
 EDC_FEATURE_PERSISTENCE=postgres
 EDC_FEATURE_VAULT=hashicorp
 EDC_FEATURE_EVENTS=nats
@@ -206,6 +207,7 @@ EOF
     issuerservice) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-issuerservice:${EDC1_TAG}
 DB=issuerservice${EDC_DB_SUFFIX}
+UNSET=EDC_SQL_SCHEMA_AUTOCREATE
 EDC_FEATURE_PERSISTENCE=postgres
 EDC_FEATURE_VAULT=hashicorp
 EDC_FEATURE_EVENTS=nats
@@ -533,5 +535,5 @@ case "${1:-}" in
   proxy) cmd_proxy ;;
   ui) cmd_ui ;;
   rollback) cmd_rollback "${2:?name}" ;;
-  *) sed -n '13,23p' "$0"; exit 2 ;;
+  *) sed -n '13,24p' "$0"; exit 2 ;;
 esac
