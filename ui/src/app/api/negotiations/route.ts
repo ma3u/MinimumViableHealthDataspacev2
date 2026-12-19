@@ -23,19 +23,13 @@ import { buildDemoCatalog, type DemoAssetEntry } from "@/lib/demo-catalog";
 import { loadTestId } from "@/lib/proxy";
 import { pageFrom } from "@/lib/list-page";
 import { contextIdForDid, forgetContexts } from "@/lib/edc/context-lookup";
+import { DSP_BASE, buildDspEndpoint } from "@/lib/edc/dsp-endpoint";
 import { shareInFlight } from "@/lib/server-cache";
 import { tagRows } from "@/lib/row-provenance";
 import { promises as fs } from "fs";
 import path from "path";
 
 export const dynamic = "force-dynamic";
-
-/** The connector's DSP base, as the containers next to it reach it. */
-const DSP_BASE =
-  process.env.EDC_PROTOCOL_URL || "http://controlplane:8082/api/dsp";
-
-/** Before EDC 0.18 a participant's DSP address ended in the DSP version. */
-const LEGACY_VERSION_SUFFIX = "/2025-1";
 
 /** Load demo negotiations from the bundled mock JSON file. */
 async function loadMockNegotiations(): Promise<unknown[]> {
@@ -80,29 +74,6 @@ async function loadDemoCatalog(
   } catch {
     return null;
   }
-}
-
-/**
- * Build the full per-participant DSP endpoint from a base URL + ctx ID.
- * EDC 0.18 format: {dspBase}/{providerCtxId}/{profileId}. The connector routes
- * /{participantContextId}/{profileId}/catalog|negotiations|transfers, so the
- * last segment is the profile id; /{ctx}/2025-1 answers 404 (#542). An address
- * still ending in /2025-1 has that segment replaced.
- *
- * Examples:
- *   buildDspEndpoint("http://controlplane:8082/api/dsp", "abc123")
- *   → "http://controlplane:8082/api/dsp/abc123/http-dsp-profile-2025-1"
- */
-function buildDspEndpoint(base: string, ctxId: string): string {
-  let clean = base; // strip trailing slashes; a loop, as /\/+$/ backtracks
-  while (clean.endsWith("/")) clean = clean.slice(0, -1);
-  if (clean.endsWith(`/${DSP_PROTOCOL}`)) return clean;
-  if (clean.endsWith(LEGACY_VERSION_SUFFIX)) {
-    return `${clean.slice(0, -LEGACY_VERSION_SUFFIX.length)}/${DSP_PROTOCOL}`;
-  }
-  // If ctxId already embedded, just add the profile id
-  if (clean.includes(ctxId)) return `${clean}/${DSP_PROTOCOL}`;
-  return `${clean}/${ctxId}/${DSP_PROTOCOL}`;
 }
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {

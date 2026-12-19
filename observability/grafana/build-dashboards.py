@@ -680,6 +680,21 @@ def edc_logs_azure(ids, y):
     return [err, lines, latest]
 
 
+def agreement_time(ids, title, field, target_ms, x, y):
+    """Start to FINALIZED from the connector's own callback events (#1430, ADR-111):
+    not k6's poll ticks. Green at the target, red at twice it."""
+    t = infinity("/audit/chains/dsp/negotiation-timings?from=${__from}&to=${__to}",
+                 [(field, field, "number"), ("finalized", "finalized", "number")])
+    return stat(ids, title, t, x, y, w=4, h=4, unit="ms", fields=f"/^{field}$/",
+                thresholds={"mode": "absolute", "steps": [
+                    {"color": "green", "value": None},
+                    {"color": "orange", "value": target_ms},
+                    {"color": "red", "value": 2 * target_ms}]},
+                description=(f"From a negotiation's first connector event to FINALIZED, over the "
+                             f"negotiations that started in the time range. Target {target_ms / 1000:g} s on "
+                             f"Azure (#1430). Proxy /audit/chains/dsp/negotiation-timings."))
+
+
 def edc_dsp(azure=False):
     ids = Ids()
     p = [
@@ -690,6 +705,8 @@ def edc_dsp(azure=False):
                    thresholds={"mode": "absolute", "steps": [{"color": "green", "value": None}]}),
         chain_stat(ids, "Terminated or failed", "dsp", "contract-negotiation.(terminated|failed)", 12, 1,
                    thresholds=WARN_ON_ANY),
+        agreement_time(ids, "Time to agreement, p50", "p50Ms", 2000, 16, 1),
+        agreement_time(ids, "Time to agreement, p95", "p95Ms", 5000, 20, 1),
         chain_series(ids, "Negotiation states", "dsp", "contract-negotiation\\..*", 0, 5, w=24, h=7),
         row(ids, "Data transfers", 12),
         chain_stat(ids, "Requested", "dsp", "transfer-process.requested", 0, 13),

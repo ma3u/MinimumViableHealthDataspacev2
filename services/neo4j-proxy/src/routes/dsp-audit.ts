@@ -26,6 +26,17 @@ import {
   verifyChain,
 } from "../audit-chain.js";
 import { DSP_CHAIN } from "../dsp-audit.js";
+import {
+  FINAL_EVENTS,
+  lastDspSignal,
+  onDspSignal,
+  publishDspSignal,
+  type DspSignal,
+} from "../dsp-signals.js";
+import {
+  negotiationTimings,
+  readNegotiationEvents,
+} from "../negotiation-timings.js";
 import { SPE_CHAIN } from "../spe-status.js";
 import {
   RECORD_CHAIN,
@@ -129,6 +140,15 @@ app.post("/audit/dsp", auditLimiter, async (req: Request, res: Response) => {
     res
       .status(201)
       .json({ chain: event.chain, seq: event.seq, hash: event.hash });
+    // Once it is on the chain, the page following this process may know (#1430).
+    if (input.source === "edc-callback" && input.processId) {
+      publishDspSignal({
+        process: input.process,
+        processId: input.processId,
+        event: input.event,
+        at: input.edcEventAt ?? new Date().toISOString(),
+      });
+    }
   } catch (err) {
     logger.error(
       { err, process: input.process, event: input.event },
@@ -140,6 +160,108 @@ app.post("/audit/dsp", auditLimiter, async (req: Request, res: Response) => {
     });
   }
 });
+
+// ---- State changes as they happen (#1430, ADR-111) --------------------------
+
+/** How long one stream stays open; the page falls back to its poll after. */
+const STREAM_MS = Number(process.env.DSP_STREAM_MS ?? 120_000);
+const HEARTBEAT_MS = 15_000;
+const PROCESS_ID = /^[A-Za-z0-9:._-]{1,200}$/;
+
+/**
+ * GET /audit/dsp/stream/:processId
+ *
+ * Server-sent events for one negotiation or transfer: `event: state` with
+ * {process, processId, event, at} each time the connector reports a state,
+ * the last one first if it came before the stream opened. The stream ends
+ * after a final state (finalized, terminated, completed, failed) or after
+ * DSP_STREAM_MS (two minutes). Only the hub UI calls it, from
+ * /api/negotiations/[id]/events once it has checked the person may see the
+ * negotiation. Same token rule as the callback.
+ */
+app.get(
+  "/audit/dsp/stream/:processId",
+  auditLimiter,
+  (req: Request, res: Response) => {
+    if (!authorised(req)) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    const processId = String(req.params.processId);
+    if (!PROCESS_ID.test(processId)) {
+      res.status(400).json({ error: "Not a process id" });
+      return;
+    }
+    res.status(200);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders();
+
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      unsubscribe();
+      clearInterval(heartbeat);
+      clearTimeout(timeout);
+      res.end();
+    };
+    const send = (signal: DspSignal) => {
+      if (closed) return;
+      res.write(`event: state\ndata: ${JSON.stringify(signal)}\n\n`);
+      if (FINAL_EVENTS.has(signal.event)) close();
+    };
+    const unsubscribe = onDspSignal(processId, send);
+    const heartbeat = setInterval(() => {
+      if (!closed) res.write(": keep-alive\n\n");
+    }, HEARTBEAT_MS);
+    const timeout = setTimeout(close, STREAM_MS);
+    req.on("close", close);
+
+    const known = lastDspSignal(processId);
+    if (known) send(known);
+  },
+);
+
+/**
+ * GET /audit/chains/dsp/negotiation-timings?from=<epoch ms>&to=<epoch ms>[&loadTest=<id>]
+ *
+ * Time to agreement of the negotiations that started in the range, from the
+ * connector's callback events: {started, finalized, terminated, open, p50Ms,
+ * p95Ms, maxMs}. Default range: the last hour. `loadTest` limits it to one
+ * k6 run (X-Load-Test, #571). Grafana's EDC dashboard reads it.
+ */
+app.get(
+  "/audit/chains/dsp/negotiation-timings",
+  auditLimiter,
+  async (req: Request, res: Response) => {
+    if (!authorised(req)) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+    const now = Date.now();
+    const to = Number(req.query.to) || now;
+    const from = Number(req.query.from) || to - 3600 * 1000;
+    if (from >= to) {
+      res.status(400).json({ error: "from must be before to" });
+      return;
+    }
+    const loadTest =
+      typeof req.query.loadTest === "string" &&
+      /^[A-Za-z0-9._-]{1,80}$/.test(req.query.loadTest)
+        ? req.query.loadTest
+        : undefined;
+    try {
+      const events = await readNegotiationEvents(from, to);
+      res.json(negotiationTimings(events, { from, to, loadTest }));
+    } catch (err) {
+      logger.error({ err }, "negotiation timings could not be read");
+      res.status(503).json({ error: "The audit chain could not be read" });
+    }
+  },
+);
 
 // ---- Writes to a person's record (ADR-045 plane 2, #1173) ------------------
 

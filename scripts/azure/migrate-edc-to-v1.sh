@@ -104,6 +104,15 @@ need_tag() {
 # extensions only when these select them, and starts on in-memory stores and
 # vault without an error when they are missing (Connector #6277 to #6280,
 # #1299).
+#
+# EDC_DID_RESOLVER_CACHE_EXPIRY (ms) on the control plane and the IdentityHub,
+# Azure only (#1430, ADR-111): DID documents are kept an hour instead of the
+# default five minutes, so the DID resolution of a DSP message is a hop once
+# an hour per participant rather than once every five minutes. The hub's DIDs
+# do not change during a day. A re-seed of the identity layer does change
+# them: restart both apps after one (reseed-identity-layer.sh says so).
+# Compose and CI keep the default, because their seeds re-create DIDs while
+# the runtimes run; the TCK stacks keep 0.
 settings() {
   case "$1" in
     controlplane) cat <<EOF
@@ -118,6 +127,7 @@ PROBES=edc
 EDC_HOSTNAME=${CONTROLPLANE_APP}
 EDC_PARTICIPANT_ID=did:web:connector
 EDC_IAM_DID_WEB_USE_HTTPS=false
+EDC_DID_RESOLVER_CACHE_EXPIRY=3600000
 EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/json
 EDC_ENCRYPTION_AES_KEY_ALIAS=aes-key-alias
 EDC_EVENTS_NATS_URL=${NATS_URL}
@@ -159,6 +169,7 @@ PORTS=7082 7083 7084 7085
 EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/json
 EDC_HOSTNAME=${IDENTITYHUB_APP}
 EDC_IAM_DID_WEB_USE_HTTPS=false
+EDC_DID_RESOLVER_CACHE_EXPIRY=3600000
 EDC_IH_IAM_PUBLICKEY_ALIAS=publickey-alias
 EDC_IAM_ACCESSTOKEN_JTI_VALIDATION=true
 EDC_IAM_CREDENTIAL_RENEWAL_GRACEPERIOD=86400
@@ -348,6 +359,7 @@ AZURE_ONLY = {
     r"^edc\.datasource\.default\.pool\.connections\.max-total$": "the Flexible Server's connection cap",
     r"^siglet__storage_backend__url$": "postgres-vault on Azure, memory locally",
     r"^siglet__vault__signing_key_name$": "postgres-vault on Azure, memory locally",
+    r"^edc\.did\.resolver\.cache\.expiry$": "DIDs cached an hour on Azure; compose re-seeds them while running (#1430)",
 }
 LOCAL_ONLY = {
     r"^edc\.iam\.trustedissuer\.simpl-ga\.": "the Simpl test issuer runs only locally",
