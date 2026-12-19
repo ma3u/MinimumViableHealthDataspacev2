@@ -167,12 +167,37 @@ test.describe("Live DSP negotiation from the page (#876)", () => {
 
     // The page follows the negotiation itself and leads on to the transfer:
     // a demo user must not be left at "Negotiation initiated". Watched from
-    // the start, so the time is the page's, not this test's poll.
-    const shown = expect(
-      page.getByRole("link", { name: /Continue to transfer/ }),
-    )
-      .toBeVisible({ timeout: 100_000 })
-      .then(() => Date.now() - createdAt);
+    // the start, so the time is the page's, not this test's poll. Timed by a
+    // MutationObserver in the page: expect().toBeVisible() retries after 100,
+    // 250, 500 and 1000 ms, so it could only ever report 350 or 850 ms.
+    const shown = page.evaluate(
+      (startedAt) =>
+        new Promise<number>((resolve, reject) => {
+          const visible = () =>
+            [...document.querySelectorAll("a")].some(
+              (a) =>
+                /Continue to transfer/.test(a.textContent ?? "") &&
+                a.getClientRects().length > 0,
+            );
+          if (visible()) return resolve(Date.now() - startedAt);
+          const seen = new MutationObserver(() => {
+            if (!visible()) return;
+            seen.disconnect();
+            resolve(Date.now() - startedAt);
+          });
+          seen.observe(document.body, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+          });
+          setTimeout(() => {
+            seen.disconnect();
+            reject(new Error("the transfer link did not appear in 100 s"));
+          }, 100_000);
+        }),
+      createdAt,
+    );
 
     await expect
       .poll(
@@ -194,6 +219,9 @@ test.describe("Live DSP negotiation from the page (#876)", () => {
       )
       .toBe("FINALIZED");
     const shownMs = await shown;
+    await expect(
+      page.getByRole("link", { name: /Continue to transfer/ }),
+    ).toBeVisible();
 
     // The stream delivered the agreement. It opened after the 201, so a
     // negotiation that finalized first is answered with that one event.

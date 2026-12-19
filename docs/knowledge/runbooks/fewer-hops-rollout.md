@@ -73,6 +73,12 @@ scripts/azure/run-load-test.sh contracts fewer-hops-cold-025
 scripts/azure/run-load-test.sh contracts fewer-hops-warm-025
 ```
 
+Before the load test, count the task race (see "The waits between the steps" below): every hit costs the negotiation 2 s.
+
+```bash
+az containerapp logs show -n mvhd-controlplane -g rg-mvhd-dev --tail 2000 --follow false | grep -c "retrying in PT2S"
+```
+
 Note the start and end of each run. For each, set Grafana's time range to it and read the p50 and p95 tiles. In **Explore > Tempo**, search `service.name=edc-controlplane`, open the trace of one `POST …/negotiations/request`, and write down every outgoing call with its duration: that is the hop map of #1429, corrected.
 
 The first run after the restart is the cold one only for its first negotiations; the warm-up of step 1 does not run here, because the UI does not restart.
@@ -99,3 +105,37 @@ Post on #1430: the hop map with times, and p50 and p95 for the four runs. Keepin
 
 - A re-seed of the identity layer (`edc-reseed-identity-layer.yml`, mode `apply`) restarts the control plane and the IdentityHub itself, so no stale DID document is kept for the hour. A key rotated any other way needs the same restart.
 - The negotiation timings are on the proxy at `/audit/chains/dsp/negotiation-timings?from=<ms>&to=<ms>[&loadTest=<id>]` (internal ingress; Grafana's Infinity datasource reads it).
+
+## The waits between the steps (measured on compose, 2026-12-19)
+
+A negotiation is eight steps on the consumer's control plane (`NegotiationProcessorsImpl.process…`). Each step ends by storing a task and publishing it on the NATS stream `cn-stream`; the next step starts when the control plane's pull consumer fetches it. With EDC's defaults that fetch asks for 100 messages and waits up to 100 ms for them (`edc.nats.cn.subscriber.batch-size` 100, `max-wait` 100). One task never fills a batch of 100, so every step waits the full 100 ms first. With the OTel agent on, the steps start about 92 ms apart:
+
+![Eight negotiation steps in Tempo with the default fetch, about 92 ms apart; the trace takes 949 ms](img/2026-12-19-negotiation-steps-fetch-batch-100.png)
+
+With a batch of one, a fetch returns as soon as the task is there, and the next step starts 3 to 15 ms after the last one. The same negotiation, traced the same way, takes 416 ms:
+
+![The same eight steps with a fetch batch of one, 3 to 15 ms apart; the trace takes 416 ms](img/2026-12-19-negotiation-steps-fetch-batch-1.png)
+
+To find these in Grafana: **Explore > Tempo**, query the trace id, then filter `span.name =~ Processors`, turn off **Show all spans** and press **Expand all**.
+
+A fetch that returns at once exposes a race that the 100 ms wait used to hide: the first task is published before the management API's transaction commits, so the subscriber looks for it, does not find it (`Task not found`) and gives it back with a delay of `edc.negotiation.send.retry.base-delay.ms` × 2, which is **2 s** by default. With batch 1 alone, one negotiation in four took 2.3 s. Lowering the base delay to 50 ms makes that one retry 100 ms; the limit of 12 keeps a real failure retried for about seven minutes, as long as before. The same key also paces the retries of a DSP message to a counterparty that does not answer.
+
+Measured with the agent off, eight negotiations each, warm runs 3 to 7 (J1091, time from the 201 to `finalized` on the state stream, and to the transfer link on the page):
+
+| Settings                                   | FINALIZED at the connector | Page shows it |
+| ------------------------------------------ | -------------------------- | ------------- |
+| EDC defaults                               | 715–793 ms                 | 769–854 ms    |
+| batch-size 1, prefetch 1, base-delay 50 ms | 271–308 ms                 | 316–381 ms    |
+
+The settings, as environment of the control plane (the `tp` keys do the same for transfers):
+
+```yaml
+edc.nats.cn.subscriber.batch-size: "1"
+edc.nats.cn.subscriber.prefetch: "1"
+edc.nats.tp.subscriber.batch-size: "1"
+edc.nats.tp.subscriber.prefetch: "1"
+edc.negotiation.send.retry.base-delay.ms: "50"
+edc.negotiation.send.retry.limit: "12"
+```
+
+They are not applied yet, on compose or on Azure. On Azure each wait is the same 100 ms, so the gain is the same 0.4 to 0.5 s per negotiation; it is not what makes Azure take seconds. The race itself, a task published before its row is committed, is an upstream EDC defect worth reporting; with it fixed, the base delay can stay at its default.
