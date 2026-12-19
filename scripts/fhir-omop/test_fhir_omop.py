@@ -414,6 +414,134 @@ class Transform(unittest.TestCase):
         self.assertEqual(len(transform.resources_of({"now": "x", "bundle": b})), 1)
 
 
+class Catalog(unittest.TestCase):
+    """catalog.profile: what a researcher reads about one mapper run."""
+
+    def _run(self, tmp: Path) -> tuple[Path, Path]:
+        p = {"resourceType": "Patient", "id": "fixture-p1"}
+        c = {
+            "resourceType": "Condition",
+            "id": "fixture-c1",
+            "subject": {"reference": "Patient/fixture-p1"},
+            "code": {"coding": [{"system": "http://snomed.info/sct", "code": "44054006", "display": "Diabetes type 2"}]},
+        }
+        v = obs("fixture-wt", "vital-signs", "29463-7")
+        fhir = tmp / "bundle.json"
+        fhir.write_text(json.dumps({"resourceType": "Bundle", "entry": [{"resource": r} for r in (p, c, v)]}))
+        pid, cid, vid = (str(cdm.cdm_id(k)) for k in ("Patient/fixture-p1", "Condition/fixture-c1", "Observation/fixture-wt"))
+        tables = {
+            "person": [{"person_id": pid, "year_of_birth": "1970", "gender_concept_id": "0"}],
+            "condition_occurrence": [
+                {"condition_occurrence_id": cid, "person_id": pid, "condition_start_date": "2001-02-03"}
+            ],
+            "measurement": [{"measurement_id": vid, "person_id": "", "measurement_date": "1999-12-31"}],
+        }
+        out = tmp / "run"
+        cdm.write_tables(out, tables)
+        (out / "run.json").write_text(
+            json.dumps(
+                {
+                    "package": "hl7.fhir.uv.omop#2.0.0",
+                    "adapted": ["keys"],
+                    "resources": 3,
+                    "maps": {"PersonMapV4": {"sent": 1, "rows": 1, "empty": 0, "errors": 0, "firstErrors": []}},
+                    "unmapped": {"MedicationRequest": {"count": 2, "reason": "no map"}},
+                }
+            )
+        )
+        return out, fhir
+
+    def test_profile(self):
+        import catalog
+
+        with tempfile.TemporaryDirectory() as t:
+            run, fhir = self._run(Path(t))
+            p = catalog.profile(run, [fhir])
+        self.assertEqual(p["persons"], 1)
+        self.assertEqual(p["records"], 3)
+        self.assertEqual(p["period"], {"start": "1999-12-31", "end": "2001-02-03"})
+        self.assertEqual(p["tables"]["measurement"]["rowsWithoutPerson"], 1)
+        # gender_concept_id 0 means "no concept": not a filled column
+        self.assertEqual(p["tables"]["person"]["columns"], ["person_id", "year_of_birth"])
+        self.assertEqual(p["codingSystems"], ["LOINC", "SNOMED CT"])
+        self.assertIn({"system": "SNOMED CT", "code": "44054006", "display": "Diabetes type 2", "rows": 1}, p["topCodes"])
+        self.assertEqual(p["adapted"], ["keys"])
+        self.assertEqual(p["unmapped"], {"MedicationRequest": 2})
+
+
+class CatalogEntry(unittest.TestCase):
+    """catalog.entry and catalog.cypher: the researcher's catalogue entry and its seed."""
+
+    PROFILE = {
+        "package": "hl7.fhir.uv.omop#2.0.0",
+        "adapted": ["keys", "dates"],
+        "resources": 10,
+        "persons": 2,
+        "records": 5,
+        "tables": {
+            "person": {"rows": 2, "rowsWithoutPerson": 0, "columns": ["person_id", "year_of_birth"]},
+            "measurement": {"rows": 3, "rowsWithoutPerson": 1, "columns": ["measurement_id", "value_as_number"]},
+        },
+        "period": {"start": "1990-01-01", "end": "2001-12-31"},
+        "codingSystems": ["LOINC", "SNOMED CT"],
+        "topCodes": [{"system": "SNOMED CT", "code": "44054006", "display": "Diabetes", "rows": 1}],
+        "maps": {
+            "PersonMapV4": {"sent": 2, "rows": 2, "empty": 0, "errors": 0},
+            "ObservationMapV4": {"sent": 4, "rows": 0, "empty": 4, "errors": 0},
+        },
+        "unmapped": {"MedicationRequest": 3},
+    }
+
+    def test_entry_tells_the_researcher_what_is_missing(self):
+        import catalog
+
+        e = catalog.entry(self.PROFILE, "synthea-fhir-r4-mvd", {"tables": {"measurement": {"agreement": 0.4}}})
+        self.assertEqual(e["datasetId"], "dataset:omop-ig:synthea-fhir-r4-mvd")
+        self.assertEqual(e["source"], "dataset:synthea-fhir-r4-mvd")
+        self.assertEqual((e["persons"], e["records"]), (2, 5))
+        self.assertIn("MedicationRequest (3)", e["description"])
+        self.assertIn("ObservationMapV4", e["description"])
+        self.assertIn("1 of 3 measurement rows have no person", e["description"])
+        self.assertIn("1990 to 2001", e["description"])
+        self.assertEqual(e["codingSystems"], ["LOINC", "SNOMED-CT"])
+        self.assertEqual(e["codeValues"], ["SNOMED-CT:44054006"])
+        self.assertEqual(e["generatedBy"]["maps"], ["PersonMapV4"])
+        m = next(q for q in e["quality"] if q["table"] == "measurement")
+        self.assertEqual((m["agreementWithHub"], m["rowsWithoutPerson"]), (0.4, 1))
+        col = e["tables"][0]["columns"][1]
+        self.assertEqual((col["name"], col["datatype"]), ("value_as_number", "decimal"))
+
+    def test_seed_is_idempotent_cypher(self):
+        import catalog
+
+        text = catalog.cypher([catalog.entry(self.PROFILE, "synthea-fhir-r4-mvd")])
+        self.assertNotIn("CREATE (", text.replace("ON CREATE", ""))
+        self.assertEqual(text.count("ON CREATE SET"), text.count("ON MATCH SET"))
+        self.assertIn("MERGE (d)-[:PUBLISHED_BY]->(pub)", text)
+        self.assertIn("'did:web:alpha-klinik.de:participant'", text)
+        self.assertIn("d.provSourceDatasets = ['dataset:synthea-fhir-r4-mvd']", text)
+
+    def test_quotes_are_escaped(self):
+        import catalog
+
+        self.assertEqual(catalog._q("the hub's"), "'the hub\\'s'")
+
+    def test_committed_seed_is_generated_from_the_committed_profile(self):
+        import catalog
+
+        report = HERE / "report" / "synthea"
+        entry = catalog.entry(
+            json.loads((report / "profile-adapted.json").read_text(encoding="utf-8")),
+            "synthea-fhir-r4-mvd",
+            json.loads((report / "compare-adapted.json").read_text(encoding="utf-8")),
+        )
+        seed = HERE.parent.parent / "neo4j" / "register-omop-ig-catalogue.cypher"
+        self.assertEqual(seed.read_text(encoding="utf-8"), catalog.cypher([entry]))
+        runner = (HERE.parent.parent / "neo4j" / "seed.sh").read_text(encoding="utf-8")
+        for block in (runner.split("SEED_PHASE", 1)[1], runner):
+            self.assertLess(block.index("register-omop-ig-catalogue.cypher"), block.index("register-healthdcat-ap-r8.cypher"))
+
+
 class ExportGraph(unittest.TestCase):
     def test_properties_become_cdm_columns(self):
         import export_graph

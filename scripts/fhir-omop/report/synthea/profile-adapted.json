@@ -1,0 +1,196 @@
+{
+  "package": "hl7.fhir.uv.omop#2.0.0",
+  "adapted": ["keys", "dates"],
+  "resources": 183,
+  "persons": 12,
+  "records": 112,
+  "tables": {
+    "condition_occurrence": {
+      "rows": 20,
+      "rowsWithoutPerson": 0,
+      "columns": [
+        "condition_end_date",
+        "condition_end_datetime",
+        "condition_occurrence_id",
+        "condition_source_value",
+        "condition_start_date",
+        "condition_start_datetime",
+        "condition_status_concept_id",
+        "condition_status_source_value",
+        "condition_type_concept_id",
+        "person_id",
+        "visit_occurrence_id"
+      ]
+    },
+    "measurement": {
+      "rows": 40,
+      "rowsWithoutPerson": 20,
+      "columns": [
+        "measurement_date",
+        "measurement_datetime",
+        "measurement_id",
+        "measurement_source_value",
+        "measurement_type_concept_id",
+        "person_id",
+        "unit_source_value",
+        "value_as_concept_id",
+        "value_as_number",
+        "visit_occurrence_id"
+      ]
+    },
+    "person": {
+      "rows": 12,
+      "rowsWithoutPerson": 0,
+      "columns": [
+        "birth_datetime",
+        "day_of_birth",
+        "gender_concept_id",
+        "gender_source_value",
+        "month_of_birth",
+        "person_id",
+        "year_of_birth"
+      ]
+    },
+    "procedure_occurrence": {
+      "rows": 20,
+      "rowsWithoutPerson": 0,
+      "columns": [
+        "person_id",
+        "procedure_date",
+        "procedure_datetime",
+        "procedure_end_date",
+        "procedure_occurrence_id",
+        "procedure_source_value",
+        "visit_occurrence_id"
+      ]
+    },
+    "visit_occurrence": {
+      "rows": 20,
+      "rowsWithoutPerson": 0,
+      "columns": [
+        "person_id",
+        "visit_concept_id",
+        "visit_end_date",
+        "visit_end_datetime",
+        "visit_occurrence_id",
+        "visit_source_value",
+        "visit_start_date",
+        "visit_start_datetime"
+      ]
+    }
+  },
+  "period": {
+    "start": "1960-08-20",
+    "end": "1999-09-10"
+  },
+  "codingSystems": ["LOINC", "SNOMED CT"],
+  "topCodes": [
+    {
+      "system": "SNOMED CT",
+      "code": "265764009",
+      "display": "Renal dialysis (procedure)",
+      "rows": 20
+    },
+    {
+      "system": "LOINC",
+      "code": "74006-8",
+      "display": "Weight difference [Mass difference] --pre dialysis - post dialysis",
+      "rows": 10
+    },
+    {
+      "system": "LOINC",
+      "code": "72514-3",
+      "display": "Pain severity - 0-10 verbal numeric rating [Score] - Reported",
+      "rows": 10
+    },
+    {
+      "system": "SNOMED CT",
+      "code": "414545008",
+      "display": "Ischemic heart disease (disorder)",
+      "rows": 1
+    },
+    {
+      "system": "SNOMED CT",
+      "code": "15777000",
+      "display": "Prediabetes",
+      "rows": 1
+    },
+    {
+      "system": "SNOMED CT",
+      "code": "237602007",
+      "display": "Metabolic syndrome X (disorder)",
+      "rows": 1
+    },
+    {
+      "system": "SNOMED CT",
+      "code": "433144002",
+      "display": "Chronic kidney disease stage 3 (disorder)",
+      "rows": 1
+    },
+    {
+      "system": "SNOMED CT",
+      "code": "431856006",
+      "display": "Chronic kidney disease stage 2 (disorder)",
+      "rows": 1
+    },
+    {
+      "system": "SNOMED CT",
+      "code": "44054006",
+      "display": "Diabetes mellitus type 2 (disorder)",
+      "rows": 1
+    },
+    {
+      "system": "SNOMED CT",
+      "code": "162864005",
+      "display": "Body mass index 30+ - obesity (finding)",
+      "rows": 1
+    }
+  ],
+  "maps": {
+    "ConditionMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0
+    },
+    "EncounterVisitMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0
+    },
+    "ObservationMapV4": {
+      "sent": 51,
+      "rows": 0,
+      "empty": 51,
+      "errors": 0
+    },
+    "MeasurementMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0
+    },
+    "SimpleVitalSignsMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0
+    },
+    "PersonMapV4": {
+      "sent": 12,
+      "rows": 12,
+      "empty": 0,
+      "errors": 0
+    },
+    "ProcedureMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0
+    }
+  },
+  "unmapped": {
+    "MedicationRequest": 20
+  }
+}
