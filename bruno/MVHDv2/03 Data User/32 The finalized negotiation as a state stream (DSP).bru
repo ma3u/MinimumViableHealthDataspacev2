@@ -1,0 +1,38 @@
+meta {
+  name: 32 The finalized negotiation as a state stream (DSP)
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/api/negotiations/{{dspNegotiationId}}/events?participantId={{dspConsumerCtx}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+tests {
+  if (bru.getEnvVar("dspLiveFlow") !== "true" || !bru.getVar("dspNegotiationId")) {
+    test("SKIPPED live check: this environment does not run the DSP flow end to end (#542)", function () {});
+  } else {
+    // Request 18 waited for FINALIZED, so the route answers at once with that
+    // state and closes; a negotiation still running would stream (#1430).
+    test("answers the final state as a server-sent event", function () {
+      expect(res.getStatus()).to.equal(200);
+      expect(res.getHeader("content-type")).to.match(/^text\/event-stream/);
+      const body = String(res.getBody());
+      expect(body).to.contain("event: state");
+      expect(body).to.contain('"event":"finalized"');
+    });
+  }
+}
+
+docs {
+  The negotiate page listens here while a negotiation runs and re-reads it the
+  moment the connector reports a state, instead of at its next 3 s poll
+  (#1430, ADR-111). The stream carries the state only; the page reads the
+  negotiation itself through `GET /api/negotiations`.
+}

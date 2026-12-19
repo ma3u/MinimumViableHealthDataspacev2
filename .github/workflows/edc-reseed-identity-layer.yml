@@ -167,3 +167,16 @@ jobs:
         run: |
           echo "execution ${EXEC}: ${STATUS:-unknown}"
           [ "${STATUS:-}" = Succeeded ] || { echo "::error::the re-seed job did not succeed (${STATUS:-unknown})"; exit 1; }
+
+      # The control plane and the IdentityHub keep DID documents for an hour
+      # on Azure (#1430, ADR-111), and an apply re-creates the five DIDs with
+      # new keys. Restarting both drops the old documents now instead of
+      # within the hour.
+      - name: Drop the cached DID documents
+        if: ${{ github.event.inputs.mode == 'apply' && env.STATUS == 'Succeeded' }}
+        run: |
+          for app in mvhd-identityhub mvhd-controlplane; do
+            rev=$(az containerapp show -n "$app" -g "$RESOURCE_GROUP" --query properties.latestRevisionName -o tsv)
+            echo "restarting $rev"
+            az containerapp revision restart -n "$app" -g "$RESOURCE_GROUP" --revision "$rev" -o none
+          done

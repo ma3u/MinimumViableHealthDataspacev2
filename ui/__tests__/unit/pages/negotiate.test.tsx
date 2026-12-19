@@ -16,7 +16,7 @@
  * state badges (FINALIZED, AGREED, TERMINATED), API error handling,
  * ODRL offer parsing from DCAT structure, and query param pre-population.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -666,6 +666,90 @@ describe("NegotiatePage", () => {
           /ended without a contract: Policy not satisfied/,
         ),
       ).toBeTruthy();
+    });
+  });
+
+  describe("the state as the connector reports it (#1430)", () => {
+    /** A stand-in for the browser's EventSource, which jsdom does not have. */
+    class FakeEventSource {
+      static made: FakeEventSource[] = [];
+      listeners: Record<string, Array<() => void>> = {};
+      onerror: (() => void) | null = null;
+      closed = false;
+      constructor(readonly url: string) {
+        FakeEventSource.made.push(this);
+      }
+      addEventListener(type: string, fn: () => void) {
+        (this.listeners[type] ??= []).push(fn);
+      }
+      emit(type: string) {
+        for (const fn of this.listeners[type] ?? []) fn();
+      }
+      close() {
+        this.closed = true;
+      }
+    }
+
+    beforeEach(() => {
+      FakeEventSource.made = [];
+      vi.stubGlobal("EventSource", FakeEventSource);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    async function start(state: string) {
+      setupDefaultMocks();
+      const user = userEvent.setup();
+      render(<NegotiatePage />);
+      await user.click(await screen.findByText("Discover Offers"));
+      await user.click(await screen.findByText("FHIR Patient Bundle"));
+      const row = { "@id": "neg-new", state };
+      mockFetchApi.mockImplementation((url: string, init?: RequestInit) =>
+        url === "/api/negotiations" && init?.method === "POST"
+          ? mockResponse({ "@id": "neg-new" })
+          : mockResponse([row, ...sampleNegotiations]),
+      );
+      await agreeAndStart(user);
+      await screen.findByTestId("negotiation-progress");
+      return row;
+    }
+
+    it("listens to the negotiation it started", async () => {
+      await start("REQUESTED");
+      await waitFor(() => expect(FakeEventSource.made).toHaveLength(1));
+      expect(FakeEventSource.made[0].url).toBe(
+        "/api/negotiations/neg-new/events?participantId=ctx-pharmaco",
+      );
+    });
+
+    it("asks again the moment a state arrives, without waiting for the poll", async () => {
+      const row = await start("REQUESTED");
+      await waitFor(() => expect(FakeEventSource.made).toHaveLength(1));
+      row.state = "FINALIZED";
+      Object.assign(row, { contractAgreementId: "agr-new" });
+      FakeEventSource.made[0].emit("state");
+      // Well inside the 3 s poll interval.
+      expect(
+        await screen.findByRole(
+          "link",
+          { name: /Continue to transfer/ },
+          { timeout: 1000 },
+        ),
+      ).toBeTruthy();
+    });
+
+    it("closes the stream on an error, so the poll carries on alone", async () => {
+      await start("REQUESTED");
+      await waitFor(() => expect(FakeEventSource.made).toHaveLength(1));
+      FakeEventSource.made[0].onerror?.();
+      expect(FakeEventSource.made[0].closed).toBe(true);
+    });
+
+    it("opens no stream on the static site", async () => {
+      staticMode.on = true;
+      await start("REQUESTED").catch(() => undefined);
+      expect(FakeEventSource.made).toHaveLength(0);
     });
   });
 
