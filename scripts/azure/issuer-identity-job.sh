@@ -127,7 +127,7 @@ step "Participant context 'issuer'"
 jq -n --arg did "$DID" --arg kid "$KID" --arg x "$X" --arg iss "$ISS" \
   --arg secret "$ISSUER_SECRET" --arg kc "$KC_URL" --arg vault "$VAULT_URL" '{
   roles: ["admin"],
-  serviceEndpoints: [{type: "IssuerService", id: "issuer-service-1",
+  serviceEndpoints: [{type: "IssuerService", id: ($did + "#issuer-service"),
     serviceEndpoint: ($iss + ":10012/api/issuance/v1/participants/issuer")}],
   active: true, participantContextId: "issuer", did: $did,
   key: {keyId: $kid, privateKeyAlias: $kid, type: "JsonWebKey2020",
@@ -173,8 +173,8 @@ admin_post() {  # admin_post <resource> <json>
 }
 admin_post attestations '{"attestationType":"membership","configuration":{},"id":"membership-attestation-def-1"}'
 admin_post attestations '{"attestationType":"manufacturer","configuration":{},"id":"manufacturer-attestation-def-1"}'
-admin_post credentialdefinitions '{"attestations":["membership-attestation-def-1"],"credentialType":"MembershipCredential","id":"membership-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://example.com/schema/membership-credential.json","mappings":[{"input":"membership","output":"credentialSubject.membership","required":true},{"input":"membershipType","output":"credentialSubject.membershipType","required":"true"},{"input":"membershipStartDate","output":"credentialSubject.membershipStartDate","required":true}],"rules":[],"format":"VC1_0_JWT","validity":"604800"}'
-admin_post credentialdefinitions '{"attestations":["manufacturer-attestation-def-1"],"credentialType":"ManufacturerCredential","id":"manufacturer-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://example.com/schema/manufacturer-credential.json","mappings":[{"input":"contractVersion","output":"credentialSubject.contractVersion","required":true},{"input":"component_types","output":"credentialSubject.part_types","required":"true"},{"input":"since","output":"credentialSubject.since","required":true}],"rules":[],"format":"VC1_0_JWT","validity":"604800"}'
+admin_post credentialdefinitions '{"attestations":["membership-attestation-def-1"],"credentialType":"MembershipCredential","id":"membership-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://example.com/schema/membership-credential.json","mappings":[{"input":"membership","output":"credentialSubject.membership","required":true},{"input":"membershipType","output":"credentialSubject.membershipType","required":"true"},{"input":"membershipStartDate","output":"credentialSubject.membershipStartDate","required":true}],"rules":[],"profile":"vc11-sl2021/jwt","validity":"604800"}'
+admin_post credentialdefinitions '{"attestations":["manufacturer-attestation-def-1"],"credentialType":"ManufacturerCredential","id":"manufacturer-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://example.com/schema/manufacturer-credential.json","mappings":[{"input":"contractVersion","output":"credentialSubject.contractVersion","required":true},{"input":"component_types","output":"credentialSubject.part_types","required":"true"},{"input":"since","output":"credentialSubject.since","required":true}],"rules":[],"profile":"vc11-sl2021/jwt","validity":"604800"}'
 
 # --- 5. Read-back --------------------------------------------------------------
 if [ "$MODE" = verify ]; then

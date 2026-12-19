@@ -11,7 +11,6 @@
 package eu.mvhd.edc.issuerservice.tck;
 
 import org.eclipse.edc.iam.did.spi.document.Service;
-import org.eclipse.edc.iam.verifiablecredentials.spi.model.CredentialFormat;
 import org.eclipse.edc.identityhub.spi.participantcontext.IdentityHubParticipantContextService;
 import org.eclipse.edc.identityhub.spi.participantcontext.model.KeyDescriptor;
 import org.eclipse.edc.identityhub.spi.participantcontext.model.KeyPairUsage;
@@ -190,7 +189,7 @@ public class DcpTckIssuerHooksExtension implements ServiceExtension {
                             .credentialType(type)
                             .id(id)
                             .attestation("tck-test-attestation")
-                            .formatFrom(CredentialFormat.VC1_0_JWT)
+                            .profile("vc11-sl2021/jwt")
                             .participantContextId(participantContextId)
                             .jsonSchemaUrl("https://example.com/schema/%s-schema.json".formatted(type.toLowerCase()))
                             .jsonSchema("{}")

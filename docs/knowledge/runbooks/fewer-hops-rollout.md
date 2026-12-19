@@ -74,7 +74,7 @@ scripts/azure/run-load-test.sh contracts fewer-hops-cold-025
 scripts/azure/run-load-test.sh contracts fewer-hops-warm-025
 ```
 
-Before the load test, count the task race (see "The waits between the steps" below): every hit costs the negotiation 2 s.
+Before the load test, count the task retries of 2 s (see "The waits between the steps" below): on EDC 1.0.0 there should be none, since a task not found is retried after 100 ms.
 
 ```bash
 az containerapp logs show -n mvhd-controlplane -g rg-mvhd-dev --tail 2000 --follow false | grep -c "retrying in PT2S"
@@ -119,7 +119,7 @@ With a batch of one, a fetch returns as soon as the task is there, and the next 
 
 To find these in Grafana: **Explore > Tempo**, query the trace id, then filter `span.name =~ Processors`, turn off **Show all spans** and press **Expand all**.
 
-A fetch that returns at once exposes a race that the 100 ms wait used to hide: the first task is published before the management API's transaction commits, so the subscriber looks for it, does not find it (`Task not found`) and gives it back with a delay of `edc.negotiation.send.retry.base-delay.ms` × 2, which is **2 s** by default. With batch 1 alone, one negotiation in four took 2.3 s. Lowering the base delay to 50 ms makes that one retry 100 ms; the limit of 12 keeps a real failure retried for about seven minutes, as long as before. The same key also paces the retries of a DSP message to a counterparty that does not answer.
+A fetch that returns at once exposes a race that the 100 ms wait used to hide: the first task is published before the management API's transaction commits, so the subscriber looks for it, does not find it (`Task not found`) and gives it back. On RC9 the delay was `edc.negotiation.send.retry.base-delay.ms` × 2, which is **2 s** by default: with batch 1 alone, one negotiation in four took 2.3 s, and the measurements below lowered the base delay to 50 ms to make it 100 ms. EDC 1.0.0 retries a task not found after its own delay, `edc.nats.cn.subscriber.notfound.retry.delay.ms` (100 ms, doubled per delivery, [eclipse-edc/Connector#6382](https://github.com/eclipse-edc/Connector/pull/6382)), so the hub sets only the four fetch keys.
 
 Measured with the agent off, eight negotiations each, warm runs 3 to 7 (J1091, time from the 201 to `finalized` on the state stream, and to the transfer link on the page):
 
@@ -127,6 +127,7 @@ Measured with the agent off, eight negotiations each, warm runs 3 to 7 (J1091, t
 | ------------------------------------------ | -------------------------- | ------------- |
 | EDC defaults                               | 715–793 ms                 | 769–854 ms    |
 | batch-size 1, prefetch 1, base-delay 50 ms | 271–308 ms                 | 316–381 ms    |
+| EDC 1.0.0, batch-size 1, prefetch 1        | (measured below)           |               |
 
 The settings, as environment of the control plane (the `tp` keys do the same for transfers):
 
@@ -135,8 +136,6 @@ edc.nats.cn.subscriber.batch-size: "1"
 edc.nats.cn.subscriber.prefetch: "1"
 edc.nats.tp.subscriber.batch-size: "1"
 edc.nats.tp.subscriber.prefetch: "1"
-edc.negotiation.send.retry.base-delay.ms: "50"
-edc.negotiation.send.retry.limit: "12"
 ```
 
-They are in `docker-compose.jad.yml` and in the control plane's settings in `migrate-edc-to-v1.sh` (as `-D`, because `batch-size` cannot be spelled as an `EDC_` variable); on compose, warm runs 3 to 7 then took 283–420 ms to FINALIZED. On Azure each wait is the same 100 ms, so the gain is the same 0.4 to 0.5 s per negotiation; it is not what makes Azure take seconds. The race is fixed upstream in EDC v1.0.0 ([eclipse-edc/Connector#6382](https://github.com/eclipse-edc/Connector/pull/6382)): a task not found is retried after its own delay, `edc.nats.cn.subscriber.notfound.retry.delay.ms` (100 ms), so after the upgrade from RC9 the two `send.retry` keys go back to their defaults. The fetch of a batch of 100 (in v1.0.0, of `workers + prefetch`) that waits up to `max-wait` for it is still EDC's default there.
+They are in `docker-compose.jad.yml` and in the control plane's settings in `migrate-edc-to-v1.sh` (as `-D`, because `batch-size` cannot be spelled as an `EDC_` variable); on compose, warm runs 3 to 7 then took 283–420 ms to FINALIZED (RC9 with the two `send.retry` keys, which the 1.0.0 upgrade removed again). On Azure each wait is the same 100 ms, so the gain is the same 0.4 to 0.5 s per negotiation; it is not what makes Azure take seconds. The fetch of a batch of 100 (in v1.0.0, of `workers + prefetch`) that waits up to `max-wait` for it is still EDC's default there.

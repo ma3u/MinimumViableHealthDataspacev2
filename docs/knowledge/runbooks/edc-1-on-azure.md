@@ -17,7 +17,7 @@ It follows the 0.18 move ([edc-v018-on-azure](edc-v018-on-azure.md)): fresh data
 
 Matthias approves every step that changes Azure. Nothing runs during a live demo or a load test, and nothing merges to `main` while a live job runs. Pin the Docker engine for every local command (`DOCKER_CONTEXT=orbstack`).
 
-Azure runs 1.0.0-RC9 since 2026-12-07 (RC5 from 2026-11-06, RC6 from 2026-11-12, RC7 from 2026-11-18, RC8 from 2026-11-20, #930, #1299) until the final 1.0.0 is tagged (Matthias, 2026-11-05: "start with Azure"). The final is the same procedure with a new `EDC1_TAG`.
+Azure runs 1.0.0-RC9 since 2026-12-07 (RC5 from 2026-11-06, RC6 from 2026-11-12, RC7 from 2026-11-18, RC8 from 2026-11-20, #930, #1299). The final 1.0.0 was released on 2026-12-18; it is the RC procedure plus one step, the Flyway migrations, see "Moving to 1.0.0" below.
 
 ## What happens to the data
 
@@ -144,6 +144,32 @@ RC9, local gate 2026-12-07 (#1299): from empty volumes (RC8's backed up as `mvhd
 RC9 on Azure, done 2026-12-07 (#1299): images `1.0.0-RC9-8342367aa0e5`, revision 0000215 of the control plane and 0000214 of IdentityHub and IssuerService (0000216, 0000215, 0000215 after `set-edc-log-level.sh`), on `_v1rc9`; backup `~/.mvhd/edc-v1-rollback/20261207T121115Z` (RC8 on `_v1rc8`). `migrate-edc-to-v1.sh app` set the `EDC_FEATURE_*` keys, no app logged `SEVERE` at boot, and `diff` passed. No step needed a fix; `migrate-edc-to-v1.sh` needs PyYAML on PATH. The seeds: issuer identity verified, the five demo participants with a MembershipCredential each, every context ACTIVATED with its assets (IRS has none). Demo Smoke green, Bruno `Azure-Dev` 212/0 with the live DSP flow (FINALIZED, STARTED, data, SPE import). The compliance job on Azure: dataspace 30/0/8, identity 18/0/23, health domain 29/0/1. A first run right after the seeds gave dataspace 28/0/10: XFER-4.2 and 4.3 skip while the consumer holds no transfer, so run it after Bruno's live flow. The five new skips against RC8 are PUSH-4b (ADR-095), which needs the proxy on `localhost`. `_v1rc8` stays until step 8.
 
 8. After the first off-hours stop and start on the new RC (Demo Smoke green after the morning start), drop the previous set: the workflow **EDC databases of a previous release candidate** (`edc-drop-rc-databases.yml`), `plan` with the old suffix, then `drop` on Matthias's go. It refuses the set the apps run on. From then on there is no rollback to the previous RC. RC5's `_v1` set: checked 2026-11-13, it held only the five demo participants, all re-seeded on RC6.
+
+## Moving to 1.0.0 (RC9 to the final release, #930)
+
+From 1.0.0 an EDC runtime creates no tables. The Schema Bootstrapper and `edc.sql.schema.autocreate` are gone; each component ships versioned Flyway scripts and a migration image, `ghcr.io/eclipse-edc/<component>-migrations:<version>`, that applies them and exits 0 ([Connector #6339](https://github.com/eclipse-edc/Connector/pull/6339), [IdentityHub #1347](https://github.com/eclipse-edc/IdentityHub/pull/1347), [the decision record](https://github.com/eclipse-edc/Connector/tree/v1.0.0/docs/developer/decision-records/2026-12-07-database-migrations)). There is no migration from an RC schema ("nuke-and-pave" in upstream's words): a database that holds one has no Flyway history, and the image fails there. So 1.0.0 starts on a new set, `_v100`, and `_v1rc9` stays as the rollback. From 1.0.0 on, a release migrates the same databases, so the suffix stays `_v100`.
+
+What else changed for the hub between RC9 and 1.0.0:
+
+- A credential definition names a DCP profile instead of a format: `"profile": "vc11-sl2021/jwt"` where it said `"format": "VC1_0_JWT"` ([IdentityHub #1345](https://github.com/eclipse-edc/IdentityHub/pull/1345)). The seeds (`jad/seed-issuer-defs.sh`, `jad/seed-ehds-credentials.sh`, `scripts/seed-test-issuer.sh`, `scripts/azure/issuer-identity-job.sh`) and the TCK issuer extension say so now.
+- `web.http.protocol.virtual` is `edc.dsp.callback.virtual` ([Connector #6331](https://github.com/eclipse-edc/Connector/pull/6331)); the old key still works with a warning.
+- A NATS task not found in the store is retried after 100 ms ([Connector #6382](https://github.com/eclipse-edc/Connector/pull/6382)), so the two `edc.negotiation.send.retry.*` keys of #1430 are gone again.
+- No dependency pin of `runtimes/edc` moved: jnats, JUnit, the DataPlane SDK and the TCKs are the versions 1.0.0 uses.
+
+The steps, after the RC ones:
+
+1. Window, `az login`, `scripts/azure/check-keycloak-health.sh`; no load test.
+2. `migrate-edc-to-v1.sh backup`.
+3. `push-edc1-images.sh build`, then `push` (`EDC_VERSION` 1.0.0). Gate: `check` lists the new tag.
+4. Merge the 1.0.0 change into `main`, so that the workflow **EDC 1.0 databases** reads `_v100` from `env.sh`, then run it. Gate: its summary lists `controlplane_v100`, `identityhub_v100`, `issuerservice_v100`.
+5. `scripts/azure/run-edc-migrations.sh all`: one job per component, `mvhd-edc-migrate-<x>`, Flyway against `<x>_v100`. Gate: each ends `Succeeded` and its log says `now at version v1.0.0`.
+6. `EDC1_TAG=<tag> migrate-edc-to-v1.sh app controlplane`, `identityhub`, `issuerservice`, one at a time; it also drops `EDC_SQL_SCHEMA_AUTOCREATE` and moves `WEB_HTTP_PROTOCOL_VIRTUAL` to `EDC_DSP_CALLBACK_VIRTUAL`. Then `set-edc-log-level.sh` and `migrate-edc-to-v1.sh diff`. Gate per app as in step 4 above.
+7. The seeds of step 7, in order: issuer identity, the identity layer, the data assets.
+8. The compliance job (`target=azure`) and Demo Smoke at their floors.
+
+Rollback: `migrate-edc-to-v1.sh rollback <app>`, newest first; the apps go back to the RC9 images on `_v1rc9`.
+
+1.0.0, local gate 2026-12-19 (#930): GATE_RESULTS
 
 ### What the RC moves taught us (RC6 2026-11-12, RC7 2026-11-17, RC8 2026-11-19)
 
