@@ -1,0 +1,158 @@
+{
+  "$comment": "The HL7 FHIR to OMOP IG the hub tests its own FHIR to OMOP step against (#1432, discussion #1428). Pinned by version and sha256 (ADR-029). ig.py verify checks a downloaded package against this file; transform.py (step 2) sends each resource to the map routing names; cdm.py normalises what the map returns. Read from the package on 2026-12-19.",
+  "package": {
+    "name": "hl7.fhir.uv.omop",
+    "version": "2.0.0",
+    "status": "STU 1",
+    "fhirVersion": "5.0.0",
+    "canonical": "http://hl7.org/fhir/uv/omop",
+    "implementationGuide": "http://hl7.org/fhir/uv/omop/ImplementationGuide/hl7.fhir.uv.omop",
+    "home": "https://hl7.org/fhir/uv/omop/2.0.0/en/",
+    "download": "https://hl7.org/fhir/uv/omop/2.0.0/package.tgz",
+    "sha256": "05bf717ef9c5d1b0ee23791e32ff8fe43f324854ebf42391bdcfa90dd34a6170",
+    "license": "CC0-1.0"
+  },
+  "maps": {
+    "PersonMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/PersonMapV4",
+      "source": "Patient",
+      "table": "person"
+    },
+    "EncounterVisitMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/EncounterVisitMapV4",
+      "source": "Encounter",
+      "table": "visit_occurrence"
+    },
+    "ConditionMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/ConditionMapV4",
+      "source": "Condition",
+      "table": "condition_occurrence"
+    },
+    "ProcedureMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/ProcedureMapV4",
+      "source": "Procedure",
+      "table": "procedure_occurrence"
+    },
+    "MedicationMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/MedicationMapV4",
+      "source": "MedicationStatement",
+      "table": "drug_exposure"
+    },
+    "ImmunizationMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/ImmunizationMapV4",
+      "source": "Immunization",
+      "table": "drug_exposure"
+    },
+    "AllergyMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/AllergyMapV4",
+      "source": "AllergyIntolerance",
+      "table": "observation"
+    },
+    "MeasurementMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/MeasurementMapV4",
+      "source": "Observation",
+      "table": "measurement"
+    },
+    "SimpleVitalSignsMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/SimpleVitalSignsMapV4",
+      "source": "Observation",
+      "table": "measurement"
+    },
+    "BloodPressureVitalSignsMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/BloodPressureVitalSignsMapV4",
+      "source": "Observation",
+      "table": "measurement",
+      "recordSet": true,
+      "componentCodes": ["8480-6", "8462-4"]
+    },
+    "ObservationMapV4": {
+      "url": "http://hl7.org/fhir/uv/omop/StructureMap/ObservationMapV4",
+      "source": "Observation",
+      "table": "observation"
+    }
+  },
+  "routing": {
+    "$comment": "First rule that matches wins. category and codes are what each map's own where clause reads; a resource no rule matches is not sent, and unmapped says why.",
+    "rules": [
+      { "resourceType": "Patient", "map": "PersonMapV4" },
+      { "resourceType": "Encounter", "map": "EncounterVisitMapV4" },
+      { "resourceType": "Condition", "map": "ConditionMapV4" },
+      { "resourceType": "Procedure", "map": "ProcedureMapV4" },
+      { "resourceType": "MedicationStatement", "map": "MedicationMapV4" },
+      { "resourceType": "Immunization", "map": "ImmunizationMapV4" },
+      { "resourceType": "AllergyIntolerance", "map": "AllergyMapV4" },
+      {
+        "resourceType": "Observation",
+        "category": ["vital-signs"],
+        "codes": ["85354-9", "8478-0"],
+        "map": "BloodPressureVitalSignsMapV4"
+      },
+      {
+        "resourceType": "Observation",
+        "category": ["vital-signs"],
+        "notCodes": ["85354-9", "8480-6", "8462-4", "8478-0"],
+        "map": "SimpleVitalSignsMapV4"
+      },
+      {
+        "resourceType": "Observation",
+        "category": ["laboratory"],
+        "map": "MeasurementMapV4"
+      },
+      {
+        "resourceType": "Observation",
+        "category": [
+          "social-history",
+          "imaging",
+          "survey",
+          "exam",
+          "therapy",
+          "activity",
+          "procedure"
+        ],
+        "map": "ObservationMapV4"
+      }
+    ],
+    "unmapped": {
+      "MedicationRequest": "The IG maps MedicationStatement only (MedicationMapV4). The hub's DrugExposure comes from MedicationRequest, so it has no IG counterpart: issue #1432, open question 2.",
+      "Observation": "An Observation without a category the maps read, or a lone systolic or diastolic vital sign (8480-6, 8462-4), which SimpleVitalSignsMapV4 excludes and BloodPressureVitalSignsMapV4 does not take. The hub's Cypher maps uncategorised Observations to Measurement."
+    }
+  },
+  "findings": [
+    {
+      "id": "package-is-r5",
+      "summary": "The package's fhirVersion is 5.0.0 and depends on hl7.fhir.r5.core; the V4 maps ship inside it. Whether an R4 Matchbox loads them is measured in step 1.",
+      "evidence": "package/package.json",
+      "status": "to measure"
+    },
+    {
+      "id": "keys-from-identifier",
+      "summary": "Row keys are cast(identifier.value, 'integer') and an event's person_id and visit_occurrence_id are the text after '/' in the reference, so a UUID lands in an integer column. The harness re-keys by the source FHIR reference (ADR-098).",
+      "evidence": "StructureMap/PersonMapV4, StructureMap/MeasurementMapV4",
+      "status": "read from the maps"
+    },
+    {
+      "id": "concept-columns-carry-source",
+      "summary": "MeasurementMapV4 writes the source code into measurement_concept_id; SimpleVitalSignsMapV4 writes the display into measurement_concept_id and the unit string into unit_concept_id. The harness moves a non-integer concept into the source value column and records it.",
+      "evidence": "StructureMap/MeasurementMapV4, StructureMap/SimpleVitalSignsMapV4",
+      "status": "read from the maps"
+    },
+    {
+      "id": "condition-source-value-is-display",
+      "summary": "ConditionMapV4 writes coding.display into condition_source_value; the hub writes the code there, as the CDM describes the column.",
+      "evidence": "StructureMap/ConditionMapV4",
+      "status": "read from the maps"
+    },
+    {
+      "id": "bp-components-unkeyed",
+      "summary": "BloodPressureVitalSignsMapV4's systolic and diastolic rows carry no measurement_id, no person_id and no code, only date, value and unit. The harness keys them by position (the input's components in order) and leaves the rest as the map wrote it.",
+      "evidence": "StructureMap/BloodPressureVitalSignsMapV4, groups Systolic and Diastolic",
+      "status": "read from the maps"
+    },
+    {
+      "id": "recordset-v4-imports-r5",
+      "summary": "RecordSetMapV4 imports the R5 maps (StructureMap/PersonMap, not PersonMapV4).",
+      "evidence": "StructureMap/RecordSetMapV4 import",
+      "status": "read from the maps; confirm on a real run before reporting upstream"
+    }
+  ]
+}

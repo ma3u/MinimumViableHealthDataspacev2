@@ -1,0 +1,337 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+"""Unit tests for scripts/fhir-omop (#1432). Standard library only.
+
+    python3 -m unittest discover -s scripts/fhir-omop -p "test_*.py" -v
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import re
+import sys
+import tarfile
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+
+import cdm  # noqa: E402
+import compare  # noqa: E402
+import ig  # noqa: E402
+
+MANIFEST = ig.load_manifest()
+
+
+def obs(oid: str, category: str | None, code: str, **extra):
+    r = {
+        "resourceType": "Observation",
+        "id": oid,
+        "code": {"coding": [{"system": "http://loinc.org", "code": code}]},
+        "subject": {"reference": "Patient/fixture-p1"},
+    }
+    if category:
+        r["category"] = [{"coding": [{"code": category}]}]
+    r.update(extra)
+    return r
+
+
+class Keys(unittest.TestCase):
+    """ADR-098: the same integer the Cypher and the graph seed derive."""
+
+    def test_pinned_vectors(self):
+        # Computed once from the definition (first 13 hex digits of the MD5);
+        # a change to the derivation breaks every comparison with the graph.
+        self.assertEqual(cdm.cdm_id("Patient/fixture-p1"), 2043546899313355)
+        self.assertEqual(cdm.cdm_id("Encounter/enc-2000-0"), 2933907311533648)
+        self.assertEqual(
+            cdm.cdm_id("Observation/fixture-bp/component/8480-6"), 1885328684971758
+        )
+
+    def test_below_max_safe_integer(self):
+        self.assertLess(cdm.cdm_id("Patient/x"), 2**53 - 1)
+
+    def test_same_derivation_as_seed_and_cypher(self):
+        seed = (ROOT / "scripts/generate-graph-seed.py").read_text(encoding="utf-8")
+        self.assertIn("hashlib.md5(reference.encode()).hexdigest()[:13], 16)", seed)
+        cypher = (ROOT / "neo4j/fhir-to-omop-transform.cypher").read_text(encoding="utf-8")
+        self.assertIn("left(apoc.util.md5(['Patient/' + key]), 13)", cypher)
+        self.assertIn("'/component/' + code]), 13)", cypher)
+
+
+class Manifest(unittest.TestCase):
+    def test_pinned(self):
+        pkg = MANIFEST["package"]
+        self.assertEqual((pkg["name"], pkg["version"]), ("hl7.fhir.uv.omop", "2.0.0"))
+        self.assertRegex(pkg["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_maps_are_r4_and_known_tables(self):
+        for name, spec in MANIFEST["maps"].items():
+            self.assertTrue(name.endswith("V4"), name)
+            self.assertTrue(spec["url"].endswith("/StructureMap/" + name), name)
+            self.assertIn(spec["table"], cdm.TABLES, name)
+
+    def test_routing_names_known_maps(self):
+        for rule in MANIFEST["routing"]["rules"]:
+            self.assertIn(rule["map"], MANIFEST["maps"])
+
+    def test_findings_have_ids(self):
+        ids = [f["id"] for f in MANIFEST["findings"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+
+class Routing(unittest.TestCase):
+    def test_by_resource_type(self):
+        self.assertEqual(ig.route({"resourceType": "Patient", "id": "p"}), "PersonMapV4")
+        self.assertEqual(ig.route({"resourceType": "Encounter", "id": "e"}), "EncounterVisitMapV4")
+        self.assertEqual(ig.route({"resourceType": "Condition", "id": "c"}), "ConditionMapV4")
+        self.assertEqual(ig.route({"resourceType": "Procedure", "id": "x"}), "ProcedureMapV4")
+
+    def test_observations_by_category_and_code(self):
+        self.assertEqual(ig.route(obs("a", "laboratory", "4548-4")), "MeasurementMapV4")
+        self.assertEqual(ig.route(obs("b", "vital-signs", "29463-7")), "SimpleVitalSignsMapV4")
+        self.assertEqual(ig.route(obs("c", "vital-signs", "85354-9")), "BloodPressureVitalSignsMapV4")
+        self.assertEqual(ig.route(obs("d", "social-history", "72166-2")), "ObservationMapV4")
+
+    def test_what_no_map_takes(self):
+        # A lone systolic value: Simple excludes it, BloodPressure wants the panel.
+        self.assertIsNone(ig.route(obs("e", "vital-signs", "8480-6")))
+        # Uncategorised: the hub's Cypher maps it to Measurement, the IG does not.
+        self.assertIsNone(ig.route(obs("f", None, "2339-0")))
+        mr = {"resourceType": "MedicationRequest", "id": "m"}
+        self.assertIsNone(ig.route(mr))
+        self.assertIn("MedicationStatement", ig.unmapped_reason(mr))
+
+
+class Normalise(unittest.TestCase):
+    def test_person_rekeyed_by_reference(self):
+        patient = {"resourceType": "Patient", "id": "fixture-p1"}
+        tables, notes = cdm.normalise_ig_output(
+            patient,
+            {"resourceType": "Person", "person_id": "4d1b-uuid", "gender_concept_id": 8507, "year_of_birth": 1970},
+            "person",
+        )
+        row = tables["person"][0]
+        self.assertEqual(row["person_id"], str(cdm.cdm_id("Patient/fixture-p1")))
+        self.assertEqual(row["gender_concept_id"], "8507")
+        self.assertTrue(any("not an integer" in n for n in notes))
+
+    def test_measurement_references_and_concepts(self):
+        o = obs("fixture-hba1c", "laboratory", "4548-4")
+        tables, notes = cdm.normalise_ig_output(
+            o,
+            {
+                "measurement_id": "lab-1",
+                "person_id": "fixture-p1",
+                "visit_occurrence_id": "enc-1",
+                "measurement_concept_id": "4548-4",
+                "measurement_datetime": "2026-03-01T08:00:00Z",
+                "measurement_date": "2026-03-01T08:00:00Z",
+                "value_as_number": 6.1,
+            },
+            "measurement",
+        )
+        row = tables["measurement"][0]
+        self.assertEqual(row["measurement_id"], str(cdm.cdm_id("Observation/fixture-hba1c")))
+        self.assertEqual(row["person_id"], str(cdm.cdm_id("Patient/fixture-p1")))
+        self.assertEqual(row["visit_occurrence_id"], str(cdm.cdm_id("Encounter/enc-1")))
+        self.assertEqual(row["measurement_concept_id"], "0")
+        self.assertEqual(row["measurement_source_value"], "4548-4")
+        self.assertEqual(row["measurement_date"], "2026-03-01")
+        self.assertTrue(any("moved to measurement_source_value" in n for n in notes))
+
+    def test_unit_text_goes_to_unit_source_value(self):
+        o = obs("fixture-weight", "vital-signs", "29463-7")
+        tables, _ = cdm.normalise_ig_output(
+            o,
+            {"measurement_concept_id": "Body weight", "unit_concept_id": "kg", "value_as_number": 81.5},
+            "measurement",
+        )
+        row = tables["measurement"][0]
+        self.assertEqual(row["unit_source_value"], "kg")
+        self.assertEqual(row["unit_concept_id"], "0")
+        self.assertEqual(row["measurement_source_value"], "Body weight")
+
+    def test_existing_source_value_is_kept(self):
+        o = obs("fixture-x", "laboratory", "1-1")
+        tables, notes = cdm.normalise_ig_output(
+            o, {"measurement_concept_id": "1-1", "measurement_source_value": "kept"}, "measurement"
+        )
+        self.assertEqual(tables["measurement"][0]["measurement_source_value"], "kept")
+        self.assertTrue(any("dropped" in n for n in notes))
+
+    def test_blood_pressure_recordset_keyed_like_the_cypher(self):
+        bp = obs(
+            "fixture-bp",
+            "vital-signs",
+            "85354-9",
+            component=[
+                {"code": {"coding": [{"code": "8480-6"}]}, "valueQuantity": {"value": 128}},
+                {"code": {"coding": [{"code": "8462-4"}]}, "valueQuantity": {"value": 82}},
+            ],
+        )
+        output = {
+            "resourceType": "RecordSet",
+            "measurement": [
+                {"measurement_id": "bp-1", "person_id": "fixture-p1", "measurement_date": "2026-03-04"},
+                {"measurement_date": "2026-03-04", "value_as_number": 128, "unit_concept_id": "mm[Hg]"},
+                {"measurement_date": "2026-03-04", "value_as_number": 82, "unit_concept_id": "mm[Hg]"},
+            ],
+        }
+        spec = MANIFEST["maps"]["BloodPressureVitalSignsMapV4"]
+        tables, notes = cdm.normalise_ig_output(bp, output, spec["table"], spec["componentCodes"])
+        keys = [r["measurement_id"] for r in tables["measurement"]]
+        self.assertEqual(
+            keys,
+            [
+                str(cdm.cdm_id("Observation/fixture-bp")),
+                str(cdm.cdm_id("Observation/fixture-bp/component/8480-6")),
+                str(cdm.cdm_id("Observation/fixture-bp/component/8462-4")),
+            ],
+        )
+        # The map writes no person_id on component rows; the harness says so
+        # and does not invent one.
+        self.assertEqual(tables["measurement"][1].get("person_id", ""), "")
+        self.assertEqual(sum("no person_id from the map" in n for n in notes), 2)
+
+    def test_csv_round_trip(self):
+        tables = {"person": [{"person_id": "2", "year_of_birth": "1970"}, {"person_id": "1", "year_of_birth": "1985"}]}
+        with tempfile.TemporaryDirectory() as d:
+            cdm.write_tables(Path(d), tables)
+            back = cdm.read_tables(Path(d))
+            header = (Path(d) / "person.csv").read_text().splitlines()[0]
+        self.assertEqual(header, "person_id,year_of_birth")
+        self.assertEqual([r["person_id"] for r in back["person"]], ["1", "2"])
+
+
+class Compare(unittest.TestCase):
+    def test_identical_tables_agree(self):
+        t = {"person": [{"person_id": "1", "gender_concept_id": "8507", "year_of_birth": "1970"}]}
+        report = compare.compare(t, json.loads(json.dumps(t)))
+        self.assertEqual(report["summary"]["differing"], [])
+        self.assertEqual(report["tables"]["person"]["agreement"], 1.0)
+
+    def test_each_difference_in_its_bucket(self):
+        left = {
+            "measurement": [
+                {"measurement_id": "1", "person_id": "9", "measurement_date": "2026-03-01", "measurement_source_value": "4548-4", "value_as_number": "6.1"},
+                {"measurement_id": "2", "person_id": "9", "measurement_date": "2026-03-01"},
+            ]
+        }
+        right = {
+            "measurement": [
+                {"measurement_id": "1", "person_id": "8", "measurement_date": "2026-03-02T10:00", "measurement_source_value": "4548-4", "value_as_number": "6.10"},
+                {"measurement_id": "3", "person_id": "9", "measurement_date": "2026-03-01"},
+            ]
+        }
+        r = compare.compare(left, right)["tables"]["measurement"]
+        self.assertEqual(r["onlyLeft"], {"count": 1, "examples": ["2"]})
+        self.assertEqual(r["onlyRight"], {"count": 1, "examples": ["3"]})
+        self.assertEqual(set(r["differences"]), {"person_id", "measurement_date"})
+        self.assertEqual(r["agreement"], 0.0)
+
+    def test_concept_zero_is_not_compared(self):
+        left = {"condition_occurrence": [{"condition_occurrence_id": "1", "condition_concept_id": "0"}]}
+        right = {"condition_occurrence": [{"condition_occurrence_id": "1", "condition_concept_id": "201826"}]}
+        r = compare.compare(left, right)["tables"]["condition_occurrence"]
+        self.assertEqual(r["differences"], {})
+
+    def test_concept_ids_compared_when_both_set(self):
+        left = {"person": [{"person_id": "1", "gender_concept_id": "8507"}]}
+        right = {"person": [{"person_id": "1", "gender_concept_id": "8532"}]}
+        r = compare.compare(left, right)["tables"]["person"]
+        self.assertIn("gender_concept_id", r["differences"])
+
+    def test_fixtures_report_only_and_strict(self):
+        args = ["--left", str(HERE / "fixtures/graph"), "--right", str(HERE / "fixtures/ig")]
+        with tempfile.TemporaryDirectory() as d, redirect_stdout(io.StringIO()) as out:
+            report_path = Path(d) / "report.json"
+            self.assertEqual(compare.main(args + ["--out", str(report_path)]), 0)
+            self.assertEqual(compare.main(args + ["--strict"]), 1)
+            report = json.loads(report_path.read_text())
+        self.assertIn("measurement", out.getvalue())
+        t = report["tables"]
+        # What the fixtures were written to show (fixtures/README.md).
+        self.assertEqual(t["drug_exposure"]["onlyLeft"]["count"], 1)
+        self.assertEqual(t["observation"]["onlyRight"]["count"], 1)
+        self.assertEqual(t["measurement"]["onlyLeft"]["count"], 1)
+        self.assertEqual(set(t["measurement"]["differences"]), {"person_id", "measurement_source_value"})
+        self.assertEqual(set(t["condition_occurrence"]["differences"]), {"condition_source_value"})
+        self.assertEqual(set(t["person"]["differences"]), {"year_of_birth"})
+
+    def test_missing_directory(self):
+        with redirect_stdout(io.StringIO()), tempfile.TemporaryDirectory() as d:
+            import contextlib
+
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(compare.main(["--left", d, "--right", d + "/nope"]), 2)
+
+
+def _package(path: Path, maps: list[str], recordset_imports: list[str], version: str = "2.0.0") -> None:
+    with tarfile.open(path, "w:gz") as tar:
+
+        def add(name: str, obj: dict) -> None:
+            data = json.dumps(obj).encode()
+            info = tarfile.TarInfo(f"package/{name}")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+
+        add("package.json", {"name": "hl7.fhir.uv.omop", "version": version, "fhirVersions": ["5.0.0"]})
+        for name in maps:
+            sm = {"resourceType": "StructureMap", "url": f"http://hl7.org/fhir/uv/omop/StructureMap/{name}"}
+            if name == "RecordSetMapV4":
+                sm["import"] = recordset_imports
+            add(f"StructureMap-{name}.json", sm)
+
+
+class VerifyPackage(unittest.TestCase):
+    R5_IMPORTS = ["http://hl7.org/fhir/uv/omop/StructureMap/PersonMap"]
+
+    def _check(self, maps, imports=None, version="2.0.0", pin_digest=True):
+        with tempfile.TemporaryDirectory() as d:
+            tgz = Path(d) / "package.tgz"
+            _package(tgz, maps, imports if imports is not None else self.R5_IMPORTS, version)
+            manifest = json.loads(json.dumps(MANIFEST))
+            if pin_digest:
+                manifest["package"]["sha256"] = hashlib.sha256(tgz.read_bytes()).hexdigest()
+            return ig.verify_package(tgz, manifest)
+
+    def test_matching_package(self):
+        self.assertEqual(self._check(list(MANIFEST["maps"]) + ["RecordSetMapV4"]), [])
+
+    def test_missing_map(self):
+        problems = self._check([m for m in MANIFEST["maps"] if m != "PersonMapV4"])
+        self.assertTrue(any("PersonMapV4" in p for p in problems))
+
+    def test_wrong_digest_and_version(self):
+        problems = self._check(list(MANIFEST["maps"]), version="2.0.1", pin_digest=False)
+        self.assertTrue(any(p.startswith("sha256") for p in problems))
+        self.assertTrue(any("version" in p for p in problems))
+
+    def test_stale_finding(self):
+        v4 = ["http://hl7.org/fhir/uv/omop/StructureMap/PersonMapV4"]
+        problems = self._check(list(MANIFEST["maps"]) + ["RecordSetMapV4"], imports=v4)
+        self.assertTrue(any("recordset-v4-imports-r5" in p for p in problems))
+
+
+class NoEmDash(unittest.TestCase):
+    def test_house_style(self):
+        for path in HERE.rglob("*"):
+            if path.is_file() and path.suffix in {".py", ".json", ".md", ".csv"}:
+                self.assertIsNone(re.search("\u2014", path.read_text(encoding="utf-8")), path.name)
+
+
+if __name__ == "__main__":
+    unittest.main()
