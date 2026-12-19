@@ -204,7 +204,7 @@ function stsConfig(contextId: string, did: string) {
  * The credential format of each DCP profile an IssuerService registers
  * (IdentityHub 1.0.0, #1345: a definition names its profile, not a format).
  */
-export const FORMAT_OF_DCP_PROFILE: Record<string, string> = {
+const FORMAT_OF_DCP_PROFILE: Record<string, string> = {
   "vc20-bssl/jwt": "VC2_0_JOSE",
   "vc11-sl2021/jwt": "VC1_0_JWT",
 };
