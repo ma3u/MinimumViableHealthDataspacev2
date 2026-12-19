@@ -123,11 +123,14 @@ A fetch that returns at once exposes a race that the 100 ms wait used to hide: t
 
 Measured with the agent off, eight negotiations each, warm runs 3 to 7 (J1091, time from the 201 to `finalized` on the state stream, and to the transfer link on the page):
 
-| Settings                                   | FINALIZED at the connector | Page shows it |
-| ------------------------------------------ | -------------------------- | ------------- |
-| EDC defaults                               | 715–793 ms                 | 769–854 ms    |
-| batch-size 1, prefetch 1, base-delay 50 ms | 271–308 ms                 | 316–381 ms    |
-| EDC 1.0.0, batch-size 1, prefetch 1        | 209–418 ms                 | 238–449 ms    |
+| EDC       | Settings                                   | FINALIZED at the connector | Page shows it |
+| --------- | ------------------------------------------ | -------------------------- | ------------- |
+| 1.0.0-RC9 | defaults                                   | 715–793 ms                 | 769–854 ms    |
+| 1.0.0-RC9 | batch-size 1, prefetch 1, base-delay 50 ms | 271–308 ms                 | 316–381 ms    |
+| 1.0.0     | defaults                                   | 695–786 ms                 | 753–822 ms    |
+| 1.0.0     | `cn` batch-size 1, prefetch 1              | 254–307 ms                 | 294–372 ms    |
+
+On 1.0.0 (2026-12-19) neither setting logged a `Task not found` or a retry (`retrying in`). The final release keeps the wait: traced with the agent on, a warm negotiation with the defaults starts its eight steps 90 to 93 ms apart (trace `541d144775b8a3e9986077b85ad2bd09`, 807 ms). With a batch of one, a step that follows the consumer's own step starts 7 to 11 ms later, and the 62 to 81 ms gaps left are the provider's answers (trace `60c507ab1eeb4f4fa1e2a3877b1ff31a`, 494 ms).
 
 The settings, as environment of the control plane (the `tp` keys do the same for transfers):
 
