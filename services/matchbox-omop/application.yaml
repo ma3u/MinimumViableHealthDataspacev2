@@ -1,0 +1,30 @@
+# Matchbox in mapping mode for the FHIR to OMOP IG harness (#1432,
+# scripts/fhir-omop). Not the validator of ADR-097: that one stays read-only
+# with the HL7 Europe IGs. This one holds the HL7 FHIR to OMOP IG, whose R4
+# StructureMaps (the V4 ones) scripts/fhir-omop/transform.py runs through
+# POST /StructureMap/$transform. The version is the one scripts/fhir-omop/ig.json
+# pins. Matchbox fetches the IG and its dependencies (R5 core, terminology,
+# extensions, IPA) at its first start: about 20 minutes on a laptop, measured
+# 2026-12-19. Baking them into an image as ADR-097 does is step 1 of #1432.
+server:
+  servlet:
+    context-path: /matchboxv3
+hapi:
+  fhir:
+    implementationguides:
+      fhir_r4_core:
+        name: hl7.fhir.r4.core
+        version: 4.0.1
+        url: classpath:/hl7.fhir.r4.core.tgz
+      ipa:
+        name: hl7.fhir.uv.ipa
+        version: "1.1.0"
+      omop:
+        name: hl7.fhir.uv.omop
+        version: "2.0.0"
+matchbox:
+  fhir:
+    context:
+      fhirVersion: "4.0.1"
+      txServer: n/a
+      onlyOneEngine: true

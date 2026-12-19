@@ -1,0 +1,56 @@
+name: FHIR to OMOP IG
+
+# The harness that tests the hub's FHIR to OMOP step against the HL7 FHIR to
+# OMOP IG's StructureMaps (#1432, discussion #1428). Step 0 is offline: the
+# unit tests, and a check that the IG package ig.json pins still has the
+# sha256, the maps and the findings ig.json records. Later steps add the
+# Matchbox $transform run and the comparison report, report-only like the
+# draft IGs of scripts/eehrxf (#1172).
+#
+# Locally:
+#   python3 -m unittest discover -s scripts/fhir-omop -p "test_*.py" -v
+#   curl -sSL -o /tmp/omop.tgz https://hl7.org/fhir/uv/omop/2.0.0/package.tgz
+#   python3 scripts/fhir-omop/ig.py verify /tmp/omop.tgz
+
+on:
+  pull_request:
+    paths:
+      - "scripts/fhir-omop/**"
+      # The tests assert both derive the ADR-098 key the same way.
+      - "neo4j/fhir-to-omop-transform.cypher"
+      - "scripts/generate-graph-seed.py"
+      - ".github/workflows/fhir-omop.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/fhir-omop/**"
+      - "neo4j/fhir-to-omop-transform.cypher"
+      - "scripts/generate-graph-seed.py"
+      - ".github/workflows/fhir-omop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fhir-omop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  harness:
+    name: Harness tests and pinned IG package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python3 -m unittest discover -s scripts/fhir-omop -p "test_*.py" -v
+      - name: The pinned IG package still matches ig.json
+        run: |
+          set -euo pipefail
+          url="$(python3 -c 'import json; print(json.load(open("scripts/fhir-omop/ig.json"))["package"]["download"])')"
+          curl -sSfL --retry 3 -o "${RUNNER_TEMP}/omop.tgz" "$url"
+          python3 scripts/fhir-omop/ig.py verify "${RUNNER_TEMP}/omop.tgz"

@@ -1,0 +1,66 @@
+{
+  "package": "hl7.fhir.uv.omop#2.0.0",
+  "resources": 183,
+  "adapted": ["keys", "dates"],
+  "maps": {
+    "ConditionMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "EncounterVisitMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "ObservationMapV4": {
+      "sent": 51,
+      "rows": 0,
+      "empty": 51,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "MeasurementMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "SimpleVitalSignsMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "PersonMapV4": {
+      "sent": 12,
+      "rows": 12,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "ProcedureMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    }
+  },
+  "unmapped": {
+    "MedicationRequest": {
+      "count": 20,
+      "reason": "The IG maps MedicationStatement only (MedicationMapV4). The hub's DrugExposure comes from MedicationRequest, so it has no IG counterpart: issue #1432, open question 2."
+    }
+  },
+  "notes": {
+    "measurement.measurement_concept_id: moved to measurement_source_value": 40,
+    "measurement.unit_concept_id: moved to unit_source_value": 36
+  }
+}

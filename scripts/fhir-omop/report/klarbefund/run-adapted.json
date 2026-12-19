@@ -1,0 +1,67 @@
+{
+  "package": "hl7.fhir.uv.omop#2.0.0",
+  "resources": 76,
+  "adapted": ["keys", "dates"],
+  "maps": {
+    "PersonMapV4": {
+      "sent": 9,
+      "rows": 9,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "MeasurementMapV4": {
+      "sent": 11,
+      "rows": 5,
+      "empty": 0,
+      "errors": 6,
+      "firstErrors": [
+        "Observation/obs-1: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155\"",
+        "Observation/obs-2: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155\"",
+        "Observation/obs-3: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155\"",
+        "Observation/obs-4: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155\"",
+        "Observation/obs-5: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155\""
+      ]
+    },
+    "ObservationMapV4": {
+      "sent": 15,
+      "rows": 0,
+      "empty": 15,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "SimpleVitalSignsMapV4": {
+      "sent": 4,
+      "rows": 4,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    }
+  },
+  "unmapped": {
+    "Composition": {
+      "count": 1,
+      "reason": "No map in the IG for this resource type."
+    },
+    "DiagnosticReport": {
+      "count": 9,
+      "reason": "No map in the IG for this resource type."
+    },
+    "DocumentReference": {
+      "count": 9,
+      "reason": "No map in the IG for this resource type."
+    },
+    "Organization": {
+      "count": 9,
+      "reason": "No map in the IG for this resource type."
+    },
+    "Provenance": {
+      "count": 9,
+      "reason": "No map in the IG for this resource type."
+    }
+  },
+  "notes": {
+    "measurement.measurement_concept_id: moved to measurement_source_value": 9,
+    "measurement.unit_concept_id: moved to unit_source_value": 9
+  }
+}

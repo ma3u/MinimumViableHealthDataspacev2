@@ -110,7 +110,7 @@ def test_release_8_properties_survive_federation():
         "neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld"
     )
     catalog = json.loads(golden.read_text(encoding="utf-8"))
-    [fhir, omop] = extract_datasets(_envelope(catalog))
+    [fhir, omop, extract] = extract_datasets(_envelope(catalog))
 
     assert fhir.dataset_id.endswith("dataset%3Aalpha-klinik-cardio-registry")
     assert fhir.access_rights == "NON_PUBLIC"
@@ -134,6 +134,11 @@ def test_release_8_properties_survive_federation():
     assert fhir.distributions[0]["accessUrl"].startswith("https://ehds.mabu.red/data/discover")
     assert omop.coding_systems[0] == "OHDSI-VOCAB"
     assert omop.hdab_did == "did:web:irs.fr:hdab"
+    # #1432: the OMOP extract the FHIR to OMOP IG's maps made federates too.
+    assert extract.dataset_id.endswith("dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd")
+    assert extract.hdab_did == "did:web:medreg.de:hdab"
+    assert extract.coding_systems == ["LOINC", "SNOMED-CT"]
+    assert len(extract.distributions) == 5
 
 
 def _alphakasse_catalogue() -> dict:

@@ -255,6 +255,90 @@ describe("CatalogPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("filters datasets by standard (#1432)", async () => {
+    mockFetchApi.mockReturnValue(mockResponse([sampleDataset, secondDataset]));
+    const user = userEvent.setup();
+    render(<CatalogPage />);
+    await waitFor(() => {
+      expect(inDatasets(/OMOP CDM Condition Data/).length).toBeGreaterThan(0);
+    });
+    await user.click(
+      screen.getByRole("checkbox", { name: "Standard: OMOP CDM" }),
+    );
+    expect(inDatasets(/OMOP CDM Condition Data/).length).toBeGreaterThan(0);
+    expect(
+      screen.queryByText("Synthetic FHIR Patient Cohort"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows how a generated OMOP extract was made, and its quality (#1432)", async () => {
+    mockFetchApi.mockReturnValue(
+      mockResponse([
+        {
+          ...secondDataset,
+          numberOfUniqueIndividuals: 12,
+          temporalStart: "1960-08-20",
+          temporalEnd: "1999-09-10",
+          variables: [
+            { name: "person", columns: ["year_of_birth", "person_id"] },
+          ],
+          generatedBy: {
+            software: "Matchbox 4.1.21",
+            standard: "hl7.fhir.uv.omop#2.0.0",
+            standardUrl: "https://hl7.org/fhir/uv/omop/2.0.0/en/",
+            maps: ["PersonMapV4"],
+            adapted: ["keys", "dates"],
+            sourceDatasets: ["dataset:synthea-fhir-r4-mvd"],
+          },
+          quality: [
+            {
+              table: "measurement",
+              rows: 40,
+              rowsWithoutPerson: 20,
+              agreementWithHub: 0.4,
+            },
+          ],
+        },
+      ]),
+    );
+    const user = userEvent.setup();
+    render(<CatalogPage />);
+    await waitFor(() => {
+      expect(inDatasets(/OMOP CDM Condition Data/).length).toBeGreaterThan(0);
+    });
+    await user.click(
+      screen.getByRole("button", { name: "View dataset details" }),
+    );
+    const made = screen.getByTestId("dataset-provenance");
+    expect(made).toHaveTextContent("dataset:synthea-fhir-r4-mvd");
+    expect(
+      screen.getByRole("link", { name: "hl7.fhir.uv.omop#2.0.0" }),
+    ).toHaveAttribute("href", "https://hl7.org/fhir/uv/omop/2.0.0/en/");
+    expect(screen.getByTestId("adapted-note")).toHaveTextContent("keys, dates");
+    const quality = screen.getByTestId("dataset-quality");
+    expect(quality).toHaveTextContent("measurement");
+    expect(quality).toHaveTextContent("40 %");
+    expect(screen.getByText("1960-08-20 to 1999-09-10")).toBeInTheDocument();
+    expect(screen.getByTestId("dataset-variables")).toHaveTextContent(
+      "person: person_id, year_of_birth",
+    );
+  });
+
+  it("shows no provenance for a dataset that was not generated", async () => {
+    mockFetchApi.mockReturnValue(mockResponse([sampleDataset]));
+    const user = userEvent.setup();
+    render(<CatalogPage />);
+    await waitFor(() => {
+      expect(
+        screen.getByText("Synthetic FHIR Patient Cohort"),
+      ).toBeInTheDocument();
+    });
+    await user.click(
+      screen.getByRole("button", { name: "View dataset details" }),
+    );
+    expect(screen.queryByTestId("dataset-provenance")).not.toBeInTheDocument();
+  });
+
   it("leaves the German profiles out for a dataset without them", async () => {
     mockFetchApi.mockReturnValue(mockResponse([sampleDataset]));
     const user = userEvent.setup();

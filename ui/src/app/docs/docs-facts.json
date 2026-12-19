@@ -1592,6 +1592,12 @@
       "status": "Proposed"
     },
     {
+      "id": "ADR-112",
+      "file": "ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md",
+      "title": "OMOP keys are 64-bit in the CDM export",
+      "status": "Accepted"
+    },
+    {
       "id": "ADR-114",
       "file": "ADR-114-a-real-world-source-has-the-hubs-own-dataset-type.md",
       "title": "A real-world source has the hub's own dataset type",
