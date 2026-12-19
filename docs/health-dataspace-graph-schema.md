@@ -479,6 +479,18 @@ A dataset described using HealthDCAT-AP (`healthdcatap:Dataset` extending `dcat:
 - `createdAt: DateTime`
 - `modifiedAt: DateTime`
 
+**Properties (generated datasets, #1432):** written by `neo4j/register-omop-ig-catalogue.cypher`,
+which `scripts/fhir-omop/catalog.py` generates; serialised as `prov:wasGeneratedBy` and
+`dqv:hasQualityMeasurement`.
+
+- `provSoftware: String`: the engine that ran the maps (e.g., `Matchbox 4.1.21`)
+- `provStandard: String`: the IG package (e.g., `hl7.fhir.uv.omop#2.0.0`)
+- `provStandardUrl: String`: the IG's home page
+- `provMaps: String[]`: the StructureMaps that gave rows
+- `provAdapted: String[]`: what the FHIR copy was adapted in (`keys`, `dates`), empty for data as received
+- `provSourceDatasets: String[]`: `datasetId`s of the datasets it was made from (`prov:used`)
+- `omopIgQuality: String`: JSON list, per CDM table: `rows`, `rowsWithoutPerson`, `agreementWithHub`
+
 **Indexes:**
 
 ```cypher
