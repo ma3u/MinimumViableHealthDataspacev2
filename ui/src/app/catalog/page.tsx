@@ -41,6 +41,8 @@ import {
 } from "@/lib/metadata-language";
 import { useLanguage } from "@/lib/use-language";
 import { T, useT } from "@/lib/i18n/translate";
+import type { GeneratedBy, TableQuality } from "@/lib/catalog-generation";
+import { standardOf } from "@/lib/catalog-standard";
 
 interface Dataset {
   id: string;
@@ -61,6 +63,13 @@ interface Dataset {
   translations?: Partial<Record<MetadataLanguage, Translation>>;
   accessBody?: string | null;
   accessBodyCountry?: string | null;
+  numberOfUniqueIndividuals?: number | null;
+  temporalStart?: string | null;
+  temporalEnd?: string | null;
+  codingSystems?: string[] | null;
+  variables?: { name: string; columns: string[] }[];
+  generatedBy?: GeneratedBy;
+  quality?: TableQuality[];
 }
 
 /** The text a card shows in a language other than the page's, so a screen
@@ -230,6 +239,99 @@ function buildDcatApDiagram(d: Dataset): string {
   return lines.join("\n");
 }
 
+/**
+ * How a generated dataset was made and what was measured on it (#1432): the
+ * questions a researcher asks of an OMOP extract before requesting access.
+ */
+function GenerationDetails({
+  generatedBy,
+  quality,
+  t,
+}: {
+  generatedBy: GeneratedBy;
+  quality: TableQuality[];
+  t: (text: string) => string;
+}) {
+  return (
+    <section
+      data-testid="dataset-provenance"
+      aria-label={t("How this dataset was made")}
+      className="space-y-2 rounded-lg border border-(--border) p-3"
+    >
+      <h3 className="text-xs font-bold text-(--text-primary)">
+        {t("How this dataset was made")}
+      </h3>
+      <p className="text-xs text-(--text-secondary)">
+        {t("Made from")}{" "}
+        <span className="font-mono">
+          {generatedBy.sourceDatasets.join(", ") || t("unknown")}
+        </span>{" "}
+        {t("with the maps of")}{" "}
+        {generatedBy.standardUrl ? (
+          <a
+            href={generatedBy.standardUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-(--accent) hover:underline"
+          >
+            {generatedBy.standard}
+          </a>
+        ) : (
+          generatedBy.standard
+        )}{" "}
+        {t("in")} {generatedBy.software}.
+      </p>
+      {generatedBy.maps.length > 0 && (
+        <p className="text-xs text-(--text-secondary)">
+          {t("Maps that gave rows")}: {generatedBy.maps.join(", ")}
+        </p>
+      )}
+      {generatedBy.adapted.length > 0 && (
+        <p
+          className="text-xs text-(--text-secondary)"
+          data-testid="adapted-note"
+        >
+          {t(
+            "Run on a copy of the FHIR adapted for the maps, so read the figures as what the maps can do, not what they do with the data as it is",
+          )}
+          : {generatedBy.adapted.join(", ")}
+        </p>
+      )}
+      {quality.length > 0 && (
+        <table className="w-full text-xs" data-testid="dataset-quality">
+          <caption className="text-left text-(--text-secondary) pb-1">
+            {t(
+              "Per table: rows, rows without a person, and the share equal to the hub's own transform",
+            )}
+          </caption>
+          <thead>
+            <tr className="text-(--text-secondary)">
+              <th className="text-left font-medium">{t("Table")}</th>
+              <th className="text-right font-medium">{t("Rows")}</th>
+              <th className="text-right font-medium">{t("Without person")}</th>
+              <th className="text-right font-medium">{t("Agrees with hub")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quality.map((q) => (
+              <tr key={q.table} className="border-t border-(--border)">
+                <td className="font-mono text-(--text-primary)">{q.table}</td>
+                <td className="text-right">{q.rows}</td>
+                <td className="text-right">{q.rowsWithoutPerson}</td>
+                <td className="text-right">
+                  {q.agreementWithHub == null
+                    ? "-"
+                    : `${Math.round(q.agreementWithHub * 100)} %`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
 export default function CatalogPage() {
   return (
     <Suspense
@@ -254,6 +356,7 @@ function CatalogContent() {
   );
   const [selectedThemes, setSelectedThemes] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
   const [minSamples, setMinSamples] = useState(0);
   const [detailDataset, setDetailDataset] = useState<Dataset | null>(null);
   const [diagramDataset, setDiagramDataset] = useState<Dataset | null>(null);
@@ -318,6 +421,9 @@ function CatalogContent() {
   const allTypes = [
     ...new Set(datasets.map((d) => d.datasetType).filter(Boolean)),
   ].sort();
+  const allStandards = [
+    ...new Set(datasets.map((d) => standardOf(d.conformsTo))),
+  ].sort();
 
   const visible = datasets.filter((d) => {
     // A search finds a dataset in any language it is described in.
@@ -334,6 +440,12 @@ function CatalogContent() {
     if (selectedTypes.length > 0 && !selectedTypes.includes(d.datasetType)) {
       return false;
     }
+    if (
+      selectedStandards.length > 0 &&
+      !selectedStandards.includes(standardOf(d.conformsTo))
+    ) {
+      return false;
+    }
     if (minSamples > 0 && (d.recordCount ?? 0) < minSamples) {
       return false;
     }
@@ -348,9 +460,14 @@ function CatalogContent() {
     setSelectedTypes((prev) =>
       prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t],
     );
+  const toggleStandard = (s: string) =>
+    setSelectedStandards((prev) =>
+      prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s],
+    );
   const resetFilters = () => {
     setSelectedThemes([]);
     setSelectedTypes([]);
+    setSelectedStandards([]);
     setMinSamples(0);
     setSearchText("");
   };
@@ -437,6 +554,32 @@ function CatalogContent() {
                         />
                         <span className="text-sm font-medium text-(--text-primary) group-hover:text-(--accent) transition-colors">
                           {t}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Standard filter: what a researcher's tools read */}
+                <div className="mb-6" data-testid="standard-filter">
+                  <p className="text-[10px] font-bold text-(--text-secondary) uppercase tracking-wider mb-3">
+                    {t("Standard")}
+                  </p>
+                  <div className="space-y-2">
+                    {allStandards.map((s) => (
+                      <label
+                        key={s}
+                        className="flex items-center gap-3 cursor-pointer group"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedStandards.includes(s)}
+                          onChange={() => toggleStandard(s)}
+                          aria-label={`${t("Standard")}: ${s}`}
+                          className="w-4 h-4 rounded-sm accent-(--accent)"
+                        />
+                        <span className="text-sm font-medium text-(--text-primary) group-hover:text-(--accent) transition-colors">
+                          {s}
                         </span>
                       </label>
                     ))}
@@ -756,6 +899,28 @@ function CatalogContent() {
                         ? Number(detailDataset.recordCount).toLocaleString()
                         : undefined,
                   },
+                  {
+                    label: "People",
+                    value:
+                      detailDataset.numberOfUniqueIndividuals != null
+                        ? Number(
+                            detailDataset.numberOfUniqueIndividuals,
+                          ).toLocaleString()
+                        : undefined,
+                  },
+                  {
+                    label: "Period",
+                    value:
+                      detailDataset.temporalStart && detailDataset.temporalEnd
+                        ? `${detailDataset.temporalStart} to ${detailDataset.temporalEnd}`
+                        : undefined,
+                  },
+                  {
+                    label: "Coding systems",
+                    value: detailDataset.codingSystems?.length
+                      ? detailDataset.codingSystems.join(", ")
+                      : undefined,
+                  },
                   { label: "Theme", value: detailDataset.theme },
                   { label: "License", value: detailDataset.license },
                   { label: "Conforms To", value: detailDataset.conformsTo },
@@ -781,6 +946,41 @@ function CatalogContent() {
                     </div>
                   ))}
               </div>
+
+              {detailDataset.generatedBy && (
+                <GenerationDetails
+                  generatedBy={detailDataset.generatedBy}
+                  quality={detailDataset.quality ?? []}
+                  t={t}
+                />
+              )}
+
+              {detailDataset.variables &&
+                detailDataset.variables.length > 0 && (
+                  <section
+                    data-testid="dataset-variables"
+                    aria-label={t("Tables and columns")}
+                    className="space-y-1"
+                  >
+                    <h3 className="text-xs font-bold text-(--text-primary)">
+                      {t("Tables and columns")}
+                    </h3>
+                    <ul className="space-y-1">
+                      {detailDataset.variables.map((v) => (
+                        <li
+                          key={v.name}
+                          className="text-xs text-(--text-secondary)"
+                        >
+                          <span className="font-mono text-(--text-primary)">
+                            {v.name}
+                          </span>
+                          {": "}
+                          {[...v.columns].sort().join(", ")}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
 
               {/* Provider/consumer badges */}
               {((detailDataset.providers &&

@@ -1560,6 +1560,12 @@
       "file": "ADR-111-fewer-hops-per-negotiation-on-azure.md",
       "title": "Fewer hops per negotiation on Azure: measure, cache DIDs for an hour, push the agreement",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-112",
+      "file": "ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md",
+      "title": "OMOP keys are 64-bit in the CDM export",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

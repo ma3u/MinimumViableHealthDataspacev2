@@ -1,0 +1,7 @@
+table                    graph      ig  matched   agree  differences
+condition_occurrence        20       0        0      0%  only graph 20
+drug_exposure               20       0        0      0%  only graph 20
+measurement                 40      20       20      0%  person_id 20, measurement_source_value 20; only graph 20
+person                       1       0        0      0%  only graph 1
+procedure_occurrence        20       0        0      0%  only graph 20
+visit_occurrence            20       0        0      0%  only graph 20
