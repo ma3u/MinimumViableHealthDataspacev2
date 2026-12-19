@@ -74,13 +74,34 @@
   "routing": {
     "$comment": "First rule that matches wins. category and codes are what each map's own where clause reads; a resource no rule matches is not sent, and unmapped says why.",
     "rules": [
-      { "resourceType": "Patient", "map": "PersonMapV4" },
-      { "resourceType": "Encounter", "map": "EncounterVisitMapV4" },
-      { "resourceType": "Condition", "map": "ConditionMapV4" },
-      { "resourceType": "Procedure", "map": "ProcedureMapV4" },
-      { "resourceType": "MedicationStatement", "map": "MedicationMapV4" },
-      { "resourceType": "Immunization", "map": "ImmunizationMapV4" },
-      { "resourceType": "AllergyIntolerance", "map": "AllergyMapV4" },
+      {
+        "resourceType": "Patient",
+        "map": "PersonMapV4"
+      },
+      {
+        "resourceType": "Encounter",
+        "map": "EncounterVisitMapV4"
+      },
+      {
+        "resourceType": "Condition",
+        "map": "ConditionMapV4"
+      },
+      {
+        "resourceType": "Procedure",
+        "map": "ProcedureMapV4"
+      },
+      {
+        "resourceType": "MedicationStatement",
+        "map": "MedicationMapV4"
+      },
+      {
+        "resourceType": "Immunization",
+        "map": "ImmunizationMapV4"
+      },
+      {
+        "resourceType": "AllergyIntolerance",
+        "map": "AllergyMapV4"
+      },
       {
         "resourceType": "Observation",
         "category": ["vital-signs"],
@@ -120,27 +141,27 @@
   "findings": [
     {
       "id": "package-is-r5",
-      "summary": "The package's fhirVersion is 5.0.0 and depends on hl7.fhir.r5.core; the V4 maps ship inside it. Whether an R4 Matchbox loads them is measured in step 1.",
+      "summary": "An R4 Matchbox (v4.1.21, fhirVersion 4.0.1) loads the R5 package and runs the V4 maps: it fetches hl7.fhir.r5.core, hl7.terminology.r5 7.5.0, hl7.fhir.uv.extensions.r5 5.4.1 and IPA 1.1.0 with their R4 dependencies. First start without baked packages took about 20 minutes on a busy laptop; Matchbox reports 1 GB used once its engines are built.",
       "evidence": "package/package.json",
-      "status": "to measure"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
     },
     {
       "id": "keys-from-identifier",
-      "summary": "Row keys are cast(identifier.value, 'integer') and an event's person_id and visit_occurrence_id are the text after '/' in the reference, so a UUID lands in an integer column. The harness re-keys by the source FHIR reference (ADR-098).",
+      "summary": "Every key and reference column is cast to FHIR integer, which is 32-bit signed. A UUID identifier or reference (Synthea, Klarbefund) fails the transform with HTTP 500 (NumberFormatException): Person, VisitOccurrence, ConditionOccurrence, ProcedureOccurrence and laboratory Measurement produced no row from the Synthea sample as received. A 'urn:uuid:' reference is not cut at '/', so the whole URN reaches the cast.",
       "evidence": "StructureMap/PersonMapV4, StructureMap/MeasurementMapV4",
-      "status": "read from the maps"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
     },
     {
       "id": "concept-columns-carry-source",
-      "summary": "MeasurementMapV4 writes the source code into measurement_concept_id; SimpleVitalSignsMapV4 writes the display into measurement_concept_id and the unit string into unit_concept_id. The harness moves a non-integer concept into the source value column and records it.",
+      "summary": "MeasurementMapV4 writes the LOINC code into measurement_concept_id and a coded value's SNOMED code into value_as_concept_id, where a numeric SNOMED code looks like a valid OMOP concept id. SimpleVitalSignsMapV4 writes the display into measurement_concept_id, the unit string into unit_concept_id and the OMOP concept of the vital sign (for example 3025315, body weight) into measurement_type_concept_id.",
       "evidence": "StructureMap/MeasurementMapV4, StructureMap/SimpleVitalSignsMapV4",
-      "status": "read from the maps"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
     },
     {
       "id": "condition-source-value-is-display",
-      "summary": "ConditionMapV4 writes coding.display into condition_source_value; the hub writes the code there, as the CDM describes the column.",
+      "summary": "ConditionMapV4 writes coding.display into condition_source_value (20 of 20 rows differ from the hub, which writes the code as the CDM describes the column).",
       "evidence": "StructureMap/ConditionMapV4",
-      "status": "read from the maps"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
     },
     {
       "id": "bp-components-unkeyed",
@@ -153,6 +174,42 @@
       "summary": "RecordSetMapV4 imports the R5 maps (StructureMap/PersonMap, not PersonMapV4).",
       "evidence": "StructureMap/RecordSetMapV4 import",
       "status": "read from the maps; confirm on a real run before reporting upstream"
+    },
+    {
+      "id": "int32-keys",
+      "summary": "The integer columns are 32-bit: an ADR-098 key (52 bits, for example 4193338120510248) fails the IG's cast just as a UUID does. The OMOP CDM v5.4 DDL declares person_id and the event ids as INTEGER too, so an ADR-098 key does not fit a standard CDM table either. The harness gives the maps a 31-bit surrogate (cdm.int32_surrogate) in its adapted run and maps it back.",
+      "evidence": "report/synthea/run-adapted.json; StructureDefinition/Person person_id : integer",
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+    },
+    {
+      "id": "date-cast-fails-on-time",
+      "summary": "ConditionMapV4 and ProcedureMapV4 cast a dateTime to date, which fails on any value with a time ('DateType does not support SECOND precision'): 20 of 20 Synthea conditions and procedures. MeasurementMapV4 takes substring(0, 10) instead and works.",
+      "evidence": "StructureMap/ConditionMapV4 onsetDateTime, StructureMap/ProcedureMapV4 start",
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+    },
+    {
+      "id": "observation-map-maps-nothing",
+      "summary": "ObservationMapV4 returned an empty result for all 51 Synthea (social-history, survey, exam, procedure) and 15 Klarbefund (procedure, imaging) Observations. Likely cause, not confirmed: its where clause tests category.coding.code contains a collection of seven codes.",
+      "evidence": "report/synthea/run-as-received.json, report/klarbefund/run-as-received.json",
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+    },
+    {
+      "id": "vital-signs-unkeyed",
+      "summary": "SimpleVitalSignsMapV4 has no rule for measurement_id, person_id or visit_occurrence_id: its 20 Synthea and 4 Klarbefund rows belong to no person.",
+      "evidence": "StructureMap/SimpleVitalSignsMapV4",
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+    },
+    {
+      "id": "performer-cast",
+      "summary": "MeasurementMapV4 casts performer to provider_id (integer): the Klarbefund lab Observations fail on 'performer-1' and on a 'urn:uuid:' performer.",
+      "evidence": "report/klarbefund/run-adapted.json",
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+    },
+    {
+      "id": "immunization-subject",
+      "summary": "ImmunizationMapV4 reads Immunization.subject, which R4 calls patient; an R4 Immunization would get no person_id. Not in the samples.",
+      "evidence": "StructureMap/ImmunizationMapV4",
+      "status": "read from the maps"
     }
   ]
 }

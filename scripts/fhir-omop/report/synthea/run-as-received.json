@@ -1,0 +1,96 @@
+{
+  "package": "hl7.fhir.uv.omop#2.0.0",
+  "resources": 183,
+  "adapted": [],
+  "maps": {
+    "ConditionMapV4": {
+      "sent": 20,
+      "rows": 0,
+      "empty": 0,
+      "errors": 20,
+      "firstErrors": [
+        "Condition/60d4a20b-8d9d-82ca-0d97-eb59cac723b0: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.condition_start_date = cast(osd, 'date') on Rule \"ConditionMapV4|ConditionOccurrence|onsetDateTime\": Invalid date/time string (datatype DateType does not support SECOND precision): 1960-08-20T07:03:46+01:00",
+        "Condition/b582d9db-8dc6-d7d3-22ae-77832027c1d7: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.condition_start_date = cast(osd, 'date') on Rule \"ConditionMapV4|ConditionOccurrence|onsetDateTime\": Invalid date/time string (datatype DateType does not support SECOND precision): 1965-06-07T06:33:09+01:00",
+        "Condition/20e1f895-e211-e934-797c-6a32459e7929: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.condition_start_date = cast(osd, 'date') on Rule \"ConditionMapV4|ConditionOccurrence|onsetDateTime\": Invalid date/time string (datatype DateType does not support SECOND precision): 1970-09-05T06:33:09+01:00",
+        "Condition/8a5a8655-9239-1bb2-cd19-8c6435de7477: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.condition_start_date = cast(osd, 'date') on Rule \"ConditionMapV4|ConditionOccurrence|onsetDateTime\": Invalid date/time string (datatype DateType does not support SECOND precision): 1973-09-08T06:33:09+01:00",
+        "Condition/13955772-7b55-b49d-0312-1ca8b21ff944: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.condition_start_date = cast(osd, 'date') on Rule \"ConditionMapV4|ConditionOccurrence|onsetDateTime\": Invalid date/time string (datatype DateType does not support SECOND precision): 1973-09-08T06:33:09+01:00"
+      ]
+    },
+    "EncounterVisitMapV4": {
+      "sent": 20,
+      "rows": 0,
+      "empty": 0,
+      "errors": 20,
+      "firstErrors": [
+        "Encounter/484024be-e131-dfae-aaeb-330d4bdcb87b: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.visit_occurrence_id = cast(id, 'integer') on Rule \"EncounterVisitMapV4|VisitOccurrence|value\": java.lang.NumberFormatException: For input string: \"484024be-e131-dfae-aaeb-330d4bdcb87b\"",
+        "Encounter/75cfcd73-d1e4-d1b5-d1c9-5f4f4ab4946c: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.visit_occurrence_id = cast(id, 'integer') on Rule \"EncounterVisitMapV4|VisitOccurrence|value\": java.lang.NumberFormatException: For input string: \"75cfcd73-d1e4-d1b5-d1c9-5f4f4ab4946c\"",
+        "Encounter/9c15e2f6-d97b-d267-375a-ed9030946079: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.visit_occurrence_id = cast(id, 'integer') on Rule \"EncounterVisitMapV4|VisitOccurrence|value\": java.lang.NumberFormatException: For input string: \"9c15e2f6-d97b-d267-375a-ed9030946079\"",
+        "Encounter/f1b3655a-9155-ff62-ffc0-9c5b7335492d: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.visit_occurrence_id = cast(id, 'integer') on Rule \"EncounterVisitMapV4|VisitOccurrence|value\": java.lang.NumberFormatException: For input string: \"f1b3655a-9155-ff62-ffc0-9c5b7335492d\"",
+        "Encounter/fb99658c-1c1a-140b-37ce-bbad9f8579bf: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.visit_occurrence_id = cast(id, 'integer') on Rule \"EncounterVisitMapV4|VisitOccurrence|value\": java.lang.NumberFormatException: For input string: \"fb99658c-1c1a-140b-37ce-bbad9f8579bf\""
+      ]
+    },
+    "ObservationMapV4": {
+      "sent": 51,
+      "rows": 0,
+      "empty": 51,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "MeasurementMapV4": {
+      "sent": 20,
+      "rows": 0,
+      "empty": 0,
+      "errors": 20,
+      "firstErrors": [
+        "Observation/0725f70c-707d-74a2-d130-c93c68e92b47: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:0bc43445-9c16-6d2d-9b66-1cf7c9147c58\"",
+        "Observation/b91156b1-4034-e285-6726-7f50a9199e8a: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:0bc43445-9c16-6d2d-9b66-1cf7c9147c58\"",
+        "Observation/cf901ce8-2336-59e5-1e5d-b48d07543b68: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:0bc43445-9c16-6d2d-9b66-1cf7c9147c58\"",
+        "Observation/864b4510-e58d-738d-1dcc-ac97f0df74e3: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:0bc43445-9c16-6d2d-9b66-1cf7c9147c58\"",
+        "Observation/02d71b85-dd4f-d946-bc30-8c5501deaf10: HTTP 500: HAPI-0389: Failed to call access method: java.lang.NumberFormatException: For input string: \"urn:uuid:0bc43445-9c16-6d2d-9b66-1cf7c9147c58\""
+      ]
+    },
+    "SimpleVitalSignsMapV4": {
+      "sent": 20,
+      "rows": 20,
+      "empty": 0,
+      "errors": 0,
+      "firstErrors": []
+    },
+    "PersonMapV4": {
+      "sent": 12,
+      "rows": 0,
+      "empty": 0,
+      "errors": 12,
+      "firstErrors": [
+        "Patient/0bc43445-9c16-6d2d-9b66-1cf7c9147c58: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.person_id = cast(id, 'integer') on Rule \"PersonMapV4|Person|value\": java.lang.NumberFormatException: For input string: \"0bc43445-9c16-6d2d-9b66-1cf7c9147c58\"",
+        "Patient/e59c1699-3ab4-5846-5645-f7064766d879: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.person_id = cast(id, 'integer') on Rule \"PersonMapV4|Person|value\": java.lang.NumberFormatException: For input string: \"e59c1699-3ab4-5846-5645-f7064766d879\"",
+        "Patient/cfde7264-b159-b733-72c8-c0037a78a58d: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.person_id = cast(id, 'integer') on Rule \"PersonMapV4|Person|value\": java.lang.NumberFormatException: For input string: \"cfde7264-b159-b733-72c8-c0037a78a58d\"",
+        "Patient/e094d546-0b62-9329-136f-f7802cb72e1b: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.person_id = cast(id, 'integer') on Rule \"PersonMapV4|Person|value\": java.lang.NumberFormatException: For input string: \"e094d546-0b62-9329-136f-f7802cb72e1b\"",
+        "Patient/1e4b2b15-44f9-24c5-2a7d-437ecef49799: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.person_id = cast(id, 'integer') on Rule \"PersonMapV4|Person|value\": java.lang.NumberFormatException: For input string: \"1e4b2b15-44f9-24c5-2a7d-437ecef49799\""
+      ]
+    },
+    "ProcedureMapV4": {
+      "sent": 20,
+      "rows": 0,
+      "empty": 0,
+      "errors": 20,
+      "firstErrors": [
+        "Procedure/a80697c1-887f-41ab-8e42-2465c815fdef: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.procedure_date = cast(start, 'date') on Rule \"ProcedureMapV4|ProcedureOccurrence|start\": Invalid date/time string (datatype DateType does not support SECOND precision): 1999-07-13T07:33:09+02:00",
+        "Procedure/85369cf6-40c3-abbd-466e-58795bab72c8: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.procedure_date = cast(start, 'date') on Rule \"ProcedureMapV4|ProcedureOccurrence|start\": Invalid date/time string (datatype DateType does not support SECOND precision): 1999-07-16T10:52:09+02:00",
+        "Procedure/68076ea8-e5ad-2637-dac7-3acc2be73f5f: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.procedure_date = cast(start, 'date') on Rule \"ProcedureMapV4|ProcedureOccurrence|start\": Invalid date/time string (datatype DateType does not support SECOND precision): 1999-07-19T13:09:09+02:00",
+        "Procedure/ae684b1a-c306-4454-9960-61d0059a5dae: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.procedure_date = cast(start, 'date') on Rule \"ProcedureMapV4|ProcedureOccurrence|start\": Invalid date/time string (datatype DateType does not support SECOND precision): 1999-07-22T15:12:09+02:00",
+        "Procedure/92c9bd9f-77ec-aaa5-dc81-4850b00b4fb8: HTTP 500: HAPI-0389: Failed to call access method: org.hl7.fhir.exceptions.FHIRException: Exception executing transform tgt.procedure_date = cast(start, 'date') on Rule \"ProcedureMapV4|ProcedureOccurrence|start\": Invalid date/time string (datatype DateType does not support SECOND precision): 1999-07-25T18:06:09+02:00"
+      ]
+    }
+  },
+  "unmapped": {
+    "MedicationRequest": {
+      "count": 20,
+      "reason": "The IG maps MedicationStatement only (MedicationMapV4). The hub's DrugExposure comes from MedicationRequest, so it has no IG counterpart: issue #1432, open question 2."
+    }
+  },
+  "notes": {
+    "measurement.measurement_concept_id: moved to measurement_source_value": 20,
+    "measurement.unit_concept_id: moved to unit_source_value": 20
+  }
+}

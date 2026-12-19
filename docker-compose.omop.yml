@@ -1,0 +1,34 @@
+# =============================================================================
+# FHIR to OMOP IG harness: Matchbox in mapping mode (#1432, scripts/fhir-omop)
+# =============================================================================
+# Stands alone; needs nothing else of the stack:
+#   docker compose -f docker-compose.omop.yml up -d
+#   # first start fetches the IG packages: about 20 minutes, then
+#   curl -s http://localhost:8097/matchboxv3/actuator/health   # {"status":"UP"...}
+#   python3 scripts/fhir-omop/transform.py \
+#     --matchbox http://localhost:8097/matchboxv3/fhir \
+#     --out /tmp/fhir-omop/ig scripts/eehrxf/samples/synthea-sample.json
+#
+# What it runs: the pinned Matchbox image of ADR-097 (v4.1.21, tag and
+# digest, ADR-029) with services/matchbox-omop/application.yaml, which loads
+# hl7.fhir.uv.omop#2.0.0 (the version scripts/fhir-omop/ig.json pins) and
+# IPA. A separate container from the validator (docker-compose.matchbox.yml):
+# that one is read-only, holds the HL7 Europe IGs and has little memory to
+# spare (ADR-097). Its packages live in the named volume, so only the first
+# start fetches them. scripts/fhir-omop/README.md has the whole local test.
+# =============================================================================
+
+services:
+  matchbox-omop:
+    image: europe-west6-docker.pkg.dev/ahdis-ch/ahdis/matchbox:v4.1.21@sha256:d73b558b87ead55a63c35174b53bca655d48f77abdd22db3ca5f68032533f51a
+    container_name: health-dataspace-matchbox-omop
+    mem_limit: 4g
+    ports:
+      - "8097:8080"
+    volumes:
+      - ./services/matchbox-omop/application.yaml:/config/application.yaml:ro
+      - matchbox_omop_db:/database
+    restart: unless-stopped
+
+volumes:
+  matchbox_omop_db:

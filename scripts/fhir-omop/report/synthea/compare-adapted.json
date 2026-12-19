@@ -1,0 +1,279 @@
+{
+  "left": "graph",
+  "right": "ig",
+  "tables": {
+    "condition_occurrence": {
+      "left": 20,
+      "right": 20,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [
+        "condition_end_date",
+        "condition_end_datetime",
+        "condition_start_datetime",
+        "condition_status_concept_id",
+        "condition_status_source_value",
+        "condition_type_concept_id",
+        "visit_occurrence_id"
+      ],
+      "matched": 20,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 0,
+        "examples": []
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {
+        "condition_source_value": {
+          "count": 20,
+          "examples": [
+            {
+              "condition_occurrence_id": "1048011771495332",
+              "left": "414545008",
+              "right": "Ischemic heart disease (disorder)"
+            },
+            {
+              "condition_occurrence_id": "105409632861924",
+              "left": "15777000",
+              "right": "Prediabetes"
+            },
+            {
+              "condition_occurrence_id": "1108184162234527",
+              "left": "237602007",
+              "right": "Metabolic syndrome X (disorder)"
+            },
+            {
+              "condition_occurrence_id": "1198116236918028",
+              "left": "433144002",
+              "right": "Chronic kidney disease stage 3 (disorder)"
+            },
+            {
+              "condition_occurrence_id": "122527133204180",
+              "left": "431856006",
+              "right": "Chronic kidney disease stage 2 (disorder)"
+            }
+          ]
+        }
+      },
+      "agreement": 0.0
+    },
+    "drug_exposure": {
+      "left": 20,
+      "right": 0,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [],
+      "matched": 0,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 20,
+        "examples": [
+          "149942217635576",
+          "2131575373386312",
+          "2240638181696414",
+          "2259425652618350",
+          "2411256443574109"
+        ]
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 0.0
+    },
+    "measurement": {
+      "left": 40,
+      "right": 40,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [
+        "measurement_datetime",
+        "measurement_type_concept_id",
+        "value_as_concept_id",
+        "visit_occurrence_id"
+      ],
+      "matched": 40,
+      "agreeing": 16,
+      "onlyLeft": {
+        "count": 0,
+        "examples": []
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {
+        "person_id": {
+          "count": 20,
+          "examples": [
+            {
+              "measurement_id": "1244040985085651",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "1443302094428039",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "1620165519463607",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "1959556233821035",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "2089765223977994",
+              "left": "4193338120510248",
+              "right": ""
+            }
+          ]
+        },
+        "measurement_source_value": {
+          "count": 20,
+          "examples": [
+            {
+              "measurement_id": "1244040985085651",
+              "left": "74006-8",
+              "right": "Weight difference [Mass difference] --pre dialysis - post dialysis"
+            },
+            {
+              "measurement_id": "1443302094428039",
+              "left": "74006-8",
+              "right": "Weight difference [Mass difference] --pre dialysis - post dialysis"
+            },
+            {
+              "measurement_id": "1620165519463607",
+              "left": "72514-3",
+              "right": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+            },
+            {
+              "measurement_id": "1959556233821035",
+              "left": "72514-3",
+              "right": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+            },
+            {
+              "measurement_id": "2089765223977994",
+              "left": "72514-3",
+              "right": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+            }
+          ]
+        },
+        "value_as_number": {
+          "count": 4,
+          "examples": [
+            {
+              "measurement_id": "1287870591643478",
+              "left": "0.0",
+              "right": ""
+            },
+            {
+              "measurement_id": "1387324012226992",
+              "left": "0.0",
+              "right": ""
+            },
+            {
+              "measurement_id": "2101217132361905",
+              "left": "0.0",
+              "right": ""
+            },
+            {
+              "measurement_id": "3120836591846079",
+              "left": "0.0",
+              "right": ""
+            }
+          ]
+        }
+      },
+      "agreement": 0.4
+    },
+    "person": {
+      "left": 1,
+      "right": 12,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [
+        "birth_datetime",
+        "day_of_birth",
+        "gender_source_value",
+        "month_of_birth"
+      ],
+      "matched": 1,
+      "agreeing": 1,
+      "onlyLeft": {
+        "count": 0,
+        "examples": []
+      },
+      "onlyRight": {
+        "count": 11,
+        "examples": [
+          "100288643876920",
+          "1151819014139318",
+          "1586211066186956",
+          "1680465263481279",
+          "2020153310124763"
+        ]
+      },
+      "differences": {},
+      "agreement": 0.0833
+    },
+    "procedure_occurrence": {
+      "left": 20,
+      "right": 20,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [
+        "procedure_datetime",
+        "procedure_end_date",
+        "visit_occurrence_id"
+      ],
+      "matched": 20,
+      "agreeing": 20,
+      "onlyLeft": {
+        "count": 0,
+        "examples": []
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 1.0
+    },
+    "visit_occurrence": {
+      "left": 20,
+      "right": 20,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [
+        "visit_end_date",
+        "visit_end_datetime",
+        "visit_source_value",
+        "visit_start_datetime"
+      ],
+      "matched": 20,
+      "agreeing": 20,
+      "onlyLeft": {
+        "count": 0,
+        "examples": []
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 1.0
+    }
+  },
+  "summary": {
+    "tables": 6,
+    "differing": [
+      "condition_occurrence",
+      "drug_exposure",
+      "measurement",
+      "person"
+    ]
+  }
+}
