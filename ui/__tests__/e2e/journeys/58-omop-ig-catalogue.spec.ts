@@ -9,7 +9,7 @@
  */
 
 /**
- * J1106–J1109: the researcher's OMOP catalogue (#1432, step 8).
+ * J1109–J1112: the researcher's OMOP catalogue (#1432, step 8).
  *
  * An OMOP CDM extract the HL7 FHIR to OMOP IG's maps made from the hub's
  * Synthea sample is described in the catalogue by
@@ -33,7 +33,7 @@ test.describe("Researcher's OMOP catalogue from the FHIR to OMOP IG", () => {
     await loginAs(page, "researcher", "researcher");
   });
 
-  test("J1106 the catalogue lists the extract with how it was made", async ({
+  test("J1109 the catalogue lists the extract with how it was made", async ({
     page,
   }) => {
     const res = await page.request.get("/api/catalog");
@@ -54,7 +54,7 @@ test.describe("Researcher's OMOP catalogue from the FHIR to OMOP IG", () => {
     expect(extract?.quality?.map((q) => q.table)).toContain("person");
   });
 
-  test("J1107 the Standard filter finds it among the OMOP CDM datasets", async ({
+  test("J1110 the Standard filter finds it among the OMOP CDM datasets", async ({
     page,
   }) => {
     // The hub's FHIR dataset, which the extract was made from.
@@ -72,7 +72,7 @@ test.describe("Researcher's OMOP catalogue from the FHIR to OMOP IG", () => {
     await expect(fhirSource).toHaveCount(0);
   });
 
-  test("J1108 the detail says how it was made and what was measured", async ({
+  test("J1111 the detail says how it was made and what was measured", async ({
     page,
   }) => {
     await page.goto("/catalog", { waitUntil: "networkidle" });
@@ -97,7 +97,7 @@ test.describe("Researcher's OMOP catalogue from the FHIR to OMOP IG", () => {
     );
   });
 
-  test("J1109 its HealthDCAT-AP description carries prov and dqv", async ({
+  test("J1112 its HealthDCAT-AP description carries prov and dqv", async ({
     page,
   }) => {
     const res = await page.request.get(
