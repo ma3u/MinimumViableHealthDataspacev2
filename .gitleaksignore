@@ -9,14 +9,14 @@
 7444429b1c452b94330127964824124af2a4cd23:typescript:generic-api-key:2502
 
 # neo4j/seed.sh — base64-encoded Neo4j dev credentials (neo4j:healthdataspace, local only)
-b14f59435bd1f81000bab3a80cdc73412dc8a7d2:neo4j/seed.sh:generic-api-key:5
+20df3cfab4bf78715e43975813e275f845fa42e7:neo4j/seed.sh:generic-api-key:5
 
 # .github/workflows/reset-demo.yml — false positive: curl -u with GitHub Actions
 # secret template (${{ secrets.NEO4J_PASSWORD }}) flagged by curl-auth-user rule.
 # Not a real credential; the token is resolved by Actions at runtime. The current
 # file on HEAD uses an env var + header to avoid the pattern; this fingerprint
 # covers the original commit in history.
-83fa30098fb4878108fd144a7b36f9ca395a1cba:.github/workflows/reset-demo.yml:curl-auth-user:74
+ffd0269738af3e9476549288f8cab37542b40904:.github/workflows/reset-demo.yml:curl-auth-user:74
 
 # scripts/leitlinien/fetch_index.py — AWMF_PUBLIC_API_KEY is the public Elasticsearch
 # API key embedded in the AWMF register's SPA bundle — every browser loading
@@ -51,4 +51,4 @@ ffe0e762f6b244440578349c7501f06a11a03dfc:clients/ios/Sources/Shared/Analytes.gen
 # 2026-05-09, so allowlisting the fingerprint costs nothing and keeps the rule
 # able to stop the NEXT one. What did need action is the secret that signed it:
 # see #349.
-10f60ffcea498f6eaf16f6801b483121c16d9c43:bruno/MVHDv2/environments/Azure-Dev.bru:nextauth-session-jwe:7
+02a09002c60859c243eca1ca35eb466f4e72c611:bruno/MVHDv2/environments/Azure-Dev.bru:nextauth-session-jwe:7
