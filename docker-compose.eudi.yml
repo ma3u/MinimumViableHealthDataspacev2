@@ -197,7 +197,7 @@ services:
   # the gate, the only side a wallet may reach. A phone needs the gate on a
   # public HTTPS URL: set EUDI_VERIFIER_PUBLIC_URL to it.
   eudi-verifier:
-    image: ghcr.io/eu-digital-identity-wallet/eudi-srv-verifier-endpoint:v0.12.0
+    image: ghcr.io/eu-digital-identity-wallet/eudi-srv-verifier-endpoint:v0.12.1
     container_name: eudi-verifier
     environment:
       VERIFIER_PUBLICURL: "${EUDI_VERIFIER_PUBLIC_URL:-http://localhost:8093}"
