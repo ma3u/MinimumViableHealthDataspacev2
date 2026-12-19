@@ -83,8 +83,21 @@ def compare_table(table: str, left: list[dict[str, str]], right: list[dict[str, 
         agreeing += clean
 
     total = len(set(lmap) | set(rmap))
+    def filled(rows: list[dict[str, str]]) -> set[str]:
+        # A concept id of 0 is "no concept" (ADR-103): not a filled column.
+        return {
+            c
+            for r in rows
+            for c, v in r.items()
+            if v not in ("", None) and not (c.endswith("_concept_id") and v.strip() == "0")
+        }
+
+    lcols, rcols = filled(left), filled(right)
     result.update(
         {
+            # CDM columns only one side fills: coverage, not disagreement.
+            "columnsOnlyLeft": sorted(lcols - rcols) if left and right else [],
+            "columnsOnlyRight": sorted(rcols - lcols) if left and right else [],
             "matched": len(matched),
             "agreeing": agreeing,
             "onlyLeft": {"count": len(only_left), "examples": only_left[:EXAMPLES]},

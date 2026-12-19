@@ -40,6 +40,16 @@ def cdm_id(reference: str) -> int:
     return int(hashlib.md5(reference.encode()).hexdigest()[:13], 16)
 
 
+def int32_surrogate(reference: str) -> int:
+    """A 31-bit stand-in for cdm_id, for the IG's maps only.
+
+    The maps cast keys with FHIR's integer, which is 32-bit signed, as the CDM
+    v5.4 DDL's INTEGER is; an ADR-098 key (52 bits) fails that cast. The top
+    31 bits of the key keep it deterministic; the harness maps it back.
+    """
+    return cdm_id(reference) >> 21
+
+
 # Per table: the key column and the columns both paths are compared on.
 # Dates are compared as YYYY-MM-DD; concept ids only where both sides have an
 # integer (the Cypher writes 0 until ADR-103 adds standard concepts).
@@ -146,18 +156,28 @@ def _flat(obj: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _ref_target(value: Any, rtype: str) -> int | None:
-    """An IG reference column ('the text after /') re-keyed by ADR-098."""
+def _ref_target(value: Any, rtype: str, key_map: dict[str, int] | None = None) -> int | None:
+    """An IG reference column ('the text after /') re-keyed by ADR-098.
+
+    key_map: the input's references carried int32 surrogates
+    (transform.py --adapt keys); the column's surrogate maps back to its key.
+    """
     text = _text(value).strip()
+    if key_map is not None and text in key_map:
+        return key_map[text]
     if not text:
         return None
+    # Synthea refers inside its transaction Bundle by 'urn:uuid:<id>', which
+    # has no '/', so the map's substring after '/' is the whole URN.
+    if text.startswith("urn:uuid:"):
+        text = text[len("urn:uuid:") :]
     if "/" in text:
         text = text.rsplit("/", 1)[1]
     return cdm_id(f"{rtype}/{text}")
 
 
 def _normalise_row(
-    table: str, raw: dict[str, Any], reference: str, notes: list[str]
+    table: str, raw: dict[str, Any], reference: str, notes: list[str], key_map: dict[str, int] | None = None
 ) -> Row:
     spec = TABLES[table]
     row: dict[str, Any] = _flat(raw)
@@ -171,9 +191,9 @@ def _normalise_row(
     if table == "person":
         row["person_id"] = row[key]
     elif row.get("person_id") not in (None, ""):
-        row["person_id"] = _ref_target(row["person_id"], "Patient")
+        row["person_id"] = _ref_target(row["person_id"], "Patient", key_map)
     if row.get("visit_occurrence_id") not in (None, "") and table != "visit_occurrence":
-        row["visit_occurrence_id"] = _ref_target(row["visit_occurrence_id"], "Encounter")
+        row["visit_occurrence_id"] = _ref_target(row["visit_occurrence_id"], "Encounter", key_map)
 
     for col in list(row):
         if not col.endswith("_concept_id") or row[col] in (None, ""):
@@ -200,6 +220,7 @@ def normalise_ig_output(
     output: dict[str, Any],
     table: str,
     component_codes: Iterable[str] = (),
+    key_map: dict[str, int] | None = None,
 ) -> tuple[Tables, list[str]]:
     """Keyed CDM rows from one $transform result, and what had to change.
 
@@ -239,11 +260,11 @@ def normalise_ig_output(
                 else:
                     ref = reference
                 tables.setdefault(field_table, []).append(
-                    _normalise_row(field_table, item, ref, notes)
+                    _normalise_row(field_table, item, ref, notes, key_map)
                 )
         return tables, notes
 
-    tables[table] = [_normalise_row(table, output, reference, notes)]
+    tables[table] = [_normalise_row(table, output, reference, notes, key_map)]
     return tables, notes
 
 

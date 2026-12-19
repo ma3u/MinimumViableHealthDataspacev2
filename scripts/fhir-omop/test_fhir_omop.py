@@ -152,6 +152,15 @@ class Normalise(unittest.TestCase):
         self.assertEqual(row["measurement_date"], "2026-03-01")
         self.assertTrue(any("moved to measurement_source_value" in n for n in notes))
 
+    def test_urn_uuid_reference(self):
+        o = obs("fixture-hba1c", "laboratory", "4548-4")
+        tables, _ = cdm.normalise_ig_output(
+            o, {"person_id": "urn:uuid:fixture-p1", "visit_occurrence_id": "urn:uuid:enc-1"}, "measurement"
+        )
+        row = tables["measurement"][0]
+        self.assertEqual(row["person_id"], str(cdm.cdm_id("Patient/fixture-p1")))
+        self.assertEqual(row["visit_occurrence_id"], str(cdm.cdm_id("Encounter/enc-1")))
+
     def test_unit_text_goes_to_unit_source_value(self):
         o = obs("fixture-weight", "vital-signs", "29463-7")
         tables, _ = cdm.normalise_ig_output(
@@ -241,6 +250,13 @@ class Compare(unittest.TestCase):
         self.assertEqual(r["onlyRight"], {"count": 1, "examples": ["3"]})
         self.assertEqual(set(r["differences"]), {"person_id", "measurement_date"})
         self.assertEqual(r["agreement"], 0.0)
+        self.assertEqual((r["columnsOnlyLeft"], r["columnsOnlyRight"]), ([], []))
+
+    def test_columns_one_side_fills(self):
+        left = {"visit_occurrence": [{"visit_occurrence_id": "1", "visit_start_date": "2026-03-01"}]}
+        right = {"visit_occurrence": [{"visit_occurrence_id": "1", "visit_start_date": "2026-03-01", "visit_end_date": "2026-03-02", "visit_source_value": ""}]}
+        r = compare.compare(left, right)["tables"]["visit_occurrence"]
+        self.assertEqual((r["columnsOnlyLeft"], r["columnsOnlyRight"]), ([], ["visit_end_date"]))
 
     def test_concept_zero_is_not_compared(self):
         left = {"condition_occurrence": [{"condition_occurrence_id": "1", "condition_concept_id": "0"}]}
@@ -324,6 +340,114 @@ class VerifyPackage(unittest.TestCase):
         v4 = ["http://hl7.org/fhir/uv/omop/StructureMap/PersonMapV4"]
         problems = self._check(list(MANIFEST["maps"]) + ["RecordSetMapV4"], imports=v4)
         self.assertTrue(any("recordset-v4-imports-r5" in p for p in problems))
+
+
+class Transform(unittest.TestCase):
+    """transform.run with a stand-in for Matchbox: routing, counting, normalising."""
+
+    def test_run_counts_and_normalises(self):
+        import transform
+
+        patient = {"resourceType": "Patient", "id": "fixture-p1"}
+        lab = obs("fixture-hba1c", "laboratory", "4548-4")
+        lone = obs("fixture-sys", "vital-signs", "8480-6")
+        med = {"resourceType": "MedicationRequest", "id": "fixture-mr1"}
+        cond = {"resourceType": "Condition", "id": "fixture-c1"}
+        sent: list[str] = []
+
+        def post(map_url, resource):
+            sent.append(map_url.rsplit("/", 1)[1])
+            if resource["resourceType"] == "Patient":
+                return 200, {"resourceType": "Person", "person_id": "x", "year_of_birth": 1970}
+            if resource["resourceType"] == "Condition":
+                return 200, {"resourceType": "ConditionOccurrence"}  # nothing mapped
+            return 500, {"resourceType": "OperationOutcome", "issue": [{"diagnostics": "boom"}]}
+
+        tables, summary = transform.run([patient, lab, lone, med, cond], post)
+        self.assertEqual(sent, ["PersonMapV4", "MeasurementMapV4", "ConditionMapV4"])
+        self.assertEqual(tables["person"][0]["person_id"], str(cdm.cdm_id("Patient/fixture-p1")))
+        self.assertEqual(summary["maps"]["PersonMapV4"]["rows"], 1)
+        self.assertEqual(summary["maps"]["ConditionMapV4"]["empty"], 1)
+        self.assertEqual(summary["maps"]["MeasurementMapV4"]["errors"], 1)
+        self.assertIn("boom", summary["maps"]["MeasurementMapV4"]["firstErrors"][0])
+        self.assertEqual(summary["unmapped"]["Observation"]["count"], 1)
+        self.assertEqual(summary["unmapped"]["MedicationRequest"]["count"], 1)
+
+    def test_adapt_keys_fit_int32_and_map_back(self):
+        import transform
+
+        cond = {
+            "resourceType": "Condition",
+            "id": "fixture-c1",
+            "identifier": [{"value": "a-uuid"}],
+            "subject": {"reference": "urn:uuid:fixture-p1"},
+            "onsetDateTime": "1960-08-20T07:03:46+01:00",
+        }
+        key_map: dict[str, int] = {}
+        out = transform.adapt(cond, ("keys", "dates"), key_map)
+        self.assertEqual(cond["onsetDateTime"], "1960-08-20T07:03:46+01:00")  # a copy
+        self.assertEqual(out["onsetDateTime"], "1960-08-20")
+        short = int(out["identifier"][0]["value"])
+        self.assertLess(short, 2**31)
+        self.assertEqual(key_map[str(short)], cdm.cdm_id("Condition/fixture-c1"))
+        person_short = out["subject"]["reference"].split("/")[1]
+        self.assertEqual(key_map[person_short], cdm.cdm_id("Patient/fixture-p1"))
+        tables, _ = cdm.normalise_ig_output(
+            cond, {"condition_occurrence_id": short, "person_id": person_short}, "condition_occurrence", key_map=key_map
+        )
+        row = tables["condition_occurrence"][0]
+        self.assertEqual(row["condition_occurrence_id"], str(cdm.cdm_id("Condition/fixture-c1")))
+        self.assertEqual(row["person_id"], str(cdm.cdm_id("Patient/fixture-p1")))
+
+    def test_adapted_run_is_labelled(self):
+        import transform
+
+        _, summary = transform.run([], lambda u, r: (200, {}), adaptations=("keys",))
+        self.assertEqual(summary["adapted"], ["keys"])
+
+    def test_bundle_entries(self):
+        import transform
+
+        b = {"resourceType": "Bundle", "entry": [{"resource": {"resourceType": "Patient", "id": "a"}}, {}]}
+        self.assertEqual(len(transform.resources_of(b)), 1)
+        self.assertEqual(len(transform.resources_of({"resourceType": "Patient", "id": "a"})), 1)
+        self.assertEqual(len(transform.resources_of({"now": "x", "bundle": b})), 1)
+
+
+class ExportGraph(unittest.TestCase):
+    def test_properties_become_cdm_columns(self):
+        import export_graph
+
+        row = export_graph.to_row(
+            {
+                "measurementId": 12,
+                "personId": 3,
+                "measurementDate": "2026-03-01T00:00:00Z",
+                "measurementSourceValue": "4548-4",
+                "unit": "%",
+                "name": "HbA1c",
+                "valueAsNumber": 6.1,
+            }
+        )
+        self.assertEqual(
+            row,
+            {
+                "measurement_id": "12",
+                "person_id": "3",
+                "measurement_date": "2026-03-01",
+                "measurement_source_value": "4548-4",
+                "unit_source_value": "%",
+                "value_as_number": "6.1",
+            },
+        )
+        self.assertEqual(export_graph.to_row({"drugExposureStart": "2025-11-03"}), {"drug_exposure_start_date": "2025-11-03"})
+
+    def test_every_label_is_a_known_table(self):
+        import export_graph
+
+        for table in export_graph.LABELS.values():
+            self.assertIn(table, cdm.TABLES)
+        self.assertIn("NOT 'OptedOut' IN labels(o)", export_graph.query("OMOPPerson"))
 
 
 class NoEmDash(unittest.TestCase):
