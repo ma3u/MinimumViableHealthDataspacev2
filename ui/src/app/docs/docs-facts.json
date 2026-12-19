@@ -1550,6 +1550,12 @@
       "file": "ADR-110-a-workspace-starts-on-a-sealed-prebuilt-store.md",
       "title": "A workspace starts on a sealed, prebuilt Neo4j store",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-114",
+      "file": "ADR-114-a-real-world-source-has-the-hubs-own-dataset-type.md",
+      "title": "A real-world source has the hub's own dataset type",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1651,7 +1657,7 @@
     "/docs/developer/api": "2026-12-18",
     "/docs/developer/reference": "2026-12-18",
     "/docs/developer/[slug]": "2026-12-18",
-    "/docs/architecture": "2026-12-18",
+    "/docs/architecture": "2026-12-19",
     "/docs/security": "2026-12-18",
     "/docs/security/[slug]": "2026-12-18",
     "/docs/klarbefund": "2026-12-18",
