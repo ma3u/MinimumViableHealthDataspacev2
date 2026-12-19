@@ -12,9 +12,10 @@ by table. Report-only: nothing here gates a build except the unit tests.
 | ------------------- | ----------------------------------------------------------------------------------------------------- |
 | `ig.json`           | the IG pinned by version and sha256, its R4 maps, the routing, every finding below                    |
 | `ig.py`             | `route()`; `ig.py verify <package.tgz>` checks a download against the pin                             |
-| `cdm.py`            | ADR-098 keys, IG output normalised into keyed CDM rows, CSV in and out                                |
+| `cdm.py`            | ADR-098 keys, IG output normalised into keyed CDM rows, CSV in and out, `ddl.sql` with 64-bit keys    |
 | `transform.py`      | Bundles through Matchbox `$transform`, one CSV per table and `run.json`                               |
 | `export_graph.py`   | the graph's L4 rows (those `MAPPED_TO` from FHIR, opt-outs left out) as CDM CSV                       |
+| `catalog.py`        | a run as a researcher's HealthDCAT-AP entry, and the Cypher seed that publishes it                    |
 | `compare.py`        | per-table diff: rows on one side only, differing values, columns only one side fills                  |
 | `report/`           | the runs of 2026-12-19 on the Synthea sample and the Klarbefund golden bundles                        |
 | `test_fhir_omop.py` | unit tests, standard library only: `python3 -m unittest discover -s scripts/fhir-omop -p "test_*.py"` |
@@ -85,6 +86,22 @@ each resource with two changes, and labels the run `adapted` in `run.json`:
 
 Each adaptation exists because of a finding; the as-received run is the IG's real behaviour.
 
+## The export's schema
+
+Every directory the harness writes (`transform.py --out`, `export_graph.py --out`) holds one CSV
+per CDM table and `ddl.sql`, the `CREATE TABLE` statements for the columns it holds. The key
+columns (`person_id`, `visit_occurrence_id`, `condition_occurrence_id`, `measurement_id`,
+`drug_exposure_id`, `procedure_occurrence_id`, `observation_id`) are `BIGINT`: a deviation from
+the [CDM v5.4 DDL](https://github.com/OHDSI/CommonDataModel/blob/v5.4.2/inst/ddl/5.4/postgresql/OMOPCDM_postgresql_5.4_ddl.sql),
+which declares them `INTEGER`, because an ADR-098 key has 52 bits
+([ADR-112](../../docs/ADRs/ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md)). Concept ids stay
+`INTEGER`. The catalogue entry declares the same columns as CSVW `long`. To load one table
+(`pip install duckdb`):
+
+```bash
+python3 -c "import duckdb; c = duckdb.connect(); c.execute(open('/tmp/fhir-omop/graph/ddl.sql').read()); c.execute(\"COPY person FROM '/tmp/fhir-omop/graph/person.csv' (HEADER)\"); print(c.execute('SELECT person_id, typeof(person_id) FROM person').fetchall())"
+```
+
 ## The researcher's catalogue entry
 
 `catalog.py` turns a run into what a researcher reads before asking for access, a
@@ -144,8 +161,11 @@ DocumentReference, Provenance, Organization and Composition have no map.
 **Keys do not fit 32 bits.** Even an integer key fails the cast when it is an ADR-098 key
 (`4193338120510248`): FHIR `integer` is 32-bit signed, and so is the `INTEGER` the OMOP CDM v5.4 DDL
 declares for `person_id` and the event ids. This is a finding about the hub as much as the IG:
-ADR-098's 52-bit key fits the graph and JavaScript, not a standard CDM table. Open question for
-ADR-098: `BIGINT` in our CDM export, or a 31-bit key.
+ADR-098's 52-bit key fits the graph and JavaScript, not a standard CDM table. **Decided
+2026-12-19** in [ADR-112](../../docs/ADRs/ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md): our
+CDM export declares the key columns `BIGINT` and keeps the ADR-098 key. Loading the two exports of
+this run into DuckDB with the stock `INTEGER` keys fails every table on its first row; with
+`BIGINT` keys every table loads.
 
 **Concept columns carry source codes.** `measurement_concept_id` holds the LOINC code,
 `value_as_concept_id` the SNOMED code of a coded result (numeric, so it looks like a valid concept

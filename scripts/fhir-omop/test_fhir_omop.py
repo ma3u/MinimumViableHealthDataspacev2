@@ -71,6 +71,58 @@ class Keys(unittest.TestCase):
         self.assertIn("'/component/' + code]), 13)", cypher)
 
 
+class SixtyFourBitKeys(unittest.TestCase):
+    """ADR-112: an OMOP key is 64-bit wherever our export or catalogue declares it."""
+
+    THIRTY_TWO_BIT = re.compile(r"^\s*(\w+)\s+(INTEGER|INT|INT4|SMALLINT|SERIAL)\b", re.I | re.M)
+
+    def test_an_adr_098_key_does_not_fit_32_bits(self):
+        self.assertGreater(cdm.cdm_id("Patient/a"), 2**31 - 1)
+        self.assertLess(cdm.cdm_id("Patient/a"), 2**63)
+
+    def test_every_key_column_is_bigint(self):
+        for table, spec in cdm.TABLES.items():
+            self.assertIn(spec["key"], cdm.KEY_COLUMNS, table)
+        for column in ("person_id", "visit_occurrence_id"):
+            self.assertIn(column, cdm.KEY_COLUMNS)
+        for column in cdm.KEY_COLUMNS:
+            self.assertEqual(cdm.sql_type(column), "BIGINT", column)
+        # Concept ids stay as the CDM has them.
+        self.assertEqual(cdm.sql_type("measurement_concept_id"), "INTEGER")
+
+    def test_the_written_ddl_declares_no_key_32_bit(self):
+        tables = {
+            "person": [{"person_id": str(cdm.cdm_id("Patient/a")), "gender_concept_id": "8507"}],
+            "visit_occurrence": [{"visit_occurrence_id": "1", "person_id": "2", "visit_start_date": "2020-01-01"}],
+            "measurement": [
+                {"measurement_id": "3", "person_id": "2", "visit_occurrence_id": "1", "value_as_number": "1.5"}
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            cdm.write_tables(Path(tmp), tables)
+            ddl = (Path(tmp) / "ddl.sql").read_text(encoding="utf-8")
+            # ddl.sql is not a table: reading the export back gives the CSVs only.
+            self.assertEqual(sorted(cdm.read_tables(Path(tmp))), sorted(tables))
+        declared_32 = {m.group(1) for m in self.THIRTY_TWO_BIT.finditer(ddl)}
+        self.assertFalse(declared_32 & cdm.KEY_COLUMNS, f"32-bit key columns: {declared_32 & cdm.KEY_COLUMNS}")
+        self.assertEqual(ddl.count("person_id BIGINT"), 3)
+        self.assertEqual(ddl.count("visit_occurrence_id BIGINT"), 2)
+        self.assertIn("gender_concept_id INTEGER", ddl)
+        self.assertIn("Deviation from the CDM v5.4 DDL", ddl)
+        self.assertIn("ADR-112", ddl)
+
+    def test_the_catalogue_declares_keys_64_bit(self):
+        import catalog
+
+        for column in cdm.KEY_COLUMNS:
+            self.assertEqual(catalog._datatype(column), "long", column)
+        seed = (HERE.parents[1] / "neo4j/register-omop-ig-catalogue.cypher").read_text(encoding="utf-8")
+        declared = (re.findall(r"\{name: '(\w+)', title: '[^']*', description: '(?:[^'\\]|\\.)*', datatype: '(\w+)'\}", seed))
+        keys = [(c, t) for c, t in declared if c in cdm.KEY_COLUMNS]
+        self.assertGreaterEqual(len(keys), 9, "key columns found in the committed seed")
+        self.assertEqual([k for k in keys if k[1] != "long"], [])
+
+
 class Manifest(unittest.TestCase):
     def test_pinned(self):
         pkg = MANIFEST["package"]

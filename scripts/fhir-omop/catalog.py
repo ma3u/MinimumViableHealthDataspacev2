@@ -175,6 +175,9 @@ COLUMN_TEXT = {
 
 
 def _datatype(column: str) -> str:
+    """The column's CSVW datatype; an OMOP key is 64-bit, `long` (ADR-112)."""
+    if column in cdm.KEY_COLUMNS:
+        return "long"
     if column.endswith("_datetime"):
         return "dateTime"
     if column.endswith("_date"):

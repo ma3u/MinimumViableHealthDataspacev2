@@ -70,7 +70,9 @@ and runs before the Release 8 file. Besides the usual properties it carries
 `provSoftware`, `provStandard`, `provStandardUrl`, `provMaps`, `provAdapted`,
 `provSourceDatasets` and `omopIgQuality` (JSON, per table: rows, rows without a
 person, agreement with the hub's own transform), its own variables group with
-only the columns the maps filled, and one CSV distribution per CDM table. The
+only the columns the maps filled (the OMOP keys as CSVW `long`, 64-bit, per
+[ADR-112](../../ADRs/ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md)), and one
+CSV distribution per CDM table. The
 serialiser turns them into `prov:wasGeneratedBy` (a `prov:Activity` that
 `prov:used` the source dataset and the IG) and `dqv:hasQualityMeasurement`;
 not `dct:source`, whose object DCAT-AP wants described as a full

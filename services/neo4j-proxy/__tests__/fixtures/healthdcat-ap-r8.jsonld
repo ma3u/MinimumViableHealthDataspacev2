@@ -1124,7 +1124,7 @@
                   "csvw:name": "condition_occurrence_id",
                   "csvw:title": "Condition occurrence id",
                   "dct:description": "Condition occurrence id",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#condition_source_value",
@@ -1180,7 +1180,7 @@
                   "csvw:name": "person_id",
                   "csvw:title": "Person id",
                   "dct:description": "Person, the ADR-098 key of the FHIR Patient",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Acondition_occurrence#visit_occurrence_id",
@@ -1188,7 +1188,7 @@
                   "csvw:name": "visit_occurrence_id",
                   "csvw:title": "Visit occurrence id",
                   "dct:description": "Visit, the key of the FHIR Encounter",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 }
               ]
             },
@@ -1219,7 +1219,7 @@
                   "csvw:name": "measurement_id",
                   "csvw:title": "Measurement id",
                   "dct:description": "Measurement id",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#measurement_source_value",
@@ -1243,7 +1243,7 @@
                   "csvw:name": "person_id",
                   "csvw:title": "Person id",
                   "dct:description": "Person, the ADR-098 key of the FHIR Patient",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Ameasurement#unit_source_value",
@@ -1275,7 +1275,7 @@
                   "csvw:name": "visit_occurrence_id",
                   "csvw:title": "Visit occurrence id",
                   "dct:description": "Visit, the key of the FHIR Encounter",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 }
               ]
             },
@@ -1330,7 +1330,7 @@
                   "csvw:name": "person_id",
                   "csvw:title": "Person id",
                   "dct:description": "Person, the ADR-098 key of the FHIR Patient",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aperson#year_of_birth",
@@ -1353,7 +1353,7 @@
                   "csvw:name": "person_id",
                   "csvw:title": "Person id",
                   "dct:description": "Person, the ADR-098 key of the FHIR Patient",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_date",
@@ -1385,7 +1385,7 @@
                   "csvw:name": "procedure_occurrence_id",
                   "csvw:title": "Procedure occurrence id",
                   "dct:description": "Procedure occurrence id",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Aprocedure_occurrence#procedure_source_value",
@@ -1401,7 +1401,7 @@
                   "csvw:name": "visit_occurrence_id",
                   "csvw:title": "Visit occurrence id",
                   "dct:description": "Visit, the key of the FHIR Encounter",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 }
               ]
             },
@@ -1416,7 +1416,7 @@
                   "csvw:name": "person_id",
                   "csvw:title": "Person id",
                   "dct:description": "Person, the ADR-098 key of the FHIR Patient",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_concept_id",
@@ -1448,7 +1448,7 @@
                   "csvw:name": "visit_occurrence_id",
                   "csvw:title": "Visit occurrence id",
                   "dct:description": "Visit, the key of the FHIR Encounter",
-                  "csvw:datatype": "integer"
+                  "csvw:datatype": "long"
                 },
                 {
                   "@id": "https://ehds.mabu.red/catalog/variables/vars%3Adataset%3Aomop-ig%3Asynthea-fhir-r4-mvd%3Avisit_occurrence#visit_source_value",

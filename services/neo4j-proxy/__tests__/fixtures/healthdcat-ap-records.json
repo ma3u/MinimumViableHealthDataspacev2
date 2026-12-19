@@ -381,7 +381,7 @@
                   "name": "condition_occurrence_id",
                   "description": "Condition occurrence id",
                   "title": "Condition occurrence id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "condition_source_value",
@@ -423,13 +423,13 @@
                   "name": "person_id",
                   "description": "Person, the ADR-098 key of the FHIR Patient",
                   "title": "Person id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "visit_occurrence_id",
                   "description": "Visit, the key of the FHIR Encounter",
                   "title": "Visit occurrence id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 }
               ],
               "name": "condition_occurrence",
@@ -454,7 +454,7 @@
                   "name": "measurement_id",
                   "description": "Measurement id",
                   "title": "Measurement id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "measurement_source_value",
@@ -472,7 +472,7 @@
                   "name": "person_id",
                   "description": "Person, the ADR-098 key of the FHIR Patient",
                   "title": "Person id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "unit_source_value",
@@ -496,7 +496,7 @@
                   "name": "visit_occurrence_id",
                   "description": "Visit, the key of the FHIR Encounter",
                   "title": "Visit occurrence id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 }
               ],
               "name": "measurement",
@@ -539,7 +539,7 @@
                   "name": "person_id",
                   "description": "Person, the ADR-098 key of the FHIR Patient",
                   "title": "Person id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "year_of_birth",
@@ -558,7 +558,7 @@
                   "name": "person_id",
                   "description": "Person, the ADR-098 key of the FHIR Patient",
                   "title": "Person id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "procedure_date",
@@ -582,7 +582,7 @@
                   "name": "procedure_occurrence_id",
                   "description": "Procedure occurrence id",
                   "title": "Procedure occurrence id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "procedure_source_value",
@@ -594,7 +594,7 @@
                   "name": "visit_occurrence_id",
                   "description": "Visit, the key of the FHIR Encounter",
                   "title": "Visit occurrence id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 }
               ],
               "name": "procedure_occurrence",
@@ -607,7 +607,7 @@
                   "name": "person_id",
                   "description": "Person, the ADR-098 key of the FHIR Patient",
                   "title": "Person id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "visit_concept_id",
@@ -631,7 +631,7 @@
                   "name": "visit_occurrence_id",
                   "description": "Visit, the key of the FHIR Encounter",
                   "title": "Visit occurrence id",
-                  "datatype": "integer"
+                  "datatype": "long"
                 },
                 {
                   "name": "visit_source_value",

@@ -177,9 +177,9 @@
     },
     {
       "id": "int32-keys",
-      "summary": "The integer columns are 32-bit: an ADR-098 key (52 bits, for example 4193338120510248) fails the IG's cast just as a UUID does. The OMOP CDM v5.4 DDL declares person_id and the event ids as INTEGER too, so an ADR-098 key does not fit a standard CDM table either. The harness gives the maps a 31-bit surrogate (cdm.int32_surrogate) in its adapted run and maps it back.",
+      "summary": "The integer columns are 32-bit: an ADR-098 key (52 bits, for example 4193338120510248) fails the IG's cast just as a UUID does. The OMOP CDM v5.4 DDL declares person_id and the event ids as INTEGER too, so an ADR-098 key does not fit a standard CDM table either. The harness gives the maps a 31-bit surrogate (cdm.int32_surrogate) in its adapted run and maps it back. Our export declares the key columns BIGINT (cdm.KEY_COLUMNS, ddl.sql), a stated deviation from the CDM v5.4 DDL; the IG's casts stay an upstream finding.",
       "evidence": "report/synthea/run-adapted.json; StructureDefinition/Person person_id : integer",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "decided 2026-12-19: BIGINT in our CDM export, the ADR-098 key unchanged (ADR-112, https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md); measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
     },
     {
       "id": "date-cast-fails-on-time",
