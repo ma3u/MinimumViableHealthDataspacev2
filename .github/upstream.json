@@ -59,7 +59,7 @@
     },
     {
       "repo": "eclipse-dataspacetck/dps-tck",
-      "known": "v1.3.3",
+      "known": "v1.3.4",
       "prerelease": false,
       "where": "runtimes/edc/gradle/libs.versions.toml",
       "issue": 971
