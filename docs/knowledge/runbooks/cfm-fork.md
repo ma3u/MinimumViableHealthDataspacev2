@@ -56,8 +56,10 @@ points that at ours with one commit on `mvhd/integration`:
 replace github.com/eclipse-cfm/cfm => github.com/ma3u/cfm v0.1.0-mvhd.1
 ```
 
-So the cfm tag is cut and pushed first, then the cfm-dataspace one. Both are
-named `v0.1.0-mvhd.<n>` and move together.
+So the cfm tag is cut and pushed first, then the cfm-dataspace one. Each is
+named after its own upstream release, `<release>-mvhd.<n>`: since 2026-12-20
+cfm-dataspace is on `v0.1.1-mvhd.1` and cfm stays on `v0.1.0-mvhd.1`, because
+upstream cfm has no v0.1.1 (#1442).
 
 Ported on 2026-11-28, tested and pushed:
 
@@ -65,6 +67,7 @@ Ported on 2026-11-28, tested and pushed:
 | ------------------ | --------------------------------------------------------------------------- | --------- | -------------------------------------------------------- |
 | ma3u/cfm           | [`v0.1.0-mvhd.1`](https://github.com/ma3u/cfm/tree/v0.1.0-mvhd.1)           | `6ee866c` | 34 packages ok, sqlstore included                        |
 | ma3u/cfm-dataspace | [`v0.1.0-mvhd.1`](https://github.com/ma3u/cfm-dataspace/tree/v0.1.0-mvhd.1) | `7049b40` | 24 packages ok, e2e included, against the pushed cfm tag |
+| ma3u/cfm-dataspace | [`v0.1.1-mvhd.1`](https://github.com/ma3u/cfm-dataspace/tree/v0.1.1-mvhd.1) | `2714f45` | `go test -short` ok (2026-12-20), seven patches          |
 
 What the port needed, for the next one:
 
@@ -89,6 +92,23 @@ Compose runs `v0.1.0-mvhd.1` since 2026-11-28 (#1285, [ADR-102](../../ADRs/ADR-1
 and builds pmanager from ma3u/cfm and the rest from ma3u/cfm-dataspace;
 `check-cfm-onboarding.sh` 12 passed, 0 failed; the suites at identity 41/0/0, dataspace 37/0/1, health domain 29/0/1. Azure runs it
 since the same day: `20-cfm-fork.sh` `images`, `apps`, `seed`, then `check-onboarding` 10 passed, 0 failed.
+
+**On EDC 1.0.0 (2026-12-20, #1442).** With `v0.1.0-mvhd.1`, `check-cfm-onboarding.sh`
+gave 4 passed, 8 failed on the 1.0.0 compose stack. There were two breaks:
+
+- IdentityHub 1.0.0 wants a DID service id to be a URI (eclipse-edc/IdentityHub#1339). Upstream
+  cfm-dataspace [v0.1.1](https://github.com/eclipse-cfm/cfm-dataspace/commit/4529573d5868285e434d7a180c721c67f1c2b6e0)
+  builds `did#<ctx>-credentialservice`, so the fork moved to it; the six patches rebased without a
+  conflict.
+- The control plane refuses to delete a participant context that still has a config or a data
+  plane (409 "still has data"). The new patch `fix/delete-config-on-edc-1` makes `DeleteConfig`,
+  a no-op upstream, call `DELETE /v5/participants/{id}/config`; `seed-cfm.sh` lets
+  `connector-rollback` wait for `siglet-rollback`.
+
+`v0.1.1-mvhd.1`: 12 passed, 0 failed, three runs in a row, on a fresh CFM database. The
+Provision Manager never deletes or replaces an orchestration definition that has run an
+orchestration, so a database seeded before keeps the old dispose order, and its disposes leave the
+participant context on the control plane until the definition is changed (#1442).
 
 **Upgrading a CFM database from v0.0.x.** v0.1.0's Provision Manager adds
 `compensation_type` to `orchestration_definitions` only when it creates the
