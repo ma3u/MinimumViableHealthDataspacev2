@@ -101,7 +101,9 @@ if not any(d.get("templateRef") == "mvhd-vpa" for d in (orchs or [])):
             "cfm.orchestration.vpa.dispose": [
                 {"id": "offboarding-agent", "type": "onboarding-activity", "dependsOn": []},
                 {"id": "registration-rollback", "type": "registration-activity", "dependsOn": []},
-                {"id": "connector-rollback", "type": "edcv-activity", "dependsOn": []},
+                # EDC 1.0 refuses to delete a participant context while a data plane is
+                # registered for it (409), so the connector goes after the siglet (#1443).
+                {"id": "connector-rollback", "type": "edcv-activity", "dependsOn": ["siglet-rollback"]},
                 {"id": "identityhub-rollback", "type": "identityhub-activity", "dependsOn": []},
                 {"id": "siglet-rollback", "type": "siglet-activity", "dependsOn": []},
             ],
@@ -133,7 +135,10 @@ if e.get("ISSUER_URL"):
     hit = [d for d in (defs if isinstance(defs, list) else [])
            if isinstance(d, dict) and d.get("credentialType") == "MembershipCredential" and d.get("id")]
     if hit:
-        definition, fmt = hit[0]["id"], hit[0].get("format") or fmt
+        # EDC 1.0 names the DCP profile, not the format (IdentityHub #1345; as seed-cfm.sh).
+        by_profile = {"vc20-bssl/jwt": "VC2_0_JOSE", "vc11-sl2021/jwt": "VC1_0_JWT"}
+        definition = hit[0]["id"]
+        fmt = hit[0].get("format") or by_profile.get(hit[0].get("profile") or "", fmt)
     else:
         print(f"4. no MembershipCredential definition from the issuer (HTTP {s}); assuming {fmt}", flush=True)
 print(f"4. MembershipCredential: {definition}, {fmt}", flush=True)

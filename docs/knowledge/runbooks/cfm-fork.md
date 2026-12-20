@@ -246,7 +246,10 @@ fork can be archived.
 Deployed 2026-11-11 (ADR-085 step 4), on `v0.0.9-mvhd.2` since 2026-11-20 (`v0.0.9-mvhd.1` from 2026-11-18, `v0.0.8-mvhd.1` from 2026-11-12). Three Container Apps, as in compose:
 `mvhd-cfm-tmanager` and `mvhd-cfm-pmanager` (internal ingress) and
 `mvhd-cfm-agents` (six containers, ports 8081 to 8086 because they share one
-network namespace). The definitions are in
+network namespace). Each image runs at its own fork's tag, so from #1443 the Tenant
+Manager and the agents are at `0.1.1-mvhd.1` and pmanager at `0.1.0-mvhd.1`. The move to
+`0.1.1-mvhd.1` goes with EDC 1.0.0, onto a fresh database `cfm_v100`
+([edc-1-on-azure](edc-1-on-azure.md), steps 3, 4 and 8; #1442). The definitions are in
 [`scripts/azure/cfm/`](../../../scripts/azure/cfm/), and
 [`scripts/azure/20-cfm-fork.sh`](../../../scripts/azure/20-cfm-fork.sh) handles them:
 
@@ -281,9 +284,10 @@ and an `az login` first. Before `apps`:
   `issuer-admin-api:credentials:read` and `issuer-admin-api:credentials:write`
   as default client scopes; added to the Azure realm on 2026-11-12. A scope a
   release starts asking for goes into the realm before that release's `apps`;
-- the database `cfm` cleared of the old CFM's tables
-  (`.github/workflows/edc-retire-v018-azure.yml`, which refuses once any
-  `mvhd-cfm-*` app exists).
+- the database `cfm<EDC_DB_SUFFIX>` (`cfm_v100` from EDC 1.0.0), which the workflow
+  **EDC 1.0 databases** creates with the EDC set. Before 1.0.0 the apps ran on `cfm`
+  (`CFM_DB=cfm`), once cleared of the old CFM's tables by
+  `.github/workflows/edc-retire-v018-azure.yml`.
 
 `mvhd-ui` has no `CFM_TENANT_URL`: the live `/onboarding` still provisions by
 the hub itself (ADR-078), and CFM runs beside it until that switch is decided.

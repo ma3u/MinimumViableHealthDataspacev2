@@ -8,7 +8,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # =============================================================================
-# The four databases for EDC 1.0 (#881, ADR-078)
+# The databases for EDC 1.0 (#881, ADR-078), and CFM's from 1.0.0 (#1442)
 # =============================================================================
 #   create-edc-v1-databases.sh          create what is missing, then list
 #   create-edc-v1-databases.sh check    list only
@@ -30,7 +30,12 @@ source "${SCRIPT_DIR}/env.sh"
 
 # EDC_DB_SUFFIX (env.sh) names the set: _v1 for RC5, _v1rc6 for RC6, _v1rc7 for RC7, _v1rc8 for RC8, _v1rc9 for RC9,
 # _v100 for 1.0.0. Their tables come from run-edc-migrations.sh (Flyway).
+# cfm<suffix> from 1.0.0 on: CFM's tenants point at participant contexts in the
+# EDC set, so CFM starts afresh with it (20-cfm-fork.sh, #1442); its own
+# managers create its tables. The sets before 1.0.0 had no CFM database of
+# their own (CFM used `cfm`), so the RC suffixes leave it out.
 DBS=("controlplane${EDC_DB_SUFFIX}" "identityhub${EDC_DB_SUFFIX}" "issuerservice${EDC_DB_SUFFIX}" siglet_v1)
+case "$EDC_DB_SUFFIX" in _v1 | _v1rc*) ;; *) DBS+=("cfm${EDC_DB_SUFFIX}") ;; esac
 
 if [ "${1:-}" != check ]; then
   for db in "${DBS[@]}"; do
@@ -53,5 +58,5 @@ missing=0
 for db in "${DBS[@]}"; do
   if grep -qx "$db" <<<"$have"; then echo "  present  ${db}"; else echo "  MISSING  ${db}"; missing=1; fi
 done
-[ "$missing" -eq 0 ] || { err "not all four 1.0 databases exist on ${PG_FLEX_NAME}"; exit 1; }
-ok "all four 1.0 databases exist on ${PG_FLEX_NAME}"
+[ "$missing" -eq 0 ] || { err "not all ${#DBS[@]} 1.0 databases exist on ${PG_FLEX_NAME}"; exit 1; }
+ok "all ${#DBS[@]} 1.0 databases exist on ${PG_FLEX_NAME}"
