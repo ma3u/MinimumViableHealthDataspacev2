@@ -11,7 +11,7 @@ set -euo pipefail
 #
 # Builds the CFM images the compose profile `cfm` runs, from our forks'
 # integration tags (ADR-085, #973, #1285): mvhd/cfm-<name>:<version>, e.g.
-# mvhd/cfm-tmanager:0.1.0-mvhd.1. Since eclipse-cfm v0.1.0 CFM is two
+# mvhd/cfm-tmanager:0.1.1-mvhd.1. Since eclipse-cfm v0.1.0 CFM is two
 # repositories, so the hub has two forks, each a `fork` block in
 # .github/upstream.json with its tag, its patches and the images it builds:
 # ma3u/cfm builds pmanager, ma3u/cfm-dataspace the Tenant Manager and the
@@ -75,7 +75,6 @@ while read -r repo tag images; do
   VERSIONS+=("$version")
 done <<<"$FORKS"
 
-if [ "$(printf '%s\n' "${VERSIONS[@]}" | sort -u | wc -l)" -ne 1 ]; then
-  echo "warning: the forks' tags differ (${VERSIONS[*]}); compose expects one version" >&2
-fi
-echo "Built ${count} images, mvhd/cfm-*:${VERSIONS[0]}"
+# Each fork has its own tag (since 2026-12-20 cfm v0.1.0-mvhd.1, cfm-dataspace
+# v0.1.1-mvhd.1, #1442); docker-compose.jad.yml names each image's tag.
+echo "Built ${count} images, mvhd/cfm-* at $(printf '%s\n' "${VERSIONS[@]}" | sort -u | paste -sd, -)"
