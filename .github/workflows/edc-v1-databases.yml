@@ -1,10 +1,11 @@
 name: EDC 1.0 databases (#881)
 
-# Creates the four databases the EDC 1.0 launchers and siglet 0.1.6 use on
+# Creates the databases the EDC 1.0 launchers and siglet 0.1.6 use on
 # Azure: controlplane, identityhub and issuerservice with the suffix
 # EDC_DB_SUFFIX in scripts/azure/env.sh (_v1 for RC5, _v1rc6 for RC6, _v1rc7 for RC7, _v1rc8 for RC8, _v1rc9 for RC9, _v100 for 1.0.0, #930;
 # 1.0.0's tables come from scripts/azure/run-edc-migrations.sh),
-# and siglet_v1. The databases of the release before stay as the rollback.
+# and siglet_v1; from 1.0.0 also cfm_v100, which CFM starts on afresh with the
+# EDC set (#1442). The databases of the release before stay as the rollback.
 #
 # Runs as the CI identity because creating a database on the Flexible Server
 # needs more than the maintainer's Container Apps Contributor role. The work
