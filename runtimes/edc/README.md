@@ -83,7 +83,12 @@ keys on every run).
 
 The script runs four test packages: the Credential Service's presentation
 (19 tests) and issuance (35), the Issuer Service's issuance (41), and the
-verifier's presentation flow (22), all passing with dcp-tck 1.2.2.
+verifier's presentation flow (22), all passing with dcp-tck 1.3.0 and 1.2.2.
+Since 1.3.0 the TCK issues VC 2.0 JOSE credentials by default and reads the VP
+JWT itself, so the holder hook requests both formats and `identityhub-tck` sets
+`edc.iam.presentation.vcdm20.plain.enabled`; the hub's IdentityHub keeps the
+enveloped default (IdentityHub #1238). EDC's own TCK tests needed the same two
+changes ([IdentityHub#1388](https://github.com/eclipse-edc/IdentityHub/issues/1388)).
 `docker-compose.dcp-tck.yml` is standalone, like the DSP TCK's.
 
 ## Running them in the compose stack (#881)

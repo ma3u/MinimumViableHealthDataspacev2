@@ -314,7 +314,9 @@ jobs:
   # controlplane-dcp-tck, docker-compose.dcp-tck.yml). Four packages: the
   # Credential Service's presentation (19 tests) and issuance (35), the Issuer
   # Service's issuance (41), and the verifier's presentation flow (22); all
-  # passed locally on 2026-11-29 with dcp-tck 1.2.2.
+  # passed locally on 2026-11-29 with dcp-tck 1.2.2, and on 2026-12-20 with
+  # 1.3.0 and 1.2.2 (VC 2.0 JOSE credentials and the plain VP JWT, see
+  # docker-compose.dcp-tck.yml).
   # No continue-on-error.
   eclipse-dcp-tck:
     name: Eclipse DCP TCK
