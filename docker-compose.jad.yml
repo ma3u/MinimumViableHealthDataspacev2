@@ -1156,9 +1156,9 @@ services:
   # ---------------------------------------------------------------------------
   # CFM (Connector Fabric Manager), ADR-085, #973. Profile `cfm`.
   # ---------------------------------------------------------------------------
-  # eclipse-cfm v0.1.0 with six fixes, from our two forks' tags v0.1.0-mvhd.1:
-  # ma3u/cfm (pmanager) and ma3u/cfm-dataspace (the rest), ADR-102, #1285
-  # (scripts/build-cfm-fork-images.sh builds mvhd/cfm-*:0.1.0-mvhd.1; the fixes and why
+  # eclipse-cfm from our two forks' tags: ma3u/cfm v0.1.0-mvhd.1 (pmanager) and
+  # ma3u/cfm-dataspace v0.1.1-mvhd.1 (the rest, seven fixes; v0.1.1 for EDC 1.0, #1442),
+  # ADR-102, #1285 (scripts/build-cfm-fork-images.sh builds both; the fixes and why
   # are in docs/planning/current/issue-973-cfm-0-0-7-spike.md). Tenant Manager,
   # Provision Manager and the six orchestration agents of
   # core-platform-distribution v0.0.39, configured in jad/cfm/. They provision a
@@ -1198,7 +1198,7 @@ services:
 
   cfm7-tmanager:
     profiles: ["cfm"]
-    image: mvhd/cfm-tmanager:0.1.0-mvhd.1
+    image: mvhd/cfm-tmanager:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-tmanager
     command: ["/tmanager", "--mode=debug"]
     environment:
@@ -1240,7 +1240,7 @@ services:
 
   cfm7-jwtletagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-jwtletagent:0.1.0-mvhd.1
+    image: mvhd/cfm-jwtletagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-jwtletagent
     command: ["/jwtletagent", "--mode=debug"]
     environment:
@@ -1259,7 +1259,7 @@ services:
 
   cfm7-edcvagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-edcvagent:0.1.0-mvhd.1
+    image: mvhd/cfm-edcvagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-edcvagent
     command: ["/edcvagent", "--mode=debug"]
     environment:
@@ -1278,7 +1278,7 @@ services:
 
   cfm7-ihagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-ihagent:0.1.0-mvhd.1
+    image: mvhd/cfm-ihagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-ihagent
     command: ["/ihagent", "--mode=debug"]
     environment:
@@ -1297,7 +1297,7 @@ services:
 
   cfm7-regagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-regagent:0.1.0-mvhd.1
+    image: mvhd/cfm-regagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-regagent
     command: ["/regagent", "--mode=debug"]
     environment:
@@ -1316,7 +1316,7 @@ services:
 
   cfm7-obagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-obagent:0.1.0-mvhd.1
+    image: mvhd/cfm-obagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-obagent
     command: ["/obagent", "--mode=debug"]
     environment:
@@ -1335,7 +1335,7 @@ services:
 
   cfm7-sigletagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-sigletagent:0.1.0-mvhd.1
+    image: mvhd/cfm-sigletagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-sigletagent
     command: ["/sigletagent", "--mode=debug"]
     environment:
