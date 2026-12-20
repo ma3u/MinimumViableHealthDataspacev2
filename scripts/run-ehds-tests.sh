@@ -625,7 +625,7 @@ run_omop_tests() {
 
   # 4.6 — OMOP procedure occurrences
   local test_id="OMOP-4.6"
-  resp=$(neo4j_query "MATCH (p:OMOPPerson)-[:HAS_PROCEDURE]->(pr:OMOPProcedureOccurrence) RETURN count(*) AS cnt") || resp=""
+  resp=$(neo4j_query "MATCH (p:OMOPPerson)-[:HAS_PROCEDURE_OCCURRENCE]->(pr:OMOPProcedureOccurrence) RETURN count(*) AS cnt") || resp=""
 
   if [ -n "$resp" ]; then
     local count
