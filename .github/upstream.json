@@ -52,7 +52,7 @@
     },
     {
       "repo": "eclipse-dataspacetck/dcp-tck",
-      "known": "v1.2.2",
+      "known": "v1.3.0",
       "prerelease": false,
       "where": "docker-compose.dcp-tck.yml",
       "issue": 971
