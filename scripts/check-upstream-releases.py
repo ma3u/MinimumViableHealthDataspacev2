@@ -33,7 +33,8 @@ fork's main is behind upstream's main and whether the fork's base tag is still
 `known`, and the issue for a new release lists the fork routine: sync, a
 drop-check per patch, rebase, re-tag, rebuild, re-check (`fork.runbook`). A
 fork that does not exist yet is reported, not counted as an error. Exit 2 when a repository could not be asked or its `known`
-release is not among its releases: unknown is not the same as up to date.
+release (or tag: some upstreams only tag a version) is not found: unknown
+is not the same as up to date.
 Needs `gh`, signed in locally or GH_TOKEN in a workflow.
 """
 
@@ -64,17 +65,32 @@ def releases(repo: str) -> list[dict]:
     return sorted(rows, key=lambda r: r["published_at"], reverse=True)
 
 
+def tag_date(repo: str, tag: str) -> str | None:
+    """When the commit a tag points at was made, or None if there is no such tag.
+
+    Some upstreams tag a version without publishing a release (eclipse-cfm/
+    cfm-dataspace v0.1.1); `known` may name such a tag.
+    """
+    try:
+        commit = json.loads(gh("api", f"repos/{repo}/commits/{tag}"))
+    except subprocess.CalledProcessError:
+        return None
+    return commit["commit"]["committer"]["date"]
+
+
 def newer(entry: dict, rows: list[dict]) -> list[dict]:
     """The releases published after `known`, newest first."""
     known = next((r for r in rows if r["tag_name"] == entry["known"]), None)
-    if known is None:
+    since = known["published_at"] if known else tag_date(entry["repo"], entry["known"])
+    if since is None:
         raise LookupError(
-            f"{entry['repo']} has no release {entry['known']} among its last {len(rows)}"
+            f"{entry['repo']} has no release or tag {entry['known']} "
+            f"(last {len(rows)} releases)"
         )
     return [
         r
         for r in rows
-        if r["published_at"] > known["published_at"]
+        if r["published_at"] > since
         and (entry.get("prerelease") or not r["prerelease"])
     ]
 
