@@ -6,7 +6,7 @@ Every metric carries the run's `testid`, every request `X-Load-Test`, which the
 proxy logs as `load_test`.
 
 ```bash
-load-tests/run.sh smoke local      # or load | stress | spike | soak | audited | contracts | proxy | signin, local | azure
+load-tests/run.sh smoke local      # or load | stress | spike | soak | audited | contracts | contracts-stress | proxy | signin, local | azure
 ```
 
 How to run, watch and read a test: the runbook

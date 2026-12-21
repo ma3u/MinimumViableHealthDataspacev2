@@ -115,6 +115,10 @@ DOCS = [
      "Whether the EDC control plane, IdentityHub and IssuerService still negotiate under load at the "
      "ADR-089 sizes: the k6 contracts run of 2026-11-11 with its latencies, each app's CPU and memory "
      "against its new size, the two runs before it that measured nothing and why, and the Grafana links."),
+    ("developer", "edc-1-0-under-load", "docs/developer/edc-1-0-under-load.md",
+     "EDC 1.0.0 on Azure under the whole k6 suite, run from inside the cluster on 2026-12-21: each run's "
+     "numbers against October and November, where it stops scaling (negotiation at 0.71 agreements a "
+     "second, the control plane's CPU, Neo4j from about 100 users), and the control plane at 1 vCPU."),
     ("developer", "secure-processing-environment", "docs/developer/secure-processing-environment.md",
      "How the hub builds the secure processing environment of Art. 73 from confidential containers: "
      "the two SPE workspaces on ACI with AMD SEV-SNP, the Trustee the access body runs, how a "

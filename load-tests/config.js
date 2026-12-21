@@ -129,6 +129,25 @@ export const SCENARIOS = {
     // default 30 s ramp-down would cut those off and count nothing.
     gracefulRampDown: "90s",
   },
+  // the contract journey stepped up until the EDC, not the UI pages, is the
+  // limit (#1451): four plateaus of 3 min, so each step settles before the next
+  "contracts-stress": {
+    executor: "ramping-vus",
+    exec: "contracts",
+    startVUs: 1,
+    stages: stages([
+      ["1m", 5],
+      ["3m", 5],
+      ["1m", 10],
+      ["3m", 10],
+      ["1m", 20],
+      ["3m", 20],
+      ["1m", 40],
+      ["3m", 40],
+      ["30s", 0],
+    ]),
+    gracefulRampDown: "90s",
+  },
   // the proxy directly, from inside the network (hypothesis 1)
   proxy: {
     executor: "ramping-vus",
@@ -175,7 +194,9 @@ export const SLO_MS = { page: 2000, api: 1000, nlq: 3000, signin: 3000 };
  * breaking point is found without finishing every stage.
  */
 export function thresholds(scenario) {
-  const abort = ["stress", "spike", "soak"].includes(scenario);
+  const abort = ["stress", "spike", "soak", "contracts-stress"].includes(
+    scenario,
+  );
   // ABORT_ON=failures: stop only when requests fail. On the live hub the API
   // p95 misses its 1 s SLO from the first users on (/api/graph, #540), so a
   // latency abort ended the stress run at 34 users with nothing failed; the
