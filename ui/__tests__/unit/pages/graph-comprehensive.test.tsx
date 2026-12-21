@@ -117,10 +117,10 @@ const sampleGraphData = {
     },
   ],
   links: [
-    { source: "n1", target: "n2", type: "DESCRIBES" },
+    { source: "n1", target: "n2", type: "DESCRIBED_BY" },
     { source: "n2", target: "n3", type: "CONTAINS" },
     { source: "n3", target: "n4", type: "HAS_CONDITION" },
-    { source: "n4", target: "n5", type: "MAPS_TO" },
+    { source: "n4", target: "n5", type: "MAPPED_TO" },
   ],
 };
 
@@ -580,7 +580,7 @@ describe("GraphPage", () => {
   describe("neighbour list", () => {
     it("shows connected heading with count when node has neighbours", async () => {
       const props = await renderAndGetForceGraphProps();
-      // n2 (Dataset-B) has: n1→n2 (DESCRIBES) and n2→n3 (CONTAINS)
+      // n2 (Dataset-B) has: n1→n2 (DESCRIBED_BY) and n2→n3 (CONTAINS)
       const node = sampleGraphData.nodes[1];
       act(() => {
         (props.onNodeClick as (n: object) => void)(node);
@@ -611,10 +611,10 @@ describe("GraphPage", () => {
       act(() => {
         (props.onNodeClick as (n: object) => void)(node);
       });
-      // n1→n2 is incoming to n2 (DESCRIBES), so we expect "←" and "DESCRIBES"
+      // n1→n2 is incoming to n2 (DESCRIBED_BY), so we expect "←" and "DESCRIBED_BY"
       await waitFor(() => {
-        // FRIENDLY_REL_NAMES maps "DESCRIBES" → "describes"
-        expect(screen.getByText("describes")).toBeInTheDocument();
+        // FRIENDLY_REL_NAMES maps "DESCRIBED_BY" → "described by"
+        expect(screen.getByText("described by")).toBeInTheDocument();
       });
     });
 
@@ -625,7 +625,7 @@ describe("GraphPage", () => {
         (props.onNodeClick as (n: object) => void)(node);
       });
       await waitFor(() => {
-        // Neighbours of n2: n1 (DataProduct-A) via DESCRIBES, n3 (Patient-C) via CONTAINS
+        // Neighbours of n2: n1 (DataProduct-A) via DESCRIBED_BY, n3 (Patient-C) via CONTAINS
         expect(screen.getByText("DataProduct-A")).toBeInTheDocument();
         expect(screen.getByText("Patient-C")).toBeInTheDocument();
       });
@@ -643,7 +643,7 @@ describe("GraphPage", () => {
         expect(screen.getByText("Incoming")).toBeInTheDocument();
         // Relationship types are shown as text
         expect(screen.getByText("CONTAINS")).toBeInTheDocument();
-        expect(screen.getByText("describes")).toBeInTheDocument();
+        expect(screen.getByText("described by")).toBeInTheDocument();
       });
     });
 
@@ -713,8 +713,8 @@ describe("GraphPage", () => {
         (props.onNodeClick as (n: object) => void)(node);
       });
       await waitFor(() => {
-        // FRIENDLY_REL_NAMES maps "DESCRIBES" → "describes"
-        expect(screen.getByText("describes")).toBeInTheDocument();
+        // FRIENDLY_REL_NAMES maps "DESCRIBED_BY" → "described by"
+        expect(screen.getByText("described by")).toBeInTheDocument();
         expect(screen.getByText("CONTAINS")).toBeInTheDocument();
       });
       // Click Patient-C neighbour
@@ -1012,7 +1012,7 @@ describe("GraphPage", () => {
       const link = {
         source: { id: "n1", x: 10, y: 20 },
         target: { id: "n2", x: 30, y: 40 },
-        type: "DESCRIBES",
+        type: "DESCRIBED_BY",
       };
       paintLink(link, ctx, 1);
       // Line starts at source coordinates
@@ -1033,7 +1033,7 @@ describe("GraphPage", () => {
       const link = {
         source: { id: "n1" }, // no x/y
         target: { id: "n2", x: 30, y: 40 },
-        type: "DESCRIBES",
+        type: "DESCRIBED_BY",
       };
       paintLink(link, ctx, 1);
       expect(ctx.moveTo).not.toHaveBeenCalled();
@@ -1059,13 +1059,13 @@ describe("GraphPage", () => {
       const link = {
         source: { id: "n1", x: 10, y: 20 },
         target: { id: "n2", x: 30, y: 40 },
-        type: "DESCRIBES",
+        type: "DESCRIBED_BY",
       };
       paintLink(link, ctx, 1);
       // Should draw the relationship type text at the midpoint of the link
-      // FRIENDLY_REL_NAMES maps "DESCRIBES" → "describes"
+      // FRIENDLY_REL_NAMES maps "DESCRIBED_BY" → "described by"
       // mx = (10+30)/2 = 20, my = (20+40)/2 = 30
-      expect(ctx.fillText).toHaveBeenCalledWith("describes", 20, 30);
+      expect(ctx.fillText).toHaveBeenCalledWith("described by", 20, 30);
     });
   });
 
