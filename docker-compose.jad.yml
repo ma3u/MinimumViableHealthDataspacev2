@@ -159,7 +159,7 @@ services:
   # Keycloak — OAuth2/OIDC identity provider
   # ---------------------------------------------------------------------------
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.3
     container_name: health-dataspace-keycloak
     command:
       - "start-dev"
@@ -216,7 +216,7 @@ services:
   # NATS — JetStream messaging bus
   # ---------------------------------------------------------------------------
   nats:
-    image: nats:2.15.3-alpine
+    image: nats:2.15.4-alpine
     container_name: health-dataspace-nats
     command: ["-c", "/etc/nats/nats.conf"]
     volumes:
@@ -1177,7 +1177,7 @@ services:
   #   ./scripts/seed-cfm.sh && ./scripts/check-cfm-onboarding.sh
   cfm7-nats:
     profiles: ["cfm"]
-    image: nats:2.15.3-alpine
+    image: nats:2.15.4-alpine
     container_name: health-dataspace-cfm7-nats
     command:
       ["-js", "-sd", "/data", "-m", "8222", "--auth", "cfm-nats-local-dev"]
