@@ -133,6 +133,25 @@ golden bundles (76 resources). Every value is synthetic or fictional. Reports:
 [`report/synthea/`](report/synthea/), [`report/klarbefund/`](report/klarbefund/). Each finding has
 an id in [`ig.json`](ig.json).
 
+### Filed with HL7, 2026-12-21
+
+Five tickets in HL7 Jira, specification "FHIR to OMOP FHIR IG", raised in 2.0.0, all Correction
+([#1449](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1449)). Each finding in
+`ig.json` that a ticket covers names it in `hl7Jira`.
+
+| Ticket                                               | Findings                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| [FHIR-60394](https://jira.hl7.org/browse/FHIR-60394) | `keys-from-identifier`, `int32-keys`, `performer-cast`              |
+| [FHIR-60395](https://jira.hl7.org/browse/FHIR-60395) | `date-cast-fails-on-time`                                           |
+| [FHIR-60396](https://jira.hl7.org/browse/FHIR-60396) | `vital-signs-unkeyed`, `bp-components-unkeyed`                      |
+| [FHIR-60397](https://jira.hl7.org/browse/FHIR-60397) | `concept-columns-carry-source`, `condition-source-value-is-display` |
+| [FHIR-60398](https://jira.hl7.org/browse/FHIR-60398) | `observation-map-maps-nothing`                                      |
+
+Not filed: `package-is-r5` (packaging, not a mapping error), and `recordset-v4-imports-r5` and
+`immunization-subject`, which are read from the maps and wait for a real run. The cause of
+`observation-map-maps-nothing` is confirmed: FHIRPath's `contains` with seven codes on the right
+is always false (HL7 validator 7.0.5, 2026-12-21).
+
 ### Running the IG
 
 - **An R4 Matchbox runs the IG's R4 maps** although the package is R5 (`package-is-r5`). It fetches

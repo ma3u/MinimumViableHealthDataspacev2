@@ -143,6 +143,12 @@ class Manifest(unittest.TestCase):
         ids = [f["id"] for f in MANIFEST["findings"]]
         self.assertEqual(len(ids), len(set(ids)))
 
+    def test_filed_findings_name_a_jira_key(self):
+        filed = [f for f in MANIFEST["findings"] if "hl7Jira" in f]
+        self.assertTrue(filed)
+        for f in filed:
+            self.assertRegex(f["hl7Jira"], r"^FHIR-\d+$", f["id"])
+
 
 class Routing(unittest.TestCase):
     def test_by_resource_type(self):

@@ -149,25 +149,29 @@
       "id": "keys-from-identifier",
       "summary": "Every key and reference column is cast to FHIR integer, which is 32-bit signed. A UUID identifier or reference (Synthea, Klarbefund) fails the transform with HTTP 500 (NumberFormatException): Person, VisitOccurrence, ConditionOccurrence, ProcedureOccurrence and laboratory Measurement produced no row from the Synthea sample as received. A 'urn:uuid:' reference is not cut at '/', so the whole URN reaches the cast.",
       "evidence": "StructureMap/PersonMapV4, StructureMap/MeasurementMapV4",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60394"
     },
     {
       "id": "concept-columns-carry-source",
       "summary": "MeasurementMapV4 writes the LOINC code into measurement_concept_id and a coded value's SNOMED code into value_as_concept_id, where a numeric SNOMED code looks like a valid OMOP concept id. SimpleVitalSignsMapV4 writes the display into measurement_concept_id, the unit string into unit_concept_id and the OMOP concept of the vital sign (for example 3025315, body weight) into measurement_type_concept_id.",
       "evidence": "StructureMap/MeasurementMapV4, StructureMap/SimpleVitalSignsMapV4",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60397"
     },
     {
       "id": "condition-source-value-is-display",
       "summary": "ConditionMapV4 writes coding.display into condition_source_value (20 of 20 rows differ from the hub, which writes the code as the CDM describes the column).",
       "evidence": "StructureMap/ConditionMapV4",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60397"
     },
     {
       "id": "bp-components-unkeyed",
       "summary": "BloodPressureVitalSignsMapV4's systolic and diastolic rows carry no measurement_id, no person_id and no code, only date, value and unit. The harness keys them by position (the input's components in order) and leaves the rest as the map wrote it.",
       "evidence": "StructureMap/BloodPressureVitalSignsMapV4, groups Systolic and Diastolic",
-      "status": "read from the maps"
+      "status": "read from the maps",
+      "hl7Jira": "FHIR-60396"
     },
     {
       "id": "recordset-v4-imports-r5",
@@ -179,31 +183,36 @@
       "id": "int32-keys",
       "summary": "The integer columns are 32-bit: an ADR-098 key (52 bits, for example 4193338120510248) fails the IG's cast just as a UUID does. The OMOP CDM v5.4 DDL declares person_id and the event ids as INTEGER too, so an ADR-098 key does not fit a standard CDM table either. The harness gives the maps a 31-bit surrogate (cdm.int32_surrogate) in its adapted run and maps it back. Our export declares the key columns BIGINT (cdm.KEY_COLUMNS, ddl.sql), a stated deviation from the CDM v5.4 DDL; the IG's casts stay an upstream finding.",
       "evidence": "report/synthea/run-adapted.json; StructureDefinition/Person person_id : integer",
-      "status": "decided 2026-12-19: BIGINT in our CDM export, the ADR-098 key unchanged (ADR-112, https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md); measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "decided 2026-12-19: BIGINT in our CDM export, the ADR-098 key unchanged (ADR-112, https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md); measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60394"
     },
     {
       "id": "date-cast-fails-on-time",
       "summary": "ConditionMapV4 and ProcedureMapV4 cast a dateTime to date, which fails on any value with a time ('DateType does not support SECOND precision'): 20 of 20 Synthea conditions and procedures. MeasurementMapV4 takes substring(0, 10) instead and works.",
       "evidence": "StructureMap/ConditionMapV4 onsetDateTime, StructureMap/ProcedureMapV4 start",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60395"
     },
     {
       "id": "observation-map-maps-nothing",
-      "summary": "ObservationMapV4 returned an empty result for all 51 Synthea (social-history, survey, exam, procedure) and 15 Klarbefund (procedure, imaging) Observations. Likely cause, not confirmed: its where clause tests category.coding.code contains a collection of seven codes.",
+      "summary": "ObservationMapV4 returned an empty result for all 51 Synthea (social-history, survey, exam, procedure) and 15 Klarbefund (procedure, imaging) Observations. Cause, confirmed 2026-12-21 with the HL7 validator 7.0.5 on a Synthea Observation (categories exam and clinical-test): its where clause, category.coding.code contains a collection of seven codes, returns false; category.coding.where(code in (...)).exists() returns true.",
       "evidence": "report/synthea/run-as-received.json, report/klarbefund/run-as-received.json",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60398"
     },
     {
       "id": "vital-signs-unkeyed",
       "summary": "SimpleVitalSignsMapV4 has no rule for measurement_id, person_id or visit_occurrence_id: its 20 Synthea and 4 Klarbefund rows belong to no person.",
       "evidence": "StructureMap/SimpleVitalSignsMapV4",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60396"
     },
     {
       "id": "performer-cast",
       "summary": "MeasurementMapV4 casts performer to provider_id (integer): the Klarbefund lab Observations fail on 'performer-1' and on a 'urn:uuid:' performer.",
       "evidence": "report/klarbefund/run-adapted.json",
-      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)"
+      "status": "measured 2026-12-19 (Matchbox v4.1.21, R4 mode; report/)",
+      "hl7Jira": "FHIR-60394"
     },
     {
       "id": "immunization-subject",
