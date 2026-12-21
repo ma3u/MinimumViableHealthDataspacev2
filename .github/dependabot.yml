@@ -172,6 +172,12 @@ updates:
       edc-runtime-patch-minor:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # 4.4.0 broke the Kafka push to Azure Event Hubs, which the local stack
+      # (Apache Kafka) cannot show (docs/gotchas.md, 2026-12-21). Lift this only
+      # with `23-dataplane.sh check-streaming` passing on Azure.
+      - dependency-name: org.apache.kafka:kafka-clients
+        versions: [">=4.4.0"]
     labels: [dependencies, edc]
 
   # ── Compose images ──

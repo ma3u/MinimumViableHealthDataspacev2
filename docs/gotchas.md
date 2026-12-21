@@ -3,6 +3,37 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-21: kafka-clients 4.4.0 cannot push to Azure Event Hubs
+
+Moving the push data plane to 1.0.0 on Azure, `23-dataplane.sh check-streaming`
+failed: the agreement was negotiated, the transfer stayed STARTED for 600 s, and
+`mvhd-dataplane` logged `writing the stream failed: Timeout after waiting for
+60000 ms`, while the consumer group in SPE-1 looped on a metadata response for a
+topic that never appeared (0 event hubs in the namespace). The data plane's own
+code had not changed since the RC8 image that passed in November, only copyright
+headers. Among the libraries, kafka-clients had gone 4.3.2 to 4.4.0 (#1394). The
+same commit built with 4.3.2 (`mvhd-edc-dataplane:1.0.0-31c7d486d681`) passed on
+the first try: Kafka-PUSH COMPLETED in 28 s, 121 of 121 records in SPE-1.
+
+The local stack runs Apache Kafka, where 4.4.0 passes, so no local gate can see
+this. Why 4.4.0 fails against Event Hubs' Kafka endpoint is not known yet.
+`kafkaClients` stays at 4.3.2 and Dependabot ignores 4.4 and later; lift that
+only with `check-streaming` passing on Azure.
+
+## 2026-12-21: a revision restart did not give pmanager its new config
+
+Moving CFM to `cfm_v100` (#1444), `20-cfm-fork.sh apps` PUT all three apps with
+configs naming the new database. tmanager and the agents had new images, so they
+started new revisions and read the new configs. pmanager's image had not changed:
+the PUT started no revision, the script restarted the latest one as the entry of
+2026-11-06 says, a new replica came up, and it still read `cfm`. `seed` reported
+"orchestration definition exists" (it was in the old database) and
+`check-onboarding` failed 9/1: on dispose, the control plane context stayed
+(200, want 404). A new
+revision (`az containerapp update --revision-suffix ...`) read `cfm_v100`, `seed`
+then said "created", and the check passed 10/0. When the PUT starts no
+revision, the script now starts one with a suffix; a restart is not enough.
+
 ## 2026-12-10: a Neo4j started by another program in its own image, three things it does not say
 
 Found while building the prebuilt store of
