@@ -30,6 +30,7 @@ load-tests/run.sh spike azure            # 10 → 200 users in 10 seconds
 load-tests/run.sh soak azure             # 50 users, 2 hours
 load-tests/run.sh audited local          # NLQ only, 1 → 20 parallel: the audit chain (hypothesis 2)
 load-tests/run.sh contracts local        # contracts and transfers only, 2 → 10 users: the dsp chain (#571)
+load-tests/run.sh contracts-stress azure # negotiation only, 5, 10, 20, 40 users, 3 min each: the EDC's ceiling (#1451)
 load-tests/run.sh proxy local            # the proxy without the UI in front (hypothesis 1)
 load-tests/run.sh signin local           # real Keycloak sign-ins, 5 → 50 a minute (hypotheses 4 and 6)
 ```
@@ -54,16 +55,24 @@ Regulation (EU) 2025/327 Art. 61(1)).
 Each step is on the `dsp` chain, and **every record a run writes carries the run's id**
 (`loadTest`, from `X-Load-Test`), on the query chain too. The chains cannot be
 pruned, so this is how an auditor tells a load test from real use: the column
-_Load test run_ in the record tables. Where the connector cannot serve the catalogue
-(Azure today, #25), the hub falls back to its demo offers and the records say _Demo_;
-the flow and its audit writes are the same.
+_Load test run_ in the record tables. Where the connector cannot serve the catalogue,
+the hub falls back to its demo offers and the records say _Demo_; the flow and its
+audit writes are the same. On Azure the connector serves it: the runs of 2026-12-21
+negotiated real agreements ([report](../../developer/edc-1-0-under-load.md)).
 
 ## Run inside Azure (metrics on grafana.ehds.mabu.red)
 
 ```bash
-scripts/azure/run-load-test.sh smoke                 # or load | stress | spike | soak | audited | contracts | proxy | signin
-ABORT_ON=failures scripts/azure/run-load-test.sh stress
+scripts/azure/run-load-test.sh smoke                 # or load | stress | spike | soak | audited | contracts | contracts-stress | proxy | signin
+ABORT_ON=failures K6_CPU=4.0 K6_MEMORY=8Gi scripts/azure/run-load-test.sh stress
 ```
+
+`K6_CPU` and `K6_MEMORY` size the job (2 vCPU and 4 GiB by default); give
+`stress`, `spike` and `contracts-stress` 4 vCPU and 8 GiB so k6 is never what
+limits the run. The k6 text summary of a finished execution is in Log
+Analytics (`ContainerAppConsoleLogs_CL`, `ContainerGroupName_s` starting with
+the execution's name); `az containerapp job logs show` reads it only while the
+replica still exists.
 
 The run is the Container Apps job `mvhd-load-test` (`load-tests/azure`): k6 inside
 `mvhd-env`, writing to `mvhd-observability`'s Prometheus (`:9090`, internal), so the k6
@@ -103,7 +112,8 @@ start anyway with `DEPLOY_CHECK=skip` when the GitHub API cannot be read.
 ### Scale the UI (ADR-061)
 
 The UI is one Node process per replica, and three replicas of 0.5 vCPU were
-the ceiling at 200 users. `scripts/azure/env.sh` names its size
+the ceiling at 200 users (2026-10-06). At 1 vCPU, 1 to 6 replicas, it is no
+longer one: at most 49 % in `stress` and 65 % in `spike` on 2026-12-21. `scripts/azure/env.sh` names its size
 (`UI_CPU`, `UI_MEMORY`, `UI_MIN_REPLICAS`, `UI_MAX_REPLICAS`,
 `UI_SCALE_CONCURRENCY`):
 
@@ -118,11 +128,10 @@ to the range is a change to env.sh and the same number in offhours.sh.
 
 ### The runs still to do
 
-`spike`, `soak` and `signin` on Azure (hypotheses 4 and 6), each inside office
-hours, one a day, with the deploy hold above in place:
+`soak` and `signin` on Azure (hypotheses 4 and 6), each inside office hours,
+one a day, with the deploy hold above in place (`spike` ran on 2026-12-21):
 
 ```bash
-scripts/azure/run-load-test.sh spike                    # 10 → 200 users in 10 s
 scripts/azure/run-load-test.sh soak                     # 50 users, 2 h: the burst credits
 KC_USER=researcher KC_PASSWORD=... scripts/azure/run-load-test.sh signin   # real Keycloak sign-ins
 ```
@@ -178,7 +187,11 @@ scripts/azure/export-load-metrics.sh TESTID 2026-10-06T08:00:00Z 2026-10-06T08:2
 writes replicas, CPU, memory, requests and restarts per app and the Flexible
 Server's CPU, burst credits and connections, one row a minute, to
 `load-tests/results/TESTID/`. With the k6 summary and the Grafana screenshots that
-is the report: `docs/loadtest/<date>-<scenario>.md`.
+is the report: `docs/loadtest/<date>-<scenario>.md`, or a page under
+`docs/developer/` for a release ([EDC 1.0.0 under load](../../developer/edc-1-0-under-load.md)). Prometheus
+keeps the k6 series for 90 days (`observability/azure/Dockerfile`), so the
+dashboard links in a report stay usable that long; Azure Monitor keeps the
+platform's side for 93.
 
 ## Reading the result
 
@@ -193,9 +206,10 @@ is the report: `docs/loadtest/<date>-<scenario>.md`.
   the audit chain. "Audit records per transaction" above 1 means the batch
   writer is taking the load; at 1 every query waits for its own transaction.
 - **A container at 100 % CPU:** that is the ceiling. Neo4j Community has no
-  cluster mode; it only gets a bigger machine. Keycloak and the EDC services can
-  run more than one replica (Keycloak needs its cache cluster, EDC leases its
-  state machines in Postgres).
+  cluster mode; it only gets a bigger machine. Keycloak can run
+  more than one replica (it needs its cache cluster). The EDC control plane
+  runs one by design (`scripts/azure/04-edc-services.sh`); whether two can
+  share its NATS task streams is untested.
 - **Postgres CPU credits falling:** the B1ms burst budget. Everything that shares
   the server slows down together; the next size up, or a General Purpose SKU.
 - **Replicas climbing on `mvhd-ui` or `mvhd-neo4j-proxy`:** ACA's default HTTP
@@ -204,14 +218,15 @@ is the report: `docs/loadtest/<date>-<scenario>.md`.
 
 ## Hypotheses and findings
 
-| #   | Hypothesis (from the code)                       | Finding                                                                                                                                                                                                  |
-| --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The proxy's rate limits are shared by everyone   | Per IP: one bucket for the platform (86 of 202 queries 429 on compose). Per participant (#534): one organisation's 20 users, 4,071 of 4,871 429 live. Per user (#536): 50 users, 16,950 requests, no 429 |
-| 2   | Audited queries run one transaction at a time    | Not a ceiling: 434 ms p95 at about 16 audited queries a second live, batch writer deployed (#534)                                                                                                        |
-| 3   | The UI's in-memory limiter scales with replicas  | Known; left as is (3× at 3 replicas)                                                                                                                                                                     |
-| 4   | Postgres runs out of burst credit                | A first sign: 36 of the B1ms burst credits left at 08:45 Berlin, before any test load. `signin` and `soak` to measure                                                                                    |
-| 5   | Neo4j is the ceiling for graph and patient pages | Yes, by memory: 97 % of 2 GiB and 45 % CPU at 50 users; `/api/graph` p95 10 s, `/api/compliance` 1.8 s, `/api/overview` 1.2 s, everything else under 0.7 s (2026-10-05 baseline, #540)                   |
-| 6   | Sign-in is a singleton                           | To measure with `signin`                                                                                                                                                                                 |
+| #   | Hypothesis (from the code)                       | Finding                                                                                                                                                                                                                                                                              |
+| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | The proxy's rate limits are shared by everyone   | Per IP: one bucket for the platform (86 of 202 queries 429 on compose). Per participant (#534): one organisation's 20 users, 4,071 of 4,871 429 live. Per user (#536): 50 users, 16,950 requests, no 429                                                                             |
+| 2   | Audited queries run one transaction at a time    | Not a ceiling: 434 ms p95 at about 16 audited queries a second live, batch writer deployed (#534)                                                                                                                                                                                    |
+| 3   | The UI's in-memory limiter scales with replicas  | Known; left as is (3× at 3 replicas)                                                                                                                                                                                                                                                 |
+| 4   | Postgres runs out of burst credit                | A first sign: 36 of the B1ms burst credits left at 08:45 Berlin, before any test load. Under `stress` to 400 users on 2026-12-21 the credits stayed at about 80 and CPU at 41 % at most. `soak` to measure                                                                           |
+| 5   | Neo4j is the ceiling for graph and patient pages | Yes, by memory: 97 % of 2 GiB and 45 % CPU at 50 users; `/api/graph` p95 10 s, `/api/compliance` 1.8 s, `/api/overview` 1.2 s, everything else under 0.7 s (2026-10-05 baseline, #540). At 2 vCPU and 4 GiB by CPU: 100 % from about 100 users in `stress`, memory 75 % (2026-12-21) |
+| 6   | Sign-in is a singleton                           | To measure with `signin`                                                                                                                                                                                                                                                             |
+| 7   | Contract negotiation scales with users           | No: at most 0.71 agreements a second at the control plane's 0.5 vCPU, 0.96 at 1 vCPU, flat from 10 to 40 users (2026-12-21, #1451)                                                                                                                                                   |
 
 Related: [ADR-045](../../ADRs/ADR-045-observability-and-regulatory-audit-trail.md),
 [query audit chain](query-audit-chain.md), [`observability/README.md`](../../../observability/README.md).

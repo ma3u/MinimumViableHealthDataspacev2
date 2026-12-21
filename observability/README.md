@@ -86,10 +86,14 @@ baked in.
 
 What reaches it: `mvhd-neo4j-proxy` sends traces and its log lines over OTLP
 (`OTEL_EXPORTER_OTLP_ENDPOINT`); its stdout still goes to Log Analytics as before. The
-audit dashboards read the proxy's audit endpoints directly. The load test dashboard's
-k6 rows stay on the laptop's Prometheus (k6 runs there), and its _Containers_ row reads
-Docker, so on Azure those rows are empty; the server-side rows work.
+audit dashboards read the proxy's audit endpoints directly. A k6 run started with
+`scripts/azure/run-load-test.sh` runs as the job `mvhd-load-test` inside the environment
+and remote-writes to this Prometheus (`:9090`), so the load test dashboard's k6 rows
+fill on Azure too; its container rows read Azure Monitor there. The EDC services carry
+the OpenTelemetry agent and send traces only while `scripts/azure/trace-edc.sh on`.
 
-Not yet: the data lives in the replica, so a restart or the nightly stop empties Loki,
-Tempo and Prometheus (Log Analytics keeps the stdout copy). Azure Blob for Loki and Tempo,
-and the UI's and the EDC services' telemetry, are the next steps in #418.
+Storage: `/data` is the Azure Files share `observability-data` (20 GiB), so a restart or
+the nightly stop keeps Prometheus, Loki and Tempo (since 2026-10-06, see
+`docs/gotchas.md`). Prometheus keeps 90 days (`PROMETHEUS_EXTRA_ARGS` in
+`azure/Dockerfile`), Tempo its default of 14 days, Loki everything until the share is
+full (no retention set). Azure Blob for Loki and Tempo is the next step in #418.
