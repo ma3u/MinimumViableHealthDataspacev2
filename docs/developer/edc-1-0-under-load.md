@@ -226,9 +226,12 @@ The dashboards need a sign-in on <https://grafana.ehds.mabu.red> as `admin`,
 whose password is the Key Vault secret `grafana-admin-password` in
 `kv-mvhd-b53a0449` ([EDC sizing under load](edc-sizing-under-load.md#grafana)
 shows how to query its Prometheus over the HTTP API). Prometheus keeps its
-data only while the stack runs: the off-hours stop
-([ADR-053](../ADRs/ADR-053-everything-stops-off-hours.md)) empties it, so the
-numbers on this page were read the same evening. The platform's side of each
+data on an Azure Files share, so the off-hours stop
+([ADR-053](../ADRs/ADR-053-everything-stops-off-hours.md)) does not empty it;
+what removed the October and November runs was its default retention of 15
+days. From this change on it keeps 90 days
+([`observability/azure/Dockerfile`](../../observability/azure/Dockerfile)),
+so the run links above open their data until about 21 March 2027. The platform's side of each
 run (one CSV per app, one row per minute, from
 `scripts/azure/export-load-metrics.sh`), the k6 summary and the step tables
 are in `load-tests/results/<testid>/` on the laptop that ran them; the folder

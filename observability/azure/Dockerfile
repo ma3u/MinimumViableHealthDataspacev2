@@ -19,6 +19,12 @@
 FROM grafana/otel-lgtm:0.35.0
 
 ENV GF_PLUGINS_PREINSTALL=yesoreyeram-infinity-datasource@4.1.0
+# Prometheus keeps 90 days, not its default 15 (#1451): the k6 runs are
+# compared over months, and the October and November runs had aged out by
+# December. The TSDB is on the Azure Files share at /data, so the nightly stop
+# keeps it. On 2026-12-21 the share held 1.1 GB for 15 days of Prometheus,
+# Loki and Tempo together, so its 20 GiB hold 90 days of Prometheus.
+ENV PROMETHEUS_EXTRA_ARGS="--storage.tsdb.retention.time=90d"
 
 COPY azure/otelcol-config.yaml /otel-lgtm/otelcol-config.yaml
 COPY azure/grafana-custom.ini /otel-lgtm/grafana/conf/custom.ini
