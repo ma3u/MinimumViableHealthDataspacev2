@@ -18,7 +18,7 @@ nimbusJoseJwt = "10.11"
 postgresql = "42.7.15"
 slf4j = "2.0.20"
 # the Kafka transfer types of the push data plane
-kafkaClients = "4.4.0"
+kafkaClients = "4.3.2"
 # the Data Plane Signaling TCK, the release EDC 1.0.0 runs
 dpsTck = "1.3.4"
 
