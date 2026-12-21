@@ -10,7 +10,7 @@
 # =============================================================================
 # A k6 run against the live hub from inside the Azure environment (#519).
 # =============================================================================
-#   run-load-test.sh <scenario> [testid]     smoke | load | stress | spike | soak | audited | contracts | proxy | signin
+#   run-load-test.sh <scenario> [testid]     smoke | load | stress | spike | soak | audited | contracts | contracts-stress | proxy | signin
 #
 # The run is the Container Apps job mvhd-load-test (load-tests/azure): its
 # metrics go to mvhd-observability's Prometheus, so the whole run, k6 rows and
@@ -18,7 +18,9 @@
 # remains the way to run k6 from the laptop.
 #
 # Variables: TIME_SCALE, ABORT_ON=failures, KC_USER/KC_PASSWORD (signin), YES=1
-# (no question for stress, spike or soak), WAIT=0 (do not wait for the end).
+# (no question for stress, spike, soak or contracts-stress), WAIT=0 (do not wait
+# for the end), K6_CPU/K6_MEMORY (the runner's size, 2.0/4Gi; 4.0/8Gi for a
+# stress run, so k6 is never what limits it, #1451).
 #
 # While the job's execution runs, deploy-azure.yml waits (#571: a merge
 # redeployed the UI and the proxy in the middle of a stress run; ADR-092). The
@@ -41,7 +43,7 @@ source "${SCRIPT_DIR}/env.sh"
 
 SCENARIO="${1:-}"
 case "$SCENARIO" in
-  smoke | load | stress | spike | soak | audited | contracts | proxy | signin) ;;
+  smoke | load | stress | spike | soak | audited | contracts | contracts-stress | proxy | signin) ;;
   *) sed -n '13,21p' "$0"; exit 64 ;;
 esac
 TESTID="${2:-$(date -u +%Y%m%d-%H%M)-${SCENARIO}-aca}"
@@ -50,7 +52,7 @@ BASE_URL="https://${CUSTOM_DOMAIN}"
 GRAFANA_URL="https://grafana.${CUSTOM_DOMAIN}"
 
 case "$SCENARIO" in
-  stress | spike | soak)
+  stress | spike | soak | contracts-stress)
     if [[ "${YES:-}" != 1 ]]; then
       echo "$SCENARIO scales the live apps out and costs money (ADR-053: inside office hours, announced)."
       read -r -p "Continue? [y/N] " answer
@@ -107,6 +109,7 @@ ACR_PASSWORD="$(az acr credential show --name "$ACR_NAME" --query 'passwords[0].
 # The job, as YAML (flags cannot express every field). Secrets are written to
 # the temporary file only, which the trap removes.
 export SCENARIO TESTID BASE_URL ENV_ID IMAGE ACR_PASSWORD ACR_NAME ACR_LOGIN_SERVER LOCATION NEO4J_PROXY_APP CONTROLPLANE_APP
+export K6_CPU="${K6_CPU:-2.0}" K6_MEMORY="${K6_MEMORY:-4Gi}"
 export TIME_SCALE="${TIME_SCALE:-1}" ABORT_ON="${ABORT_ON:-}" KC_USER="${KC_USER:-researcher}"
 export KC_PASSWORD="${KC_PASSWORD:-${KC_USER}}"
 python3 - "$SPEC" "$SESSIONS_FILE" <<'PY'
@@ -140,7 +143,7 @@ spec = {
         },
         "template": {"containers": [{
             "name": "k6", "image": e["IMAGE"],
-            "resources": {"cpu": 2.0, "memory": "4Gi"},
+            "resources": {"cpu": float(e["K6_CPU"]), "memory": e["K6_MEMORY"]},
             "env": [{"name": k, "value": v} for k, v in env.items()]
                    + [{"name": "SESSIONS_JSON", "secretRef": "sessions-json"},
                       {"name": "KC_PASSWORD", "secretRef": "kc-password"}],
@@ -160,7 +163,7 @@ fi
 rm -f "$SPEC" "$SESSIONS_FILE"
 
 refuse_during_deploy
-log "Starting $SCENARIO, testid $TESTID"
+log "Starting $SCENARIO, testid $TESTID, runner ${K6_CPU} vCPU / ${K6_MEMORY}"
 EXECUTION="$(az containerapp job start --name "$JOB" --resource-group "$RG" --query name -o tsv)"
 ok "execution $EXECUTION; deploys wait while it runs"
 echo "Watch: ${GRAFANA_URL}/d/mvhd-load-test/load-and-stress-test?var-testid=${TESTID}&from=now-30m&to=now&refresh=10s"
