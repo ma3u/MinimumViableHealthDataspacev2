@@ -27,8 +27,8 @@ export function LivingBodyHero({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     const el = ref.current;
-    // jsdom, where the unit tests render this page, has no matchMedia and no
-    // 2D canvas; the library needs both.
+    // The library needs matchMedia and a 2D canvas; without matchMedia (older
+    // jsdom, some embedded browsers) the hero stays a static frame.
     if (!el || typeof window.matchMedia !== "function") return;
 
     // The UI marks dark mode with the "dark" class on <html> and nothing else.
