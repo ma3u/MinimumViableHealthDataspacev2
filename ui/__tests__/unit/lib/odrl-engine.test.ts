@@ -15,6 +15,8 @@
  * policy evaluation engine.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 vi.mock("@/lib/neo4j", () => ({
   runQuery: vi.fn(),
@@ -380,6 +382,43 @@ describe("odrl-engine", () => {
       ]);
       const scope = await resolveOdrlScope("did:web:test:org");
       expect(scope.hdabApproved).toBe(true);
+    });
+  });
+  describe("the contract chain it reads", () => {
+    // It read (p)-[:HAS_CONTRACT]->(c), which no seed writes, so no contract
+    // ever reached a scope: no dataset, never an active contract.
+    async function scopeQuery(): Promise<string> {
+      mockRunQuery.mockReset();
+      mockRunQuery.mockResolvedValue([]);
+      await resolveOdrlScope("did:web:trialcorp.example:research");
+      return String(mockRunQuery.mock.calls[0][0]);
+    }
+
+    it("reads only relationship types the seeds write", async () => {
+      const cypher = await scopeQuery();
+      const neo4jDir = join(__dirname, "../../../../neo4j");
+      const seeds = readdirSync(neo4jDir)
+        .filter((f) => f.endsWith(".cypher"))
+        .map((f) => readFileSync(join(neo4jDir, f), "utf8"))
+        .join("\n");
+      const types = new Set(
+        [...cypher.matchAll(/\[:([A-Z_|]+)\]/g)].flatMap((m) =>
+          m[1].split("|"),
+        ),
+      );
+      const unwritten = [...types].filter(
+        (t) => !new RegExp(`\\[\\w*:${t}[\\s\\]{]`).test(seeds),
+      );
+      expect(types).toContain("CONSUMER");
+      expect(unwritten).toEqual([]);
+    });
+
+    it("counts a contract only for its consumer, while active and valid", async () => {
+      const cypher = await scopeQuery();
+      expect(cypher).toMatch(/\(c:Contract\)-\[:CONSUMER\]->\(p\)/);
+      expect(cypher).toContain("c.status = 'ACTIVE'");
+      expect(cypher).toContain("c.validUntil >= datetime()");
+      expect(cypher).toMatch(/\(approval:HDABApproval\)-\[:APPROVED\]->\(c\)/);
     });
   });
 });

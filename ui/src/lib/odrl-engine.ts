@@ -169,8 +169,10 @@ function emptyScope(participantId: string): OdrlScope {
  * Resolve the effective ODRL scope for a participant.
  *
  * Walks the Neo4j graph:
- *   Participant → Contract → DataProduct → GOVERNED_BY → OdrlPolicy
- *   HDABApproval → GRANTS_ACCESS_TO → HealthDataset
+ *   Participant → OFFERS|CONSUMES → DataProduct → GOVERNED_BY → OdrlPolicy
+ *   Contract → CONSUMER → Participant, for an ACTIVE contract still valid,
+ *     → GOVERNS → DataProduct → DESCRIBED_BY → HealthDataset
+ *   HDABApproval → APPROVED → that Contract
  * and, since issue #206, the participant's own data permits:
  *   Participant → SUBMITTED → AccessApplication ← APPROVES ← HDABApproval
  *
@@ -202,8 +204,11 @@ export async function resolveOdrlScope(
        WHERE p.participantId = $participantId
           OR p.did = $participantId
        OPTIONAL MATCH (p)-[:OFFERS|CONSUMES]->(:DataProduct)-[:GOVERNED_BY]->(pol:OdrlPolicy)
-       OPTIONAL MATCH (p)-[:HAS_CONTRACT]->(c:Contract)-[:COVERS|GOVERNS]->(:DataProduct)-[:DESCRIBED_BY]->(ds:HealthDataset)
-       OPTIONAL MATCH (approval:HDABApproval)-[:GRANTS_ACCESS_TO]->(ds)
+       OPTIONAL MATCH (c:Contract)-[:CONSUMER]->(p)
+       WHERE c.status = 'ACTIVE'
+         AND (c.validUntil IS NULL OR c.validUntil >= datetime())
+       OPTIONAL MATCH (c)-[:GOVERNS]->(:DataProduct)-[:DESCRIBED_BY]->(ds:HealthDataset)
+       OPTIONAL MATCH (approval:HDABApproval)-[:APPROVED]->(c)
        RETURN p.name AS participantName,
               pol.policyId AS policyId,
               coalesce(pol.ehdsPermissions, []) AS permissions,
