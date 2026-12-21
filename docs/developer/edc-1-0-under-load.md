@@ -93,7 +93,7 @@ agreement time grows with it. No request failed.
 | `contracts` | 2026-11-11 (RC5): 559 requests, 0 failed, API p95 775 ms without transfers, 1.37 to 1.58 s with | 490 requests, 0 failed, API p95 1.06 s with transfers                                         |
 | agreements  | 2026-11-11 evening: p50 / p95 6.7 / 14.8 s (cold), 6.2 / 19.6 s (warm)                          | 3.3 / 11.4 s                                                                                  |
 | `load`      | 2026-10-06: 19,509 requests (21.5/s), 0 failed, API p95 155 ms                                  | 15,582 (17.1/s), 0.08 % failed, API p95 3.98 s                                                |
-| `stress`    | 2026-10-06: 81,518 requests (63.6/s), 0 failed at 400 users, p95 3.35 s; ceiling the UI         | 42,533 (39/s), 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane and Neo4j |
+| `stress`    | 2026-10-06: 81,518 requests (63.6/s), 0 failed at 400 users, API p95 3.53 s; ceiling the UI     | 42,533 (39/s), 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane and Neo4j |
 
 The `contracts` journey got faster: agreements at half the November time, which
 is the NATS fetch of one task at a time
@@ -121,8 +121,8 @@ So CPU is part of it but not all: something else on the path of a negotiation
 also takes one step at a time. It is not the NATS fetch of one task at a time
 (`edc.nats.cn.subscriber.batch-size=1`): with EDC's default fetch the ceiling
 went down, not up. Not measured yet, and next: the IdentityHub, which signs
-every DSP token at 0.25 vCPU and reached 41 % of it as a one-minute peak
-(shorter peaks do not show at that grain), and the negotiation's own trace,
+every DSP token at 0.25 vCPU and reached 39 % of it as a one-minute peak
+(41 % with the control plane at 1 vCPU; shorter peaks do not show at that grain), and the negotiation's own trace,
 step by step, under load.
 
 In the mixed `load` and `stress` runs the control plane is at 100 % of its
@@ -145,14 +145,14 @@ heap that bound it in October.
 
 The highest one-minute values over all six runs (Azure Monitor):
 
-| App                                                                | CPU peak, share of its size                   | Memory peak  |
-| ------------------------------------------------------------------ | --------------------------------------------- | ------------ |
-| `mvhd-ui` (6 replicas of 1 vCPU)                                   | 65 %                                          | 21 %         |
-| Postgres B1ms                                                      | 41 %, 34 connections, burst credits not drawn | 60 %         |
-| `mvhd-identityhub` (0.25 vCPU)                                     | 39 %                                          | 42 %         |
-| `mvhd-neo4j-proxy`                                                 | 26 %                                          | 13 %         |
-| `mvhd-nats`                                                        | 10 %                                          | 6 %          |
-| `mvhd-vault`, `mvhd-keycloak`, `mvhd-issuerservice`, `mvhd-siglet` | 10 % or less                                  | 34 % or less |
+| App                                                                | CPU peak, share of its size                     | Memory peak  |
+| ------------------------------------------------------------------ | ----------------------------------------------- | ------------ |
+| `mvhd-ui` (6 replicas of 1 vCPU)                                   | 65 %                                            | 21 %         |
+| Postgres B1ms                                                      | 41 %, 34 connections, burst credits at about 80 | 60 %         |
+| `mvhd-identityhub` (0.25 vCPU)                                     | 39 %                                            | 42 %         |
+| `mvhd-neo4j-proxy`                                                 | 26 %                                            | 13 %         |
+| `mvhd-nats`                                                        | 10 %                                            | 6 %          |
+| `mvhd-vault`, `mvhd-keycloak`, `mvhd-issuerservice`, `mvhd-siglet` | 10 % or less                                    | 34 % or less |
 
 No app restarted in any run.
 

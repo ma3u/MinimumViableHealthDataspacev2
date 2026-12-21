@@ -7,7 +7,9 @@ because of it, and the runs still to do. The detailed reports are linked, and
 every live run has its dashboard link.
 
 The dashboards need a sign-in on <https://grafana.ehds.mabu.red> and show
-data only while the stack is up (it stops off hours, [ADR-053](../ADRs/ADR-053-everything-stops-off-hours.md)). Each link
+data only while the stack is up (it stops off hours, [ADR-053](../ADRs/ADR-053-everything-stops-off-hours.md)). Prometheus keeps the
+k6 series for 90 days, across the stop, so a link works that long; the October
+and November runs had already aged out under its earlier 15 days. Each link
 opens the **Load and stress test** dashboard on the run's `testid` and time
 range; the raw k6 summaries are on the laptop that ran them
 (`load-tests/results/<testid>*`) and in the issues.
@@ -150,10 +152,10 @@ How to read a result, hypothesis by hypothesis, is in the
 
 ## The runs still to do
 
-1. `stress` after [`scripts/azure/size-ui.sh`](../../scripts/azure/size-ui.sh) ([ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md)): where the 1 s API SLO
-   first breaks with whole-core replicas; the per-stage p95 goes into the
-   ADR's table.
-2. `spike`, then `soak` for two hours: the Postgres burst credits (hypothesis
+1. ~~`stress` with whole-core UI replicas~~: done on 2026-12-21; the UI peaked
+   at 49 %, the API SLO broke at 50 users on the control plane, not the UI
+   ([report](../developer/edc-1-0-under-load.md)).
+2. ~~`spike`~~ (done on 2026-12-21), then `soak` for two hours: the Postgres burst credits (hypothesis
    4 of the runbook) and the cost per 1,000 requests from [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over
    the soak window.
 3. `signin` live: whether sign-in is a singleton (hypothesis 6).

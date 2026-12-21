@@ -275,6 +275,10 @@ refused for the dataset no permit covers.
     The next Azure run tells whether the smaller lists free enough of it;
     if the catalogue is still over the SLO, the calls the control plane
     makes to the IdentityHub during one request are the place to look next.
+    On EDC 1.0.0 (2026-12-21) the catalogue's p95 in `contracts` was 1.12 s,
+    still over the SLO, and negotiation levelled at 0.71 agreements a second
+    with the control plane at 75 % CPU; the IdentityHub is the next thing
+    measured ([EDC 1.0.0 under load](edc-1-0-under-load.md)).
 
   Measured on the compose stack on 2026-11-12, the branch's UI and the one
   before it side by side on the same stack, against PharmaCo's 200+
