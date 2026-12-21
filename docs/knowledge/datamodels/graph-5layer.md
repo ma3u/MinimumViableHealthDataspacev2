@@ -11,7 +11,7 @@ status: stable
 
 L1 Dataspace Marketplace → L2 HealthDCAT-AP → L3 FHIR R4 → L4 OMOP CDM →
 L5 Biomedical Ontology. Layers connect via `CODED_BY` (L3/L4 → L5) and
-`MAPS_TO` (L3 → L4). Layer accent colours are fixed in
+`MAPPED_TO` (L3 → L4). Layer accent colours are fixed in
 `ui/src/lib/graph-constants.ts`. Diagram: `docs/diagrams/graph-5layer.mmd`.
 Details: [fhir-r4-nodes](fhir-r4-nodes.md), [omop-cdm-nodes](omop-cdm-nodes.md),
 [dsp-contract-chain](dsp-contract-chain.md), [healthdcat-ap](healthdcat-ap.md).

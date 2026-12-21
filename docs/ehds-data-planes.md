@@ -22,34 +22,39 @@ S3, Kafka, DICOM, HL7 v2, MLLP, SQL) and the payload format for a specific
 class of data. It executes a transfer once the control plane has signed an
 agreement on its behalf.
 
-EDC-V defines **Data Plane Signalling (DPS)** — a lightweight API that lets
+The Eclipse Dataspace Working Group defines **Data Plane Signalling (DPS)**: a lightweight API that lets
 the control plane start, pause, resume, and revoke a transfer without
 touching bytes. Every data plane in this project speaks DPS so it can be
 swapped independently of the rest of the stack.
 
 ## 2. The Two Reference Data Planes Today
 
-| #   | Data plane          | Port  | Payload             | Direction |
-| --- | ------------------- | ----- | ------------------- | --------- |
-| 1   | **FHIR Data Plane** | 11002 | FHIR R4 bundles     | PUSH      |
-| 2   | **OMOP Data Plane** | 11012 | OMOP CDM CSV / JSON | PULL      |
+| #   | Data plane                   | Port | Payload                                   | Direction |
+| --- | ---------------------------- | ---- | ----------------------------------------- | --------- |
+| 1   | **siglet 0.1.6**             | —    | `HttpData-PULL`: an access token only     | PULL      |
+| 2   | **DataPlane SDK data plane** | 8090 | HTTP and Kafka into an attested SPE inbox | PUSH      |
 
-Both are thin Java services that honour a DSP transfer process and stream
-data through the same Neo4j-backed graph used by the UI.
+Since EDC 1.0, siglet answers the control plane's DPS and issues an access
+token; it moves no data. The consumer reads the data from the Neo4j proxy at
+`/dataspace/data` (ADR-078). The second plane, on the Eclipse DataPlane SDK,
+delivers into an attested secure processing environment (ADR-095).
 
 ```mermaid
 sequenceDiagram
   participant C as Consumer UI
   participant CP as Control Plane
-  participant DP as FHIR Data Plane
+  participant DP as siglet
+  participant PX as Neo4j Proxy
   participant NEO as Neo4j
   C->>CP: POST /api/negotiations
   CP-->>C: agreementId
   C->>CP: POST /api/transfers {agreementId}
-  CP->>DP: DPS /start (ttl, targetUrl)
-  DP->>NEO: MATCH patients WHERE cohort = …
-  DP-->>C: FHIR Bundle (HTTP PUSH)
-  DP->>CP: DPS /complete
+  CP->>DP: DPS start
+  DP-->>CP: access token
+  CP-->>C: endpoint + access token
+  C->>PX: GET /dataspace/data (token)
+  PX->>NEO: MATCH patients WHERE cohort = …
+  PX-->>C: FHIR Bundle (HTTP PULL)
 ```
 
 ## 3. Integrating Data Planes Into Existing Systems
@@ -116,7 +121,7 @@ consumer's **system of record**. Integration looks different for each actor:
    `dataplane_{bytes,chunks,errors}_total`, structured audit logs that
    feed the EHDS Art. 50 audit trail (see `docs/audit-retention-policy.md`).
 4. **GDPR lawful basis** — a data plane **never** executes a transfer
-   without an associated `ConsentRecord` or `HDABApproval` node in the
+   without an associated `PatientConsent` or `HDABApproval` node in the
    knowledge graph.
 5. **Pseudonymisation hook** — every plane runs a configurable
    pseudonymisation function on PII fields before they leave the
@@ -127,7 +132,7 @@ consumer's **system of record**. Integration looks different for each actor:
 ## 5. Twenty Future EHDS-Specific Data Planes
 
 The current hub ships with two planes. The 20 candidates below cover the
-payload and transport classes that EHDS Article 33 (primary use) and
+payload and transport classes that EHDS Chapter II (primary use) and
 Articles 46–54 (secondary use) imply, ordered roughly by clinical impact.
 
 | #   | Name                                     | Source domain                             | Payload / Protocol                                | Why it matters                       |
@@ -164,10 +169,10 @@ payloads come online.
 - **Reference implementation**: `services/neo4j-proxy/` wraps the FHIR
   plane behaviour for demo purposes.
 - **Specifications**:
-  - Eclipse EDC DPS: <https://eclipse-edc.github.io/docs/>
-  - DSP 2025-1: <https://docs.internationaldataspaces.org/ids-knowledgebase/v/dataspace-protocol>
-  - EHDS Regulation (EU) 2025/327 — primary use: Art. 3–12; secondary
-    use: Art. 46–54; logging: Art. 50.
+  - Data Plane Signaling: <https://eclipse-dataplane-signaling.github.io/dataplane-signaling/>
+  - DSP 2025-1: <https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/>
+  - EHDS Regulation (EU) 2025/327. Primary use: Chapter II, from Art. 3;
+    secondary use: Chapter IV, Art. 50–81; logging: Art. 73(1)(e).
 
 See also:
 

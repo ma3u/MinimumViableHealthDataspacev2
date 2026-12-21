@@ -17,7 +17,7 @@ It follows the 0.18 move ([edc-v018-on-azure](edc-v018-on-azure.md)): fresh data
 
 Matthias approves every step that changes Azure. Nothing runs during a live demo or a load test, and nothing merges to `main` while a live job runs. Pin the Docker engine for every local command (`DOCKER_CONTEXT=orbstack`).
 
-Azure runs 1.0.0-RC9 since 2026-12-07 (RC5 from 2026-11-06, RC6 from 2026-11-12, RC7 from 2026-11-18, RC8 from 2026-11-20, #930, #1299). The final 1.0.0 was released on 2026-12-18; it is the RC procedure plus one step, the Flyway migrations, see "Moving to 1.0.0" below.
+Azure runs 1.0.0 since 2026-12-21 (RC5 from 2026-11-06, RC6 from 2026-11-12, RC7 from 2026-11-18, RC8 from 2026-11-20, RC9 from 2026-12-07, #930, #1299). The final 1.0.0 was released on 2026-12-18; its move is the RC procedure plus one step, the Flyway migrations, see "Moving to 1.0.0" below.
 
 ## What happens to the data
 

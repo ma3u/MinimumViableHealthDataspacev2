@@ -6,6 +6,13 @@ revisited by [ADR-052](ADRs/ADR-052-confidential-spe-on-azure-revisited.md)
 (October 2026): phase 2a is built vendor-free on AKS confidential containers,
 and Contrast is a phase 2b candidate. The Contrast steps below stay as the
 record of how that candidate would be wired up.
+**Superseded:** ADR-052 was superseded by
+[ADR-068](ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md)
+(2026-10-30). [ADR-069](ADRs/ADR-069-two-spe-workspaces-as-aci-confidential-containers.md)
+(accepted 2026-11-02) runs two SPE workspaces as ACI confidential containers,
+attested end to end on Azure with Trustee releasing the keys
+([#774](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/774)).
+This document, "Where this stands today" included, describes October 2026.
 **Tracks:** [#27](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/27)
 **Article numbers:** as adopted. The secure processing environment is
 **Art. 73** of Regulation (EU) 2025/327, not Art. 50, which was its number in the

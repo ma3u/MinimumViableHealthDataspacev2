@@ -47,6 +47,8 @@ for every participant context as `mvhd-dp-<context>`.
   `scripts/check-streaming-transfer.sh` streams a synthetic long-term ECG
   (`ecg-holter-hour`, or `ASSET=ecg-holter-stream` for the 24 hours) through a
   real negotiation.
-- **Not on Azure yet.** Limits: the Kafka broker on compose is plain text;
+- **On Azure** as `mvhd-dataplane` since 2026-11-25, with Event Hubs as its
+  broker (#888, [dataplane-on-azure](../runbooks/dataplane-on-azure.md)).
+  Limits: the Kafka broker on compose is plain text;
   inboxes and Kafka flows are held in memory by one proxy and one data plane
   replica; `docs/gotchas.md` 2026-11-19 and 2026-11-20 have what cost time.

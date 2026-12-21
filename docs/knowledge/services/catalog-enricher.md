@@ -13,5 +13,5 @@ Durable consumer `enricher` on `dataspace.catalog.raw`; writes idempotent
 `MERGE`-only Cypher: `:HealthDataset {source:'federated', publisherDid,
 lastSeenAt}`, `:OdrlPolicy` verbatim, `:CatalogEnrichmentEvent` audit
 (source: Phase 26c spec in `docs/planning/cross-cutting-and-architecture.md`).
-Deploy: `scripts/azure/12-catalog-enricher.sh` —
-`UNKNOWN — script referenced by the Phase 26c plan; verify it exists before citing.`
+Deploy workflow: `.github/workflows/catalog-enricher.yml` (there is no
+numbered enricher script in `scripts/azure/`).

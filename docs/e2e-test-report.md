@@ -1,5 +1,7 @@
 # E2E Test Report — Health Dataspace v2 (JAD Stack)
 
+> **2026-12-21:** this run is from 2026-04-11. There are now 65 journey spec files (J001 to J1112); the nightly Playwright report is at [e2e-report](https://ma3u.github.io/MinimumViableHealthDataspacev2/e2e-report/).
+
 **Date:** 2026-04-11
 **Framework:** Playwright 1.x + @axe-core/playwright
 **Target:** JAD Stack (19 services, `http://localhost:3003`)

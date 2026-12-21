@@ -1,5 +1,7 @@
 # Test Report — Health Dataspace v2
 
+> **2026-12-21:** these results are from 2026-03-14 and the suites have changed since. Current numbers and floors are in [Integration tests through the APIs](developer/api-integration-tests.md) and [`scripts/compliance-baseline.json`](../scripts/compliance-baseline.json).
+
 > Auto-generated test summary. Run `scripts/generate-test-report.sh` to regenerate.
 
 ## Integration Test Summary

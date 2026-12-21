@@ -22,8 +22,9 @@ localhost-only URIs) and `Invalid username or password` (user didn't exist).
 1. `az containerapp logs show -n mvhd-keycloak -g rg-mvhd-dev --tail 100`
    — look for `LOGIN_ERROR … error="invalid_redirect_uri"` or user lookups.
 2. Admin API (`https://auth.ehds.mabu.red`): token from
-   `/realms/master/protocol/openid-connect/token` (admin creds in
-   `scripts/azure/env.sh` — dev-grade), then GET
+   `/realms/master/protocol/openid-connect/token` (admin password from Key
+   Vault, secret `keycloak-admin-password`, via `kc_admin_password` in
+   `scripts/azure/env.sh`), then GET
    `/admin/realms/edcv/clients?clientId=health-dataspace-ui` and
    `/admin/realms/edcv/users` — diff against the realm file.
 

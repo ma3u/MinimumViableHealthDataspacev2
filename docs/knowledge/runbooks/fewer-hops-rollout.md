@@ -54,7 +54,7 @@ scripts/azure/migrate-edc-to-v1.sh diff         # the DID cache is a meant diffe
 scripts/azure/trace-edc.sh check                # "agent in image", tracing=off
 ```
 
-Each `app` waits until its revision is healthy. The settings blocks replay what the apps run with, plus `EDC_DID_RESOLVER_CACHE_EXPIRY=3600000` on the control plane and the IdentityHub, and on the control plane the six NATS settings of "The waits between the steps" below, as `-D` in `JAVA_TOOL_OPTIONS`. A negotiation on the negotiate page must still reach `FINALIZED`. Rollback of one app: `scripts/azure/migrate-edc-to-v1.sh rollback <name>`.
+Each `app` waits until its revision is healthy. The settings blocks replay what the apps run with, plus `EDC_DID_RESOLVER_CACHE_EXPIRY=3600000` on the control plane and the IdentityHub, and on the control plane the four NATS settings of "The waits between the steps" below, as `-D` in `JAVA_TOOL_OPTIONS`. A negotiation on the negotiate page must still reach `FINALIZED`. Rollback of one app: `scripts/azure/migrate-edc-to-v1.sh rollback <name>`.
 
 ## 3. Collector and dashboard
 

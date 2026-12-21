@@ -77,14 +77,16 @@ cite that source next to the number before quoting it.
 Both are stored in the primary Neo4j instance with a persistent volume, and both
 carry `retainUntil`, set by the rule in section 2.
 
-**Backup schedule:** Daily snapshot to object storage (StackIT Object Storage or S3-compatible).
+**Backup schedule:** on Azure, a dump of the graph after each evening stop to a
+Blob Storage container (`scripts/azure/24-neo4j-backup.sh`, ADR-107, proposed).
 
-The schema requires an id on every access event:
+The schema makes the id of every access event unique (`neo4j/init-schema.cypher`).
+A property existence constraint (`IS NOT NULL`) needs Neo4j Enterprise, and the
+hub runs Community:
 
 ```cypher
-// Run once after schema initialisation
-CREATE CONSTRAINT transfer_event_immutable IF NOT EXISTS
-FOR (te:TransferEvent) REQUIRE te.eventId IS NOT NULL;
+CREATE CONSTRAINT transfer_event_id IF NOT EXISTS
+FOR (te:TransferEvent) REQUIRE te.eventId IS UNIQUE;
 ```
 
 **Retention enforcement:** `GET /api/admin/audit/retention` reports how many
@@ -108,7 +110,9 @@ records.
 
 Traefik is configured with `--accesslog=true --accesslog.format=json` in `docker-compose.jad.yml`.
 
-In production (StackIT SKE), pipe Traefik logs to a log aggregation service:
+Azure Container Apps runs no Traefik; the apps' logs go to the Log Analytics
+workspace, which keeps them 30 days (`scripts/azure/01-foundation.sh`). On a
+Kubernetes deployment, pipe Traefik logs to a log aggregation service:
 
 ```yaml
 # K8s log retention label, add to the Traefik Deployment

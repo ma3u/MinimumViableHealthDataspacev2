@@ -63,8 +63,8 @@ The top of the list has what belongs to looking at your reports: **Trends**,
 duplicates** when two reports look like the same one. The **+** button starts
 a scan, an import, or **Earlier measurements** entered by hand. The **⋯**
 button holds settings and your rights over your data, in three groups: _About
-you_ (profile, reference values), _Privacy and sharing_ (consents, analysis
-provider, privacy and safety) and _Your data_ (export, delete, and under
+you_ (profile, reference values), _Privacy and sharing_ (consents, health
+graph, export to your Mac, analysis provider, privacy and safety) and _Your data_ (export, delete, and under
 _Research and support_ the OMOP export and the diagnostics).
 
 ## Getting a report in

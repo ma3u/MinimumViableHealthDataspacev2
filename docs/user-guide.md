@@ -18,7 +18,7 @@ The platform demonstrates how European Health Data Space regulations translate i
 
 ## Static Demo vs Full Stack
 
-The [GitHub Pages demo](https://ma3u.github.io/MinimumViableHealthDataspacev2) runs as a static export with mock data. Features requiring the full JAD stack (19 services):
+The [GitHub Pages demo](https://ma3u.github.io/MinimumViableHealthDataspacev2) runs as a static export with mock data. Features requiring the full JAD stack (15 services):
 
 - **Keycloak SSO login** — static demo uses persona switcher
 - **Live Neo4j graph queries** — graph explorer uses pre-loaded mock data

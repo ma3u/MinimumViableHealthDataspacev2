@@ -17,7 +17,7 @@
    - [Step 6 — Data Transfer & Access](#step-6--data-transfer--access)
    - [Step 7 — Analytics & Compliance](#step-7--analytics--compliance)
    - [Step 8 — Trust Center & Pseudonym Resolution](#step-8--trust-center--pseudonym-resolution)
-4. [Cross-Border Federation (Art. 51)](#cross-border-federation-art-51)
+4. [Cross-Border Federation (Art. 75)](#cross-border-federation-art-75)
 5. [EHDS Regulation Mapping](#ehds-regulation-mapping)
 6. [E2E Test Summary](#e2e-test-summary)
 7. [Running the Full Journey](#running-the-full-journey)
@@ -30,16 +30,18 @@
 This document traces the complete EHDS secondary-use flow across **three
 user personas** interacting with the Health Dataspace v2 platform. Each
 step maps to EHDS Regulation articles, Dataspace Protocol (DSP 2025-1)
-states, and Decentralised Claims Protocol (DCP v1.0) operations.
+states, and Decentralised Claims Protocol (DCP v1.0) operations. Article
+numbers are those of Regulation (EU) 2025/327 as adopted
+([numbering key](ehds-article-numbering.md)).
 
 ### Personas
 
-| Persona          | User         | Role                   | Organisation            | DID                                   |
-| ---------------- | ------------ | ---------------------- | ----------------------- | ------------------------------------- |
-| Portal Admin     | `edcadmin`   | `EDC_ADMIN`            | Dataspace Operator      | _(system-level, no DID)_              |
-| Data Holder      | `clinicuser` | `EDC_USER_PARTICIPANT` | AlphaKlinik Berlin (DE) | `did:web:alpha-klinik.de:participant` |
-| Data User        | `researcher` | `EDC_USER_PARTICIPANT` | PharmaCo Research AG    | `did:web:pharmaco.de:research`        |
-| HDAB (Authority) | `regulator`  | `HDAB_AUTHORITY`       | MedReg DE               | `did:web:medreg.de:hdab`              |
+| Persona          | User         | Role                                  | Organisation            | DID                                   |
+| ---------------- | ------------ | ------------------------------------- | ----------------------- | ------------------------------------- |
+| Portal Admin     | `edcadmin`   | `EDC_ADMIN`                           | Dataspace Operator      | _(system-level, no DID)_              |
+| Data Holder      | `clinicuser` | `EDC_USER_PARTICIPANT`, `DATA_HOLDER` | AlphaKlinik Berlin (DE) | `did:web:alpha-klinik.de:participant` |
+| Data User        | `researcher` | `EDC_USER_PARTICIPANT`, `DATA_USER`   | PharmaCo Research AG    | `did:web:pharmaco.de:research`        |
+| HDAB (Authority) | `regulator`  | `HDAB_AUTHORITY`                      | MedReg DE               | `did:web:medreg.de:hdab`              |
 
 All passwords match the username (local dev only).
 
@@ -62,13 +64,13 @@ sequenceDiagram
     participant DU as Data User<br/>(researcher)
     participant HDAB as HDAB<br/>(regulator)
     participant KC as Keycloak
-    participant CP as EDC-V<br/>Control Plane
+    participant CP as EDC 1.0<br/>Control Plane
     participant DP as DCore<br/>Data Plane
     participant IH as Identity Hub
     participant NEO as Neo4j
     participant UI as UI<br/>(Next.js)
 
-    Note over OP,IH: Step 0 — Participant Onboarding (Art. 33, DCP §4)
+    Note over OP,IH: Step 0: Participant Onboarding (Art. 55, DCP §4)
     OP->>KC: Authenticate (OIDC)
     KC-->>OP: Access token (EDC_ADMIN)
     OP->>CP: Register participants (5×)
@@ -78,7 +80,7 @@ sequenceDiagram
     CP->>IH: Issue EHDSParticipantCredential
     CP-->>OP: Participants registered ✓
 
-    Note over DH,NEO: Step 1 — Create Metadata (Art. 45, HealthDCAT-AP 3.0)
+    Note over DH,NEO: Step 1: Create Metadata (Art. 77, HealthDCAT-AP)
     DH->>KC: Authenticate (OIDC)
     KC-->>DH: Access token (EDC_USER_PARTICIPANT)
     DH->>UI: Navigate to /data/share
@@ -87,14 +89,14 @@ sequenceDiagram
     NEO-->>CP: Dataset ID
     CP-->>DH: Asset registered ✓
 
-    Note over DH,CP: Step 2 — Publish with Policies (Art. 46, ODRL 2.2)
+    Note over DH,CP: Step 2: Publish with Policies (Art. 68, ODRL 2.2)
     DH->>CP: Create ODRL access policy
     DH->>CP: Create ODRL usage policy
     DH->>CP: Create contract definition (asset + policies)
     CP-->>DH: Catalog offering published ✓
 
-    Note over DU,NEO: Step 3 — Discover Assets (Art. 47, DSP §5 Catalog)
-    DU->>UI: Browse /catalog (public)
+    Note over DU,NEO: Step 3: Discover Assets (Art. 67, DSP §5 Catalog)
+    DU->>UI: Browse /catalog (signed in)
     UI->>CP: GET /api/catalog
     CP-->>UI: HealthDCAT-AP dataset list
     DU->>UI: Explore /graph (5-layer model)
@@ -102,7 +104,7 @@ sequenceDiagram
     NEO-->>UI: Nodes & relationships
     DU->>UI: Search /data/discover (federated)
 
-    Note over DU,CP: Step 4 — Request Access (Art. 48, DSP §7.1 Negotiation)
+    Note over DU,CP: Step 4: Request Access (Art. 68, DSP §7.1 Negotiation)
     DU->>KC: Authenticate (OIDC)
     KC-->>DU: Access token (EDC_USER_PARTICIPANT)
     DU->>UI: Navigate to /negotiate
@@ -111,20 +113,23 @@ sequenceDiagram
     DU->>CP: POST ContractRequestMessage
     CP-->>DU: State: REQUESTED
 
-    Note over DH,HDAB: Step 5 — Negotiation & Approval (Art. 49, DSP §7.1)
+    Note over DH,HDAB: Step 5: Negotiation & Approval (Art. 68, DSP §7.1)
     CP->>DH: Notify: new request
     DH->>CP: ContractOfferMessage
     CP-->>DU: State: OFFERED
-    DU->>CP: ContractAcceptMessage
-    CP-->>CP: State: ACCEPTED → AGREED
-    CP->>HDAB: Request HDAB verification (Art. 49)
-    HDAB->>CP: Verify compliance (Art. 53 purpose)
-    CP-->>CP: State: VERIFIED
-    CP->>DU: ContractAgreementMessage
-    CP-->>DU: State: FINALIZED (contractAgreementId)
+    DU->>CP: ContractNegotiationEventMessage (accepted)
+    CP-->>DU: State: ACCEPTED
+    CP->>DU: ContractAgreementMessage (contractAgreementId)
+    CP-->>DU: State: AGREED
+    DU->>CP: ContractAgreementVerificationMessage
+    CP-->>DU: State: VERIFIED
+    CP->>DU: ContractNegotiationEventMessage (finalized)
+    CP-->>DU: State: FINALIZED
     Note right of CP: Rejected → TERMINATED
+    HDAB->>UI: Data permit on the access application (Art. 68, Art. 53 purpose)
+    Note right of HDAB: No permit, no transfer (Art. 61(1))
 
-    Note over DU,NEO: Step 6 — Data Transfer (Art. 50, DSP §8 Transfer)
+    Note over DU,NEO: Step 6: Data Transfer (Art. 73, DSP §8 Transfer)
     DU->>UI: Navigate to /data/transfer
     DU->>CP: TransferRequestMessage (agreementId)
     CP-->>DU: State: REQUESTED
@@ -136,7 +141,7 @@ sequenceDiagram
     CP-->>DU: State: COMPLETED
     CP->>NEO: Log audit event
 
-    Note over DU,NEO: Step 7 — Analytics & Compliance (Art. 52–53)
+    Note over DU,NEO: Step 7: Analytics & Compliance (Art. 53, 62)
     DU->>UI: View /analytics (OMOP cohort stats)
     UI->>NEO: GET /api/analytics
     NEO-->>UI: Aggregated results
@@ -159,7 +164,7 @@ sequenceDiagram
 | Field          | Value                                             |
 | -------------- | ------------------------------------------------- |
 | **Actor**      | Operator (`edcadmin`)                             |
-| **EHDS Ref**   | Art. 33 — Health Data Access Body                 |
+| **EHDS Ref**   | Art. 55: Health Data Access Body                  |
 | **DCP Ref**    | DCP §4 — Participant Registration                 |
 | **UI Page**    | `/onboarding`                                     |
 | **API Routes** | `POST /api/participants`, `GET /api/participants` |
@@ -195,8 +200,8 @@ sequenceDiagram
 | Field          | Value                                  |
 | -------------- | -------------------------------------- |
 | **Actor**      | Data Holder (`clinicuser`)             |
-| **EHDS Ref**   | Art. 45 — Dataset Description          |
-| **Standard**   | HealthDCAT-AP 3.0 metadata profile     |
+| **EHDS Ref**   | Art. 77: Dataset Description           |
+| **Standard**   | HealthDCAT-AP Release 8 (ADR-063)      |
 | **UI Page**    | `/data/share` (Create tab)             |
 | **API Routes** | `POST /api/assets`, `GET /api/catalog` |
 
@@ -245,7 +250,7 @@ sequenceDiagram
 | Field          | Value                                         |
 | -------------- | --------------------------------------------- |
 | **Actor**      | Data Holder (`clinicuser`)                    |
-| **EHDS Ref**   | Art. 46 — Data Permit Conditions              |
+| **EHDS Ref**   | Art. 68: Data Permit Conditions               |
 | **Standard**   | ODRL 2.2 (Open Digital Rights Language)       |
 | **UI Page**    | `/admin/policies`                             |
 | **API Routes** | `GET /api/admin/policies`, `POST /api/assets` |
@@ -280,21 +285,21 @@ sequenceDiagram
 | Field          | Value                                  |
 | -------------- | -------------------------------------- |
 | **Actor**      | Data User (`researcher`)               |
-| **EHDS Ref**   | Art. 47 — Data Access Application      |
+| **EHDS Ref**   | Art. 67: Data Access Application       |
 | **DSP Ref**    | DSP §5 — Catalog Protocol              |
 | **UI Pages**   | `/catalog`, `/data/discover`, `/graph` |
 | **API Routes** | `GET /api/catalog`, `GET /api/graph`   |
 
 **Flow:**
 
-1. Data User browses the public catalog at `/catalog`:
+1. Data User browses the catalog at `/catalog` (it needs a session since #404, ADR-044):
    - Searches by dataset type, publisher, or keyword
    - Expands dataset cards to see HealthDCAT-AP metadata
    - Filters by clinical trial phase, FHIR resource type, etc.
 2. Uses `/data/discover` (authenticated) to access federated search across
    multiple catalogs.
 3. Explores the knowledge graph at `/graph` to see the 5-layer model:
-   - Layer 1: Marketplace (DataProduct, ContractOffer)
+   - Layer 1: Marketplace (DataProduct, Contract)
    - Layer 2: HealthDCAT-AP (HealthDataset, Distribution)
    - Layer 3: FHIR R4 (Patient, Encounter, Condition, Observation)
    - Layer 4: OMOP CDM (Person, VisitOccurrence, Measurement)
@@ -325,7 +330,7 @@ sequenceDiagram
 | Field          | Value                                                         |
 | -------------- | ------------------------------------------------------------- |
 | **Actor**      | Data User (`researcher`)                                      |
-| **EHDS Ref**   | Art. 48 — Data Permit                                         |
+| **EHDS Ref**   | Art. 68: Data Permit                                          |
 | **DSP Ref**    | DSP §7.1 — Contract Negotiation Protocol                      |
 | **UI Page**    | `/negotiate`                                                  |
 | **API Routes** | `GET /api/tasks`, `POST /api/negotiations`, `GET /api/assets` |
@@ -375,7 +380,7 @@ sequenceDiagram
 | Field          | Value                                                                    |
 | -------------- | ------------------------------------------------------------------------ |
 | **Actors**     | Data User (`researcher`), Data Holder (`clinicuser`), HDAB (`regulator`) |
-| **EHDS Ref**   | Art. 49 — HDAB decision on data permit                                   |
+| **EHDS Ref**   | Art. 68: HDAB decision on data permit                                    |
 | **DSP Ref**    | DSP §7.1 — Contract Negotiation lifecycle                                |
 | **UI Pages**   | `/negotiate`, `/admin/policies`, `/compliance`                           |
 | **API Routes** | `GET /api/negotiations`, `GET /api/tasks`                                |
@@ -384,13 +389,18 @@ sequenceDiagram
 
 1. **Data User** receives the OFFERED state → reviews contract terms.
 2. **Data Holder** verifies the requestor's credentials and purpose.
-3. **HDAB (MedReg)** reviews the data permit application against
-   EHDS Art. 49 criteria:
+3. **HDAB (MedReg)** reviews the data access application against the
+   Art. 68(1) criteria and issues or refuses the data permit:
+
    - Purpose limitation (Art. 53 secondary-use categories)
    - Data minimisation
    - Temporal restriction
-   - Geographic scope (cross-border rules per Art. 51)
-4. On approval, the negotiation transitions: ACCEPTED → AGREED →
+   - Geographic scope (cross-border rules per Art. 75)
+
+   The permit is decided outside the DSP negotiation. Without it,
+   `POST /api/transfers` refuses the transfer (Art. 61(1)).
+
+4. The negotiation transitions: ACCEPTED → AGREED →
    VERIFIED → **FINALIZED**.
 5. A `contractAgreementId` is issued on finalisation.
 6. Rejected requests transition to **TERMINATED** with reason.
@@ -403,8 +413,8 @@ sequenceDiagram
 | `OFFERED`    | Data Holder | Responds with contract offer    |
 | `ACCEPTED`   | Data User   | Accepts the offer terms         |
 | `AGREED`     | Both        | Mutual agreement recorded       |
-| `VERIFIED`   | HDAB        | Authority verifies compliance   |
-| `FINALIZED`  | System      | Contract agreement issued       |
+| `VERIFIED`   | Data User   | Verifies the agreement          |
+| `FINALIZED`  | Data Holder | Contract agreement in force     |
 | `TERMINATED` | Any party   | Negotiation rejected or expired |
 
 ---
@@ -414,7 +424,7 @@ sequenceDiagram
 | Field          | Value                                                          |
 | -------------- | -------------------------------------------------------------- |
 | **Actor**      | Data User (`researcher`)                                       |
-| **EHDS Ref**   | Art. 50 — Secure Processing Environment                        |
+| **EHDS Ref**   | Art. 73: Secure Processing Environment                         |
 | **DSP Ref**    | DSP §8 — Transfer Process Protocol                             |
 | **UI Pages**   | `/data/transfer`, `/data/share`, `/graph`                      |
 | **API Routes** | `GET /api/tasks`, `GET /api/transfers`, `GET /api/admin/audit` |
@@ -464,7 +474,7 @@ sequenceDiagram
 | Field          | Value                                                                              |
 | -------------- | ---------------------------------------------------------------------------------- |
 | **Actor**      | Data User (`researcher`), HDAB (`regulator`)                                       |
-| **EHDS Ref**   | Art. 52 — Fees & cost recovery; Art. 53 — Secondary-use categories                 |
+| **EHDS Ref**   | Art. 62: Fees & cost recovery; Art. 53: Secondary-use categories                   |
 | **UI Pages**   | `/analytics`, `/patient`, `/compliance`, `/eehrxf`                                 |
 | **API Routes** | `GET /api/analytics`, `GET /api/patient`, `GET /api/compliance`, `GET /api/eehrxf` |
 
@@ -480,7 +490,7 @@ sequenceDiagram
 3. **HDAB** reviews compliance at `/compliance`:
    - Credential chain verification
    - Policy enforcement audit
-   - Cross-border transfer compliance (Art. 51)
+   - Cross-border transfer compliance (Art. 75)
 4. Both review EEHRxF profile alignment at `/eehrxf`:
    - Coverage scores for 6 EHDS priority categories
    - Gap analysis against HL7 Europe Implementation Guides
@@ -525,10 +535,10 @@ sequenceDiagram
 | Field        | Value                                                                    |
 | ------------ | ------------------------------------------------------------------------ |
 | **Actors**   | HDAB (`regulator`), Data Holder (`clinicuser`), Data User (`researcher`) |
-| **EHDS Ref** | Art. 50 — Secure Processing Environment; Art. 51 — Cross-Border          |
+| **EHDS Ref** | Art. 73: Secure Processing Environment; Art. 75: Cross-Border            |
 | **Concept**  | Federated pseudonym resolution under HDAB governance                     |
 | **UI Pages** | `/compliance`, `/graph`                                                  |
-| **Status**   | 🔲 Planned                                                               |
+| **Status**   | ✅ Done 2026-03-26 (Phase 18, #1)                                        |
 
 **Context — Why a Trust Center?**
 
@@ -592,16 +602,16 @@ resolution protocol with their brokerage service.
 | Trust Center collusion       | Stateless or key-split design; audit trail |
 | Pseudonym reversal           | One-way mapping; revocable by HDAB         |
 
-**Graph Model (planned):**
+**Graph Model (`neo4j/seed-trust-center.cypher`):**
 
 ```cypher
 (:TrustCenter {name, operatedBy, status})
   -[:GOVERNED_BY]->(:HDABApproval)
   -[:RESOLVES_PSEUDONYMS_FOR]->(:HealthDataset)
 
-(:ResearchPseudonym {rpsn})
-  -[:LINKED_FROM]->(:ProviderPseudonym {psn, provider})
-  -[:USED_IN]->(:SPESession {attestation, approvedCode})
+(:ResearchPseudonym {rpsnId})
+  -[:LINKED_FROM]->(:ProviderPseudonym {psnId, providerId})
+  -[:USED_IN]->(:SPESession {attestation, approvedCodeHash})
 ```
 
 **Implementation Notes:**
@@ -618,7 +628,7 @@ resolution protocol with their brokerage service.
 
 ---
 
-## Cross-Border Federation (Art. 51)
+## Cross-Border Federation (Art. 75)
 
 The journey supports cross-border data exchange with participants in
 multiple EU member states:
@@ -644,18 +654,18 @@ Cross-border negotiations require:
 
 ## EHDS Regulation Mapping
 
-| Article | Title                    | Journey Step | Implementation Status                              |
-| ------- | ------------------------ | ------------ | -------------------------------------------------- |
-| Art. 33 | Health Data Access Body  | Step 0       | ✅ Implemented                                     |
-| Art. 45 | Dataset Description      | Step 1       | ✅ Implemented                                     |
-| Art. 46 | Data Permit Conditions   | Step 2       | ✅ Implemented                                     |
-| Art. 47 | Data Access Application  | Step 3       | ✅ Implemented                                     |
-| Art. 48 | Data Permit              | Step 4       | ✅ Implemented                                     |
-| Art. 49 | HDAB Decision            | Step 5       | ✅ Implemented                                     |
-| Art. 50 | Secure Processing Env    | Step 6, 8    | ⚠️ Partial (mock SPE; Trust Center planned)        |
-| Art. 51 | Cross-Border Exchange    | Step 6–8     | ✅ Implemented (Trust Center cross-border planned) |
-| Art. 52 | Fees & Cost Recovery     | Step 7       | ⚠️ Not yet modelled                                |
-| Art. 53 | Secondary-Use Categories | Step 1, 7    | ✅ Implemented                                     |
+| Article | Title                    | Journey Step | Implementation Status                                                                             |
+| ------- | ------------------------ | ------------ | ------------------------------------------------------------------------------------------------- |
+| Art. 55 | Health Data Access Body  | Step 0       | ✅ Implemented                                                                                    |
+| Art. 77 | Dataset Description      | Step 1       | ✅ Implemented                                                                                    |
+| Art. 68 | Data Permit Conditions   | Step 2       | ✅ Implemented                                                                                    |
+| Art. 67 | Data Access Application  | Step 3       | ✅ Implemented                                                                                    |
+| Art. 68 | Data Permit              | Step 4       | ✅ Implemented                                                                                    |
+| Art. 68 | HDAB Decision            | Step 5       | ✅ Implemented                                                                                    |
+| Art. 73 | Secure Processing Env    | Step 6, 8    | ⚠️ Partial (SPE workspaces on confidential containers, ADR-069; Trust Center done 2026-03-26, #1) |
+| Art. 75 | Cross-Border Exchange    | Step 6–8     | ✅ Implemented (Trust Center cross-border done 2026-03-26, #1)                                    |
+| Art. 62 | Fees & Cost Recovery     | Step 7       | ✅ Modelled 2026-09-25 (#206, PR #298; `ui/src/lib/fees.ts`)                                      |
+| Art. 53 | Secondary-Use Categories | Step 1, 7    | ✅ Implemented                                                                                    |
 
 ---
 
@@ -737,5 +747,5 @@ open playwright-report/index.html
 
 ---
 
-_Updated: 2025-07-25 — 166 E2E tests, 1492 unit tests, 12 user journey
+_Updated 2026-03-23: 166 E2E tests, 1492 unit tests, 12 user journey
 specs, Step 8 Trust Center planned_

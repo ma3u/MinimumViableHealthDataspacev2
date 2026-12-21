@@ -9,22 +9,22 @@
   "docs": {
     "ehds/regulation-implementation": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Was der Integrations-Hub von der EHDS-Verordnung umsetzt",
         "summary": "Was der Integrations-Hub von der Verordnung (EU) 2025/327 umsetzt, Artikel für Artikel: der Stand, die Seite, Route oder Datei, die es leistet, der Test, der es zeigt, und die Lücke mit ihrem Issue."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Ce que le hub d’intégration met en œuvre du règlement EEDS",
         "summary": "Ce que le hub d’intégration met en œuvre du règlement (UE) 2025/327, article par article : l’état, la page, la route ou le fichier qui le réalise, le test qui le montre et la lacune avec son ticket."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Wat de integratiehub van de EHDS-verordening implementeert",
         "summary": "Wat de integratiehub van Verordening (EU) 2025/327 uitvoert, artikel voor artikel: de status, de pagina, route of het bestand dat het doet, de test die het aantoont en het gat met zijn issue."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Qué aplica el hub de integración del Reglamento del EEDS",
         "summary": "Lo que el hub de integración aplica del Reglamento (UE) 2025/327, artículo por artículo: el estado, la página, ruta o archivo que lo hace, la prueba que lo demuestra y la carencia con su incidencia."
       }
@@ -97,22 +97,22 @@
     },
     "operations/operational-guideline": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Betriebsleitfaden: Betrieb des Hubs und von Klarbefund nach dem EHDS und den BSI-Standards",
         "summary": "Wie man den Hub und Klarbefund wirklich betreibt: welche EHDS-Rolle (Verordnung (EU) 2025/327) welchen Teil betreibt, was BSI C5, IT-Grundschutz, TR-02102 und TR-03161 von jedem Teil verlangen, die Fristen bei Vorfällen, die Aufbewahrung und die Go-live-Checkliste je Rolle."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Guide d’exploitation : héberger le hub et Klarbefund dans le cadre de l’EEDS et des normes du BSI",
         "summary": "Comment exploiter réellement le hub et Klarbefund : quel rôle de l’EEDS (règlement (UE) 2025/327) exploite quelle partie, ce que BSI C5, IT-Grundschutz, TR-02102 et TR-03161 exigent de chaque partie, les délais en cas d’incident, la conservation et la liste de contrôle de mise en production par rôle."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Operationele richtlijn: de hub en Klarbefund hosten onder de EHDS en de BSI-normen",
         "summary": "Hoe u de hub en Klarbefund echt host: welke EHDS-rol (Verordening (EU) 2025/327) welk deel beheert, wat BSI C5, IT-Grundschutz, TR-02102 en TR-03161 van elk deel vragen, de termijnen bij incidenten, de bewaring en de go-livechecklist per rol."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Guía operativa: alojar el hub y Klarbefund conforme al EEDS y a las normas del BSI",
         "summary": "Cómo alojar de verdad el hub y Klarbefund: qué rol del EEDS (Reglamento (UE) 2025/327) opera cada parte, qué exigen BSI C5, IT-Grundschutz, TR-02102 y TR-03161 a cada parte, los plazos ante incidentes, la conservación y la lista de comprobación de puesta en producción por rol."
       }
@@ -185,22 +185,22 @@
     },
     "developer/sdlc": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Software Development Life Cycle (SDLC)",
         "summary": "Wie eine Änderung den Live-Hub erreicht: Discussions und Issues, Branches und Pull Requests, jeder pre-commit- und pre-push-Hook mit seiner Behebung, das PR Gate und die übrigen Workflows, die Deployments nach Azure und auf GitHub Pages, Releases, wie Sie von außen beitragen und wie Sie einen SDLC für ein DevSecOps- und KI-Projekt festlegen, mit den Werkzeugen für jede Phase."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Cycle de vie du développement logiciel (SDLC)",
         "summary": "Comment une modification atteint le hub en production : discussions et tickets, branches et pull requests, chaque hook pre-commit et pre-push avec sa correction, le PR Gate et les autres workflows, les déploiements vers Azure et GitHub Pages, les versions publiées, la manière de contribuer de l’extérieur, et comment définir un SDLC pour un projet DevSecOps et IA, avec les outils de chaque étape."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Software Development Life Cycle (SDLC)",
         "summary": "Hoe een wijziging de live hub bereikt: discussies en issues, branches en pull requests, elke pre-commit- en pre-push-hook met de oplossing ervan, de PR Gate en de andere workflows, de deploys naar Azure en GitHub Pages, releases, hoe u van buitenaf bijdraagt, en hoe u een SDLC definieert voor een DevSecOps- en AI-project, met de tools voor elke fase."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Ciclo de vida del desarrollo de software (SDLC)",
         "summary": "Cómo llega un cambio al hub en vivo: debates e incidencias, ramas y pull requests, cada hook de pre-commit y pre-push con su solución, el PR Gate y los demás flujos de trabajo, los despliegues en Azure y GitHub Pages, las versiones, cómo contribuir desde fuera y cómo definir un SDLC para un proyecto de DevSecOps e IA, con las herramientas de cada etapa."
       }
@@ -339,44 +339,44 @@
     },
     "security/klarbefund-self-assessment": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: Selbstbewertung",
         "summary": "Datenschutz (DSGVO), BSI TR-03161 Ziel für Ziel, die Kennzeichnung nach der KI-Verordnung und der MDR-Status der App, jede Zeile mit Verweis auf den Code oder Test, der sie belegt."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund : auto-évaluation",
         "summary": "Protection des données (RGPD), BSI TR-03161 objectif par objectif, l’étiquette au titre du règlement sur l’IA et le statut MDR de l’app, chaque ligne renvoyant au code ou au test qui la prouve."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: zelfbeoordeling",
         "summary": "Gegevensbescherming (AVG), BSI TR-03161 doel voor doel, het label volgens de AI-verordening en de MDR-status van de app, elke regel met een verwijzing naar de code of test die het aantoont."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: autoevaluación",
         "summary": "Protección de datos (RGPD), BSI TR-03161 objetivo por objetivo, la etiqueta del Reglamento de IA y el estado MDR de la app, cada línea remitiendo al código o la prueba que lo demuestra."
       }
     },
     "security/klarbefund-evidence": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: Belege",
         "summary": "Der Genauigkeits-Benchmark, die Paritätsprüfung des Wörterbuchs, das Laufprotokoll und was noch fehlt."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund : preuves",
         "summary": "Le banc d’essai de précision, le contrôle de parité du dictionnaire, le journal d’exécution et ce qui manque encore."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: bewijs",
         "summary": "De nauwkeurigheidsbenchmark, de pariteitscontrole van het woordenboek, het runverslag en wat nog ontbreekt."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: pruebas",
         "summary": "La prueba de precisión, la comprobación de paridad del diccionario, el registro de ejecución y lo que aún falta."
       }
@@ -405,44 +405,44 @@
     },
     "security/klarbefund-run-on-mac": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: die Nachweise auf einem Mac erzeugen",
         "summary": "Wie man jede Zahl aus den Belegen auf einem Mac mit Xcode nachvollzieht."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund : produire les preuves sur un Mac",
         "summary": "Comment reproduire chaque chiffre des preuves sur un Mac avec Xcode."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: het bewijs op een Mac genereren",
         "summary": "Hoe u elk getal uit het bewijs op een Mac met Xcode reproduceert."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Klarbefund: generar la evidencia en un Mac",
         "summary": "Cómo reproducir cada cifra de las evidencias en un Mac con Xcode."
       }
     },
     "security/bsi-c5-gap-analysis": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "BSI-C5-Lückenanalyse: EHDS Integration Hub",
         "summary": "Der Hub gegen den Kriterienkatalog BSI C5:2020, gemessen an den Sicherheitsmaßnahmen und Audits der sicheren Verarbeitungsumgebung nach Art. 73 EHDS."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Analyse des écarts BSI C5 : hub d’intégration EEDS",
         "summary": "Le hub face au catalogue de critères BSI C5:2020, mesuré aux mesures de sécurité et aux audits de l’environnement de traitement sécurisé de l’article 73 de l’EEDS."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "BSI C5-gapanalyse: EHDS-integratiehub",
         "summary": "De hub tegen de criteriacatalogus BSI C5:2020, gemeten aan de beveiligingsmaatregelen en audits van de beveiligde verwerkingsomgeving van art. 73 EHDS."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Análisis de brechas BSI C5: hub de integración EEDS",
         "summary": "El hub frente al catálogo de criterios BSI C5:2020, medido con las medidas de seguridad y las auditorías del entorno de tratamiento seguro del art. 73 del EEDS."
       }

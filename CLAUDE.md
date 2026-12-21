@@ -42,7 +42,7 @@ services/neo4j-proxy/   — Express FHIR/OMOP/NLQ/federated bridge (port 9090)
 services/catalog-crawler|catalog-enricher — federated discovery pipeline (issue #8)
 neo4j/                  — init-schema.cypher + seed cyphers (idempotent MERGE only)
 jad/                    — JAD stack seeds, keycloak-realm.json
-scripts/azure/          — numbered deploy phases 01–10 + env.sh
+scripts/azure/          — numbered deploy phases 01–24 + env.sh
 docs/                   — see "Knowledge & planning" below
 ```
 
@@ -62,7 +62,7 @@ docs/                   — see "Knowledge & planning" below
    `health-dataspace-vault-unseal` reported `ready`; see `docs/gotchas.md` (2026-09-26).
    On Azure, `mvhd-vault` stores in the `vault` database on the Flexible Server with a
    `vault-unseal` sidecar (ADR-046, `scripts/azure/14-vault-on-postgres.sh`); never `-dev`.
-2. **JAD seed phases 1–7 are strictly ordered** — FHIR before OMOP (phase 4 needs phase 3).
+2. **JAD seed phases 1–7 are strictly ordered**: each needs the one before (phase 5 negotiates for the assets of phase 4).
 3. **Static export disables API routes** — CI renames `src/app/api/`; guard with
    `NEXT_PUBLIC_STATIC_EXPORT` and mirror every route in `ui/public/mock/*.json`.
 4. **Pre-commit Prettier reformats staged files** — `git add` again and retry the commit;
@@ -88,7 +88,7 @@ docs/                   — see "Knowledge & planning" below
 - `docs/knowledge/index.md` — OKF v0.2 concept bundle: services, data models, APIs, runbooks.
 - `docs/planning/index.md` — work items in `done/ · current/ · future/`; roadmap detail in
   `docs/planning/roadmap-phases-*.md`; issue table in `docs/planning-health-dataspace-v2.md`.
-- `docs/ADRs/` — canonical ADR corpus (ADR-001 onwards, 051 reserved by #475, statuses in the ADR table of `docs/planning-health-dataspace-v2.md`). `docs/adr/0000-template.md` is the
+- `docs/ADRs/`: canonical ADR corpus (ADR-001 to ADR-114, 051 reserved by #475 and 113 by #1432, statuses in the ADR table of `docs/planning-health-dataspace-v2.md`). `docs/adr/0000-template.md` is the
   Nygard template for new ones; never edit an accepted ADR — supersede it.
 - Before significant changes: check ADRs + planning index + `gh issue list`. Keep any
   routinely-loaded doc under ~15K tokens (ADR-026) — index stays small, detail in archives.

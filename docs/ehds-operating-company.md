@@ -343,15 +343,15 @@ publishes a credible national blueprint first will find it widely copied.
 The claim at the end of the demo is narrow and true: the operating model above is
 not a slide, it is the thing the audience has just watched.
 
-| Operating-company function        | What it maps to here                                                          |
-| --------------------------------- | ----------------------------------------------------------------------------- |
-| Onboarding services               | `/onboarding`, `/credentials` (`did:web`, verifiable credentials, DCP)        |
-| National dataset catalogue        | `/catalog`, HealthDCAT-AP over the 5-layer graph, `/data/discover` federated  |
-| Permit register and public view   | `/compliance`, `/admin/audit`, `HDABApproval` nodes with cross-border permits |
-| Holder data provision             | `/data/share`, `/data/transfer`, FHIR R4 extraction                           |
-| Secure processing                 | `/analytics`, `/query`, OMOP aggregates, `SPESession` and ADR-037             |
-| Cross-border coordination         | Two access bodies in the seed, a coordination link and a cross-border permit  |
-| Incident and enforcement evidence | Audit trail, transfer events, ODRL policy evaluation on every access          |
+| Operating-company function        | What it maps to here                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------- |
+| Onboarding services               | `/onboarding`, `/credentials` (`did:web`, verifiable credentials, DCP)                    |
+| National dataset catalogue        | `/catalog`, HealthDCAT-AP over the 5-layer graph, `/data/discover` federated              |
+| Permit register and public view   | `/permits`, `/compliance`, `/admin/audit`, `HDABApproval` nodes with cross-border permits |
+| Holder data provision             | `/data/share`, `/data/transfer`, FHIR R4 extraction                                       |
+| Secure processing                 | `/analytics`, `/query`, OMOP aggregates, `SPESession` and ADR-037                         |
+| Cross-border coordination         | Two access bodies in the seed, a coordination link and a cross-border permit              |
+| Incident and enforcement evidence | Audit trail, transfer events, ODRL policy evaluation on every access                      |
 
 What it does not show, and should not be claimed: real confidential computing
 (phase 1 of ADR-037 is deliberately labelled `simulated: true` in the UI), and a

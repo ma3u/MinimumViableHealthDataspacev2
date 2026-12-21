@@ -2,7 +2,7 @@
 type: datamodel
 title: DSP contract chain (L1)
 description: The dataspace-protocol trust chain from offer to auditable transfer.
-resource: .claude/rules/api-conventions.md (DSP contract chain)
+resource: .claude/rules/api-conventions.md (DSP contract chain), neo4j/register-dsp-marketplace.cypher, neo4j/seed-transfer-events.cypher
 tags: [dsp, odrl, L1, audit]
 generated: { by: claude-code/fable-5, at: 2026-07-15T15:30:23Z }
 verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
@@ -11,9 +11,9 @@ status: stable
 
 ```
 (:Participant)-[:OFFERS]->(:DataProduct)-[:GOVERNED_BY]->(:OdrlPolicy)
-(:DataProduct)-[:SUBJECT_TO]->(:HDABApproval)
-(:Contract {contractId, status, signedAt})-[:COVERS]->(:DataProduct)
-(:TransferEvent {transferId, timestamp, senderDid, receiverDid})-[:UNDER]->(:Contract)
+(:HDABApproval)-[:APPROVED]->(:Contract)
+(:Contract {contractId, status, agreementDate, validUntil})-[:GOVERNS]->(:DataProduct)
+(:TransferEvent {eventId, timestamp, consumerDid, providerDid, contractId})-[:UNDER]->(:Contract)
 ```
 
 `TransferEvent` and `QueryAuditEvent` are append-only (compliance-layer skill).

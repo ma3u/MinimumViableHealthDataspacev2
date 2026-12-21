@@ -11,10 +11,11 @@ status: stable
 
 ```
 (:OMOPPerson {personId, genderConceptId, yearOfBirth})
-  -[:HAS_CONDITION_OCCURRENCE]-> (:OMOPConditionOccurrence {conditionConceptId, startDate})
+  -[:HAS_CONDITION_OCCURRENCE]-> (:OMOPConditionOccurrence {conditionConceptId, conditionStartDate})
   -[:HAS_MEASUREMENT]->          (:OMOPMeasurement {measurementConceptId, valueAsNumber, unit})
-  -[:HAS_DRUG_EXPOSURE]->        (:OMOPDrugExposure {drugConceptId, startDate})
+  -[:HAS_DRUG_EXPOSURE]->        (:OMOPDrugExposure {drugConceptId, drugExposureStart})
 ```
 
-Derived from [fhir-r4-nodes](fhir-r4-nodes.md) in JAD seed phase 4 (strict
-ordering — FHIR must exist first). Cohort stats via neo4j-proxy `/omop/cohort`.
+Derived from [fhir-r4-nodes](fhir-r4-nodes.md) by
+`neo4j/fhir-to-omop-transform.cypher`, which `neo4j/seed.sh` runs after the FHIR
+load (FHIR must exist first); each FHIR node links to its OMOP node by `MAPPED_TO`. Cohort stats via neo4j-proxy `/omop/cohort`.

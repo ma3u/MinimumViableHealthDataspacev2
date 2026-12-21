@@ -187,7 +187,7 @@ Each group has three containers, built from
   in-memory volume `loader-tls` only ([ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md)). Neo4j's JVM
   refuses a certificate whose extendedKeyUsage is `serverAuth` only, so a
   workspace's own certificate cannot pass as a client.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L158) and 4 GiB, store in the
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1.5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L166) and 4 GiB, store in the
   `emptyDir` volume `neo4j-data`, Bolt with TLS required, HTTP off. Neo4j is
   **not a long-lived store**: it holds the data only in memory and on
   ephemeral storage inside the TEE. There is one workspace per data holder,
@@ -229,7 +229,7 @@ a database or Trustee did not answer.
    (or [`/api/nlq`](../../ui/src/app/api/nlq/route.ts) with `federated: true`).
 2. **Cold start** ([ADR-072](../ADRs/ADR-072-spe-workspaces-start-on-demand.md)).
    The workspaces are stopped by default to save cost. A federated query by
-   `EDC_ADMIN`, `HDAB_AUTHORITY` or `DATA_USER` starts them; until they are up
+   `EDC_ADMIN`, `HDAB_AUTHORITY` or `DATA_USER` starts them, and so does a sign-in with one of those roles ([ADR-108](../ADRs/ADR-108-spe-workspaces-start-at-sign-in.md)); until they are up
    the answer is **503** with `state` `starting` or `stopped`,
    `etaSeconds` (240 from stopped) and a [`Retry-After`](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3) header. Measured: the
    key arrives after about a minute, the data is loaded after about three,
@@ -256,7 +256,7 @@ federationQueryId, cypherSha256, permitId, at}`, and no answer if it
    refusals are [`packages/query-rules`](../../packages/query-rules), the
    code the proxy builds from too, so the two cannot drift apart.
 5. **Again in the coordinator, as a second line.** Groups smaller than k are
-   dropped and cells below k become `<k`, with k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L138),
+   dropped and cells below k become `<k`, with k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L150),
    [`k-anonymity.ts`](../../packages/query-rules/src/k-anonymity.ts));
    opted-out patients are excluded
    ([`opt-out.ts`](../../packages/query-rules/src/opt-out.ts)); totals across
@@ -407,8 +407,8 @@ second workspace for it; ADR-101 makes that the exception.
 - **Trust remains in AMD and in Microsoft's utility VM.** Microsoft's
   endorsement of the utility VM's measurement is compared by the operator,
   but its [COSE](https://datatracker.ietf.org/doc/html/rfc9052) signature is not verified cryptographically yet.
-- **[ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md) is proposed.** The TCB minimum and its tests are on `main`
-  ([#836](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/836)); the ADR says it is not applied on Azure yet.
+- **[ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md) is accepted, not yet applied on Azure.** The TCB minimum and its tests are on `main`
+  ([#836](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/836)).
 - **AKS is not an option today.** The tenant policy refused it
   (`RequestDisallowedByPolicy`); an exemption is requested. AKS confidential
   containers were also being [retired by Microsoft](https://github.com/Azure/AKS/issues/3781) ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision)).
@@ -430,7 +430,7 @@ Issues: [#774](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/774
 | [ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md) | CNCF Confidential Containers, a Trustee the access body runs, Neo4j loaded per permit   | Accepted; decision 3 superseded by ADR-101 |
 | [ADR-069](../ADRs/ADR-069-two-spe-workspaces-as-aci-confidential-containers.md)                   | Two workspaces as ACI confidential containers; the policy hash is HOST_DATA             | Accepted (2026-11-02)                      |
 | [ADR-072](../ADRs/ADR-072-spe-workspaces-start-on-demand.md)                                      | Stopped by default, started by a federated query, stopped after 30 idle minutes         | Accepted (2026-11-02)                      |
-| [ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md)                                 | The SEV-SNP TCB is checked against a minimum per component                              | Proposed                                   |
+| [ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md)                                 | The SEV-SNP TCB is checked against a minimum per component                              | Accepted (2026-11-24)                      |
 | [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)           | The proxy coordinates a federation of attested workspaces                               | Accepted (2026-11-25)                      |
 | [ADR-101](../ADRs/ADR-101-zero-trust-access-in-place-not-a-copy-per-permit.md)                    | Zero trust, one workspace per holder, a permit as a governed view and a key, not a copy | Accepted (2026-11-26)                      |
-| [ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md)                   | Bolt stays on 7687 and requires the coordinator's client certificate                    | Proposed (2026-11-29)                      |
+| [ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md)                   | Bolt stays on 7687 and requires the coordinator's client certificate                    | Accepted (2026-11-29)                      |

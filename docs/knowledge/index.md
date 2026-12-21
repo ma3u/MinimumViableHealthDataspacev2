@@ -45,8 +45,8 @@ frontmatter. Spec:
 [azure-deploy](runbooks/azure-deploy.md) ·
 [keycloak-realm-drift](runbooks/keycloak-realm-drift.md) ·
 [federated-discovery](runbooks/federated-discovery.md) ·
-[postgres-16-to-17-azure](runbooks/postgres-16-to-17-azure.md) ·
-[aca-postgres-ephemeral-recovery](runbooks/aca-postgres-ephemeral-recovery.md) ·
+[postgres-16-to-17-azure](runbooks/postgres-16-to-17-azure.md) (retired) ·
+[aca-postgres-ephemeral-recovery](runbooks/aca-postgres-ephemeral-recovery.md) (retired) ·
 [eudi-wallet-backend-local](runbooks/eudi-wallet-backend-local.md) ·
 [eudi-wallet-ios-local](runbooks/eudi-wallet-ios-local.md) ·
 [eudi-verifier-self-hosted](runbooks/eudi-verifier-self-hosted.md) ·
@@ -61,7 +61,8 @@ frontmatter. Spec:
 [fewer-hops-rollout](runbooks/fewer-hops-rollout.md) (#1430) ·
 [dataplane-on-azure](runbooks/dataplane-on-azure.md) (draft) ·
 [spe-attestation-azure](runbooks/spe-attestation-azure.md) ·
-[cfm-fork](runbooks/cfm-fork.md) (draft)
+[cfm-fork](runbooks/cfm-fork.md) (draft) ·
+[claude-oidc-setup](runbooks/claude-oidc-setup.md)
 
 ## security/ — reports and assessments
 

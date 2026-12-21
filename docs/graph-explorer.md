@@ -1,7 +1,7 @@
 # Graph Explorer — Architecture & Usage Guide
 
 The Knowledge Graph Explorer (`/graph`) visualises the 5-layer EHDS health
-dataspace as a force-directed concentric ring layout. This document explains
+dataspace as a concentric ring layout around a persona value node. This document explains
 the structure, colour system, persona-specific views, researcher filter
 presets, validation rules, and the embedding trade-off analysis.
 
@@ -10,37 +10,42 @@ journey maps with entry points and EHDS article references.
 
 ---
 
-## Layout — Five Concentric Rings
+## Layout: Persona Rings Around a Value Node
 
 Nodes are pre-positioned in rings so physics simulation is skipped (instant
-first paint). Within each ring, nodes are sorted by label type and then
-alphabetically so that related node types cluster together.
+first paint). The centre holds a synthetic value node for the persona (for
+example "My Researches" or "Govern the Dataspace", `PERSONA_VALUE_NODES`).
+Each persona assigns every label to one of four rings by how relevant it is to
+that persona (`PERSONA_RING_ASSIGNMENT`); a label it does not list goes to the
+outermost ring. The radii are in `RING_RADII`:
 
 ```
-                           ┌─ L5 Ontology (r=650) ─────────────────────┐
-                      ┌─ L4 OMOP CDM (r=500) ─────────────────────┐    │
-                 ┌─ L3 FHIR R4 (r=340) ──────────────────────┐   │    │
-            ┌─ L2 HealthDCAT-AP (r=200) ──────────────────┐  │   │    │
-       ┌─ L1 Governance (r=90) ──────────────────────┐   │  │   │    │
-       │  Participant → DataProduct → Contract       │   │  │   │    │
-       │  HDABApproval → TrustCenter → SPESession   │   │  │   │    │
-       └────────────────────────────────────────────┘   │  │   │    │
+                      ┌─ Ring 4 (r=580) ──────────────────────────┐
+                 ┌─ Ring 3 (r=420) ──────────────────────────┐   │
+            ┌─ Ring 2 (r=260) ────────────────────────────┐  │   │
+       ┌─ Ring 1 (r=120) ────────────────────────────┐   │  │   │
+       │  the labels the persona needs most          │   │  │   │
+       │        ● value node (r=0)                   │   │  │   │
+       └─────────────────────────────────────────────┘   │  │   │
 ```
 
-**Interaction**: Click once to select + centre. Click again (same node) to
-expand its immediate Neo4j neighbours. Press `Esc` to deselect.
+The layer (L1 to L5) of a node sets its default colour, not its ring.
+
+**Interaction**: Click a node to select it, centre on it and expand its
+immediate Neo4j neighbours. Clicking the value node clears the active filter.
+Press `Esc` to deselect.
 
 ---
 
 ## Node Layers
 
-| Layer | Ring radius | Purpose                           | Key labels                                                                |
-| ----- | ----------- | --------------------------------- | ------------------------------------------------------------------------- |
-| L1    | 90          | Dataspace governance              | Participant, DataProduct, Contract, HDABApproval, TrustCenter, SPESession |
-| L2    | 200         | HealthDCAT-AP metadata            | HealthDataset, Distribution, EEHRxFProfile, EhdsPurpose                   |
-| L3    | 340         | FHIR R4 clinical                  | Patient, Condition, Observation, Encounter, MedicationRequest             |
-| L4    | 500         | OMOP CDM analytics                | OMOPPerson, OMOPConditionOccurrence, OMOPMeasurement, OMOPDrugExposure    |
-| L5    | 650         | Biomedical ontology + credentials | SnomedConcept, ICD10Code, LoincCode, RxNormConcept, VerifiableCredential  |
+| Layer | Purpose                           | Key labels                                                                |
+| ----- | --------------------------------- | ------------------------------------------------------------------------- |
+| L1    | Dataspace governance              | Participant, DataProduct, Contract, HDABApproval, TrustCenter, SPESession |
+| L2    | HealthDCAT-AP metadata            | HealthDataset, Distribution, EEHRxFProfile, EhdsPurpose                   |
+| L3    | FHIR R4 clinical                  | Patient, Condition, Observation, Encounter, MedicationRequest             |
+| L4    | OMOP CDM analytics                | OMOPPerson, OMOPConditionOccurrence, OMOPMeasurement, OMOPDrugExposure    |
+| L5    | Biomedical ontology + credentials | SnomedConcept, ICD10Code, LoincCode, RxNormConcept, VerifiableCredential  |
 
 ---
 
@@ -50,11 +55,11 @@ expand its immediate Neo4j neighbours. Press `Esc` to deselect.
 
 | Layer            | Colour       | Hex       |
 | ---------------- | ------------ | --------- |
-| L1 Governance    | Steel blue   | `#2471A3` |
-| L2 HealthDCAT-AP | Teal         | `#148F77` |
-| L3 FHIR R4       | Forest green | `#1E8449` |
-| L4 OMOP CDM      | Burnt orange | `#CA6F1E` |
-| L5 Ontology      | Muted purple | `#7D3C98` |
+| L1 Governance    | Slate        | `#94A3B8` |
+| L2 HealthDCAT-AP | Muted teal   | `#7DD3C8` |
+| L3 FHIR R4       | Mint         | `#86EFAC` |
+| L4 OMOP CDM      | Lavender     | `#A5B4FC` |
+| L5 Ontology      | Neutral gray | `#D4D4D8` |
 
 ### Role-specific colours (override layer colour)
 
@@ -62,12 +67,12 @@ Role colours are applied BEFORE the layer fallback so the most important node
 types are immediately recognisable — they are the actors researchers interact
 with most.
 
-| Node type        | Colour | Hex       | Rationale                                                                               |
-| ---------------- | ------ | --------- | --------------------------------------------------------------------------------------- |
-| **Participant**  | Amber  | `#E67E22` | Key actors — data holders and researchers. Amber stands out against all layer colours.  |
-| **TrustCenter**  | Violet | `#8E44AD` | EHDS Art. 50 pseudonym authority. Violet distinguishes it from plain governance (blue). |
-| **HDABApproval** | Red    | `#C0392B` | Authority decision nodes. Red signals governance authority.                             |
-| **SPESession**   | Gold   | `#D4AC0D` | Active TEE sessions. Bright gold shows operational state.                               |
+| Node type        | Colour | Hex       | Rationale                                                                              |
+| ---------------- | ------ | --------- | -------------------------------------------------------------------------------------- |
+| **Participant**  | Orange | `#F97316` | Key actors: data holders and researchers. Orange stands out against all layer colours. |
+| **TrustCenter**  | Red    | `#EF4444` | EHDS Art. 50 pseudonym authority. Red distinguishes it from plain governance (slate).  |
+| **HDABApproval** | Pink   | `#EC4899` | Authority decision nodes.                                                              |
+| **SPESession**   | Amber  | `#F59E0B` | Active TEE sessions. Amber shows operational state.                                    |
 
 ---
 
@@ -78,7 +83,7 @@ understanding how patient data can be linked across providers without exposing
 real identities to researchers.
 
 ```
- Provider A                    Trust Center (RKI/RIVM)          SPE (TEE)
+ Provider A                    Trust Center (MedReg DE/Limburg) SPE (TEE)
  ──────────                    ───────────────────────          ─────────
  Patient P1 ──► psn-a-P1 ──►  HMAC(studyId:provA:psn-a-P1)   │
                                HMAC(studyId:provB:psn-b-P1)    │
@@ -125,29 +130,31 @@ GET /api/graph?persona=hospital      → Hospital / Data Holder view
 GET /api/graph?persona=researcher    → Researcher / Data User view
 GET /api/graph?persona=edc-admin     → EDC Admin operator view
 GET /api/graph?persona=hdab          → HDAB Authority view
+GET /api/graph?persona=patient       → Patient / Citizen view
 ```
 
 Each response includes `{ nodes, links, persona, question }`.
 
 ### Persona summary
 
-| Persona                    | Role           | Primary question                                   | Focus nodes                                             |
-| -------------------------- | -------------- | -------------------------------------------------- | ------------------------------------------------------- |
-| **Researcher overview**    | ALL            | What does the full dataspace look like?            | All 5 layers                                            |
-| **Trust Center operator**  | HDAB           | Which data flows am I resolving pseudonyms for?    | TrustCenter · SPESession · ResearchPseudonym            |
-| **Hospital / Data Holder** | DATA_HOLDER    | Who has approved access to my data?                | Participant · HealthDataset · Contract · HDABApproval   |
-| **Researcher / Data User** | DATA_USER      | What datasets match my study?                      | HealthDataset · OMOPPerson · SnomedConcept · SPESession |
-| **EDC Admin**              | EDC_ADMIN      | Who are my participants? What contracts are live?  | Participant · DataProduct · Contract · TransferEvent    |
-| **HDAB Authority**         | HDAB_AUTHORITY | What approvals are pending? Is the chain complete? | HDABApproval · VerifiableCredential · TrustCenter       |
+| Persona                    | Role           | Primary question                                                                     | Focus nodes                                             |
+| -------------------------- | -------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| **Researcher overview**    | ALL            | What does the full 5-layer health dataspace look like?                               | All 5 layers                                            |
+| **Trust Center operator**  | HDAB           | Which data flows am I resolving pseudonyms for?                                      | TrustCenter · SPESession · ResearchPseudonym            |
+| **Hospital / Data Holder** | DATA_HOLDER    | What data do we offer? Who is using it? What contracts are active?                   | Participant · HealthDataset · Contract · HDABApproval   |
+| **Researcher / Data User** | DATA_USER      | Which datasets can I use? How do I get access? What analytics can I run?             | HealthDataset · OMOPPerson · SnomedConcept · SPESession |
+| **EDC Admin**              | EDC_ADMIN      | Who are my participants? What contracts and transfers are live?                      | Participant · DataProduct · Contract · TransferEvent    |
+| **HDAB Authority**         | HDAB_AUTHORITY | What approvals are pending? Which policies govern data use? Are contracts compliant? | HDABApproval · VerifiableCredential · TrustCenter       |
+| **Patient / Citizen**      | PATIENT        | What health data do I have? Who is using it? What research can I join?               | Patient · Condition · PatientConsent                    |
 
 ### Persona color cues
 
 Switching persona does **not** change node colors — role colors are stable:
 
-- **Participant** (amber `#E67E22`) — always the key actors, regardless of persona
-- **TrustCenter** (violet `#8E44AD`) — visible in trust-center and HDAB views
-- **HDABApproval** (red `#C0392B`) — prominent in hospital and HDAB views
-- **SPESession** (gold `#D4AC0D`) — visible in trust-center and researcher views
+- **Participant** (orange `#F97316`): always the key actors, regardless of persona
+- **TrustCenter** (red `#EF4444`): visible in trust-center and HDAB views
+- **HDABApproval** (pink `#EC4899`): prominent in hospital and HDAB views
+- **SPESession** (amber `#F59E0B`): visible in trust-center and researcher views
 
 The "View as" selection changes _which nodes are fetched_, while the
 filter presets change _which fetched nodes are highlighted_. They can be
@@ -269,6 +276,16 @@ Each label requires at least one identifying property to be non-null:
 
 **Short answer**: Not yet — but yes for specific use cases once the graph
 stabilises.
+
+**Status (2026-12-21):** the graph has node embeddings since Phase 25
+([#13](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/13),
+[ADR-019](ADRs/ADR-019-gds-apoc-azure-ai-foundry-graphrag.md)): structural
+FastRP ones through the GDS plugin on Neo4j Community
+(`neo4j/register-embeddings-fastrp.cypher`, `docker-compose.yml`) and optional
+Azure OpenAI ones (`neo4j/register-embeddings-aoai.cypher`), each with a native
+vector index, used by the proxy's GraphRAG path
+(`services/neo4j-proxy/src/graphrag.ts`). The analysis below is the reasoning
+from before that. `GET /api/graph/search` was not built.
 
 ### When embeddings add value in this graph
 

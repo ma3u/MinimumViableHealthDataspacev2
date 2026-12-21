@@ -20,14 +20,14 @@ colors, filter presets.
 
 ## Persona Overview
 
-| Persona                    | EHDS Role      | Fictional actor                            | Graph persona ID | Primary entry point                                         |
-| -------------------------- | -------------- | ------------------------------------------ | ---------------- | ----------------------------------------------------------- |
-| **Hospital / Data Holder** | DATA_HOLDER    | AlphaKlinik Berlin, Limburg Medical Centre | `hospital`       | `/catalog` → `/graph?persona=hospital`                      |
-| **Researcher / Data User** | DATA_USER      | PharmaCo Research AG                       | `researcher`     | `/catalog` → `/data/discover` → `/graph?persona=researcher` |
-| **HDAB Authority**         | HDAB_AUTHORITY | MedReg DE, Institut de Recherche Santé     | `hdab`           | `/compliance` → `/graph?persona=hdab`                       |
-| **Trust Center Operator**  | HDAB / TC      | RKI (DE), RIVM (NL)                        | `trust-center`   | `/compliance#trust-center` → `/graph?persona=trust-center`  |
-| **EDC Admin / Operator**   | EDC_ADMIN      | Dataspace Operator                         | `edc-admin`      | `/admin` → `/graph?persona=edc-admin`                       |
-| **Patient / Citizen**      | PATIENT        | Maria Lindqvist (AlphaKlinik Berlin)       | `patient`        | `/auth/eudi-qr` → `/patient/profile`                        |
+| Persona                    | EHDS Role      | Fictional actor                                 | Graph persona ID | Primary entry point                                         |
+| -------------------------- | -------------- | ----------------------------------------------- | ---------------- | ----------------------------------------------------------- |
+| **Hospital / Data Holder** | DATA_HOLDER    | AlphaKlinik Berlin, Limburg Medical Centre      | `hospital`       | `/catalog` → `/graph?persona=hospital`                      |
+| **Researcher / Data User** | DATA_USER      | PharmaCo Research AG                            | `researcher`     | `/catalog` → `/data/discover` → `/graph?persona=researcher` |
+| **HDAB Authority**         | HDAB_AUTHORITY | MedReg DE, Institut de Recherche Santé          | `hdab`           | `/compliance` → `/graph?persona=hdab`                       |
+| **Trust Center Operator**  | HDAB / TC      | MedReg DE Trust Centre, Limburg Trust Centre NL | `trust-center`   | `/compliance#trust-center` → `/graph?persona=trust-center`  |
+| **EDC Admin / Operator**   | EDC_ADMIN      | Dataspace Operator                              | `edc-admin`      | `/admin` → `/graph?persona=edc-admin`                       |
+| **Patient / Citizen**      | PATIENT        | Maria Schmidt (`patient1`, AlphaKlinik Berlin)  | `patient`        | `/auth/eudi-qr` → `/patient/profile`                        |
 
 ### Planned actors (issue #72 — not yet implemented)
 
@@ -63,11 +63,11 @@ colors, filter presets.
 
 | Node                   | What it means                                                |
 | ---------------------- | ------------------------------------------------------------ |
-| `Participant` (amber)  | Your organisation's identity in the dataspace                |
+| `Participant` (orange) | Your organisation's identity in the dataspace                |
 | `HealthDataset`        | Each dataset you've published with HealthDCAT-AP metadata    |
 | `Distribution`         | FHIR/OMOP endpoints served by DCore data planes              |
 | `Contract`             | Active DSP contracts granting access to specific researchers |
-| `HDABApproval` (red)   | HDAB decision authorising secondary use                      |
+| `HDABApproval` (pink)  | HDAB decision authorising secondary use                      |
 | `AccessApplication`    | Researcher's application for your data                       |
 | `VerifiableCredential` | DCP v1.0 credentials proving role and data quality           |
 | `EEHRxFProfile`        | EU FHIR profile conformance score for your dataset           |
@@ -76,8 +76,8 @@ colors, filter presets.
 
 | Step                          | EHDS Article | Action                                            |
 | ----------------------------- | ------------ | ------------------------------------------------- |
-| Publish dataset metadata      | Art. 33      | Register HealthDataset with HealthDCAT-AP         |
-| Attach access conditions      | Art. 36      | ODRL policy with EHDS purpose codes               |
+| Publish dataset metadata      | Art. 55      | Register HealthDataset with HealthDCAT-AP         |
+| Attach access conditions      | Art. 34      | ODRL policy with EHDS purpose codes               |
 | Respond to access application | Art. 45      | HDAB reviews; data holder notified                |
 | Provide data to SPE           | Art. 50      | Data transferred to Secure Processing Environment |
 | Pseudonymisation              | Art. 37      | Patient data pseudonymised before leaving clinic  |
@@ -123,18 +123,18 @@ colors, filter presets.
 | `OMOPConditionOccurrence` | Standardised clinical condition in OMOP format           |
 | `SnomedConcept`           | SNOMED CT code linking FHIR conditions to ontology       |
 | `ResearchPseudonym` (L1)  | Your study-specific pseudonym (SPE-only, never revealed) |
-| `SPESession` (gold)       | The active TEE session your analytics run inside         |
+| `SPESession` (amber)      | The active TEE session your analytics run inside         |
 | `EEHRxFProfile`           | EU FHIR profile → shows which resources are available    |
 
 ### EHDS regulation mapping
 
 | Step                      | EHDS Article | Action                                          |
 | ------------------------- | ------------ | ----------------------------------------------- |
-| Discover datasets         | Art. 46      | Browse HealthDCAT-AP catalog                    |
-| Submit access application | Art. 47      | Apply to HDAB for secondary use permit          |
+| Discover datasets         | Art. 55      | Browse HealthDCAT-AP catalog                    |
+| Submit access application | Art. 45      | Apply to HDAB for secondary use permit          |
 | Receive data in SPE       | Art. 50      | Data loaded into TEE; pseudonyms resolved by TC |
 | Run analytics             | Art. 50 §3   | Aggregate-only output; k-anonymity ≥ 5          |
-| Cross-border data         | Art. 51      | RIVM/RKI mutual recognition for NL+DE datasets  |
+| Cross-border data         | Art. 51      | NL+DE Trust Centres recognise each other        |
 
 ### Researcher-specific filter presets
 
@@ -162,8 +162,8 @@ Use the sidebar filter presets while in the `researcher` persona view:
                 → See: HDABApproval → AccessApplication → Participant
                        → DataProduct → Contract → VerifiableCredential
                        → TrustCenter → SPESession
-5. Click HDABApproval (red) → inspect ehdsArticle and status
-6. Click TrustCenter (violet) → verify GOVERNED_BY link to this HDABApproval
+5. Click HDABApproval (pink) → inspect ehdsArticle and status
+6. Click TrustCenter (red) → verify GOVERNED_BY link to this HDABApproval
 7. Click VerifiableCredential → expand → see issuer, subject, expiry
 8. /compliance/tck → Run DSP/DCP/EHDS compliance test suite
 ```
@@ -172,11 +172,11 @@ Use the sidebar filter presets while in the `researcher` persona view:
 
 | Node                   | What it means                                                    |
 | ---------------------- | ---------------------------------------------------------------- |
-| `HDABApproval` (red)   | Your approval decision; links to application and dataset         |
+| `HDABApproval` (pink)  | Your approval decision; links to application and dataset         |
 | `AccessApplication`    | Researcher's application — status: pending / approved / rejected |
 | `VerifiableCredential` | DCP v1.0 credential issued by IssuerService under HDAB authority |
-| `TrustCenter` (violet) | TC you govern; must have `GOVERNED_BY` link to an `HDABApproval` |
-| `SPESession` (gold)    | Active TEE sessions; you created them, not the researcher        |
+| `TrustCenter` (red)    | TC you govern; must have `GOVERNED_BY` link to an `HDABApproval` |
+| `SPESession` (amber)   | Active TEE sessions; you created them, not the researcher        |
 | `Contract`             | DSP contract; must have `APPROVED_BY` link to an `HDABApproval`  |
 
 ### EHDS regulation mapping
@@ -194,10 +194,10 @@ Use the sidebar filter presets while in the `researcher` persona view:
 
 ## 4 — Trust Center Operator
 
-> ⚠️ **Fictional-organisation policy violation.** RKI and RIVM are real public institutions
-> and are named here and in `neo4j/seed-trust-center.cypher` outside the `NEXT_PUBLIC_DEMO_TK`
-> exception. Replacement proposed: **Alpha Trust Centre DE** / **Limburg Trust Centre NL** —
-> see [registration-identification-exchange.md §7](./persona-journeys/registration-identification-exchange.md#7-finding--real-organisations-in-the-trust-centre-seed).
+> ✅ **Resolved 2026-10-02 ([#422](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/422)).**
+> The trust centres were named after two real public institutions. `neo4j/seed-trust-center.cypher`
+> now names them **MedReg DE Trust Centre** and **Limburg Trust Centre NL**; see the finding in
+> [registration-identification-exchange.md §7](./persona-journeys/registration-identification-exchange.md#7-finding--real-organisations-in-the-trust-centre-seed).
 
 ### Primary question
 
@@ -206,15 +206,15 @@ Use the sidebar filter presets while in the `researcher` persona view:
 ### Journey map
 
 ```
-1. Login (hdab operator / RKI or RIVM)
+1. Login (regulator / MedReg DE)
 2. /compliance#trust-center
                 → Review Trust Center cards: status, governed datasets,
                   active RPSNs, SPE sessions, cross-border recognition
 3. /graph?persona=trust-center
                 → See: TrustCenter → HDABApproval → HealthDataset
                        → SPESession → ResearchPseudonym → ProviderPseudonym
-4. Click TrustCenter (violet) → inspect protocol and DID
-5. Click SPESession (gold) → verify kAnonymityThreshold and outputPolicy
+4. Click TrustCenter (red) → inspect protocol and DID
+5. Click SPESession (amber) → verify kAnonymityThreshold and outputPolicy
 6. Click ResearchPseudonym → verify issuedBy = your TC's DID, revoked = false
 7. POST /trust-center/resolve (HDAB-auth only)
                 → Map provider PSNs to research PSN for new study
@@ -224,14 +224,14 @@ Use the sidebar filter presets while in the `researcher` persona view:
 
 ### Key graph nodes
 
-| Node                   | What it means                                                     |
-| ---------------------- | ----------------------------------------------------------------- |
-| `TrustCenter` (violet) | Your TC node — must have `did`, `status: active`, `GOVERNED_BY`   |
-| `SPESession` (gold)    | Sessions your TC manages: `MANAGES` edge from TC                  |
-| `ResearchPseudonym`    | RPSN issued by your TC (`issuedBy = your DID`)                    |
-| `ProviderPseudonym`    | Source PSNs from participating data holders                       |
-| `HDABApproval`         | The HDAB decision authorising your TC for this study              |
-| `HealthDataset`        | Datasets whose pseudonyms you resolve (`RESOLVES_PSEUDONYMS_FOR`) |
+| Node                 | What it means                                                     |
+| -------------------- | ----------------------------------------------------------------- |
+| `TrustCenter` (red)  | Your TC node: must have `did`, `status: active`, `GOVERNED_BY`    |
+| `SPESession` (amber) | Sessions your TC manages: `MANAGES` edge from TC                  |
+| `ResearchPseudonym`  | RPSN issued by your TC (`issuedBy = your DID`)                    |
+| `ProviderPseudonym`  | Source PSNs from participating data holders                       |
+| `HDABApproval`       | The HDAB decision authorising your TC for this study              |
+| `HealthDataset`      | Datasets whose pseudonyms you resolve (`RESOLVES_PSEUDONYMS_FOR`) |
 
 ### Trust Center API endpoints
 
@@ -247,8 +247,8 @@ Use the sidebar filter presets while in the `researcher` persona view:
 ```
 DE Study (AlphaKlinik + Limburg MC)
 
-  AlphaKlinik PSN ──────►  RKI Trust Center (DE) ──► RPSN-X
-  Limburg MC PSN  ──────►  RIVM Trust Center (NL) ──► RPSN-X
+  AlphaKlinik PSN ──────►  MedReg DE Trust Centre ──► RPSN-X
+  Limburg MC PSN  ──────►  Limburg Trust Centre NL ──► RPSN-X
                                       ▲
                          MUTUALLY_RECOGNISES (DE ↔ NL)
 ```
@@ -265,7 +265,7 @@ DE Study (AlphaKlinik + Limburg MC)
 
 ```
 1. Login (edcadmin / Dataspace Operator)
-2. /admin       → Component health dashboard (EDC-V, DCore, CFM, etc.)
+2. /admin       → Component health dashboard (EDC 1.0, DCore, CFM, etc.)
 3. /admin/policies → Review ODRL policies per participant
 4. /admin/tenants  → CFM tenant provisioning status
 5. /admin/audit    → Transfer event log
@@ -273,7 +273,7 @@ DE Study (AlphaKlinik + Limburg MC)
                 → See: Participant → DataProduct → Contract
                        → OdrlPolicy → ContractNegotiation
                        → DataTransfer → TransferEvent → VerifiableCredential
-7. Click Participant (amber) → expand → see all their products and contracts
+7. Click Participant (orange) → expand → see all their products and contracts
 8. Click TransferEvent → inspect endpoint, status code, result count
 9. /api/graph/validate → Check graph health report
 ```
@@ -282,8 +282,8 @@ DE Study (AlphaKlinik + Limburg MC)
 
 | Node                   | What it means                                  |
 | ---------------------- | ---------------------------------------------- |
-| `Participant` (amber)  | All registered participants (5 in demo)        |
-| `DataProduct`          | Assets registered with EDC-V control plane     |
+| `Participant` (orange) | All registered participants (5 in demo)        |
+| `DataProduct`          | Assets registered with EDC 1.0 control plane   |
 | `OdrlPolicy`           | ODRL access/usage policies                     |
 | `Contract`             | Agreed DSP contracts                           |
 | `ContractNegotiation`  | In-flight negotiations                         |
@@ -293,13 +293,13 @@ DE Study (AlphaKlinik + Limburg MC)
 
 ### Admin-specific views
 
-| Route                 | Purpose                                            |
-| --------------------- | -------------------------------------------------- |
-| `/admin`              | Service health: EDC-V, DCore, CFM, IH, NATS, Vault |
-| `/admin/policies`     | Per-participant ODRL policies                      |
-| `/admin/tenants`      | CFM multi-tenant provisioning                      |
-| `/admin/audit`        | Transfer events and compliance log                 |
-| `/api/graph/validate` | Graph data integrity report                        |
+| Route                 | Purpose                                              |
+| --------------------- | ---------------------------------------------------- |
+| `/admin`              | Service health: EDC 1.0, DCore, CFM, IH, NATS, Vault |
+| `/admin/policies`     | Per-participant ODRL policies                        |
+| `/admin/tenants`      | CFM multi-tenant provisioning                        |
+| `/admin/audit`        | Transfer events and compliance log                   |
+| `/api/graph/validate` | Graph data integrity report                          |
 
 ---
 
@@ -311,7 +311,7 @@ natural Phase 19+ backlog items:
 | Journey                               | Actor              | Gap                                                  |
 | ------------------------------------- | ------------------ | ---------------------------------------------------- |
 | Data holder publishes new dataset     | Hospital           | Create HealthDCAT-AP record via catalog editor       |
-| HDAB rejects access application       | HDAB               | Application status → `rejected` with reason          |
+| HDAB rejects access application       | HDAB               | Done 2026-09-18: J921 in `40-permit-gate.spec.ts`    |
 | Researcher revises study protocol     | Researcher         | Update SPESession approved code hash                 |
 | Cross-border mutual recognition setup | TC Operator + HDAB | Add `MUTUALLY_RECOGNISES` edge via UI                |
 | Patient requests data deletion        | Patient            | GDPR Art. 17 — delete FHIR patient + OMOP projection |

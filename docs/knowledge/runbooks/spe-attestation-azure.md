@@ -377,9 +377,9 @@ per change, and `spe.attested` when it presents its certificate again
 **Cold start, measured 2026-11-02:** about 1 minute from `az container start`
 to attested and key released; 3 to 4 minutes until both workspaces answer
 queries. Until then the proxy leaves a workspace out of federated answers and
-keeps retrying. Starting them on demand is planned
-([#774](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/774)); it
-is not built yet.
+keeps retrying. They start on demand since
+[ADR-072](../../ADRs/ADR-072-spe-workspaces-start-on-demand.md) (see "On
+demand, not every morning" below).
 
 ## Stopping, starting, costs
 

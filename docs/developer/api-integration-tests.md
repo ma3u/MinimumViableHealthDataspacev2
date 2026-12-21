@@ -140,7 +140,7 @@ with seed phases 1 to 7 done.
 
 They read `EDC_MANAGEMENT_URL`, `EDC_IDENTITY_URL` and `EDC_ISSUER_URL`, and
 default to the compose ports. The identity checks start and stop the
-[`rogue-issuer`](../../docker-compose.jad.yml#L808) container (compose profile `trust-check`) to show that a
+[`rogue-issuer`](../../docker-compose.jad.yml#L887) container (compose profile `trust-check`) to show that a
 credential from an issuer on no trust list is refused. On Azure the same
 suites run from an [ACA](https://learn.microsoft.com/en-us/azure/container-apps/jobs) job ([`scripts/azure/08-compliance-runner.sh`](../../scripts/azure/08-compliance-runner.sh),
 [`compliance.yml`](../../.github/workflows/compliance.yml) dispatched with `target: azure`), where the checks that need

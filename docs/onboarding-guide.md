@@ -37,7 +37,7 @@ and [the stack glossary](developer/stack-and-environment.md#glossary).
 3. [ ] Install the [prerequisites](#prerequisites) and the [hooks](#pre-commit-and-pre-push-hooks).
 4. [ ] Run the [minimal stack](#clone-and-minimal-stack-setup) and open http://localhost:3000.
 5. [ ] Run the unit tests once: [Run Tests](#run-tests).
-6. [ ] Read [`CLAUDE.md`](../CLAUDE.md) (commands and the top gotchas) and the three rules files in [`.claude/rules/`](../.claude/rules/).
+6. [ ] Read [`CLAUDE.md`](../CLAUDE.md) (commands and the top gotchas) and the four rules files in [`.claude/rules/`](../.claude/rules/).
 7. [ ] Skim [the SDLC](SDLC.md) to see how a change reaches the live hub.
 8. [ ] Pick an issue labelled [`good first issue`](https://github.com/ma3u/MinimumViableHealthDataspacev2/labels/good%20first%20issue) or ask in [Discussions](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions).
 
@@ -49,7 +49,7 @@ and [the stack glossary](developer/stack-and-environment.md#glossary).
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [OrbStack](https://orbstack.dev/)                                                                      | Compose v2 | Neo4j, Keycloak and the JAD services                                |
 | [Git](https://git-scm.com/)                                                                                                                                                 | 2.x        | version control                                                     |
 | [Python](https://www.python.org/)                                                                                                                                           | 3.11+      | the repository's checks in `scripts/`                               |
-| [pre-commit](https://pre-commit.com/)                                                                                                                                       | current    | 31 commit hooks and 3 push hooks                                    |
+| [pre-commit](https://pre-commit.com/)                                                                                                                                       | current    | 32 commit hooks and 4 push hooks                                    |
 | [gitleaks](https://github.com/gitleaks/gitleaks), [Semgrep](https://semgrep.dev/docs/), [lychee](https://lychee.cli.rs/), [actionlint](https://github.com/rhysd/actionlint) | optional   | hooks that warn and skip when missing; the PR Gate runs them anyway |
 
 Allocate **8 GB RAM** to Docker if you plan to run the full JAD stack. The full
@@ -160,13 +160,13 @@ The full process, with every hook and workflow, is [the SDLC](SDLC.md).
 - Branches are named `type/short-slug`, often with the issue number:
   `feat/…`, `fix/708-…`, `docs/…`, `chore/…`, `ci/…`.
 - Open a [pull request](https://github.com/ma3u/MinimumViableHealthDataspacev2/pulls)
-  against `main`; the [PR Gate](SDLC.md#61-pr-gate-the-required-check) must be
+  against `main`; the [PR Gate](SDLC.md#61-pr-gate-a-required-check) and E2E must be
   green and every review thread resolved. PRs are squash-merged with a
   [Conventional Commits](https://www.conventionalcommits.org/) title.
 
 ### Pre-commit and Pre-push Hooks
 
-[`.pre-commit-config.yaml`](../.pre-commit-config.yaml) runs 31 hooks at
+[`.pre-commit-config.yaml`](../.pre-commit-config.yaml) runs 32 hooks at
 commit, among them [Prettier](https://prettier.io/),
 [ESLint](https://eslint.org/) (at most 55 warnings), `tsc` on
 [`ui/tsconfig.build.json`](../ui/tsconfig.build.json),
@@ -188,12 +188,13 @@ git log --oneline -1
 
 ### CI Pipeline
 
-- [PR Gate](../.github/workflows/pr-gate.yml): the one required check on every PR.
+- [PR Gate](../.github/workflows/pr-gate.yml): a required check on every PR.
+- [E2E](../.github/workflows/e2e.yml): the Playwright specs a PR can break; the other required check.
 - [Test Suite](../.github/workflows/test.yml): unit tests and one job of security scans.
 - [Deploy to GitHub Pages](../.github/workflows/pages.yml): the static export, API routes disabled.
 - [Deploy to Azure](../.github/workflows/deploy-azure.yml): the live hub, on every push to `main`.
 - [Nightly](../.github/workflows/nightly.yml): Playwright, Lighthouse and the [protocol compliance](../.github/workflows/compliance.yml) suites, once a night when `main` changed.
-- All [39 workflows](SDLC.md#62-the-other-workflows) and their [latest runs](https://github.com/ma3u/MinimumViableHealthDataspacev2/actions).
+- All [49 workflows](SDLC.md#62-the-other-workflows) and their [latest runs](https://github.com/ma3u/MinimumViableHealthDataspacev2/actions).
 
 ---
 
