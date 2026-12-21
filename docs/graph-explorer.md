@@ -215,12 +215,12 @@ The validation endpoint reports:
 L1 Governance
   (Participant)-[:OFFERS]->(DataProduct)
   (DataProduct)-[:GOVERNED_BY]->(OdrlPolicy)
-  (DataProduct)-[:HAS_CONTRACT]->(Contract)
-  (Contract)-[:APPROVED_BY]->(HDABApproval)
-  (AccessApplication)-[:APPLIED_BY]->(Participant)
+  (Contract)-[:GOVERNS]->(DataProduct)
+  (HDABApproval)-[:APPROVED]->(Contract)
+  (Participant)-[:SUBMITTED]->(AccessApplication)
 
 L1→L2
-  (DataProduct)-[:DESCRIBES]->(HealthDataset)
+  (DataProduct)-[:DESCRIBED_BY]->(HealthDataset)
 
 L2 HealthDCAT-AP
   (HealthDataset)-[:HAS_DISTRIBUTION]->(Distribution)
@@ -234,8 +234,12 @@ L3 FHIR R4
   (Patient)-[:HAS_PROCEDURE]->(Procedure)
 
 L3→L4 (FHIR to OMOP CDM)
-  (Patient)-[:MAPS_TO]->(OMOPPerson)
-  (Condition)-[:MAPS_TO]->(OMOPConditionOccurrence)
+  (Patient)-[:MAPPED_TO]->(OMOPPerson)
+  (Encounter)-[:MAPPED_TO]->(OMOPVisitOccurrence)
+  (Condition)-[:MAPPED_TO]->(OMOPConditionOccurrence)
+  (Observation)-[:MAPPED_TO]->(OMOPMeasurement)
+  (MedicationRequest)-[:MAPPED_TO]->(OMOPDrugExposure)
+  (Procedure)-[:MAPPED_TO]->(OMOPProcedureOccurrence)
 
 L3→L5 (coding)
   (Condition)-[:CODED_BY]->(SnomedConcept)
@@ -299,7 +303,7 @@ from before that. `GET /api/graph/search` was not built.
 ### Why edges specifically are less useful than nodes
 
 Embeddings capture semantic meaning of text. Edges in this graph are typed
-relationships (`CODED_BY`, `HAS_CONTRACT`, `GOVERNED_BY`) — they carry no
+relationships (`CODED_BY`, `GOVERNS`, `GOVERNED_BY`) — they carry no
 free text, only structure. Embedding _edge labels_ adds no signal beyond what
 the type name already provides.
 

@@ -82,7 +82,7 @@ const sampleGraphData = {
     },
   ],
   links: [
-    { source: "n1", target: "n2", type: "DESCRIBES" },
+    { source: "n1", target: "n2", type: "DESCRIBED_BY" },
     { source: "n2", target: "n3", type: "CONTAINS" },
   ],
 };

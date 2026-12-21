@@ -58,20 +58,22 @@ const REQUIRED_PROPS: Record<string, string[]> = {
 };
 
 // Valid edge types between label pairs (source → target).
-// Only the most critical cross-layer relationships are listed here.
+// Only the most critical cross-layer relationships are listed here. Every
+// type must be one the seeds write (neo4j/*.cypher), in their direction: a
+// type missing here is reported as an unexpected edge on every validation.
 const VALID_EDGES: Array<{
   type: string;
   from: string;
   to: string;
 }> = [
-  // L1 Governance
+  // L1 Governance (neo4j/register-dsp-marketplace.cypher)
   { type: "OFFERS", from: "Participant", to: "DataProduct" },
   { type: "GOVERNED_BY", from: "DataProduct", to: "OdrlPolicy" },
-  { type: "HAS_CONTRACT", from: "DataProduct", to: "Contract" },
-  { type: "APPROVED_BY", from: "Contract", to: "HDABApproval" },
-  { type: "APPLIED_BY", from: "AccessApplication", to: "Participant" },
+  { type: "GOVERNS", from: "Contract", to: "DataProduct" },
+  { type: "APPROVED", from: "HDABApproval", to: "Contract" },
+  { type: "SUBMITTED", from: "Participant", to: "AccessApplication" },
   // L1 → L2
-  { type: "DESCRIBES", from: "DataProduct", to: "HealthDataset" },
+  { type: "DESCRIBED_BY", from: "DataProduct", to: "HealthDataset" },
   // L2 HealthDCAT-AP
   { type: "HAS_DISTRIBUTION", from: "HealthDataset", to: "Distribution" },
   { type: "CONFORMS_TO", from: "HealthDataset", to: "EEHRxFProfile" },
@@ -83,9 +85,13 @@ const VALID_EDGES: Array<{
   { type: "HAS_ENCOUNTER", from: "Patient", to: "Encounter" },
   { type: "HAS_MEDICATION_REQUEST", from: "Patient", to: "MedicationRequest" },
   { type: "HAS_PROCEDURE", from: "Patient", to: "Procedure" },
-  // L3 → L4 (FHIR to OMOP CDM)
-  { type: "MAPS_TO", from: "Patient", to: "OMOPPerson" },
-  { type: "MAPS_TO", from: "Condition", to: "OMOPConditionOccurrence" },
+  // L3 → L4 (FHIR to OMOP CDM, neo4j/fhir-to-omop-transform.cypher)
+  { type: "MAPPED_TO", from: "Patient", to: "OMOPPerson" },
+  { type: "MAPPED_TO", from: "Encounter", to: "OMOPVisitOccurrence" },
+  { type: "MAPPED_TO", from: "Condition", to: "OMOPConditionOccurrence" },
+  { type: "MAPPED_TO", from: "Observation", to: "OMOPMeasurement" },
+  { type: "MAPPED_TO", from: "MedicationRequest", to: "OMOPDrugExposure" },
+  { type: "MAPPED_TO", from: "Procedure", to: "OMOPProcedureOccurrence" },
   // L3 → L5 (FHIR coding)
   { type: "CODED_BY", from: "Condition", to: "SnomedConcept" },
   { type: "CODED_BY", from: "Condition", to: "ICD10Code" },

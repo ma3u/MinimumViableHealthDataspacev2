@@ -96,10 +96,10 @@ const sampleGraphData = {
     },
   ],
   links: [
-    { source: "n1", target: "n2", type: "DESCRIBES" },
+    { source: "n1", target: "n2", type: "DESCRIBED_BY" },
     { source: "n2", target: "n3", type: "CONTAINS" },
     { source: "n3", target: "n4", type: "HAS_CONDITION" },
-    { source: "n4", target: "n5", type: "MAPS_TO" },
+    { source: "n4", target: "n5", type: "MAPPED_TO" },
   ],
 };
 

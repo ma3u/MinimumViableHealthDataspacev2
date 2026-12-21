@@ -21,6 +21,8 @@
  *   - `known` flag on node counts reflects LABEL_LAYER mapping
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const mockRunQuery = vi.fn();
 vi.mock("@/lib/neo4j", () => ({
@@ -153,5 +155,26 @@ describe("GET /api/graph/validate", () => {
     expect(data.orphans).toEqual([]);
     expect(data.missingProps).toEqual([]);
     expect(data.unexpectedEdgeTypes).toEqual([]);
+  });
+
+  it("expects only relationship types the seeds write", async () => {
+    // MAPS_TO and DESCRIBES were expected here while the seeds wrote MAPPED_TO
+    // and DESCRIBED_BY, so every validation listed real edges as unexpected.
+    const neo4jDir = join(__dirname, "../../../../neo4j");
+    const seeds = readdirSync(neo4jDir)
+      .filter((f) => f.endsWith(".cypher"))
+      .map((f) => readFileSync(join(neo4jDir, f), "utf8"))
+      .join("\n");
+    mockRunQuery.mockResolvedValue([]);
+    const data = await (await GET()).json();
+    const types = new Set<string>(
+      data.validEdgeRules.map((e: { type: string }) => e.type),
+    );
+    const unwritten = [...types].filter(
+      (t) => !new RegExp(`\\[\\w*:${t}[\\s\\]{]`).test(seeds),
+    );
+    expect(unwritten).toEqual([]);
+    expect(types).toContain("MAPPED_TO");
+    expect(types).not.toContain("MAPS_TO");
   });
 });
