@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Phase 13: Azure Database for PostgreSQL Flexible Server (ADR-041)
 # =============================================================================
@@ -443,5 +451,5 @@ case "${1:-}" in
   3b) require_az; phase_3b ;;
   4) require_az; phase_4 ;;
   4b) require_az; phase_4b ;;
-  *) sed -n '14,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '22,28p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

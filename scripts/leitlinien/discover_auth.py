@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """
 Re-load the AWMF register and capture FULL request headers for the
 leitlinien-api.awmf.org call, so we can identify the auth token / API key

@@ -61,5 +61,21 @@
   "Admitted on": "Admis le",
   "Agreement": "Accord",
   "Required attestation": "Attestation requise",
-  "Dataset": "Jeu de données"
+  "Dataset": "Jeu de données",
+  "How this dataset was made": "Comment ce jeu de données a été produit",
+  "Made from": "Produit à partir de",
+  "with the maps of": "avec les correspondances de",
+  "in": "dans",
+  "Maps that gave rows": "Correspondances qui ont produit des lignes",
+  "Run on a copy of the FHIR adapted for the maps, so read the figures as what the maps can do, not what they do with the data as it is": "Exécuté sur une copie des données FHIR adaptée aux correspondances : les chiffres montrent ce que les correspondances savent faire, pas ce qu'elles font des données telles quelles",
+  "Per table: rows, rows without a person, and the share equal to the hub's own transform": "Par table : lignes, lignes sans personne et part identique à la transformation propre du hub",
+  "Table": "Table",
+  "Rows": "Lignes",
+  "Without person": "Sans personne",
+  "Agrees with hub": "Concorde avec le hub",
+  "Standard": "Norme",
+  "Tables and columns": "Tables et colonnes",
+  "People": "Personnes",
+  "Period": "Période",
+  "Coding systems": "Systèmes de codage"
 }

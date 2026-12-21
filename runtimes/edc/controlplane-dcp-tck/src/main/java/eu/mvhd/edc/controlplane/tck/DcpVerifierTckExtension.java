@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package eu.mvhd.edc.controlplane.tck;
 
 import com.nimbusds.jose.JOSEException;
@@ -174,12 +184,12 @@ public class DcpVerifierTckExtension implements ServiceExtension {
                   "assertionMethod": ["%2$s"],
                   "capabilityInvocation": ["%2$s"],
                   "service": [{
-                    "id": "%4$s-cs",
+                    "id": "%1$s#credential-service",
                     "type": "CredentialService",
                     "serviceEndpoint": "https://example.com/credentialservice"
                   }]
                 }
-                """.formatted(verifierDid, kid, jwk, participantContextId);
+                """.formatted(verifierDid, kid, jwk);
     }
 
     /**

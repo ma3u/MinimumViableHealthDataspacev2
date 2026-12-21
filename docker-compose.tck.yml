@@ -30,21 +30,35 @@ services:
       retries: 30
 
   nats:
-    image: nats:2.15.3-alpine
+    image: nats:2.15.4-alpine
     command: ["-js"]
 
+  # Since EDC 1.0.0 the runtime creates no tables: Flyway applies the control
+  # plane's scripts and exits 0 first (Connector #6339).
+  controlplane-migrations:
+    image: ghcr.io/eclipse-edc/controlplane-migrations:1.0.0
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/cut"
+      FLYWAY_USER: "cut"
+      FLYWAY_PASSWORD: "cut"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   controlplane-tck:
-    image: mvhd/edc-controlplane-tck:1.0.0-RC9
+    image: mvhd/edc-controlplane-tck:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: controlplane-tck
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     depends_on:
       postgres:
         condition: service_healthy
       nats:
         condition: service_started
+      controlplane-migrations:
+        condition: service_completed_successfully
     environment:
       # as EDC's VirtualDspTckDockerTest at v1.0.0-RC5, with compose hostnames
       # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
@@ -74,7 +88,7 @@ services:
       edc.datasource.default.url: "jdbc:postgresql://postgres:5432/cut"
       edc.datasource.default.user: "cut"
       edc.datasource.default.password: "cut"
-      edc.sql.schema.autocreate: "true"
+      # the schema: controlplane-migrations (EDC 1.0.0 has no Schema Bootstrapper)
       edc.nats.cn.subscriber.url: "nats://nats:4222"
       edc.nats.cn.subscriber.autocreate: "true"
       edc.nats.cn.publisher.url: "nats://nats:4222"

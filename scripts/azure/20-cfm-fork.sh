@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # CFM from our fork on Container Apps (ADR-088, ADR-085 step 4, #973)
@@ -20,7 +28,9 @@ set -euo pipefail
 # image caching).
 #
 # What runs: the forks' tags in .github/upstream.json (fork.tag), as
-# ${ACR_LOGIN_SERVER}/cfm/<name>:<version>, built with local Docker (buildx)
+# ${ACR_LOGIN_SERVER}/cfm/<name>:<version>, each image at its own fork's tag
+# (pmanager from ma3u/cfm, the rest from ma3u/cfm-dataspace; since #1443 the
+# two differ), built with local Docker (buildx)
 # from a clone of each tag. Not `az acr build`: ACR Tasks' dependency scanner
 # cannot parse `FROM --platform=$BUILDPLATFORM`, and its git context takes a
 # branch or commit, not a tag. Three apps, as in compose:
@@ -36,9 +46,11 @@ set -euo pipefail
 #   - the Keycloak client cfm-agents and its scopes in the Azure realm, as
 #     scripts/seed-cfm.sh creates them locally, its secret in Key Vault as
 #     cfm-agents-client-secret;
-#   - the database `cfm` on the Flexible Server, emptied of the 2026-03 CFM's
-#     tables by .github/workflows/edc-retire-v018-azure.yml (#927 step 6).
-#     Run that first: it refuses while any mvhd-cfm-* app exists;
+#   - the database cfm<EDC_DB_SUFFIX> on the Flexible Server (cfm_v100 for
+#     EDC 1.0.0), created with the EDC set by create-edc-v1-databases.sh, as
+#     the workflow "EDC 1.0 databases" runs it. CFM's tenants point at
+#     participant contexts in that EDC set, so CFM starts afresh with it and
+#     the database before stays as the rollback (CFM_DB=cfm until 1.0.0);
 #   - afterwards, `seed`: the CFM definitions, cell and dataspace profile, as
 #     seed-cfm.sh seeds them, by scripts/azure/cfm/seed-in-env.py in a one-shot
 #     job inside the environment (the managers have internal ingress only).
@@ -54,7 +66,7 @@ source "$SCRIPT_DIR/env.sh"
 MODE="${1:---check}"
 APPS=(mvhd-cfm-tmanager mvhd-cfm-pmanager mvhd-cfm-agents)
 IMAGES=(tmanager pmanager jwtletagent edcvagent ihagent regagent obagent sigletagent)
-CFM_DB="${CFM_DB:-cfm}"
+CFM_DB="${CFM_DB:-cfm${EDC_DB_SUFFIX}}"
 CLIENT_SECRET_NAME="cfm-agents-client-secret"
 
 # Since eclipse-cfm v0.1.0 two forks (#1285, ADR-102): ma3u/cfm builds pmanager,
@@ -67,12 +79,13 @@ for e in json.load(open(sys.argv[1]))["repos"]:
         print(f["repo"], f["tag"], " ".join(f["images"]))
 PY
 )"
-FORK_TAG="$(awk 'NR==1 {print $2}' <<<"$FORKS")"
-awk '{print $2}' <<<"$FORKS" | sort -u | wc -l | grep -qx ' *1' || {
-  echo "the forks' tags in .github/upstream.json differ; the apps take one version" >&2
-  exit 1
+# The version of one image: its fork's tag without the v.
+version_of() {
+  awk -v n="$1" '{for (i = 3; i <= NF; i++) if ($i == n) {sub(/^v/, "", $2); print $2; exit}}' <<<"$FORKS"
 }
-CFM_VERSION="${FORK_TAG#v}"
+for name in "${IMAGES[@]}"; do
+  [ -n "$(version_of "$name")" ] || { echo "no fork in .github/upstream.json builds ${name}" >&2; exit 1; }
+done
 IMAGE_PREFIX="${ACR_LOGIN_SERVER}/cfm"
 
 # The addresses the CFM configs need, from what runs in the environment now.
@@ -183,8 +196,20 @@ mounts = {"mvhd-cfm-tmanager": ["tm"], "mvhd-cfm-pmanager": ["pm"],
           "mvhd-cfm-agents": ["jwtletagent", "edcvagent", "ihagent", "regagent", "obagent", "sigletagent"]}
 files = {"mvhd-cfm-tmanager": "tmanager.yaml", "mvhd-cfm-pmanager": "pmanager.yaml", "mvhd-cfm-agents": "agents.yaml"}
 import yaml  # PyYAML
-subst = {k: e.get(k, "") for k in ("LOCATION", "ENV_ID", "ACR_LOGIN_SERVER", "ACR_NAME", "IMAGE_PREFIX", "CFM_VERSION")}
+# Each app's images come from one fork, so one version per app (#1443).
+version = {}
+for line in e["FORKS"].splitlines():
+    repo, tag, *images = line.split()
+    for image in images:
+        version[image] = tag.removeprefix("v")
+app_images = {"mvhd-cfm-tmanager": ["tmanager"], "mvhd-cfm-pmanager": ["pmanager"],
+              "mvhd-cfm-agents": ["jwtletagent", "edcvagent", "ihagent", "regagent", "obagent", "sigletagent"]}
 for app, fname in files.items():
+    versions = {version[i] for i in app_images[app]}
+    if len(versions) != 1:
+        sys.exit(f"{app}: its images come from forks at different tags {sorted(versions)}")
+    subst = {k: e.get(k, "") for k in ("LOCATION", "ENV_ID", "ACR_LOGIN_SERVER", "ACR_NAME", "IMAGE_PREFIX")}
+    subst["CFM_VERSION"] = versions.pop()
     text = string.Template(open(os.path.join(root, "scripts/azure/cfm", fname)).read()).substitute(subst)
     doc = yaml.safe_load(text)
     secret_list = [{"name": "acr-password", "value": e["ACR_PASSWORD"] if real else "<acr-password>"}]
@@ -203,11 +228,13 @@ PY
 
 report() {
   local name
+  local version
   for name in "${IMAGES[@]}"; do
-    if az acr repository show-tags --name "$ACR_NAME" --repository "cfm/${name}" -o tsv 2>/dev/null | grep -qx "$CFM_VERSION"; then
-      echo "  present  image cfm/${name}:${CFM_VERSION}"
+    version=$(version_of "$name")
+    if grep -qx "$version" <<<"$(az acr repository show-tags --name "$ACR_NAME" --repository "cfm/${name}" -o tsv 2>/dev/null)"; then
+      echo "  present  image cfm/${name}:${version}"
     else
-      echo "  MISSING  image cfm/${name}:${CFM_VERSION}"
+      echo "  MISSING  image cfm/${name}:${version}"
     fi
   done
   if az postgres flexible-server db show --server-name "$PG_FLEX_NAME" --resource-group "$RG" --name "$CFM_DB" -o none 2>/dev/null; then
@@ -224,6 +251,8 @@ report() {
     if az containerapp show --name "$name" --resource-group "$RG" -o none 2>/dev/null; then
       az containerapp revision list --name "$name" --resource-group "$RG" \
         --query "[?properties.active].{app:'${name}',revision:name,health:properties.healthState}" -o tsv
+      az containerapp show --name "$name" --resource-group "$RG" \
+        --query "properties.template.containers[].image" -o tsv | sed 's/^/    runs /'
     else
       echo "  absent   app ${name}"
     fi
@@ -248,7 +277,7 @@ case "$MODE" in
   render)
     dir="${2:?render needs a directory}"
     if [ "${3:-}" = "--offline" ]; then offline_values; else eval "$(azure_values)"; ENV_ID=$(az containerapp env show --name "$ACA_ENV" --resource-group "$RG" --query id -o tsv); export ENV_ID; fi
-    export CFM_DB IMAGE_PREFIX CFM_VERSION
+    export CFM_DB IMAGE_PREFIX FORKS
     render "$dir" placeholders
     ;;
   images)
@@ -260,15 +289,16 @@ case "$MODE" in
       git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$tag" \
         "https://github.com/${repo}.git" "$dir"
       commit=$(git -C "$dir" rev-parse HEAD)
+      version="${tag#v}"
       for name in $images; do
-        log "cfm/${name}:${CFM_VERSION} from ${repo} ${tag} (${commit:0:12})"
+        log "cfm/${name}:${version} from ${repo} ${tag} (${commit:0:12})"
         docker buildx build --platform linux/amd64 --push --quiet \
           -f "$dir/docker/Dockerfile.${name}.dockerfile" \
           --label "org.opencontainers.image.source=https://github.com/${repo}.git" \
           --label "org.opencontainers.image.revision=${commit}" \
-          --label "org.opencontainers.image.version=${CFM_VERSION}" \
-          -t "${IMAGE_PREFIX}/${name}:${CFM_VERSION}" "$dir" >/dev/null
-        ok "cfm/${name}:${CFM_VERSION}"
+          --label "org.opencontainers.image.version=${version}" \
+          -t "${IMAGE_PREFIX}/${name}:${version}" "$dir" >/dev/null
+        ok "cfm/${name}:${version}"
       done
     done <<<"$FORKS"
     ;;
@@ -279,7 +309,7 @@ case "$MODE" in
     PG_PASSWORD=$(az keyvault secret show --vault-name "$KEY_VAULT_NAME" --name postgres-admin-password --query value -o tsv)
     CFM_CLIENT_SECRET=$(az keyvault secret show --vault-name "$KEY_VAULT_NAME" --name "$CLIENT_SECRET_NAME" --query value -o tsv)
     ACR_PASSWORD=$(az acr credential show --name "$ACR_NAME" --query 'passwords[0].value' -o tsv)
-    export ENV_ID PG_PASSWORD CFM_CLIENT_SECRET ACR_PASSWORD CFM_DB IMAGE_PREFIX CFM_VERSION
+    export ENV_ID PG_PASSWORD CFM_CLIENT_SECRET ACR_PASSWORD CFM_DB IMAGE_PREFIX FORKS
     work=$(umask 077 && mktemp -d)
     trap 'rm -rf "$work"' EXIT
     render "$work" real >/dev/null

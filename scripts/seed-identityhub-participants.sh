@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # ---------------------------------------------------------------------------
 # Seed participant contexts directly into IdentityHub. #345
 # ---------------------------------------------------------------------------
@@ -114,9 +122,11 @@ print(json.dumps({
     "active": True,
     "roles": ["participant"],
     "serviceEndpoints": [
-        {"type": "CredentialService", "serviceEndpoint": f"{cred_base}/{ctx}", "id": f"{ctx}-credentialservice"},
+        # A service id is a URI since IdentityHub 1.0.0 (#1339): the DID with a
+        # fragment. A bare "<ctx>-dsp" is refused with 400.
+        {"type": "CredentialService", "serviceEndpoint": f"{cred_base}/{ctx}", "id": f"{did}#credential-service"},
         # Context id, then the profile id, as the CFM agent writes it (#542).
-        {"type": "ProtocolEndpoint",  "serviceEndpoint": f"{proto_base}/{ctx}/{profile}", "id": f"{ctx}-dsp"},
+        {"type": "ProtocolEndpoint",  "serviceEndpoint": f"{proto_base}/{ctx}/{profile}", "id": f"{did}#dsp"},
     ],
     "keys": [{
         "keyId": f"{did}#key1",

@@ -61,5 +61,21 @@
   "Admitted on": "Aufgenommen am",
   "Agreement": "Vereinbarung",
   "Required attestation": "Geforderte Attestierung",
-  "Dataset": "Datensatz"
+  "Dataset": "Datensatz",
+  "How this dataset was made": "Wie dieser Datensatz entstand",
+  "Made from": "Erstellt aus",
+  "with the maps of": "mit den Mappings von",
+  "in": "in",
+  "Maps that gave rows": "Mappings, die Zeilen ergaben",
+  "Run on a copy of the FHIR adapted for the maps, so read the figures as what the maps can do, not what they do with the data as it is": "Auf einer für die Mappings angepassten Kopie der FHIR-Daten ausgeführt: Die Zahlen zeigen, was die Mappings können, nicht was sie mit den Daten im Originalzustand tun",
+  "Per table: rows, rows without a person, and the share equal to the hub's own transform": "Je Tabelle: Zeilen, Zeilen ohne Person und der Anteil, der der eigenen Transformation des Hubs entspricht",
+  "Table": "Tabelle",
+  "Rows": "Zeilen",
+  "Without person": "Ohne Person",
+  "Agrees with hub": "Stimmt mit Hub überein",
+  "Standard": "Standard",
+  "Tables and columns": "Tabellen und Spalten",
+  "People": "Personen",
+  "Period": "Zeitraum",
+  "Coding systems": "Kodiersysteme"
 }

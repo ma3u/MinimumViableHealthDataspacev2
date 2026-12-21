@@ -16,7 +16,7 @@
   "panels": [
     {
       "type": "text",
-      "id": 20,
+      "id": 22,
       "title": "",
       "gridPos": {
         "h": 3,
@@ -31,7 +31,7 @@
     },
     {
       "type": "stat",
-      "id": 21,
+      "id": 23,
       "title": "Newest record",
       "description": "The newest record in the chain, whatever the time range. An empty range with an old newest record means nothing happened since.",
       "datasource": {
@@ -517,8 +517,174 @@
       ]
     },
     {
-      "type": "timeseries",
+      "type": "stat",
       "id": 6,
+      "title": "Time to agreement, p50",
+      "description": "From a negotiation's first connector event to FINALIZED, over the negotiations that started in the time range. Target 2 s on Azure (#1430). Proxy /audit/chains/dsp/negotiation-timings.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "mvhd-audit"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "mvhd-audit"
+          },
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "/audit/chains/dsp/negotiation-timings?from=${__from}&to=${__to}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "p50Ms",
+              "text": "p50Ms",
+              "type": "number"
+            },
+            {
+              "selector": "finalized",
+              "text": "finalized",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "/^p50Ms$/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2000
+              },
+              {
+                "color": "red",
+                "value": 4000
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 7,
+      "title": "Time to agreement, p95",
+      "description": "From a negotiation's first connector event to FINALIZED, over the negotiations that started in the time range. Target 5 s on Azure (#1430). Proxy /audit/chains/dsp/negotiation-timings.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "mvhd-audit"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "mvhd-audit"
+          },
+          "refId": "A",
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "parser": "backend",
+          "url": "/audit/chains/dsp/negotiation-timings?from=${__from}&to=${__to}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "p95Ms",
+              "text": "p95Ms",
+              "type": "number"
+            },
+            {
+              "selector": "finalized",
+              "text": "finalized",
+              "type": "number"
+            }
+          ]
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 4
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "/^p95Ms$/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5000
+              },
+              {
+                "color": "red",
+                "value": 10000
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 8,
       "title": "Negotiation states",
       "description": "",
       "datasource": {
@@ -623,7 +789,7 @@
     },
     {
       "type": "row",
-      "id": 7,
+      "id": 9,
       "title": "Data transfers",
       "collapsed": false,
       "gridPos": {
@@ -636,7 +802,7 @@
     },
     {
       "type": "stat",
-      "id": 8,
+      "id": 10,
       "title": "Requested",
       "description": "",
       "datasource": {
@@ -736,7 +902,7 @@
     },
     {
       "type": "stat",
-      "id": 9,
+      "id": 11,
       "title": "Started",
       "description": "",
       "datasource": {
@@ -836,7 +1002,7 @@
     },
     {
       "type": "stat",
-      "id": 10,
+      "id": 12,
       "title": "Completed",
       "description": "",
       "datasource": {
@@ -936,7 +1102,7 @@
     },
     {
       "type": "stat",
-      "id": 11,
+      "id": 13,
       "title": "Refused (no data permit)",
       "description": "Art. 61(1): no access without a data permit (Art. 68).",
       "datasource": {
@@ -1040,7 +1206,7 @@
     },
     {
       "type": "stat",
-      "id": 12,
+      "id": 14,
       "title": "Terminated or failed",
       "description": "",
       "datasource": {
@@ -1144,7 +1310,7 @@
     },
     {
       "type": "timeseries",
-      "id": 13,
+      "id": 15,
       "title": "Transfer states",
       "description": "",
       "datasource": {
@@ -1249,7 +1415,7 @@
     },
     {
       "type": "row",
-      "id": 14,
+      "id": 16,
       "title": "Refused, terminated and failed, with reasons (from the chain)",
       "collapsed": false,
       "gridPos": {
@@ -1262,7 +1428,7 @@
     },
     {
       "type": "table",
-      "id": 15,
+      "id": 17,
       "title": "Not completed",
       "description": "",
       "datasource": {
@@ -1441,7 +1607,7 @@
     },
     {
       "type": "row",
-      "id": 16,
+      "id": 18,
       "title": "Connector services (EDC)",
       "collapsed": false,
       "gridPos": {
@@ -1454,7 +1620,7 @@
     },
     {
       "type": "timeseries",
-      "id": 17,
+      "id": 19,
       "title": "Errors by service",
       "description": "ERROR and SEVERE lines, without the OTel agent's own export errors.",
       "datasource": {
@@ -1507,7 +1673,7 @@
     },
     {
       "type": "timeseries",
-      "id": 18,
+      "id": 20,
       "title": "Log lines by service (what Log Analytics would bill)",
       "description": "",
       "datasource": {
@@ -1560,7 +1726,7 @@
     },
     {
       "type": "logs",
-      "id": 19,
+      "id": 21,
       "title": "Latest connector errors",
       "description": "",
       "datasource": {

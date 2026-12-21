@@ -1,0 +1,216 @@
+{
+  "left": "graph",
+  "right": "ig",
+  "tables": {
+    "condition_occurrence": {
+      "left": 20,
+      "right": 0,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [],
+      "matched": 0,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 20,
+        "examples": [
+          "1048011771495332",
+          "105409632861924",
+          "1108184162234527",
+          "1198116236918028",
+          "122527133204180"
+        ]
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 0.0
+    },
+    "drug_exposure": {
+      "left": 20,
+      "right": 0,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [],
+      "matched": 0,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 20,
+        "examples": [
+          "149942217635576",
+          "2131575373386312",
+          "2240638181696414",
+          "2259425652618350",
+          "2411256443574109"
+        ]
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 0.0
+    },
+    "measurement": {
+      "left": 40,
+      "right": 20,
+      "columnsOnlyLeft": ["person_id"],
+      "columnsOnlyRight": ["measurement_datetime"],
+      "matched": 20,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 20,
+        "examples": [
+          "1131359226927668",
+          "1287870591643478",
+          "1387324012226992",
+          "1443552202793586",
+          "1697457660865487"
+        ]
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {
+        "person_id": {
+          "count": 20,
+          "examples": [
+            {
+              "measurement_id": "1244040985085651",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "1443302094428039",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "1620165519463607",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "1959556233821035",
+              "left": "4193338120510248",
+              "right": ""
+            },
+            {
+              "measurement_id": "2089765223977994",
+              "left": "4193338120510248",
+              "right": ""
+            }
+          ]
+        },
+        "measurement_source_value": {
+          "count": 20,
+          "examples": [
+            {
+              "measurement_id": "1244040985085651",
+              "left": "74006-8",
+              "right": "Weight difference [Mass difference] --pre dialysis - post dialysis"
+            },
+            {
+              "measurement_id": "1443302094428039",
+              "left": "74006-8",
+              "right": "Weight difference [Mass difference] --pre dialysis - post dialysis"
+            },
+            {
+              "measurement_id": "1620165519463607",
+              "left": "72514-3",
+              "right": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+            },
+            {
+              "measurement_id": "1959556233821035",
+              "left": "72514-3",
+              "right": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+            },
+            {
+              "measurement_id": "2089765223977994",
+              "left": "72514-3",
+              "right": "Pain severity - 0-10 verbal numeric rating [Score] - Reported"
+            }
+          ]
+        }
+      },
+      "agreement": 0.0
+    },
+    "person": {
+      "left": 1,
+      "right": 0,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [],
+      "matched": 0,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 1,
+        "examples": ["4193338120510248"]
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 0.0
+    },
+    "procedure_occurrence": {
+      "left": 20,
+      "right": 0,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [],
+      "matched": 0,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 20,
+        "examples": [
+          "1279082040655830",
+          "1567680788484682",
+          "165911778932518",
+          "1873651701817395",
+          "2237839606366929"
+        ]
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 0.0
+    },
+    "visit_occurrence": {
+      "left": 20,
+      "right": 0,
+      "columnsOnlyLeft": [],
+      "columnsOnlyRight": [],
+      "matched": 0,
+      "agreeing": 0,
+      "onlyLeft": {
+        "count": 20,
+        "examples": [
+          "1040872369121972",
+          "104660735394055",
+          "1480973337062442",
+          "1656220962726682",
+          "1764410997997737"
+        ]
+      },
+      "onlyRight": {
+        "count": 0,
+        "examples": []
+      },
+      "differences": {},
+      "agreement": 0.0
+    }
+  },
+  "summary": {
+    "tables": 6,
+    "differing": [
+      "condition_occurrence",
+      "drug_exposure",
+      "measurement",
+      "person",
+      "procedure_occurrence",
+      "visit_occurrence"
+    ]
+  }
+}

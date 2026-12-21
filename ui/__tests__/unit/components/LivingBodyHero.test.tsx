@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Tests for LivingBodyHero: it hands the UI's theme to the canvas library,
  * follows theme changes, and tears the animation down on unmount.
@@ -33,8 +43,9 @@ describe("LivingBodyHero", () => {
     document.documentElement.classList.remove("dark");
   });
 
-  it("does not start without matchMedia, as in jsdom", async () => {
-    vi.unstubAllGlobals();
+  it("does not start without matchMedia", async () => {
+    // jsdom has its own matchMedia since 31.3.0, so take it away explicitly.
+    vi.stubGlobal("matchMedia", undefined);
     const { container } = render(<LivingBodyHero className="aspect-9/16" />);
     expect(container.firstChild).toHaveClass("aspect-9/16");
     await new Promise((r) => setTimeout(r, 0));

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Drop the database set of a previous EDC release candidate (#930)
 # =============================================================================
@@ -31,7 +39,7 @@ source "${SCRIPT_DIR}/env.sh"
 
 MODE="${1:-}"
 OLD="${2:-}"
-case "$MODE" in plan | drop) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in plan | drop) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 [[ "$OLD" =~ ^_v1[a-z0-9]*$ ]] || { err "the suffix looks like _v1 or _v1rc6, not '${OLD}'"; exit 64; }
 [ "$OLD" != "$EDC_DB_SUFFIX" ] || { err "${OLD} is the set the apps run on (EDC_DB_SUFFIX); refusing"; exit 1; }
 

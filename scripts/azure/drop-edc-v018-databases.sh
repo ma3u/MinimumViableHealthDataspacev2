@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Drop the EDC 0.18 databases on the Flexible Server (#927 step 6)
 # =============================================================================
@@ -45,7 +53,7 @@ CORE_APPS=("${CONTROLPLANE_APP}:controlplane_v1" "${IDENTITYHUB_APP}:identityhub
 # 2026-03 CFM. mvhd-cfm-* also matches ADR-085's new apps, which would use cfm.
 GONE_APP_PATTERN='^(mvhd-dp-fhir|mvhd-dp-omop|mvhd-tenant-mgr|mvhd-provision-mgr|mvhd-cfm-.*|mvhd-remove-tenants)$'
 
-case "$MODE" in plan | drop) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in plan | drop) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 # The database an env value names, if it is a Postgres URL or a bare PGDATABASE.
 DB_OF_ENV='

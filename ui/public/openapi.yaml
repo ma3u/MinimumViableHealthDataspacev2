@@ -2599,6 +2599,39 @@ paths:
         "404": { description: The connector has no such negotiation }
         "502": { description: The connector did not answer or refused }
 
+  /api/negotiations/{id}/events:
+    get:
+      tags: [Negotiations]
+      summary: Follow a negotiation's state as server-sent events
+      description: >-
+        One `state` event each time the connector reports a state for this
+        negotiation (#1430, ADR-111). The event carries the state only; read
+        the negotiation itself from `GET /api/negotiations/{id}`. A negotiation
+        already FINALIZED or TERMINATED is answered with that one event and the
+        stream closes; otherwise it closes on a final state or after two
+        minutes. A client keeps polling as the fallback.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: "#/components/parameters/ParticipantIdRequired"
+      responses:
+        "200":
+          description: >-
+            A stream of `event: state` messages whose data is
+            `{"process":"contract-negotiation","processId":"…","event":"agreed","at":"…"}`
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "400": { description: participantId is missing }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: The connector has no such negotiation }
+        "502":
+          {
+            description: The connector or the state stream did not answer; poll instead,
+          }
+
   /api/transfers:
     get:
       tags: [Transfers]

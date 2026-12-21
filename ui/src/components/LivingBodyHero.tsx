@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -17,8 +27,8 @@ export function LivingBodyHero({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     const el = ref.current;
-    // jsdom, where the unit tests render this page, has no matchMedia and no
-    // 2D canvas; the library needs both.
+    // The library needs matchMedia and a 2D canvas; without matchMedia (older
+    // jsdom, some embedded browsers) the hero stays a static frame.
     if (!el || typeof window.matchMedia !== "function") return;
 
     // The UI marks dark mode with the "dark" class on <html> and nothing else.

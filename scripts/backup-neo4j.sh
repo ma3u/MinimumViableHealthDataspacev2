@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # Back up, verify and restore the compose stack's Neo4j (ADR-107)
@@ -27,7 +35,7 @@ STEPS="${SCRIPT_DIR}/dump-neo4j.sh"
 
 log() { echo "[backup-neo4j] $*" >&2; }
 die() { log "$*"; exit 1; }
-usage() { sed -n '5,14p' "$0" >&2; exit 64; }
+usage() { sed -n '13,22p' "$0" >&2; exit 64; }
 
 image_of() { docker inspect -f '{{.Config.Image}}' "$CONTAINER"; }
 data_volume() {

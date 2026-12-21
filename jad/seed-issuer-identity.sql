@@ -1,3 +1,11 @@
+-- Copyright (c) 2026 Sopra Steria SE and others
+--
+-- This program and the accompanying materials are made available under the
+-- terms of the Apache License, Version 2.0 which is available at
+-- https://www.apache.org/licenses/LICENSE-2.0.
+--
+-- SPDX-License-Identifier: Apache-2.0
+
 -- =============================================================================
 -- IssuerService Identity Fixup — keypair_resource, did_resources, activation
 -- =============================================================================
@@ -109,7 +117,7 @@ INSERT INTO did_resources (
       ],
       "service": [
         {
-          "id": "issuer-service-1",
+          "id": "did:web:issuerservice%3A10016:issuer#issuer-service",
           "type": "IssuerService",
           "serviceEndpoint": "http://issuerservice:10012/api/issuance/v1/participants/issuer"
         }

@@ -1,4 +1,12 @@
 #!/bin/sh
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Phase 2b: Register EHDS-Specific Credential Types on IssuerService
 # =============================================================================
@@ -114,7 +122,7 @@ HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
       { "input": "ehdsArticle", "output": "credentialSubject.ehdsArticle", "required": false }
     ],
     "rules": [],
-    "format": "VC1_0_JWT",
+    "profile": "vc11-sl2021/jwt",
     "validity": "31536000"
   }')
 [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "204" ] || [ "$HTTP_STATUS" = "409" ] && \
@@ -141,7 +149,7 @@ HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
       { "input": "validUntil", "output": "credentialSubject.validUntil", "required": false }
     ],
     "rules": [],
-    "format": "VC1_0_JWT",
+    "profile": "vc11-sl2021/jwt",
     "validity": "7776000"
   }')
 [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "204" ] || [ "$HTTP_STATUS" = "409" ] && \
@@ -169,7 +177,7 @@ HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
       { "input": "assessor", "output": "credentialSubject.assessor", "required": false }
     ],
     "rules": [],
-    "format": "VC1_0_JWT",
+    "profile": "vc11-sl2021/jwt",
     "validity": "15552000"
   }')
 [ "$HTTP_STATUS" = "200" ] || [ "$HTTP_STATUS" = "201" ] || [ "$HTTP_STATUS" = "204" ] || [ "$HTTP_STATUS" = "409" ] && \

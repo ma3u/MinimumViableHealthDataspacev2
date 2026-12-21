@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package eu.mvhd.edc.identityhub.tck;
 
 import org.eclipse.edc.iam.did.spi.document.Service;
@@ -97,7 +107,7 @@ public class DcpTckHooksExtension implements ServiceExtension {
                         .did(holderDid)
                         .active(true)
                         .provisionStsAccount(true)
-                        .serviceEndpoint(new Service(participantContextId + "-cs", "CredentialService", credentialServiceUrl))
+                        .serviceEndpoint(new Service(holderDid + "#credential-service", "CredentialService", credentialServiceUrl))
                         .key(KeyDescriptor.Builder.newInstance()
                                 .keyId(holderDid + "#key1")
                                 .privateKeyAlias(participantContextId + "-privatekey-alias")
@@ -120,8 +130,13 @@ public class DcpTckHooksExtension implements ServiceExtension {
                 .participantContextId(participantContextId)
                 .requestId(correlationId)
                 .state(HolderRequestState.REQUESTED.code())
+                // the TCK delivers VC 1.1 JWT or VC 2.0 JOSE credentials depending on
+                // dataspacetck.credential.profile (default since DCP TCK 1.3.0: vc20-bssl/jwt),
+                // and IdentityHub stores only a requested format, so both are requested
                 .requestedCredential("membershipCredential-id", "MembershipCredential", "VC1_0_JWT")
                 .requestedCredential("sensitiveDataCredential-id", "SensitiveDataCredential", "VC1_0_JWT")
+                .requestedCredential("membershipCredential-vc20-id", "MembershipCredential", "VC2_0_JOSE")
+                .requestedCredential("sensitiveDataCredential-vc20-id", "SensitiveDataCredential", "VC2_0_JOSE")
                 .build());
     }
 

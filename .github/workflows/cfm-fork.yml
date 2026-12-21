@@ -16,6 +16,14 @@
 #   docs/knowledge/runbooks/cfm-fork.md before the next release forces it.
 #   (The tag, not the patch branches one by one: two patches add a line to
 #   the same copyright header, which the tag has already resolved.)
+#   cfm-dataspace's tag replaces github.com/eclipse-cfm/cfm with ma3u/cfm at
+#   its tag (ADR-102), and its upstream main requires cfm's main. So the job
+#   also merges, into each fork the tag replaces a module with, the upstream
+#   commit that upstream main requires, points the replace at that checkout
+#   and regenerates go.sum with `go mod tidy`. A conflict only in go.mod and
+#   go.sum is that replace commit meeting an upstream bump, not a patch: the
+#   job takes upstream's two files and regenerates them. Any other conflict
+#   fails the job.
 #
 # Weekly, Monday after the upstream watch; on a change to the pins, the build
 # script or this file; by hand. Nothing is pushed anywhere.
@@ -139,18 +147,90 @@ jobs:
           git fetch --quiet upstream main
           echo "upstream main: $(git log --oneline -1 upstream/main)"
           echo "commits on upstream main since ${TAG}'s base: $(git rev-list --count HEAD..upstream/main)"
+          # The tag's replace directives, read before the merge: one line each,
+          # "<module> <fork module> <fork tag>" (ADR-102).
+          awk '$1 == "replace" && $3 == "=>" && NF == 5 { print $2, $4, $5 }
+               /^replace \($/ { block = 1; next }
+               block && /^\)/ { block = 0 }
+               block && $2 == "=>" && NF == 4 { print $1, $3, $4 }' go.mod > "$RUNNER_TEMP/replaces"
+          sed 's/^/replace at the tag: /' "$RUNNER_TEMP/replaces"
           git switch --quiet -c check/upstream-main
           if ! git merge --quiet --no-ff -m "check: ${UPSTREAM} main" upstream/main; then
-            git diff --name-only --diff-filter=U | sed 's/^/conflict: /'
-            git merge --abort
-            echo "::error::${UPSTREAM} main no longer merges into ${TAG}; see docs/knowledge/runbooks/cfm-fork.md"
-            exit 1
+            mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
+            printf 'conflict: %s\n' "${conflicts[@]}"
+            others=$(printf '%s\n' "${conflicts[@]}" | grep -vxE 'go\.(mod|sum)' || true)
+            if [ -n "$others" ] || [ ! -s "$RUNNER_TEMP/replaces" ]; then
+              git merge --abort
+              echo "::error::${UPSTREAM} main no longer merges into ${TAG}; see docs/knowledge/runbooks/cfm-fork.md"
+              exit 1
+            fi
+            # Only the module files: the replace commit meets an upstream
+            # bump. Take upstream's; the replace and go.sum come back below.
+            git checkout --theirs -- "${conflicts[@]}"
+            git add -- "${conflicts[@]}"
+            git commit --quiet --no-edit
+            echo "go.mod/go.sum taken from ${UPSTREAM} main, regenerated after setup-go"
           fi
+
+      - name: Merge upstream into each fork the tag replaces a module with
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          set -euo pipefail
+          : > "$RUNNER_TEMP/local-replaces"
+          git -C fork show upstream/main:go.mod > "$RUNNER_TEMP/upstream-go.mod"
+          while read -r module forkmod forktag; do
+            case "$forkmod" in github.com/*) ;; *) continue ;; esac
+            forkrepo="${forkmod#github.com/}"
+            uprepo="${module#github.com/}"
+            # The version of the module that upstream main requires.
+            version=$(awk -v m="$module" '$1 == m && $2 != "=>" { print $2; exit } $1 == "require" && $2 == m { print $3; exit }' \
+              "$RUNNER_TEMP/upstream-go.mod")
+            if [ -z "$version" ]; then
+              echo "::error::${module}: no require on upstream main's go.mod"
+              exit 1
+            fi
+            dir="$RUNNER_TEMP/replaced/${forkrepo//\//_}"
+            git clone --quiet "https://github.com/${forkrepo}.git" "$dir"
+            git -C "$dir" config user.name "cfm-fork check"
+            git -C "$dir" config user.email "cfm-fork-check@users.noreply.github.com"
+            git -C "$dir" switch --quiet --detach "$forktag"
+            git -C "$dir" remote add upstream "https://github.com/${uprepo}.git"
+            # A pseudo-version names a commit; anything else is a tag.
+            if [[ "$version" =~ [.-][0-9]{14}-([0-9a-f]{12})$ ]]; then
+              rev="${BASH_REMATCH[1]}"
+              git -C "$dir" fetch --quiet upstream '+refs/heads/*:refs/remotes/upstream/*'
+            else
+              git -C "$dir" fetch --quiet upstream "+refs/tags/${version}:refs/check/required"
+              rev=refs/check/required
+            fi
+            echo "${forkrepo} ${forktag} + ${uprepo} ${version}"
+            if ! git -C "$dir" merge --quiet --no-ff -m "check: ${uprepo} ${version}" "$rev"; then
+              git -C "$dir" diff --name-only --diff-filter=U | sed 's/^/conflict: /'
+              echo "::error::${uprepo} ${version}, which ${TAG} on upstream main requires, no longer merges into ${forkrepo} ${forktag}"
+              exit 1
+            fi
+            echo "$module $dir" >> "$RUNNER_TEMP/local-replaces"
+          done < "$RUNNER_TEMP/replaces"
 
       - uses: actions/setup-go@v7
         with:
           go-version-file: fork/go.mod
           cache-dependency-path: fork/go.sum
+
+      - name: Point the replaces at the merged forks and regenerate go.sum
+        working-directory: fork
+        run: |
+          set -euo pipefail
+          if [ ! -s "$RUNNER_TEMP/local-replaces" ]; then
+            echo "no replace to another fork"
+            exit 0
+          fi
+          while read -r module dir; do
+            go mod edit -replace "${module}=${dir}"
+          done < "$RUNNER_TEMP/local-replaces"
+          go mod tidy
+          grep -n '^replace' go.mod
 
       - name: Go tests with the patches on upstream main
         working-directory: fork

@@ -63,6 +63,17 @@ processors:
         type: latency
         latency:
           threshold_ms: 1000
+      # Every trace of the EDC apps (#1430, ADR-111). A negotiation is many
+      # short traces (each DSP message, STS call and presentation query is
+      # its own request), so sampling 10 % of them would lose the hop map.
+      # The EDC apps send traces only while scripts/azure/trace-edc.sh has
+      # them on, so this keeps nothing the rest of the time.
+      - name: edc-while-traced
+        type: string_attribute
+        string_attribute:
+          key: service.name
+          values: ["edc-.*"]
+          enabled_regex_matching: true
       - name: sample-the-rest
         type: probabilistic
         probabilistic:

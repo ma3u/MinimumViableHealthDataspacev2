@@ -159,7 +159,7 @@ services:
   # Keycloak — OAuth2/OIDC identity provider
   # ---------------------------------------------------------------------------
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2
+    image: quay.io/keycloak/keycloak:26.8.3
     container_name: health-dataspace-keycloak
     command:
       - "start-dev"
@@ -216,7 +216,7 @@ services:
   # NATS — JetStream messaging bus
   # ---------------------------------------------------------------------------
   nats:
-    image: nats:2.15.3-alpine
+    image: nats:2.15.4-alpine
     container_name: health-dataspace-nats
     command: ["-c", "/etc/nats/nats.conf"]
     volumes:
@@ -293,18 +293,112 @@ services:
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
+  # EDC 1.0 schema migrations (Connector #6339, IdentityHub #1347)
+  # ---------------------------------------------------------------------------
+  # Since 1.0.0 a runtime no longer creates its tables. Each one waits for a
+  # Flyway container that applies its component's scripts and exits 0. A
+  # database that already holds an RC schema has no Flyway history, so the
+  # container fails loudly there: EDC ships no migration from the RCs, start on
+  # a fresh volume (or recreate the databases of jad/init-postgres-edc1.sql).
+  controlplane-migrations:
+    image: ghcr.io/eclipse-edc/controlplane-migrations:1.0.0
+    container_name: health-dataspace-controlplane-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/controlplane_v1"
+      FLYWAY_USER: "cp"
+      FLYWAY_PASSWORD: "cp"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  identityhub-migrations:
+    image: ghcr.io/eclipse-edc/identityhub-migrations:1.0.0
+    container_name: health-dataspace-identityhub-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/identityhub_v1"
+      FLYWAY_USER: "ih"
+      FLYWAY_PASSWORD: "ih"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  issuerservice-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-issuerservice-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/issuerservice_v1"
+      FLYWAY_USER: "issuer"
+      FLYWAY_PASSWORD: "issuer"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  simpl-ga-issuer-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-simpl-ga-issuer-migrations
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/simplga_v1"
+      FLYWAY_USER: "simplga"
+      FLYWAY_PASSWORD: "simplga"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  wellbeing-ga-issuer-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-wellbeing-ga-issuer-migrations
+    profiles: ["wellbeing"]
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/wellbeingga_v1"
+      FLYWAY_USER: "wellbeingga_v1"
+      FLYWAY_PASSWORD: "wellbeingga_v1"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  rogue-issuer-migrations:
+    image: ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
+    container_name: health-dataspace-rogue-issuer-migrations
+    profiles: ["trust-check"]
+    environment:
+      FLYWAY_URL: "jdbc:postgresql://postgres:5432/rogueissuer_v1"
+      FLYWAY_USER: "rogueissuer"
+      FLYWAY_PASSWORD: "rogueissuer"
+    networks:
+      - edcv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
   # EDC-V Control Plane — DSP protocol + management APIs
   # ---------------------------------------------------------------------------
   controlplane:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-controlplane:1.0.0-RC9
+    image: mvhd/edc-controlplane:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: controlplane
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-controlplane
     environment:
       # Features EDC loads by configuration since RC9 (Connector #6277 to #6280, #1299);
@@ -335,7 +429,7 @@ services:
       # REQUESTED (#542). The "No callback address found" and "No provider
       # dispatcher registered" errors it was added for came from the wrong
       # protocol id (#180), not from a missing address.
-      web.http.protocol.virtual: "true"
+      edc.dsp.callback.virtual: "true"
       # In virtual mode a participant context speaks only the DSP profiles named
       # in its own config entry `edc.dsp.profiles`, and nothing here or in CFM
       # writes that entry. Every context therefore answered
@@ -358,6 +452,17 @@ services:
       edc.nats.tp.subscriber.url: "nats://nats:4222"
       edc.nats.tp.subscriber.autocreate: "true"
       edc.nats.tp.publisher.url: "nats://nats:4222"
+      # One task per fetch (#1430). The default fetch asks for 100 and waits
+      # up to 100 ms for them, so each of a negotiation's eight steps waited
+      # 100 ms: 715-793 ms to FINALIZED, 271-308 ms with these. A fetch that
+      # returns at once finds the first task before its row is committed
+      # ("Task not found"); EDC 1.0.0 retries that after 100 ms
+      # (edc.nats.*.subscriber.notfound.retry.delay.ms, eclipse-edc/Connector#6382).
+      # docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
+      edc.nats.cn.subscriber.batch-size: "1"
+      edc.nats.cn.subscriber.prefetch: "1"
+      edc.nats.tp.subscriber.batch-size: "1"
+      edc.nats.tp.subscriber.prefetch: "1"
 
       # MANDATORY since jad PR #108 — the NATS Event Publishing Extension fails
       # dependency injection without these, and the connector never starts:
@@ -379,7 +484,7 @@ services:
       edc.datasource.default.url: "jdbc:postgresql://postgres:5432/controlplane_v1"
       edc.datasource.default.user: "cp"
       edc.datasource.default.password: "cp"
-      edc.sql.schema.autocreate: "true"
+      # The schema comes from controlplane-migrations (1.0.0 has no Schema Bootstrapper).
       # 1.0 refuses a policy whose actions or left operands are bound to no
       # policy scope. The launcher's EhdsPolicyVocabularyExtension declares the
       # EHDS vocabulary of the standard policies (ADR-077) in a scope EDC never
@@ -439,6 +544,8 @@ services:
     networks:
       - edcv
     depends_on:
+      controlplane-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -553,12 +660,12 @@ services:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-identity-hub:1.0.0-RC9
+    image: mvhd/edc-identity-hub:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: identity-hub
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-identityhub
     env_file:
       - ./jad/identityhub.env
@@ -574,6 +681,8 @@ services:
     networks:
       - edcv
     depends_on:
+      identityhub-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -607,12 +716,12 @@ services:
     # The EDC 1.0 launcher built here from runtimes/edc (ADR-076, ADR-078).
     # `docker compose up` builds it when the image is missing; CI builds the
     # three launchers once per run (compliance.yml, job edc-images).
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-issuerservice
     env_file:
       - ./jad/issuerservice.env
@@ -630,6 +739,8 @@ services:
     networks:
       - edcv
     depends_on:
+      issuerservice-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -672,12 +783,12 @@ services:
   # MembershipCredential only. scripts/seed-test-issuer.sh gives it its
   # identity; Institut de Recherche Santé (irs) holds its membership from it.
   simpl-ga-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-simpl-ga-issuer
     env_file:
       - ./jad/issuerservice.env
@@ -699,6 +810,8 @@ services:
     networks:
       - edcv
     depends_on:
+      simpl-ga-issuer-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -724,12 +837,12 @@ services:
   # scripts/seed-second-data-space.sh (profile wellbeing), which also creates
   # its database: seed-test-issuer.sh names database and user after DB.
   wellbeing-ga-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-wellbeing-ga-issuer
     profiles: ["wellbeing"]
     env_file:
@@ -748,6 +861,8 @@ services:
     networks:
       - edcv
     depends_on:
+      wellbeing-ga-issuer-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -770,12 +885,12 @@ services:
   # (profile trust-check) to show that a MembershipCredential it signs is
   # refused, then stopped again.
   rogue-issuer:
-    image: mvhd/edc-issuerservice:1.0.0-RC9
+    image: mvhd/edc-issuerservice:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: issuerservice
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-rogue-issuer
     profiles: ["trust-check"]
     env_file:
@@ -794,6 +909,8 @@ services:
     networks:
       - edcv
     depends_on:
+      rogue-issuer-migrations:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
@@ -932,12 +1049,12 @@ services:
   # older than this service, scripts/seed-dataplane.sh creates the database and
   # the client first.
   dataplane:
-    image: mvhd/edc-dataplane:1.0.0-RC9
+    image: mvhd/edc-dataplane:1.0.0
     build:
       context: ./runtimes/edc
       args:
         RUNTIME: dataplane
-        EDC_VERSION: 1.0.0-RC9
+        EDC_VERSION: 1.0.0
     container_name: health-dataspace-dataplane
     environment:
       DATAPLANE_PORT: "8090"
@@ -1039,9 +1156,9 @@ services:
   # ---------------------------------------------------------------------------
   # CFM (Connector Fabric Manager), ADR-085, #973. Profile `cfm`.
   # ---------------------------------------------------------------------------
-  # eclipse-cfm v0.1.0 with six fixes, from our two forks' tags v0.1.0-mvhd.1:
-  # ma3u/cfm (pmanager) and ma3u/cfm-dataspace (the rest), ADR-102, #1285
-  # (scripts/build-cfm-fork-images.sh builds mvhd/cfm-*:0.1.0-mvhd.1; the fixes and why
+  # eclipse-cfm from our two forks' tags: ma3u/cfm v0.1.0-mvhd.1 (pmanager) and
+  # ma3u/cfm-dataspace v0.1.1-mvhd.1 (the rest, seven fixes; v0.1.1 for EDC 1.0, #1442),
+  # ADR-102, #1285 (scripts/build-cfm-fork-images.sh builds both; the fixes and why
   # are in docs/planning/current/issue-973-cfm-0-0-7-spike.md). Tenant Manager,
   # Provision Manager and the six orchestration agents of
   # core-platform-distribution v0.0.39, configured in jad/cfm/. They provision a
@@ -1060,7 +1177,7 @@ services:
   #   ./scripts/seed-cfm.sh && ./scripts/check-cfm-onboarding.sh
   cfm7-nats:
     profiles: ["cfm"]
-    image: nats:2.15.3-alpine
+    image: nats:2.15.4-alpine
     container_name: health-dataspace-cfm7-nats
     command:
       ["-js", "-sd", "/data", "-m", "8222", "--auth", "cfm-nats-local-dev"]
@@ -1081,7 +1198,7 @@ services:
 
   cfm7-tmanager:
     profiles: ["cfm"]
-    image: mvhd/cfm-tmanager:0.1.0-mvhd.1
+    image: mvhd/cfm-tmanager:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-tmanager
     command: ["/tmanager", "--mode=debug"]
     environment:
@@ -1123,7 +1240,7 @@ services:
 
   cfm7-jwtletagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-jwtletagent:0.1.0-mvhd.1
+    image: mvhd/cfm-jwtletagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-jwtletagent
     command: ["/jwtletagent", "--mode=debug"]
     environment:
@@ -1142,7 +1259,7 @@ services:
 
   cfm7-edcvagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-edcvagent:0.1.0-mvhd.1
+    image: mvhd/cfm-edcvagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-edcvagent
     command: ["/edcvagent", "--mode=debug"]
     environment:
@@ -1161,7 +1278,7 @@ services:
 
   cfm7-ihagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-ihagent:0.1.0-mvhd.1
+    image: mvhd/cfm-ihagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-ihagent
     command: ["/ihagent", "--mode=debug"]
     environment:
@@ -1180,7 +1297,7 @@ services:
 
   cfm7-regagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-regagent:0.1.0-mvhd.1
+    image: mvhd/cfm-regagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-regagent
     command: ["/regagent", "--mode=debug"]
     environment:
@@ -1199,7 +1316,7 @@ services:
 
   cfm7-obagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-obagent:0.1.0-mvhd.1
+    image: mvhd/cfm-obagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-obagent
     command: ["/obagent", "--mode=debug"]
     environment:
@@ -1218,7 +1335,7 @@ services:
 
   cfm7-sigletagent:
     profiles: ["cfm"]
-    image: mvhd/cfm-sigletagent:0.1.0-mvhd.1
+    image: mvhd/cfm-sigletagent:0.1.1-mvhd.1
     container_name: health-dataspace-cfm7-sigletagent
     command: ["/sigletagent", "--mode=debug"]
     environment:

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # ---------------------------------------------------------------------------
 # Give a test IssuerService an identity and let it issue MembershipCredential.
 # #710, ADR-064.
@@ -91,6 +99,10 @@ compose=(docker compose)
 for f in ${COMPOSE_FILES:-docker-compose.yml docker-compose.jad.yml}; do compose+=(-f "${REPO_DIR}/${f}"); done
 [ -n "$COMPOSE_PROJECT" ] && compose+=(-p "$COMPOSE_PROJECT")
 [ -n "$PROFILE" ] && compose+=(--profile "$PROFILE")
+# EDC 1.0.0 creates no tables itself: the service's Flyway container applies
+# the IssuerService scripts first, and --no-deps would skip it.
+"${compose[@]}" run --rm --no-deps "${SERVICE}-migrations" >/dev/null 2>&1 \
+  || die "the migrations of ${DB} failed: ${compose[*]} run --rm --no-deps ${SERVICE}-migrations"
 "${compose[@]}" up -d --no-deps "$SERVICE" >/dev/null 2>&1 || die "docker compose could not start ${SERVICE}"
 deadline=$(( $(date +%s) + WAIT_SECONDS ))
 until [ "$(docker inspect "$CONTAINER" --format '{{.State.Health.Status}}' 2>/dev/null)" = "healthy" ]; do
@@ -113,7 +125,7 @@ print(json.dumps({
     "serviceEndpoints": [{
         "type": "IssuerService",
         "serviceEndpoint": f"http://{host}:10012/api/issuance/v1/participants/{ctx}",
-        "id": "issuer-service-1",
+        "id": f"{did}#issuer-service",  # a URI since IdentityHub 1.0.0 (#1339)
     }],
     "active": True,
     "participantContextId": ctx,
@@ -173,7 +185,7 @@ post credentialdefinitions '{
     {"input":"membershipStartDate","output":"credentialSubject.membershipStartDate","required":true}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "604800"
 }'
 for holder in $HOLDERS; do

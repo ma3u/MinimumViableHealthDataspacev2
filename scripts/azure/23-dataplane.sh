@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # Phase 23: mvhd-dataplane, the hub's push data plane, on Container Apps
@@ -826,7 +834,7 @@ case "$MODE" in
   check-streaming) cmd_check_streaming ;;
   *)
     err "unknown mode ${MODE}"
-    sed -n '6,29p' "${BASH_SOURCE[0]}"
+    sed -n '14,37p' "${BASH_SOURCE[0]}"
     exit 1
     ;;
 esac

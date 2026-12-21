@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 import { randomUUID } from "node:crypto";
 import { appendAuditEvent, type ChainedEvent } from "./audit-chain.js";
 import { currentLoadTest } from "./logger.js";
@@ -47,6 +57,8 @@ export interface DspAuditInput {
   loadTest?: string;
   edcEventType?: string;
   edcEventId?: string;
+  /** When the connector reported the event (ISO 8601), for time to agreement (#1430). */
+  edcEventAt?: string;
 }
 
 const OUTCOME = { success: "0", failure: "8", refused: "4" } as const;
@@ -109,6 +121,7 @@ export function buildDspAuditEvent(
     ["source", input.source],
     ["edcEventType", input.edcEventType],
     ["edcEventId", input.edcEventId],
+    ["edcEventAt", input.edcEventAt],
     ["participantContext", input.participantContext],
     ["demo", input.demo ? "true" : undefined],
     ["loadTest", input.loadTest],
@@ -234,6 +247,12 @@ export function dspInputFromEdcEvent(
     unknown
   >;
   const reason = str(payload.reason) ?? str(payload.errorDetail);
+  // EventEnvelope.at: epoch milliseconds at the connector.
+  const atMs = Number(envelope.at);
+  const edcEventAt =
+    Number.isFinite(atMs) && atMs > 0
+      ? new Date(atMs).toISOString()
+      : undefined;
 
   if (process === "contract-negotiation") {
     return {
@@ -255,6 +274,7 @@ export function dspInputFromEdcEvent(
       reason: failed ? reason : undefined,
       edcEventType: type,
       edcEventId: str(envelope.id),
+      edcEventAt,
     };
   }
   return {
@@ -269,5 +289,6 @@ export function dspInputFromEdcEvent(
     reason: failed ? reason : undefined,
     edcEventType: type,
     edcEventId: str(envelope.id),
+    edcEventAt,
   };
 }

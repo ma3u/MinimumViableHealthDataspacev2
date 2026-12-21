@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # The five demo participants on Azure, re-seeded with DIDs that resolve (#574)
 # =============================================================================
@@ -23,6 +31,10 @@
 #                                               scripts/repair-cp-sts-secrets.sh
 #               5. holders on the IssuerService scripts/seed-issuer-holders.sh
 #               6. a MembershipCredential each  scripts/request-participant-credentials.sh
+#
+# An apply gives the five DIDs new keys. The control plane and the IdentityHub
+# keep DID documents for an hour on Azure (#1430, ADR-111), so the workflow
+# restarts both after a successful apply; run by hand, restart them yourself.
 #
 # The issuer's own identity and definitions are not touched: Azure has them
 # from issuer-identity-job.sh (#572). Step 3 mirrors every control-plane

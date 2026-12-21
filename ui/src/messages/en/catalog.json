@@ -61,5 +61,21 @@
   "Admitted on": "Admitted on",
   "Agreement": "Agreement",
   "Required attestation": "Required attestation",
-  "Dataset": "Dataset"
+  "Dataset": "Dataset",
+  "How this dataset was made": "How this dataset was made",
+  "Made from": "Made from",
+  "with the maps of": "with the maps of",
+  "in": "in",
+  "Maps that gave rows": "Maps that gave rows",
+  "Run on a copy of the FHIR adapted for the maps, so read the figures as what the maps can do, not what they do with the data as it is": "Run on a copy of the FHIR adapted for the maps, so read the figures as what the maps can do, not what they do with the data as it is",
+  "Per table: rows, rows without a person, and the share equal to the hub's own transform": "Per table: rows, rows without a person, and the share equal to the hub's own transform",
+  "Table": "Table",
+  "Rows": "Rows",
+  "Without person": "Without person",
+  "Agrees with hub": "Agrees with hub",
+  "Standard": "Standard",
+  "Tables and columns": "Tables and columns",
+  "People": "People",
+  "Period": "Period",
+  "Coding systems": "Coding systems"
 }

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Drop the April EDC databases on the Flexible Server (#594, ADR-055)
 # =============================================================================
@@ -27,7 +35,7 @@ NOT_BEFORE="2026-10-12"
 APRIL_DBS=(controlplane dataplane dataplane_omop identityhub issuerservice)
 APPS=("$CONTROLPLANE_APP" mvhd-identityhub mvhd-issuerservice mvhd-dp-fhir mvhd-dp-omop)
 
-case "$MODE" in plan | drop) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in plan | drop) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 blocked=0
 today=$(TZ=Europe/Berlin date +%F)

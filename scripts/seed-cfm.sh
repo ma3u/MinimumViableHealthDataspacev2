@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 #
 # Seeds CFM 0.0.8 (compose profile `cfm`, ADR-085, #973). Idempotent.
@@ -146,6 +154,10 @@ for type in edcv-activity identityhub-activity registration-activity onboarding-
 done
 say "3. activity definitions present"
 
+# The control plane (EDC 1.0) refuses to delete a participant context while a data plane is
+# registered for it (409, "still has data"), so connector-rollback waits for siglet-rollback.
+# The Provision Manager never replaces a definition that has run an orchestration, so an
+# existing one keeps the order it was created with.
 orchs="$(api "$PM_URL/api/v1alpha1/orchestration-definitions")"
 if ! body_of "$orchs" | python3 -I -c 'import json,sys; sys.exit(0 if any(d.get("templateRef") == "mvhd-vpa" for d in json.load(sys.stdin)) else 1)'; then
   r="$(api -X POST "$PM_URL/api/v1alpha1/orchestration-definitions" -d '{
@@ -165,7 +177,7 @@ if ! body_of "$orchs" | python3 -I -c 'import json,sys; sys.exit(0 if any(d.get(
       "cfm.orchestration.vpa.dispose": [
         {"id": "offboarding-agent", "type": "onboarding-activity", "dependsOn": []},
         {"id": "registration-rollback", "type": "registration-activity", "dependsOn": []},
-        {"id": "connector-rollback", "type": "edcv-activity", "dependsOn": []},
+        {"id": "connector-rollback", "type": "edcv-activity", "dependsOn": ["siglet-rollback"]},
         {"id": "identityhub-rollback", "type": "identityhub-activity", "dependsOn": []},
         {"id": "siglet-rollback", "type": "siglet-activity", "dependsOn": []}
       ]
@@ -195,7 +207,9 @@ import json, sys
 try: rows = json.load(sys.stdin)
 except Exception: rows = []
 hit = [r for r in rows if isinstance(r, dict) and r.get("credentialType") == "MembershipCredential" and r.get("id")]
-print(hit[0]["id"] + " " + (hit[0].get("format") or "") if hit else "")')"
+# EDC 1.0 names the DCP profile, not the format (as FORMAT_OF_DCP_PROFILE in ui/src/lib/edc/provision.ts).
+by_profile = {"vc20-bssl/jwt": "VC2_0_JOSE", "vc11-sl2021/jwt": "VC1_0_JWT"}
+print(hit[0]["id"] + " " + (hit[0].get("format") or by_profile.get(hit[0].get("profile") or "", "")) if hit else "")')"
   [[ -n "$CREDENTIAL_DEFINITION_ID" ]] || CREDENTIAL_DEFINITION_ID="${def_row%% *}"
   [[ -n "$CREDENTIAL_FORMAT" ]] || CREDENTIAL_FORMAT="${def_row#* }"
 fi

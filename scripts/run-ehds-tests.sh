@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # ---------------------------------------------------------------------------
 # EHDS Health-Domain Compliance Tests — Health Dataspace v2
 # ---------------------------------------------------------------------------
@@ -617,7 +625,7 @@ run_omop_tests() {
 
   # 4.6 — OMOP procedure occurrences
   local test_id="OMOP-4.6"
-  resp=$(neo4j_query "MATCH (p:OMOPPerson)-[:HAS_PROCEDURE]->(pr:OMOPProcedureOccurrence) RETURN count(*) AS cnt") || resp=""
+  resp=$(neo4j_query "MATCH (p:OMOPPerson)-[:HAS_PROCEDURE_OCCURRENCE]->(pr:OMOPProcedureOccurrence) RETURN count(*) AS cnt") || resp=""
 
   if [ -n "$resp" ]; then
     local count

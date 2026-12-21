@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Move the EDC apps on Azure from 0.18 to the 1.0 launchers (#881, ADR-078)
 # =============================================================================
@@ -6,6 +14,7 @@
 #   migrate-edc-to-v1.sh diff               read-only: setting names against local
 #   migrate-edc-to-v1.sh backup             save every app's YAML first
 #   migrate-edc-to-v1.sh app <name>         move one EDC app to 1.0
+#                                           (first run-edc-migrations.sh <name>)
 #   migrate-edc-to-v1.sh siglet             siglet 0.1.6, serving through the proxy
 #   migrate-edc-to-v1.sh proxy              /dataspace/data checks siglet's tokens
 #   migrate-edc-to-v1.sh ui                 the hub provisions and pulls on 1.0
@@ -96,11 +105,29 @@ need_tag() {
 # extensions only when these select them, and starts on in-memory stores and
 # vault without an error when they are missing (Connector #6277 to #6280,
 # #1299).
+#
+# EDC_DID_RESOLVER_CACHE_EXPIRY (ms) on the control plane and the IdentityHub,
+# Azure only (#1430, ADR-111): DID documents are kept an hour instead of the
+# default five minutes, so the DID resolution of a DSP message is a hop once
+# an hour per participant rather than once every five minutes. The hub's DIDs
+# do not change during a day. A re-seed of the identity layer does change
+# them: restart both apps after one (reseed-identity-layer.sh says so).
+# Compose and CI keep the default, because their seeds re-create DIDs while
+# the runtimes run; the TCK stacks keep 0.
+#
+# The NATS task subscribers fetch one task at a time on the control plane, as
+# on compose (#1430): the default fetch of 100 waited 100 ms in each of a
+# negotiation's eight steps. Set as -D because a hyphenated key such as
+# batch-size cannot be spelled as an EDC_ variable. The "Task not found" race
+# a fetch of one meets is retried after 100 ms by EDC 1.0.0 itself
+# (eclipse-edc/Connector#6382). See
+# docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
 settings() {
   case "$1" in
     controlplane) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-controlplane:${EDC1_TAG}
 DB=controlplane${EDC_DB_SUFFIX}
+UNSET=EDC_SQL_SCHEMA_AUTOCREATE
 EDC_FEATURE_PERSISTENCE=postgres
 EDC_FEATURE_VAULT=hashicorp
 EDC_FEATURE_STATEMACHINE=task
@@ -110,13 +137,15 @@ PROBES=edc
 EDC_HOSTNAME=${CONTROLPLANE_APP}
 EDC_PARTICIPANT_ID=did:web:connector
 EDC_IAM_DID_WEB_USE_HTTPS=false
+EDC_DID_RESOLVER_CACHE_EXPIRY=3600000
 EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/json
 EDC_ENCRYPTION_AES_KEY_ALIAS=aes-key-alias
 EDC_EVENTS_NATS_URL=${NATS_URL}
 EDC_EVENTS_NATS_STREAM=edc-events
 EDC_EVENTS_NATS_STREAM_CREATE=true
 EDC_DSP_PROFILES_ENABLE_ALL=true
-WEB_HTTP_PROTOCOL_VIRTUAL=true
+EDC_DSP_CALLBACK_VIRTUAL=true
+UNSET=WEB_HTTP_PROTOCOL_VIRTUAL
 UNSET=EDC_DSP_CALLBACK_ADDRESS
 EDC_IAM_DCP_SCOPES_MEMBERSHIP_ID=membership-scope
 EDC_IAM_DCP_SCOPES_MEMBERSHIP_TYPE=DEFAULT
@@ -125,6 +154,10 @@ EDC_IAM_DCP_SCOPES_MANUFACTURER_ID=manufacturer-scope
 EDC_IAM_DCP_SCOPES_MANUFACTURER_TYPE=POLICY
 EDC_IAM_DCP_SCOPES_MANUFACTURER_VALUE=org.eclipse.dspace.dcp.vc.type:ManufacturerCredential:read
 -Dedc.iam.dcp.scopes.manufacturer.prefix.mapping=ManufacturerCredential
+-Dedc.nats.cn.subscriber.batch-size=1
+-Dedc.nats.cn.subscriber.prefetch=1
+-Dedc.nats.tp.subscriber.batch-size=1
+-Dedc.nats.tp.subscriber.prefetch=1
 -Dedc.iam.dcp.scopes.ehds-participant.id=ehds-participant-scope
 -Dedc.iam.dcp.scopes.ehds-participant.type=POLICY
 -Dedc.iam.dcp.scopes.ehds-participant.value=org.eclipse.dspace.dcp.vc.type:EHDSParticipantCredential:read
@@ -144,6 +177,7 @@ EOF
     identityhub) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-identity-hub:${EDC1_TAG}
 DB=identityhub${EDC_DB_SUFFIX}
+UNSET=EDC_SQL_SCHEMA_AUTOCREATE
 EDC_FEATURE_PERSISTENCE=postgres
 EDC_FEATURE_VAULT=hashicorp
 EDC_FEATURE_EVENTS=nats
@@ -151,6 +185,7 @@ PORTS=7082 7083 7084 7085
 EDC_IAM_CREDENTIAL_REVOCATION_MIMETYPE=application/json
 EDC_HOSTNAME=${IDENTITYHUB_APP}
 EDC_IAM_DID_WEB_USE_HTTPS=false
+EDC_DID_RESOLVER_CACHE_EXPIRY=3600000
 EDC_IH_IAM_PUBLICKEY_ALIAS=publickey-alias
 EDC_IAM_ACCESSTOKEN_JTI_VALIDATION=true
 EDC_IAM_CREDENTIAL_RENEWAL_GRACEPERIOD=86400
@@ -172,6 +207,7 @@ EOF
     issuerservice) cat <<EOF
 IMAGE=${ACR_LOGIN_SERVER}/mvhd-edc-issuerservice:${EDC1_TAG}
 DB=issuerservice${EDC_DB_SUFFIX}
+UNSET=EDC_SQL_SCHEMA_AUTOCREATE
 EDC_FEATURE_PERSISTENCE=postgres
 EDC_FEATURE_VAULT=hashicorp
 EDC_FEATURE_EVENTS=nats
@@ -340,6 +376,7 @@ AZURE_ONLY = {
     r"^edc\.datasource\.default\.pool\.connections\.max-total$": "the Flexible Server's connection cap",
     r"^siglet__storage_backend__url$": "postgres-vault on Azure, memory locally",
     r"^siglet__vault__signing_key_name$": "postgres-vault on Azure, memory locally",
+    r"^edc\.did\.resolver\.cache\.expiry$": "DIDs cached an hour on Azure; compose re-seeds them while running (#1430)",
 }
 LOCAL_ONLY = {
     r"^edc\.iam\.trustedissuer\.simpl-ga\.": "the Simpl test issuer runs only locally",
@@ -498,5 +535,5 @@ case "${1:-}" in
   proxy) cmd_proxy ;;
   ui) cmd_ui ;;
   rollback) cmd_rollback "${2:?name}" ;;
-  *) sed -n '5,15p' "$0"; exit 2 ;;
+  *) sed -n '13,24p' "$0"; exit 2 ;;
 esac

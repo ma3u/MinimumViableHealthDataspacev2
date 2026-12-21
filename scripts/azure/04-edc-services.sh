@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Phase 4: EDC core services: NATS, control plane, identity hub, issuer, proxy.
 #
 # This creates the apps on the EDC 1.0 launchers (ADR-078, ADR-076) and their
@@ -90,9 +98,8 @@ az containerapp create \
     "EDC_DATASOURCE_DEFAULT_USER=${PG_ADMIN}" \
     "EDC_DATASOURCE_DEFAULT_PASSWORD=secretref:pg-flex-password" \
     "JAVA_TOOL_OPTIONS=${EDC_CP_POOL_OPTS} ${EDC_JVM_HEAP_OPTS}" \
-    "EDC_SQL_SCHEMA_AUTOCREATE=true" \
     "EDC_DSP_PROFILES_ENABLE_ALL=true" \
-    "WEB_HTTP_PROTOCOL_VIRTUAL=true" \
+    "EDC_DSP_CALLBACK_VIRTUAL=true" \
     "EDC_VAULT_HASHICORP_URL=${VAULT_URL:-}" \
     "EDC_VAULT_HASHICORP_TOKEN=secretref:vault-token" \
     "EDC_NATS_CN_SUBSCRIBER_URL=nats://${NATS_APP}:4222" \
@@ -169,7 +176,6 @@ az containerapp create \
     "EDC_DATASOURCE_DEFAULT_USER=${PG_ADMIN}" \
     "EDC_DATASOURCE_DEFAULT_PASSWORD=secretref:pg-flex-password" \
     "JAVA_TOOL_OPTIONS=${EDC_POOL_OPTS} ${EDC_JVM_HEAP_OPTS}" \
-    "EDC_SQL_SCHEMA_AUTOCREATE=true" \
     "EDC_VAULT_HASHICORP_URL=${VAULT_URL:-}" \
     "EDC_VAULT_HASHICORP_TOKEN=secretref:vault-token" \
     "EDC_ENCRYPTION_AES_KEY_ALIAS=aes-key-alias" \
@@ -213,7 +219,6 @@ az containerapp create \
     "EDC_DATASOURCE_DEFAULT_USER=${PG_ADMIN}" \
     "EDC_DATASOURCE_DEFAULT_PASSWORD=secretref:pg-flex-password" \
     "JAVA_TOOL_OPTIONS=${EDC_POOL_OPTS} ${EDC_JVM_HEAP_OPTS}" \
-    "EDC_SQL_SCHEMA_AUTOCREATE=true" \
     "EDC_VAULT_HASHICORP_URL=${VAULT_URL:-}" \
     "EDC_VAULT_HASHICORP_TOKEN=secretref:vault-token" \
     "EDC_ENCRYPTION_AES_KEY_ALIAS=aes-key-alias" \

@@ -102,15 +102,20 @@ jobs:
         # images npm audit and Dependabot cannot reach. ghcr.io/ma3u/* images are
         # omitted: they are built from this repo and covered by the source scan.
         image:
-          - quay.io/keycloak/keycloak:26.8.2
+          - quay.io/keycloak/keycloak:26.8.3
           - postgres:17.7-alpine
           - neo4j:5.26.34-community
-          - nats:2.15.3-alpine
+          - nats:2.15.4-alpine
           - natsio/nats-box:0.20.2
           # the broker of the Kafka transfer types (ADR-095, profile streaming)
           - apache/kafka:4.4.0
           - traefik:v3.8
           - hashicorp/vault:2.2
+          # EDC 1.0.0's Flyway migration images: a runtime creates no tables
+          # since 1.0.0 (Connector #6339, IdentityHub #1347)
+          - ghcr.io/eclipse-edc/controlplane-migrations:1.0.0
+          - ghcr.io/eclipse-edc/identityhub-migrations:1.0.0
+          - ghcr.io/eclipse-edc/issuerservice-migrations:1.0.0
           # nginx (the CFM shim), curl (jad-seed) and JAD's 0.18 data plane
           # left compose with #927. The EDC 1.0 launchers are built here
           # (mvhd/*, runtimes/edc) and covered by the source scan.

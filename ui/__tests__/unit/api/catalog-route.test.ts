@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Tests for the Catalog API route: /api/catalog/route.ts
  *
@@ -171,6 +181,43 @@ describe("GET /api/catalog", () => {
 
     expect(mockRunQuery).toHaveBeenCalledOnce();
     expect(mockRunQuery.mock.calls[0][0]).toContain("MATCH (d:HealthDataset)");
+  });
+
+  it("turns a generated dataset's provenance properties into generatedBy and quality (#1432)", async () => {
+    mockRunQuery.mockResolvedValue([
+      {
+        ...MOCK_ENTRY_A,
+        id: "dataset:omop-ig:synthea-fhir-r4-mvd",
+        props: {},
+        gen: {
+          provSoftware: "Matchbox 4.1.21",
+          provStandard: "hl7.fhir.uv.omop#2.0.0",
+          provStandardUrl: "https://hl7.org/fhir/uv/omop/2.0.0/en/",
+          provMaps: ["PersonMapV4"],
+          provAdapted: ["keys"],
+          provSourceDatasets: ["dataset:synthea-fhir-r4-mvd"],
+          omopIgQuality:
+            '[{"table":"person","rows":12,"rowsWithoutPerson":0,"agreementWithHub":0.0833}]',
+        },
+      },
+      { ...MOCK_ENTRY_B, props: {}, gen: { provStandard: null } },
+    ]);
+    mockReadFile.mockResolvedValue("[]");
+
+    const data = await (await GET()).json();
+
+    expect(data[0].generatedBy).toEqual({
+      software: "Matchbox 4.1.21",
+      standard: "hl7.fhir.uv.omop#2.0.0",
+      standardUrl: "https://hl7.org/fhir/uv/omop/2.0.0/en/",
+      maps: ["PersonMapV4"],
+      adapted: ["keys"],
+      sourceDatasets: ["dataset:synthea-fhir-r4-mvd"],
+    });
+    expect(data[0].quality[0]).toMatchObject({ table: "person", rows: 12 });
+    expect(data[0]).not.toHaveProperty("gen");
+    expect(data[1]).not.toHaveProperty("generatedBy");
+    expect(mockRunQuery.mock.calls[0][0]).toContain("HAS_VARIABLES");
   });
 
   it("returns empty array when Neo4j returns [] and mock is empty", async () => {

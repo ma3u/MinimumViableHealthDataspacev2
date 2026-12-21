@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Delete the EDC 0.18 and 2026-03 CFM images from ACR (#927 step 7)
 # =============================================================================
@@ -32,7 +40,7 @@ REPOS=(jad-controlplane jad-dataplane jad-identity-hub jad-issuerservice
        cfm-tmanager cfm-pmanager cfm-kcagent cfm-edcvagent cfm-regagent cfm-obagent
        nginx)
 
-case "$MODE" in plan | delete) ;; *) sed -n '5,6p' "$0"; exit 64 ;; esac
+case "$MODE" in plan | delete) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
 
 have=$(az acr repository list --name "$ACR_NAME" -o tsv)
 # Every image the apps and jobs name, containers and init containers.

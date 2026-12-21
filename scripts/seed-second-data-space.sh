@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # ---------------------------------------------------------------------------
 # A second data space on compose, which admits AlphaKasse DE. #934 step 2
 # ---------------------------------------------------------------------------
@@ -99,7 +107,7 @@ ga_post credentialdefinitions '{
     {"input":"since","output":"credentialSubject.since","required":true}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "604800"
 }'
 AK_CTX=$(curl -sS --max-time 20 -H "Authorization: Bearer ${ATOKEN}" "${EDC_MANAGEMENT_URL}/v5/participants" 2>/dev/null |

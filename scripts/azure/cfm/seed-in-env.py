@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Seeds CFM on Azure, steps 3 and 4 of scripts/seed-cfm.sh, from inside the
 environment (the managers have internal ingress only). Env: KC_TOKEN_URL,
 CLIENT_SECRET, TM_URL, PM_URL, ISSUER_DID, ISSUER_URL. Prints no secret.
@@ -93,7 +101,9 @@ if not any(d.get("templateRef") == "mvhd-vpa" for d in (orchs or [])):
             "cfm.orchestration.vpa.dispose": [
                 {"id": "offboarding-agent", "type": "onboarding-activity", "dependsOn": []},
                 {"id": "registration-rollback", "type": "registration-activity", "dependsOn": []},
-                {"id": "connector-rollback", "type": "edcv-activity", "dependsOn": []},
+                # EDC 1.0 refuses to delete a participant context while a data plane is
+                # registered for it (409), so the connector goes after the siglet (#1443).
+                {"id": "connector-rollback", "type": "edcv-activity", "dependsOn": ["siglet-rollback"]},
                 {"id": "identityhub-rollback", "type": "identityhub-activity", "dependsOn": []},
                 {"id": "siglet-rollback", "type": "siglet-activity", "dependsOn": []},
             ],
@@ -125,7 +135,10 @@ if e.get("ISSUER_URL"):
     hit = [d for d in (defs if isinstance(defs, list) else [])
            if isinstance(d, dict) and d.get("credentialType") == "MembershipCredential" and d.get("id")]
     if hit:
-        definition, fmt = hit[0]["id"], hit[0].get("format") or fmt
+        # EDC 1.0 names the DCP profile, not the format (IdentityHub #1345; as seed-cfm.sh).
+        by_profile = {"vc20-bssl/jwt": "VC2_0_JOSE", "vc11-sl2021/jwt": "VC1_0_JWT"}
+        definition = hit[0]["id"]
+        fmt = hit[0].get("format") or by_profile.get(hit[0].get("profile") or "", fmt)
     else:
         print(f"4. no MembershipCredential definition from the issuer (HTTP {s}); assuming {fmt}", flush=True)
 print(f"4. MembershipCredential: {definition}, {fmt}", flush=True)

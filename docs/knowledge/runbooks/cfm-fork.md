@@ -56,8 +56,10 @@ points that at ours with one commit on `mvhd/integration`:
 replace github.com/eclipse-cfm/cfm => github.com/ma3u/cfm v0.1.0-mvhd.1
 ```
 
-So the cfm tag is cut and pushed first, then the cfm-dataspace one. Both are
-named `v0.1.0-mvhd.<n>` and move together.
+So the cfm tag is cut and pushed first, then the cfm-dataspace one. Each is
+named after its own upstream release, `<release>-mvhd.<n>`: since 2026-12-20
+cfm-dataspace is on `v0.1.1-mvhd.1` and cfm stays on `v0.1.0-mvhd.1`, because
+upstream cfm has no v0.1.1 (#1442).
 
 Ported on 2026-11-28, tested and pushed:
 
@@ -65,6 +67,7 @@ Ported on 2026-11-28, tested and pushed:
 | ------------------ | --------------------------------------------------------------------------- | --------- | -------------------------------------------------------- |
 | ma3u/cfm           | [`v0.1.0-mvhd.1`](https://github.com/ma3u/cfm/tree/v0.1.0-mvhd.1)           | `6ee866c` | 34 packages ok, sqlstore included                        |
 | ma3u/cfm-dataspace | [`v0.1.0-mvhd.1`](https://github.com/ma3u/cfm-dataspace/tree/v0.1.0-mvhd.1) | `7049b40` | 24 packages ok, e2e included, against the pushed cfm tag |
+| ma3u/cfm-dataspace | [`v0.1.1-mvhd.1`](https://github.com/ma3u/cfm-dataspace/tree/v0.1.1-mvhd.1) | `2714f45` | `go test -short` ok (2026-12-20), seven patches          |
 
 What the port needed, for the next one:
 
@@ -89,6 +92,23 @@ Compose runs `v0.1.0-mvhd.1` since 2026-11-28 (#1285, [ADR-102](../../ADRs/ADR-1
 and builds pmanager from ma3u/cfm and the rest from ma3u/cfm-dataspace;
 `check-cfm-onboarding.sh` 12 passed, 0 failed; the suites at identity 41/0/0, dataspace 37/0/1, health domain 29/0/1. Azure runs it
 since the same day: `20-cfm-fork.sh` `images`, `apps`, `seed`, then `check-onboarding` 10 passed, 0 failed.
+
+**On EDC 1.0.0 (2026-12-20, #1442).** With `v0.1.0-mvhd.1`, `check-cfm-onboarding.sh`
+gave 4 passed, 8 failed on the 1.0.0 compose stack. There were two breaks:
+
+- IdentityHub 1.0.0 wants a DID service id to be a URI (eclipse-edc/IdentityHub#1339). Upstream
+  cfm-dataspace [v0.1.1](https://github.com/eclipse-cfm/cfm-dataspace/commit/4529573d5868285e434d7a180c721c67f1c2b6e0)
+  builds `did#<ctx>-credentialservice`, so the fork moved to it; the six patches rebased without a
+  conflict.
+- The control plane refuses to delete a participant context that still has a config or a data
+  plane (409 "still has data"). The new patch `fix/delete-config-on-edc-1` makes `DeleteConfig`,
+  a no-op upstream, call `DELETE /v5/participants/{id}/config`; `seed-cfm.sh` lets
+  `connector-rollback` wait for `siglet-rollback`.
+
+`v0.1.1-mvhd.1`: 12 passed, 0 failed, three runs in a row, on a fresh CFM database. The
+Provision Manager never deletes or replaces an orchestration definition that has run an
+orchestration, so a database seeded before keeps the old dispose order, and its disposes leave the
+participant context on the control plane until the definition is changed (#1442).
 
 **Upgrading a CFM database from v0.0.x.** v0.1.0's Provision Manager adds
 `compensation_type` to `orchestration_definitions` only when it creates the
@@ -134,6 +154,30 @@ gh repo sync ma3u/cfm --branch main
 
 (or "Sync fork" on the fork's page). That fast-forwards `main` only and
 touches no other branch.
+
+**The "Patches on upstream main" check across the two forks.** Upstream
+cfm-dataspace's `main` requires cfm's `main` (a pseudo-version such as
+`v0.1.1-0.20261216135701-9832f14d9542`), and our cfm-dataspace tag replaces
+that module with ma3u/cfm at its tag. Every upstream bump of cfm therefore
+conflicts in `go.sum` with our replace commit, and the merged tree needs cfm
+code our cfm tag does not have yet (on 2026-12-18: `natsclient.InboxPrefix`,
+from eclipse-cfm/cfm's reply-inbox fix). Neither is a patch problem. Since
+2026-12-18 the job handles both
+([`cfm-fork.yml`](../../../.github/workflows/cfm-fork.yml)):
+
+- a merge conflict only in `go.mod` and `go.sum` takes upstream's two files;
+  any other conflict still fails the job;
+- for each `replace` at the tag, it checks out that fork's tag, merges the
+  upstream commit that cfm-dataspace's `main` requires, points the replace at
+  that checkout and runs `go mod tidy`; the tests run on that tree.
+
+So a red cfm-dataspace check now means a patch conflicts with, or fails on,
+both upstream mains together. Our tags stay on the release (ADR-085 decision
+5): nothing is re-tagged for an unreleased `main`. To reproduce locally, merge
+`upstream/main` into a detached checkout of the tag, take `--theirs` for
+`go.sum`, merge the required cfm commit into a checkout of ma3u/cfm's tag, and
+`go mod edit -replace github.com/eclipse-cfm/cfm=<that checkout>` before
+`go mod tidy`.
 
 ## On a new upstream release
 
@@ -202,7 +246,10 @@ fork can be archived.
 Deployed 2026-11-11 (ADR-085 step 4), on `v0.0.9-mvhd.2` since 2026-11-20 (`v0.0.9-mvhd.1` from 2026-11-18, `v0.0.8-mvhd.1` from 2026-11-12). Three Container Apps, as in compose:
 `mvhd-cfm-tmanager` and `mvhd-cfm-pmanager` (internal ingress) and
 `mvhd-cfm-agents` (six containers, ports 8081 to 8086 because they share one
-network namespace). The definitions are in
+network namespace). Each image runs at its own fork's tag, so from #1443 the Tenant
+Manager and the agents are at `0.1.1-mvhd.1` and pmanager at `0.1.0-mvhd.1`. The move to
+`0.1.1-mvhd.1` goes with EDC 1.0.0, onto a fresh database `cfm_v100`
+([edc-1-on-azure](edc-1-on-azure.md), steps 3, 4 and 8; #1442). The definitions are in
 [`scripts/azure/cfm/`](../../../scripts/azure/cfm/), and
 [`scripts/azure/20-cfm-fork.sh`](../../../scripts/azure/20-cfm-fork.sh) handles them:
 
@@ -237,9 +284,10 @@ and an `az login` first. Before `apps`:
   `issuer-admin-api:credentials:read` and `issuer-admin-api:credentials:write`
   as default client scopes; added to the Azure realm on 2026-11-12. A scope a
   release starts asking for goes into the realm before that release's `apps`;
-- the database `cfm` cleared of the old CFM's tables
-  (`.github/workflows/edc-retire-v018-azure.yml`, which refuses once any
-  `mvhd-cfm-*` app exists).
+- the database `cfm<EDC_DB_SUFFIX>` (`cfm_v100` from EDC 1.0.0), which the workflow
+  **EDC 1.0 databases** creates with the EDC set. Before 1.0.0 the apps ran on `cfm`
+  (`CFM_DB=cfm`), once cleared of the old CFM's tables by
+  `.github/workflows/edc-retire-v018-azure.yml`.
 
 `mvhd-ui` has no `CFM_TENANT_URL`: the live `/onboarding` still provisions by
 the hub itself (ADR-078), and CFM runs beside it until that switch is decided.

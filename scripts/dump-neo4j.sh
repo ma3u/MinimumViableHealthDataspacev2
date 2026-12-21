@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 set -euo pipefail
 # =============================================================================
 # Dump, verify and load the graph, inside the neo4j image (ADR-107)
@@ -218,5 +226,5 @@ case "${1:-}:${2:-}" in
   dump:?*) cmd_dump "$2" ;;
   verify:?*) cmd_verify "$2" ;;
   load:?*) cmd_load "$2" ;;
-  *) sed -n '5,14p' "$0" >&2; exit 64 ;;
+  *) sed -n '13,22p' "$0" >&2; exit 64 ;;
 esac

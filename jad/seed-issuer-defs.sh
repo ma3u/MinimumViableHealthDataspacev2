@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # Seed IssuerService Attestation + Credential Definitions (Host-Side)
 # =============================================================================
@@ -99,7 +107,7 @@ create_def "credentialdefinitions" "MembershipCredential" '{
     {"input":"membershipStartDate","output":"credentialSubject.membershipStartDate","required":true}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "604800"
 }'
 
@@ -116,7 +124,7 @@ create_def "credentialdefinitions" "ManufacturerCredential" '{
     {"input":"since","output":"credentialSubject.since","required":true}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "604800"
 }'
 
@@ -136,7 +144,7 @@ create_def "credentialdefinitions" "EHDSParticipantCredential" '{
     {"input":"ehdsArticle","output":"credentialSubject.ehdsArticle","required":false}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "31536000"
 }'
 
@@ -156,7 +164,7 @@ create_def "credentialdefinitions" "DataProcessingPurposeCredential" '{
     {"input":"validUntil","output":"credentialSubject.validUntil","required":false}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "7776000"
 }'
 
@@ -177,7 +185,7 @@ create_def "credentialdefinitions" "DataQualityLabelCredential" '{
     {"input":"assessor","output":"credentialSubject.assessor","required":false}
   ],
   "rules": [],
-  "format": "VC1_0_JWT",
+  "profile": "vc11-sl2021/jwt",
   "validity": "15552000"
 }'
 

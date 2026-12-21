@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # The German national wallet backend (Apache-2.0), built from its published
 # mirror plus this project's overlay. See scripts/eudi/build-backend.sh for why
 # an overlay is needed: the mirror ships src/main/kotlin and a version catalogue

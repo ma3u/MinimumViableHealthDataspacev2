@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * Tests for Docs pages: Hub, Developer Guide, Architecture, User Guide
  */
@@ -111,7 +121,7 @@ describe("DocsPage (Hub)", () => {
       screen.getByRole("link", { name: "Eclipse EDC 1.0" }),
     ).toHaveAttribute(
       "href",
-      "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9",
+      "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0",
     );
     expect(screen.getByRole("link", { name: "ADR-078" })).toHaveAttribute(
       "href",

@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # =============================================================================
 # The push data plane's database and role on the Flexible Server (ADR-095)
 # =============================================================================
@@ -39,7 +47,7 @@ source "${SCRIPT_DIR}/env.sh"
 source "${SCRIPT_DIR}/dataplane/job-lib.sh"
 
 MODE="${1:-plan}"
-case "$MODE" in plan | apply) ;; *) sed -n '5,7p' "$0"; exit 2 ;; esac
+case "$MODE" in plan | apply) ;; *) sed -n '13,15p' "$0"; exit 2 ;; esac
 DB="${DATAPLANE_DB:-dataplane_v1}"
 ROLE="${DATAPLANE_DB_USER:-dataplane}"
 

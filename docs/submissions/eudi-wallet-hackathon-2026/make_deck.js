@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 // Renders deck.json -> deck.html + EUDI-Consent-Wallet-Pitch.pdf (16:9 landscape slides).
 // Content-agnostic: edit deck.json, then re-run.
 // Usage (from repo root):  NODE_PATH=ui/node_modules node docs/submissions/eudi-wallet-hackathon-2026/make_deck.js

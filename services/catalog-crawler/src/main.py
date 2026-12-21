@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 """Entrypoint: one crawl cycle per CRAWL_INTERVAL_S (default 5 min).
 
 For each enabled Participant row in Neo4j, fetches its DSP catalog and

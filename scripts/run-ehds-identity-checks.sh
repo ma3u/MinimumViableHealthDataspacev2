@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # ---------------------------------------------------------------------------
 # DCP v1.0 domain checks — Health Dataspace v2
 # ---------------------------------------------------------------------------
@@ -1057,7 +1065,7 @@ run_purpose_tests() {
   purpose_drop_all "$ak_ctx"
   for body in \
     '{"attestationType":"purpose","id":"premium-setting-purpose-attestation","configuration":{"purpose":"premium-setting","legalBasis":"none"}}' \
-    '{"attestations":["premium-setting-purpose-attestation"],"credentialType":"DataProcessingPurposeCredential","id":"premium-setting-purpose-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://w3id.org/ehds/schema/data-processing-purpose-credential.json","mappings":[{"input":"purpose","output":"credentialSubject.purpose","required":true},{"input":"legalBasis","output":"credentialSubject.legalBasis","required":true},{"input":"since","output":"credentialSubject.since","required":true}],"rules":[],"format":"VC1_0_JWT","validity":"604800"}'; do
+    '{"attestations":["premium-setting-purpose-attestation"],"credentialType":"DataProcessingPurposeCredential","id":"premium-setting-purpose-credential-def","jsonSchema":"{}","jsonSchemaUrl":"https://w3id.org/ehds/schema/data-processing-purpose-credential.json","mappings":[{"input":"purpose","output":"credentialSubject.purpose","required":true},{"input":"legalBasis","output":"credentialSubject.legalBasis","required":true},{"input":"since","output":"credentialSubject.since","required":true}],"rules":[],"profile":"vc11-sl2021/jwt","validity":"604800"}'; do
     local what=attestations status
     case "$body" in *credentialType*) what=credentialdefinitions ;; esac
     status=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' -X POST -H "$(auth_header)" -H "Content-Type: application/json" \

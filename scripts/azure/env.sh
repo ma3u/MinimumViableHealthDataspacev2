@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # Shared environment variables for Azure deployment scripts.
 # Source this file — do not execute directly.
 #   source scripts/azure/env.sh
@@ -164,6 +172,12 @@ export EDC_CP_CPU="0.5"
 export EDC_CP_MEMORY="1Gi"
 export EDC_ID_CPU="0.25"
 export EDC_ID_MEMORY="0.5Gi"
+# The IdentityHub on its own (#1430, ADR-111): it signs every token of every
+# DSP message, and the measurement runs it at 0.25 and at 0.5 vCPU. Same as
+# the IssuerService unless overridden for that run:
+#   EDC_IH_CPU=0.5 EDC_IH_MEMORY=1Gi scripts/azure/size-edc.sh mvhd-identityhub
+export EDC_IH_CPU="${EDC_IH_CPU:-$EDC_ID_CPU}"
+export EDC_IH_MEMORY="${EDC_IH_MEMORY:-$EDC_ID_MEMORY}"
 export EDC_JVM_HEAP_OPTS="-XX:MaxRAMPercentage=50"
 # Matchbox's size (ADR-097). Measured locally: about 2.7 GB once an engine
 # is built for the HL7 Europe IGs. The image's JVM takes 70 % of the
@@ -223,8 +237,10 @@ export EDC1_TAG="${EDC1_TAG:-}"
 # column migrations in RC6), so each RC the hub moves to starts on fresh
 # databases next to the previous ones, which stay as the rollback (#930).
 # _v1 was RC5's (dropped 2026-11-13), _v1rc6 is RC6's, _v1rc7 RC7's, _v1rc8
-# RC8's, _v1rc9 RC9's. siglet keeps siglet_v1: it is not EDC.
-export EDC_DB_SUFFIX="${EDC_DB_SUFFIX:-_v1rc9}"
+# RC8's, _v1rc9 RC9's, _v100 the 1.0.0 release's. siglet keeps siglet_v1: it is not EDC.
+# From 1.0.0 the schema comes from Flyway (run-edc-migrations.sh), and later
+# releases migrate the same databases: the suffix stays _v100.
+export EDC_DB_SUFFIX="${EDC_DB_SUFFIX:-_v100}"
 export CONTROLPLANE_IMAGE="${ACR_LOGIN_SERVER}/mvhd-edc-controlplane:${EDC1_TAG}"
 export IDENTITYHUB_IMAGE="${ACR_LOGIN_SERVER}/mvhd-edc-identity-hub:${EDC1_TAG}"
 export ISSUER_IMAGE="${ACR_LOGIN_SERVER}/mvhd-edc-issuerservice:${EDC1_TAG}"

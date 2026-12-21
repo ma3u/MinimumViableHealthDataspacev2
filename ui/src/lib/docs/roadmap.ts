@@ -1,3 +1,13 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 /**
  * The roadmap to 2031 as data: what /docs/roadmap draws as a timeline.
  *
@@ -34,7 +44,7 @@ export const SRC = {
   dsp: "https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/",
   dcp: "https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/",
   dps: "https://eclipse-dataplane-signaling.github.io/dataplane-signaling/",
-  edc: "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0-RC9",
+  edc: "https://github.com/eclipse-edc/Connector/releases/tag/v1.0.0",
   dspTck: "https://github.com/eclipse-dataspacetck/dsp-tck/releases/tag/v1.0.2",
   fhir: "https://hl7.org/fhir/R4/",
   omop: "https://ohdsi.github.io/CommonDataModel/cdm54.html",

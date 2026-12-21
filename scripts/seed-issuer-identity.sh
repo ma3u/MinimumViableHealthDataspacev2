@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 # ---------------------------------------------------------------------------
 # Give the IssuerService the identity it has locally and never had in CI. #345
 # ---------------------------------------------------------------------------
@@ -94,7 +102,7 @@ MANIFEST=$(cat <<JSON
   "serviceEndpoints": [{
     "type": "IssuerService",
     "serviceEndpoint": "http://issuerservice:10012/api/issuance/v1/participants/issuer",
-    "id": "issuer-service-1"
+    "id": "did:web:issuerservice%3A10016:issuer#issuer-service"
   }],
   "active": true,
   "participantContextId": "issuer",

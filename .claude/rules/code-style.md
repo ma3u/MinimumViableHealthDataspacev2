@@ -64,7 +64,7 @@ globs:
 
 ## Bash Scripts
 
-- First line after shebang: `set -euo pipefail`.
+- First line after the shebang and the copyright header: `set -euo pipefail`.
 - Quote all variable expansions: `"$var"`, `"${array[@]}"`.
 - shellcheck runs at error severity in pre-commit — fix all shellcheck errors before committing.
 - Scripts in `scripts/` follow naming pattern: `verb-noun.sh` (e.g., `run-ehds-dataspace-checks.sh`, `generate-synthea.sh`).
@@ -77,6 +77,27 @@ globs:
   outside `ui/`.
 - Files are auto-reformatted by the hook; you must `git add` the modified files and retry the commit.
 - Do not fight Prettier formatting — accept its output.
+
+## Copyright headers and AI disclosure (Eclipse Sanagora)
+
+- Every source file of our own (code, scripts, Dockerfiles) starts with the
+  Apache-2.0 header naming Sopra Steria SE, after a shebang or a
+  `// swift-tools-version` / `# syntax=` line where those must come first:
+
+  ```
+  Copyright (c) {year of creation} Sopra Steria SE and others
+
+  This program and the accompanying materials are made available under the
+  terms of the Apache License, Version 2.0 which is available at
+  https://www.apache.org/licenses/LICENSE-2.0.
+
+  SPDX-License-Identifier: Apache-2.0
+  ```
+
+- Third-party or adapted content keeps its own notice and is listed in `NOTICE.md`.
+- Commits in this repository use `matthias.buchhorn@sopra.com`. A commit made with
+  AI assistance ends with `Assisted-by: Anthropic Claude (<model id>)`, following the
+  Eclipse generative AI guidelines (`NOTICE.md`, "Use of generative AI").
 
 ## Fictional Organisation Policy
 
