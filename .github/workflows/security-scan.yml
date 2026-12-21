@@ -102,10 +102,10 @@ jobs:
         # images npm audit and Dependabot cannot reach. ghcr.io/ma3u/* images are
         # omitted: they are built from this repo and covered by the source scan.
         image:
-          - quay.io/keycloak/keycloak:26.8.2
+          - quay.io/keycloak/keycloak:26.8.3
           - postgres:17.7-alpine
           - neo4j:5.26.34-community
-          - nats:2.15.3-alpine
+          - nats:2.15.4-alpine
           - natsio/nats-box:0.20.2
           # the broker of the Kafka transfer types (ADR-095, profile streaming)
           - apache/kafka:4.4.0
