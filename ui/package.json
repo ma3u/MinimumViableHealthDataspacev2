@@ -32,7 +32,7 @@
     }
   },
   "dependencies": {
-    "@scalar/api-reference-react": "^0.9.106",
+    "@scalar/api-reference-react": "^0.9.107",
     "3d-force-graph": "^1.81.0",
     "jose": "^6.3.1",
     "lucide-react": "^0.577.0",
