@@ -184,8 +184,8 @@ reloads, and the category is gone, with a "restricted by the patient" marker rat
 silent omission. Silent omission is a clinical safety problem, and saying so out loud is
 exactly the kind of detail that separates a demo from a mock-up.
 
-**EHDS mapping:** Art. 4 (health-professional access) · Art. 5 (priority categories) ·
-Art. 6 (EEHRxF) · Art. 8 (restriction) · Art. 9 (access log).
+**EHDS mapping:** Art. 11 (health-professional access) · Art. 14 (priority categories) ·
+Art. 15 (EEHRxF) · Art. 8 (restriction) · Art. 9 (access log).
 
 ### P3: Statutory insurer / ePA custodian
 

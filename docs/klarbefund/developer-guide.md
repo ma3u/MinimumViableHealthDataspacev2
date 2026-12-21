@@ -44,19 +44,19 @@ arrow with a hollow head means "realises". Three things to read off it:
 - **[`Sources/MeinBefund`](../../clients/ios/Sources/MeinBefund/)** is the app: SwiftUI views, [VisionKit](https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller) scanning, the
   sealed store, the exports' share sheet, the EHDS connection, the app lock,
   the analysis providers, and the debug-only demo data and self-test.
-- **[`Tools/`](../../clients/ios/Tools)** are four command-line programs over the Shared package:
+- **[`Tools/`](../../clients/ios/Tools)** are five command-line programs:
   [`LabFile`](../../clients/ios/Tools/LabFile) imports a PDF or image exactly as the app would, [`ScanReplay`](../../clients/ios/Tools/ScanReplay)
   re-runs a diagnostics export through the current parser, [`AnalyteParity`](../../clients/ios/Tools/AnalyteParity)
-  proves the generated dictionary equals its TypeScript source, and [`IconGen`](../../clients/ios/Tools/IconGen)
-  draws the app icon.
+  proves the generated dictionary equals its TypeScript source, [`IconGen`](../../clients/ios/Tools/IconGen)
+  draws the app icon, and [`SampleSheet`](../../clients/ios/Tools/SampleSheet) draws the synthetic reports the tests import.
 
 ```
 clients/ios/
   project.yml                    XcodeGen spec: the Shared framework and the MeinBefund app
-  Package.swift                  SwiftPM: Shared, the four tools, SharedTests
+  Package.swift                  SwiftPM: Shared, the five tools, SharedTests
   Sources/Shared/                parser, provenance model, formats; *.generated.swift are generated
   Sources/MeinBefund/            the app; en.lproj and de.lproj hold the strings
-  Tools/{LabFile,ScanReplay,AnalyteParity,IconGen}/
+  Tools/{LabFile,ScanReplay,AnalyteParity,IconGen,SampleSheet}/
   Tests/SharedTests/             Swift Testing: what the app computes
   Tests/UITests/                 XCUITest: what it shows, and what a tap does
   Scripts/                       build, install, upload, screenshots, localisation, CodeQL
@@ -105,12 +105,12 @@ compiled cannot.
 | `-MBDemoSeed`          | Two fictional reports, in memory only. Enough for a screenshot; what every UI test launches with.                                                                                                                |
 | `-MBDevData`           | Seven fictional reports across three years and four sources, built in code: a trend has shape, the unmatched list has rows, every report has pages.                                                              |
 | `-MBShot <screen>`     | Opens a screen directly once the reports are loaded: `list detail scan trends reference history profile consent settings privacy consents connect programmes graph relate relatePaired relateUSB relateUSBDone`. |
-| `-MBSelfTest`          | Drives one synthetic report through the whole pipeline in the app target and logs 27 checks (see [The self-test](#the-self-test)).                                                                               |
+| `-MBSelfTest`          | Drives one synthetic report through the whole pipeline in the app target and logs 35 checks (see [The self-test](#the-self-test)).                                                                               |
 | `-MBUSBSelfTest`       | Listens for the Mac over the USB cable with a fixed test token and sends only the end frame ([Relate](#relate-the-graph-on-the-phone-and-on-the-mac)).                                                           |
 | `-MBExportDiagnostics` | Builds the diagnostics archive into the app's temporary directory for [`Scripts/pull-diagnostics.sh`](../../clients/ios/Scripts/pull-diagnostics.sh).                                                            |
 
 The dev dataset is **built, not stored**. A row states the label, the value,
-the unit and the range the laboratory printed, and [`Analytes.lookup`](../../clients/ios/Sources/Shared/Analytes.generated.swift#L2775) codes it
+the unit and the range the laboratory printed, and [`Analytes.lookup`](../../clients/ios/Sources/Shared/Analytes.generated.swift#L3270) codes it
 exactly as it codes a scan. No code in the dataset can be wrong, a row the
 dictionary cannot code lands in the unmatched list of its own accord, and the
 dataset follows the dictionary when the dictionary changes. The pages are
@@ -174,7 +174,7 @@ The order is fixed and each step has one owner
    resting and exercise ECG, Holter, cardiopulmonary exercise test, lactate,
    CGM glucose profile, DXA, and a body-composition scale's screen, which is
    a dashboard and not a report and is read for its headline value only.
-4. **Coding.** [`Analytes.lookup(label, unit)`](../../clients/ios/Sources/Shared/Analytes.generated.swift#L2775) picks the LOINC code. The unit
+4. **Coding.** [`Analytes.lookup(label, unit)`](../../clients/ios/Sources/Shared/Analytes.generated.swift#L3270) picks the LOINC code. The unit
    decides, never the name alone. A quantity LOINC does not code (visceral fat
    as a mass, a water ratio) is carried with its unit, no code and a required
    reason; an organism from a stool report carries its [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) id,
@@ -281,7 +281,7 @@ synthesised tap, so real buttons sit over the marks.
 
 Everything after the camera runs in the app target and therefore not in
 `swift test`: the sealed store, the PDF of the pages, the export. `-MBSelfTest`
-drives one synthetic report through the whole chain and logs each of its 27
+drives one synthetic report through the whole chain and logs each of its 35
 checks: recognition and coding, a citation per value, the lab date read from
 the header, the pages as a PDF, the three sealed files decrypting, the replay
 of the diagnostics record reproducing the extraction exactly, the archive
@@ -378,7 +378,7 @@ registers with the hub
 The OMOP tables carry `measurement_concept_id = 0` throughout, deliberately:
 mapping LOINC to an OMOP concept needs the [Athena](https://athena.ohdsi.org/) vocabulary, which is not on
 a phone, and inventing an id would put a wrong identifier on a real
-measurement. The printed range is kept verbatim in [`RawLabValue.referenceText`](../../clients/ios/Sources/Shared/Provenance.swift#L67)
+measurement. The printed range is kept verbatim in [`RawLabValue.referenceText`](../../clients/ios/Sources/Shared/Provenance.swift#L92)
 and travels as [`referenceRange.text`](https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.text); a range with no number in it survives
 only there, and FHIR's [obs-3](https://hl7.org/fhir/R4/observation.html#invs) allows that: a reference range needs at least a low, a high or a text.
 
@@ -542,8 +542,9 @@ every English phone, which is why the script exists.
 Scripts/codeql-swift.sh                        # CodeQL on the app and Shared, about 15 minutes
 ```
 
-[CodeQL](https://docs.github.com/en/code-security/codeql-cli) needs a real build to see Swift, so on GitHub it runs only when
-`clients/ios/` changes ([`.github/workflows/codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)), on a macOS
+[CodeQL](https://docs.github.com/en/code-security/codeql-cli) needs a real build to see Swift, so on GitHub it runs weekly, by hand, and
+on a pull request only when the workflow, `Scripts/codeql-swift.sh` or
+`project.yml` changes ([`.github/workflows/codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)), on a macOS
 runner. The `codeql-swift` pre-push hook runs the same suite when a push
 changes the Swift sources; it exits 1 on any finding not listed, with its
 reason, in [`Scripts/codeql-accepted.txt`](../../clients/ios/Scripts/codeql-accepted.txt). Swift needs a macOS runner, which

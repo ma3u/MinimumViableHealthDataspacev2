@@ -3,6 +3,9 @@
 **Last updated:** 2026-09-26
 **Version:** 1.2.0
 
+> **2026-12-21:** the gates below were corrected on this date. The figures in
+> the Current Coverage Summary are still those of 2026-09-26.
+
 This document describes every quality gate enforced in the Health Dataspace v2
 project — from local pre-commit hooks to CI/CD pipeline checks — and recommends
 future improvements aligned with EHDS regulatory requirements, BSI C5 cloud
@@ -17,20 +20,22 @@ Quality is enforced at five stages, each progressively stricter:
 ```
 Developer Workstation          CI/CD Pipeline
 ┌──────────────────┐           ┌───────────────────────────────────┐
-│ 1. Pre-commit    │    push   │ 3. PR Gate  ← the only BLOCKING   │
-│    11 hooks      │ ────────► │    check (branch protection)      │
+│ 1. Pre-commit    │    push   │ 3. PR Gate + E2E ← BLOCKING       │
+│    32 hooks      │ ────────► │    checks (ruleset on main)       │
 │                  │           │                                   │
 │ 2. Pre-push      │           │ 4. Continuous Integration         │
-│    2 gates       │           │    8 parallel jobs (advisory)     │
+│    4 gates       │           │    10 parallel jobs (advisory)    │
 │                  │           │                                   │
-│                  │           │ 5. Compliance (weekly + on main)  │
-│                  │           │    3 protocol suites (advisory)   │
+│                  │           │ 5. Compliance (nightly)           │
+│                  │           │    own suites + Eclipse TCKs      │
 └──────────────────┘           └───────────────────────────────────┘
 ```
 
-**"Blocking" has a precise meaning here.** Only **PR Gate** is a required
-status check in the `main` ruleset, so it is the only one GitHub itself will
-refuse a merge over. Stages 4 and 5 run, are visible on the PR, and are read
+**"Blocking" has a precise meaning here.** Only **PR Gate** and **E2E** are
+required status checks in the `main` ruleset, so they are the only ones GitHub
+itself will refuse a merge over. E2E has no path filter either: it runs the
+Playwright specs a change can break and reports on every pull request
+([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)). Stages 4 and 5 run, are visible on the PR, and are read
 before merging — but every one of them is path-filtered, and a required check
 that never starts leaves a PR pending forever, so requiring them would break
 more than it protects. See
@@ -91,14 +96,15 @@ Run before `git push`. Catch issues that are too slow for pre-commit.
 | 1   | Unit tests       | Vitest `--bail 1`                               | **Blocks push** | Stops on first failure                                                              |
 | 2   | Dependency audit | `scripts/check-npm-audit.py` (npm audit, high+) | **Blocks push** | HIGH + CRITICAL CVEs, except time-boxed entries in `docs/npm-audit-exceptions.json` |
 | 3   | CodeQL (Swift)   | `clients/ios/Scripts/codeql-swift.sh`           | **Blocks push** | Only when the iPhone app changes; macOS only; `SKIP=codeql-swift` skips it once     |
+| 4   | Analyte parity   | `swift run AnalyteParity`                       | **Blocks push** | Only when the app's shared Swift code or the analyte table changes; macOS only      |
 
-The Stage 1 table above lists the main hooks. All 31 commit hooks and these
-three, each with what to do when it fails, are in
+The Stage 1 table above lists the main hooks. All 32 commit hooks and these
+four, each with what to do when it fails, are in
 [SDLC §5](./SDLC.md#5-the-hooks-on-your-machine).
 
 ---
 
-## Stage 3 — PR Gate (the required check)
+## Stage 3 — PR Gate (a required check)
 
 Workflow: `.github/workflows/pr-gate.yml`. Runs on **every** pull request, with
 no path filter — that is its whole purpose. It re-runs the Stage 1 pre-commit
@@ -111,10 +117,11 @@ the local `gitleaks protect --staged` hook has nothing staged to inspect in CI.
 | 1   | Stage 1 hooks on the diff | pre-commit                  | **Blocks merge** | Catches `--no-verify`, or a clone without hooks installed |
 | 2   | API spec drift            | `check-api-spec-drift.py`   | **Blocks merge** | No new route without its OpenAPI entry                    |
 | 3   | Docs facts current        | `gen-docs-facts.py --check` | **Blocks merge** | A changed docs page must move its date                    |
-| 4   | API collection coverage   | `check-bruno-coverage.py`   | **Blocks merge** | Every route has a request that can fail                   |
-| 5   | HealthDCAT-AP Release 8   | pySHACL                     | **Blocks merge** | The catalogue's golden files pass the official shapes     |
-| 6   | Unused code               | knip                        | **Blocks merge** | No unused files, exports or dependencies                  |
-| 7   | Secret scan on PR commits | gitleaks `detect`           | **Blocks merge** | The staged-only local hook cannot see CI's history        |
+| 4   | Seed and importer tests   | `unittest`                  | **Blocks merge** | Terminology keys, NeDRex, code mappings, site link check  |
+| 5   | API collection coverage   | `check-bruno-coverage.py`   | **Blocks merge** | Every route has a request that can fail                   |
+| 6   | HealthDCAT-AP Release 8   | pySHACL                     | **Blocks merge** | The catalogue's golden files pass the official shapes     |
+| 7   | Unused code               | knip                        | **Blocks merge** | No unused files, exports or dependencies                  |
+| 8   | Secret scan on PR commits | gitleaks `detect`           | **Blocks merge** | The staged-only local hook cannot see CI's history        |
 
 It does **not** re-run Stage 4. The heavy suites stay path-filtered so they
 cost nothing on changes they cannot affect.
@@ -128,23 +135,25 @@ change) and on pull requests to main. Workflow: `.github/workflows/test.yml`.
 
 ### 4.1 Unit & Integration Tests
 
-| Job                   | Tests | Coverage                    | Gate             |
-| --------------------- | ----- | --------------------------- | ---------------- |
-| **UI Tests (Vitest)** | 1,613 | 93.78% stmts / 94.73% lines | **Blocks merge** |
-| **Neo4j Proxy Tests** | 10    | 27.95% stmts                | **Blocks merge** |
-| **Lint**              | —     | —                           | **Blocks merge** |
+| Job                   | Tests | Coverage                    | Gate                                 |
+| --------------------- | ----- | --------------------------- | ------------------------------------ |
+| **UI Tests (Vitest)** | 4,413 | 86.28% stmts / 88.07% lines | Advisory; fails below the thresholds |
+| **Neo4j Proxy Tests** | 796   | 82.85% stmts                | Advisory                             |
+| **Lint**              | —     | —                           | In PR Gate (Stage 3)                 |
+
+Counts from `main` on 2026-12-21. The UI thresholds in `ui/vitest.config.ts` are 78% statements, 69% branches, 79% functions and 80% lines.
 
 Coverage reports are uploaded as artifacts (30-day retention) and summarised in
 the GitHub job summary.
 
 ### 4.2 Security Scanning
 
-| Job                  | Tool             | Standard                  | Gate                              |
-| -------------------- | ---------------- | ------------------------- | --------------------------------- |
-| **Secret Scan**      | Gitleaks v8.27.2 | BSI C5 DEV-08             | **Blocks merge**                  |
-| **Dependency Audit** | npm audit        | OWASP A06 / BSI C5 DEV-05 | **Blocks merge** (UI)             |
-| **Trivy Scan**       | Trivy v0.69.3    | CVE detection + misconfig | Reports (SARIF → GitHub Security) |
-| **K8s Posture**      | Kubescape        | NSA + CIS v1.23           | Reports only                      |
+| Job                  | Tool             | Standard                  | Gate                                |
+| -------------------- | ---------------- | ------------------------- | ----------------------------------- |
+| **Secret Scan**      | Gitleaks v8.29.0 | BSI C5 DEV-08             | **Blocks merge** (in PR Gate)       |
+| **Dependency Audit** | npm audit        | OWASP A06 / BSI C5 DEV-05 | Advisory (the pre-push hook blocks) |
+| **Trivy Scan**       | Trivy v0.69.3    | CVE detection + misconfig | Reports (SARIF → GitHub Security)   |
+| **K8s Posture**      | Kubescape        | NSA + CIS v1.23           | Reports only                        |
 
 **Supply-chain hardening:**
 
@@ -152,19 +161,21 @@ the GitHub job summary.
   checksum verification.
 - Trivy v0.69.3 is used explicitly — versions 0.69.4–0.69.6 were compromised
   (CVE-2026-33634).
-- Two dev-only secrets are allowlisted in `.gitleaksignore` (JAD stack
-  in-memory Vault credentials).
+- Proven false positives are allowlisted in `.gitleaksignore`, each with its
+  reason.
 
-### 4.3 E2E Tests (Main Branch + Manual Dispatch)
+### 4.3 E2E Tests (Pull Requests + Nightly)
 
-| Job                   | Tests | Tool                | Gate                                 |
-| --------------------- | ----- | ------------------- | ------------------------------------ |
-| **Playwright E2E**    | 778   | Playwright v1.58    | `continue-on-error` (no Neo4j in CI) |
-| **WCAG 2.2 AA Audit** | 93    | axe-core/playwright | `continue-on-error`                  |
-| **Security Pentest**  | 40+   | OWASP/BSI patterns  | `continue-on-error`                  |
+| Job                   | Tool                | Gate                                                       |
+| --------------------- | ------------------- | ---------------------------------------------------------- |
+| **Playwright E2E**    | Playwright v1.66    | **Blocks merge** (`e2e.yml`, the specs a change can break) |
+| **WCAG 2.2 AA Audit** | axe-core/playwright | Same, and nightly; colour contrast still excluded          |
+| **Security Pentest**  | OWASP/BSI patterns  | Same, and nightly                                          |
 
-E2E tests are informational in CI because the full JAD stack (Neo4j, Keycloak,
-EDC-V) is not available. Full results from the JAD stack run:
+CI runs them against a seeded Neo4j and the neo4j-proxy, with forged sessions
+and no EDC connector or Keycloak (ADR-079). `nightly.yml` runs every spec once
+a night when `main` changed; a failure is red and opens an issue. Results from
+a JAD stack run on 2026-04-11:
 
 | Suite                        | Passed | Skipped | Failed |
 | ---------------------------- | ------ | ------- | ------ |
@@ -176,28 +187,31 @@ EDC-V) is not available. Full results from the JAD stack run:
 
 Configured in `ui/next.config.js` (BSI C5 DEV-07 / OWASP A05):
 
-| Header                    | Value                                      |
-| ------------------------- | ------------------------------------------ |
-| `X-Frame-Options`         | `DENY`                                     |
-| `X-Content-Type-Options`  | `nosniff`                                  |
-| `Referrer-Policy`         | `strict-origin-when-cross-origin`          |
-| `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()` |
-| `Content-Security-Policy` | `default-src 'self'` + scoped allowlist    |
+| Header                    | Value                                                          |
+| ------------------------- | -------------------------------------------------------------- |
+| `X-Frame-Options`         | `DENY`                                                         |
+| `X-Content-Type-Options`  | `nosniff`                                                      |
+| `Referrer-Policy`         | `strict-origin-when-cross-origin`                              |
+| `Permissions-Policy`      | `camera=(), microphone=(), geolocation=(), interest-cohort=()` |
+| `Content-Security-Policy` | `default-src 'self'` + scoped allowlist                        |
 
 ---
 
-## Stage 5 — Compliance Testing (Weekly + Main)
+## Stage 5 — Compliance Testing (Nightly)
 
-Triggered on push to main (specific paths) and every Monday at 06:00 UTC.
+Called by `nightly.yml` once a night when `main` changed, and by dispatch.
 Workflow: `.github/workflows/compliance.yml`.
 
-| Suite              | Tests | Protocol                      | Pass Rate     |
-| ------------------ | ----- | ----------------------------- | ------------- |
-| **DSP 2025-1 TCK** | 33    | Dataspace Protocol            | 84.8% (28/33) |
-| **DCP v1.0**       | 22    | Decentralised Claims Protocol | 90.9% (20/22) |
-| **EHDS Domain**    | 25    | EHDS Art. 3–12, 50–51         | 64.0% (16/25) |
+| Suite                                  | Protocol                      | Gate                                 |
+| -------------------------------------- | ----------------------------- | ------------------------------------ |
+| **EHDS dataspace checks (DSP 2025-1)** | Dataspace Protocol            | Floor: at least 25 passed, 0 failed  |
+| **DCP v1.0**                           | Decentralised Claims Protocol | Floor: at least 35 passed, 0 failed  |
+| **EHDS Domain**                        | EHDS                          | Floor: at least 26 passed, 0 failed  |
+| **API collection (Bruno)**             | The hub's routes per persona  | Floor: at least 240 passed, 0 failed |
+| **Eclipse DSP TCK**                    | Dataspace Protocol            | Fails the run on any failure         |
+| **Eclipse DCP TCK**                    | Decentralised Claims Protocol | Fails the run on any failure         |
 
-Results are aggregated into a compliance report artifact (90-day retention).
+The floors are in `scripts/compliance-baseline.json`. Results are aggregated into a compliance report artifact (90-day retention).
 
 ---
 
@@ -241,6 +255,8 @@ impact and regulatory alignment.
 
 ### Priority 1 — Enforce Coverage Thresholds
 
+**Status (2026-12-21):** done. `ui/vitest.config.ts` enforces 78 / 69 / 79 / 80.
+
 **What:** Add minimum coverage thresholds to `vitest.config.ts`:
 
 ```typescript
@@ -276,6 +292,8 @@ them. A mutation score > 60% is a strong indicator of effective tests.
 
 ### Priority 3 — Licence Compliance Scanning
 
+**Status (2026-12-21):** done. `test.yml` runs `license-checker-rseidelsohn` with an allowlist.
+
 **What:** Add `license-checker` or FOSSA to CI to enforce licence compatibility.
 
 ```yaml
@@ -291,7 +309,10 @@ would create legal risk.
 
 ### Priority 4 — API Contract Testing
 
-**What:** Add OpenAPI schema validation for all 36 API routes using
+**Status (2026-12-21):** in part. The `api-spec-drift` and `api-spec-shapes`
+hooks check `ui/public/openapi.yaml` against the routes and the fixtures.
+
+**What:** Add OpenAPI schema validation for all 107 API routes using
 `@apidevtools/swagger-parser` or Prism.
 
 **Why:** API routes currently return `{ error: string }` on failure but there is
@@ -301,6 +322,8 @@ backend drift and are essential for DSP interoperability.
 **Standard:** DSP 2025-1 §4.2 (protocol message schemas).
 
 ### Priority 5 — SBOM Generation (Software Bill of Materials)
+
+**Status (2026-12-21):** done. `test.yml` and `security-scan.yml` generate a CycloneDX SBOM.
 
 **What:** Generate CycloneDX or SPDX SBOM on every release.
 
@@ -316,6 +339,8 @@ for software with digital elements by 2027.
 **Standard:** EU CRA Art. 13, NTIA SBOM minimum elements.
 
 ### Priority 6 — Performance Regression Testing
+
+**Status (2026-12-21):** in part. `nightly.yml` runs a Lighthouse performance budget.
 
 **What:** Add Lighthouse CI or `web-vitals` budgets to the Playwright pipeline.
 
@@ -347,6 +372,9 @@ gap for EHDS secondary use (Art. 44 data permits).
 
 ### Priority 8 — Accessibility Regression Budget
 
+**Status (2026-12-21):** in part. The audit has no `continue-on-error` any more;
+colour contrast is still excluded (`STRICT_EXCLUSIONS` in `27-wcag-accessibility.spec.ts`).
+
 **What:** Promote the WCAG 2.2 AA audit from `continue-on-error` to a blocking
 gate with a zero-violation budget.
 
@@ -376,6 +404,8 @@ policies, and pod security standards prevents production incidents.
 
 ### Priority 10 — Dependency Freshness
 
+**Status (2026-12-21):** done. `.github/dependabot.yml` covers npm, GitHub Actions, Docker, pip, Gradle and Compose.
+
 **What:** Add Renovate Bot or Dependabot with auto-merge for patch updates and
 weekly PR creation for minor/major updates.
 
@@ -389,24 +419,24 @@ catches known CVEs but does not proactively update.
 
 ## Quality Gate Matrix — Current vs Future
 
-| Gate                 | Stage           | Current                   | Future Target                  |
-| -------------------- | --------------- | ------------------------- | ------------------------------ |
-| Type safety          | Pre-commit      | `strict: true`            | No change needed               |
-| Linting              | Pre-commit      | Max 55 warnings           | Max 0 warnings                 |
-| Unit tests           | Pre-push + CI   | 1,613 tests, no threshold | 85% stmts minimum              |
-| Secret scan          | Pre-commit + CI | Gitleaks v8.27.2          | No change needed               |
-| Dependency audit     | Pre-push + CI   | HIGH/CRITICAL             | Add licence scan               |
-| Coverage             | CI              | Report only               | Enforce 85/70/80/85            |
-| WCAG 2.2 AA          | CI (main)       | `continue-on-error`       | **Blocking** (zero violations) |
-| Security pentest     | CI (main)       | `continue-on-error`       | Blocking (critical subset)     |
-| Performance          | —               | Not measured              | Core Web Vitals budget         |
-| Mutation testing     | —               | Not implemented           | 60% mutation score             |
-| SBOM                 | —               | Not generated             | CycloneDX on release           |
-| API contracts        | —               | No schema validation      | OpenAPI per route              |
-| ODRL enforcement     | —               | Decorative                | Runtime enforcement            |
-| Licence compliance   | —               | Not checked               | Allowlist enforcement          |
-| IaC validation       | CI              | Kubescape (info)          | Blocking on critical           |
-| Dependency freshness | —               | Manual                    | Renovate Bot                   |
+| Gate                 | Stage           | Current                     | Future Target                  |
+| -------------------- | --------------- | --------------------------- | ------------------------------ |
+| Type safety          | Pre-commit      | `strict: true`              | No change needed               |
+| Linting              | Pre-commit      | Max 55 warnings             | Max 0 warnings                 |
+| Unit tests           | Pre-push + CI   | 4,413 tests, thresholds     | 85% stmts minimum              |
+| Secret scan          | Pre-commit + CI | Gitleaks v8.29.0            | No change needed               |
+| Dependency audit     | Pre-push + CI   | HIGH/CRITICAL               | Add licence scan               |
+| Coverage             | CI              | Enforced 78/69/79/80        | Enforce 85/70/80/85            |
+| WCAG 2.2 AA          | CI (PR + night) | Blocking, contrast excluded | **Blocking** (zero violations) |
+| Security pentest     | CI (PR + night) | Blocking                    | Blocking (critical subset)     |
+| Performance          | CI (nightly)    | Lighthouse budget           | Core Web Vitals budget         |
+| Mutation testing     | —               | Not implemented             | 60% mutation score             |
+| SBOM                 | CI              | CycloneDX                   | CycloneDX on release           |
+| API contracts        | Pre-commit      | Spec vs routes, fixtures    | OpenAPI per route              |
+| ODRL enforcement     | —               | Decorative                  | Runtime enforcement            |
+| Licence compliance   | CI              | Allowlist checked           | Allowlist enforcement          |
+| IaC validation       | CI              | Kubescape (info)            | Blocking on critical           |
+| Dependency freshness | GitHub          | Dependabot                  | Renovate Bot                   |
 
 ---
 

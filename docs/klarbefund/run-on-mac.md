@@ -60,7 +60,7 @@ consent before step 1, and delete the export when the counts are taken.
 ```bash
 Scripts/codeql-swift.sh           # CodeQL on the app, ~15 minutes, exits 1 on a new finding
 Scripts/run-ui-tests.sh           # XCUITest on a simulator, demo data only
-xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see clients/ios/README.md
+xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 35-check self-test, see clients/ios/README.md
 ```
 
 The scripts are [`Scripts/codeql-swift.sh`](../../clients/ios/Scripts/codeql-swift.sh) and [`Scripts/run-ui-tests.sh`](../../clients/ios/Scripts/run-ui-tests.sh); the self-test is described in the [developer guide](developer-guide.md#the-self-test) and in [`clients/ios/README.md`](../../clients/ios/README.md).

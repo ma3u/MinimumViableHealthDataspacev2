@@ -1,5 +1,11 @@
 # Azure Deployment Plan — EHDS Integration Hub
 
+> **2026-12-21:** this plan and its outcomes (section 18) describe the April 2026
+> deployment on EDC 0.18. The hub now runs EDC 1.0.0 (ADR-078) with the registry
+> `acrmvhdehds` and the Flexible Server `mvhd-pg-b53a0449` (ADR-041). How it is
+> built today is section 4 of the [Azure Deployment Guide](azure-deployment-guide.md#4-fresh-deployment-from-scratch)
+> and the runbook [edc-1-on-azure](knowledge/runbooks/edc-1-on-azure.md).
+
 > **Status:** Deployed & Operational
 > **Author:** Matthias Buchhorn
 > **Date:** 2026-04-11

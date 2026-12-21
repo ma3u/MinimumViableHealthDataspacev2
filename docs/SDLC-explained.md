@@ -88,10 +88,11 @@ Think of these as inspectors who never get tired and never skip a step:
 - **Accessibility checks.** Confirm the interface is usable by people with
   disabilities.
 
-One of these inspectors is a **gatekeeper**: the platform itself refuses to let
-the change through until it is happy. It checks tidiness, obvious mistakes,
-leaked passwords and the like — the fast ones. The slower inspectors (the full
-test run, the security scans, the accessibility audit) still run on every
+Two of these inspectors are **gatekeepers**: the platform itself refuses to let
+the change through until both are happy. The first checks tidiness, obvious mistakes,
+leaked passwords and the like: the fast ones. The second clicks through the
+pages the change could break. The other slower inspectors (the unit test run,
+the security scans) still run on every
 change and are read before anything is merged, but they advise rather than
 block, because they only run when they are relevant to what changed. Promoting
 them to gatekeepers too is a known next step, written down in the
@@ -102,8 +103,8 @@ them to gatekeepers too is a known next step, written down in the
 ## Decision records: the project's long-term memory
 
 Every significant choice ("why two databases?", "how do we test?", "how do we
-keep cloud costs down?") is written up as a numbered **ADR**. There are 27 of
-them so far. They're short, plain, and dated, and they answer the question every
+keep cloud costs down?") is written up as a numbered **ADR**. There are more than
+100 of them so far. They're short, plain, and dated, and they answer the question every
 newcomer eventually asks: _"why was it done this way?"_ — without anyone having
 to remember.
 

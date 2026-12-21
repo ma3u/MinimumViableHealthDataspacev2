@@ -11,8 +11,9 @@ status: stable
 
 Named `GET/POST/DELETE` exports returning `NextResponse.json`; errors always
 `{ error: string }` (401 unauthenticated, 403 wrong role, 404, 502 backend).
-Auth: `getServerSession(authOptions)` + role check from
-`(session as { roles?: string[] }).roles`. `/api/admin/*` requires `EDC_ADMIN`.
+Auth: `requireAuth(roles?)` from `@/lib/auth-guard` in every handler, narrowed
+with `isAuthError()`; every route needs a session (ADR-044).
+`/api/admin/*` requires `EDC_ADMIN`.
 Neo4j via parameterised `runQuery()` only. Every route has a mock twin:
 [mock-fixtures](mock-fixtures.md). Full role table:
 `.claude/rules/api-conventions.md`.

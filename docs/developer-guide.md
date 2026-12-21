@@ -6,7 +6,7 @@ Technical documentation for developing, testing, and deploying the Health Datasp
 
 ## JAD Stack Architecture
 
-The full JAD stack runs **15 Docker services** via `docker-compose.yml` + `docker-compose.jad.yml`, on EDC 1.0.0 with siglet as the data plane and no CFM, as Azure does: the hub provisions participants itself ([ADR-078](ADRs/ADR-078-edc-1-on-container-apps-without-cfm.md)). CFM 0.0.7 runs only under the `cfm` profile below ([ADR-085](ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)). The three EDC launchers are built from `runtimes/edc` (`mvhd/edc-<runtime>:1.0.0`).
+The full JAD stack runs **15 Docker services** via `docker-compose.yml` + `docker-compose.jad.yml`, on EDC 1.0.0 with siglet as the data plane of a pull, a push data plane beside it ([ADR-095](ADRs/ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md)) and no CFM, as Azure does: the hub provisions participants itself ([ADR-078](ADRs/ADR-078-edc-1-on-container-apps-without-cfm.md)). CFM runs only under the `cfm` profile below, from our two forks ([ADR-102](ADRs/ADR-102-cfm-runs-from-two-forks.md)). The four EDC launchers are built from `runtimes/edc` (`mvhd/edc-<runtime>:1.0.0`).
 
 | Service         | Port          | Traefik Route      | Purpose                                                         | Depends On          |
 | --------------- | ------------- | ------------------ | --------------------------------------------------------------- | ------------------- |
@@ -17,6 +17,7 @@ The full JAD stack runs **15 Docker services** via `docker-compose.yml` + `docke
 | NATS            | :4222 / :8222 | nats.localhost     | Async event mesh (JetStream)                                    | none                |
 | Control Plane   | :11003        | cp.localhost       | DSP 2025-1 + Management API `v5`                                | PG, Vault, NATS, KC |
 | siglet          | internal      | none               | Data plane: signalling, and the access tokens of pull transfers | Vault               |
+| Data plane      | internal      | none               | Push transfers into an SPE workspace (ADR-095)                  | PG, KC              |
 | Identity Hub    | :11005        | ih.localhost       | DCP v1.0: DID + VC store (Identity API `v1`)                    | PG, Vault, KC       |
 | Issuer Service  | :10013        | issuer.localhost   | VC issuance + DID:web                                           | PG, Vault, KC       |
 | Simpl GA issuer | :10023        | none               | The fictional Simpl Governance Authority's issuer (ADR-064)     | PG, Vault, KC       |
@@ -28,13 +29,14 @@ Plus two Vault sidecars: `vault-unseal` initialises and unseals Vault, `vault-bo
 
 A pull transfer runs like this: the consumer's control plane negotiates, siglet issues the access token, and the consumer reads the token from its siglet (`GET /tokens/{participantContextId}/{transferId}`) and sends it to the provider's Neo4j Proxy at `/dataspace/data`, which serves the dataset the token names (`jad/siglet-edc1.toml`). siglet keeps its tokens in memory on this stack, so a restart of siglet loses every issued token; start the transfer again.
 
-Five compose profiles hold what the default stack leaves out:
+Six compose profiles hold what the default stack leaves out:
 
-- `cfm`: the Connector Fabric Manager of the [eclipse-cfm 0.0.7](https://github.com/eclipse-cfm/cfm/releases/tag/v0.0.7) release, its Tenant Manager (:18181), Provision Manager (:18182), agents and own NATS. `scripts/seed-cfm.sh` seeds it and `scripts/check-cfm-onboarding.sh` onboards and disposes a participant through it. A spike ([ADR-085](ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)): on the default stack the hub provisions participants itself (`ui/src/lib/edc/provision.ts`).
+- `cfm`: the Connector Fabric Manager from our forks `ma3u/cfm` v0.1.0-mvhd.1 and `ma3u/cfm-dataspace` v0.1.1-mvhd.1 (ADR-102, #1443), its Tenant Manager (:18181), Provision Manager (:18182), agents and own NATS. `scripts/seed-cfm.sh` seeds it and `scripts/check-cfm-onboarding.sh` onboards and disposes a participant through it. A spike ([ADR-085](ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)): on the default stack the hub provisions participants itself (`ui/src/lib/edc/provision.ts`).
 - `trust-check`: `rogue-issuer` (:10033), the untrusted issuer the identity checks must refuse.
 - `wellbeing`: `wellbeing-ga-issuer` (:10053), the Governance Authority of a second data space that admits AlphaKasse DE (#934). `scripts/seed-second-data-space.sh` starts it and seeds AlphaKasse; CI runs it before the identity checks.
 - `simpl`: `simpl-issuer` (:10043) and its `simpl-vault`, Simpl-Open's own issuer service, which `scripts/run-simpl-issuer-interop.sh` starts to test whether the hub accepts its credentials (#934 step 0a; today it does not).
 - `federated`: `neo4j-spe2` (:7475 / :7688), the second SPE.
+- `streaming`: `kafka`, the broker of the data plane's Kafka transfer types (ADR-095, ADR-096).
 
 ## Prerequisites
 
@@ -70,7 +72,7 @@ cat neo4j/insert-synthetic-schema-data.cypher | \
 
 # 2. Start the UI
 cd ui && npm install && npm run dev  # → http://localhost:3000
-npm test       # 1,613 unit tests
+npm test       # Vitest unit suite
 npm run lint   # ESLint (max 55 warnings)
 ```
 
@@ -143,7 +145,8 @@ PostgreSQL serves as the runtime store for all JAD services. Neo4j holds the hea
 | rogueissuer_v1   | rogue-issuer    | The untrusted issuer of the identity checks             |
 | keycloak         | Keycloak        | Users, roles, realm config, sessions                    |
 | taskdb           | Neo4j Proxy     | The task store                                          |
-| cfm_v007         | CFM 0.0.7       | Tenants and orchestrations, profile `cfm` only          |
+| dataplane_v1     | Data plane      | Push transfers (ADR-095)                                |
+| cfm_v007         | CFM             | Tenants and orchestrations, profile `cfm` only          |
 
 The image creates `controlplane` (`POSTGRES_DB`); `jad/init-postgres.sql` creates the users, `keycloak` and `taskdb`. `jad/init-postgres-edc1.sql` creates the `_v1` databases and `cfm_v007` after it, on a fresh `postgres_data` volume only; on an existing volume, run that file once with `psql` as `cp` (see `docs/gotchas.md`).
 
@@ -151,8 +154,8 @@ The image creates `controlplane` (`POSTGRES_DB`); `jad/init-postgres.sql` create
 
 ### Unit Tests (Vitest)
 
-- **1,613 tests** across 80+ files, **93.8% statement / 94.7% line** coverage
-- MSW for API mocking, Testing Library for components
+- **4,413 tests** across 340 files, **86.3% statement / 88.1% line** coverage (CI on `main`, 2026-12-21)
+- Testing Library for components; a test that needs a network answer stubs `fetch` itself (MSW was removed in #404)
 
 ```bash
 npm test               # Run once
@@ -162,7 +165,7 @@ npm run test:coverage  # With v8 coverage
 
 ### E2E Tests (Playwright)
 
-- **19 spec files** (J001–J260 journey range)
+- **65 journey spec files** in `ui/__tests__/e2e/journeys/` (J001 to J1112)
 - WCAG 2.2 AA accessibility audit, OWASP/BSI security & pentest
 
 ```bash
@@ -183,7 +186,7 @@ PLAYWRIGHT_BASE_URL=http://localhost:3003 npm run test:e2e  # JAD stack
 
 `bruno/MVHDv2/` is organised by EHDS persona: one folder per role in Regulation
 (EU) 2025/327, two for the two-sided procedures of Chapter IV, one for the role
-boundaries, three for the protocol and platform surfaces (ADR-032). 151
+boundaries, three for the protocol and platform surfaces (ADR-032). 287
 requests, every route covered, every request asserting a status and a body
 property.
 
@@ -217,7 +220,7 @@ The Playwright specs the change can break, picked by `scripts/select-e2e-specs.s
 
 ### nightly.yml: once a night when main changed
 
-Vitest with coverage, every Playwright spec (WCAG 2.2 AA and the OWASP/BSI checks included) against the demo graph, spec 19 against the published GitHub Pages site, Lighthouse, and `compliance.yml`: the hub's own DSP 2025-1, DCP v1.0 and EHDS domain checks against the full JAD stack on EDC 1.0, and the Eclipse DSP and DCP TCKs ([ADR-074](ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)). A failing suite opens the "Nightly suites failed" issue; no step has `continue-on-error` ([ADR-079](ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)).
+Vitest with coverage, every Playwright spec (WCAG 2.2 AA and the OWASP/BSI checks included) against the demo graph, spec 19 against the published GitHub Pages site, Lighthouse, and `compliance.yml`: the hub's own DSP 2025-1, DCP v1.0 and EHDS domain checks against the full JAD stack on EDC 1.0, and the Eclipse DSP and DCP TCKs ([ADR-074](ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)). A failing suite opens the "Nightly suites failed" issue; the Playwright step has no `continue-on-error` ([ADR-079](ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)).
 
 ## Latest Reports
 
@@ -230,22 +233,23 @@ Vitest with coverage, every Playwright spec (WCAG 2.2 AA and the OWASP/BSI check
 
 ## Architecture Decision Records
 
-| ID    | Title                      | Decision                                                       |
-| ----- | -------------------------- | -------------------------------------------------------------- |
-| ADR-1 | PostgreSQL vs Neo4j Split  | EDC runtime in PostgreSQL (8 databases), health graph in Neo4j |
-| ADR-2 | Dual EDC Data Planes       | Separate FHIR R4 (PUSH) and OMOP CDM (PULL) planes             |
-| ADR-3 | HealthDCAT-AP Alignment    | Graph nodes aligned with HealthDCAT-AP 3.0                     |
-| ADR-4 | Next.js App Router         | SPA with 36 API routes; static export for demo                 |
-| ADR-5 | Vitest + MSW Testing       | 1,613 tests, MSW mocking, pre-push gate                        |
-| ADR-6 | Tailwind + Lucide Icons    | Utility CSS with 5-layer colour palette                        |
-| ADR-7 | GitHub Pages Static Export | 38 JSON mock fixtures for demo deployment                      |
+| ID    | Title                       | Decision                                                   |
+| ----- | --------------------------- | ---------------------------------------------------------- |
+| ADR-1 | PostgreSQL vs Neo4j Split   | EDC runtime in PostgreSQL, health graph in Neo4j           |
+| ADR-2 | Dual EDC Data Planes        | Separate FHIR R4 (PUSH) and OMOP CDM (PULL) planes         |
+| ADR-3 | HealthDCAT-AP Alignment     | Superseded by ADR-063: HealthDCAT-AP Release 8             |
+| ADR-4 | Next.js Unified Frontend    | One App Router frontend with its API routes; static export |
+| ADR-5 | JAD + CFM Source Builds     | Superseded by ADR-076: EDC 1.0 runtimes are built here     |
+| ADR-6 | GHCR Image Publishing       | Source-built images published to GHCR                      |
+| ADR-7 | DID:web and DSP Negotiation | did:web identifiers, DSP 2025-1 contract negotiation       |
+| ADR-8 | Testing Strategy            | Vitest, Playwright, pre-push gate                          |
 
 ## Conventions
 
 - **Commits:** Conventional Commits (feat:, fix:, docs:, chore:)
 - **Branches:** Feature branches → PR to main
-- **Pre-commit:** 15 hooks — Prettier, ESLint, TypeScript, gitleaks, broken links, screenshot guard
-- **Pre-push:** Full Vitest (--bail), npm audit (HIGH+)
+- **Pre-commit:** 32 hooks: Prettier, ESLint, TypeScript, gitleaks, broken links, screenshot guard
+- **Pre-push:** Full Vitest (--bail), npm audit (HIGH+), and the iPhone app's analyte parity and CodeQL when `clients/ios/` changed
 - **Cypher:** MERGE only, PascalCase labels, UPPER_SNAKE_CASE relationships
 - **TypeScript:** Strict mode, @/_ path alias → ui/src/_
 - **Fictional orgs only:** AlphaKlinik Berlin, PharmaCo Research AG, MedReg DE, Limburg Medical Centre, Institut de Recherche Santé

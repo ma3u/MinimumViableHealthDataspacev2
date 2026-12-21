@@ -24,12 +24,12 @@ the plan is [#934](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues
 
 ## Who takes part
 
-| Party                                           | Role                                                            | Where it runs                                                                            |
-| ----------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| The member (patient1 in the demo)               | Decides: joins, sends, withdraws                                | Patient portal, `/patient/programmes`, or the Klarbefund app (Connect to EHDS)           |
-| The hub (MVHD)                                  | Reads the catalogue, keeps the consent, will compute the answer | `ehds.mabu.red`                                                                          |
-| AlphaKasse DE (`did:web:alphakasse.de:insurer`) | Publishes the programme, will receive the yes or no             | A catalogue served for it by the hub's mock DSP route, standing in for its own connector |
-| The catalogue crawler and enricher              | Fetch the catalogue every 5 minutes and index the programme     | Azure Container Apps jobs `mvhd-catalog-crawler`, `mvhd-catalog-enricher`                |
+| Party                                           | Role                                                        | Where it runs                                                                            |
+| ----------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| The member (patient1 in the demo)               | Decides: joins, sends, withdraws                            | Patient portal, `/patient/programmes`, or the Klarbefund app (Connect to EHDS)           |
+| The hub (MVHD)                                  | Reads the catalogue, keeps the consent, computes the answer | `ehds.mabu.red`                                                                          |
+| AlphaKasse DE (`did:web:alphakasse.de:insurer`) | Publishes the programme, will receive the yes or no         | A catalogue served for it by the hub's mock DSP route, standing in for its own connector |
+| The catalogue crawler and enricher              | Fetch the catalogue every 5 minutes and index the programme | Azure Container Apps jobs `mvhd-catalog-crawler`, `mvhd-catalog-enricher`                |
 
 ## The process
 

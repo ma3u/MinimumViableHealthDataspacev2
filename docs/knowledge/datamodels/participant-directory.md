@@ -13,5 +13,5 @@ On `:Participant`: `source` (`seed | dcp | business-wallet | private-wallet`),
 `walletType` (`business | private`), `country` (ISO-3166-1 alpha-2),
 `dspCatalogUrl` (null = not crawlable), `crawlerEnabled`, `onboardedAt`.
 Written by: seed cypher, `/api/admin/participants` (EDC_ADMIN CRUD;
-seed-sourced entries are delete-protected), and the neo4j-proxy DCP discovery
+a deleted seed-sourced entry returns on the next deploy, #486), and the neo4j-proxy DCP discovery
 loop. Read by: [catalog-crawler](../services/catalog-crawler.md) each tick.

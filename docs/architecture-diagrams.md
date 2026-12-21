@@ -20,27 +20,27 @@ The Neo4j knowledge graph organises health data across five architectural layers
 Synthea → FHIR R4 Bundles → Neo4j Graph → OMOP CDM → Analytics Dashboard
 ```
 
-Each stage preserves full provenance through graph relationships (MAPS_TO, HAS_CONCEPT).
+Each stage preserves full provenance through graph relationships (MAPPED_TO, CODED_BY).
 
-## Deployment Topology — Full JAD Stack (19 Services)
+## Deployment Topology — Full JAD Stack on EDC 1.0 (15 Services)
 
 ### Infrastructure Layer
 
 | Service         | Port          | Purpose                           |
 | --------------- | ------------- | --------------------------------- |
 | Traefik         | :80 / :8090   | API gateway, \*.localhost routing |
-| PostgreSQL 17   | :5432         | Runtime store (8 databases)       |
-| HashiCorp Vault | :8200         | Secret management (dev mode)      |
+| PostgreSQL 17   | :5432         | Runtime store (13 databases)      |
+| HashiCorp Vault | :8200         | Secret management (file-backed)   |
 | Keycloak        | :8080         | OIDC SSO (realm: edcv)            |
 | NATS            | :4222 / :8222 | Async event mesh (JetStream)      |
 
-### EDC-V / DCore Layer
+### EDC 1.0 Layer
 
-| Service         | Port   | Purpose                       | Depends On          |
-| --------------- | ------ | ----------------------------- | ------------------- |
-| Control Plane   | :11003 | DSP protocol + management API | PG, Vault, NATS, KC |
-| Data Plane FHIR | :11002 | FHIR PUSH transfer type       | PG, Vault, CP       |
-| Data Plane OMOP | :11012 | OMOP PULL transfer type       | PG, Vault, CP       |
+| Service       | Port   | Purpose                                                                                                                    | Depends On          |
+| ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Control Plane | :11003 | DSP protocol + management API                                                                                              | PG, Vault, NATS, KC |
+| siglet        | —      | HttpData-PULL data plane: answers Data Plane Signaling, issues the access token; the Neo4j proxy serves the data (ADR-078) | Vault               |
+| Data Plane    | —      | DataPlane SDK data plane that pushes into an attested SPE over HTTP and Kafka (ADR-095)                                    | PG, KC              |
 
 ### Identity (DCP) Layer
 
@@ -51,19 +51,21 @@ Each stage preserves full provenance through graph relationships (MAPS_TO, HAS_C
 
 ### CFM Layer
 
-| Service           | Port   | Purpose                                                      | Depends On |
-| ----------------- | ------ | ------------------------------------------------------------ | ---------- |
-| Tenant Manager    | :11006 | CFM tenant lifecycle                                         | PG, KC     |
-| Provision Manager | :11007 | CFM resource provisioning                                    | PG, KC, CP |
-| 4 CFM Agents      | —      | Background provisioning (KC, EDCV, registration, onboarding) | Various    |
+| Service           | Port   | Purpose                                                                      | Depends On |
+| ----------------- | ------ | ---------------------------------------------------------------------------- | ---------- |
+| Tenant Manager    | :18181 | CFM tenant lifecycle                                                         | PG, KC     |
+| Provision Manager | :18182 | CFM resource provisioning                                                    | PG, KC, CP |
+| 6 CFM Agents      | —      | Background provisioning (jwtlet, EDCV, IH, registration, onboarding, siglet) | Various    |
+
+CFM 0.0.7 starts only with the `cfm` profile (ADR-085).
 
 ### Application Layer
 
-| Service     | Port          | Purpose                       | Depends On |
-| ----------- | ------------- | ----------------------------- | ---------- |
-| Neo4j 5     | :7474 / :7687 | Knowledge graph (APOC + n10s) | —          |
-| Neo4j Proxy | :9090         | Express bridge: UI ↔ Neo4j   | CP         |
-| Next.js UI  | :3000 / :3003 | Application frontend          | Neo4j      |
+| Service     | Port          | Purpose                           | Depends On |
+| ----------- | ------------- | --------------------------------- | ---------- |
+| Neo4j 5     | :7474 / :7687 | Knowledge graph (APOC, GDS, n10s) | —          |
+| Neo4j Proxy | :9090         | Express bridge: UI ↔ Neo4j       | CP         |
+| Next.js UI  | :3000 / :3003 | Application frontend              | Neo4j      |
 
 ### Static Export
 
@@ -75,15 +77,15 @@ Each stage preserves full provenance through graph relationships (MAPS_TO, HAS_C
 
 1. Data User queries HealthDCAT-AP catalog
 2. Data User submits data permit application (EHDS Art. 45-49)
-3. HDAB Authority approves and issues Data Permit VC
+3. HDAB Authority approves and issues the data permit (an `HDABApproval` node; no transfer starts without it)
 4. Data User sends Contract Negotiation Request (DSP Protocol)
-5. Data Holder verifies permit VC and evaluates policy
+5. Data Holder's connector evaluates the policy against the Data User's credentials (DCP)
 6. Contract Agreement → Transfer Request → Data Transfer (FHIR/OMOP)
 
 ## Identity & Trust Framework (DCP)
 
 - **Identity Hub** — DID + VC store (DCP v1.0)
-- **Issuer Service** — Mints EHDS-specific credentials (Membership, Participant, Data Permit)
+- **Issuer Service**: Mints EHDS-specific credentials (Membership, EHDS Participant, Data Processing Purpose, Data Quality Label, Manufacturer)
 - **Keycloak** — SSO/OIDC authentication
 - **Trust Anchor** — Credential registry for VC verification
 - **Secure Token Service** — JWT/OAuth2 token exchange

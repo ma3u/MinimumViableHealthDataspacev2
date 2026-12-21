@@ -1,6 +1,6 @@
 ---
 type: service
-title: UI — Next.js 14 app router
+title: "UI: Next.js 15 app router"
 description: Unified frontend — 16+ pages, 36+ API routes, 7 role personas, dual live/static operation.
 resource: ui/, ACA app mvhd-ui, https://ehds.mabu.red
 tags: [nextjs, react, port-3000]

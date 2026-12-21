@@ -62,9 +62,9 @@ The schema follows these Neo4j best practices:
                      │ DESCRIBED_BY
 ┌────────────────────┴───────────────────────────────┐
 │ Layer 2: HealthDCAT-AP Metadata                    │
-│ (Dataset, Distribution, HealthDataset)             │
+│ (Catalog, HealthDataset, Distribution)             │
 └────────────────────┬───────────────────────────────┘
-                     │ CONTAINS_RESOURCE
+                     │ FROM_DATASET
 ┌────────────────────┴───────────────────────────────┐
 │ Layer 3: FHIR Clinical Knowledge Graph             │
 │ (Patient, Condition, Observation, Medication...)   │
@@ -1804,7 +1804,7 @@ This schema provides a **production-ready, layered Neo4j data model** for health
 
 **Next Steps:**
 
-1. **Implement reference code** in [MinimumViableDataspace health demo](https://github.com/ma3u/MinimumViableDataspace/tree/health-demo)
+1. **Implement reference code**: done, in this repository (`neo4j/init-schema.cypher` and the seeds in `neo4j/`)
 2. **Publish as open-source schema** for EHDS ecosystem
 3. **Validate with real clinical datasets** (Synthea, MIMIC-IV)
 4. **Submit to HL7 FHIR-OMOP IG** as graph-based transformation reference

@@ -3,7 +3,7 @@
 - **Project:** Minimum Viable Health Dataspace v2 (EHDS reference implementation)
 - **Audience:** anyone asking _"how do you actually use Agentic AI for programming
   without it going off the rails?"_
-- **Last updated:** 2026-06-01
+- **Last updated:** 2026-12-21
 - **Maintainer:** Matthias (`@ma3u`)
 
 > Companion document: **[Software Development Life Cycle
@@ -16,14 +16,14 @@
 <details>
 <summary><b>Acronyms used in this document</b> (click to expand)</summary>
 
-| Acronym   | Expansion                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **LLM**   | Large Language Model — the kind of AI behind Claude Code; non-deterministic by nature                                                      |
-| **CI/CD** | Continuous Integration / Continuous Delivery — the automated build-test-publish gate (see [SDLC §6](./SDLC.md#6-ci-gates--github-actions)) |
-| **PR**    | Pull Request — a proposed change, reviewed before it is merged                                                                             |
-| **ADR**   | Architecture Decision Record — a short written note capturing a decision and its reason                                                    |
-| **RBAC**  | Role-Based Access Control — granting permissions by user role                                                                              |
-| **MCP**   | Model Context Protocol — a standard way for AI tools to connect to live data sources                                                       |
+| Acronym   | Expansion                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **LLM**   | Large Language Model: the kind of AI behind Claude Code; non-deterministic by nature                                                  |
+| **CI/CD** | Continuous Integration / Continuous Delivery: the automated build-test-publish gate (see [SDLC §6](./SDLC.md#6-the-checks-on-github)) |
+| **PR**    | Pull Request: a proposed change, reviewed before it is merged                                                                         |
+| **ADR**   | Architecture Decision Record: a short written note capturing a decision and its reason                                                |
+| **RBAC**  | Role-Based Access Control: granting permissions by user role                                                                          |
+| **MCP**   | Model Context Protocol: a standard way for AI tools to connect to live data sources                                                   |
 
 </details>
 
@@ -79,8 +79,8 @@ flowchart TD
     L1["🔑 L1 · Constrained tools<br/>settings.json allow-list<br/>(safe ops auto-run; rest needs approval)"]
     L2["📚 L2 · Durable memory<br/>ADRs + planning index<br/>(why decisions were made)"]
     L3["⚙️ L3 · Repeatable prompts<br/>slash commands"]
-    L4["👥 L4 · Specialist sub-agents<br/>architect · compliance · tester · security<br/>(read-only, scoped)"]
-    L5["🧩 L5 · Skills<br/>domain packs (health-dataspace)"]
+    L4["👥 L4 · Specialist sub-agents<br/>architect · compliance · reviewer · tester · security · implementer<br/>(scoped)"]
+    L5["🧩 L5 · Skills<br/>eight domain packs"]
     L6["✅ L6 · Deterministic gates<br/>pre-commit + CI/CD<br/>(the SAME gates a human passes)"]
     L0 --> L1 --> L2 --> L3 --> L4 --> L5 --> L6
 ```
@@ -91,7 +91,7 @@ flowchart TD
 | **L1** | An allow-list of tool calls (§4)               | Limits the _blast radius_ — the AI can't push, delete, or deploy on its own.    |
 | **L2** | ADRs + planning index (§3)                     | Gives the agent the _why_, so it stays consistent with past decisions.          |
 | **L3** | Slash commands (§5)                            | Turns ad-hoc prompts into repeatable, reviewed workflows.                       |
-| **L4** | Read-only specialist reviewers (§6)            | Expert second opinions that can advise but never silently edit.                 |
+| **L4** | Specialist sub-agents (§6)                     | Expert second opinions that advise; only the implementer edits.                 |
 | **L5** | Skills — task-triggered domain playbooks       | Encodes "the way we do X here" for recurring task types.                        |
 | **L6** | The deterministic gates (pre-commit + CI/CD)   | The final arbiter — AI output ships only if it passes, exactly like a human's.  |
 
@@ -115,8 +115,8 @@ contributor.
 | [`.claude/rules/testing.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/testing.md)                 | Test frameworks, locations, commands, what _not_ to mock.                                                                                                                                                                                    |
 | [`.claude/rules/api-conventions.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/api-conventions.md) | Protocols (DSP/DCP/FHIR/OMOP/EHDS/GDPR), data models, route patterns, role/access matrix, mock-fixture mapping.                                                                                                                              |
 | [`.claude/commands/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/commands)                                | **Slash commands** — repeatable, parameterised prompts (§5).                                                                                                                                                                                 |
-| [`.claude/agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents)                                    | **Specialist sub-agents** — scoped, read-only experts (§6).                                                                                                                                                                                  |
-| [`.claude/skills/SKILL.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/skills/SKILL.md)                   | A domain **skill** pack auto-triggered by task type.                                                                                                                                                                                         |
+| [`.claude/agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents)                                    | **Specialist sub-agents**: scoped experts, mostly read-only (§6).                                                                                                                                                                            |
+| [`.claude/skills/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/skills)                                    | Eight domain **skill** packs, each a `SKILL.md`, auto-triggered by task type.                                                                                                                                                                |
 
 **Why it matters:** because this lives in git, improving the agent is a normal
 PR — change a rule, review the diff, merge. The agent's behaviour is
@@ -134,7 +134,7 @@ interrupting the flow; everything else requires explicit human approval:
 ```jsonc
 {
   "permissions": {
-    // Abridged excerpt — the live .claude/settings.json has ~51 allow entries.
+    // Abridged excerpt: the live .claude/settings.json has 71 allow entries.
     // A representative subset of what auto-runs:
     "allow": [
       "Bash(git diff:*)",
@@ -149,7 +149,7 @@ interrupting the flow; everything else requires explicit human approval:
       "Bash(gh pr view:*)"
     ],
     "deny": [
-      "Bash(kubectl delete:*)",
+      "Read(./.env)",
       "Bash(kubectl drain:*)",
       "Bash(docker system prune:*)"
     ]
@@ -180,6 +180,7 @@ time it's invoked — the determinism trick applied to the instruction itself.
 | [`/review`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/review.md)             | Reviews the working `git diff` against this project's conventions: TS strict mode + `@/*` imports, Cypher `MERGE`-only + PascalCase labels, **fictional org names only**, mock fixtures kept in sync with API routes, tests for new behaviour. |
 | [`/fix-issue <N>`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/fix-issue.md)   | Investigates a GitHub Issue end-to-end: `gh issue view N` → locate relevant files → implement → verify.                                                                                                                                        |
 | [`/deploy-check`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/deploy-check.md) | Pre-deployment validation using the project's real build/test commands.                                                                                                                                                                        |
+| [`/plan`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/plan.md)                 | Reconciles `docs/planning`: moves finished items to `done/`, refreshes `current/`, grooms `future/`.                                                                                                                                           |
 
 **Why it matters:** these encode "the way we do X here" once, so the _quality of
 the review or workflow_ no longer depends on how well I happened to phrase the
@@ -193,22 +194,24 @@ any other code.
 For deep reasoning in one domain, the project ships **specialist sub-agents**
 under [`.claude/agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents). Each is deliberately constrained:
 
-| Agent                   | When to use it                                                                                                                              | Model  | Tools                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------ |
-| **architect**           | Reason about the 5-layer Neo4j graph, DSP/FHIR/OMOP/DCAT-AP interactions, service topology, cross-cutting trade-offs.                       | Sonnet | `Read, Grep, Glob, Bash` (read-only) |
-| **compliance-reviewer** | Verify EHDS conformance, DSP/DCP protocol correctness, GDPR patient-rights, audit-trail integrity.                                          | Sonnet | read-only                            |
-| **tester**              | Audit coverage, triage test failures, plan new [Playwright](https://playwright.dev/) journeys, assess [Vitest](https://vitest.dev/) health. | Sonnet | read-only                            |
-| **security**            | Review auth flows, RBAC, [Keycloak](https://www.keycloak.org/) config, credential/secret handling, vulnerabilities.                         | Sonnet | read-only                            |
+| Agent                   | When to use it                                                                                                                              | Model  | Tools                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------- |
+| **architect**           | Reason about the 5-layer Neo4j graph, DSP/FHIR/OMOP/DCAT-AP interactions, service topology, cross-cutting trade-offs.                       | Opus   | `Read, Grep, Glob, Bash, Write` (its brief says read-only) |
+| **compliance-reviewer** | Verify EHDS conformance, DSP/DCP protocol correctness, GDPR patient-rights, audit-trail integrity.                                          | Opus   | read-only                                                  |
+| **reviewer**            | Read-only review of a diff or PR: correctness, conventions, security, test coverage.                                                        | Sonnet | read-only                                                  |
+| **tester**              | Audit coverage, triage test failures, plan new [Playwright](https://playwright.dev/) journeys, assess [Vitest](https://vitest.dev/) health. | Sonnet | read-only                                                  |
+| **security**            | Review auth flows, RBAC, [Keycloak](https://www.keycloak.org/) config, credential/secret handling, vulnerabilities.                         | Sonnet | read-only                                                  |
+| **implementer**         | Implement an agreed plan (code, tests, fixtures) within the ADRs and rules; design questions go back to the architect.                      | Opus   | `Read, Grep, Glob, Bash, Write, Edit`                      |
 
 Two deliberate constraints make these safe:
 
-1. **Read-only toolset.** They reason and advise; they don't write. (The
-   architect agent's brief literally says _"Do not write code unless explicitly
-   asked; your job is to reason and advise."_) A wrong opinion is cheap; a wrong
-   edit is not.
-2. **Sonnet, not the top model.** Right-sized for focused, scoped review — fast
-   and economical, with the orchestrating session retaining the harder
-   reasoning.
+1. **Read-only toolset for the reviewers.** They reason and advise; they don't
+   write. (The architect agent's brief says _"You are **read-only**: you analyse
+   and advise but do not write or edit files."_) Only the implementer edits, and
+   only to an agreed plan. A wrong opinion is cheap; a wrong edit is not.
+2. **The model fits the task.** Sonnet for the focused reviewers (reviewer,
+   tester, security); Opus where the reasoning is harder (architect,
+   compliance-reviewer, implementer).
 
 **Why it matters:** this mirrors a real team. You bring in a security or
 compliance reviewer to _look and advise_, not to silently rewrite your branch —
@@ -230,7 +233,7 @@ AI-assisted coding:
   constraints use `IF NOT EXISTS`. _Why:_ re-running a change is then a no-op, so a
   retried or repeated agent action is safe rather than duplicating data.
 - **Plan / ADR first for big changes.** Architectural work starts with an ADR
-  (see [SDLC §3](./SDLC.md#3-plan-before-you-build-issues-adrs-and-a-token-efficient-plan)).
+  (see [SDLC §3](./SDLC.md#3-discussions-issues-and-the-planning-folder)).
   _Why:_ the _decision_ is reviewed before a single line is written, so the agent
   can't quietly take the project in the wrong direction.
 - **Token-efficient context** ([ADR-026](./ADRs/ADR-026-token-efficient-planning-structure.md)).
@@ -240,9 +243,9 @@ AI-assisted coding:
 - **Evidence over assertion.** A change isn't "done" because the agent says so —
   it's done when the **gates are green** (lint, type-check, tests, scans). _Why:_
   the [SDLC](./SDLC.md) gates apply to AI commits identically to human commits.
-- **Traceable provenance.** AI-assisted commits carry a
-  [`Co-Authored-By: Claude`](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors)
-  trailer. _Why:_ `git log` always shows what the agent touched — essential for
+- **Traceable provenance.** Since 2026-12-18 AI-assisted commits carry an
+  `Assisted-by: Anthropic Claude (<model id>)` trailer, following the Eclipse
+  generative AI guidelines ([SDLC](./SDLC.md), [`NOTICE.md`](../NOTICE.md)). _Why:_ `git log` always shows what the agent touched: essential for
   audit in a health-data context.
 - **Domain guardrails.** Hard rules the agent must never break — e.g. **only
   fictional organisation names** in demo data and docs (AlphaKlinik Berlin,
@@ -321,7 +324,7 @@ repo_ and generate a complete `.claude/` folder:
 6. **[`review.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/review.md)** — a code-review command using `git diff` injection.
 7. **[`fix-issue.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/fix-issue.md)** — an Issue-investigation workflow with `gh` CLI.
 8. **[`deploy-check.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/deploy-check.md)** — pre-deploy validation using the real build command.
-9. **[`SKILL.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/skills/SKILL.md)** — domain skill packs, auto-triggered by task type.
+9. **[`SKILL.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/skills)**: domain skill packs, auto-triggered by task type.
 10. **[`agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents)** — specialist read-only agents (architect, compliance, tester, security) on Sonnet.
 
 The one constraint that makes it trustworthy:
@@ -340,8 +343,9 @@ through everything above.
 1. **Claude in CI** (Continuous Integration) — automated PR review via the Claude
    GitHub app/Action, so every PR gets an AI first-pass review on the server, not
    just locally.
-2. **Branch protection** (see [SDLC §11](./SDLC.md#11-outlook--next-steps)) so even
-   AI commits cannot bypass green CI.
+2. **Branch protection** (see [SDLC §4.1](./SDLC.md#41-branch-protection-on-main)) so even
+   AI commits cannot bypass green CI. Done: a ruleset on `main` requires a pull
+   request, linear history and the PR Gate and E2E checks.
 3. **Commit-message enforcement** (`commitlint`) so AI-authored commits keep the
    [Conventional Commits](https://www.conventionalcommits.org/) shape that drives
    release notes.

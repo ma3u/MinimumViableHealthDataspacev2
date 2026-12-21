@@ -15,7 +15,9 @@ status: stable
 J221–J260 static journeys assert on it. Registry: `STATIC_MOCK_MAP` in
 `ui/src/lib/api.ts`; persona-specific variants use suffixed files
 (`patient_profile_patient1.json`). Adding a route without a fixture breaks the
-published github.io demo silently (CLAUDE.md gotcha #3).
+published github.io demo (CLAUDE.md gotcha #3);
+`ui/__tests__/unit/lib/static-mock-coverage.test.ts` fails when a page GETs an
+`/api/...` path with no file under `public/mock/`.
 
 The persona overviews (#271) add `overview_{patient,hdab,hospital,researcher}.json`
 and `patient_observations.json`; `ui/scripts/generate-overview-fixture.ts`

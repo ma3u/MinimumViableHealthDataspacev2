@@ -33,11 +33,12 @@ stopped after it). A new IG version in `scripts/eehrxf/profiles.json` is
 `python3 scripts/eehrxf/build.py` and a merge: a new tree hash, a new image.
 
 **Full-stack provisioning:** numbered scripts `scripts/azure/01-foundation.sh`
-… `10-catalog-crawler.sh`, config in `env.sh`. Post-deploy
+… `24-neo4j-backup.sh`, config in `env.sh`. Post-deploy
 (`06-post-deploy.sh`) seeds Neo4j, bootstraps Vault, imports the Keycloak realm
 and hard-verifies the client redirect URIs (fails loudly on drift).
 
 Gotchas (docs/gotchas.md): ACA caches `:latest` — jobs won't re-pull on
 restart; personal `az` CLI loses ACA write perms after ~1h — ACA-job writes go
 through CI (project memory `project_aca_job_write_via_ci`); off-hours
-scale-down schedule covers all 15 apps (ADR-027).
+schedule stops every Container App and the Flexible Server (ADR-053,
+`scripts/azure/offhours.sh`).

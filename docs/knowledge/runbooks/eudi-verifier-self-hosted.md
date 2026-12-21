@@ -94,8 +94,8 @@ the CI identity with the **EUDI verifier** workflow
    scripts/azure/19-eudi-verifier.sh --check
    ```
    `/healthz` must answer 200 and `POST /ui/presentations` must answer 404.
-6. Add `mvhd-eudi-verifier` to `BACKEND_APPS` and `CORE_APPS` in
-   `scripts/azure/offhours.sh`, so it stops and starts with the rest.
+6. `scripts/azure/offhours.sh` stops and starts it with the rest
+   (`EUDI_VERIFIER_APP`, since 2026-11-29, #1321).
 
 ## Switching the hub
 
@@ -171,4 +171,3 @@ breaks every link until the person links again.
   `EUDI_VERIFIER_SCHEME`, to be read from the first scan.
 - Issuer trust: the verifier accepts any PID issuer until
   `VERIFIER_TRUSTVALIDATOR_SERVICEURL` points at a trust list.
-- `scripts/azure/19-eudi-verifier.sh` has not yet run against Azure.

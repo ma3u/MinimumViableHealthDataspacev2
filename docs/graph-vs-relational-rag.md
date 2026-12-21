@@ -28,7 +28,7 @@ This project uses **both** databases for their optimal access patterns (see [ADR
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    Neo4j 5 Community                          │
-│  5-layer knowledge graph: 5,300+ nodes, 27 labels            │
+│  5-layer knowledge graph: 5,300+ nodes, 90 labels            │
 │  3 vector indexes (384-dim, cosine) for GraphRAG             │
 │  3 fulltext indexes for natural language search              │
 │  Graph traversals: O(1) per hop vs O(n) JOINs               │
@@ -36,7 +36,7 @@ This project uses **both** databases for their optimal access patterns (see [ADR
 
 ┌─────────────────────────────────────────────────────────────┐
 │                    PostgreSQL 17                              │
-│  8 databases: EDC-V state machines, Keycloak, CFM            │
+│  13 databases: EDC 1.0 state machines, Keycloak, CFM         │
 │  Contract negotiation lifecycle (strict ACID)                │
 │  Transfer process state tracking                             │
 │  Credential and key storage                                  │
@@ -89,12 +89,12 @@ WHERE p.patient_id = 'P-042';
 **Question:** "Which FHIR Conditions map to OMOP ConditionOccurrences that are coded by SNOMED concepts in the 'Endocrine' hierarchy?"
 
 ```cypher
-MATCH (c:Condition)-[:MAPS_TO]->(co:OMOPConditionOccurrence)-[:HAS_CONCEPT]->(s:SnomedConcept)
+MATCH (c:Condition)-[:MAPPED_TO]->(co:OMOPConditionOccurrence)-[:STANDARD_CONCEPT]->(s:SnomedConcept)
 WHERE s.hierarchy CONTAINS 'Endocrine'
-RETURN c.display, co.conditionConceptId, s.display, s.code
+RETURN c.display, co.conditionConceptId, s.display, s.conceptId
 ```
 
-**Why Graph wins:** The MAPS_TO relationship between FHIR and OMOP layers is the core value — it's a graph relationship, not a foreign key. In a relational model, you'd need a mapping table with JOINs across 3 schemas that may not share a common key space.
+**Why Graph wins:** The MAPPED_TO relationship between FHIR and OMOP layers is the core value: it's a graph relationship, not a foreign key. In a relational model, you'd need a mapping table with JOINs across 3 schemas that may not share a common key space.
 
 ---
 
@@ -161,7 +161,7 @@ MATCH (p:Participant {did: 'did:web:pharmaco.de:research'})
       -[:HAS_CONTRACT]->(c:Contract {status: 'FINALIZED'})
       -[:COVERS]->(dp:DataProduct)
       -[:GOVERNED_BY]->(pol:OdrlPolicy)
-MATCH (dp)-[:DESCRIBES]->(ds:HealthDataset {datasetId: 'DS-003'})
+MATCH (dp)-[:DESCRIBED_BY]->(ds:HealthDataset {datasetId: 'DS-003'})
 WHERE pol.permission CONTAINS 'read'
   AND (pol.temporalConstraint IS NULL
        OR date(pol.temporalConstraint) > date())
@@ -199,12 +199,12 @@ INSERT INTO verifiable_credentials (
 **Question:** "Find all patients with diabetes (SNOMED 73211009) who are part of a dataset offered by a German data holder under an ODRL policy that permits research use"
 
 ```cypher
-MATCH (s:SnomedConcept {code: '73211009'})
-      <-[:CODED_BY]-(co:OMOPConditionOccurrence)
+MATCH (s:SnomedConcept {conceptId: '73211009'})
+      <-[:STANDARD_CONCEPT]-(co:OMOPConditionOccurrence)
       <-[:HAS_CONDITION_OCCURRENCE]-(person:OMOPPerson)
-      <-[:MAPS_TO]-(patient:Patient)
-MATCH (patient)<-[:CONTAINS_PATIENT]-(ds:HealthDataset)
-      <-[:DESCRIBES]-(dp:DataProduct)
+      <-[:MAPPED_TO]-(patient:Patient)
+MATCH (patient)-[:FROM_DATASET]->(ds:HealthDataset)
+      <-[:DESCRIBED_BY]-(dp:DataProduct)
       -[:GOVERNED_BY]->(pol:OdrlPolicy)
 MATCH (dp)<-[:OFFERS]-(holder:Participant)
 WHERE holder.country = 'DE'
@@ -238,7 +238,7 @@ In a relational model, this would require 8+ JOINs across tables that might live
 3. **RAG is document-centric** — finding similar paragraphs in unstructured text
 4. **Concurrent writes** — high-volume INSERT/UPDATE with row-level locking
 5. **Reporting and BI** — GROUP BY, window functions, materialized views
-6. **Upstream systems require it** — EDC-V, Keycloak, and CFM expect PostgreSQL
+6. **Upstream systems require it**: EDC 1.0, Keycloak, and CFM expect PostgreSQL
 
 ### Use both (this demo's approach) when:
 
@@ -273,7 +273,7 @@ GraphRAG (Neo4j vector + graph traversal):
 
 ```
 Query → Embed → Find top-K similar nodes → Expand graph neighbourhood →
-  Follow relationships (CODED_BY, MAPS_TO, GOVERNED_BY) →
+  Follow relationships (CODED_BY, MAPPED_TO, GOVERNED_BY) →
   Include provenance chain → Return structured context → LLM synthesizes
 ```
 
@@ -284,7 +284,7 @@ The critical difference: **GraphRAG returns answers with provenance**. When a re
 ## References
 
 - [ADR-001: PostgreSQL vs Neo4j Split](ADRs/ADR-001-postgresql-neo4j-split.md)
-- [Neo4j Schema](../neo4j/init-schema.cypher) — 27 labels, 70+ indexes, 3 vector indexes
+- [Neo4j Schema](../neo4j/init-schema.cypher): 90 labels, 90 constraints, 68 indexes, 3 vector indexes
 - [NLQ API Route](../ui/src/app/api/nlq/route.ts) — Natural language query with ODRL scope
 - [SIMPL-Open Gap Analysis](simpl-ehds-gap-analysis.md) — EU programme alignment
 - Neo4j Vector Index docs: `CREATE VECTOR INDEX ... OPTIONS {vector.dimensions: 384}`

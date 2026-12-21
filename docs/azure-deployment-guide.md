@@ -3,7 +3,7 @@
 > **Last updated:** 2026-11-12
 > **Target platform:** Azure Container Apps (Consumption plan)
 > **Region:** West Europe (a new Flexible Server may need North Europe, section 4.5)
-> **Services:** EDC 1.0 (ADR-078), siglet, CFM from the fork (ADR-088), PostgreSQL Flexible Server
+> **Services:** EDC 1.0.0 (ADR-078), siglet, the push data plane (ADR-095), CFM from two forks (ADR-088, ADR-102), PostgreSQL Flexible Server
 >
 > **Section 4 is current**: the order that built the estate from an empty
 > resource group on EDC 1.0, rehearsed end to end on 2026-11-11 (#927). So are
@@ -104,13 +104,13 @@ cd MinimumViableHealthDataspacev2
 
 ### Resource inventory
 
-| Resource      | Type                    | Location     | SKU             |
-| ------------- | ----------------------- | ------------ | --------------- |
-| `rg-mvhd-dev` | Resource Group          | West Europe  | n/a             |
-| `acrmvhddev`  | Container Registry      | West Europe  | Basic           |
-| `mvhd-env`    | ACA Environment         | West Europe  | Consumption     |
-| `pg-mvhd-dev` | PostgreSQL Flex Server  | North Europe | B_Standard_B1ms |
-| `mvhd-logs`   | Log Analytics Workspace | West Europe  | PerGB2018       |
+| Resource           | Type                    | Location    | SKU             |
+| ------------------ | ----------------------- | ----------- | --------------- |
+| `rg-mvhd-dev`      | Resource Group          | West Europe | n/a             |
+| `acrmvhdehds`      | Container Registry      | West Europe | Basic           |
+| `mvhd-env`         | ACA Environment         | West Europe | Consumption     |
+| `mvhd-pg-b53a0449` | PostgreSQL Flex Server  | West Europe | B_Standard_B1ms |
+| `mvhd-logs`        | Log Analytics Workspace | West Europe | PerGB2018       |
 
 ---
 
@@ -118,13 +118,13 @@ cd MinimumViableHealthDataspacev2
 
 ### Public endpoints (internet-accessible)
 
-| Service            | URL                                                                                                                      | Purpose                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| **UI**             | https://ehds.mabu.red                                                                                                    | Next.js application, the main entry point  |
-| **Keycloak**       | https://mvhd-keycloak.blackforest-0a04f26e.westeurope.azurecontainerapps.io                                              | OIDC provider, realm: `edcv`               |
-| **Keycloak Admin** | https://mvhd-keycloak.blackforest-0a04f26e.westeurope.azurecontainerapps.io/admin/                                       | Admin console (user: `admin`, pw: `admin`) |
-| **Keycloak OIDC**  | https://mvhd-keycloak.blackforest-0a04f26e.westeurope.azurecontainerapps.io/realms/edcv/.well-known/openid-configuration | OIDC discovery document                    |
-| **GitHub Pages**   | https://ma3u.github.io/MinimumViableHealthDataspacev2/                                                                   | Static export (demo/offline mode)          |
+| Service            | URL                                                                     | Purpose                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **UI**             | https://ehds.mabu.red                                                   | Next.js application, the main entry point                                                                    |
+| **Keycloak**       | https://auth.ehds.mabu.red                                              | OIDC provider, realm: `edcv`                                                                                 |
+| **Keycloak Admin** | https://auth.ehds.mabu.red/admin/                                       | Answers 403 from the internet (`guard-keycloak-console.sh`); password in Key Vault `keycloak-admin-password` |
+| **Keycloak OIDC**  | https://auth.ehds.mabu.red/realms/edcv/.well-known/openid-configuration | OIDC discovery document                                                                                      |
+| **GitHub Pages**   | https://ma3u.github.io/MinimumViableHealthDataspacev2/                  | Static export (demo/offline mode)                                                                            |
 
 ### Internal endpoints (ACA environment only)
 
@@ -164,6 +164,7 @@ port 5432, TLS (ADR-041). Its databases, and the step that creates each
 | `vault`                                                              | `14-vault-on-postgres.sh 1`        | Vault's storage (ADR-046)     |
 | `controlplane_v1`, `identityhub_v1`, `issuerservice_v1`, `siglet_v1` | `create-edc-v1-databases.sh`       | the EDC 1.0 launchers, siglet |
 | `taskdb`                                                             | `wire-task-store.sh`               | the proxy's task store        |
+| `dataplane_v1`                                                       | `create-dataplane-database.sh`     | the push data plane (ADR-095) |
 
 The EDC 0.18 databases (`controlplane`, `dataplane`, `dataplane_omop`,
 `identityhub`, `issuerservice` and their `_v018` successors) were dropped with
@@ -179,8 +180,9 @@ In `acrmvhdehds` (`ACR_NAME`). Third-party images are pinned (ADR-029).
 | `mvhd-neo4j-proxy:<sha>`, `:latest`                                      | `services/neo4j-proxy/Dockerfile`               | `deploy-azure.yml`                              |
 | `mvhd-matchbox:<tree hash of services/matchbox>`                         | `services/matchbox/Dockerfile`, packages baked  | `deploy-azure.yml`, when that directory changes |
 | `mvhd-edc-controlplane`, `-identity-hub`, `-issuerservice` `:<EDC1_TAG>` | `runtimes/edc` (ADR-076)                        | `push-edc1-images.sh build`, `push`             |
+| `mvhd-edc-dataplane`                                                     | `runtimes/edc` with `RUNTIME=dataplane`         | `23-dataplane.sh images`                        |
 | `siglet:sha-<digest>`                                                    | the digest `docker-compose.jad.yml` pins        | `17-siglet.sh` (`az acr import`)                |
-| `cfm/<manager or agent>:<fork version>` (eight)                          | the fork tag in `.github/upstream.json`         | `20-cfm-fork.sh images`                         |
+| `cfm/<manager or agent>:<fork version>` (eight)                          | the two fork tags in `.github/upstream.json`    | `20-cfm-fork.sh images`                         |
 | `keycloak:26.8.0`; `keycloak-ehds:<version>-<sha>`                       | `quay.io/keycloak/keycloak`; with the theme     | `03-identity.sh`; `wire-keycloak-theme.sh`      |
 | `vault:2.0`; `mvhd-vault-unseal:<sha>`                                   | `hashicorp/vault`; `scripts/azure/vault-unseal` | `03-identity.sh`; `14-vault-on-postgres.sh 2`   |
 | `neo4j:5.26.28-community`                                                | Docker Hub                                      | `02-data-layer.sh`                              |
@@ -294,6 +296,9 @@ rehearsal. On the hub they are what the live apps carry beyond 4.2:
   `18-offhours-jobs.sh`, the `size-*.sh` scripts.
 - The SPE workspaces and Trustee: `21-aci-confidential-spe.sh` (ADR-068,
   ADR-069).
+- The push data plane with Event Hubs as its Kafka broker: `create-dataplane-database.sh`,
+  then `23-dataplane.sh` (ADR-095, ADR-096).
+- The graph's nightly dump and its restore: `24-neo4j-backup.sh` (ADR-107).
 - The FHIR validator behind the proxy's `$validate`: `22-matchbox.sh`, run
   by the workflow `matchbox.yml` (ADR-097), once `deploy-azure.yml` has
   pushed `mvhd-matchbox:<tree hash>`.
@@ -381,7 +386,7 @@ Done by `06-post-deploy.sh` via Keycloak Admin REST API:
 
 - Imports realm `edcv` from `jad/keycloak-realm.json`
 - Updates `health-dataspace-ui` client with Azure redirect URIs
-- Creates 7 demo personas (edcadmin, clinicuser, researcher, regulator, lmcuser, patient1, patient2)
+- Creates 8 demo personas (edcadmin, clinicuser, researcher, regulator, regulator-es, lmcuser, patient1, patient2)
 
 ### 6.4 FHIR Patient Loading (optional)
 
@@ -393,7 +398,7 @@ Generate Synthea patients and load into Neo4j:
 
 # Build and push the FHIR loader image
 docker buildx build --platform linux/amd64 \
-  -t acrmvhddev.azurecr.io/mvhd-fhir-loader:http --push /tmp/fhir-loader-build
+  -t acrmvhdehds.azurecr.io/mvhd-fhir-loader:http --push /tmp/fhir-loader-build
 
 # Run the loader job
 az containerapp job start --name mvhd-fhir-loader --resource-group rg-mvhd-dev
@@ -527,17 +532,17 @@ This deletes all container apps, PostgreSQL, ACR, Log Analytics, alerts, and das
 
 ### Common issues
 
-| Symptom                             | Cause                                                      | Fix                                                                          |
-| ----------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `ECONNREFUSED` on token exchange    | UI using `localhost` for Keycloak instead of internal FQDN | Set `KEYCLOAK_ISSUER` to internal URL, `KEYCLOAK_PUBLIC_URL` to external URL |
-| `image OS/Arch must be linux/amd64` | Image built on Apple Silicon (arm64)                       | Rebuild with `docker buildx build --platform linux/amd64`                    |
-| Keycloak prints help text and exits | Missing startup command                                    | Set command to `/opt/keycloak/bin/kc.sh start-dev`                           |
-| Vault `-dev` flag parsed by az CLI  | `--args "-dev"` syntax conflict                            | Use `VAULT_DEV_ROOT_TOKEN_ID=root` env var instead                           |
-| Neo4j Bolt timeout from ACA jobs    | ACA Envoy proxy doesn't support raw TCP well               | Use Neo4j HTTP transactional API (`/db/neo4j/tx/commit`) instead             |
-| PostgreSQL creation fails in region | Regional capacity restriction                              | Try `northeurope` or `germanywestcentral`                                    |
-| `OAuthCallback` error after login   | Missing PKCE `code_challenge_method`                       | Ensure NextAuth checks include `["pkce", "state"]`                           |
-| Graph API returns "Unauthorized"    | Expected: API routes require authentication session        | Sign in via Keycloak first                                                   |
-| UI shows mock data instead of live  | `NEXT_PUBLIC_STATIC_EXPORT=true`                           | Set to `false` for Azure deployment                                          |
+| Symptom                             | Cause                                                      | Fix                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `ECONNREFUSED` on token exchange    | UI using `localhost` for Keycloak instead of internal FQDN | Set `KEYCLOAK_ISSUER` to internal URL, `KEYCLOAK_PUBLIC_URL` to external URL                 |
+| `image OS/Arch must be linux/amd64` | Image built on Apple Silicon (arm64)                       | Rebuild with `docker buildx build --platform linux/amd64`                                    |
+| Keycloak prints help text and exits | Missing startup command                                    | Set command to `/opt/keycloak/bin/kc.sh start` (prod profile, #577)                          |
+| Vault `-dev` flag parsed by az CLI  | `--args "-dev"` syntax conflict                            | Vault no longer runs with `-dev`: it stores on Postgres (ADR-046, `14-vault-on-postgres.sh`) |
+| Neo4j Bolt timeout from ACA jobs    | The `*.internal` FQDN is HTTP ingress and times out on TCP | Use the short app name, `bolt://mvhd-neo4j:7687` (section 3)                                 |
+| PostgreSQL creation fails in region | Regional capacity restriction                              | Try `northeurope` or `germanywestcentral`                                                    |
+| `OAuthCallback` error after login   | Missing PKCE `code_challenge_method`                       | Ensure NextAuth checks include `["pkce", "state"]`                                           |
+| Graph API returns "Unauthorized"    | Expected: API routes require authentication session        | Sign in via Keycloak first                                                                   |
+| UI shows mock data instead of live  | `NEXT_PUBLIC_STATIC_EXPORT=true`                           | Set to `false` for Azure deployment                                                          |
 
 ### Checking service health
 

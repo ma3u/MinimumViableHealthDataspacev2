@@ -2,7 +2,7 @@
 type: runbook
 title: Cost-efficient logging strategy
 description: What we log, at which level, where it goes and for how long, so logs stay useful to operators and regulators while the bill tracks traffic rather than failures. Baseline measured on mvhd-logs 2026-10-02.
-resource: docs/ADRs/ADR-045-observability-and-regulatory-audit-trail.md, scripts/azure/07-observability.sh, .github/workflows/provision-aca-env-logging.yml, scripts/azure/02-data-layer.sh
+resource: docs/ADRs/ADR-045-observability-and-regulatory-audit-trail.md, scripts/azure/07-observability.sh, scripts/azure/02-data-layer.sh
 tags: [runbook, logging, observability, cost, azure, opentelemetry]
 generated: { by: claude-code/opus-5.5, at: 2026-10-02T00:00:00Z }
 verified: { by: UNKNOWN, at: UNKNOWN }
@@ -141,7 +141,8 @@ on-call person sees is the loop, not the bill.
    runtime accepts `--log-level=info --no-color` (both strings are in the jar's
    `ExtensionLoader`). The issuer service sets it in its ENTRYPOINT, the other three in
    CMD. `scripts/azure/set-edc-log-level.sh` applies it (ARM PATCH of the template, since
-   `az containerapp update --args sh -c ...` rejects `-c`). Not yet run.
+   `az containerapp update --args sh -c ...` rejects `-c`). It runs after every EDC
+   app move ([edc-1-on-azure](edc-1-on-azure.md), step 4).
 4. **Crash-loop alert:** restart count over 3 in 15 minutes on any app raises one alert,
    in `scripts/azure/set-cost-guards.sh`, run by the `cost-guards.yml` workflow (the
    laptop account is Container Apps Contributor only and cannot write alert rules).
@@ -180,7 +181,9 @@ on-call person sees is the loop, not the bill.
     **Local done 2026-10-04:** `docker-compose.observability.yml` runs the collector and
     `grafana/otel-lgtm:0.35.0` (Loki, Tempo, Prometheus, Grafana in one container, the
     shape ADR-045 plans for Azure) on <http://localhost:3300>. Data in a volume, not
-    MinIO, for now. **Azure open.**
+    MinIO, for now. **Azure done 2026-10-05:** `mvhd-observability`
+    (`scripts/azure/16-observability-app.sh`, #546), data on the Azure Files share
+    `observability-data`.
 11. Move the workflows that query `ContainerAppConsoleLogs_CL` (`compliance`, `edc-*`,
     `neo4j-seed`) to LogQL **before** switching console logs away from Log Analytics.
 12. Switch ACA console logs to the collector; Log Analytics keeps system logs only.

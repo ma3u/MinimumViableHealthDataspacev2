@@ -160,6 +160,7 @@ Each step is undone on its own, newest first:
 
 - The provider reads the attestation the proxy relays; it does not verify
   Trustee's token itself (ADR-095, decision 5).
-- The DPS TCK has not run against the data plane.
+- The DPS TCK runs in the module's build against the data plane's own HTTP
+  layer (#1248), not against the deployed app.
 - Inboxes and Kafka flows are held in memory: a restart of the proxy or the
   data plane in the middle of a transfer ends it.

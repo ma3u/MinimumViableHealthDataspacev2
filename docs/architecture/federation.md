@@ -37,8 +37,8 @@ sequenceDiagram
 
 ## Freshness SLA
 
-The crawler runs as ACA job `mvhd-catalog-crawler` on a `*/5 * * * *`
-schedule; the enricher consumes durably, so a participant added through
+The crawler runs as ACA job `mvhd-catalog-crawler` on a `*/5 5-17 * * 1-5`
+schedule (every five minutes, weekdays 05:00 to 17:55 UTC, [`catalog-crawler.yml`](../../.github/workflows/catalog-crawler.yml)); the enricher consumes durably, so a participant added through
 `/admin/participants` (or discovered via DCP) surfaces in Discover/NLQ within
 **≤ 5 minutes** — no service restart anywhere. `HealthDataset.lastSeenAt`
 records the last successful crawl per dataset.
@@ -59,7 +59,7 @@ Enforced in `services/neo4j-proxy/src/routes/federated.ts` (`POST /federated/que
    data leaves an instance. The answer is empty with `{ aggregateSuppressed:
 true, suppressionReason: "row_level_in_federation" }`, and `/query` says
    why (`isRowLevelAboutPersons`, `withheldRowLevel` in
-   `src/k-anonymity.ts`).
+   `packages/query-rules/src/k-anonymity.ts`).
 4. **Counts masked per SPE** — each SPE's counts below
    `max(minK, MIN_COHORT_SIZE)` (default 5) become `"<5"` on their own,
    before the answers are put side by side, so no SPE's small count reaches

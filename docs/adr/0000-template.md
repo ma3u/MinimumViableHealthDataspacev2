@@ -1,10 +1,10 @@
-# NNNN. Title
+# ADR-NNN: Title
 
 Date: YYYY-MM-DD
 
 ## Status
 
-Proposed | Accepted | Superseded by ADR-NNNN
+Proposed | Accepted | Superseded by ADR-NNN
 
 ## Context
 

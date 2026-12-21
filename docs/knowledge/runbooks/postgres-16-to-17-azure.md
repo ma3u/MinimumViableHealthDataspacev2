@@ -6,8 +6,13 @@ resource: scripts/azure/02-data-layer.sh, ADR-017 (persistent storage), ADR-029 
 tags: [runbook, postgres, azure, migration, issue-97]
 generated: { by: claude-code/fable-5, at: 2026-07-17T13:12:25Z }
 verified: { by: human:ma3u, at: 2026-07-17T13:12:25Z }
-status: stable
+status: deprecated
 ---
+
+> **Retired 2026-10-04.** The `mvhd-postgres` container app is deleted (ADR-041
+> phase 4). Azure runs Postgres 17 on the Flexible Server `mvhd-pg-b53a0449`
+> (`PG_FLEX_VERSION` in `scripts/azure/13-postgres-flexible-server.sh`), so this
+> upgrade has nothing left to upgrade. Kept as a record.
 
 > **⚠️ CORRECTED after the 2026-07-16 incident** (see
 > [aca-postgres-ephemeral-recovery](aca-postgres-ephemeral-recovery.md)):

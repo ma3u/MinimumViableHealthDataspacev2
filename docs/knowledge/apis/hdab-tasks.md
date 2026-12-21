@@ -49,7 +49,7 @@ Page: `/supervision` (the body records and closes; a data user or holder answers
 | `GET /api/activity-report`             | any session (ADR-044)                         | Art. 59(1)(a) to (k); now with results (a, j, k), fees (g) and fines and other measures (b).                                                                       |
 | `POST /api/compliance/requests/decide` | HDAB, or a trusted holder for its own dataset | `decidedUnder` is `Art. 69(3)` or `Art. 72`; an approval carries the request fee.                                                                                  |
 
-Pages: `/information` (public), `/permits` (public), `/activity-report` (public), `/requests` (a trusted holder sees and decides requests on its datasets).
+Pages: `/information`, `/permits`, `/activity-report` (any signed-in participant, ADR-044), `/requests` (a trusted holder sees and decides requests on its datasets).
 
 ## Journeys
 

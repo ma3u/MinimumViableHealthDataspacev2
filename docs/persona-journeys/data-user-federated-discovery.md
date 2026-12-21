@@ -108,7 +108,7 @@ Researcher clicks **Request contract**.
 
 **What happens:**
 
-- `POST /api/negotiate` (existing route) invokes the connector's
+- `POST /api/negotiations` (existing route) invokes the connector's
   `dsp:ContractRequestMessage` against AlphaKlinik's DSP endpoint.
 - **Signing DID:** caller's participant DID (`did:web:pharmaco.de:research`),
   **not** the crawler DID. The crawler DID has discovery rights only.
@@ -156,7 +156,7 @@ Researcher clicks **Start transfer** on the finalized contract.
 
 **What happens:**
 
-- `POST /api/transfer` issues `dsp:TransferProcess` via the connector.
+- `POST /api/transfers` issues `dsp:TransferProcess` via the connector.
 - Dataplane-to-dataplane transfer: AlphaKlinik's dataplane streams
   FHIR bundles (or OMOP rows) to PharmaCo's dataplane endpoint, using
   the access token minted during negotiation.

@@ -1,5 +1,7 @@
 # Test Coverage Report — Health Dataspace v2
 
+> **2026-12-21:** the numbers below are older. On `main` today the UI has 4,413 tests in 340 files, at 86.3% statements and 88.1% lines; the nightly coverage report is at [test-reports](https://ma3u.github.io/MinimumViableHealthDataspacev2/test-reports/).
+
 **Date:** 2026-03-21 (summary refreshed 2026-10-03)
 **Framework:** Vitest 4.x + @vitest/coverage-v8
 **Test Runner:** Node.js 20, jsdom environment

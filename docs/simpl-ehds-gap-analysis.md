@@ -567,6 +567,8 @@ with its priority (P1 to P3) and the evidence that closes it.
 4. Contact the EHDS2 Simpl-Live pilot.
 5. Keep the connector on EDC 1.0 releases: 1.0.0 final replaces RC6 by the
    steps of [#930](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/930), on fresh databases, as RC5 moved to RC6.
+   Done 2026-12-19: the hub runs EDC 1.0.0 final
+   ([PR #1436](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1436)).
 6. Close the open EHDS items: #696 (opt-out follow-ups), #697 (implementing
    acts and Chapter IV duties), #698 (Chapter II rights, EU FHIR guides, EUDI
    health attestations).

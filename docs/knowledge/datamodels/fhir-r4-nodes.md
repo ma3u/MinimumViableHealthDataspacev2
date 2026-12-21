@@ -21,5 +21,5 @@ status: stable
 ```
 
 Coded via `-[:CODED_BY]->` to L5 concepts (SNOMED/LOINC/RxNorm). Mapped to L4
-via `MAPS_TO` → [omop-cdm-nodes](omop-cdm-nodes.md). 127 synthetic patients
+via `MAPPED_TO` → [omop-cdm-nodes](omop-cdm-nodes.md). 127 synthetic patients
 (Synthea — `scripts/generate-synthea.sh`).

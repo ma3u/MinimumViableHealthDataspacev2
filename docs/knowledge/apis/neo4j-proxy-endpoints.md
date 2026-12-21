@@ -40,4 +40,5 @@ filtered, speCount, minKApplied, aggregateSuppressed, suppressionReason}` —
 suppression rules in `docs/architecture/federation.md`. `/nlq` adds
 `minKApplied, filtered, aggregateSuppressed, suppressionReason` to its answer
 and applies the same rules, with or without `federated: true`. Rate limits: 100 req/min
-per IP; heavier limiter on federated/NLQ (source: ADR-020 safety-rails list).
+per user (`X-Caller`), 1,000 per participant (`X-Participant`), else per IP;
+heavier limiter (20 per user) on federated/NLQ (#519, `services/neo4j-proxy/src/app.ts`).

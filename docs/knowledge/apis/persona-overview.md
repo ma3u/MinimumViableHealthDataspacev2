@@ -65,7 +65,7 @@ the scene on click). A signal is `severity`, `code`, `nodeId`, `text`,
 
 ## Derivation rules (`derive.ts`)
 
-Pure functions over plain records; 29 unit cases in `overview-derive.test.ts`.
+Pure functions over plain records; 32 unit cases in `overview-derive.test.ts`.
 
 | Function           | Rule                                                                                                                                                                                                                           |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
