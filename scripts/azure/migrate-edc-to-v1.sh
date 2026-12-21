@@ -383,6 +383,7 @@ LOCAL_ONLY = {
     r"^edc\.iam\.trustedissuer\.wellbeing-ga\.": "the second data space's issuer (#934, ADR-080) runs only locally",
     r"^web\.http\.identity\.auth\.key$": "the local stack's API key",
     r"^edc\.ih\.api\.superuser\.key$": "the local stack's superuser key",
+    r"^edc\.sql\.schema\.autocreate$": "1.0 ignores it; step 6 drops it on Azure, the jad env files still set it",
 }
 DEPRECATED = {r"\.trusted-issuer\.": "1.0 reads edc.iam.trustedissuer",
               r"\.prefix-mapping$": "1.0 reads prefix.mapping"}
