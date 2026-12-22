@@ -111,6 +111,12 @@ jobs:
           - apache/kafka:4.4.0
           - traefik:v3.8
           - hashicorp/vault:2.2
+          # the openEHR overlay, docker-compose.openehr.yml (#1386 A1,
+          # ADR-116); its Postgres is postgres:17.7-alpine above, and Eos
+          # is built here (mvhd/eos)
+          - ehrbase/ehrbase:2.40.0
+          - openfhir/openfhir:3.0.8
+          - mongo:8.0.40
           # EDC 1.0.0's Flyway migration images: a runtime creates no tables
           # since 1.0.0 (Connector #6339, IdentityHub #1347)
           - ghcr.io/eclipse-edc/controlplane-migrations:1.0.0
