@@ -57,7 +57,7 @@ export interface CatalogQuality {
 }
 
 /** The methodology DG SANTE approved, in the evaluator's repository. */
-export const MQA_METHODOLOGY_URL =
+const MQA_METHODOLOGY_URL =
   "https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-mqa/-/blob/main/hdeu-mqa-evaluator/src/main/resources/methodology/methodology-1.0.yaml";
 
 const RATING_STYLE: Record<QualityRating, string> = {
