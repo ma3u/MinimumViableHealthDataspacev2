@@ -679,17 +679,92 @@ export interface AuditStats {
 }
 
 /**
+ * The index the time-range count needs. Without it every count read every
+ * record of the chain: after the EDC 1.0 load test (#1451) the dsp chain held
+ * 46,811 records, an empty hour took 6.7 s, and Grafana gave up on the
+ * 24-hour range after 60 s and drew every panel as 0 (2026-12-22).
+ * init-schema.cypher declares it too; the proxy creates it as well, because
+ * the live graph only runs init-schema on a reset.
+ */
+export const STATS_INDEX =
+  "CREATE INDEX audit_event_chain_recorded IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.recorded)";
+
+let statsIndex: Promise<void> | null = null;
+
+function ensureStatsIndex(): Promise<void> {
+  if (!statsIndex) {
+    statsIndex = (async () => {
+      const session = driver.session({ database: "neo4j" });
+      try {
+        await session.run(STATS_INDEX);
+      } finally {
+        await session.close();
+      }
+    })().catch((err) => {
+      // Counting still works without the index, only slowly; try again on
+      // the next count rather than never.
+      statsIndex = null;
+      logger.warn({ err }, "audit stats index could not be created");
+    });
+  }
+  return statsIndex;
+}
+
+/** How long a count is reused. A Grafana refresh asks the same range once per panel. */
+export const STATS_TTL_MS = 30_000;
+const STATS_CACHE_MAX = 64;
+const statsCache = new Map<
+  string,
+  { at: number; result: Promise<AuditStats> }
+>();
+
+/** For tests: forget counts and the index attempt. */
+export function resetChainStatsCache(): void {
+  statsCache.clear();
+  statsIndex = null;
+}
+
+/**
  * Counts a chain's records in [from, to] by kind and outcome, in total and per
  * time bucket. Counted from the records themselves, so a dashboard shows what
  * the evidence holds, not what a log pipeline happened to deliver.
+ *
+ * Every panel of the EDC dashboard asks for the same range in the same
+ * refresh, about ten at once, every minute. Identical requests share one
+ * read, while it runs and for STATS_TTL_MS after; a failed read is not kept.
  */
-export async function chainStats(
+export function chainStats(
+  chain: string,
+  fromMs: number,
+  toMs: number,
+  bucketSeconds: number,
+): Promise<AuditStats> {
+  const key = `${chain}|${fromMs}|${toMs}|${bucketSeconds}`;
+  const now = Date.now();
+  const hit = statsCache.get(key);
+  if (hit && now - hit.at < STATS_TTL_MS) return hit.result;
+  for (const [k, v] of statsCache) {
+    if (now - v.at >= STATS_TTL_MS) statsCache.delete(k);
+  }
+  while (statsCache.size >= STATS_CACHE_MAX) {
+    statsCache.delete(statsCache.keys().next().value as string);
+  }
+  const result = countChain(chain, fromMs, toMs, bucketSeconds);
+  statsCache.set(key, { at: now, result });
+  result.catch(() => {
+    if (statsCache.get(key)?.result === result) statsCache.delete(key);
+  });
+  return result;
+}
+
+async function countChain(
   chain: string,
   fromMs: number,
   toMs: number,
   bucketSeconds: number,
 ): Promise<AuditStats> {
   if (!driver) throw new Error("audit: no Neo4j driver");
+  await ensureStatsIndex();
   const session = driver.session({ database: "neo4j" });
   try {
     const res = await session.run(
