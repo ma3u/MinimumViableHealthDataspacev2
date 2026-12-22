@@ -86,13 +86,16 @@ flowchart LR
   P-256 gets no connection.
 - **Certificates:** ECDSA P-384 from Let's Encrypt, ordered at the first
   handshake for a name, for our four names only.
-- **What the apps see:** the public name in `Host`, as before.
+- **What the apps see:** the public name in `Host`, as before, but not the
+  visitor's address: Container Instances gives the proxy an internal one. Code
+  that needs the address calls `clientAddress()` in
+  `ui/src/lib/account-rate-limit.ts`, which returns `null` for such a call.
 - **What it logs:** method, path, status and time. No query string, no header,
   no full address.
 - **What it does not do:** the second leg keeps the ingress's X25519. That leg
   runs inside the Azure region.
 
-State on 2026-12-22: the proxy is written and tested, but not deployed. The
+State on 2026-12-22: the proxy runs on Azure, and no name points at it yet. The
 public names still end at the ingress. The steps are in the
 [runbook](../knowledge/runbooks/tls-proxy.md).
 
