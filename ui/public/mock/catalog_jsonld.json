@@ -281,7 +281,8 @@
     }
   },
   "geodcatap:custodian": {
-    "@id": "did:web:alpha-klinik.de:participant"
+    "@id": "did:web:alpha-klinik.de:participant",
+    "healthdcatap:trustedHealthDataHolder": true
   },
   "dct:publisher": {
     "@id": "did:web:alpha-klinik.de:participant",
