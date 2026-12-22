@@ -123,9 +123,9 @@ function listOf(
  *
  * Each context's two lists are kept for a few seconds
  * (lib/edc/kept-reads.ts): under `load` on Azure the page's p95 was 13 s
- * with the control plane saturated, and these lists add to its load
- * (#1451). The hub drops them when it starts a negotiation, or starts or
- * closes a transfer, for the context.
+ * with the control plane saturated at 0.5 vCPU, before ADR-120, and these
+ * lists add to its load (#1451). The hub drops them when it starts a
+ * negotiation, or starts or closes a transfer, for the context.
  * The participant contexts are read on every call, so a connector that
  * cannot be reached still sends the page to the store.
  */
