@@ -12,11 +12,13 @@
 // The two secure processing environments and what each one holds (ADR-069)
 // ---------------------------------------------------------------------------
 //
-// Both workspaces are loaded from the hub graph's synthetic patients, ordered
-// by coalesce(resourceId, id, elementId): SPE-1 (AlphaKlinik Berlin) takes the
-// first half, SPE-2 (Limburg Medical Centre) the second, the split that
-// scripts/seed-spe2.py made before (SPE-2 = ids[size / 2..] in Cypher, integer
-// division). The two never share a patient.
+// Each workspace is loaded with the patients of the permit's datasets that
+// its holder holds (ADR-121, assignPatients in hub.ts). A dataset both
+// holders hold is split as ADR-069 split the whole hub: its patients ordered
+// by coalesce(resourceId, id, elementId), SPE-1 (AlphaKlinik Berlin) takes
+// the first half, SPE-2 (Limburg Medical Centre) the second, the split that
+// scripts/seed-spe2.py made before (SPE-2 = ids[size / 2..] in Cypher,
+// integer division). The two never share a patient.
 
 export type SpeNumber = 1 | 2;
 export type SpeId = "SPE-1" | "SPE-2";
@@ -72,7 +74,7 @@ export function tlsKeyPath(n: SpeNumber): string {
 }
 
 /**
- * The half of the eligible patients an SPE holds. `sorted` is already in
+ * The half of a shared dataset's patients an SPE holds. `sorted` is already in
  * the hub's order; floor(n / 2) is Cypher's integer division, so an odd
  * count gives SPE-2 the extra patient, as seed-spe2.py did.
  */

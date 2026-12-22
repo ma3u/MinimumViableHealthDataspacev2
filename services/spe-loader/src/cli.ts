@@ -443,7 +443,13 @@ async function main(): Promise<number> {
         await session.close();
         const h = extract.header;
         log(
-          `${spe.id} (${spe.holder}): ${h.patients} of ${h.eligible} synthetic patients, ${h.nodes} nodes, ${h.relationships} relationships`,
+          `${spe.id} (${spe.holder}): ${h.patients} of ${
+            h.eligible
+          } eligible patients of permit ${permitId} (${(h.datasets ?? []).join(
+            ", ",
+          )}; ${h.withheld ?? 0} withheld), ${h.nodes} nodes, ${
+            h.relationships
+          } relationships`,
         );
         const jsonl = Buffer.from(toJsonl(extract), "utf8");
         if (command === "export") {

@@ -102,14 +102,20 @@ def summary(records, patients, opted=(), out_records=(), labelled=True, omop=Non
 
 
 def report(**over):
+    """ADR-121: the permit grants SPE-1's holder's dataset; SPE-2 is refused."""
     r = {
         "optedOutPatient": "patient-2000",
         "permit": "p1",
+        "dataset": "dataset:x",
+        "datasetHolder": "1",
         "hub": {"openEHRRecords": ["a", "b", "c"], "notExported": {"Provenance": 2}, "omop": {"OMOPMeasurement": 2}},
         "spes": {
-            "1": summary(["a", "b"], ["P1"], omop={"OMOPMeasurement": 1}, labelled=False),
-            "2": summary(["c"], ["patient-2000"], opted=["c"], out_records=["c"], omop={"OMOPMeasurement": 1}),
+            "1": summary(["a", "b", "c"], ["P1", "patient-2000"], opted=["c"], out_records=["c"],
+                         omop={"OMOPMeasurement": 2}),
+            "2": {"refused": "permit p1 covers no dataset Limburg Medical Centre holds; nothing is released to SPE-2",
+                  "holder": "Limburg Medical Centre"},
         },
+        "revoked": {"refused": "permit p1 is REVOKED, not APPROVED; nothing is released"},
     }
     r.update(over)
     return r
@@ -124,18 +130,31 @@ class Verdicts(unittest.TestCase):
 
     def test_a_missing_record_fails(self):
         r = report()
-        r["spes"]["2"]["openEHR"]["records"] = []
+        r["spes"]["1"]["openEHR"]["records"] = ["a", "b"]
         self.assertIn("Every openEHR record on the hub reaches a workspace", self.failed(r))
 
-    def test_a_record_in_both_fails(self):
+    def split(self):
+        """The old loader: both SPEs receive data, in halves."""
         r = report()
+        r["spes"]["1"] = summary(["a", "b"], ["P1"], omop={"OMOPMeasurement": 1}, labelled=False)
+        r["spes"]["2"] = summary(["c"], ["patient-2000"], opted=["c"], out_records=["c"], omop={"OMOPMeasurement": 1})
+        return r
+
+    def test_the_half_split_fails_the_holder_check(self):
+        self.assertEqual(self.failed(self.split()), ["The permit's dataset reaches its holder's workspace only"])
+
+    def test_a_record_in_both_fails(self):
+        r = self.split()
         r["spes"]["2"]["openEHR"]["records"] = ["a", "c"]
-        self.assertEqual(self.failed(r), ["No record reaches both workspaces"])
+        self.assertIn("No record reaches both workspaces", self.failed(r))
 
     def test_a_patient_in_both_fails(self):
-        r = report()
+        r = self.split()
         r["spes"]["1"]["patients"] = ["P1", "patient-2000"]
-        self.assertEqual(self.failed(r), ["Every patient is in one workspace only"])
+        self.assertIn("Every patient is in one workspace only", self.failed(r))
+
+    def test_one_workspace_is_not_an_overlap(self):
+        self.assertNotIn("Every patient is in one workspace only", self.failed(report()))
 
     def test_missing_l4_rows_fail(self):
         r = report()
@@ -149,18 +168,43 @@ class Verdicts(unittest.TestCase):
 
     def test_an_unlabelled_opted_out_record_fails(self):
         r = report()
-        r["spes"]["2"]["openEHR"]["optedOut"] = []
+        r["spes"]["1"]["openEHR"]["optedOut"] = []
         self.assertEqual(self.failed(r), ["The opted-out patient's records travel with OptedOut"])
 
     def test_no_opted_out_records_is_not_a_pass(self):
         r = report()
-        r["spes"]["2"]["openEHR"]["optedOutPatientRecords"] = []
+        r["spes"]["1"]["openEHR"]["optedOutPatientRecords"] = []
         self.assertIn("The opted-out patient's records travel with OptedOut", self.failed(r))
 
     def test_another_permit_fails(self):
         r = report()
         r["spes"]["1"]["header"]["permitId"] = "other"
         self.assertEqual(self.failed(r), ["The permit's id reaches the extract"])
+
+    def test_a_revoked_permit_that_releases_fails(self):
+        r = report(revoked={"released": True})
+        self.assertEqual(self.failed(r), ["The same permit revoked releases nothing"])
+
+    def test_nothing_received_fails(self):
+        r = report()
+        r["spes"]["1"] = {"refused": "x", "holder": "h"}
+        failed = self.failed(r)
+        self.assertIn("The permit's dataset reaches its holder's workspace only", failed)
+        self.assertIn("The permit's id reaches the extract", failed)
+
+
+class Refusal(unittest.TestCase):
+    def test_reads_the_loader_refusal_without_the_trace(self):
+        err = ("Error: permit p covers no dataset X holds (d); nothing is released to SPE-2\n"
+               "    at exportExtract (file:///dist/hub.js:1:1)\n")
+        self.assertEqual(spe.refusal(err), "permit p covers no dataset X holds (d); nothing is released to SPE-2")
+
+    def test_drops_the_log_prefix(self):
+        err = "[spe-loader] 2026-12-22T21:26:42.701Z error: permit p is REVOKED, not APPROVED; nothing is released\n"
+        self.assertEqual(spe.refusal(err), "permit p is REVOKED, not APPROVED; nothing is released")
+
+    def test_another_failure_is_not_a_refusal(self):
+        self.assertIsNone(spe.refusal("Neo4jError: connection refused"))
 
 
 class Markdown(unittest.TestCase):
@@ -170,6 +214,11 @@ class Markdown(unittest.TestCase):
         md = spe.markdown(r)
         self.assertIn("`Provenance` 2", md)
         self.assertNotIn("\u2014", md)
+
+    def test_a_refused_spe_is_a_row_with_its_reason(self):
+        r = report()
+        r["verdicts"] = spe.verdicts(r)
+        self.assertIn("| SPE-2 | Limburg Medical Centre | refused | none | permit p1 covers no dataset", spe.markdown(r))
 
 
 if __name__ == "__main__":

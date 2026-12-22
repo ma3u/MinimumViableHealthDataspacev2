@@ -24,7 +24,7 @@ set -euo pipefail
 #        refused until they are, see --check).
 #   --extracts [--rekey]
 #        build kbs-client (snp attester) and spe-loader in ACR; the admin job
-#        exports each SPE's half of the hub's patients, seals it, puts the key
+#        exports for each SPE the patients its permit grants (ADR-121), seals it, puts the key
 #        into Trustee; the ciphertext is baked into mvhd-spe-loader-spe<n>.
 #        Refuses while Trustee already holds extract keys, unless --rekey.
 #   --tls-keys [--rekey-tls]
