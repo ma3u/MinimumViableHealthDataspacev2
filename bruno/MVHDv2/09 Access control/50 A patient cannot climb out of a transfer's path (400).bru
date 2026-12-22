@@ -1,0 +1,40 @@
+meta {
+  name: 50 A patient cannot climb out of a transfer's path (400)
+  type: http
+  seq: 50
+}
+
+get {
+  url: {{baseUrl}}/api/transfers/{{climbToTheConfig}}?participantId=does-not-exist
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  climbToTheConfig: ..%2Fconfig
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenPatient}}
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: isString
+}
+
+tests {
+  test("the refusal names the id it refused", function () {
+    expect(res.getBody().error).to.match(/^id must be a plain id/);
+  });
+  test("no context config comes back", function () {
+    expect(res.getBody()).to.not.have.property("entries");
+    expect(res.getBody()).to.not.have.property("@type");
+  });
+}
+
+docs {
+  The [id] segment goes into the same management path as participantId. Before lib/edc/path-id.ts
+  this one became /v5/participants/<context>/transferprocesses/../config, and on the compose stack on
+  2026-12-22 a patient read a participant context's config with it.
+}

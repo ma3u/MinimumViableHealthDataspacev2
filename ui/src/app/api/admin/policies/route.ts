@@ -15,6 +15,7 @@ import path from "path";
 
 import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 
 /**
  * Policies are visible to both EDC_ADMIN (dataspace operator) and
@@ -51,6 +52,11 @@ export async function GET(request: NextRequest) {
   if (authError) return authError;
 
   const participantId = request.nextUrl.searchParams.get("participantId");
+  // The id goes into a management path the hub's service token opens.
+  if (participantId) {
+    const refused = refuseNonPlainIds({ participantId });
+    if (refused) return refused;
+  }
 
   try {
     if (participantId) {
@@ -183,6 +189,8 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     }
+    const refused = refuseNonPlainIds({ participantId });
+    if (refused) return refused;
 
     try {
       // Attempt EDC-V management API
@@ -264,6 +272,11 @@ export async function PUT(request: NextRequest) {
         { status: 400 },
       );
     }
+    // A policyId names the definition the update deletes first.
+    const refused = refuseNonPlainIds(
+      policyId ? { participantId, policyId } : { participantId },
+    );
+    if (refused) return refused;
 
     try {
       // EDC-V: delete old + create new (no PATCH in EDC-V Management API)
@@ -334,6 +347,9 @@ export async function DELETE(request: NextRequest) {
         { status: 400 },
       );
     }
+    // Unchecked, `<context>#` turned this DELETE into one of the context.
+    const refused = refuseNonPlainIds({ participantId, policyId });
+    if (refused) return refused;
 
     try {
       await edcClient.management(

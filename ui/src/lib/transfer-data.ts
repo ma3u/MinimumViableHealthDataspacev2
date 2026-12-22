@@ -8,6 +8,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { isPlainId } from "@/lib/edc/path-id";
 import { birthYear, patientPseudonym } from "@/lib/patient-identity";
 
 /**
@@ -61,12 +62,9 @@ function dataEndpoint(fromSiglet: string | undefined): string {
 /** Larger answers are cut off rather than streamed into the page. */
 const MAX_BYTES = 5_000_000;
 
-/** Siglet accepts these characters in a participant context or flow id. */
-const PLAIN_ID = /^[A-Za-z0-9._:@~-]{1,256}$/;
-
-export function isPlainId(id: string): boolean {
-  return PLAIN_ID.test(id) && id !== "." && id !== "..";
-}
+// The one check for an id that goes into a path (lib/edc/path-id.ts), kept
+// importable from here for the routes that took it from this module.
+export { isPlainId };
 
 /** Which step failed, so the page can say where the pull stopped. */
 export class TransferDataError extends Error {

@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { edcClient } from "@/lib/edc";
 import { isEdcNotFound } from "@/lib/edc/client";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,9 @@ export async function GET(
       { status: 400 },
     );
   }
+  // Both go into a management path the hub's service token opens.
+  const refused = refuseNonPlainIds({ participantId, id });
+  if (refused) return refused;
 
   try {
     const transfer = await edcClient.management(

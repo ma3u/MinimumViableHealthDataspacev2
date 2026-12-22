@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DSP_PROTOCOL } from "@/lib/dsp-protocol";
 import { edcClient, EDC_CONTEXT, newestFirstQuery } from "@/lib/edc";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import {
   auditCallbackAddresses,
   auditUnavailableResponse,
@@ -165,6 +166,9 @@ export async function GET(req: NextRequest) {
       { status: 400 },
     );
   }
+  // The id goes into a management path the hub's service token opens.
+  const refused = refuseNonPlainIds({ participantId });
+  if (refused) return refused;
 
   // Catalog pre-fetch mode: ?catalog=true&providerDid=<did>
   const catalog = req.nextUrl.searchParams.get("catalog");
@@ -282,6 +286,8 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    const refused = refuseNonPlainIds({ participantId });
+    if (refused) return refused;
 
     if (!offerId && !policyId) {
       return NextResponse.json(
