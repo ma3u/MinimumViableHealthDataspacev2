@@ -14,10 +14,12 @@ the hub agrees at most 0.71 contracts per second at the control plane's
 0.5 vCPU, and 0.96 at 1 vCPU, however many users ask. A trace on 2026-12-22
 found why: the control plane handles every negotiation step of the hub on one
 worker thread, EDC's default (see [the trace](#the-trace-one-worker-for-every-negotiation-step)).
-More workers did not lift it at 0.5 vCPU: two shortened each negotiation but
-agreed no more, because the control plane's CPU then binds, and four stalled
-the hub at 10 users with the pool of 8 database connections that Azure's
-Postgres allows ([more workers on Azure](#more-workers-on-azure)).
+At 0.5 vCPU a second worker does not lift it, because the control plane's CPU
+then binds. At 1 vCPU it does: two workers reached 1.17 agreements per second
+and agreed 539 contracts in the run in which today's 0.5 vCPU with one worker
+agrees 367. Four workers stalled the hub at 10 users with the pool of 8
+database connections that Azure's Postgres allows
+([more workers on Azure](#more-workers-on-azure)).
 In the mixed runs the
 control plane is at 100 % from 50 users on. Neo4j's 2 vCPU are the next
 ceiling, from about 100 users. The UI, the ceiling in October, and Postgres
@@ -184,40 +186,58 @@ numbers:
 
 #### More workers on Azure
 
-On 2026-12-22 the same `contracts-stress` (`TIME_SCALE=0.6`) ran four times on
-Azure, with the control plane at 0.5 vCPU and its pool of 8 database
-connections
+On 2026-12-22 the same `contracts-stress` (`TIME_SCALE=0.6`, 11.75 minutes, the
+same steps of 5 to 40 users) ran six times on Azure, with the control plane's
+pool of 8 database connections
 ([`04-edc-services.sh`](../../scripts/azure/04-edc-services.sh), which keeps it
 at 8 because the B1ms Flexible Server gives users 35 connections, and `load`
 peaked at 34). The worker count was set per subscriber, for negotiations and
-for transfers alike. From 15:23 UTC `ehds.mabu.red`, which k6 calls, went
-through a new TLS proxy, so the 1-worker run was repeated behind it:
+for transfers alike, and the control plane ran at 0.5 vCPU, then at 1 vCPU
+(`EDC_CP_CPU=1.0 EDC_CP_MEMORY=2Gi size-edc.sh mvhd-controlplane`). From 15:23
+UTC `ehds.mabu.red`, which k6 calls, went through a new TLS proxy, so the
+1-worker run at 0.5 vCPU was repeated behind it:
 
-| Run (`20261222-…-contracts-stress-aca`) | Through the proxy | Agreed | Agreement p50 | API p95 | Control plane CPU, of 0.5 vCPU | Postgres connections, peak |
-| --------------------------------------- | :---------------: | -----: | ------------: | ------: | -----------------------------: | -------------------------: |
-| 1 worker, `1336`                        |        no         |    341 |        19.3 s |  2.54 s |                     up to 91 % |                         26 |
-| 1 worker, `1554`                        |        yes        |    367 |        19.3 s |  1.32 s |                     up to 80 % |                         27 |
-| 2 workers, `1515`                       |        yes        |    380 |        11.7 s |  3.71 s |                     up to 95 % |                         31 |
-| 4 workers, `1356`, stopped after 5 min  |        no         |     75 |             - |       - |                     64 to 74 % |                         27 |
+| Run (`20261222-…-contracts-stress-aca`) | Control plane | Workers | Through the proxy | Agreed | Agreement p50 / p95 | API p95 | Control plane CPU, of its size | Postgres connections, peak |
+| --------------------------------------- | ------------- | ------: | :---------------: | -----: | ------------------: | ------: | -----------------------------: | -------------------------: |
+| `1336`                                  | 0.5 vCPU      |       1 |        no         |    341 |       15.7 / 54.8 s |  2.54 s |                     up to 91 % |                         26 |
+| `1554`                                  | 0.5 vCPU      |       1 |        yes        |    367 |       14.1 / 49.4 s |  1.32 s |                     up to 80 % |                         27 |
+| `1515`                                  | 0.5 vCPU      |       2 |        yes        |    380 |       10.8 / 46.3 s |  3.71 s |                     up to 95 % |                         31 |
+| `1356`, stopped after 5 min             | 0.5 vCPU      |       4 |        no         |     75 |                   - |       - |                     64 to 74 % |                         27 |
+| `1658`                                  | 1 vCPU        |       1 |        yes        |    463 |        9.4 / 31.2 s |  0.67 s |                     up to 50 % |                         25 |
+| `1843`                                  | 1 vCPU        |       2 |        yes        |    539 |        6.5 / 21.7 s |  1.36 s |                     up to 86 % |                         30 |
 
-**Two workers did not raise the ceiling measurably.** They agreed 380 against
-367 for one worker behind the same proxy, and the two one-worker runs differ by
-more than that (341 and 367). Per user step the rates swing by up to 0.15 per
-second between runs, because each step lasts only 60 to 75 s, so the steps do
-not separate the settings either. What two workers changed is the time a
-negotiation takes, a median of 11.7 s against 19.3 s, and what it costs the
-rest of the hub: the control plane ran at up to 95 % of its 0.5 vCPU against
-80 %, and the management API answered more slowly, p95 3.7 s against 1.3 s.
-With the step's work no longer waiting for the one worker, the control plane's
-CPU is the ceiling.
+The agreement times are the connector's, from its callback events
+([how they were measured](#how-the-agreement-times-were-measured)). k6's own,
+rounded up to the points at which it asks, put both one-worker runs at 0.5 vCPU
+at 19.3 s.
+
+**At 0.5 vCPU a second worker does not raise the ceiling measurably.** It
+agreed 380 against 367 for one worker behind the same proxy, and the two
+one-worker runs differ by more than that (341 and 367). It shortens a
+negotiation, a median of 10.8 s against 14.1 s, but the control plane's CPU
+goes to 95 % of its 0.5 vCPU and the management API slows, p95 3.7 s against
+1.3 s.
+
+**At 1 vCPU it does.** Two workers agreed 539 against 463 for one, 16 % more,
+at about 1.17 per second from 20 users on against 0.97 to 1.03, with the median
+at 6.5 s against 9.4 s and no failed request. With one worker the control plane
+used at most half its 1 vCPU, the one thread at a time of
+[the trace](#the-trace-one-worker-for-every-negotiation-step); with two it used
+up to 86 %. The management API's p95 rose from 0.7 s to 1.4 s, and Postgres
+peaked at 30 of its 35 connections. It is one run each, and the two one-worker
+runs at 0.5 vCPU differed by 8 %, so the gain is real but not precise.
+Against today's setting, 0.5 vCPU and one worker, 1 vCPU and two workers agreed
+47 % more in the same run (539 against 367) and cut the median from 14.1 s to
+6.5 s.
 
 **Four workers stalled the hub.** With 4 for negotiations and 4 for transfers
 (`-Dedc.nats.cn.subscriber.workers=4`, `…tp…=4`) agreements stopped at 10
 users, the management API stopped answering (the UI logged 19 timeouts on the
 negotiation, catalogue and transfer calls) and six status polls came back 502,
 which ended the run. The control plane's CPU stayed at 64 to 74 %: it was
-waiting, not working. After each test it went back to 1 worker (now revision
-`0000228`) and a short `contracts` run agreed every negotiation again.
+waiting, not working. After each test the control plane went back to 1 worker and
+0.5 vCPU (now revision `0000232`) and a short `contracts` run agreed every
+negotiation again.
 
 The likely cause is the one EDC's decision record warns about: each worker
 holds a database connection for the whole task, including the DSP call to the
@@ -238,6 +258,28 @@ together: in `load`, the catalogue request p95 17.6 s, `/api/tasks` 13 s,
 management API for the negotiations and transfers of every participant
 ([`ui/src/app/api/tasks/route.ts`](../../ui/src/app/api/tasks/route.ts)). In
 `load` only 11 of 75 negotiations agreed within 60 s.
+
+#### How the agreement times were measured
+
+k6 asks for a negotiation's state 1, 3, 6, 11, 19, 27 s and so on after
+starting it (`POLL_WAITS_S` in
+[`load-tests/platform.js`](../../load-tests/platform.js)), so its agreement
+times are rounded up to those points: both one-worker runs at 0.5 vCPU have a
+k6 median of 19.3 s, the two-worker run 11.7 s. The table above uses the
+connector's callback events instead, which the audit trail records for every
+state of a negotiation (`/audit/chains/dsp/negotiation-timings`, which
+Grafana's EDC dashboard reads). The trail stamps an event when it records it,
+not when the connector sent it, and under load it records late. Each callback
+is a hash-chain append of about 130 ms
+([`dsp-audit.ts`](../../services/neo4j-proxy/src/routes/dsp-audit.ts)); in the
+1 vCPU, two-worker run the proxy took at most about 650 a minute, with one
+replica or two, and it was still receiving that run's callbacks three minutes
+after the run ended. Times under load can be stretched by that. Their order
+holds: the runs with the most callbacks came out fastest.
+
+The negotiate page's live state comes from the same callbacks: the proxy
+publishes a state only after its append. Under load the page shows an
+agreement as late as the trail records it, minutes after the connector agreed.
 
 ### 2. Neo4j at 2 vCPU
 
@@ -308,13 +350,12 @@ the work safely needs its own test on compose first.
 
 ## What follows
 
-- **Negotiation throughput.** At 0.5 vCPU the hub stays on EDC's one worker:
-  two shortened each negotiation but agreed no more and slowed the management
-  API, and four stalled the hub ([above](#more-workers-on-azure)). More
-  throughput needs more control plane CPU first; workers above two also need
-  a pool larger than the workers together, which on Azure needs a larger
-  Flexible Server tier. Both are a sizing decision for an ADR, to be measured
-  at 1 vCPU with 1 and 2 workers.
+- **Negotiation throughput.** 1 vCPU with two workers per subscriber is the
+  best setting measured: 47 % more agreements than 0.5 vCPU with one worker and
+  the median time to agreement under half, within the pool of 8
+  ([above](#more-workers-on-azure)). Making it the default is the sizing
+  decision of the next point. More than two workers needs a pool above the
+  workers together, and on Azure a larger Postgres tier.
   On compose, `OFFER_ASSET=fhir-patient-search` makes a contracts run
   negotiate an offer the researcher can get (the first offer there needs a
   purpose credential only the wellbeing persona holds).
@@ -322,6 +363,22 @@ the work safely needs its own test on compose first.
   time ([ADR-089](../ADRs/ADR-089-the-java-edc-apps-shrink-to-what-they-use.md));
   a workshop or a pilot with tens of concurrent researchers needs 1 vCPU.
   Changing the size for good is a decision for a new ADR, not for this page.
+- **Work on the control plane that is not negotiation.** Under load the
+  transfer list (`GET /api/transfers`, a page of 50 per call) and the
+  catalogue request before each negotiation take more request time than
+  starting the negotiations: 451 s and 264 s against 192 s at 1 vCPU with two
+  workers, 655 s and 414 s against 194 s at 0.5 vCPU. A smaller first page or a
+  short cache for the list, and a short cache per consumer for the catalogue,
+  leave the CPU to negotiations.
+- **Agreements reused.** The negotiate page starts a new negotiation every
+  time. Using a valid agreement the researcher already holds for the same
+  offer would make a repeated request immediate.
+- **The callback path.** Appending callbacks in batches, or publishing the
+  live state before the append, keeps the audit trail and the negotiate page
+  up with the connector under load
+  ([how the times were measured](#how-the-agreement-times-were-measured)).
+- **k6's agreement time.** Shorter poll steps, or the page's live stream,
+  would end the rounding.
 - **`/api/tasks`.** It asks the management API twice per participant on every
   call; one query over all participants, or a short cache, takes that load off
   the control plane.
@@ -374,3 +431,8 @@ scripts/azure/export-load-metrics.sh <testid> <start> <end>
 They need the PIM role `rol-ssg-prd-project_owner` (jobs) and an `az login`
 younger than four hours: Log Analytics, where the k6 summary of a finished job
 is, refuses an older one (`AADSTS70043`).
+
+The connector's agreement times of a run are on Grafana's EDC dashboard, from
+the proxy's `/audit/chains/dsp/negotiation-timings?from=<epoch ms>&to=<epoch ms>`.
+After a run under load, give the trail a few minutes to record the last
+callbacks before reading them.
