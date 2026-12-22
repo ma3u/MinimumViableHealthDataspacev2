@@ -23,6 +23,9 @@
  * Not for state one request writes and another reads (docs/gotchas.md,
  * 2026-10-04). The caller-supplied key should encode anything that varies
  * per request (auth role, query params).
+ *
+ * shareRecent() below is the strict kind: an answer kept for a few seconds,
+ * never served older, and dropped by forgetRecent() when a request changes it.
  */
 
 interface CacheEntry<T> {
@@ -89,28 +92,89 @@ export function forget(key: string) {
   loading.delete(key);
 }
 
-const inFlight = new Map<string, Promise<unknown>>();
+interface Recent {
+  value: unknown;
+  /** Epoch ms from which the answer is no longer served. */
+  until: number;
+}
+
+const recent = new Map<string, Recent>();
+const recentLoads = new Map<string, Promise<unknown>>();
+/** The most answers shareRecent() keeps at once; past it the oldest go. */
+const MAX_RECENT = 100;
+
+function keepRecent(key: string, value: unknown, maxAgeMs: number) {
+  const now = Date.now();
+  // Set anew, so the map stays in the order the answers came in.
+  recent.delete(key);
+  recent.set(key, { value, until: now + maxAgeMs });
+  if (recent.size <= MAX_RECENT) return;
+  for (const [k, entry] of recent) {
+    if (entry.until <= now) recent.delete(k);
+  }
+  for (const k of recent.keys()) {
+    if (recent.size <= MAX_RECENT) break;
+    recent.delete(k);
+  }
+}
 
 /**
- * One load at a time per key, and nothing kept after it: callers that arrive
- * while a load runs get its answer, the next caller after it starts a new
- * one. For answers that must not be served old but are often asked for at
- * the same moment, such as a provider's DSP catalogue (#1088).
+ * One load at a time per key, and its answer kept for `maxAgeMs` after it
+ * came: callers in that time get it without a load, callers that arrive
+ * while a load runs get that load's answer, and the first caller after it
+ * waits for a new load. Unlike cached(), nothing older than `maxAgeMs` is
+ * ever served, however long nobody asked. A failed load is not kept, so the
+ * next caller tries again. For reads many callers make at the same moment
+ * that may be a few seconds old, such as a participant's transfer list or a
+ * provider's DSP catalogue (lib/edc/kept-reads.ts). The caller-supplied key
+ * encodes everything the answer depends on.
  */
-export function shareInFlight<T>(
+export function shareRecent<T>(
   key: string,
+  maxAgeMs: number,
   loader: () => Promise<T>,
 ): Promise<T> {
-  const pending = inFlight.get(key) as Promise<T> | undefined;
+  const kept = recent.get(key);
+  if (kept) {
+    if (kept.until > Date.now()) return Promise.resolve(kept.value as T);
+    recent.delete(key);
+  }
+  const pending = recentLoads.get(key) as Promise<T> | undefined;
   if (pending) return pending;
-  const load = loader().finally(() => inFlight.delete(key));
-  inFlight.set(key, load);
+  const load: Promise<T> = loader()
+    .then((value) => {
+      // A load forgetRecent() let go of may have read before the change
+      // that let it go: its own callers get the answer, nobody after them.
+      if (recentLoads.get(key) === load) keepRecent(key, value, maxAgeMs);
+      return value;
+    })
+    .finally(() => {
+      if (recentLoads.get(key) === load) recentLoads.delete(key);
+    });
+  recentLoads.set(key, load);
   return load;
+}
+
+/**
+ * Drops what shareRecent() keeps under every key that starts with `prefix`,
+ * and lets go of the loads running for them: the next caller loads afresh,
+ * and an answer read before the change is not kept. For a request that has
+ * just changed what such a key answers, such as a transfer started for a
+ * participant.
+ */
+export function forgetRecent(prefix: string) {
+  for (const key of [...recent.keys()]) {
+    if (key.startsWith(prefix)) recent.delete(key);
+  }
+  for (const key of [...recentLoads.keys()]) {
+    if (key.startsWith(prefix)) recentLoads.delete(key);
+  }
 }
 
 /** Test-only helper to clear the cache between specs. */
 export function __resetCacheForTests() {
   cache.clear();
   loading.clear();
-  inFlight.clear();
+  recent.clear();
+  recentLoads.clear();
 }

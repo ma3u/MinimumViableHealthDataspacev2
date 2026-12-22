@@ -17,7 +17,9 @@
  * - The catalogue request finds the provider's context in the kept list
  *   rather than listing every context each time, tries once more on a fresh
  *   list when a kept id fails, and shares one DSP request between callers
- *   that ask for the same catalogue at the same moment.
+ *   that ask for the same catalogue at the same moment. Since #1451 it also
+ *   keeps the answer for a while (contract-reads-kept.test.ts), so these
+ *   tests ask for each catalogue once or as different consumers.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
@@ -112,10 +114,10 @@ describe.each([
 });
 
 describe("GET /api/negotiations?catalog=true", () => {
-  const catalog = () =>
+  const catalog = (consumer = "pharma-ctx") =>
     negotiations(
       get(
-        "/api/negotiations?participantId=pharma-ctx&catalog=true&providerDid=" +
+        `/api/negotiations?participantId=${consumer}&catalog=true&providerDid=` +
           encodeURIComponent("did:web:h:alpha-klinik"),
       ),
     );
@@ -130,8 +132,9 @@ describe("GET /api/negotiations?catalog=true", () => {
     mockManagement.mockImplementation(async (path: string) =>
       path === "/v5/participants" ? CONTEXTS : CATALOG,
     );
-    for (let i = 0; i < 3; i += 1) {
-      const res = await catalog();
+    // Three consumers, so each request reaches the provider.
+    for (const consumer of ["pharma-ctx", "lmc-ctx", "irs-ctx"]) {
+      const res = await catalog(consumer);
       expect(await res.json()).toEqual(CATALOG);
     }
     expect(contextLists()).toHaveLength(1);
@@ -158,7 +161,8 @@ describe("GET /api/negotiations?catalog=true", () => {
       if (address.includes("/alpha-ctx/")) throw new Error("404 Not Found");
       return CATALOG;
     });
-    const res = await catalog();
+    // Another consumer: the first one's catalogue is kept.
+    const res = await catalog("lmc-ctx");
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(CATALOG);
     expect(String(catalogRequests().at(-1)?.[2].counterPartyAddress)).toContain(
@@ -193,11 +197,8 @@ describe("GET /api/negotiations?catalog=true", () => {
     expect(bodies).toEqual([CATALOG, CATALOG, CATALOG]);
     expect(catalogRequests()).toHaveLength(1);
 
-    // Nothing is kept: the next request asks the connector again.
-    mockManagement.mockImplementation(async (path: string) =>
-      path === "/v5/participants" ? CONTEXTS : CATALOG,
-    );
-    await catalog();
-    expect(catalogRequests()).toHaveLength(2);
+    // And keeps it: the next request is answered without one (#1451).
+    expect(await (await catalog()).json()).toEqual(CATALOG);
+    expect(catalogRequests()).toHaveLength(1);
   });
 });

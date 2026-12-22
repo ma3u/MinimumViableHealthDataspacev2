@@ -263,9 +263,12 @@ refused for the dataset no permit covers.
     them on every live transfer. A DID the kept list does not name is
     looked up again at once, and a catalogue request that fails on a kept
     context id reads the list afresh and tries once more. Requests for the
-    same catalogue at the same moment share one DSP request
-    (`shareInFlight()` in `ui/src/lib/server-cache.ts`); nothing is kept
-    after it answers, so a new offer shows on the next request.
+    same catalogue at the same moment share one DSP request; under #1088
+    nothing was kept after it answered. Since #1451 the answer is kept for
+    30 s per consumer context and provider (`keptCatalog()` in
+    `ui/src/lib/edc/kept-reads.ts`), and a page of the transfer list for
+    5 s, dropped when the hub starts or closes one of the participant's
+    transfers; a new offer shows within 30 s.
   - **Where the catalogue time goes is not settled.** On the compose stack
     the DSP catalogue request itself takes 25 to 54 ms warm and the context
     list about 20 ms, so neither explains 1.5 s on Azure. There the request

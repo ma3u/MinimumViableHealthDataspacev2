@@ -58,12 +58,17 @@ vi.mock("@/lib/permit-gate", () => ({
 
 import { edcClient } from "@/lib/edc";
 import { GET, POST } from "@/app/api/transfers/route";
+import { __resetCacheForTests } from "@/lib/server-cache";
 
 const mockManagement = vi.mocked(edcClient.management);
 
 describe("/api/transfers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // The list keeps the control plane's page a few seconds (#1451): each
+    // test starts without one, or the degradation test reads the last
+    // test's rows instead of the failure.
+    __resetCacheForTests();
   });
 
   describe("GET", () => {

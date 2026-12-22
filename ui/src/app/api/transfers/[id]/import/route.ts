@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { edcClient } from "@/lib/edc";
 import { EDC_CONTEXT } from "@/lib/edc/client";
+import { forgetTransferPages } from "@/lib/edc/kept-reads";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { seesPatientIdentity } from "@/lib/patient-identity";
 import { NEO4J_PROXY_URL, callerHeaders } from "@/lib/proxy";
@@ -249,6 +250,8 @@ export async function POST(
   } catch (err) {
     console.error("Closing a transfer after its import failed:", { id }, err);
   }
+  // The transfer page reads the list again to follow the closed transfer.
+  forgetTransferPages(participantId);
 
   const result: SpeImportResult = {
     datasetId: String(answer.datasetId ?? id),
