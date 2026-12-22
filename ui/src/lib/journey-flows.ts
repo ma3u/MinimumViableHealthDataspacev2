@@ -314,7 +314,7 @@ const SECONDARY: JourneyFlow = {
   background: "linear-gradient(135deg, #3a2a10 0%, #14213d 70%)",
   accent: "#f0b27a",
   footnote:
-    "Synthetic data, real protocols: DSP 2025-1 · DCP 1.0 · HealthDCAT-AP Release 8 · ODRL 2.2 · FHIR R4 · OMOP 5.4",
+    "Synthetic data, real protocols: DSP 2025-1 · DCP 1.0 · HealthDCAT-AP Release 9 · ODRL 2.2 · FHIR R4 · OMOP 5.4",
   deckSlide: "#/4",
   details: "/docs/ehds/researcher-journey",
   lanes: [

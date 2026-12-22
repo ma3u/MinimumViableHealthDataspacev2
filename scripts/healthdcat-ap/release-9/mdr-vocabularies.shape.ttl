@@ -20,7 +20,7 @@
 @prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix dcatap: <http://data.europa.eu/r5r/> .
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix cv: <http://data.europa.eu/m8g/> .
 @prefix dpv: <https://w3id.org/dpv#> .
 
@@ -357,7 +357,7 @@
         sh:nodeKind sh:IRI ;
         sh:path dct:spatial ;
 		#HealthDCAT-AP : modification of the message to be more clear
-		sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: https://publications.europa.eu/resource/authority/continent, https://publications.europa.eu/resource/authority/country, https://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
+		sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: http://publications.europa.eu/resource/authority/continent, http://publications.europa.eu/resource/authority/country, http://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
         sh:severity sh:Warning
     ], [
         sh:hasValue <http://publications.europa.eu/resource/authority/data-theme> ;
@@ -402,7 +402,7 @@
         sh:nodeKind sh:IRI ;
         sh:path dct:spatial ;
 		#HealthDCAT-AP : modification of the message to be more clear
-		sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: https://publications.europa.eu/resource/authority/continent, https://publications.europa.eu/resource/authority/country, https://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
+		sh:message "A non-managed concept is used to indicate a spatial description. Please align with a concept from one of the following sources: http://publications.europa.eu/resource/authority/continent, http://publications.europa.eu/resource/authority/country, http://publications.europa.eu/resource/authority/place, https://sws.geonames.org/. check if a corresponding exists." ;
         sh:severity sh:Warning
     ], [
         sh:node :DataThemeRestriction ;

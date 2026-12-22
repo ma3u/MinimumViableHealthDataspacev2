@@ -128,18 +128,18 @@ jobs:
           set -euo pipefail
           python3 scripts/check-bruno-coverage.py
 
-      # The catalogue's JSON-LD is HealthDCAT-AP Release 8 (#700): the
+      # The catalogue's JSON-LD is HealthDCAT-AP Release 9 (#700): the
       # serialiser's golden output, pinned by a proxy unit test, must pass the
       # official SHACL for non-public health data (scripts/healthdcat-ap/).
       # The editor's Turtle export, pinned by a UI unit test, must pass too
       # and be the same graph as the JSON-LD it was written from.
-      - name: HealthDCAT-AP Release 8 conformance
+      - name: HealthDCAT-AP Release 9 conformance
         run: |
           set -euo pipefail
           python -m pip install --quiet "pyshacl==0.30.1"
-          python3 scripts/healthdcat-ap/validate.py services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld
-          python3 scripts/healthdcat-ap/validate.py ui/__tests__/unit/lib/fixtures/healthdcat-ap-r8.ttl \
-            --same-as services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld
+          python3 scripts/healthdcat-ap/validate.py services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r9.jsonld
+          python3 scripts/healthdcat-ap/validate.py ui/__tests__/unit/lib/fixtures/healthdcat-ap-r9.ttl \
+            --same-as services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r9.jsonld
           # AlphaKasse's bonus programme is not health data: DCAT-AP alone (#934)
           python3 scripts/healthdcat-ap/validate.py ui/src/content/catalogues/alphakasse-dcat-ap.json --dcat-ap
           # The federation's register of members (ADR-100 decision 5, #1236),

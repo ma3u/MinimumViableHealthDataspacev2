@@ -7,9 +7,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // ==============================================================================
-// HealthDCAT-AP Release 8 for every HealthDataset (#700, ADR-063)
+// HealthDCAT-AP Release 9 for every HealthDataset (#700, ADR-063)
 //
-// Release 8 (https://data.health.europa.eu/healthdcat-ap/releases/release-8/)
+// Release 9 (https://data.health.europa.eu/healthdcat-ap/releases/release-9/)
 // makes these mandatory for a non-public health dataset: access rights,
 // applicable legislation, health category (the Art. 51 list), the health data
 // access body, identifier, structured data with its variables, and for the
@@ -35,7 +35,7 @@
 // reserved .example domain (RFC 2606).
 // ==============================================================================
 
-// ── 1. Dataset properties: what Release 8 needs, from what the dataset is ──
+// ── 1. Dataset properties: what Release 9 needs, from what the dataset is ──
 MATCH (d:HealthDataset)
 WITH d,
      toLower(coalesce(d.conformsTo, '')) AS std,
@@ -227,7 +227,7 @@ MATCH (tg:VariablesTableGroup {groupId:
 MERGE (d)-[:HAS_VARIABLES]->(tg);
 
 // ── 6. Recommended properties (#700) ──
-// Release 8 recommends who the data covers, how many people, their ages, the
+// Release 9 recommends who the data covers, how many people, their ages, the
 // period, the codes, how often it grows and how long it is kept. Where the
 // graph holds the patients of a dataset, these are derived from them, without
 // the patients who opted out of secondary use (Art. 71, ADR-062); everywhere

@@ -163,8 +163,8 @@ export async function GET() {
 /**
  * Write a dataset under the property names the proxy's HealthDCAT-AP
  * serialiser reads (services/neo4j-proxy/src/healthdcat-ap.ts), and give it
- * what Release 8 requires of every dataset, as
- * neo4j/register-healthdcat-ap-r8.cypher does for the seeded ones: so a
+ * what Release 9 requires of every dataset, as
+ * neo4j/register-healthdcat-ap-r9.cypher does for the seeded ones: so a
  * dataset saved here passes the official SHACL at once, not after the next
  * seed. What the holder states (the Art. 51 categories above all) wins over a
  * default; a default never overwrites a value.

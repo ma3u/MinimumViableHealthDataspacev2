@@ -49,7 +49,7 @@ export const SRC = {
   fhir: "https://hl7.org/fhir/R4/",
   omop: "https://ohdsi.github.io/CommonDataModel/cdm54.html",
   healthDcatR8:
-    "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
+    "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
   eDelivery:
     "https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eDelivery",
   simplStatus:
@@ -423,7 +423,7 @@ export const ITEMS: readonly RoadmapItem[] = [
     lane: "standards",
     short: "HealthDCAT-AP R8",
     title:
-      "<r8>HealthDCAT-AP Release 8</r8>, valid against the official shapes",
+      "<r8>HealthDCAT-AP Release 9</r8>, valid against the official shapes",
     priority: "P1",
     status: "done",
     start: "2026-10-13",

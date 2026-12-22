@@ -30,7 +30,7 @@
 // would leave the UI catalogue without a publisher (#514).
 //
 // Runs after insert-synthetic-schema-data.cypher, which creates MedReg DE, and
-// before register-healthdcat-ap-r8.cypher, which adds what Release 8 needs and
+// before register-healthdcat-ap-r9.cypher, which adds what Release 9 needs and
 // this file does not state (the variables). neo4j/seed.sh keeps that order.
 // Idempotent: MERGE with ON CREATE SET / ON MATCH SET, safe to re-run.
 // ==============================================================================
@@ -103,7 +103,7 @@ SET d.id = row.id,
     d.dctTemporalEnd = row.end,
     d.hdcatapDatasetType = row.kind,
     // No EU dataset-type concept fits a real-world source: the hub's own
-    // (ADR-114, amending ADR-094); it keeps the Release 8 seed from
+    // (ADR-114, amending ADR-094); it keeps the Release 9 seed from
     // defaulting it to SYNTHETIC_DATA.
     d.hdcatapDctType = 'REAL_WORLD_DATA',
     d.hdcatapAccessRights = 'NON_PUBLIC',

@@ -20,7 +20,7 @@ import {
   type DatasetRecord,
 } from "../healthdcat-ap.js";
 
-// ---- Catalog Endpoints (HealthDCAT-AP Release 8 JSON-LD, #700) -------------
+// ---- Catalog Endpoints (HealthDCAT-AP Release 9 JSON-LD, #700) -------------
 
 function record(r: { get: (k: string) => unknown }): DatasetRecord {
   return {
@@ -36,7 +36,7 @@ function record(r: { get: (k: string) => unknown }): DatasetRecord {
 
 /**
  * GET /catalog/datasets
- * Every dataset as a dcat:Catalog in HealthDCAT-AP Release 8 JSON-LD.
+ * Every dataset as a dcat:Catalog in HealthDCAT-AP Release 9 JSON-LD.
  */
 app.get(
   "/catalog/datasets",
@@ -66,7 +66,7 @@ app.get(
 
 /**
  * GET /catalog/datasets/:id
- * One dataset in HealthDCAT-AP Release 8 JSON-LD.
+ * One dataset in HealthDCAT-AP Release 9 JSON-LD.
  */
 app.get(
   "/catalog/datasets/:id",

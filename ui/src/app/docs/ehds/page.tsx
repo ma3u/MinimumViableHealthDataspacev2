@@ -40,10 +40,10 @@ const DECISIONS = [
   [
     "ADR-063",
     "ADR-063-healthdcat-ap-release-8-and-its-namespace.md",
-    "<r8>HealthDCAT-AP Release 8</r8> for <a77>Art. 77</a77> dataset descriptions",
+    "<r8>HealthDCAT-AP Release 9</r8> for <a77>Art. 77</a77> dataset descriptions",
     {
       r8: (
-        <ExternalA href="https://data.health.europa.eu/healthdcat-ap/releases/release-8/" />
+        <ExternalA href="https://data.health.europa.eu/healthdcat-ap/releases/release-9/" />
       ),
       a77: art("art_77"),
     },

@@ -10,7 +10,7 @@
     "eli": "http://data.europa.eu/eli/ontology#",
     "foaf": "http://xmlns.com/foaf/0.1/",
     "geodcatap": "http://data.europa.eu/930/",
-    "healthdcatap": "http://healthdataportal.eu/ns/health#",
+    "healthdcatap": "https://data.health.europa.eu/healthdcat-ap/ns/health/",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "vcard": "http://www.w3.org/2006/vcard/ns#",

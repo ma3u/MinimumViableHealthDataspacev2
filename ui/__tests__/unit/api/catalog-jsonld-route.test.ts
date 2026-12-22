@@ -9,7 +9,7 @@
  */
 
 /**
- * GET /api/catalog/jsonld: the proxy's HealthDCAT-AP Release 8 JSON-LD,
+ * GET /api/catalog/jsonld: the proxy's HealthDCAT-AP Release 9 JSON-LD,
  * passed through (#700).
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";

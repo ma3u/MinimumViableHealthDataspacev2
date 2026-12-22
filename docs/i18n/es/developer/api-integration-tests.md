@@ -22,7 +22,7 @@ cifras medidas el 2026-11-03.
 | Comprobaciones de identidad del EEDS         | [IdentityHub](https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0), IssuerService y el plano de control ([DCP 1.0](https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/)) | [`./scripts/run-ehds-identity-checks.sh`](../../scripts/run-ehds-identity-checks.sh)   | `compliance.yml`, job "DCP v1.0 Compliance"                                                                                                                                                                      |
 
 Un cuarto conjunto, [`scripts/run-ehds-tests.sh`](../../scripts/run-ehds-tests.sh), comprueba el dominio sanitario en el
-grafo ([FHIR](https://hl7.org/fhir/R4/), [OMOP](https://ohdsi.github.io/CommonDataModel/cdm54.html), [HealthDCAT-AP](https://data.health.europa.eu/healthdcat-ap/releases/release-8/), la cadena de acceso del [art. 53](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#art_53)) a través de Neo4j
+grafo ([FHIR](https://hl7.org/fhir/R4/), [OMOP](https://ohdsi.github.io/CommonDataModel/cdm54.html), [HealthDCAT-AP](https://data.health.europa.eu/healthdcat-ap/releases/release-9/), la cadena de acceso del [art. 53](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#art_53)) a través de Neo4j
 en lugar de HTTP; `compliance.yml` lo ejecuta como "EHDS Health Domain".
 
 Ninguno de los conjuntos es el TCK de Eclipse. Son nuestros, ejercitan las API con

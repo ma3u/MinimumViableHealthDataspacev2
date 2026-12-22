@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 /**
  * GET /api/catalog/jsonld?id=<datasetId>
  *
- * A dataset's description in HealthDCAT-AP Release 8 JSON-LD (#700), or the
+ * A dataset's description in HealthDCAT-AP Release 9 JSON-LD (#700), or the
  * whole catalogue without `id`. The proxy writes it (services/neo4j-proxy/src/
  * healthdcat-ap.ts) and CI validates that output with the official SHACL, so
  * the UI passes it through rather than writing its own.

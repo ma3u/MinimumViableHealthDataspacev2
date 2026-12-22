@@ -318,7 +318,7 @@ describe("Neo4j Proxy API", () => {
 
       expect(res.status).toBe(200);
       expect(res.body["@context"].healthdcatap).toBe(
-        "http://healthdataportal.eu/ns/health#",
+        "https://data.health.europa.eu/healthdcat-ap/ns/health/",
       );
       expect(res.body["dcat:dataset"][0]["dct:identifier"]).toBe("ds-001");
     });

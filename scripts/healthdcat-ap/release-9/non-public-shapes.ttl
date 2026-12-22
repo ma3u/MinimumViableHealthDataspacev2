@@ -22,8 +22,7 @@
 # HealthDCAT-AP
 @prefix dqv: <http://www.w3.org/ns/dqv#> .
 @prefix dpv: <https://w3id.org/dpv#> .
-#To be changed when the Heathdcat-AP namespace is created
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix csvw: <http://www.w3.org/ns/csvw#> .
 @prefix cv: <http://data.europa.eu/m8g/> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
@@ -43,9 +42,9 @@
 # Author : Mohamed CHOUAIECH, DG SANTE
 #-------------------------------------------------------------------------
 
-<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes.ttl>
+<https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes.ttl>
   rdf:type owl:Ontology ;
-  owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes.ttl> ;  
+  owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes.ttl> ;  
   .
 
 
@@ -103,10 +102,15 @@
         sh:message "Each dcat:Dataset must have at least one dcatap:applicableLegislation."
     ], [
         sh:minCount 1 ;        
-		sh:node :Distribution_Shape ;
-        sh:path dcat:distribution ;
+		sh:path dcat:distribution ;
         sh:severity sh:Violation ;
         sh:message "Each dcat:Dataset must have at least one dcat:distribution."
+    ], [
+        # Separate from the cardinality block so a non-conforming Distribution is not reported as a missing one.
+        sh:node :Distribution_Shape ;
+        sh:path dcat:distribution ;
+        sh:severity sh:Violation ;
+        sh:message "Each dcat:distribution value must conform to :Distribution_Shape."
     ],  [
         sh:minCount 1 ;
         sh:nodeKind sh:Literal ;
@@ -168,10 +172,10 @@
 		sh:message "Each dcat:Dataset may have at most one geodcatap:custodian." ;
         sh:severity sh:Violation 
     ],	[        
-        sh:node :HealthAgent_Shape;
+        sh:node :HealthCustodianAgent_Shape;
         sh:path geodcatap:custodian ;                
 		sh:severity sh:Violation ;
-		sh:message "geodcatap:custodian (Data holder) must conform to the :HealthAgent_Shape, which requires exactly one cv:contactPoint." ;
+		sh:message "geodcatap:custodian (Data holder) must conform to the :HealthCustodianAgent_Shape, which requires exactly one cv:contactPoint and exactly one healthdcatap:trustedHealthDataHolder (xsd:boolean)." ;
     ], [
         sh:minCount 1 ;
         sh:nodeKind sh:IRI ;
@@ -277,8 +281,8 @@
         sh:severity sh:Violation ;
 		sh:message "Each dcat:Dataset must have at least one dct:type."
     ] , [
+		# Node kind is checked by the imported DCAT-AP shape; kept out so this message only fires when the property is missing.
 		sh:minCount 1 ;
-        sh:nodeKind sh:BlankNodeOrIRI ;
         sh:path dct:provenance ;
         sh:severity sh:Violation ;
 		sh:message "Each dcat:Dataset must have at least one dct:provenance."
@@ -440,7 +444,7 @@
 # Health Publisher Agent Shape (Only for dcat:Dataset publisher)
 :HealthPublisherAgent_Shape
     a sh:NodeShape ;
-	#The HealthPublisherAgent_Shape was intended to extend HealthAgent_Shape by adding specific constraints (dct:description and healthdcatap:trustedDataHolder), but due to inconsistent support for multi-level inheritance across SHACL validators, we opted to inherit directly from Agent_Shape and duplicate the dcat:contactPoint constraint.
+	#The HealthPublisherAgent_Shape was intended to extend HealthAgent_Shape by adding specific constraints (dct:description and healthdcatap:trustedHealthDataHolder), but due to inconsistent support for multi-level inheritance across SHACL validators, we opted to inherit directly from Agent_Shape and duplicate the dcat:contactPoint constraint.
 	#sh:extends :HealthAgent_Shape ;
     sh:extends :Agent_Shape ;
     rdfs:label "Health Publisher Agent"@en ;
@@ -457,6 +461,27 @@
         sh:path dct:description ;
         sh:severity sh:Violation ;
         sh:description "Each dct:publisher must have at most one dct:description (Publisher Note) as a literal."
+    ] .
+
+# Health Custodian Agent Shape (Only for dcat:Dataset custodian / health data holder)
+:HealthCustodianAgent_Shape
+    a sh:NodeShape ;
+    sh:extends :Agent_Shape ;
+    rdfs:label "Health Custodian Agent"@en ;
+    sh:property [
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+		sh:class cv:ContactPoint;
+        sh:path cv:contactPoint;
+        sh:severity sh:Violation ;
+        sh:message "Each Health Custodian Agent must have exactly one cv:contactPoint."
+    ] , [
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:boolean ;
+        sh:path healthdcatap:trustedHealthDataHolder ;
+        sh:severity sh:Violation ;
+        sh:message "Each geodcatap:custodian must have exactly one healthdcatap:trustedHealthDataHolder as an xsd:boolean (true only when formally designated as a trusted health data holder in accordance with Article 72(2) or 72(7) of Regulation (EU) 2025/327)."
     ] .
 
 :ContactPoint_Shape

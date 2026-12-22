@@ -9,7 +9,7 @@
 @prefix eli: <http://data.europa.eu/eli/ontology#> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
@@ -19,10 +19,10 @@
 <https://ehds.mabu.red/catalog>
     a dcat:Catalog ;
     dct:title "EHDS integration hub, HealthDCAT-AP catalogue"@en, "EHDS-Integrationshub, HealthDCAT-AP-Katalog"@de ;
-    dct:description "Health datasets of the hub, described in HealthDCAT-AP Release 8. All are synthetic."@en, "Gesundheitsdatensätze des Hubs, beschrieben in HealthDCAT-AP Release 8. Alle sind synthetisch."@de ;
+    dct:description "Health datasets of the hub, described in HealthDCAT-AP Release 9. All are synthetic."@en, "Gesundheitsdatensätze des Hubs, beschrieben in HealthDCAT-AP Release 9. Alle sind synthetisch."@de ;
     dcatap:applicableLegislation <http://data.europa.eu/eli/reg/2025/327/oj> ;
     dct:publisher <https://ehds.mabu.red/agents/operator> ;
-    dct:conformsTo <https://data.health.europa.eu/healthdcat-ap/releases/release-8/> ;
+    dct:conformsTo <https://data.health.europa.eu/healthdcat-ap/releases/release-9/> ;
     dcat:themeTaxonomy <http://publications.europa.eu/resource/authority/data-theme> ;
     dcat:dataset <https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry>, <https://ehds.mabu.red/catalog/datasets/dataset%3Almc-omop-analytics>, <https://ehds.mabu.red/catalog/datasets/dataset%3Aomop-ig%3Asynthea-fhir-r4-mvd> .
 
@@ -178,6 +178,7 @@
     cv:contactPage <https://ehds.mabu.red/information> .
 
 <did:web:alpha-klinik.de:participant>
+    healthdcatap:trustedHealthDataHolder true ;
     a foaf:Agent ;
     foaf:name "AlphaKlinik Berlin" ;
     dct:type <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers> ;
@@ -289,6 +290,7 @@
     cv:contactPage <https://ehds.mabu.red/information> .
 
 <did:web:lmc.nl:clinic>
+    healthdcatap:trustedHealthDataHolder false ;
     a foaf:Agent ;
     foaf:name "Limburg Medical Centre" ;
     dct:type <https://hdeu-dcat.data.health.europa.eu/resource/authority/publisher-type/healthcare-providers> ;
