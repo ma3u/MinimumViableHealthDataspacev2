@@ -157,6 +157,31 @@ where it runs on Azure is
 [ADR-069](ADRs/ADR-069-two-spe-workspaces-as-aci-confidential-containers.md)
 (#774).
 
+### An openEHR record system as a source (optional)
+
+A hospital that keeps its records in an openEHR clinical data repository can
+be a source without changing it: the hub reads the repository through its
+own API, and openFHIR turns each record into the European formats
+([ADR-116](ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md)).
+The demo runs EHRbase for AlphaKlinik Berlin in an overlay that is off by
+default (`docker-compose.openehr.yml`).
+
+- **Patient.** In your overview, a diagnosis that came from the repository
+  says so: its details name the source, the template it was recorded with
+  and the record (composition) it came from.
+- **Data holder.** The repository's records are one dataset in the catalogue
+  (`dataset:alphaklinik-openehr-cdr`); every read of a record is written to
+  the patient's access log (Art. 9).
+- **Everyone.** `/eehrxf` shows how the repository's records fare against
+  the HL7 Europe profiles, as a source of its own that does not count
+  towards coverage.
+
+A patient who opted out (Art. 71) is left out before anything is converted
+for research, and their records reach a secure processing environment only
+with the opt-out label. What each step found:
+[services/openehr/README.md](../services/openehr/README.md); the data model:
+[openehr-source](knowledge/datamodels/openehr-source.md).
+
 ### EUDI Wallet and Klarbefund
 
 A patient can sign in with the PID in an EUDI Wallet such as d-you: the sign-in
