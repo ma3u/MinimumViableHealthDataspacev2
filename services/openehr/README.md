@@ -71,6 +71,16 @@ python3 scripts/openehr/roundtrip.py                                   # about 2
 python3 -m unittest discover -s scripts/openehr -p "test_*.py" -v      # no network
 ```
 
+The same run writes what openFHIR made of each stored composition to
+[`scripts/eehrxf/samples/openehr/`](../../scripts/eehrxf/samples/openehr/),
+with openFHIR's fresh uuids numbered and the commit time replaced by the
+document's date, so a rerun gives the same files. The EEHRxF validation
+(#1144) checks them as its source `openehr` (#1386 A5):
+
+```bash
+python3 scripts/eehrxf/validate.py && python3 scripts/eehrxf/build.py # a few minutes, Java 21
+```
+
 Path 1 (#1386 A3) reads those compositions back from EHRbase through AQL,
 turns each into FHIR with openFHIR and loads it into L3 with
 `scripts/load_fhir_neo4j.py`; `neo4j/fhir-to-omop-transform.cypher` takes it
@@ -295,10 +305,68 @@ The model is in
    document import (#1173) writes it. It is now in `LABEL_LAYER` (L3, "Record
    Origin") with `OpenEhrTemplate` (L2), in all five languages.
 
+## What A5 found
+
+Local run, 2026-12-22: the nine compositions through openFHIR 3.0.8, checked
+by the HL7 FHIR Validator 7.0.5 against the HL7 Europe profiles and the German
+ones in [`profiles.json`](../../scripts/eehrxf/profiles.json). The figures are
+the `openehr` source in
+[`validation-report.json`](../../scripts/eehrxf/validation-report.json); the
+viewer on `/eehrxf` shows each resource with its errors. The source is
+validated and never counted: the overlay is off by default (ADR-116 decision
+6), so the deployed hub takes none of it in, and its coverage figures are the
+same as before.
+
+| Profile                                       | Passed |
+| --------------------------------------------- | -----: |
+| `condition-eu-core` (HL7 Europe Base 2.0.1)   |   0/20 |
+| `composition-eps-eu` (EPS 1.0.0-ballot)       |    0/6 |
+| `bundle-eps-eu` (EPS 1.0.0-ballot)            |    0/6 |
+| `diagnostic-report-lab-eu` (Laboratory 2.1.0) |    0/3 |
+| `kds-condition-de`, `kds-procedure-de` (MII)  |   0/21 |
+| `kds-lab-diagnostic-report-de` (MII)          |    0/3 |
+| gematik ePA and KBV MIO lab report and bundle |   0/12 |
+
+None of the 35 EEHRxF resources passes, nor any German one. Almost all of
+it comes from six causes, each in openFHIR's output for every composition:
+
+1. **No subject, and no Patient.** No resource carries `subject`, and no
+   Bundle holds a Patient entry, so `subject` (1..1 in every profile) and the
+   EPS Bundle's required `patient` slice fail everywhere. The mappings write
+   no Patient and refer to none; the CDR knows the patient only as the EHR's
+   subject. A holder would have to add both from the EHR.
+2. **Date-times without a time zone.** openEHR keeps the onset of a problem
+   as a date-time, and openFHIR writes it as `2009-02-27T00:00:00`, which
+   FHIR refuses: a time needs a zone. The hub's document said `2009-02-27`.
+3. **Missing `fullUrl`.** The Composition and the lab DiagnosticReport come
+   without one, so the Bundle profiles' entry rules and the `composition`
+   slice fail.
+4. **The Patient Summary misses required parts.** No medication section (the
+   EPS template has none, A2 finding) and no `Composition.identifier`, both
+   required by `composition-eu-eps`.
+5. **The lab report is not an EU lab report.** The KDS output is a
+   `collection`, not a document, so `bundle-lab-report-eu` never sees it; its
+   DiagnosticReport lacks the R5 `composition` extension the EU profile
+   requires; and its Observations carry no `category`, so the validator's
+   laboratory filter never picks them: the 12 lab values are not tested at all.
+6. **One rule not traced yet.** `kds-condition-de` reports
+   `Condition.recordedDate` as missing on openFHIR's Conditions, but not on
+   the hub's own, which have none either and pass. Why is not traced yet.
+
+What follows for the graph: `MAPS_TO` stays `validated: false` for both
+templates, now because the validation ran and failed (see
+[`register-openehr-templates.cypher`](../../neo4j/register-openehr-templates.cypher)).
+Causes 1, 2 and 3 are in the mapping engine or the FHIRconnect mappings and
+belong upstream; 4 and 5 need an EPS template with a medication section and
+an EEHRxF lab mapping set, the gaps A2 already named.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
-  neither (A3 finding 6); A5, EEHRxF out of the CDR, decides.
+  neither (A3 finding 6).
+- The rest of A5: the patient summary export for Art. 7 (#718), the EU Health
+  Data API design note, the access log (Art. 9) and the opt-out black-box
+  test.
 
 - Path 2 (Eos to OMOP): waits on the vocabulary subset (ADR-116 decision 9).
 - A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).

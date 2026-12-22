@@ -223,7 +223,7 @@
   "Published by {publisher}": "Uitgegeven door {publisher}",
   "EEHRxF counterpart: {name}": "EEHRxF-tegenhanger: {name}",
   "No EEHRxF counterpart": "Geen EEHRxF-tegenhanger",
-  "Sources: four sets of synthetic or fictional data, listed under What we validated.": "Bronnen: vier sets synthetische of fictieve gegevens, vermeld onder Wat we hebben gevalideerd.",
+  "Sources: synthetic or fictional data only, each set listed under What we validated.": "Bronnen: alleen synthetische of fictieve gegevens, elke set vermeld onder Wat we hebben gevalideerd.",
   "What we validated": "Wat we hebben gevalideerd",
   "All data checked here is synthetic or fictional: no real patient's data is validated or published. Open View resources on any profile to see each resource with its errors and warnings.": "Alle hier gecontroleerde gegevens zijn synthetisch of fictief: er worden geen gegevens van echte patiënten gevalideerd of gepubliceerd. Open Resources bekijken bij een profiel om elke resource met zijn fouten en waarschuwingen te zien.",
   "View resources": "Resources bekijken",
@@ -243,5 +243,6 @@
   "No resources match the filter": "Geen resources voldoen aan het filter",
   "Reference example: {passed}/{tested} pass, not counted": "Referentievoorbeeld: {passed}/{tested} geslaagd, niet meegeteld",
   "A fictional reference example, validated but never counted in coverage": "Een fictief referentievoorbeeld, gevalideerd maar nooit meegeteld in de dekking",
+  "From the optional openEHR overlay, validated but never counted in coverage": "Uit de optionele openEHR-overlay, gevalideerd maar nooit meegeteld in de dekking",
   "not counted": "niet meegeteld"
 }

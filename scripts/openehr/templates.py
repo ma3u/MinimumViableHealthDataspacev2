@@ -15,8 +15,9 @@ neo4j/register-openehr-templates.cypher:
 - (:OpenEhrTemplate {templateId, version, ...}) per template, L2.
 - (:OpenEhrTemplate)-[:MAPS_TO {mappingFile, mappingVersion, ...}]->(:EEHRxFProfile)
   for the EEHRxF profile its mapping is meant to serve. The mapping's own
-  target profile (IPS, MII) is on the relationship, and `validated` stays
-  false until the EEHRxF validation of #1386 A5 has run on its output.
+  target profile (IPS, MII) is on the relationship. `validated` is false:
+  #1386 A5 ran the EEHRxF validation on openFHIR's output (source `openehr`
+  in scripts/eehrxf/validation-report.json) and no resource passes.
 - (:OpenEhrTemplate)-[:BINDS]->(:CodeMapping) per term binding in the
   template's archetypes: an archetype's local code (at-code) bound to a SNOMED
   CT or LOINC code, as a versioned mapping (ADR-103) with TO_CODE to the
@@ -212,7 +213,8 @@ def cypher(found_templates: list[dict], found_contexts: list[dict]) -> str:
         "//",
         "// MAPS_TO names the EEHRxF profile a template's mapping is meant to serve;",
         "// mappingProfileUrl is the profile the mapping actually writes, and",
-        "// validated stays false until #1386 A5 validates the output.",
+        "// validated is false: #1386 A5 found that none of openFHIR's output passes",
+        "// its EEHRxF profile (scripts/eehrxf/validation-report.json, source openehr).",
         "//",
         "// Run after: init-schema.cypher, register-eehrxf-profiles.cypher. Idempotent.",
         "// ============================================================",

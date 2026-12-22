@@ -311,6 +311,27 @@ class ReferenceExamples(unittest.TestCase):
         self.assertEqual(rc, 0, "run python3 scripts/eehrxf/reference_examples.py")
 
 
+class OpenEhrSource(unittest.TestCase):
+    """#1386 A5: openFHIR's FHIR for the openEHR compositions is a source of its own."""
+
+    def test_every_composition_has_its_bundle_and_entries(self):
+        source = validate.collect_sources()["openehr"]
+        paths = sorted((validate.ROOT / validate.OPENEHR_DIR).glob("*.json"))
+        self.assertEqual(len(paths), 9, "run python3 scripts/openehr/roundtrip.py against the overlay")
+        self.assertEqual(source["files"], [str(p.relative_to(validate.ROOT)) for p in paths])
+        bundles = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+        self.assertEqual(len(source["resources"]), sum(1 + len(b["entry"]) for b in bundles))
+
+    def test_one_sample_per_hub_document(self):
+        documents = {p.name for p in (validate.ROOT / validate.DOCUMENTS_DIR).glob("*.json") if p.name != "graph-rows.json"}
+        samples = {p.name for p in (validate.ROOT / validate.OPENEHR_DIR).glob("*.json")}
+        self.assertEqual(samples, documents)
+
+    def test_every_source_is_described_for_the_page(self):
+        described = set(validate.load_config()["sources"]) - {"$comment"}
+        self.assertEqual(described, set(validate.collect_sources()))
+
+
 class FacadeSource(unittest.TestCase):
     """#1144: what the neo4j-proxy FHIR facade serves is a source of its own."""
 

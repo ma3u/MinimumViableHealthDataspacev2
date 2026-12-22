@@ -166,5 +166,52 @@ class Mask(unittest.TestCase):
         json.dumps(roundtrip.mask({"a": [1, None, "x"]}, self.SINCE))
 
 
+
+class Sample(unittest.TestCase):
+    """What openFHIR returns is made the same on every run (as_sample)."""
+
+    since = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)
+    source = {
+        "resourceType": "Bundle",
+        "timestamp": "2026-03-01T09:00:00+01:00",
+        "entry": [
+            {"resource": {"resourceType": "Composition", "date": "2026-03-01T09:00:00+01:00"}},
+            {"resource": {"resourceType": "Observation", "identifier": [{"value": "0f8fad5b-d9cb-469f-a165-70867728950e"}]}},
+        ],
+    }
+
+    def result(self, a: str, b: str) -> dict:
+        return {
+            "resourceType": "Bundle",
+            "timestamp": "2026-12-22T12:30:01Z",
+            "entry": [
+                {"fullUrl": f"urn:uuid:{a}", "resource": {"resourceType": "Composition", "date": "2026-12-22T12:30:01Z",
+                 "section": [{"entry": [{"reference": f"urn:uuid:{b}"}]}]}},
+                {"fullUrl": f"urn:uuid:{b}", "resource": {"resourceType": "Observation",
+                 "identifier": [{"value": "0f8fad5b-d9cb-469f-a165-70867728950e"}], "effectiveDateTime": "2025-05-01"}},
+            ],
+        }
+
+    def test_two_runs_give_the_same_sample(self):
+        one = roundtrip.as_sample(self.result("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"), self.source, self.since)
+        two = roundtrip.as_sample(self.result("33333333-3333-4333-8333-333333333333", "44444444-4444-4444-8444-444444444444"), self.source, self.since)
+        self.assertEqual(one, two)
+
+    def test_references_still_point_at_their_entry(self):
+        out = roundtrip.as_sample(self.result("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"), self.source, self.since)
+        self.assertEqual(out["entry"][0]["resource"]["section"][0]["entry"][0]["reference"], out["entry"][1]["fullUrl"])
+        self.assertEqual(out["entry"][0]["fullUrl"], "urn:uuid:00000000-0000-4000-8000-000000000001")
+
+    def test_run_times_become_the_document_date_and_others_stay(self):
+        out = roundtrip.as_sample(self.result("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"), self.source, self.since)
+        self.assertEqual(out["timestamp"], "2026-03-01T09:00:00+01:00")
+        self.assertEqual(out["entry"][0]["resource"]["date"], "2026-03-01T09:00:00+01:00")
+        self.assertEqual(out["entry"][1]["resource"]["effectiveDateTime"], "2025-05-01")
+
+    def test_a_uuid_the_source_carries_is_kept(self):
+        out = roundtrip.as_sample(self.result("11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"), self.source, self.since)
+        self.assertEqual(out["entry"][1]["resource"]["identifier"][0]["value"], "0f8fad5b-d9cb-469f-a165-70867728950e")
+
+
 if __name__ == "__main__":
     unittest.main()

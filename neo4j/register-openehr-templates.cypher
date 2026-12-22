@@ -14,7 +14,8 @@
 //
 // MAPS_TO names the EEHRxF profile a template's mapping is meant to serve;
 // mappingProfileUrl is the profile the mapping actually writes, and
-// validated stays false until #1386 A5 validates the output.
+// validated is false: #1386 A5 found that none of openFHIR's output passes
+// its EEHRxF profile (scripts/eehrxf/validation-report.json, source openehr).
 //
 // Run after: init-schema.cypher, register-eehrxf-profiles.cypher. Idempotent.
 // ============================================================

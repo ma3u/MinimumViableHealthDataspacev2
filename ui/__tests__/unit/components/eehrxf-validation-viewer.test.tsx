@@ -81,12 +81,13 @@ describe("the viewer files", () => {
       const p: ViewerProfile = JSON.parse(
         readFileSync(path.join(DIR, f), "utf8"),
       );
-      // Reference examples are shown but never counted.
+      // Reference examples and the optional openEHR source (#1386 A5) are
+      // shown but never counted.
       const counted = p.resources.filter((r) => r.counted !== false);
       expect(counted.length, f).toBe(p.tested);
       expect(counted.filter((r) => r.passed).length, f).toBe(p.passed);
       for (const r of p.resources.filter((x) => x.counted === false)) {
-        expect(r.source, f).toBe("reference");
+        expect(["reference", "openehr"], f).toContain(r.source);
       }
       for (const r of p.resources) {
         expect(r.resource.meta, f).toMatchObject({ profile: [p.canonical] });
@@ -154,5 +155,43 @@ describe("<ValidationViewer>", () => {
     expect(issues).toHaveTextContent("dom-6");
     expect(screen.getByText("1 errors")).toBeInTheDocument();
     expect(screen.getByText("1 warnings")).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "reference",
+      "A fictional reference example, validated but never counted in coverage",
+    ],
+    [
+      "openehr",
+      "From the optional openEHR overlay, validated but never counted in coverage",
+    ],
+  ])("says why a %s resource is not counted", async (source, note) => {
+    const profile: ViewerProfile = {
+      profileId: "condition-eu-core",
+      name: "Condition (EU core)",
+      canonical:
+        "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core",
+      igPackage: "hl7.fhir.eu.base#2.0.1",
+      tested: 0,
+      passed: 0,
+      resources: [
+        {
+          source,
+          origin: "P1-patient-summary.json#entry[1]",
+          passed: false,
+          counted: false,
+          issues: [],
+          resource: { resourceType: "Condition" },
+        },
+      ],
+    };
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify(profile), { status: 200 }),
+    );
+    render(
+      <ValidationViewer profileId="condition-eu-core" onClose={() => {}} />,
+    );
+    await waitFor(() => expect(screen.getByText(note)).toBeInTheDocument());
   });
 });
