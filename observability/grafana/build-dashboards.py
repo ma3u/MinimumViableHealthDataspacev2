@@ -575,7 +575,7 @@ AUDITOR_GUIDE = """### How to audit this trail, step by step
 2. **Check integrity.** Both chains must read **INTACT**: the proxy recomputes every hash from the first record on every refresh. **BROKEN** means a record was changed, removed or reordered; stop and escalate. Copy both **chain heads** (record count and hash) into your report: at the next audit each chain must still hold that head at the same record number.
 3. **Check completeness.** *Audit writes failed* must be 0, or explained. Each one is a request that was refused because its record could not be written: not a gap in the evidence, but an outage to account for.
 4. **Queries** (*Query records*). One row per natural-language or federated query: who asked (*Parties*), when, and the outcome. The question and the generated Cypher are kept only as SHA-256, so no record holds health data. *Refused* means a guard stopped the query (re-identification risk, ODRL prohibition, k-anonymity); read the reason.
-5. **Contracts and transfers** (*Contract and transfer records*, and the dashboard *EDC contracts and transfers*). Follow each negotiation from *requested* to *finalized* and each transfer from *requested* to *completed*. A transfer of health data for secondary use must name its contract agreement and its data permit (*Agreement, asset, permit*). A transfer refused for want of a permit is the gate working (Art. 61(1)). Every *terminated* or *failed* row carries the connector's reason.
+5. **Contracts and transfers** (*Contract and transfer records*, and the dashboard *EDC contracts and transfers*). Follow each negotiation from *requested* to *finalized* and each transfer from *requested* to *started*; only a push transfer goes on to *completed*, a pull stays *started* until the consumer ends it. A transfer of health data for secondary use must name its contract agreement and its data permit (*Agreement, asset, permit*). A transfer refused for want of a permit is the gate working (Art. 61(1)). Every *terminated* or *failed* row carries the connector's reason.
 6. **Re-verify outside this dashboard.** `scripts/verify-audit-chain.sh` reads Neo4j directly and recomputes the chain. The raw records are FHIR `AuditEvent`s at `/audit/chains/query/events` and `/audit/chains/dsp/events` on the proxy.
 7. **Write down** the period, both chain heads, the counts, every refusal and failed write with its reason, and any record marked *Demo* (demonstration traffic, not real use). A record with a *Load test run* was written by a k6 run against the hub (synthetic traffic, #571): count it apart, it is not a data user's access.
 
@@ -585,7 +585,9 @@ AUDITOR_GUIDE = """### How to audit this trail, step by step
 EDC_INTRO = ("**What this shows:** every DSP contract negotiation and data transfer, counted from the `dsp` hash "
              "chain. The hub writes a record when it asks the connector (*requested*) or refuses a transfer for want "
              "of a data permit; the connector's callbacks write every later state (*agreed*, *finalized*, *started*, "
-             "*completed*, *terminated*). **Empty?** Nothing was negotiated in the time range: widen it, or see "
+             "*completed*, *terminated*). **Completed at 0?** The hub's transfers are pulls: a pull stays *started* "
+             "until the consumer completes or terminates it, and only an import into a workspace ends one, so "
+             "*Started* counts the pulls that gave access; *Completed* counts pushes. **Empty?** Nothing was negotiated in the time range: widen it, or see "
              "*Newest record*. A negotiation that was started but never shows up points to the connector: see "
              "*Connector services* at the bottom. **Refused?** A transfer no data permit covers is refused "
              "(Art. 61(1)) and recorded. The k6 contract journey asks for one on purpose, one time in four: those "
@@ -711,8 +713,11 @@ def edc_dsp(azure=False):
         row(ids, "Data transfers", 12),
         chain_stat(ids, "Requested", "dsp", "transfer-process.requested", 0, 13),
         chain_stat(ids, "Started", "dsp", "transfer-process.started", 4, 13),
-        chain_stat(ids, "Completed", "dsp", "transfer-process.completed", 8, 13,
-                   thresholds={"mode": "absolute", "steps": [{"color": "green", "value": None}]}),
+        chain_stat(ids, "Completed (push)", "dsp", "transfer-process.completed", 8, 13,
+                   thresholds={"mode": "absolute", "steps": [{"color": "green", "value": None}]},
+                   description="Push transfers the data plane finished. A pull stays started until the consumer "
+                               "completes or terminates it, and the hub's pulls are ended only by an import into "
+                               "a workspace, so 0 here with many started transfers is normal."),
         chain_stat(ids, "Refused (no data permit)", "dsp", "transfer-process.refused", 12, 13,
                    thresholds=WARN_ON_ANY, description="Art. 61(1): no access without a data permit (Art. 68)."),
         chain_stat(ids, "Terminated or failed", "dsp", "transfer-process.(terminated|failed)", 16, 13,
