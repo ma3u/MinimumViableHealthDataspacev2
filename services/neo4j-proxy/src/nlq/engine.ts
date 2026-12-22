@@ -942,10 +942,29 @@ export { revealsPatientIdentity } from "@health-dataspace/query-rules";
  * Tier 2 in the NLQ resolution chain (between template and GraphRAG).
  * Searches clinical_search, catalog_search, and ontology_search indexes.
  */
+/**
+ * Words that name the dataspace and governance layer: contracts, permits,
+ * approvals, policies, participants and what they offer. No fulltext index
+ * holds that layer (clinical_search, catalog_search and ontology_search hold
+ * clinical displays, dataset titles and codes), so a fuzzy match answers with
+ * something else entirely: "contracts~1" is "Contact dermatitis", and
+ * "Which contracts govern which offerings, and who consumes each one?" came
+ * back as a list of skin conditions before the LLM was asked. A question
+ * that names this layer skips fulltext and goes on to GraphRAG and the LLM,
+ * which read the schema.
+ */
+const GOVERNANCE_TERM =
+  /\b(?:contracts?|agreements?|approvals?|permits?|consumers?|consum(?:e|es|ed|ing)|negotiations?|negotiat(?:e|es|ed|ing)|transfers?|polic(?:y|ies)|odrl|hdabs?|access bod(?:y|ies)|participants?|offerings?|data ?products?|access applications?|connectors?|dataspaces?)\b/i;
+
+export function asksAboutGovernance(question: string): boolean {
+  return GOVERNANCE_TERM.test(question);
+}
+
 export async function fulltextSearch(
   question: string,
 ): Promise<{ cypher: string; params: Record<string, any> } | null> {
   if (!driver) return null;
+  if (asksAboutGovernance(question)) return null;
 
   const session = driver.session({ database: "neo4j" });
   try {
