@@ -62,24 +62,38 @@ curl -s http://localhost:8102/bootstrap                            # what it loa
 curl -s -X POST http://localhost:8103/person
 ```
 
+The round trip (#1386 A2) sends the hub's EEHRxF documents through openFHIR
+into EHRbase and back, and writes what survived to
+[`scripts/openehr/report/roundtrip.md`](../../scripts/openehr/report/roundtrip.md):
+
+```bash
+python3 scripts/openehr/roundtrip.py                                   # about 20 s
+python3 -m unittest discover -s scripts/openehr -p "test_*.py" -v      # no network
+```
+
 ## Folders
 
-| Folder                         | Mounted into                                | Holds                                               |
-| ------------------------------ | ------------------------------------------- | --------------------------------------------------- |
-| [`templates/`](templates/)     | openFHIR, `/app/bootstrap/templates`        | openEHR operational templates, `*.opt`              |
-| [`fhirconnect/`](fhirconnect/) | openFHIR, `/app/bootstrap/fhirconnect`      | FHIRconnect mappings, `*.yaml` and `*.context.yaml` |
-| [`omocl/`](omocl/)             | not yet (see below)                         | OMOCL mappings for Eos                              |
-| [`ehrbase-db/`](ehrbase-db/)   | `ehrbase-db`, `/docker-entrypoint-initdb.d` | EHRbase's createdb script                           |
-| [`eos/`](eos/)                 | build context                               | the Eos and OMOP database images                    |
+| Folder                         | Mounted into                                | Holds                                                                       |
+| ------------------------------ | ------------------------------------------- | --------------------------------------------------------------------------- |
+| [`templates/`](templates/)     | openFHIR, `/app/bootstrap/templates`        | openEHR operational templates, `*.opt`                                      |
+| [`fhirconnect/`](fhirconnect/) | openFHIR, `/app/bootstrap/fhirconnect`      | FHIRconnect mappings, `*.yml`/`*.yaml` and `*.context.yml`/`*.context.yaml` |
+| [`omocl/`](omocl/)             | not yet (see below)                         | OMOCL mappings for Eos                                                      |
+| [`ehrbase-db/`](ehrbase-db/)   | `ehrbase-db`, `/docker-entrypoint-initdb.d` | EHRbase's createdb script                                                   |
+| [`eos/`](eos/)                 | build context                               | the Eos and OMOP database images                                            |
 
-Templates and mappings arrive with #1386 A2 (the freshEHR/Nictiz EHDS set).
-openFHIR loads them at start and on `POST /$bootstrap`.
+openFHIR loads templates and mappings at start and on `POST /$bootstrap`.
+The ones here are openFHIR 3.0.8's own test sets, byte for byte: the European
+Patient Summary (EPS) and the MII KDS lab report. Their sources, checksum and
+licences are in [`fhirconnect/README.md`](fhirconnect/README.md) and
+[`templates/README.md`](templates/README.md).
 
 ## What A1 found
 
-1. **openFHIR loads `.yaml`, not `.yml`.** Its bootstrap takes files ending in
-   `.yaml`, `context.yaml` or `.opt` and logs every other file as skipped. The
-   FHIRconnect mappings must be `*.yaml` (#1386 A1 said `*.yml`).
+1. ~~openFHIR loads `.yaml`, not `.yml`.~~ **Wrong, corrected in A2.**
+   openFHIR 3.0.8 loads both
+   ([`BootstrapService.classify`](https://github.com/openFHIR/openfhir/blob/3.0.8/core/src/main/java/com/syntaric/openfhir/bootstrap/BootstrapService.java#L196-L207)).
+   Only its log line for a skipped file names `.yaml` alone, and A1 took
+   that line for the rule. The EPS set here is all `.yml` and loads.
 2. **Eos reads every file in its mapping folders as a mapping.** It walks
    `mapping_conf/medical_data` and `person_data` on disk, with no filter on
    the file name, so an empty folder or a README there would break it. Eos
@@ -111,8 +125,67 @@ openFHIR loads them at start and on `POST /$bootstrap`.
    on the stack's `postgres:17.7-alpine`, so the overlay uses that: one
    Postgres image to patch and scan.
 
+## What A2 found
+
+The round trip ran on 2026-12-22 against the nine EEHRxF documents the hub
+publishes (`scripts/eehrxf/samples/documents`, six patient summaries and
+three lab reports). Each went into an EHR of its patient (subject namespace
+`alpha-klinik-berlin`, the hub's record id as subject id) and all nine came
+back as FHIR. The details are in
+[`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
+
+1. **No patient summary is accepted as the hub writes it.** An empty
+   section's `emptyReason` carries a code (`unavailable`) and no text. The EPS
+   mapping turns it into `EVALUATION.absence.v2` from `emptyReason.text`
+   alone, so the mandatory absence statement is missing, and the template
+   allows one fixed text per section (`No information about allergies`, ...).
+   openFHIR returns the composition anyway; EHRbase refuses it with 422. The
+   FHIR is valid. The round trip records the refusal and sends the document
+   again with that fixed text (`adapt()`); the mapping should derive it from
+   the code.
+2. **The EPS template has four of the summary's sections.** Allergies,
+   problems, procedures and medical devices. The hub's medication summary
+   (27 MedicationStatement and MedicationRequest) and immunizations (12) do
+   not reach openEHR at all, and the medication summary is a required EPS
+   section.
+3. **Identifiers do not survive.** The hub's graph node, record and
+   document identifiers are gone after the round trip on every resource
+   type; only the lab report's filler id keeps its value, without its system.
+   Path 1 of A3 cannot find its L3 node again by identifier; it has to match
+   by patient, code and date.
+4. **Lab results lose their context.** Through `KDS_Laborbericht`, every
+   Observation came back with value, code and unit, and without
+   `effectiveDateTime`, `referenceRange`, `category` and `performer`; the
+   DiagnosticReport's `issued` became the time of the results. The hub's lab
+   reports are HL7 Europe lab documents; KDS maps the MII profile, so part of
+   this is the profile difference.
+5. **The EEHRxF lab set is no baseline yet.** The FHIRconnect library's
+   `projects/org.openehr/EEHRxF/lab` (commit
+   [`2ba7cf5`](https://github.com/SevKohler/FHIRconnect-mapping-lib/tree/2ba7cf5dc9c37d135e06571ae0a8e58b702b3471/projects/org.openehr/EEHRxF/lab/bundle)),
+   tried in a throwaway openFHIR: `lab_composition.yml` is commented out
+   from its first line, so it fails to load, and the rest maps one analyte
+   per report (1 of 5 for the hub's P1, 1 of 8 for the library's own
+   example). KDS stays the lab set, as #1386 planned.
+6. **One openFHIR holds one model mapper per name.** EPS and KDS both name
+   `ACTION.procedure.v1`, `EVALUATION.problem_diagnosis.v1`,
+   `CLUSTER.problem_qualifier.v2` and `CLUSTER.anatomical_location.v1`, with
+   different content; whichever loads second fails. Here only the five KDS
+   models the lab report needs are loaded. More sets will need tenants or one
+   naming scheme across mapping projects.
+7. **No set exists for the hospital discharge report**, neither in openFHIR's
+   tests nor in the library. The third template #1386 A2 planned waits for
+   one (an upstream contribution, #1386 Part B).
+8. **Dates gain a time and the document its run time.** `2002-07-01` comes
+   back as `2002-07-01T00:00:00`; the EPS composition's start time and the
+   FHIR `Composition.date` become the time of the conversion, and its author
+   `openFHIR`. `roundtrip.py` masks those run times so the report is the same
+   on every run.
+
+openEHR keeps demographics outside the composition, so Patient, Organization
+and Provenance do not come back by design; the report lists them as lost all
+the same.
+
 ## Not yet
 
-- Templates, mappings and synthetic compositions (A2).
 - Both paths into the graph and the comparison report (A3).
 - A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).

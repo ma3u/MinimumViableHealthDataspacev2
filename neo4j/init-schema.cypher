@@ -290,6 +290,9 @@ CREATE CONSTRAINT query_audit_event_id IF NOT EXISTS FOR (qa:QueryAuditEvent) RE
 CREATE CONSTRAINT audit_event_id IF NOT EXISTS FOR (e:AuditEvent) REQUIRE e.id IS UNIQUE;
 CREATE CONSTRAINT audit_chain_id IF NOT EXISTS FOR (c:AuditChain) REQUIRE c.id IS UNIQUE;
 CREATE INDEX audit_event_chain_seq IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.seq);
+// The dashboards count a chain by time range (GET /audit/chains/:chain/stats);
+// the proxy also creates this index itself (audit-chain.ts, STATS_INDEX).
+CREATE INDEX audit_event_chain_recorded IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.recorded);
 
 // A phone the patient connected with the Klarbefund app (#473, ADR-049):
 // (:Patient)-[:HAS_APP_CONNECTION]->(:AppConnection {deviceId, username,
