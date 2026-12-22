@@ -1,0 +1,66 @@
+{
+  "observed": {
+    "versionsInCdr": 9,
+    "commitsAppended": 9,
+    "secondCopyAppended": 0,
+    "compositionsRead": 9,
+    "readsAppended": 9,
+    "chainVerified": true,
+    "chainCheck": "audit chain \"record\": intact, 18 record(s)",
+    "probes": 46,
+    "leaks": []
+  },
+  "perPerson": {
+    "9fcadfa3-8101-830a-b36f-0c0f274143d4": {
+      "cdr-commit": 1,
+      "cdr-read": 1
+    },
+    "P1": {
+      "cdr-commit": 2,
+      "cdr-read": 2
+    },
+    "P2": {
+      "cdr-commit": 2,
+      "cdr-read": 2
+    },
+    "fhir-pat-1002": {
+      "cdr-commit": 1,
+      "cdr-read": 1
+    },
+    "patient-2000": {
+      "cdr-commit": 1,
+      "cdr-read": 1
+    },
+    "sandbox-demo": {
+      "cdr-commit": 2,
+      "cdr-read": 2
+    }
+  },
+  "verdicts": [
+    {
+      "check": "Every version in the CDR is on the chain as a cdr-commit",
+      "passed": true,
+      "observed": "9 appended, 9 versions in the CDR"
+    },
+    {
+      "check": "Copying again appends nothing",
+      "passed": true,
+      "observed": "0 appended by the second copy"
+    },
+    {
+      "check": "Every read of path 1 is on the chain as a cdr-read",
+      "passed": true,
+      "observed": "9 appended, 9 compositions read"
+    },
+    {
+      "check": "The record chain verifies",
+      "passed": true,
+      "observed": "audit chain \"record\": intact, 18 record(s)"
+    },
+    {
+      "check": "No name or clinical value is on the chain",
+      "passed": true,
+      "observed": "none of 46 names and values found"
+    }
+  ]
+}

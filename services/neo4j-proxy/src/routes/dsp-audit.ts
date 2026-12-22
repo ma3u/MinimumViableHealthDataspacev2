@@ -272,6 +272,12 @@ app.get(
  * actorId, actorRole, documentId?, documentType?, reason?}. 201 with the
  * record's seq and hash once committed; 503 when it could not be written, and
  * the hub then does not write (fail closed). Same token rule as /audit/dsp.
+ *
+ * From an openEHR CDR (#1386 A5): {event: "cdr-commit", ..., documentId,
+ * documentType?, occurred, changeType, sourceSystem?}, a commit copied from
+ * the CDR's own audit, once per version; and {event: "cdr-read", ...,
+ * documentId, occurred, sourceSystem?}, the hub reading a composition, which
+ * path 1 records before it reads.
  */
 app.post("/audit/record", auditLimiter, async (req: Request, res: Response) => {
   if (!authorised(req)) {

@@ -108,6 +108,17 @@ neo4j-proxy started against it, and writes
 python3 scripts/openehr/optout.py                                      # about 30 s
 ```
 
+The Art. 9 access log (#1386 A5) runs the same way and writes
+[`scripts/openehr/report/access-log.md`](../../scripts/openehr/report/access-log.md).
+Against a hub, `copy` appends the CDR's commits to each person's record chain
+and `path1.py load --audit-proxy` records every read before it reads:
+
+```bash
+python3 scripts/openehr/access_log.py check                            # throwaway Neo4j, about 30 s
+python3 scripts/openehr/access_log.py copy --proxy http://localhost:9090
+python3 scripts/openehr/path1.py load --audit-proxy http://localhost:9090
+```
+
 The templates and their term bindings (#1386 A4) are generated from the
 `.opt` files and the FHIRconnect context mappings into
 `neo4j/register-openehr-templates.cypher`; path 1 loads that file before its
@@ -374,6 +385,24 @@ patient. On the CDR, EHRbase 2.40.0 does not apply openEHR's own
 by AQL and served. So the hub's opt-out record is what keeps a person out;
 the CDR's flag is advice for the query writer.
 
+**Art. 9 has the writes from the CDR, and the hub's reads, not anyone
+else's reads** ([`access-log.md`](../../scripts/openehr/report/access-log.md)).
+EHRbase keeps an `AUDIT_DETAILS` for every composition version: who committed
+it, when, at which system, and whether it created, changed or deleted it.
+`access_log.py` copies each one onto the person's hash-chained record chain
+(ADR-045) as a FHIR `AuditEvent` `cdr-commit`, keyed on the version uid, so a
+second copy appends nothing: 9 versions, 9 events, then 0. Path 1 records a
+`cdr-read` before it reads each composition and stops if it cannot (fail
+closed): 9 reads, 9 events. The chain verifies, and none of 46 names, codes,
+displays and values of the imported records is on it. What EHRbase 2.40.0
+does not keep is a read: its REST API and AQL serve a composition without a
+trace. The REST layer gathers each request's ids for an audit plugin
+(`RequestAwareAuditResultMapHolder`), but the open-source build ships no plugin
+that logs them. So an Art. 9 log built from the CDR shows who wrote, and
+only the hub's own reads; anyone reading the CDR directly is invisible. That
+is the gap #1386 says to report to EHRbase with a failing test, after
+Matthias's go.
+
 What follows for the graph: `MAPS_TO` stays `validated: false` for both
 templates, now because the validation ran and failed (see
 [`register-openehr-templates.cypher`](../../neo4j/register-openehr-templates.cypher)).
@@ -385,8 +414,10 @@ an EEHRxF lab mapping set, the gaps A2 already named.
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
   neither (A3 finding 6).
-- The rest of A5: the patient summary export for Art. 7 (#718) and the
-  access log (Art. 9). The EU Health Data API design note is in
+- The rest of A5: the patient summary export for Art. 7 (#718), and testing
+  the `EHR_ACCESS` directive model in FerroEHR against the Art. 8 restriction
+  flow (#1120), which waits on the licence question to its author. The EU
+  Health Data API design note is in
   [`issue-1386-openehr-source.md`](../../docs/planning/current/issue-1386-openehr-source.md#design-note-the-eu-health-data-api-over-an-openehr-holder-a5).
 
 - Path 2 (Eos to OMOP): waits on the vocabulary subset (ADR-116 decision 9).
