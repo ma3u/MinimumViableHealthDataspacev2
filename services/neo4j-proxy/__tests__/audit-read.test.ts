@@ -13,9 +13,10 @@
  * (ADR-045 plane 2, #418): chain verification, and the newest records
  * summarised without any question text.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   chainEvent,
+  CHECK_MAX_AGE_MS,
   resetSharedReads,
   GENESIS_HASH,
   buildQueryAuditEvent,
@@ -178,6 +179,77 @@ describe("GET /audit/chains/:chain/verify", () => {
     graphHolds(stored(chainOf([transfer], "dsp")));
     const res = await request.get("/audit/chains/dsp/verify");
     expect(res.body).toMatchObject({ ok: true, count: 1 });
+  });
+
+  // 2026-12-22: 54,467 records took longer than Grafana waits, so the tile said
+  // "not read" on every refresh.
+  describe("while a new check runs", () => {
+    const verify = () => request.get("/audit/chains/dsp/verify");
+    /** Neo4j whose read ends only when told to. */
+    function slowGraph(records: Record<string, unknown>[], failWith?: Error) {
+      let finish = () => {};
+      const gate = new Promise<void>((r) => (finish = r));
+      const run = vi.fn(() => ({
+        async *[Symbol.asyncIterator]() {
+          await gate;
+          if (failWith) throw failWith;
+          for (const r of records) yield { get: (k: string) => r[k] };
+        },
+      }));
+      const session = () => ({ run, close: async () => {} });
+      setDriver({ session } as unknown as Parameters<typeof setDriver>[0]);
+      return {
+        run,
+        finish: () => (finish(), new Promise((r) => setTimeout(r, 20))),
+      };
+    }
+    const at = (ms: number) =>
+      vi.spyOn(Date, "now").mockReturnValue(START + ms);
+    const START = Date.now();
+    const events = chainOf([transfer, transfer, transfer], "dsp");
+    beforeEach(async () => {
+      graphHolds(stored(events.slice(0, 2)));
+      expect((await verify()).body).toMatchObject({ ok: true, count: 2 });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it("answers with the last finished one, then with the new one", async () => {
+      at(5 * 60_000);
+      const { run, finish } = slowGraph(stored(events));
+      expect((await verify()).body).toMatchObject({ ok: true, count: 2 });
+      expect(run).toHaveBeenCalledTimes(1);
+      await finish();
+      expect((await verify()).body).toMatchObject({ ok: true, count: 3 });
+      expect(run).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports an altered record once the new check has found it", async () => {
+      at(5 * 60_000);
+      const altered = [
+        { ...events[0], resource: { ...transfer, outcome: "8" } },
+      ];
+      const { finish } = slowGraph(stored(altered));
+      await verify();
+      await finish();
+      expect((await verify()).body).toMatchObject({ ok: false, seq: 1 });
+    });
+
+    it("does not answer with one older than 15 minutes", async () => {
+      at(CHECK_MAX_AGE_MS + 1000);
+      const { finish } = slowGraph(stored(events));
+      const waiting = verify().then((r) => r.body);
+      await new Promise((r) => setTimeout(r, 50));
+      await finish();
+      expect(await waiting).toMatchObject({ ok: true, count: 3 });
+    });
+
+    it("stops saying INTACT when the new check cannot read the chain", async () => {
+      at(5 * 60_000);
+      const { finish } = slowGraph([], new Error("ServiceUnavailable"));
+      expect((await verify()).status).toBe(200);
+      await finish();
+      expect((await verify()).status).toBe(503);
+    });
   });
 });
 
