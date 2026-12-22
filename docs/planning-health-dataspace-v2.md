@@ -32,7 +32,7 @@ Article numbers are the adopted ones; what the hub implements per article is in
 **Principle.** Build only toward the specifications that carry the EHDS from
 2027 on: the EUDI Wallet (Implementing Regulation 2026/2099, OpenID4VP 1.0,
 HAIP 1.0, SD-JWT VC), the European Business Wallet, DSP 2025-1 and DCP 1.0,
-HealthDCAT-AP Release 8 (2026/2098), HealthData@EU over eDelivery. Nothing that
+HealthDCAT-AP Release 9 (2026/2098), HealthData@EU over eDelivery. Nothing that
 keeps an older specification alive.
 
 **Priority.** P1: applies 26 March 2027, or unblocks interoperability now. P2:
@@ -115,8 +115,8 @@ SA12). Both wait on the feedback to the Community Preview.
 [#694](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/694) the
 adopted article numbers and the 2026 implementing acts ·
 [#700](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/700)
-HealthDCAT-AP Release 8, valid against the official SHACL shapes
-([ADR-063](ADRs/ADR-063-healthdcat-ap-release-8-and-its-namespace.md)) · the
+HealthDCAT-AP Release 9, valid against the official SHACL shapes
+([ADR-117](ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md)) · the
 Art. 71 opt-out as a record and a label
 ([ADR-062](ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md)) · the
 Simpl-Open position
@@ -130,7 +130,7 @@ the EUDI Wallet sign-in
 A Simpl-Open agent of our own; DOME LEAR credentials as the hub's mechanism (the
 Business Wallet is the target); OpenID4VP drafts before 1.0, Presentation
 Exchange, mdoc-only requests, cleartext wallet responses; HealthDCAT-AP before
-Release 8, DCAT-AP 2; Gaia-X self-descriptions before Innsbruck. Remaining
+Release 9, DCAT-AP 2; Gaia-X self-descriptions before Innsbruck. Remaining
 EHDS items stay in
 [#696](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/696) (opt-out),
 [#697](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/697) (2026 implementing acts),
@@ -380,8 +380,9 @@ Planned without an issue: [BSI C5 production audit](planning/future/issue-4-bsi-
 | [114](ADRs/ADR-114-a-real-world-source-has-the-hubs-own-dataset-type.md)                           | A real-world source's description has the hub's own `dct:type` (`REAL_WORLD_DATA`), since the non-public profile requires one and the EU list has none; E2E validates the catalogue the proxy serves; amends ADR-094 decision 2.1                                                                                                                                                                                                                   | 2026-12-19 | Accepted (2026-12-19)                                                          |
 | [115](ADRs/ADR-115-the-public-names-end-at-our-own-tls-proxy.md)                                   | The four public names end at our own TLS proxy (Caddy as a container group in front of the Container Apps ingress): X25519MLKEM768 or P-384 only, P-384 certificates, moved by DNS one name at a time; the leg to the ingress stays X25519 (#1465)                                                                                                                                                                                                  |
 | [116](ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md)              | openEHR is an optional source, never the store: EHRbase, openFHIR (open-source build) and Eos/OMOCL, two paths into L3 and L4 compared, only the openEHR REST API and AQL, the hub's opt-out filter before every export, an overlay off by default, DSP/DCP optional, FerroBRIDGE a comparison only, a vocabulary subset in CI (#1386)                                                                                                              |
+| [117](ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md)                          | HealthDCAT-AP Release 9 in its official namespace; the custodian's `trustedHealthDataHolder` comes from the Art. 72 designation; the vendored shapes move to Release 9 (#1480)                                                                                                                                                                                                                                                                      |
 
-Numbers taken by open work, so a new ADR starts at **117**: 051 (#475), 113 (#1432). 050
+Numbers taken by open work, so a new ADR starts at **118**: 051 (#475), 113 (#1432). 050
 (#477), 054 (#520) and 055 (#517) are merged.
 
 ADR-045 to ADR-049 accepted on 2026-10-04.

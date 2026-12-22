@@ -24,8 +24,7 @@
 @prefix eli: <http://data.europa.eu/eli/ontology#> .
 @prefix dqv: <http://www.w3.org/ns/dqv#> .
 @prefix dpv: <https://w3id.org/dpv#> .
-#To be changed when the Heathdcat-AP namespace is created
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix csvw: <http://www.w3.org/ns/csvw#> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
 
@@ -41,9 +40,9 @@
 # By importing DCAT-AP range constraints via owl:imports, this file ensures clear distinction between reused and extended constraints, promoting reusability and easing future upgrades.
 # Author : Mohamed CHOUAIECH, DG SANTE
 #-------------------------------------------------------------------------
-<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/range.ttl>
+<https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/range.ttl>
   rdf:type owl:Ontology ;
-  owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/range.ttl> ;
+  owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/range.ttl> ;
   .
   
 :Dataset_Shape

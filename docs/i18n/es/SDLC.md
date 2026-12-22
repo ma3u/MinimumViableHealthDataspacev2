@@ -311,8 +311,8 @@ como máximo:
 3. los docs facts al día, con la fecha de cada página de documentación modificada actualizada
    ([`scripts/gen-docs-facts.py --check`](../.github/workflows/pr-gate.yml#L88));
 4. la colección de API cubre cada ruta ([`scripts/check-bruno-coverage.py`](../.github/workflows/pr-gate.yml#L95));
-5. la conformidad con [HealthDCAT-AP Release 8](../.github/workflows/pr-gate.yml#L102-L107) de los archivos de referencia del catálogo
-   ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) contra las [formas oficiales](https://data.health.europa.eu/healthdcat-ap/releases/release-8/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl));
+5. la conformidad con [HealthDCAT-AP Release 9](../.github/workflows/pr-gate.yml#L102-L107) de los archivos de referencia del catálogo
+   ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) contra las [formas oficiales](https://data.health.europa.eu/healthdcat-ap/releases/release-9/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl));
 6. ningún archivo, exportación ni dependencia sin usar ([`npm run --prefix ui knip`](../.github/workflows/pr-gate.yml#L115));
 7. [gitleaks](../.github/workflows/pr-gate.yml#L123) sobre los commits del PR, ya que el hook local, que solo ve lo preparado, no ve
    nada en CI.

@@ -696,7 +696,7 @@
     "title": "Federated HealthDCAT-AP Catalog",
     "description": "Aggregated HealthDCAT-AP metadata catalog combining dataset descriptions from all EHDS participating data holders for cross-border health data access.",
     "license": "CC-BY-4.0",
-    "conformsTo": "https://healthdcat-ap.github.io/",
+    "conformsTo": "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
     "publisher": "MedReg DE",
     "theme": "Catalog Metadata",
     "datasetType": "MetadataCatalog",

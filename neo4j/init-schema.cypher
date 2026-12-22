@@ -42,7 +42,7 @@ CREATE INDEX transfer_event_retain_until IF NOT EXISTS FOR (te:TransferEvent) ON
 
 // ============================================================
 // Layer 2: HealthDCAT-AP Metadata (W3C HealthDCAT-AP vocabulary)
-// See: https://healthdcat-ap.github.io/
+// See: https://data.health.europa.eu/healthdcat-ap/releases/latest/
 // ============================================================
 CREATE CONSTRAINT catalog_id IF NOT EXISTS FOR (cat:Catalog) REQUIRE cat.catalogId IS UNIQUE;
 CREATE CONSTRAINT dataset_id IF NOT EXISTS FOR (hd:HealthDataset) REQUIRE hd.datasetId IS UNIQUE;
@@ -51,7 +51,7 @@ CREATE CONSTRAINT dataset_id IF NOT EXISTS FOR (hd:HealthDataset) REQUIRE hd.dat
 CREATE CONSTRAINT data_service_id IF NOT EXISTS FOR (ds:DataService) REQUIRE ds.serviceId IS UNIQUE;
 CREATE CONSTRAINT distribution_id IF NOT EXISTS FOR (d:Distribution) REQUIRE d.distributionId IS UNIQUE;
 CREATE CONSTRAINT contact_point_id IF NOT EXISTS FOR (cp:ContactPoint) REQUIRE cp.contactId IS UNIQUE;
-// HealthDCAT-AP Release 8 variables (#700): healthdcatap:hasVariables -> csvw:TableGroup
+// HealthDCAT-AP Release 9 variables (#700): healthdcatap:hasVariables -> csvw:TableGroup
 // (:HealthDataset)-[:HAS_VARIABLES]->(:VariablesTableGroup)-[:HAS_TABLE]->(:VariablesTable)-[:HAS_COLUMN]->(:VariablesColumn)
 CREATE CONSTRAINT variables_table_group_id IF NOT EXISTS FOR (tg:VariablesTableGroup) REQUIRE tg.groupId IS UNIQUE;
 CREATE CONSTRAINT variables_table_id IF NOT EXISTS FOR (tb:VariablesTable) REQUIRE tb.tableId IS UNIQUE;

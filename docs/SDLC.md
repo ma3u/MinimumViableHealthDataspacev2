@@ -314,8 +314,8 @@ origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L71)), which catche
    ([`scripts/gen-docs-facts.py --check`](../.github/workflows/pr-gate.yml#L90));
 4. the unit tests of the FHIR loader's terminology keys, the NeDRex importer, the code mapping seed and the site link checker ([L95-L125](../.github/workflows/pr-gate.yml#L95-L125));
 5. the API collection covers every route ([`scripts/check-bruno-coverage.py`](../.github/workflows/pr-gate.yml#L129));
-6. [HealthDCAT-AP Release 8](../.github/workflows/pr-gate.yml#L136-L147) conformance of the catalogue's golden files
-   ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) against the [official shapes](https://data.health.europa.eu/healthdcat-ap/releases/release-8/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl));
+6. [HealthDCAT-AP Release 9](../.github/workflows/pr-gate.yml#L136-L147) conformance of the catalogue's golden files
+   ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) against the [official shapes](https://data.health.europa.eu/healthdcat-ap/releases/release-9/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl));
 7. no unused files, exports or dependencies ([`npm run --prefix ui knip`](../.github/workflows/pr-gate.yml#L154));
 8. [gitleaks](../.github/workflows/pr-gate.yml#L158) over the PR's commits, since the staged-only local hook sees
    nothing in CI.

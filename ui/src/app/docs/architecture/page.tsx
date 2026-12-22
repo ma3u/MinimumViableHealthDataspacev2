@@ -1032,7 +1032,7 @@ export default function ArchitecturePage() {
                   "https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/",
                 ),
                 hdcat: ext(
-                  "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
+                  "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
                 ),
                 fhir: ext("https://hl7.org/fhir/R4/"),
                 omop: ext("https://ohdsi.github.io/CommonDataModel/cdm54.html"),
@@ -1605,15 +1605,15 @@ export default function ArchitecturePage() {
                         "https://simpl-programme.ec.europa.eu/development/development-status/simpl-open-roadmap-items-q4",
                       ),
                       hdcat: ext(
-                        "https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-8/",
+                        "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
                       ),
                       adr63: ext(
-                        "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-063-healthdcat-ap-release-8-and-its-namespace.md",
+                        "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md",
                       ),
                     }}
                   >
                     {
-                      "<b>DCAT-AP catalogues:</b> Simpl adopts <dcatap>DCAT-AP</dcatap> in <roadmap>Innsbruck</roadmap>, and the hub's <hdcat>HealthDCAT-AP Release 8</hdcat> is its health profile (<adr63>ADR-063</adr63>)"
+                      "<b>DCAT-AP catalogues:</b> Simpl adopts <dcatap>DCAT-AP</dcatap> in <roadmap>Innsbruck</roadmap>, and the hub's <hdcat>HealthDCAT-AP Release 9</hdcat> is its health profile (<adr63>ADR-117</adr63>)"
                     }
                   </T>
                 </li>

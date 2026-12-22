@@ -119,7 +119,7 @@ the local `gitleaks protect --staged` hook has nothing staged to inspect in CI.
 | 3   | Docs facts current        | `gen-docs-facts.py --check` | **Blocks merge** | A changed docs page must move its date                    |
 | 4   | Seed and importer tests   | `unittest`                  | **Blocks merge** | Terminology keys, NeDRex, code mappings, site link check  |
 | 5   | API collection coverage   | `check-bruno-coverage.py`   | **Blocks merge** | Every route has a request that can fail                   |
-| 6   | HealthDCAT-AP Release 8   | pySHACL                     | **Blocks merge** | The catalogue's golden files pass the official shapes     |
+| 6   | HealthDCAT-AP Release 9   | pySHACL                     | **Blocks merge** | The catalogue's golden files pass the official shapes     |
 | 7   | Unused code               | knip                        | **Blocks merge** | No unused files, exports or dependencies                  |
 | 8   | Secret scan on PR commits | gitleaks `detect`           | **Blocks merge** | The staged-only local hook cannot see CI's history        |
 

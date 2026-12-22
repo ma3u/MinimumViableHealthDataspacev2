@@ -337,8 +337,8 @@ plane for all participants, with siglet as the data plane:
   ICD-10 and RxNorm; two secure processing environments behind a query proxy
   with a permit gate, an ODRL 2.2 check per query, a k-anonymity floor of 5
   and a hash-chained audit log kept at least 12 months (Art. 73(1)(e)).
-- **Catalogue:** dataset descriptions in HealthDCAT-AP Release 8, validated in
-  CI with the official SHACL shapes ([ADR-063](ADRs/ADR-063-healthdcat-ap-release-8-and-its-namespace.md)).
+- **Catalogue:** dataset descriptions in HealthDCAT-AP Release 9, validated in
+  CI with the official SHACL shapes ([ADR-117](ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md)).
 - **Access body procedures:** applications, permits and health data requests
   (Art. 67–69), fees with category reductions (Art. 62), enforcement (Art. 63),
   the public register, information page and activity report (Art. 57–59).
@@ -355,7 +355,7 @@ plane for all participants, with siglet as the data plane:
 | Organisation identity      | Inside the agent: Governance Authority x509, mTLS. Outside: DCP. DIDs and VCs in Innsbruck                     | DCP 1.0, `did:web`, IdentityHub and IssuerService; membership, participant, purpose and quality-label credentials; each issuer trusted for its own credential types (#710) | Built and checked for a fictional Governance Authority (#710): trusted for `MembershipCredential` only, a participant admitted on its credential, an unlisted issuer refused (TRUST-6.1 to 6.5). A real authority waits on Hamburg 4.1 (#711) |
 | Person identity            | Keycloak; EU Login and eIDAS login in EHDS2; wallet credentials in Hamburg                                     | EUDI PID over OpenID4VP and HAIP (SD-JWT VC or mdoc), bound to one record, asking only the name (ADR-065)                                                                  | Both sides: healthcare attestations of 2026/2099                                                                                                                                                                                              |
 | Acting for an organisation | Not described                                                                                                  | Not yet                                                                                                                                                                    | DOME uses LEAR credentials; the European Business Wallet is still in negotiation. Neither side has a mandate credential                                                                                                                       |
-| Catalogue                  | XFSC federated catalogue; DCAT-AP as the Innsbruck model; HealthDCAT-AP not named                              | HealthDCAT-AP Release 8 over the DSP catalogue, validated with the official SHACL; federated crawler (ADR-020)                                                             | A HealthDCAT-AP profile for Simpl's DCAT-AP adoption, which 2026/2098 requires for health from 2029                                                                                                                                           |
+| Catalogue                  | XFSC federated catalogue; DCAT-AP as the Innsbruck model; HealthDCAT-AP not named                              | HealthDCAT-AP Release 9 over the DSP catalogue, validated with the official SHACL; federated crawler (ADR-020)                                                             | A HealthDCAT-AP profile for Simpl's DCAT-AP adoption, which 2026/2098 requires for health from 2029                                                                                                                                           |
 | Policy                     | Decision point, no named language; access policies on the provider's connector                                 | ODRL 2.2, evaluated per query in front of the SPEs                                                                                                                         | Usage control inside the SPE is where the EHDS needs it most (Art. 73)                                                                                                                                                                        |
 | Contracts                  | Bilateral consumer and provider                                                                                | DSP agreements plus the access body's data permit (Art. 68)                                                                                                                | A permit binds an access body, one or more holders and a user                                                                                                                                                                                 |
 | Fees                       | One monetisation model per participant type; provider bills consumer; Governance Authority bills participants  | Art. 62 schedule: body and holder shares, Art. 62(3) reductions by applicant category (`ui/src/lib/fees.ts`)                                                               | Category-based reductions do not fit one model per participant type                                                                                                                                                                           |
@@ -388,7 +388,7 @@ evidence and the tracking issue for each gap.
 | 72    | Trusted health data holder                      | 2029                     | Not named                                          | For data requests, not applications (#697)                                                                                                    |
 | 73    | Secure processing environment, logs ≥ 1 year    | 2029; act 2027           | Not named; Simpl provides no infrastructure        | Two SPEs behind the query proxy, hash-chained log kept 12 months; not an isolated workspace with tools                                        |
 | 75    | HealthData@EU, national contact points          | 2027; 2029               | Federated search across data spaces                | Federated queries across SPEs; no contact point, no eDelivery (#697)                                                                          |
-| 77    | Dataset description (2026/2098)                 | 2029                     | DCAT-AP in Innsbruck                               | HealthDCAT-AP Release 8, 0 SHACL violations per dataset                                                                                       |
+| 77    | Dataset description (2026/2098)                 | 2029                     | DCAT-AP in Innsbruck                               | HealthDCAT-AP Release 9, 0 SHACL violations per dataset                                                                                       |
 | 78    | Quality and utility label                       | 2029; act 2027           | Not named                                          | Credentials seeded, not assessed, not in the metadata (#697)                                                                                  |
 | 79    | EU dataset catalogue                            | 2029                     | DOME discovery (proposed) is a different catalogue | Federated discovery between participants; nothing published to an EU catalogue                                                                |
 | 81    | Complaint to the access body                    | 2029                     | Not named                                          | Not yet (#697)                                                                                                                                |
@@ -560,7 +560,7 @@ with its priority (P1 to P3) and the evidence that closes it.
    lacks. The DSP TCK ran the same day: 65 of 65 against the hub, 1 of 65
    against `simpl-edc` 1.0.26, which offers DSP 2024/1 and v0.8 only
    ([#711](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/711)).
-2. Map HealthDCAT-AP Release 8 onto Simpl's DCAT-AP and XFSC resource
+2. Map HealthDCAT-AP Release 9 onto Simpl's DCAT-AP and XFSC resource
    descriptions.
 3. Express the `fees.ts` schedule as a BP02E monetisation model and record what
    does not fit.
@@ -580,7 +580,7 @@ Simpl-Open (generic)
   connector (EDC, DSP), Governance Authority, XFSC / DCAT-AP catalogue,
   Tier 1 and Tier 2 identity, monetisation, DOME bridge
   └── EHDS health extension (this hub)
-       ├── HealthDCAT-AP Release 8 dataset descriptions (Art. 77, 2026/2098)
+       ├── HealthDCAT-AP Release 9 dataset descriptions (Art. 77, 2026/2098)
        ├── FHIR R4 and OMOP CDM 5.4 behind the data planes
        ├── access body procedures: application, permit, request (Art. 67–69)
        ├── Art. 71 opt-out filter at the holder and before release

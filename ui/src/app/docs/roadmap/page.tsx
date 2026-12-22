@@ -139,21 +139,21 @@ const DRIVERS: {
   },
   {
     title: "Health standards: HL7 FHIR, OMOP, HealthDCAT-AP",
-    text: "<fhir>HL7 FHIR R4</fhir> with the HL7 Europe guides carries the record and the European exchange format; <omop>OMOP CDM 5.4</omop> is the research model. <a98>2026/2098</a98> points dataset descriptions to the latest HealthDCAT-AP release without naming a number; the hub follows <r8>Release 8</r8>, the release that address led to when it was checked on 2026-10-27 (<adr>ADR-063</adr>).",
+    text: "<fhir>HL7 FHIR R4</fhir> with the HL7 Europe guides carries the record and the European exchange format; <omop>OMOP CDM 5.4</omop> is the research model. <a98>2026/2098</a98> points dataset descriptions to the latest HealthDCAT-AP release without naming a number; the hub follows <r8>Release 9</r8>, the release that address led to when it was checked on 2026-12-22 (<adr>ADR-117</adr>).",
     tags: {
       fhir: SRC.fhir,
       omop: SRC.omop,
       a98: `${SRC.a2098}#anx_1`,
-      r8: SRC.healthDcatR8,
-      adr: `${SRC.adr063}?plain=1#L27-L33`,
+      r8: SRC.healthDcatR9,
+      adr: `${SRC.adr117}?plain=1#L43-L54`,
     },
     links: [
       { label: "HL7 FHIR R4", href: SRC.fhir },
       { label: "HL7 Europe", href: "https://hl7.eu/fhir/" },
       { label: "Xt-EHR", href: "https://www.xt-ehr.eu/" },
       { label: "OMOP CDM", href: SRC.omop },
-      { label: "HealthDCAT-AP Release 8", href: SRC.healthDcatR8 },
-      { label: "ADR-063", href: SRC.adr063 },
+      { label: "HealthDCAT-AP Release 9", href: SRC.healthDcatR9 },
+      { label: "ADR-117", href: SRC.adr117 },
     ],
   },
   {

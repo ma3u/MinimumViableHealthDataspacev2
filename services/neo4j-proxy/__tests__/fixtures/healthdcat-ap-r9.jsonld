@@ -11,7 +11,7 @@
     "eli": "http://data.europa.eu/eli/ontology#",
     "foaf": "http://xmlns.com/foaf/0.1/",
     "geodcatap": "http://data.europa.eu/930/",
-    "healthdcatap": "http://healthdataportal.eu/ns/health#",
+    "healthdcatap": "https://data.health.europa.eu/healthdcat-ap/ns/health/",
     "prov": "http://www.w3.org/ns/prov#",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
     "skos": "http://www.w3.org/2004/02/skos/core#",
@@ -32,11 +32,11 @@
   ],
   "dct:description": [
     {
-      "@value": "Health datasets of the hub, described in HealthDCAT-AP Release 8. All are synthetic.",
+      "@value": "Health datasets of the hub, described in HealthDCAT-AP Release 9. All are synthetic.",
       "@language": "en"
     },
     {
-      "@value": "Gesundheitsdatensätze des Hubs, beschrieben in HealthDCAT-AP Release 8. Alle sind synthetisch.",
+      "@value": "Gesundheitsdatensätze des Hubs, beschrieben in HealthDCAT-AP Release 9. Alle sind synthetisch.",
       "@language": "de"
     }
   ],
@@ -50,7 +50,7 @@
     "foaf:name": "EHDS integration hub operator"
   },
   "dct:conformsTo": {
-    "@id": "https://data.health.europa.eu/healthdcat-ap/releases/release-8/"
+    "@id": "https://data.health.europa.eu/healthdcat-ap/releases/release-9/"
   },
   "dcat:themeTaxonomy": {
     "@id": "http://publications.europa.eu/resource/authority/data-theme"
@@ -376,7 +376,8 @@
         }
       },
       "geodcatap:custodian": {
-        "@id": "did:web:alpha-klinik.de:participant"
+        "@id": "did:web:alpha-klinik.de:participant",
+        "healthdcatap:trustedHealthDataHolder": true
       },
       "dct:publisher": {
         "@id": "did:web:alpha-klinik.de:participant",
@@ -651,7 +652,8 @@
         }
       },
       "geodcatap:custodian": {
-        "@id": "did:web:lmc.nl:clinic"
+        "@id": "did:web:lmc.nl:clinic",
+        "healthdcatap:trustedHealthDataHolder": false
       },
       "dct:publisher": {
         "@id": "did:web:lmc.nl:clinic",
@@ -1492,7 +1494,8 @@
         }
       },
       "geodcatap:custodian": {
-        "@id": "did:web:alpha-klinik.de:participant"
+        "@id": "did:web:alpha-klinik.de:participant",
+        "healthdcatap:trustedHealthDataHolder": true
       },
       "dct:publisher": {
         "@id": "did:web:alpha-klinik.de:participant",

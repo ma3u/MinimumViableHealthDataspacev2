@@ -1,6 +1,6 @@
 # ADR-063: HealthDCAT-AP follows the release Implementing Regulation 2026/2098 points to, today Release 8, in its own namespace
 
-**Status:** Accepted (2026-10-27, implemented with #694)
+**Status:** Superseded by [ADR-117](ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md) (2026-12-22); accepted 2026-10-27, implemented with #694
 **Date:** 2026-10-27
 **Supersedes:** [ADR-003](ADR-003-healthdcat-ap-alignment.md)
 **Relates to:** [ADR-020](ADR-020-cross-participant-dataset-discovery.md)

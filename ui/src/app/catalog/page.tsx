@@ -366,7 +366,7 @@ function CatalogContent() {
   const t = useT("catalog");
   const tc = useT("common");
 
-  // The live hub hands over the proxy's HealthDCAT-AP Release 8 document, the
+  // The live hub hands over the proxy's HealthDCAT-AP Release 9 document, the
   // one CI validates with the official SHACL (#700); the static export has no
   // proxy and builds a minimal description in the page.
   const downloadDcatAp = async (d: Dataset) => {
@@ -654,7 +654,7 @@ function CatalogContent() {
                 </p>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-(--text-secondary)">
-                    {t("EHDS Art. 77 · HealthDCAT-AP Release 8")}
+                    {t("EHDS Art. 77 · HealthDCAT-AP Release 9")}
                   </span>
                 </div>
               </div>

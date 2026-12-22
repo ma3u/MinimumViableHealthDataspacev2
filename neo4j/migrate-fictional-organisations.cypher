@@ -31,7 +31,7 @@
 //       cypher-shell -u neo4j -p healthdataspace < "neo4j/$f.cypher"
 //   done
 //
-// neo4j/seed.sh runs it before register-healthdcat-ap-r8.cypher. Idempotent:
+// neo4j/seed.sh runs it before register-healthdcat-ap-r9.cypher. Idempotent:
 // every statement matches only the old ids, so a second run changes nothing,
 // and a graph the generator never loaded is left as it is.
 // ==============================================================================
@@ -74,7 +74,7 @@ FOREACH (_ IN CASE WHEN fictional IS NULL THEN [1] ELSE [] END |
 FOREACH (_ IN CASE WHEN fictional IS NULL THEN [] ELSE [1] END |
   DETACH DELETE old);
 
-// ── 3. The contact points register-healthdcat-ap-r8.cypher made from names ──
+// ── 3. The contact points register-healthdcat-ap-r9.cypher made from names ──
 UNWIND [
   {old: 'contact:helsinki-university-hospital', new: 'contact:betaklinik-helsinki',  name: 'BetaKlinik Helsinki'},
   {old: 'contact:centro-hospitalar-lisboa',     new: 'contact:gammaklinik-lisboa',   name: 'GammaKlinik Lisboa'},

@@ -48,7 +48,7 @@ const DCP_URL =
 const FHIR_URL = "https://hl7.org/fhir/R4/";
 const OMOP_URL = "https://ohdsi.github.io/CommonDataModel/cdm54.html";
 const HEALTHDCAT_URL =
-  "https://data.health.europa.eu/healthdcat-ap/releases/release-8/";
+  "https://data.health.europa.eu/healthdcat-ap/releases/release-9/";
 /** The PR Gate's spec drift step. */
 const SPEC_DRIFT_URL = `${REPO_BLOB}.github/workflows/pr-gate.yml#L72-L80`;
 /** The launchers docker-compose.jad.yml builds: EDC 1.0 (ADR-076). */
@@ -241,7 +241,7 @@ export default function ApiReferencePage() {
               }}
             >
               {
-                "Behind it: <dsp>DSP 2025-1</dsp> and <dcp>DCP v1.0</dcp> on <edc>Eclipse EDC 1.0</edc>, <fhir>FHIR R4</fhir>, <omop>OMOP CDM v5.4</omop> and <dcat>HealthDCAT-AP Release 8</dcat>. <b>Try it out</b> calls the hub this page is served from."
+                "Behind it: <dsp>DSP 2025-1</dsp> and <dcp>DCP v1.0</dcp> on <edc>Eclipse EDC 1.0</edc>, <fhir>FHIR R4</fhir>, <omop>OMOP CDM v5.4</omop> and <dcat>HealthDCAT-AP Release 9</dcat>. <b>Try it out</b> calls the hub this page is served from."
               }
             </T>
           </p>

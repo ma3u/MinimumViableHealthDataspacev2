@@ -68,7 +68,7 @@ const DCP =
 const FHIR = "https://hl7.org/fhir/R4/";
 const OMOP = "https://ohdsi.github.io/CommonDataModel/cdm54.html";
 const HEALTHDCAT =
-  "https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-8/";
+  "https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-9/";
 const ODRL = "https://www.w3.org/TR/odrl-model/#policy";
 const DID_WEB = "https://w3c-ccg.github.io/did-method-web/";
 const ARCHIMATE = "https://pubs.opengroup.org/architecture/archimate32-doc/";

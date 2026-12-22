@@ -27,9 +27,9 @@ import {
 
 // The tests run in ui/, under jsdom, where import.meta.url is no file URL.
 const JSONLD = path.resolve(
-  "../services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld",
+  "../services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r9.jsonld",
 );
-const GOLDEN = path.resolve("__tests__/unit/lib/fixtures/healthdcat-ap-r8.ttl");
+const GOLDEN = path.resolve("__tests__/unit/lib/fixtures/healthdcat-ap-r9.ttl");
 
 describe("toTurtle", () => {
   it("writes the golden catalogue as the golden Turtle", () => {

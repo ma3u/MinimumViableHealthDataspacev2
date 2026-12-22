@@ -20,12 +20,11 @@
 @prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix dcatap: <http://data.europa.eu/r5r/> .
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 # HealthDCAT-AP
 @prefix dqv: <http://www.w3.org/ns/dqv#> .
 @prefix dpv: <https://w3id.org/dpv#> .
-#To be changed when the Heathdcat-AP namespace is created
-@prefix healthdcatap: <http://healthdataportal.eu/ns/health#> .
+@prefix healthdcatap: <https://data.health.europa.eu/healthdcat-ap/ns/health/> .
 @prefix csvw: <http://www.w3.org/ns/csvw#> .
 @prefix geodcatap: <http://data.europa.eu/930/> .
 
@@ -39,9 +38,9 @@
 # Author : Mohamed CHOUAIECH, DG SANTE
 #-------------------------------------------------------------------------
 
-<https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes_recommended.ttl>
+<https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes_recommended.ttl>
   rdf:type owl:Ontology ;
-  owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.0/html/shacl/shapes_recommended.ttl> ;  
+  owl:imports <https://semiceu.github.io/DCAT-AP/releases/3.0.1/html/shacl/shapes_recommended.ttl> ;  
   .
 
 

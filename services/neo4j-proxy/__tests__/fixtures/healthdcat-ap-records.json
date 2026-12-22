@@ -1,5 +1,5 @@
 {
-  "about": "Catalogue records as CATALOG_CYPHER returns them, for the HealthDCAT-AP Release 8 serialiser (#700). Fictional organisations, synthetic datasets. healthdcat-ap-r8.jsonld is what toCatalog() makes of them; CI validates it with the official SHACL (scripts/healthdcat-ap/validate.py). The third is an OMOP CDM extract the HL7 FHIR to OMOP IG made, read with CATALOG_CYPHER from a graph seeded with neo4j/register-omop-ig-catalogue.cypher (#1432).",
+  "about": "Catalogue records as CATALOG_CYPHER returns them, for the HealthDCAT-AP Release 9 serialiser (#700). Fictional organisations, synthetic datasets. healthdcat-ap-r9.jsonld is what toCatalog() makes of them; CI validates it with the official SHACL (scripts/healthdcat-ap/validate.py). The third is an OMOP CDM extract the HL7 FHIR to OMOP IG made, read with CATALOG_CYPHER from a graph seeded with neo4j/register-omop-ig-catalogue.cypher (#1432).",
   "records": [
     {
       "ds": {
@@ -71,6 +71,7 @@
       ],
       "publisher": {
         "participantId": "did:web:alpha-klinik.de:participant",
+        "trustedHolder": true,
         "name": "AlphaKlinik Berlin",
         "participantType": "CLINIC"
       },

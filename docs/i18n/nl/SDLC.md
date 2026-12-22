@@ -312,8 +312,8 @@ origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L69)), wat een comm
 3. actuele docs facts, met de datum van elke gewijzigde documentatiepagina verschoven
    ([`scripts/gen-docs-facts.py --check`](../.github/workflows/pr-gate.yml#L88));
 4. de API-collectie dekt elke route ([`scripts/check-bruno-coverage.py`](../.github/workflows/pr-gate.yml#L95));
-5. conformiteit met [HealthDCAT-AP Release 8](../.github/workflows/pr-gate.yml#L102-L107) van de golden files van de catalogus
-   ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) tegen de [officiële shapes](https://data.health.europa.eu/healthdcat-ap/releases/release-8/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl));
+5. conformiteit met [HealthDCAT-AP Release 9](../.github/workflows/pr-gate.yml#L102-L107) van de golden files van de catalogus
+   ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) tegen de [officiële shapes](https://data.health.europa.eu/healthdcat-ap/releases/release-9/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl));
 6. geen ongebruikte bestanden, exports of afhankelijkheden ([`npm run --prefix ui knip`](../.github/workflows/pr-gate.yml#L115));
 7. [gitleaks](../.github/workflows/pr-gate.yml#L123) over de commits van de PR, omdat de lokale hook die alleen gestagede bestanden ziet,
    in CI niets ziet.

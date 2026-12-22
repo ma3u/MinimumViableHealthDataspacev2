@@ -9,7 +9,7 @@
  */
 
 /**
- * HealthDCAT-AP Release 8 serialisation (#700, ADR-063).
+ * HealthDCAT-AP Release 9 serialisation (#700, ADR-063).
  *
  * toCatalog() of the fixture records must equal the golden JSON-LD, which CI
  * validates with the official SHACL (scripts/healthdcat-ap/validate.py). A
@@ -33,13 +33,13 @@ const RECORDS = new URL(
   "./fixtures/healthdcat-ap-records.json",
   import.meta.url,
 );
-const GOLDEN = new URL("./fixtures/healthdcat-ap-r8.jsonld", import.meta.url);
+const GOLDEN = new URL("./fixtures/healthdcat-ap-r9.jsonld", import.meta.url);
 const { records } = JSON.parse(readFileSync(RECORDS, "utf8")) as {
   records: DatasetRecord[];
 };
 
 describe("toCatalog", () => {
-  it("is the golden Release 8 catalogue the SHACL check validates", () => {
+  it("is the golden Release 9 catalogue the SHACL check validates", () => {
     const catalog = JSON.parse(JSON.stringify(toCatalog(records)));
     if (process.env.UPDATE_GOLDEN) {
       writeFileSync(GOLDEN, JSON.stringify(catalog, null, 2) + "\n");
@@ -51,7 +51,7 @@ describe("toCatalog", () => {
 describe("toDataset", () => {
   const [fhir, omop] = records;
 
-  it("carries every mandatory Release 8 property", () => {
+  it("carries every mandatory Release 9 property", () => {
     const d = toDataset(fhir);
     for (const p of [
       "dct:identifier",
@@ -347,7 +347,7 @@ describe("toDataset", () => {
 });
 
 // #1261: the German profiles (MII Kerndatensatz) a distribution's resources
-// passed. Release 8 holds a Dataset's dct:conformsTo to the EU standard
+// passed. Release 9 holds a Dataset's dct:conformsTo to the EU standard
 // vocabulary (a Violation otherwise), not a Distribution's.
 describe("German profiles on a distribution (#1261)", () => {
   const KDS =

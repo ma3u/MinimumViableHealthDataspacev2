@@ -9,7 +9,7 @@
  */
 
 /**
- * HealthDCAT-AP Release 8 in the UI (#700, ADR-063).
+ * HealthDCAT-AP Release 9 in the UI (#700, ADR-117).
  *
  * The neo4j-proxy writes every description (services/neo4j-proxy/src/
  * healthdcat-ap.ts) and CI validates that output with the official SHACL. The
@@ -103,15 +103,15 @@ function tagged(
 
 /**
  * A minimal description built in the page, for the static export, which has
- * no proxy. The live hub hands over the proxy's Release 8 document instead.
+ * no proxy. The live hub hands over the proxy's Release 9 document instead.
  */
 export function minimalDescription(d: CatalogEntry): Record<string, unknown> {
   return {
     "@context": {
       dcat: "http://www.w3.org/ns/dcat#",
       dct: "http://purl.org/dc/terms/",
-      // The HealthDCAT-AP namespace (Release 8, ADR-063).
-      healthdcatap: "http://healthdataportal.eu/ns/health#",
+      // The HealthDCAT-AP namespace (official since Release 9, ADR-117).
+      healthdcatap: "https://data.health.europa.eu/healthdcat-ap/ns/health/",
       foaf: "http://xmlns.com/foaf/0.1/",
     },
     "@type": "dcat:Dataset",

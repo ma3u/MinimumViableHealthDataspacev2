@@ -438,7 +438,7 @@ def national_cypher(n: dict, conforms: list[str]) -> str:
         "// The facade's distribution conforms to the German profiles every facade",
         "// resource of their class passed, the rule of the facade's meta.profile",
         "// claims. The HealthDCAT-AP export names them in the distribution's",
-        "// dct:conformsTo (#1261); Release 8 keeps a dataset's own dct:conformsTo",
+        "// dct:conformsTo (#1261); Release 9 keeps a dataset's own dct:conformsTo",
         "// to the EU standard vocabulary, so they cannot go there.",
         "MATCH (:Distribution)-[r:CONFORMS_TO]->(:NationalProfile) DELETE r;",
         f"MATCH (dist:Distribution) WHERE dist.distributionId IN {q(FACADE_DISTRIBUTIONS)}",

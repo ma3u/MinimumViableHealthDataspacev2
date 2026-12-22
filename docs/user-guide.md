@@ -91,7 +91,7 @@ describes every page below and shows a screenshot of each on mouse-over.
 | Home Dashboard            | /                   | Participant overview, statistics, quick actions                 | No            |
 | Persona Overview          | /overview           | One view per role: what needs attention, with its article       | No            |
 | Dataset Catalog           | /catalog            | HealthDCAT-AP metadata browser (EHDS Art. 77)                   | No            |
-| HealthDCAT-AP Editor      | /catalog/editor     | Data holders write their dataset descriptions (Release 8)       | No            |
+| HealthDCAT-AP Editor      | /catalog/editor     | Data holders write their dataset descriptions (Release 9)       | No            |
 | Patient Journey           | /patient            | FHIR R4 clinical timeline with OMOP mapping                     | No            |
 | OMOP Analytics            | /analytics          | Cohort analytics dashboards                                     | No            |
 | EEHRxF Profiles           | /eehrxf             | European EHR Exchange Format alignment                          | No            |

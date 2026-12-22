@@ -27,7 +27,7 @@ from .models import DatasetUpsert, ServiceUpsert
 log = logging.getLogger(__name__)
 
 
-# The access body that governs the dataset (healthdcatap:hdab, Release 8).
+# The access body that governs the dataset (healthdcatap:hdab, Release 9).
 LINK_HDAB = """
 MATCH (d:HealthDataset {datasetId: $datasetId})
 MERGE (h:Participant {participantId: $hdabDid})
@@ -44,7 +44,7 @@ SET d.title        = $title,
     d.source        = 'federated',
     d.publisherDid  = $publisherDid,
     d.lastSeenAt    = datetime($lastSeenAt),
-    // HealthDCAT-AP Release 8 (#700): what the publisher states wins; an
+    // HealthDCAT-AP Release 9 (#700): what the publisher states wins; an
     // absent value keeps what the graph has.
     d.hdcatapAccessRights          = coalesce($accessRights, d.hdcatapAccessRights),
     d.hdcatapApplicableLegislation = CASE WHEN size($applicableLegislation) > 0

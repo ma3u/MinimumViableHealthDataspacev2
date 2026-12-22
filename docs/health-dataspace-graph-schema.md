@@ -499,7 +499,7 @@ CREATE CONSTRAINT dataset_id IF NOT EXISTS FOR (hd:HealthDataset) REQUIRE hd.dat
 
 #### `VariablesTableGroup`, `VariablesTable`, `VariablesColumn`
 
-The variables a dataset holds, HealthDCAT-AP Release 8 `healthdcatap:hasVariables` as a CSVW table group (#700, `neo4j/register-healthdcat-ap-r8.cypher`):
+The variables a dataset holds, HealthDCAT-AP Release 9 `healthdcatap:hasVariables` as a CSVW table group (#700, `neo4j/register-healthdcat-ap-r9.cypher`):
 
 - `VariablesTableGroup`: `groupId` (key), `title`
 - `VariablesTable`: `tableId` (key), `name`, `title`

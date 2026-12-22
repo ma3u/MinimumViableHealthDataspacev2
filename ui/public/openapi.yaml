@@ -40,7 +40,7 @@ info:
       IssuerService (`/v1/participants/{context}/...`)
     - **FHIR R4** and **OMOP CDM v5.4**: clinical data and analytics, served
       by the Neo4j proxy
-    - **HealthDCAT-AP Release 8**: dataset catalogue metadata (ADR-063)
+    - **HealthDCAT-AP Release 9**: dataset catalogue metadata (ADR-063)
     - **ODRL 2.2**: policies on data products
     - **GDPR Art. 15 to 22**: the patient's rights
 
@@ -743,10 +743,10 @@ paths:
   /api/catalog/jsonld:
     get:
       tags: [Catalog]
-      summary: A dataset, or the catalogue, in HealthDCAT-AP Release 8 JSON-LD
+      summary: A dataset, or the catalogue, in HealthDCAT-AP Release 9 JSON-LD
       description: >
         Passed through from the neo4j-proxy, whose output CI validates with the
-        official Release 8 SHACL for non-public health data (#700).
+        official Release 9 SHACL for non-public health data (#700).
       parameters:
         - name: id
           in: query
