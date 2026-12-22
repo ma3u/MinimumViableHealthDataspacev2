@@ -357,7 +357,7 @@ describe("POST /api/catalog", () => {
     expect(cypher).toContain("MERGE (d)-[:PUBLISHED_BY]->(p)");
   });
 
-  it("gives a saved dataset what Release 8 requires, so it validates at once", async () => {
+  it("gives a saved dataset what Release 9 requires, so it validates at once", async () => {
     mockRunQuery.mockResolvedValue([]);
     await POST(jsonBody({ id: "dataset:test", title: "Test" }));
 

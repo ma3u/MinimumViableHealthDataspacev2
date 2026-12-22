@@ -155,7 +155,7 @@ const STEPS: Record<FlowId, Record<string, StepInfo>> = {
     "Publish data": {
       preview: { kind: "web", pages: ["/data/share", "/catalog"] },
       detail:
-        "The hospital describes its datasets in HealthDCAT-AP Release 8, as Implementing Regulation 2026/2098 asks, and publishes them in its catalogue. Every pull request checks the descriptions with SHACL.",
+        "The hospital describes its datasets in HealthDCAT-AP Release 9, as Implementing Regulation 2026/2098 asks, and publishes them in its catalogue. Every pull request checks the descriptions with SHACL.",
       ehds: ["60", "77"],
       signIn: "clinicuser",
       extra: { label: "The catalogue", href: "/catalog", signIn: "researcher" },

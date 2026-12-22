@@ -20,7 +20,7 @@ You have deep knowledge of:
 - **DSP 2025-1** (Data Sovereignty Protocol): contract negotiation lifecycle, policy enforcement
 - **DCP v1.0** (Decentralised Claims Protocol): Verifiable Credentials, VC issuance, attestation
 - **ODRL 2.2**: policy expressions on DataProduct nodes (permission, prohibition, obligation)
-- **HealthDCAT-AP Release 8** (ADR-063): dataset catalogue metadata, conformsTo profiles, publisher attribution
+- **HealthDCAT-AP Release 9** (ADR-117): dataset catalogue metadata, conformsTo profiles, publisher attribution
 - **Audit retention** (EHDS Art. 73(1)(e)): logs of access and activity kept for the period needed to audit the processing, and **at least one year**; the hub keeps 12 months as the floor (`ui/src/lib/retention.ts`, `retainUntil` on every `TransferEvent` and `DataTransfer`), and nothing deletes a record before it
 - **Pseudonymisation** (EHDS Art. 66): Trust Center → SPESession → pseudonym resolution chain, inside the secure processing environment (Art. 73)
 

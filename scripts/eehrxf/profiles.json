@@ -50,6 +50,12 @@
       "data": "Fictional resources written to show what a conforming Practitioner, PractitionerRole, MedicationDispense, ImagingStudy and hospital discharge report look like, for the profiles the hub produces nothing for. They are validated and shown, and stay out of every coverage figure.",
       "generatedBy": "scripts/eehrxf/reference_examples.py"
     },
+    "openehr": {
+      "label": "openEHR CDR via openFHIR",
+      "role": "Optional hub input, never counted",
+      "data": "The hub's fictional Patient Summaries and laboratory reports, stored as openEHR compositions in EHRbase (EPS and KDS templates) and mapped back to FHIR by openFHIR 3.0.8: what path 1 takes into the graph from an openEHR CDR. The openEHR overlay is optional and off by default (ADR-116), so these results are shown and stay out of every coverage figure.",
+      "generatedBy": "scripts/openehr/roundtrip.py"
+    },
     "facade": {
       "label": "Hub FHIR facade",
       "role": "Hub output",

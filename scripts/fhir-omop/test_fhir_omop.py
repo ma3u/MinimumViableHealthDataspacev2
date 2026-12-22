@@ -597,7 +597,7 @@ class CatalogEntry(unittest.TestCase):
         self.assertEqual(seed.read_text(encoding="utf-8"), catalog.cypher([entry]))
         runner = (HERE.parent.parent / "neo4j" / "seed.sh").read_text(encoding="utf-8")
         for block in (runner.split("SEED_PHASE", 1)[1], runner):
-            self.assertLess(block.index("register-omop-ig-catalogue.cypher"), block.index("register-healthdcat-ap-r8.cypher"))
+            self.assertLess(block.index("register-omop-ig-catalogue.cypher"), block.index("register-healthdcat-ap-r9.cypher"))
 
 
 class ExportGraph(unittest.TestCase):

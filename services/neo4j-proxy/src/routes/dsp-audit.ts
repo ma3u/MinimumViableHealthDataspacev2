@@ -20,10 +20,9 @@ import { logger } from "../logger.js";
 import {
   QUERY_CHAIN,
   chainStats,
-  readChain,
+  latestCheck,
   readRecent,
   summarize,
-  verifyChain,
 } from "../audit-chain.js";
 import { DSP_CHAIN } from "../dsp-audit.js";
 import {
@@ -273,6 +272,12 @@ app.get(
  * actorId, actorRole, documentId?, documentType?, reason?}. 201 with the
  * record's seq and hash once committed; 503 when it could not be written, and
  * the hub then does not write (fail closed). Same token rule as /audit/dsp.
+ *
+ * From an openEHR CDR (#1386 A5): {event: "cdr-commit", ..., documentId,
+ * documentType?, occurred, changeType, sourceSystem?}, a commit copied from
+ * the CDR's own audit, once per version; and {event: "cdr-read", ...,
+ * documentId, occurred, sourceSystem?}, the hub reading a composition, which
+ * path 1 records before it reads.
  */
 app.post("/audit/record", auditLimiter, async (req: Request, res: Response) => {
   if (!authorised(req)) {
@@ -355,8 +360,9 @@ const CHAINS = new Set([
  * GET /audit/chains/:chain/verify
  *
  * Recomputes every hash and link of the chain, as verify-audit-chain.ts does:
- * {chain, ok: true, count, head} or {chain, ok: false, seq, reason}. Same
- * token rule as the callback.
+ * {chain, ok: true, count, head, checkedAt} or {chain, ok: false, seq,
+ * reason, checkedAt}. The answer is the last finished check while a new one
+ * runs, never older than 15 minutes. Same token rule as the callback.
  */
 app.get(
   "/audit/chains/:chain/verify",
@@ -372,7 +378,7 @@ app.get(
       return;
     }
     try {
-      res.json({ chain, ...verifyChain(await readChain(chain)) });
+      res.json({ chain, ...(await latestCheck(chain)) });
     } catch (err) {
       logger.error({ err, chain }, "audit chain could not be read");
       res.status(503).json({ error: "The audit chain could not be read" });

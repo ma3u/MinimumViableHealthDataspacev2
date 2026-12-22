@@ -391,7 +391,7 @@ run_healthdcatap_tests() {
     record_result "$test_id" "healthdcatap" "failed"
   fi
 
-  # 2.6 — Release 8 (#700): every dataset carries what the non-public profile
+  # 2.6 — Release 9 (#700): every dataset carries what the non-public profile
   # makes mandatory: access rights, legislation, health category, an access
   # body, structured data with its variables, a distribution. The JSON-LD the
   # proxy makes of it is checked with the official SHACL in CI.
@@ -402,14 +402,36 @@ run_healthdcatap_tests() {
     local count
     count=$(echo "$resp" | jq '.results[0].data[0].row[0] // 0') || count=0
     if [ "$count" -eq 0 ]; then
-      pass "$test_id: every dataset carries the HealthDCAT-AP Release 8 mandatory properties"
+      pass "$test_id: every dataset carries the HealthDCAT-AP Release 9 mandatory properties"
       record_result "$test_id" "healthdcatap" "passed" "release 8"
     else
-      fail "$test_id: ${count} dataset(s) lack a Release 8 mandatory property (run neo4j/register-healthdcat-ap-r8.cypher)"
+      fail "$test_id: ${count} dataset(s) lack a Release 9 mandatory property (run neo4j/register-healthdcat-ap-r9.cypher)"
       record_result "$test_id" "healthdcatap" "failed" "${count} incomplete"
     fi
   else
-    fail "$test_id: Cannot query the Release 8 properties"
+    fail "$test_id: Cannot query the Release 9 properties"
+    record_result "$test_id" "healthdcatap" "failed"
+  fi
+
+  # 2.7 — Variables (#1480 step 3): every OMOP-backed dataset lists its
+  # columns, among them the OMOP person table, so the catalogue's variable
+  # filter finds it. A dataset linked to the FHIR tables, or to a table group
+  # without columns, fails.
+  test_id="HDCAT-2.7"
+  resp=$(neo4j_query "MATCH (ds:HealthDataset) WHERE toLower(coalesce(ds.conformsTo, '')) CONTAINS 'omop' OR toLower(coalesce(ds.conformsTo, '')) CONTAINS 'ohdsi' WITH ds WHERE NOT EXISTS { MATCH (ds)-[:HAS_VARIABLES]->(:VariablesTableGroup)-[:HAS_TABLE]->(:VariablesTable {name: 'person'})-[:HAS_COLUMN]->(:VariablesColumn) } RETURN count(ds) AS cnt") || resp=""
+
+  if [ -n "$resp" ]; then
+    local missing
+    missing=$(echo "$resp" | jq '.results[0].data[0].row[0] // 0') || missing=0
+    if [ "$missing" -eq 0 ]; then
+      pass "$test_id: every OMOP-backed dataset lists its OMOP CDM columns"
+      record_result "$test_id" "healthdcatap" "passed"
+    else
+      fail "$test_id: ${missing} OMOP-backed dataset(s) list no OMOP CDM columns (run neo4j/register-healthdcat-ap-r9.cypher)"
+      record_result "$test_id" "healthdcatap" "failed" "${missing} without columns"
+    fi
+  else
+    fail "$test_id: Cannot query the variables of the OMOP datasets"
     record_result "$test_id" "healthdcatap" "failed"
   fi
 }

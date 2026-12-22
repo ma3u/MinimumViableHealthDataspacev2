@@ -34,7 +34,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "Synthea Synthetic FHIR R4 Patient Cohort",
@@ -70,7 +88,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:omop-cdm-v54-analytics",
@@ -98,7 +134,29 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "person",
+        "columns": ["person_id", "gender_concept_id", "year_of_birth"]
+      },
+      {
+        "name": "condition_occurrence",
+        "columns": ["condition_concept_id", "condition_start_date"]
+      },
+      {
+        "name": "measurement",
+        "columns": [
+          "measurement_concept_id",
+          "value_as_number",
+          "unit_source_value"
+        ]
+      },
+      {
+        "name": "drug_exposure",
+        "columns": ["drug_concept_id", "drug_exposure_start_date"]
+      }
+    ]
   },
   {
     "id": "dataset:omop-ig:synthea-fhir-r4-mvd",
@@ -275,7 +333,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:synthea-fhir-r4-mvd",
@@ -317,7 +393,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:omop-cdm-v54-analytics-detail",
@@ -345,7 +439,29 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "person",
+        "columns": ["person_id", "gender_concept_id", "year_of_birth"]
+      },
+      {
+        "name": "condition_occurrence",
+        "columns": ["condition_concept_id", "condition_start_date"]
+      },
+      {
+        "name": "measurement",
+        "columns": [
+          "measurement_concept_id",
+          "value_as_number",
+          "unit_source_value"
+        ]
+      },
+      {
+        "name": "drug_exposure",
+        "columns": ["drug_concept_id", "drug_exposure_start_date"]
+      }
+    ]
   },
   {
     "id": "dataset:prostate-cancer-registry-detail",
@@ -373,7 +489,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:t2dm-patient-journey",
@@ -401,7 +535,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-encounter-history",
@@ -429,7 +581,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-diagnostic-report",
@@ -461,7 +631,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-care-plan",
@@ -489,7 +677,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-condition-list",
@@ -517,7 +723,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-medication-request",
@@ -549,7 +773,25 @@
       }
     },
     "accessBody": "Institut de Recherche Santé",
-    "accessBodyCountry": "FR"
+    "accessBodyCountry": "FR",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-immunization-record",
@@ -577,7 +819,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-allergy-intolerance",
@@ -605,7 +865,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-procedure-bundle",
@@ -633,7 +911,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-observation-vitals",
@@ -661,7 +957,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:fhir-cohort-bundle",
@@ -689,14 +1003,32 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:healthdcatap-federated-catalog",
     "title": "Federated HealthDCAT-AP Catalog",
     "description": "Aggregated HealthDCAT-AP metadata catalog combining dataset descriptions from all EHDS participating data holders for cross-border health data access.",
     "license": "CC-BY-4.0",
-    "conformsTo": "https://healthdcat-ap.github.io/",
+    "conformsTo": "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
     "publisher": "MedReg DE",
     "theme": "Catalog Metadata",
     "datasetType": "MetadataCatalog",
@@ -717,7 +1049,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:meddra-v27-adverse-events",
@@ -745,7 +1095,25 @@
       }
     },
     "accessBody": "MedReg DE",
-    "accessBodyCountry": "DE"
+    "accessBodyCountry": "DE",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:clinical-trial-phases",
@@ -777,7 +1145,25 @@
       }
     },
     "accessBody": "Institut de Recherche Santé",
-    "accessBodyCountry": "FR"
+    "accessBodyCountry": "FR",
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   },
   {
     "id": "dataset:medreg:national-claims-epa-research",
@@ -810,7 +1196,29 @@
         "title": "Conjunto nacional de datos de investigación de facturación y ePA (ficticio)",
         "description": "Acceso: solo en el entorno de tratamiento seguro, sin descarga de datos individuales. Descripción ficticia de un conjunto nacional de datos de investigación a partir de datos de facturación del seguro médico obligatorio y de datos de la historia clínica electrónica (ePA) de asegurados que no ejercieron su derecho de autoexclusión. Los datos permanecen en el origen: un usuario de datos de salud con permiso de datos los analiza en el entorno de tratamiento seguro del origen, y solo salen los resultados que el origen ha comprobado frente a la reidentificación."
       }
-    }
+    },
+    "variables": [
+      {
+        "name": "person",
+        "columns": ["person_id", "gender_concept_id", "year_of_birth"]
+      },
+      {
+        "name": "condition_occurrence",
+        "columns": ["condition_concept_id", "condition_start_date"]
+      },
+      {
+        "name": "measurement",
+        "columns": [
+          "measurement_concept_id",
+          "value_as_number",
+          "unit_source_value"
+        ]
+      },
+      {
+        "name": "drug_exposure",
+        "columns": ["drug_concept_id", "drug_exposure_start_date"]
+      }
+    ]
   },
   {
     "id": "dataset:medreg:university-hospital-fhir",
@@ -843,6 +1251,24 @@
         "title": "Conjunto básico FHIR de hospitales universitarios (ficticio)",
         "description": "Acceso: solo en el entorno de tratamiento seguro, sin descarga de datos individuales. Descripción ficticia del conjunto básico FHIR R4 de una red de hospitales universitarios: pacientes, contactos, diagnósticos, procedimientos, valores de laboratorio y medicación. Las consultas de viabilidad responden al momento con recuentos, suprimidos los pequeños; un uso necesita un permiso de datos y un dictamen ético, y cada hospital conserva sus datos. El análisis se hace en un entorno de tratamiento seguro en el origen."
       }
-    }
+    },
+    "variables": [
+      {
+        "name": "Patient",
+        "columns": ["id", "gender", "birthYear"]
+      },
+      {
+        "name": "Condition",
+        "columns": ["code", "onsetDateTime"]
+      },
+      {
+        "name": "Observation",
+        "columns": ["code", "value", "unit", "effectiveDateTime"]
+      },
+      {
+        "name": "MedicationRequest",
+        "columns": ["medicationCode", "authoredOn"]
+      }
+    ]
   }
 ]

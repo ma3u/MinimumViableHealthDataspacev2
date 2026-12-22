@@ -39,6 +39,12 @@ export interface ApplicationRow {
   datasetId: string | null;
   datasetTitle: string | null;
   firstAccessAt: string | null;
+  /** HealthDCAT-AP health-category codes (Art. 51(1)) of the dataset. */
+  healthCategories?: string[] | null;
+  /** The body offered a statistical answer instead (Art. 69). */
+  statisticalAlternativeOffered?: boolean | null;
+  /** The assessment fee announced before assessing (Art. 62). */
+  assessmentFeeEur?: number | null;
   /** Art. 62: the fee on the permit, EUR. */
   feeEur?: number | null;
 }
@@ -48,6 +54,7 @@ export interface RequestRow {
   status: string | null;
   purpose: string | null;
   submittedAt: string | null;
+  decidedAt?: string | null;
   feeEur?: number | null;
 }
 
@@ -71,6 +78,8 @@ export interface MeasureRow {
   note: string | null;
   fineEur: number | null;
   closedAt: string | null;
+  /** The participant type of the party, to tell holders from users. */
+  partyType?: string | null;
 }
 
 export interface AccessRow {
@@ -249,7 +258,7 @@ function iso(value: string | null | undefined): string | null {
   return t === null ? null : new Date(t).toISOString();
 }
 
-function inPeriod(value: string | null, from: Date, to: Date): boolean {
+export function inPeriod(value: string | null, from: Date, to: Date): boolean {
   const t = parseGraphTime(value);
   if (t === null) return true; // undated records count rather than vanish
   return t >= from.getTime() && t <= to.getTime();

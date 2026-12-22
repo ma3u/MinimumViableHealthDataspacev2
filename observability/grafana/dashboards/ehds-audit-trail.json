@@ -10,7 +10,7 @@
     "from": "now-24h",
     "to": "now"
   },
-  "refresh": "1m",
+  "refresh": "5m",
   "schemaVersion": 39,
   "version": 1,
   "panels": [
@@ -39,7 +39,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "### How to audit this trail, step by step\n\n**What the law asks.** Under Regulation (EU) 2025/327 (EHDS), health data for secondary use is reached only with a data permit from the health data access body (Art. 61(1), Art. 68), and access to and activity in the secure processing environment is logged, the logs kept for at least one year (Art. 73(1)(e)). In primary use a person can see who accessed their data, kept for at least three years (Art. 9). GDPR Art. 5(2) and Art. 30 ask the controller to prove compliance and keep records of processing. Here every query, every contract negotiation and every data transfer becomes a FHIR R4 `AuditEvent`, hash-chained to the one before it, and a request whose record cannot be written is refused (fail closed).\n\n1. **Set the audit period** with the time picker, top right. Records are not deleted within the retention period, so widen the range before concluding that nothing happened.\n2. **Check integrity.** Both chains must read **INTACT**: the proxy recomputes every hash from the first record on every refresh. **BROKEN** means a record was changed, removed or reordered; stop and escalate. Copy both **chain heads** (record count and hash) into your report: at the next audit each chain must still hold that head at the same record number.\n3. **Check completeness.** *Audit writes failed* must be 0, or explained. Each one is a request that was refused because its record could not be written: not a gap in the evidence, but an outage to account for.\n4. **Queries** (*Query records*). One row per natural-language or federated query: who asked (*Parties*), when, and the outcome. The question and the generated Cypher are kept only as SHA-256, so no record holds health data. *Refused* means a guard stopped the query (re-identification risk, ODRL prohibition, k-anonymity); read the reason.\n5. **Contracts and transfers** (*Contract and transfer records*, and the dashboard *EDC contracts and transfers*). Follow each negotiation from *requested* to *finalized* and each transfer from *requested* to *completed*. A transfer of health data for secondary use must name its contract agreement and its data permit (*Agreement, asset, permit*). A transfer refused for want of a permit is the gate working (Art. 61(1)). Every *terminated* or *failed* row carries the connector's reason.\n6. **Re-verify outside this dashboard.** `scripts/verify-audit-chain.sh` reads Neo4j directly and recomputes the chain. The raw records are FHIR `AuditEvent`s at `/audit/chains/query/events` and `/audit/chains/dsp/events` on the proxy.\n7. **Write down** the period, both chain heads, the counts, every refusal and failed write with its reason, and any record marked *Demo* (demonstration traffic, not real use). A record with a *Load test run* was written by a k6 run against the hub (synthetic traffic, #571): count it apart, it is not a data user's access.\n\n**Known limit (#418).** The chain lives in Neo4j. It proves order and integrity, but someone with write access to the database could rebuild it from a point onward. Comparing chain heads between audits (step 2) detects that; a signed daily digest and a write-once copy will close it.\n"
+        "content": "### How to audit this trail, step by step\n\n**What the law asks.** Under Regulation (EU) 2025/327 (EHDS), health data for secondary use is reached only with a data permit from the health data access body (Art. 61(1), Art. 68), and access to and activity in the secure processing environment is logged, the logs kept for at least one year (Art. 73(1)(e)). In primary use a person can see who accessed their data, kept for at least three years (Art. 9). GDPR Art. 5(2) and Art. 30 ask the controller to prove compliance and keep records of processing. Here every query, every contract negotiation and every data transfer becomes a FHIR R4 `AuditEvent`, hash-chained to the one before it, and a request whose record cannot be written is refused (fail closed).\n\n1. **Set the audit period** with the time picker, top right. Records are not deleted within the retention period, so widen the range before concluding that nothing happened.\n2. **Check integrity.** Both chains must read **INTACT**: the proxy recomputes every hash from the first record, again on every refresh; the tile shows the last finished check, at most 15 minutes old (*Checked at*, below). **BROKEN** means a record was changed, removed or reordered; stop and escalate. **not read** means the tile's query failed, so it says nothing about the evidence: refresh, or use step 6. Copy both **chain heads** (record count, hash and *Checked at*) into your report: at the next audit each chain must still hold that head at the same record number.\n3. **Check completeness.** *Audit writes failed* must be 0, or explained. Each one is a request that was refused because its record could not be written: not a gap in the evidence, but an outage to account for.\n4. **Queries** (*Query records*). One row per natural-language or federated query: who asked (*Parties*), when, and the outcome. The question and the generated Cypher are kept only as SHA-256, so no record holds health data. *Refused* means a guard stopped the query (re-identification risk, ODRL prohibition, k-anonymity); read the reason.\n5. **Contracts and transfers** (*Contract and transfer records*, and the dashboard *EDC contracts and transfers*). Follow each negotiation from *requested* to *finalized* and each transfer from *requested* to *started*; only a push transfer goes on to *completed*, a pull stays *started* until the consumer ends it. A transfer of health data for secondary use must name its contract agreement and its data permit (*Agreement, asset, permit*). A transfer refused for want of a permit is the gate working (Art. 61(1)). Every *terminated* or *failed* row carries the connector's reason.\n6. **Re-verify outside this dashboard.** `scripts/verify-audit-chain.sh` reads Neo4j directly and recomputes the chain. The raw records are FHIR `AuditEvent`s at `/audit/chains/query/events` and `/audit/chains/dsp/events` on the proxy.\n7. **Write down** the period, both chain heads, the counts, every refusal and failed write with its reason, and any record marked *Demo* (demonstration traffic, not real use). A record with a *Load test run* was written by a k6 run against the hub (synthetic traffic, #571): count it apart, it is not a data user's access.\n\n**Known limit (#418).** The chain lives in Neo4j. It proves order and integrity, but someone with write access to the database could rebuild it from a point onward. Comparing chain heads between audits (step 2) detects that; a signed daily digest and a write-once copy will close it.\n"
       }
     },
     {
@@ -125,6 +125,17 @@
                   "index": 1
                 }
               }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
             }
           ],
           "thresholds": {
@@ -136,7 +147,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       }
@@ -196,7 +207,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -206,7 +229,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       }
@@ -281,6 +304,17 @@
                   "index": 1
                 }
               }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
             }
           ],
           "thresholds": {
@@ -292,7 +326,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       }
@@ -352,7 +386,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -362,7 +408,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       }
@@ -382,7 +428,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(count_over_time({service_name=~\".*neo4j-proxy.*\"} |~ \"audit write failed|could not be written\" [$__range]))",
+          "expr": "sum(count_over_time({service_name=~\".*neo4j-proxy.*\"} |~ \"audit write failed|could not be written\" [$__range])) or vector(0)",
           "legendFormat": "",
           "queryType": "instant",
           "refId": "A"
@@ -408,7 +454,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -422,7 +480,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       }
@@ -492,7 +550,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -506,7 +576,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -596,7 +666,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -610,7 +692,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -1245,6 +1327,11 @@
               "selector": "head",
               "text": "Head hash (SHA-256)",
               "type": "string"
+            },
+            {
+              "selector": "checkedAt",
+              "text": "Checked at",
+              "type": "timestamp"
             }
           ]
         }
@@ -1290,7 +1377,8 @@
             "indexByName": {
               "Intact": 0,
               "Records": 1,
-              "Head hash (SHA-256)": 2
+              "Head hash (SHA-256)": 2,
+              "Checked at": 3
             }
           }
         }
@@ -1337,6 +1425,11 @@
               "selector": "head",
               "text": "Head hash (SHA-256)",
               "type": "string"
+            },
+            {
+              "selector": "checkedAt",
+              "text": "Checked at",
+              "type": "timestamp"
             }
           ]
         }
@@ -1382,7 +1475,8 @@
             "indexByName": {
               "Intact": 0,
               "Records": 1,
-              "Head hash (SHA-256)": 2
+              "Head hash (SHA-256)": 2,
+              "Checked at": 3
             }
           }
         }

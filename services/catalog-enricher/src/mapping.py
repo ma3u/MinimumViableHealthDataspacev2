@@ -9,7 +9,7 @@
 """DSP dcat:Catalog JSON-LD → HealthDCAT-AP DatasetUpsert.
 
 Pure function: no Neo4j, no NATS, no I/O. Easy to unit-test.
-HealthDCAT-AP Release 8 (ADR-063, #700). Per ADR-020: themes that map to a known
+HealthDCAT-AP Release 9 (ADR-063, #700). Per ADR-020: themes that map to a known
 :SnomedConcept / :LoincCode / :ICD10Code are linked; unknown themes are
 preserved on the node and counted via enricher_unknown_theme_total.
 """
@@ -130,7 +130,7 @@ def extract_datasets(env: CrawlEnvelope) -> list[DatasetUpsert]:
         distributions_raw = raw.get("dcat:distribution") or raw.get("distributions") or []
         if not isinstance(distributions_raw, list):
             distributions_raw = [distributions_raw]
-        # Release 8 writes the access URL, media type and format as IRIs.
+        # Release 9 writes the access URL, media type and format as IRIs.
         distributions = [
             {
                 "format": _iri(d.get("dcat:mediaType"))
@@ -149,19 +149,19 @@ def extract_datasets(env: CrawlEnvelope) -> list[DatasetUpsert]:
                 title=_text(raw.get("dct:title") or raw.get("title")) or str(dataset_id),
                 description=_text(raw.get("dct:description") or raw.get("description")),
                 publisher_did=env.participant_did,
-                # Release 8 names the coverage by EU country or continent
+                # Release 9 names the coverage by EU country or continent
                 # concepts (#1033): their code, DEU or EUROPE; an older
                 # catalogue gives the code as a string.
                 country=next(iter(_codes(raw.get("dct:spatial"))), None)
                 or (raw.get("publisher") or {}).get("country"),
-                # A Release 8 licence is a dct:LicenseDocument node, older
+                # A Release 9 licence is a dct:LicenseDocument node, older
                 # catalogues give the IRI or a code as a string.
                 license=_iri(raw.get("dct:license") or raw.get("license")),
                 themes=themes,
                 distributions=distributions,
                 odrl_policy=raw.get("odrl:hasPolicy") or raw.get("policy"),
                 last_seen_at=env.fetched_at,
-                # HealthDCAT-AP Release 8 (#700): carried through federation
+                # HealthDCAT-AP Release 9 (#700): carried through federation
                 # instead of dropped, as codes of the EU vocabularies.
                 access_rights=next(iter(_codes(raw.get("dct:accessRights"))), None),
                 applicable_legislation=[

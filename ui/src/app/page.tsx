@@ -323,7 +323,7 @@ export default function Home() {
               name: "HealthDCAT-AP",
               abbr: "DCAT",
               desc: "Health extension of DCAT-AP, a metadata standard for publishing and discovering health datasets in federated catalogues across the EU.",
-              href: "https://healthdcat-ap.github.io/",
+              href: "https://data.health.europa.eu/healthdcat-ap/releases/latest/",
               color: "border-layer2/50 text-teal-800 dark:text-teal-300",
             },
             {

@@ -175,7 +175,7 @@ describe("the interactive API reference page", () => {
       "https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/",
       "https://hl7.org/fhir/R4/",
       "https://ohdsi.github.io/CommonDataModel/cdm54.html",
-      "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
+      "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
     ]) {
       expect(hrefs).toContain(href);
     }

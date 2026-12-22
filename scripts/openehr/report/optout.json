@@ -1,0 +1,64 @@
+{
+  "optedOut": "patient-2000",
+  "control": "fhir-pat-1002",
+  "cdr": {
+    "listedBefore": 1,
+    "listedWhileNotQueryable": 1,
+    "compositionWhileNotQueryable": 200,
+    "restored": true
+  },
+  "hub": {
+    "raw": {
+      "conditions": 16,
+      "optedOutConditions": 1,
+      "persons": 6,
+      "optedOutPersons": 1,
+      "optedOutFromOpenEhr": 2
+    },
+    "proxy": {
+      "conditionTotal": 15,
+      "personTotal": 5,
+      "optedOutTimeline": 404,
+      "controlTimeline": 200,
+      "optedOutEverything": 404,
+      "controlEverything": 200
+    }
+  },
+  "verdicts": [
+    {
+      "check": "Cohort figures leave out the opted-out person's conditions",
+      "passed": true,
+      "observed": "proxy 15, graph 16 of which 1 opted out"
+    },
+    {
+      "check": "Cohort figures leave out the opted-out person",
+      "passed": true,
+      "observed": "proxy 5, graph 6 of which 1 opted out"
+    },
+    {
+      "check": "The opted-out person's OMOP timeline is not found",
+      "passed": true,
+      "observed": "HTTP 404"
+    },
+    {
+      "check": "The opted-out person's FHIR $everything is not found",
+      "passed": true,
+      "observed": "HTTP 404"
+    },
+    {
+      "check": "The other person's OMOP timeline is served",
+      "passed": true,
+      "observed": "HTTP 200"
+    },
+    {
+      "check": "The other person's FHIR $everything is served",
+      "passed": true,
+      "observed": "HTTP 200"
+    },
+    {
+      "check": "The opted-out person's records came in through openEHR",
+      "passed": true,
+      "observed": "2 L3 records with sourceSystem openEHR and OptedOut"
+    }
+  ]
+}

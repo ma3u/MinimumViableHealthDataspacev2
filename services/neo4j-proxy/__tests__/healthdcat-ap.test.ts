@@ -9,7 +9,7 @@
  */
 
 /**
- * HealthDCAT-AP Release 8 serialisation (#700, ADR-063).
+ * HealthDCAT-AP Release 9 serialisation (#700, ADR-063).
  *
  * toCatalog() of the fixture records must equal the golden JSON-LD, which CI
  * validates with the official SHACL (scripts/healthdcat-ap/validate.py). A
@@ -33,13 +33,13 @@ const RECORDS = new URL(
   "./fixtures/healthdcat-ap-records.json",
   import.meta.url,
 );
-const GOLDEN = new URL("./fixtures/healthdcat-ap-r8.jsonld", import.meta.url);
+const GOLDEN = new URL("./fixtures/healthdcat-ap-r9.jsonld", import.meta.url);
 const { records } = JSON.parse(readFileSync(RECORDS, "utf8")) as {
   records: DatasetRecord[];
 };
 
 describe("toCatalog", () => {
-  it("is the golden Release 8 catalogue the SHACL check validates", () => {
+  it("is the golden Release 9 catalogue the SHACL check validates", () => {
     const catalog = JSON.parse(JSON.stringify(toCatalog(records)));
     if (process.env.UPDATE_GOLDEN) {
       writeFileSync(GOLDEN, JSON.stringify(catalog, null, 2) + "\n");
@@ -51,7 +51,7 @@ describe("toCatalog", () => {
 describe("toDataset", () => {
   const [fhir, omop] = records;
 
-  it("carries every mandatory Release 8 property", () => {
+  it("carries every mandatory Release 9 property", () => {
     const d = toDataset(fhir);
     for (const p of [
       "dct:identifier",
@@ -347,7 +347,7 @@ describe("toDataset", () => {
 });
 
 // #1261: the German profiles (MII Kerndatensatz) a distribution's resources
-// passed. Release 8 holds a Dataset's dct:conformsTo to the EU standard
+// passed. Release 9 holds a Dataset's dct:conformsTo to the EU standard
 // vocabulary (a Violation otherwise), not a Distribution's.
 describe("German profiles on a distribution (#1261)", () => {
   const KDS =
@@ -400,6 +400,70 @@ describe("German profiles on a distribution (#1261)", () => {
   it("reads them from the distribution's CONFORMS_TO links", () => {
     expect(CATALOG_CYPHER).toContain(
       "[(dist)-[:CONFORMS_TO]->(np:NationalProfile) | np.canonical]",
+    );
+  });
+});
+
+describe("a dataset from an openEHR CDR (#1386 A6)", () => {
+  const STD =
+    "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/";
+  const EPS =
+    "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/openehr/templates/EPS%20Patient%20Summary.opt";
+  const described = (
+    ds: Record<string, unknown>,
+    distributions: Record<string, unknown>[] = [],
+  ) =>
+    toDataset({
+      ds: { datasetId: "o", title: "O", ...ds },
+      distributions,
+      publisher: null,
+      contact: null,
+      hdab: null,
+      variables: [],
+    }) as Record<string, any>;
+
+  it("names openEHR from the EU standard vocabulary", () => {
+    expect(described({ conformsTo: "openEHR" })["dct:conformsTo"]).toEqual({
+      "@id": STD + "OPENEHR",
+      "@type": "dct:Standard",
+    });
+  });
+
+  it("names every standard the data is in, once each, in order", () => {
+    expect(
+      described({
+        conformsTo: "openEHR",
+        conformsToStandards: ["openEHR", "FHIR R4", "OMOP CDM 5.4", "HL7 FHIR"],
+      })["dct:conformsTo"],
+    ).toEqual([
+      { "@id": STD + "OPENEHR", "@type": "dct:Standard" },
+      { "@id": STD + "FHIR", "@type": "dct:Standard" },
+      { "@id": STD + "OMOP-CDM", "@type": "dct:Standard" },
+    ]);
+  });
+
+  it("leaves out a standard the vocabulary has no term for", () => {
+    expect(
+      described({ conformsToStandards: ["openEHR", "a local format"] })[
+        "dct:conformsTo"
+      ],
+    ).toEqual({ "@id": STD + "OPENEHR", "@type": "dct:Standard" });
+  });
+
+  it("names the templates on the distribution, after the standard", () => {
+    expect(
+      described({ conformsTo: "openEHR" }, [
+        { conformsTo: "openEHR", templates: [EPS] },
+      ])["dcat:distribution"][0]["dct:conformsTo"],
+    ).toEqual([
+      { "@id": STD + "OPENEHR", "@type": "dct:Standard" },
+      { "@id": EPS, "@type": "dct:Standard" },
+    ]);
+  });
+
+  it("reads the templates from the distribution's CONFORMS_TO links", () => {
+    expect(CATALOG_CYPHER).toContain(
+      "[(dist)-[:CONFORMS_TO]->(t:OpenEhrTemplate) | t.canonical]",
     );
   });
 });

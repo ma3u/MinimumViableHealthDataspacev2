@@ -100,11 +100,26 @@ function stub(name: string, body: string) {
   chmodSync(join(dir, name), 0o755);
 }
 
+// The scripts run with nothing of the caller's environment but PATH and a
+// throwaway HOME. Python finds a `pip install --user` package (PyYAML on macOS's
+// /usr/bin/python3) through HOME, so the real user base is handed on as
+// PYTHONUSERBASE: python3 sees the same packages, nothing else sees the real HOME.
+const PYTHON_USER_BASE = spawnSync("python3", ["-m", "site", "--user-base"], {
+  encoding: "utf8",
+}).stdout?.trim();
+
+function scriptEnv(home: string): Record<string, string> {
+  return {
+    PATH: `${join(home, "bin")}:${process.env.PATH ?? ""}`,
+    HOME: home,
+    ...(PYTHON_USER_BASE ? { PYTHONUSERBASE: PYTHON_USER_BASE } : {}),
+  };
+}
+
 function bash(script: string, args: string[], env: Record<string, string>) {
   const result = spawnSync("bash", [script, ...args], {
     env: {
-      PATH: `${join(dir, "bin")}:${process.env.PATH ?? ""}`,
-      HOME: dir,
+      ...scriptEnv(dir),
       STATE: dir,
       ...env,
     },
@@ -188,9 +203,23 @@ describe("offhours.sh and the graph's nightly dump (ADR-107)", SLOW, () => {
   });
 });
 
-const hasPyYaml =
-  spawnSync("python3", ["-c", "import yaml"], { encoding: "utf8" }).status ===
-  0;
+// Asked of python3 as the script will see it (scriptEnv), not as this process
+// does: PyYAML in the real HOME's user site would pass here and fail there.
+function scriptPythonHasYaml(): boolean {
+  const home = mkdtempSync(join(tmpdir(), "neo4j-backup-probe-"));
+  try {
+    return (
+      spawnSync("python3", ["-c", "import yaml"], {
+        env: scriptEnv(home),
+        encoding: "utf8",
+      }).status === 0
+    );
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+
+const hasPyYaml = scriptPythonHasYaml();
 
 describe.skipIf(!hasPyYaml)("24-neo4j-backup.sh (ADR-107)", SLOW, () => {
   function phase(args: string[], neo4j = "Stopped") {

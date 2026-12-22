@@ -7,9 +7,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Validate HealthDCAT-AP JSON-LD with the official Release 8 SHACL (#700).
+"""Validate HealthDCAT-AP JSON-LD with the official Release 9 SHACL (#700).
 
-Two stages, as the Release 8 specification describes: first DCAT-AP 3.0.1,
+Two stages, as the Release 9 specification describes: first DCAT-AP 3.0.1,
 the profile HealthDCAT-AP extends (scripts/healthdcat-ap/dcat-ap-3.0.1/), then
 the health constraints. The shapes are the publishers', vendored unchanged
 (see the README in each folder for the source and checksums). A non-public
@@ -34,11 +34,13 @@ shapes target what they target there, with one workaround, made in memory
 and reported: DCAT 2 makes dcat:Catalog a subclass of dcat:Dataset, so every
 Dataset shape would also judge the catalogue (hdab, healthCategory,
 provenance, ...). The HealthDCAT-AP team confirmed this as upstream
-(w3c/dx-dcat#136), will work around it in Release 9 and advised validators to
-drop that triple until then (#884). --as-published keeps it, to see what the
-published validator reports today.
+(w3c/dx-dcat#136) and advised validators to drop that triple (#884). Release 9
+says a dcat:Catalog is no longer validated as a dcat:Dataset, but its shapes
+did not change for it: with the hierarchy loaded they still judge the
+catalogue (checked 2026-12-22, ADR-117), so the workaround stays.
+--as-published keeps the triple, to see what the shapes alone report.
 
-    python3 scripts/healthdcat-ap/validate.py services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld
+    python3 scripts/healthdcat-ap/validate.py services/neo4j-proxy/__tests__/fixtures/healthdcat-ap-r9.jsonld
     python3 scripts/healthdcat-ap/validate.py http://localhost:9090/catalog/datasets
     python3 scripts/healthdcat-ap/validate.py <file> --recommended   # list the warnings too
     python3 scripts/healthdcat-ap/validate.py <file> --as-published  # without the workaround
@@ -72,10 +74,10 @@ from rdflib import RDF, RDFS, Graph, Namespace
 from rdflib.compare import isomorphic
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RELEASE = os.path.join(HERE, "release-8")
+RELEASE = os.path.join(HERE, "release-9")
 SH = Namespace("http://www.w3.org/ns/shacl#")
 DCAT = Namespace("http://www.w3.org/ns/dcat#")
-# Dropped from the imported hierarchy until HealthDCAT-AP Release 9 ships its own workaround (#884).
+# Dropped from the imported hierarchy (#884); Release 9's shapes still need it (ADR-117).
 WORKAROUNDS = [(DCAT.Catalog, RDFS.subClassOf, DCAT.Dataset)]
 
 DCAT_AP = "../dcat-ap-3.0.1/dcat-ap-SHACL.ttl"
@@ -198,7 +200,7 @@ def main():
     fixed = repair(shapes)
     _, results, _ = validate(data, shacl_graph=shapes, inference="none", allow_warnings=True)
     conforms, text = verdict(results)
-    print(f"2. HealthDCAT-AP Release 8, non-public: {text}; shape repairs: {fixed}")
+    print(f"2. HealthDCAT-AP Release 9, non-public: {text}; shape repairs: {fixed}")
     report(results, "required")
     conforms = conforms and base_ok
 

@@ -49,8 +49,8 @@ const SPECS: { label: string; href: string }[] = [
     href: "https://ohdsi.github.io/CommonDataModel/cdm54.html",
   },
   {
-    label: "HealthDCAT-AP Release 8",
-    href: "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
+    label: "HealthDCAT-AP Release 9",
+    href: "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
   },
 ];
 

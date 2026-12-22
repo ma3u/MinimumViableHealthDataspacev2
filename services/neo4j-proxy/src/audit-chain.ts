@@ -10,7 +10,7 @@
 
 import { createHash, randomUUID } from "node:crypto";
 import type { Response } from "express";
-import neo4j from "neo4j-driver";
+import neo4j, { type Record as Neo4jRecord } from "neo4j-driver";
 import { driver } from "./db.js";
 import { currentLoadTest, logger } from "./logger.js";
 
@@ -250,37 +250,45 @@ export type ChainCheck =
   | { ok: true; count: number; head: string }
   | { ok: false; seq: number; reason: string };
 
+/**
+ * Checks a chain record by record, in seq order from its first one, and keeps
+ * only the previous hash: a chain of any length takes the same memory.
+ * `next` returns the check once it has failed, else null.
+ */
+export function chainChecker(): {
+  next(e: ChainedEvent): ChainCheck | null;
+  done(): ChainCheck;
+} {
+  let prev = GENESIS_HASH;
+  let count = 0;
+  let failed: ChainCheck | null = null;
+  const fail = (seq: number, reason: string): ChainCheck =>
+    (failed = { ok: false, seq, reason });
+  return {
+    next(e) {
+      if (failed) return failed;
+      if (e.seq !== count + 1)
+        return fail(e.seq, `expected seq ${count + 1}, found ${e.seq}`);
+      if (e.prevHash !== prev)
+        return fail(
+          e.seq,
+          "prevHash does not match the previous record's hash",
+        );
+      if (chainEvent(e.resource, e.chain, e.seq, e.prevHash).hash !== e.hash)
+        return fail(e.seq, "hash does not match the record's content");
+      prev = e.hash;
+      count += 1;
+      return null;
+    },
+    done: () => failed ?? { ok: true, count, head: prev },
+  };
+}
+
 /** Checks a chain read back in seq order, from its first record. */
 export function verifyChain(events: ChainedEvent[]): ChainCheck {
-  let prev = GENESIS_HASH;
-  let expectedSeq = 1;
-  for (const e of events) {
-    if (e.seq !== expectedSeq) {
-      return {
-        ok: false,
-        seq: e.seq,
-        reason: `expected seq ${expectedSeq}, found ${e.seq}`,
-      };
-    }
-    if (e.prevHash !== prev) {
-      return {
-        ok: false,
-        seq: e.seq,
-        reason: "prevHash does not match the previous record's hash",
-      };
-    }
-    const recomputed = chainEvent(e.resource, e.chain, e.seq, e.prevHash).hash;
-    if (recomputed !== e.hash) {
-      return {
-        ok: false,
-        seq: e.seq,
-        reason: "hash does not match the record's content",
-      };
-    }
-    prev = e.hash;
-    expectedSeq += 1;
-  }
-  return { ok: true, count: events.length, head: prev };
+  const checker = chainChecker();
+  for (const e of events) if (checker.next(e)) break;
+  return checker.done();
 }
 
 function toNumber(v: unknown): number {
@@ -638,6 +646,82 @@ export function summarize(event: ChainedEvent): AuditSummary {
   };
 }
 
+// ---- Reading the trail back --------------------------------------------------
+//
+// Grafana's dashboards ask for the same thing once per panel: each chain's
+// check three times, the counts of a range up to ten times. Each request used
+// to read every record into memory, and with 46,811 records on the dsp chain
+// that was more than the proxy's 512 MB: opening the audit dashboard took it
+// down (2026-12-22). So the records are streamed, and requests for the same
+// thing share one read.
+
+/** Records the driver holds at a time while a chain is streamed. */
+const STREAM_FETCH_SIZE = 500;
+/** How long a finished read answers the next request for the same thing. */
+export const READ_TTL_MS = 30_000;
+const SHARED_READS_MAX = 64;
+const sharedReads = new Map<
+  string,
+  { until: number; result: Promise<unknown> }
+>();
+
+/**
+ * One read for everyone who asks for the same thing, while it runs and for
+ * READ_TTL_MS after. A failed read is not kept: the next request tries again.
+ */
+export function sharedRead<T>(key: string, read: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  for (const [k, v] of sharedReads) if (now >= v.until) sharedReads.delete(k);
+  const hit = sharedReads.get(key);
+  if (hit) return hit.result as Promise<T>;
+  while (sharedReads.size >= SHARED_READS_MAX) {
+    sharedReads.delete(sharedReads.keys().next().value as string);
+  }
+  const result = read();
+  const entry = { until: Infinity, result };
+  sharedReads.set(key, entry);
+  result.then(
+    () => {
+      entry.until = Date.now() + READ_TTL_MS;
+    },
+    () => {
+      if (sharedReads.get(key) === entry) sharedReads.delete(key);
+    },
+  );
+  return result;
+}
+
+/** For tests: forget what was read, and the index attempt. */
+export function resetSharedReads(): void {
+  sharedReads.clear();
+  lastChecks.clear();
+  statsIndex = null;
+}
+
+/**
+ * Runs a read and hands over its records one at a time. The driver stops
+ * asking Neo4j while its queue is full, so memory does not grow with the
+ * result. `each` ends the read early by returning false.
+ */
+export async function streamRecords(
+  cypher: string,
+  params: Record<string, unknown>,
+  each: (record: Neo4jRecord) => boolean | void,
+): Promise<void> {
+  if (!driver) throw new Error("audit: no Neo4j driver");
+  const session = driver.session({
+    database: "neo4j",
+    fetchSize: STREAM_FETCH_SIZE,
+  });
+  try {
+    for await (const record of session.run(cypher, params)) {
+      if (each(record) === false) break;
+    }
+  } finally {
+    await session.close();
+  }
+}
+
 /** The last `limit` records of a chain, newest first. */
 export async function readRecent(
   chain: string,
@@ -679,86 +763,168 @@ export interface AuditStats {
 }
 
 /**
+ * The index the time-range count needs. Without it every count read every
+ * record of the chain: after the EDC 1.0 load test (#1451) the dsp chain held
+ * 46,811 records, an empty hour took 6.7 s, and Grafana gave up on the
+ * 24-hour range after 60 s and drew every panel as 0 (2026-12-22).
+ * init-schema.cypher declares it too; the proxy creates it as well, because
+ * the live graph only runs init-schema on a reset.
+ */
+export const STATS_INDEX =
+  "CREATE INDEX audit_event_chain_recorded IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.recorded)";
+
+let statsIndex: Promise<void> | null = null;
+
+function ensureStatsIndex(): Promise<void> {
+  if (!driver) throw new Error("audit: no Neo4j driver");
+  if (!statsIndex) {
+    statsIndex = (async () => {
+      const session = driver.session({ database: "neo4j" });
+      try {
+        await session.run(STATS_INDEX);
+      } finally {
+        await session.close();
+      }
+    })().catch((err) => {
+      // Counting still works without the index, only slowly; try again on
+      // the next count rather than never.
+      statsIndex = null;
+      logger.warn({ err }, "audit stats index could not be created");
+    });
+  }
+  return statsIndex;
+}
+
+/**
  * Counts a chain's records in [from, to] by kind and outcome, in total and per
  * time bucket. Counted from the records themselves, so a dashboard shows what
  * the evidence holds, not what a log pipeline happened to deliver.
+ *
+ * Every panel of the EDC dashboard asks for the same range in the same
+ * refresh, about ten at once, so they share one read.
  */
-export async function chainStats(
+export function chainStats(
   chain: string,
   fromMs: number,
   toMs: number,
   bucketSeconds: number,
 ): Promise<AuditStats> {
-  if (!driver) throw new Error("audit: no Neo4j driver");
-  const session = driver.session({ database: "neo4j" });
-  try {
-    const res = await session.run(
-      `MATCH (e:AuditEvent {chain: $chain})
-       WHERE e.recorded >= datetime({epochMillis: $from})
-         AND e.recorded <= datetime({epochMillis: $to})
-       RETURN e.recorded.epochMillis AS at, e.resource AS resource`,
-      { chain, from: neo4j.int(fromMs), to: neo4j.int(toMs) },
-    );
-    const totals = new Map<
-      string,
-      { type: string; outcome: string; count: number }
-    >();
-    const series = new Map<
-      string,
-      { time: string; type: string; count: number }
-    >();
-    const bucketMs = bucketSeconds * 1000;
-    for (const r of res.records) {
-      const resource = JSON.parse(String(r.get("resource")));
-      const type = auditType(resource);
-      const outcome =
-        OUTCOME_TEXT[String(resource.outcome)] ?? String(resource.outcome);
-      const tKey = `${type}|${outcome}`;
-      const total = totals.get(tKey) ?? { type, outcome, count: 0 };
-      total.count += 1;
-      totals.set(tKey, total);
-      const at = toNumber(r.get("at"));
-      const bucket = new Date(
-        Math.floor(at / bucketMs) * bucketMs,
-      ).toISOString();
-      const sKey = `${bucket}|${type}`;
-      const point = series.get(sKey) ?? { time: bucket, type, count: 0 };
-      point.count += 1;
-      series.set(sKey, point);
-    }
-    return {
-      from: new Date(fromMs).toISOString(),
-      to: new Date(toMs).toISOString(),
-      bucketSeconds,
-      totals: [...totals.values()].sort((a, b) => a.type.localeCompare(b.type)),
-      series: [...series.values()].sort((a, b) => a.time.localeCompare(b.time)),
-    };
-  } finally {
-    await session.close();
-  }
+  return sharedRead(
+    `stats|${chain}|${fromMs}|${toMs}|${bucketSeconds}`,
+    async () => {
+      await ensureStatsIndex();
+      const totals = new Map<
+        string,
+        { type: string; outcome: string; count: number }
+      >();
+      const series = new Map<
+        string,
+        { time: string; type: string; count: number }
+      >();
+      const bucketMs = bucketSeconds * 1000;
+      await streamRecords(
+        `MATCH (e:AuditEvent {chain: $chain})
+         WHERE e.recorded >= datetime({epochMillis: $from})
+           AND e.recorded <= datetime({epochMillis: $to})
+         RETURN e.recorded.epochMillis AS at, e.resource AS resource`,
+        { chain, from: neo4j.int(fromMs), to: neo4j.int(toMs) },
+        (r) => {
+          const resource = JSON.parse(String(r.get("resource")));
+          const type = auditType(resource);
+          const outcome =
+            OUTCOME_TEXT[String(resource.outcome)] ?? String(resource.outcome);
+          const tKey = `${type}|${outcome}`;
+          const total = totals.get(tKey) ?? { type, outcome, count: 0 };
+          total.count += 1;
+          totals.set(tKey, total);
+          const at = toNumber(r.get("at"));
+          const bucket = new Date(
+            Math.floor(at / bucketMs) * bucketMs,
+          ).toISOString();
+          const sKey = `${bucket}|${type}`;
+          const point = series.get(sKey) ?? { time: bucket, type, count: 0 };
+          point.count += 1;
+          series.set(sKey, point);
+        },
+      );
+      // A range without records says so: Grafana cannot tell an empty list from
+      // a query that failed, and would show "not read" for both.
+      if (totals.size === 0)
+        totals.set("none", { type: "none", outcome: "none", count: 0 });
+      return {
+        from: new Date(fromMs).toISOString(),
+        to: new Date(toMs).toISOString(),
+        bucketSeconds,
+        totals: [...totals.values()].sort((a, b) =>
+          a.type.localeCompare(b.type),
+        ),
+        series: [...series.values()].sort((a, b) =>
+          a.time.localeCompare(b.time),
+        ),
+      };
+    },
+  );
 }
 
-/** Reads a chain back in order, for verifyChain(). */
-export async function readChain(chain = QUERY_CHAIN): Promise<ChainedEvent[]> {
-  if (!driver) throw new Error("audit: no Neo4j driver");
-  const session = driver.session({ database: "neo4j" });
-  try {
-    const res = await session.run(
+/**
+ * Recomputes every hash and link of a chain in Neo4j, from its first record.
+ * `checkedAt` says when the check began, since panels share one result.
+ */
+export function checkChain(chain = QUERY_CHAIN): Promise<DatedCheck> {
+  return sharedRead(`check|${chain}`, async () => {
+    const checkedAt = new Date().toISOString();
+    const checker = chainChecker();
+    await streamRecords(
       `MATCH (e:AuditEvent {chain: $chain})
        RETURN e.seq AS seq, e.prevHash AS prevHash, e.hash AS hash, e.resource AS resource
        ORDER BY e.seq`,
       { chain },
+      (r) =>
+        checker.next({
+          chain,
+          seq: toNumber(r.get("seq")),
+          prevHash: String(r.get("prevHash")),
+          hash: String(r.get("hash")),
+          resource: JSON.parse(String(r.get("resource"))),
+        }) === null,
     );
-    return res.records.map((r) => ({
-      chain,
-      seq: toNumber(r.get("seq")),
-      prevHash: String(r.get("prevHash")),
-      hash: String(r.get("hash")),
-      resource: JSON.parse(String(r.get("resource"))),
-    }));
-  } finally {
-    await session.close();
-  }
+    return { ...checker.done(), checkedAt };
+  });
+}
+
+type DatedCheck = ChainCheck & { checkedAt: string };
+
+/** How old a finished check may be and still answer a dashboard. */
+export const CHECK_MAX_AGE_MS = 15 * 60_000;
+const lastChecks = new Map<string, DatedCheck>();
+
+/**
+ * The chain's check for a dashboard: the last finished one if it began less
+ * than CHECK_MAX_AGE_MS ago, while a new one runs, and otherwise the new one.
+ *
+ * A check takes longer with every record: 54,467 took more than the 60 seconds
+ * Grafana waited, on the proxy's quarter of a core (2026-12-22). A check that
+ * fails drops the last one, so a chain that cannot be read stops saying that it
+ * is intact.
+ */
+export function latestCheck(chain = QUERY_CHAIN): Promise<DatedCheck> {
+  const last = lastChecks.get(chain);
+  const next = checkChain(chain).then(
+    (check) => {
+      lastChecks.set(chain, check);
+      return check;
+    },
+    (err) => {
+      lastChecks.delete(chain);
+      throw err;
+    },
+  );
+  if (!last || Date.now() - Date.parse(last.checkedAt) >= CHECK_MAX_AGE_MS)
+    return next;
+  next.catch((err) =>
+    logger.error({ err, chain }, "audit chain could not be read"),
+  );
+  return Promise.resolve(last);
 }
 
 /** The answer when the record could not be written: no data, a 503. */

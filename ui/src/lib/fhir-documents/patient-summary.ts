@@ -17,6 +17,7 @@ import {
   datePart,
   documentUuid,
   entry,
+  fhirDateTime,
   graphIdentifier,
   narrative,
   organizationResource,
@@ -284,7 +285,7 @@ export function buildPatientSummaryDocument(
     ],
     code: codeable(c.code, systemOr(c.system, c.code, SNOMED), c.display),
     subject,
-    ...(c.onset ? { onsetDateTime: c.onset } : {}),
+    ...(c.onset ? { onsetDateTime: fhirDateTime(c.onset) } : {}),
     // When the diagnosis was recorded (MII Kerndatensatz Diagnose). The graph
     // keeps the onset, a different date, so this one is unknown.
     _recordedDate: {
@@ -308,7 +309,7 @@ export function buildPatientSummaryDocument(
           medicationCodeableConcept: codeable(m.code, m.system, m.display),
           subject,
           ...(m.date
-            ? { effectivePeriod: { start: m.date } }
+            ? { effectivePeriod: { start: fhirDateTime(m.date) } }
             : {
                 _effectiveDateTime: {
                   extension: [
@@ -386,7 +387,7 @@ export function buildPatientSummaryDocument(
           // graph keeps no prescriber and not always a date, so the document
           // says it does not know, as the FHIR facade does.
           ...(m.date
-            ? { authoredOn: m.date }
+            ? { authoredOn: fhirDateTime(m.date) }
             : {
                 _authoredOn: {
                   extension: [
@@ -417,7 +418,7 @@ export function buildPatientSummaryDocument(
     status: i.status === "not-done" ? "not-done" : "completed",
     vaccineCode: codeable(i.code, i.system, i.display),
     patient: subject,
-    occurrenceDateTime: i.occurrence,
+    occurrenceDateTime: fhirDateTime(i.occurrence),
     ...(i.lot ? { lotNumber: i.lot } : {}),
     ...(i.performer
       ? { performer: [{ actor: { display: i.performer } }] }
@@ -463,7 +464,7 @@ export function buildPatientSummaryDocument(
       : {}),
     code: codeable(a.code, systemOr(a.system, a.code, SNOMED), a.display),
     patient: subject,
-    ...(a.onset ? { onsetDateTime: a.onset } : {}),
+    ...(a.onset ? { onsetDateTime: fhirDateTime(a.onset) } : {}),
   }));
 
   const procedures: FhirResource[] = input.procedures.map((p) => ({
@@ -475,7 +476,7 @@ export function buildPatientSummaryDocument(
     code: codeable(p.code, systemOr(p.system, p.code, SNOMED), p.display),
     subject,
     ...(p.performed
-      ? { performedDateTime: p.performed }
+      ? { performedDateTime: fhirDateTime(p.performed) }
       : {
           _performedDateTime: {
             extension: [

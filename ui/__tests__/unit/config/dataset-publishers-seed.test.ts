@@ -34,7 +34,7 @@ const cypherSeeds = readdirSync(join(ROOT, "neo4j"))
   .map((f) => ({ file: f, text: read(`neo4j/${f}`) }));
 
 const MIGRATION_RUN = 'run_file "$SEED_DIR"/migrate-dataset-publishers.cypher';
-const R8_RUN = 'run_file "$SEED_DIR"/register-healthdcat-ap-r8.cypher';
+const R8_RUN = 'run_file "$SEED_DIR"/register-healthdcat-ap-r9.cypher';
 
 describe("dataset publishers (#514)", () => {
   it("the migration links an Organization's dataset to the Participant it stands for", () => {

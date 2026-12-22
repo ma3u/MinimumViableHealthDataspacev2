@@ -98,7 +98,7 @@ def test_extract_skips_dataset_without_id():
 
 
 def test_release_8_properties_survive_federation():
-    """#700: a HealthDCAT-AP Release 8 description keeps its health properties.
+    """#700: a HealthDCAT-AP Release 9 description keeps its health properties.
 
     The dataset is the proxy's golden output, the same document CI validates
     with the official SHACL, so the two services are tested against one shape.
@@ -107,7 +107,7 @@ def test_release_8_properties_survive_federation():
     from pathlib import Path
 
     golden = Path(__file__).resolve().parents[2] / (
-        "neo4j-proxy/__tests__/fixtures/healthdcat-ap-r8.jsonld"
+        "neo4j-proxy/__tests__/fixtures/healthdcat-ap-r9.jsonld"
     )
     catalog = json.loads(golden.read_text(encoding="utf-8"))
     [fhir, omop, extract] = extract_datasets(_envelope(catalog))

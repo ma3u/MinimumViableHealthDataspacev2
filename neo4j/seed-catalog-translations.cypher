@@ -24,7 +24,7 @@
 // Dutch. Legal terms follow ui/src/lib/i18n/ehds-terminology.json; French
 // and Spanish abbreviate the Regulation EEDS, German and Dutch EHDS.
 //
-// Runs after register-healthdcat-ap-r8.cypher, which sets the English
+// Runs after register-healthdcat-ap-r9.cypher, which sets the English
 // keywords the German ones are made from. SET, not coalesce: this file is the
 // source of the translations, and a corrected one should reach the graph.
 // A dataset that is not in the graph (the federated ones before the enricher
@@ -130,7 +130,7 @@ SET d.titleDe = row.de[0],
     d.descriptionEs = row.es[1];
 
 // ── 2. Keywords ──
-// Made from the English ones (register-healthdcat-ap-r8.cypher section 1).
+// Made from the English ones (register-healthdcat-ap-r9.cypher section 1).
 // A keyword with no entry here is left out of that language rather than
 // tagged with a language it is not in.
 WITH {

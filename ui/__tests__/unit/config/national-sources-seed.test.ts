@@ -94,7 +94,7 @@ describe("seed-national-sources.cypher", () => {
     }
   });
 
-  it("runs before the Release 8 seed, in the full and the demo pipeline", () => {
+  it("runs before the Release 9 seed, in the full and the demo pipeline", () => {
     for (const marker of [
       'run_file "$SEED_DIR"/seed-national-sources.cypher',
     ]) {
@@ -104,7 +104,7 @@ describe("seed-national-sources.cypher", () => {
         ),
       ].map((m) => m.index ?? 0);
       const r8 = [
-        ...seedSh.matchAll(/run_file "\$SEED_DIR"\/register-healthdcat-ap-r8/g),
+        ...seedSh.matchAll(/run_file "\$SEED_DIR"\/register-healthdcat-ap-r9/g),
       ].map((m) => m.index ?? 0);
       expect(at).toHaveLength(2);
       expect(r8).toHaveLength(2);
@@ -139,7 +139,7 @@ describe("the catalogue mock", () => {
   });
 
   it("has the shape /api/catalog returns for a seeded dataset", () => {
-    // Every key of an existing entry, plus the Release 8 fields the route
+    // Every key of an existing entry, plus the Release 9 fields the route
     // returns for a dataset that has them.
     for (const e of entries) {
       for (const key of Object.keys(live ?? {})) {

@@ -733,6 +733,15 @@ export function matchTemplate(
 }
 
 /**
+ * Body limits for the Azure OpenAI chat deployment, gpt-5-mini. A reasoning
+ * model answers 400 to `max_tokens` and to any `temperature` but the default,
+ * so both calls sent those and got nothing back: the query assistant never
+ * reached the LLM on Azure. `max_completion_tokens` also counts the model's
+ * reasoning, so it needs room beyond the query itself.
+ */
+export const AZURE_CHAT_LIMITS = { max_completion_tokens: 4000 } as const;
+
+/**
  * Call an LLM (OpenAI API or Ollama) to generate Cypher from natural language.
  * Only used when no template matches and an LLM endpoint is configured.
  */
@@ -744,7 +753,8 @@ Return ONLY the Cypher query, no explanation or markdown.
 
 ${GRAPH_SCHEMA_CONTEXT}`;
 
-  // Azure OpenAI (GPT-4o) — preferred when configured
+  // Azure OpenAI, preferred when configured. The deployment behind
+  // AZURE_OPENAI_GPT4O_URL is gpt-5-mini (docs/gotchas.md, 2026-04).
   if (AZURE_OPENAI_GPT4O_URL && AZURE_OPENAI_API_KEY) {
     try {
       const resp = await fetch(AZURE_OPENAI_GPT4O_URL, {
@@ -758,17 +768,28 @@ ${GRAPH_SCHEMA_CONTEXT}`;
             { role: "system", content: systemPrompt },
             { role: "user", content: question },
           ],
-          temperature: 0,
-          max_tokens: 500,
+          ...AZURE_CHAT_LIMITS,
         }),
       });
-      const data = (await resp.json()) as any;
-      const cypher = data.choices?.[0]?.message?.content?.trim();
-      if (cypher)
-        return cypher
-          .replace(/```cypher\n?/g, "")
-          .replace(/```/g, "")
-          .trim();
+      if (!resp.ok) {
+        // Status only: the body can echo the prompt, which carries the question.
+        logger.warn(
+          { status: resp.status },
+          "Azure OpenAI Text2Cypher refused",
+        );
+      } else {
+        const data = (await resp.json()) as any;
+        const cypher = data.choices?.[0]?.message?.content?.trim();
+        if (cypher)
+          return cypher
+            .replace(/```cypher\n?/g, "")
+            .replace(/```/g, "")
+            .trim();
+        logger.warn(
+          { finishReason: data.choices?.[0]?.finish_reason },
+          "Azure OpenAI Text2Cypher returned no query",
+        );
+      }
     } catch (err) {
       logger.error({ err }, "Azure OpenAI Text2Cypher failed");
     }
@@ -921,10 +942,29 @@ export { revealsPatientIdentity } from "@health-dataspace/query-rules";
  * Tier 2 in the NLQ resolution chain (between template and GraphRAG).
  * Searches clinical_search, catalog_search, and ontology_search indexes.
  */
+/**
+ * Words that name the dataspace and governance layer: contracts, permits,
+ * approvals, policies, participants and what they offer. No fulltext index
+ * holds that layer (clinical_search, catalog_search and ontology_search hold
+ * clinical displays, dataset titles and codes), so a fuzzy match answers with
+ * something else entirely: "contracts~1" is "Contact dermatitis", and
+ * "Which contracts govern which offerings, and who consumes each one?" came
+ * back as a list of skin conditions before the LLM was asked. A question
+ * that names this layer skips fulltext and goes on to GraphRAG and the LLM,
+ * which read the schema.
+ */
+const GOVERNANCE_TERM =
+  /\b(?:contracts?|agreements?|approvals?|permits?|consumers?|consum(?:e|es|ed|ing)|negotiations?|negotiat(?:e|es|ed|ing)|transfers?|polic(?:y|ies)|odrl|hdabs?|access bod(?:y|ies)|participants?|offerings?|data ?products?|access applications?|connectors?|dataspaces?)\b/i;
+
+export function asksAboutGovernance(question: string): boolean {
+  return GOVERNANCE_TERM.test(question);
+}
+
 export async function fulltextSearch(
   question: string,
 ): Promise<{ cypher: string; params: Record<string, any> } | null> {
   if (!driver) return null;
+  if (asksAboutGovernance(question)) return null;
 
   const session = driver.session({ database: "neo4j" });
   try {
@@ -1395,8 +1435,7 @@ any write }. Return ONLY valid JSON of the form:
             content: `Question: ${question}\n\nCandidates:\n${candidateBlock}`,
           },
         ],
-        temperature: 0,
-        max_tokens: 600,
+        ...AZURE_CHAT_LIMITS,
         response_format: { type: "json_object" },
       }),
     });

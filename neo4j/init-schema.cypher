@@ -42,7 +42,7 @@ CREATE INDEX transfer_event_retain_until IF NOT EXISTS FOR (te:TransferEvent) ON
 
 // ============================================================
 // Layer 2: HealthDCAT-AP Metadata (W3C HealthDCAT-AP vocabulary)
-// See: https://healthdcat-ap.github.io/
+// See: https://data.health.europa.eu/healthdcat-ap/releases/latest/
 // ============================================================
 CREATE CONSTRAINT catalog_id IF NOT EXISTS FOR (cat:Catalog) REQUIRE cat.catalogId IS UNIQUE;
 CREATE CONSTRAINT dataset_id IF NOT EXISTS FOR (hd:HealthDataset) REQUIRE hd.datasetId IS UNIQUE;
@@ -51,7 +51,7 @@ CREATE CONSTRAINT dataset_id IF NOT EXISTS FOR (hd:HealthDataset) REQUIRE hd.dat
 CREATE CONSTRAINT data_service_id IF NOT EXISTS FOR (ds:DataService) REQUIRE ds.serviceId IS UNIQUE;
 CREATE CONSTRAINT distribution_id IF NOT EXISTS FOR (d:Distribution) REQUIRE d.distributionId IS UNIQUE;
 CREATE CONSTRAINT contact_point_id IF NOT EXISTS FOR (cp:ContactPoint) REQUIRE cp.contactId IS UNIQUE;
-// HealthDCAT-AP Release 8 variables (#700): healthdcatap:hasVariables -> csvw:TableGroup
+// HealthDCAT-AP Release 9 variables (#700): healthdcatap:hasVariables -> csvw:TableGroup
 // (:HealthDataset)-[:HAS_VARIABLES]->(:VariablesTableGroup)-[:HAS_TABLE]->(:VariablesTable)-[:HAS_COLUMN]->(:VariablesColumn)
 CREATE CONSTRAINT variables_table_group_id IF NOT EXISTS FOR (tg:VariablesTableGroup) REQUIRE tg.groupId IS UNIQUE;
 CREATE CONSTRAINT variables_table_id IF NOT EXISTS FOR (tb:VariablesTable) REQUIRE tb.tableId IS UNIQUE;
@@ -81,6 +81,12 @@ CREATE CONSTRAINT eehrxf_implementing_act_ref IF NOT EXISTS FOR (a:EEHRxFImpleme
 // distribution, where every facade resource of the class passed (#1261)
 CREATE CONSTRAINT national_profile_id IF NOT EXISTS FOR (p:NationalProfile) REQUIRE p.profileId IS UNIQUE;
 CREATE CONSTRAINT national_profile_guide_id IF NOT EXISTS FOR (g:NationalProfileGuide) REQUIRE g.guideId IS UNIQUE;
+// openEHR templates a CDR's records were made with (#1386 A4, ADR-116), from
+// register-openehr-templates.cypher, which path 1 loads with its first import:
+// (:OpenEhrTemplate)-[:MAPS_TO]->(:EEHRxFProfile), validated false until A5,
+// (:OpenEhrTemplate)-[:BINDS]->(:CodeMapping) for its term bindings, and
+// (:Provenance {activity: 'openehr-import'})-[:USED]->(:OpenEhrTemplate)
+CREATE CONSTRAINT openehr_template_id IF NOT EXISTS FOR (t:OpenEhrTemplate) REQUIRE t.templateId IS UNIQUE;
 
 // ============================================================
 // Layer 3: FHIR Clinical Knowledge Graph
@@ -290,6 +296,9 @@ CREATE CONSTRAINT query_audit_event_id IF NOT EXISTS FOR (qa:QueryAuditEvent) RE
 CREATE CONSTRAINT audit_event_id IF NOT EXISTS FOR (e:AuditEvent) REQUIRE e.id IS UNIQUE;
 CREATE CONSTRAINT audit_chain_id IF NOT EXISTS FOR (c:AuditChain) REQUIRE c.id IS UNIQUE;
 CREATE INDEX audit_event_chain_seq IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.seq);
+// The dashboards count a chain by time range (GET /audit/chains/:chain/stats);
+// the proxy also creates this index itself (audit-chain.ts, STATS_INDEX).
+CREATE INDEX audit_event_chain_recorded IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.recorded);
 
 // A phone the patient connected with the Klarbefund app (#473, ADR-049):
 // (:Patient)-[:HAS_APP_CONNECTION]->(:AppConnection {deviceId, username,

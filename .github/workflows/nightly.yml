@@ -82,7 +82,7 @@ jobs:
         image: neo4j:5-community
         env:
           NEO4J_AUTH: neo4j/healthdataspace
-          # APOC: register-healthdcat-ap-r8.cypher needs apoc.text.
+          # APOC: register-healthdcat-ap-r9.cypher needs apoc.text.
           NEO4J_PLUGINS: '["apoc"]'
         ports:
           - 7474:7474
@@ -184,7 +184,7 @@ jobs:
         run: |
           npx next start -p 3000 &
           echo "Waiting for server..."
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             curl -sf http://localhost:3000/api/graph > /dev/null 2>&1 && break
             sleep 2
           done
@@ -237,14 +237,14 @@ jobs:
         run: |
           mkdir -p reports/test-reports reports/e2e-report reports/ci-e2e-report
           # Vitest coverage
-          cp -r coverage/ reports/test-reports/coverage/ 2>/dev/null || true
+          cp -R coverage/ reports/test-reports/coverage/ 2>/dev/null || true
           cp test-results.json reports/test-reports/ 2>/dev/null || true
           # The night's Playwright report is the site's /e2e-report/. Until
           # 2026-11-07 that path served a report committed from a laptop run
           # on 2026-04-03, with its 15 failures, and nothing replaced it.
           # /ci-e2e-report/ stays as the same report for links that use it.
-          cp -r playwright-report/. reports/e2e-report/ 2>/dev/null || true
-          cp -r playwright-report/. reports/ci-e2e-report/ 2>/dev/null || true
+          cp -R playwright-report/. reports/e2e-report/ 2>/dev/null || true
+          cp -R playwright-report/. reports/ci-e2e-report/ 2>/dev/null || true
           # Generate comprehensive test report dashboard
           node ../scripts/generate-test-report-page.js . reports/test-reports || echo "Report generation skipped"
 

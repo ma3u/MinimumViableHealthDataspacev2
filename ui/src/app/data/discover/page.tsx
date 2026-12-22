@@ -12,6 +12,11 @@
 import Link from "next/link";
 
 import { fetchApi } from "@/lib/api";
+import {
+  hasVariable,
+  variableOptions,
+  type VariableTable,
+} from "@/lib/catalog-variables";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageIntro from "@/components/PageIntro";
@@ -76,6 +81,8 @@ interface CatalogEntry {
   datasetType: string;
   legalBasis: string;
   recordCount: number;
+  /** healthdcatap:hasVariables: the tables and columns of the dataset. */
+  variables?: VariableTable[];
 }
 
 type Tab = "all" | "assets" | "catalog";
@@ -115,6 +122,8 @@ function DataDiscoverContent() {
   const [loading, setLoading] = useState(true);
   const searchParams = useSearchParams();
   const [filter, setFilter] = useState(searchParams.get("search") ?? "");
+  // A variable the dataset must offer (HealthDCAT-AP Release 9, #1480).
+  const [variable, setVariable] = useState(searchParams.get("variable") ?? "");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("all");
 
@@ -144,24 +153,31 @@ function DataDiscoverContent() {
     })),
   );
 
-  const visibleAssets = filter
-    ? allAssets.filter(
-        (a) =>
-          keywordMatch(assetField(a, "name"), filter) ||
-          keywordMatch(assetField(a, "description"), filter) ||
-          keywordMatch(a["@id"] ?? "", filter),
-      )
-    : allAssets;
+  // An EDC asset declares no variables, so a variable filter leaves only
+  // the HealthDCAT-AP datasets that offer it.
+  const visibleAssets = variable.trim()
+    ? []
+    : filter
+      ? allAssets.filter(
+          (a) =>
+            keywordMatch(assetField(a, "name"), filter) ||
+            keywordMatch(assetField(a, "description"), filter) ||
+            keywordMatch(a["@id"] ?? "", filter),
+        )
+      : allAssets;
 
-  const visibleCatalog = filter
-    ? catalog.filter(
-        (c) =>
-          keywordMatch(c.title ?? "", filter) ||
-          keywordMatch(c.description ?? "", filter) ||
-          keywordMatch(c.theme ?? "", filter) ||
-          keywordMatch(c.publisher ?? "", filter),
-      )
-    : catalog;
+  const visibleCatalog = (
+    filter
+      ? catalog.filter(
+          (c) =>
+            keywordMatch(c.title ?? "", filter) ||
+            keywordMatch(c.description ?? "", filter) ||
+            keywordMatch(c.theme ?? "", filter) ||
+            keywordMatch(c.publisher ?? "", filter),
+        )
+      : catalog
+  ).filter((c) => hasVariable(c.variables, variable));
+  const allVariables = variableOptions(catalog);
 
   const showAssets = tab === "all" || tab === "assets";
   const showCatalog = tab === "all" || tab === "catalog";
@@ -199,6 +215,41 @@ function DataDiscoverContent() {
             onChange={(e) => setFilter(e.target.value)}
             className="w-full pl-10 pr-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-sm outline-hidden focus:border-layer2"
           />
+        </div>
+
+        {/* Variable filter (healthdcatap:hasVariables) */}
+        <div className="mb-4">
+          <label
+            htmlFor="discover-variable"
+            className="block text-xs font-medium text-(--text-secondary) mb-1"
+          >
+            {t("Variable")}
+          </label>
+          <input
+            id="discover-variable"
+            type="text"
+            list="discover-variable-options"
+            placeholder={t("e.g. measurement.value_as_number")}
+            value={variable}
+            onChange={(e) => setVariable(e.target.value)}
+            data-testid="variable-filter"
+            className="w-full px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-sm font-mono outline-hidden focus:border-layer2"
+          />
+          <datalist id="discover-variable-options">
+            {allVariables.map((v) => (
+              <option key={v} value={v} />
+            ))}
+          </datalist>
+          {variable.trim() && (
+            <p
+              className="mt-1 text-xs text-(--text-secondary)"
+              data-testid="variable-filter-note"
+            >
+              {t(
+                "Showing HealthDCAT-AP datasets that offer this variable; EDC assets declare no variables.",
+              )}
+            </p>
+          )}
         </div>
 
         {/* Tabs */}
@@ -249,7 +300,7 @@ function DataDiscoverContent() {
             <span>
               {t("{n} HealthDCAT-AP datasets", { n: catalog.length })}
             </span>
-            {filter && (
+            {(filter || variable.trim()) && (
               <>
                 <span>·</span>
                 <span>{t("{n} matching", { n: totalMatching })}</span>
@@ -270,7 +321,7 @@ function DataDiscoverContent() {
               className="text-(--text-secondary) mx-auto mb-4"
             />
             <p className="text-(--text-secondary)">
-              {filter
+              {filter || variable.trim()
                 ? t("No datasets match your search")
                 : t("No datasets available")}
             </p>

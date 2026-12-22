@@ -79,7 +79,10 @@ export const APPLICATION_FIELDS = `
             app.extensionReason               AS extensionReason,
             toString(app.incompleteNoticeAt)  AS incompleteNoticeAt,
             app.incompleteReason              AS incompleteReason,
-            toString(app.completeBy)          AS completeBy`;
+            toString(app.completeBy)          AS completeBy,
+            toString(app.noResponseAt)        AS noResponseAt,
+            app.assessmentFeeEur              AS assessmentFeeEur,
+            toString(app.assessmentFeeAnnouncedAt) AS assessmentFeeAnnouncedAt`;
 
 export interface InboxRow extends ApplicationItems {
   applicationId: string;
@@ -101,6 +104,11 @@ export interface InboxRow extends ApplicationItems {
   incompleteNoticeAt: string | null;
   incompleteReason: string | null;
   completeBy: string | null;
+  /** When the access body recorded that the four weeks passed unanswered. */
+  noResponseAt: string | null;
+  /** The assessment fee the access body announced before assessing (Art. 62). */
+  assessmentFeeEur: number | null;
+  assessmentFeeAnnouncedAt: string | null;
   permitId: string | null;
   decision: string | null;
   decidedAt: string | null;

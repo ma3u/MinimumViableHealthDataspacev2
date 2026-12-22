@@ -1,0 +1,197 @@
+# =============================================================================
+# openEHR as an EHDS source: EHRbase, openFHIR and Eos (#1386 A1, ADR-116)
+# =============================================================================
+# Off by default and stands alone; needs nothing else of the stack:
+#   docker compose -f docker-compose.openehr.yml up -d --build --wait
+#   curl -s http://localhost:8101/ehrbase/management/health      # {"status":"UP"...}
+#   curl -s http://localhost:8102/health                          # UP
+#   curl -s -X POST http://localhost:8103/person   # Eos reaches EHRbase; it
+#     converts nothing until the OMOP vocabulary exists (ADR-116 decision 9)
+# The first `up` builds Eos from source (about 70 seconds); with empty volumes
+# every service is healthy about three and a half minutes later, after that in
+# about 90 seconds. services/openehr/README.md has the rest, including what A1
+# found.
+#
+# What runs (ADR-116 decision 2; versions as checked on 2026-12-21):
+#   ehrbase      EHRbase 2.40.0, the reference openEHR CDR (REST API and AQL),
+#                basic auth with the local-only credentials below
+#   ehrbase-db   postgres:17.7-alpine (the stack's own Postgres image) with
+#                EHRbase's createdb script; its own database, not JAD's
+#   openfhir     openFHIR 3.0.8, the open-source build (never
+#                openfhir-enterprise); FHIRconnect mappings and templates
+#                from services/openehr/{fhirconnect,templates} are
+#                bootstrapped at start
+#   openfhir-db  MongoDB 8.0, which the open-source build requires
+#   eos          Eos built from services/openehr/eos/Dockerfile (one Eos and
+#                one OMOCL commit, checksummed), openEHR to OMOP CDM 5.4
+#   omop-db      the same Dockerfile's omop-db target: Postgres with Eos's
+#                CDM 5.4 tables, no vocabulary and no foreign keys yet
+#                (ADR-116 decision 9; added with #1386 A3 path 2)
+#
+# Third-party images are pinned by tag and digest (ADR-029); every one is
+# multi-arch (amd64, arm64) and in the Trivy matrix of security-scan.yml.
+# Memory: 4 GiB of limits for all six, 1.6 GiB in use when idle (measured
+# 2026-12-22); services/openehr/README.md says what fits next to the JAD stack.
+#
+# Credentials are for this local overlay only and can be overridden from the
+# environment (OPENEHR_USER, OPENEHR_PASSWORD, OPENEHR_ADMIN_USER,
+# OPENEHR_ADMIN_PASSWORD). Nothing here is deployed (#1386 A9: Azure only
+# after Level 1 passes locally and in CI).
+# =============================================================================
+
+services:
+  ehrbase-db:
+    image: postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2
+    container_name: health-dataspace-ehrbase-db
+    mem_limit: 512m
+    environment:
+      POSTGRES_PASSWORD: ehrbase-db-local
+      EHRBASE_USER_ADMIN: ehrbase
+      EHRBASE_PASSWORD_ADMIN: ehrbase-admin-local
+      EHRBASE_USER: ehrbase_restricted
+      EHRBASE_PASSWORD: ehrbase-restricted-local
+    volumes:
+      - ./services/openehr/ehrbase-db:/docker-entrypoint-initdb.d:ro
+      - ehrbase_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ehrbase"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  ehrbase:
+    image: ehrbase/ehrbase:2.40.0@sha256:d2c1452b3456a3f3c8bb99db5b6b2c203388246a9b6667376033b9ed365ca732
+    container_name: health-dataspace-ehrbase
+    mem_limit: 1g
+    depends_on:
+      ehrbase-db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://ehrbase-db:5432/ehrbase
+      DB_USER_ADMIN: ehrbase
+      DB_PASS_ADMIN: ehrbase-admin-local
+      DB_USER: ehrbase_restricted
+      DB_PASS: ehrbase-restricted-local
+      SERVER_NODENAME: ehrbase.alpha-klinik.local
+      SECURITY_AUTHTYPE: BASIC
+      SECURITY_AUTHUSER: ${OPENEHR_USER:-ehrbase-user}
+      SECURITY_AUTHPASSWORD: ${OPENEHR_PASSWORD:-ehrbase-local}
+      SECURITY_AUTHADMINUSER: ${OPENEHR_ADMIN_USER:-ehrbase-admin}
+      SECURITY_AUTHADMINPASSWORD: ${OPENEHR_ADMIN_PASSWORD:-ehrbase-admin-local}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE: health,info
+      MANAGEMENT_ENDPOINTS_WEB_BASEPATH: /management
+      # health and info answer without a login, components and details only
+      # with one (EHRbase's show-details: when-authorized)
+      MANAGEMENT_ENDPOINTS_WEB_ACCESS: PUBLIC
+      MANAGEMENT_ENDPOINT_HEALTH_ACCESS: read_only
+      MANAGEMENT_ENDPOINT_INFO_ACCESS: read_only
+      JAVA_OPTS: -XX:MaxRAMPercentage=75
+    ports:
+      - "8101:8080"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:8080/ehrbase/management/health | grep -q UP",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  openfhir-db:
+    image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    container_name: health-dataspace-openfhir-db
+    mem_limit: 512m
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - openfhir_db_data:/data/db
+    healthcheck:
+      test:
+        ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  openfhir:
+    image: openfhir/openfhir:3.0.8@sha256:799058cbb8ca97b219fea9e46c157d8154485a31c84c3c10de778058f43e72c7
+    container_name: health-dataspace-openfhir
+    mem_limit: 768m
+    depends_on:
+      openfhir-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://openfhir-db:27017/openfhir
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    volumes:
+      - ./services/openehr/templates:/app/bootstrap/templates:ro
+      - ./services/openehr/fhirconnect:/app/bootstrap/fhirconnect:ro
+    ports:
+      - "8102:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  omop-db:
+    build:
+      context: ./services/openehr/eos
+      target: omop-db
+    image: mvhd/openehr-omop-db:local
+    container_name: health-dataspace-omop-db
+    mem_limit: 512m
+    environment:
+      POSTGRES_PASSWORD: omop-db-local
+    volumes:
+      - omop_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  eos:
+    build:
+      context: ./services/openehr/eos
+      target: eos
+    image: mvhd/eos:local
+    container_name: health-dataspace-eos
+    mem_limit: 768m
+    depends_on:
+      omop-db:
+        condition: service_healthy
+      ehrbase:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://omop-db:5432/postgres
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: omop-db-local
+      SPRING_JPA_PROPERTIES_HIBERNATE_DEFAULT_SCHEMA: public
+      EOS_CDM_DATABASE_NAME: postgres
+      EOS_CDM_SCHEMA: public
+      EOS_OPENEHR_BASE_URL: http://ehrbase:8080/ehrbase/
+      EOS_OPENEHR_SECURITY_TYPE: basic
+      EOS_OPENEHR_SECURITY_USER_NAME: ${OPENEHR_USER:-ehrbase-user}
+      EOS_OPENEHR_SECURITY_USER_PASSWORD: ${OPENEHR_PASSWORD:-ehrbase-local}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    ports:
+      - "8103:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost:8081/"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  ehrbase_db_data:
+  openfhir_db_data:
+  omop_db_data:

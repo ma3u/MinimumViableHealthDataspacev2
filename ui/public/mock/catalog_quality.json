@@ -1,0 +1,210 @@
+{
+  "available": true,
+  "methodology": {
+    "version": "1.0",
+    "iri": "https://data.health.europa.eu/healthdcat-ap/mqa/methodology/1.0",
+    "hash": "15a0be380c0e577f5fbfef26851a06c9cba3ddc7d7427bf57a682e542eba247e"
+  },
+  "datasets": [
+    {
+      "id": "dataset:omop-cdm-v54-analytics",
+      "aliases": ["dataset:omop-cdm-v54-analytics"],
+      "title": "OMOP CDM v5.4 Analytics Warehouse",
+      "dataset": "https://ehds.mabu.red/catalog/datasets/dataset%3Aomop-cdm-v54-analytics",
+      "profile": "NON_PUBLIC",
+      "score": 38.9878428046367,
+      "display": "39.0",
+      "rating": "good",
+      "isFinal": false,
+      "groups": {
+        "dataset": 72.51908396946565,
+        "distribution": 33.333333333333336,
+        "variables": 11.11111111111111
+      },
+      "preconditions": {
+        "met": true,
+        "missing": []
+      },
+      "improvementsTotal": 24,
+      "methodology": {
+        "version": "1.0",
+        "iri": "https://data.health.europa.eu/healthdcat-ap/mqa/methodology/1.0",
+        "hash": "15a0be380c0e577f5fbfef26851a06c9cba3ddc7d7427bf57a682e542eba247e"
+      },
+      "assessedAt": "2026-12-22T12:59:50.455148431Z",
+      "improvements": [
+        {
+          "indicator": "F9",
+          "label": "Related resource",
+          "entity": "dataset",
+          "property": "dct:relation",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "F12",
+          "label": "Personal data",
+          "entity": "dataset",
+          "property": "dpv:hasPersonalData",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "A3",
+          "label": "Sample distribution",
+          "entity": "dataset",
+          "property": "adms:sample",
+          "pointsLost": 1
+        }
+      ]
+    },
+    {
+      "id": "dataset:prostate-cancer-registry",
+      "aliases": ["dataset:prostate-cancer-registry"],
+      "title": "Prostate Cancer Multi-Centre Registry",
+      "dataset": "https://ehds.mabu.red/catalog/datasets/dataset%3Aprostate-cancer-registry",
+      "profile": "NON_PUBLIC",
+      "score": 38.9878428046367,
+      "display": "39.0",
+      "rating": "good",
+      "isFinal": false,
+      "groups": {
+        "dataset": 72.51908396946565,
+        "distribution": 33.333333333333336,
+        "variables": 11.11111111111111
+      },
+      "preconditions": {
+        "met": true,
+        "missing": []
+      },
+      "improvementsTotal": 24,
+      "methodology": {
+        "version": "1.0",
+        "iri": "https://data.health.europa.eu/healthdcat-ap/mqa/methodology/1.0",
+        "hash": "15a0be380c0e577f5fbfef26851a06c9cba3ddc7d7427bf57a682e542eba247e"
+      },
+      "assessedAt": "2026-12-22T12:59:50.463572081Z",
+      "improvements": [
+        {
+          "indicator": "F9",
+          "label": "Related resource",
+          "entity": "dataset",
+          "property": "dct:relation",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "F12",
+          "label": "Personal data",
+          "entity": "dataset",
+          "property": "dpv:hasPersonalData",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "A3",
+          "label": "Sample distribution",
+          "entity": "dataset",
+          "property": "adms:sample",
+          "pointsLost": 1
+        }
+      ]
+    },
+    {
+      "id": "dataset:synthea-fhir-r4-mvd",
+      "aliases": ["dataset:synthea-fhir-r4-mvd"],
+      "title": "Synthea Synthetic FHIR R4 Patient Cohort",
+      "dataset": "https://ehds.mabu.red/catalog/datasets/dataset%3Asynthea-fhir-r4-mvd",
+      "profile": "NON_PUBLIC",
+      "score": 35.56121006502686,
+      "display": "35.6",
+      "rating": "good",
+      "isFinal": false,
+      "groups": {
+        "dataset": 75.57251908396947,
+        "distribution": 20,
+        "variables": 11.11111111111111
+      },
+      "preconditions": {
+        "met": true,
+        "missing": []
+      },
+      "improvementsTotal": 37,
+      "methodology": {
+        "version": "1.0",
+        "iri": "https://data.health.europa.eu/healthdcat-ap/mqa/methodology/1.0",
+        "hash": "15a0be380c0e577f5fbfef26851a06c9cba3ddc7d7427bf57a682e542eba247e"
+      },
+      "assessedAt": "2026-12-22T12:59:50.463963665Z",
+      "improvements": [
+        {
+          "indicator": "F9",
+          "label": "Related resource",
+          "entity": "dataset",
+          "property": "dct:relation",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "F12",
+          "label": "Personal data",
+          "entity": "dataset",
+          "property": "dpv:hasPersonalData",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "A3",
+          "label": "Sample distribution",
+          "entity": "dataset",
+          "property": "adms:sample",
+          "pointsLost": 1
+        }
+      ]
+    },
+    {
+      "id": "urn:uuid:riverside:dataset:diab-001",
+      "aliases": ["urn:uuid:riverside:dataset:diab-001"],
+      "title": "Synthetic Type 2 Diabetes Patient Journey",
+      "dataset": "https://ehds.mabu.red/catalog/datasets/urn%3Auuid%3Ariverside%3Adataset%3Adiab-001",
+      "profile": "NON_PUBLIC",
+      "score": 38.803797641522344,
+      "display": "38.8",
+      "rating": "good",
+      "isFinal": false,
+      "groups": {
+        "dataset": 74.04580152671755,
+        "distribution": 31.254480286738353,
+        "variables": 11.11111111111111
+      },
+      "preconditions": {
+        "met": true,
+        "missing": []
+      },
+      "improvementsTotal": 47,
+      "methodology": {
+        "version": "1.0",
+        "iri": "https://data.health.europa.eu/healthdcat-ap/mqa/methodology/1.0",
+        "hash": "15a0be380c0e577f5fbfef26851a06c9cba3ddc7d7427bf57a682e542eba247e"
+      },
+      "assessedAt": "2026-12-22T12:59:50.462852162Z",
+      "improvements": [
+        {
+          "indicator": "F9",
+          "label": "Related resource",
+          "entity": "dataset",
+          "property": "dct:relation",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "F12",
+          "label": "Personal data",
+          "entity": "dataset",
+          "property": "dpv:hasPersonalData",
+          "pointsLost": 1
+        },
+        {
+          "indicator": "A3",
+          "label": "Sample distribution",
+          "entity": "dataset",
+          "property": "adms:sample",
+          "pointsLost": 1
+        }
+      ]
+    }
+  ]
+}

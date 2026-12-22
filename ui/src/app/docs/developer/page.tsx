@@ -68,7 +68,7 @@ const DCP =
 const FHIR = "https://hl7.org/fhir/R4/";
 const OMOP = "https://ohdsi.github.io/CommonDataModel/cdm54.html";
 const HEALTHDCAT =
-  "https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-8/";
+  "https://healthdataeu.pages.code.europa.eu/healthdcat-ap/releases/release-9/";
 const ODRL = "https://www.w3.org/TR/odrl-model/#policy";
 const DID_WEB = "https://w3c-ccg.github.io/did-method-web/";
 const ARCHIMATE = "https://pubs.opengroup.org/architecture/archimate32-doc/";
@@ -982,7 +982,7 @@ export default function DeveloperGuidePage() {
                         `https://github.com/gitleaks/gitleaks/releases/tag/v${facts.toolVersions.gitleaks}`,
                       ),
                       c,
-                      a: src(".pre-commit-config.yaml#L102-L107"),
+                      a: src(".pre-commit-config.yaml#L103-L108"),
                     }}
                   >
                     {
@@ -996,7 +996,7 @@ export default function DeveloperGuidePage() {
                     tags={{
                       b: extBold("https://github.com/lycheeverse/lychee"),
                       c,
-                      a: src(".pre-commit-config.yaml#L136-L144"),
+                      a: src(".pre-commit-config.yaml#L137-L145"),
                     }}
                   >
                     {
@@ -2918,7 +2918,7 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                     tags={{
                       c,
                       p: srcCode("ui/src/content/published-docs.json"),
-                      k: src(".pre-commit-config.yaml#L194-L200"),
+                      k: src(".pre-commit-config.yaml#L195-L201"),
                     }}
                   >
                     {
@@ -3374,8 +3374,8 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                   area="docsDeveloper"
                   tags={{
                     b,
-                    v: src(".pre-commit-config.yaml#L86-L92"),
-                    n: src(".pre-commit-config.yaml#L256-L261"),
+                    v: src(".pre-commit-config.yaml#L87-L93"),
+                    n: src(".pre-commit-config.yaml#L257-L262"),
                   }}
                 >
                   {

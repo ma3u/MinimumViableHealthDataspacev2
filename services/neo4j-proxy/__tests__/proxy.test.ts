@@ -13,7 +13,16 @@
  *
  * Uses Supertest to hit Express routes with a mocked Neo4j driver.
  */
-import { describe, it, expect, vi, beforeAll, beforeEach } from "vitest";
+import { readFileSync } from "node:fs";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  afterEach,
+  beforeAll,
+  beforeEach,
+} from "vitest";
 
 // Mock neo4j-driver BEFORE importing the app
 const mockRun = vi.fn();
@@ -318,9 +327,96 @@ describe("Neo4j Proxy API", () => {
 
       expect(res.status).toBe(200);
       expect(res.body["@context"].healthdcatap).toBe(
-        "http://healthdataportal.eu/ns/health#",
+        "https://data.health.europa.eu/healthdcat-ap/ns/health/",
       );
       expect(res.body["dcat:dataset"][0]["dct:identifier"]).toBe("ds-001");
+    });
+  });
+
+  // ── Metadata quality (hdeu-mqa-evaluator, ADR-118) ──────────────────────
+  describe("GET /catalog/quality", () => {
+    const dataset = {
+      get: vi.fn((key: string) => {
+        switch (key) {
+          case "ds":
+            return {
+              datasetId: "ds-001",
+              title: "FHIR Cohort Alpha",
+              description: "Test dataset",
+            };
+          case "distributions":
+            return [];
+          default:
+            return null;
+        }
+      }),
+    };
+    const assessment = JSON.parse(
+      readFileSync(
+        new URL("./fixtures/mqa-assessment.json", import.meta.url),
+        "utf8",
+      ),
+    );
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.restoreAllMocks();
+    });
+
+    it("says no evaluator is configured rather than inventing a score", async () => {
+      vi.stubEnv("MQA_EVALUATOR_URL", "");
+      const res = await request.get("/catalog/quality");
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ available: false, datasets: [] });
+      expect(res.body.reason).toContain("MQA_EVALUATOR_URL");
+    });
+
+    it("passes on the evaluator's score with the top three improvements", async () => {
+      vi.stubEnv("MQA_EVALUATOR_URL", "http://mqa-test-1:8080");
+      mockRun.mockResolvedValue({ records: [dataset] });
+      const fetchSpy = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(
+          new Response(JSON.stringify(assessment), { status: 200 }),
+        );
+
+      const res = await request.get("/catalog/quality");
+
+      expect(res.status).toBe(200);
+      expect(res.body.available).toBe(true);
+      expect(res.body.methodology.version).toBe("1.0");
+      const [d] = res.body.datasets;
+      expect(d.id).toBe("ds-001");
+      expect(d.aliases).toContain("ds-001");
+      expect(d.display).toBe(assessment.final.display);
+      expect(d.rating).toBe(assessment.final.rating);
+      expect(d.improvements).toHaveLength(3);
+      expect(d.improvementsTotal).toBe(assessment.improvements.length);
+      const [url] = fetchSpy.mock.calls[0] as unknown as [string];
+      expect(url).toMatch(/^http:\/\/mqa-test-1:8080\/evaluations\?dataset=/);
+    });
+
+    it("gives one dataset every improvement", async () => {
+      vi.stubEnv("MQA_EVALUATOR_URL", "http://mqa-test-2:8080");
+      mockRun.mockResolvedValue({ records: [dataset] });
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(JSON.stringify(assessment), { status: 200 }),
+      );
+
+      const res = await request.get("/catalog/datasets/ds-001/quality");
+
+      expect(res.status).toBe(200);
+      expect(res.body.improvements).toHaveLength(
+        assessment.improvements.length,
+      );
+      expect(res.body.preconditions.met).toBe(true);
+    });
+
+    it("answers 404 for a dataset the catalogue does not hold", async () => {
+      mockRun.mockResolvedValue({ records: [] });
+      const res = await request.get("/catalog/datasets/nope/quality");
+      expect(res.status).toBe(404);
+      expect(res.body.error).toContain("nope");
     });
   });
 

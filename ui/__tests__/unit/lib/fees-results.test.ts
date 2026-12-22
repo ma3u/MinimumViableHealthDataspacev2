@@ -12,8 +12,24 @@
  * Fees (Art. 62) and the results deadline (Art. 61(4)). Issue #206, M6 and M7.
  */
 import { describe, it, expect } from "vitest";
-import { CATEGORY_REDUCTION, REQUEST_FEE_EUR, estimateFee } from "@/lib/fees";
+import {
+  BODY_FEES,
+  CATEGORY_REDUCTION,
+  REQUEST_FEE_EUR,
+  assessmentFeeEur,
+  estimateFee,
+} from "@/lib/fees";
 import { RESULT_KINDS, resultsDeadline } from "@/lib/results";
+
+describe("assessmentFeeEur (Art. 62, before assessing)", () => {
+  it("is the body's assessment work, reduced as Art. 62(3) says", () => {
+    expect(assessmentFeeEur("COMMERCIAL")).toBe(BODY_FEES.assessment);
+    expect(assessmentFeeEur("ACADEMIC")).toBe(750);
+    expect(assessmentFeeEur("PUBLIC_SECTOR")).toBe(375);
+    expect(assessmentFeeEur(null)).toBe(BODY_FEES.assessment);
+    expect(assessmentFeeEur("unknown")).toBe(BODY_FEES.assessment);
+  });
+});
 
 describe("estimateFee (Art. 62)", () => {
   it("adds the body's and the holder's costs for a commercial applicant", () => {

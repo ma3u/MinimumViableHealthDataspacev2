@@ -10,7 +10,7 @@
     "from": "now-24h",
     "to": "now"
   },
-  "refresh": "1m",
+  "refresh": "5m",
   "schemaVersion": 39,
   "version": 1,
   "panels": [
@@ -26,7 +26,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "**What this shows:** every DSP contract negotiation and data transfer, counted from the `dsp` hash chain. The hub writes a record when it asks the connector (*requested*) or refuses a transfer for want of a data permit; the connector's callbacks write every later state (*agreed*, *finalized*, *started*, *completed*, *terminated*). **Empty?** Nothing was negotiated in the time range: widen it, or see *Newest record*. A negotiation that was started but never shows up points to the connector: see *Connector services* at the bottom. **Refused?** A transfer no data permit covers is refused (Art. 61(1)) and recorded. The k6 contract journey asks for one on purpose, one time in four: those rows carry a *Load test run* and are expected (#571)."
+        "content": "**What this shows:** every DSP contract negotiation and data transfer, counted from the `dsp` hash chain. The hub writes a record when it asks the connector (*requested*) or refuses a transfer for want of a data permit; the connector's callbacks write every later state (*agreed*, *finalized*, *started*, *completed*, *terminated*). **Completed at 0?** The hub's transfers are pulls: a pull stays *started* until the consumer completes or terminates it, and only an import into a workspace ends one, so *Started* counts the pulls that gave access; *Completed* counts pushes. **Empty?** Nothing was negotiated in the time range: widen it, or see *Newest record*. A negotiation that was started but never shows up points to the connector: see *Connector services* at the bottom. **Refused?** A transfer no data permit covers is refused (Art. 61(1)) and recorded. The k6 contract journey asks for one on purpose, one time in four: those rows carry a *Load test run* and are expected (#571)."
       }
     },
     {
@@ -177,7 +177,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -187,7 +199,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -277,7 +289,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -287,7 +311,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -377,7 +401,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -387,7 +423,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -477,7 +513,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -491,7 +539,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -594,7 +642,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "no data"
         },
         "overrides": []
       }
@@ -677,7 +725,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "no data"
         },
         "overrides": []
       }
@@ -865,7 +913,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -875,7 +935,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -965,7 +1025,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -975,7 +1047,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -1003,8 +1075,8 @@
     {
       "type": "stat",
       "id": 12,
-      "title": "Completed",
-      "description": "",
+      "title": "Completed (push)",
+      "description": "Push transfers the data plane finished. A pull stays started until the consumer completes or terminates it, and the hub's pulls are ended only by an import into a workspace, so 0 here with many started transfers is normal.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "mvhd-audit"
@@ -1065,7 +1137,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1075,7 +1159,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -1165,7 +1249,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1179,7 +1275,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },
@@ -1269,7 +1365,19 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "mappings": [],
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null+nan",
+                "result": {
+                  "text": "not read",
+                  "color": "orange",
+                  "index": 9
+                }
+              }
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1283,7 +1391,7 @@
               }
             ]
           },
-          "noValue": "0"
+          "noValue": "not read"
         },
         "overrides": []
       },

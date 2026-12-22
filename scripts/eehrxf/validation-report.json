@@ -72,6 +72,22 @@
       ],
       "resources": 85
     },
+    "openehr": {
+      "description": "FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template) and laboratory reports (KDS template); validated, never counted",
+      "files": [
+        "scripts/eehrxf/samples/openehr/P1-lab-report.json",
+        "scripts/eehrxf/samples/openehr/P1-patient-summary-own-copy.json",
+        "scripts/eehrxf/samples/openehr/P1-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/P2-lab-report.json",
+        "scripts/eehrxf/samples/openehr/P2-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/fhir-pat-1002-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/patient-2000-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/sandbox-klarbefund-lab-report.json",
+        "scripts/eehrxf/samples/openehr/sandbox-patient-summary-with-allergy.json"
+      ],
+      "resources": 60,
+      "counted": false
+    },
     "reference": {
       "description": "Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted",
       "files": [
@@ -92,7 +108,7 @@
       "resources": 183
     }
   },
-  "inputsDigest": "afab4c826175630e",
+  "inputsDigest": "2dfec42f02ba392d",
   "profiles": {
     "patient-eu-core": {
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
@@ -113,6 +129,10 @@
         "klarbefund": {
           "tested": 9,
           "passed": 9
+        },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
         },
         "reference": {
           "tested": 1,
@@ -142,6 +162,10 @@
           "passed": 4
         },
         "klarbefund": {
+          "tested": 0,
+          "passed": 0
+        },
+        "openehr": {
           "tested": 0,
           "passed": 0
         },
@@ -176,6 +200,10 @@
           "tested": 9,
           "passed": 9
         },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
+        },
         "reference": {
           "tested": 1,
           "passed": 1
@@ -204,6 +232,10 @@
           "passed": 3
         },
         "klarbefund": {
+          "tested": 0,
+          "passed": 0
+        },
+        "openehr": {
           "tested": 0,
           "passed": 0
         },
@@ -238,6 +270,10 @@
           "tested": 0,
           "passed": 0
         },
+        "openehr": {
+          "tested": 20,
+          "passed": 0
+        },
         "reference": {
           "tested": 1,
           "passed": 1
@@ -267,6 +303,10 @@
         },
         "klarbefund": {
           "tested": 0,
+          "passed": 0
+        },
+        "openehr": {
+          "tested": 6,
           "passed": 0
         },
         "reference": {
@@ -300,6 +340,10 @@
           "tested": 0,
           "passed": 0
         },
+        "openehr": {
+          "tested": 6,
+          "passed": 0
+        },
         "reference": {
           "tested": 0,
           "passed": 0
@@ -328,6 +372,10 @@
           "passed": 11
         },
         "klarbefund": {
+          "tested": 0,
+          "passed": 0
+        },
+        "openehr": {
           "tested": 0,
           "passed": 0
         },
@@ -362,6 +410,10 @@
           "tested": 0,
           "passed": 0
         },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
+        },
         "reference": {
           "tested": 1,
           "passed": 1
@@ -390,6 +442,10 @@
           "passed": 0
         },
         "klarbefund": {
+          "tested": 0,
+          "passed": 0
+        },
+        "openehr": {
           "tested": 0,
           "passed": 0
         },
@@ -424,6 +480,10 @@
           "tested": 0,
           "passed": 0
         },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
+        },
         "reference": {
           "tested": 0,
           "passed": 0
@@ -454,6 +514,10 @@
         "klarbefund": {
           "tested": 1,
           "passed": 1
+        },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
         },
         "reference": {
           "tested": 0,
@@ -486,6 +550,10 @@
           "tested": 1,
           "passed": 1
         },
+        "openehr": {
+          "tested": 3,
+          "passed": 0
+        },
         "reference": {
           "tested": 0,
           "passed": 0
@@ -516,6 +584,10 @@
         "klarbefund": {
           "tested": 11,
           "passed": 11
+        },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
         },
         "reference": {
           "tested": 0,
@@ -553,6 +625,10 @@
           "tested": 1,
           "passed": 1
         },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
+        },
         "reference": {
           "tested": 0,
           "passed": 0
@@ -584,6 +660,10 @@
           "tested": 0,
           "passed": 0
         },
+        "openehr": {
+          "tested": 0,
+          "passed": 0
+        },
         "reference": {
           "tested": 1,
           "passed": 1
@@ -612,6 +692,10 @@
           "passed": 11
         },
         "klarbefund": {
+          "tested": 0,
+          "passed": 0
+        },
+        "openehr": {
           "tested": 0,
           "passed": 0
         },
@@ -682,6 +766,10 @@
             "tested": 0,
             "passed": 0
           },
+          "openehr": {
+            "tested": 0,
+            "passed": 0
+          },
           "reference": {
             "tested": 0,
             "passed": 0
@@ -728,6 +816,10 @@
           },
           "klarbefund": {
             "tested": 11,
+            "passed": 0
+          },
+          "openehr": {
+            "tested": 0,
             "passed": 0
           },
           "reference": {
@@ -782,6 +874,10 @@
             "tested": 1,
             "passed": 0
           },
+          "openehr": {
+            "tested": 3,
+            "passed": 0
+          },
           "reference": {
             "tested": 0,
             "passed": 0
@@ -832,6 +928,10 @@
           },
           "klarbefund": {
             "tested": 1,
+            "passed": 0
+          },
+          "openehr": {
+            "tested": 3,
             "passed": 0
           },
           "reference": {
@@ -886,6 +986,10 @@
             "tested": 11,
             "passed": 0
           },
+          "openehr": {
+            "tested": 0,
+            "passed": 0
+          },
           "reference": {
             "tested": 0,
             "passed": 0
@@ -936,6 +1040,10 @@
           },
           "klarbefund": {
             "tested": 1,
+            "passed": 0
+          },
+          "openehr": {
+            "tested": 3,
             "passed": 0
           },
           "reference": {
@@ -990,6 +1098,10 @@
             "tested": 1,
             "passed": 0
           },
+          "openehr": {
+            "tested": 3,
+            "passed": 0
+          },
           "reference": {
             "tested": 0,
             "passed": 0
@@ -1042,6 +1154,10 @@
             "tested": 9,
             "passed": 9
           },
+          "openehr": {
+            "tested": 0,
+            "passed": 0
+          },
           "reference": {
             "tested": 1,
             "passed": 1
@@ -1071,6 +1187,10 @@
           },
           "klarbefund": {
             "tested": 0,
+            "passed": 0
+          },
+          "openehr": {
+            "tested": 20,
             "passed": 0
           },
           "reference": {
@@ -1107,6 +1227,10 @@
           },
           "klarbefund": {
             "tested": 0,
+            "passed": 0
+          },
+          "openehr": {
+            "tested": 1,
             "passed": 0
           },
           "reference": {
@@ -1153,6 +1277,10 @@
             "tested": 0,
             "passed": 0
           },
+          "openehr": {
+            "tested": 0,
+            "passed": 0
+          },
           "reference": {
             "tested": 1,
             "passed": 1
@@ -1183,6 +1311,10 @@
           "klarbefund": {
             "tested": 11,
             "passed": 11
+          },
+          "openehr": {
+            "tested": 0,
+            "passed": 0
           },
           "reference": {
             "tested": 0,
@@ -1232,6 +1364,10 @@
             "tested": 1,
             "passed": 1
           },
+          "openehr": {
+            "tested": 3,
+            "passed": 0
+          },
           "reference": {
             "tested": 0,
             "passed": 0
@@ -1263,6 +1399,10 @@
             "tested": 0,
             "passed": 0
           },
+          "openehr": {
+            "tested": 0,
+            "passed": 0
+          },
           "reference": {
             "tested": 0,
             "passed": 0
@@ -1291,6 +1431,10 @@
             "passed": 5
           },
           "klarbefund": {
+            "tested": 0,
+            "passed": 0
+          },
+          "openehr": {
             "tested": 0,
             "passed": 0
           },

@@ -43,6 +43,14 @@ import { useLanguage } from "@/lib/use-language";
 import { T, useT } from "@/lib/i18n/translate";
 import type { GeneratedBy, TableQuality } from "@/lib/catalog-generation";
 import { standardOf } from "@/lib/catalog-standard";
+import { hasVariable, variableOptions } from "@/lib/catalog-variables";
+import {
+  QualityBadge,
+  QualityDetails,
+  qualityOf,
+  type CatalogQuality,
+  type DatasetQuality,
+} from "@/components/catalog/QualityScore";
 
 interface Dataset {
   id: string;
@@ -358,15 +366,23 @@ function CatalogContent() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
   const [minSamples, setMinSamples] = useState(0);
+  // A variable the dataset must offer (healthdcatap:hasVariables, #1480).
+  const [variable, setVariable] = useState(searchParams.get("variable") ?? "");
   const [detailDataset, setDetailDataset] = useState<Dataset | null>(null);
   const [diagramDataset, setDiagramDataset] = useState<Dataset | null>(null);
+  // The EU Dataset Catalogue's quality score, from DG SANTE's evaluator
+  // (ADR-118). Loaded after the datasets: a cold evaluator takes seconds.
+  const [quality, setQuality] = useState<CatalogQuality | null>(null);
+  const [detailQuality, setDetailQuality] = useState<DatasetQuality | null>(
+    null,
+  );
   // The language of the dataset descriptions, picked in the menu (#782);
   // the rest of the page stays English until the interface is translated.
   const lang = useLanguage();
   const t = useT("catalog");
   const tc = useT("common");
 
-  // The live hub hands over the proxy's HealthDCAT-AP Release 8 document, the
+  // The live hub hands over the proxy's HealthDCAT-AP Release 9 document, the
   // one CI validates with the official SHACL (#700); the static export has no
   // proxy and builds a minimal description in the page.
   const downloadDcatAp = async (d: Dataset) => {
@@ -413,6 +429,31 @@ function CatalogContent() {
       });
   }, []);
 
+  useEffect(() => {
+    fetchApi("/api/catalog/quality")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: CatalogQuality | null) => {
+        if (q && Array.isArray(q.datasets)) setQuality(q);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Opening a dataset asks for every improvement, not only the first three.
+  useEffect(() => {
+    setDetailQuality(null);
+    if (!detailDataset || IS_STATIC || !quality?.available) return;
+    let cancelled = false;
+    fetchApi(`/api/catalog/quality?id=${encodeURIComponent(detailDataset.id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: DatasetQuality | null) => {
+        if (!cancelled && q && q.rating) setDetailQuality(q);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [detailDataset, quality?.available]);
+
   const maxRecords = Math.max(...datasets.map((d) => d.recordCount ?? 0), 0);
 
   const allThemes = [
@@ -424,6 +465,7 @@ function CatalogContent() {
   const allStandards = [
     ...new Set(datasets.map((d) => standardOf(d.conformsTo))),
   ].sort();
+  const allVariables = variableOptions(datasets);
 
   const visible = datasets.filter((d) => {
     // A search finds a dataset in any language it is described in.
@@ -449,6 +491,9 @@ function CatalogContent() {
     if (minSamples > 0 && (d.recordCount ?? 0) < minSamples) {
       return false;
     }
+    if (variable && !hasVariable(d.variables, variable)) {
+      return false;
+    }
     return true;
   });
 
@@ -470,6 +515,7 @@ function CatalogContent() {
     setSelectedStandards([]);
     setMinSamples(0);
     setSearchText("");
+    setVariable("");
   };
 
   return (
@@ -530,7 +576,7 @@ function CatalogContent() {
           <div className="grid grid-cols-12 gap-8">
             {/* ── Filter Sidebar ── */}
             <aside className="col-span-12 lg:col-span-3 min-w-0">
-              <div className="bg-(--surface) rounded-xl p-6 sticky top-6">
+              <div className="bg-(--surface) rounded-xl p-6 sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto">
                 <h3 className="text-xs font-black text-(--text-primary) uppercase tracking-widest mb-6">
                   {t("Refine Search")}
                 </h3>
@@ -611,6 +657,37 @@ function CatalogContent() {
                   </div>
                 </div>
 
+                {/* Variable (HealthDCAT-AP Release 9 hasVariables) */}
+                <div className="mb-6">
+                  <label
+                    htmlFor="catalog-variable"
+                    className="block text-[10px] font-bold text-(--text-secondary) uppercase tracking-wider mb-3"
+                  >
+                    {t("Variable")}
+                  </label>
+                  <input
+                    id="catalog-variable"
+                    type="text"
+                    list="catalog-variable-options"
+                    value={variable}
+                    onChange={(e) => setVariable(e.target.value)}
+                    placeholder={t("e.g. measurement.value_as_number")}
+                    data-testid="variable-filter"
+                    className="w-full px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-xs font-mono outline-hidden focus:border-(--accent)"
+                  />
+                  <datalist id="catalog-variable-options">
+                    {allVariables.map((v) => (
+                      <option key={v} value={v} />
+                    ))}
+                  </datalist>
+                  <p className="mt-2 text-[10px] text-(--text-secondary)">
+                    {t(
+                      "{n} variables in the catalogue: a table, a column or table.column",
+                      { n: allVariables.length },
+                    )}
+                  </p>
+                </div>
+
                 {/* Sample size range */}
                 <div className="mb-6">
                   <p className="text-[10px] font-bold text-(--text-secondary) uppercase tracking-wider mb-3">
@@ -654,7 +731,7 @@ function CatalogContent() {
                 </p>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-(--text-secondary)">
-                    {t("EHDS Art. 77 · HealthDCAT-AP Release 8")}
+                    {t("EHDS Art. 77 · HealthDCAT-AP Release 9")}
                   </span>
                 </div>
               </div>
@@ -774,12 +851,17 @@ function CatalogContent() {
                             )}
                           </p>
 
-                          {/* Legal basis tag */}
-                          {d.legalBasis && (
-                            <div className="mb-4">
-                              <span className="text-[10px] font-bold text-(--role-hdab-text) bg-(--role-hdab-bg) border border-(--role-hdab-border) px-2 py-0.5 rounded-full">
-                                {legalBasisLabel(d.legalBasis, t)}
-                              </span>
+                          {/* Legal basis tag and EU quality score */}
+                          {(d.legalBasis || qualityOf(quality, d.id)) && (
+                            <div className="mb-4 flex flex-wrap items-center gap-2">
+                              {d.legalBasis && (
+                                <span className="text-[10px] font-bold text-(--role-hdab-text) bg-(--role-hdab-bg) border border-(--role-hdab-border) px-2 py-0.5 rounded-full">
+                                  {legalBasisLabel(d.legalBasis, t)}
+                                </span>
+                              )}
+                              <QualityBadge
+                                quality={qualityOf(quality, d.id)}
+                              />
                             </div>
                           )}
 
@@ -946,6 +1028,16 @@ function CatalogContent() {
                     </div>
                   ))}
               </div>
+
+              {quality && (
+                <QualityDetails
+                  available={quality.available}
+                  reason={quality.reason}
+                  quality={
+                    detailQuality ?? qualityOf(quality, detailDataset.id)
+                  }
+                />
+              )}
 
               {detailDataset.generatedBy && (
                 <GenerationDetails

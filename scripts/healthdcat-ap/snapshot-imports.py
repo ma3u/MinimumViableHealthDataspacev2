@@ -14,11 +14,11 @@ imports/imports.ttl (DCAT 2, Dublin Core, FOAF, PROV, vCard, ...) into the
 data graph. Their rdfs:subClassOf triples decide what a shape targets: DCAT 2
 says dcat:Catalog is a dcat:Dataset, so every Dataset shape also applies to
 the catalogue. validate.py loads this snapshot rather than a dozen web hosts,
-and drops that one triple in memory until HealthDCAT-AP Release 9 (#884).
+and drops that one triple in memory (#884; still needed with Release 9, ADR-117).
 
     python3 scripts/healthdcat-ap/snapshot-imports.py
 
-Reads release-8/imports.ttl, writes release-8/imports-hierarchy.ttl (only
+Reads release-9/imports.ttl, writes release-9/imports-hierarchy.ttl (only
 subClassOf triples between IRIs). Update SHA256SUMS afterwards.
 """
 import os
@@ -28,7 +28,7 @@ import urllib.request
 from rdflib import OWL, RDFS, Graph, URIRef
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RELEASE = os.path.join(HERE, "release-8")
+RELEASE = os.path.join(HERE, "release-9")
 
 # Where an imported IRI does not answer, the copy used instead (2026-10-27).
 MIRRORS = {

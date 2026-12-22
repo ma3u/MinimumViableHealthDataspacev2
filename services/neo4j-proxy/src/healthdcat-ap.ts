@@ -9,19 +9,19 @@
  */
 
 /**
- * HealthDCAT-AP Release 8 JSON-LD for the catalogue (#700, ADR-063).
+ * HealthDCAT-AP Release 9 JSON-LD for the catalogue (#700, ADR-063, ADR-117).
  *
- * https://data.health.europa.eu/healthdcat-ap/releases/release-8/ extends
+ * https://data.health.europa.eu/healthdcat-ap/releases/release-9/ extends
  * DCAT-AP 3.0 for the EHDS; Implementing Regulation (EU) 2026/2098 makes it the
  * form of every dataset description (Art. 77(4)). The values come from the
- * graph (neo4j/register-healthdcat-ap-r8.cypher writes them as vocabulary
+ * graph (neo4j/register-healthdcat-ap-r9.cypher writes them as vocabulary
  * codes); this module turns them into the vocabularies' IRIs and types every
  * object the way the official SHACL ranges expect. Every dataset the hub
  * serves is non-public, health data reached through an access body, and is
  * checked against the non-public shapes (scripts/healthdcat-ap/validate.py).
  */
 
-/** Release 8 namespaces. */
+/** Release 9 namespaces; healthdcatap is the official one since Release 9 (ADR-117). */
 export const HEALTHDCAT_AP_CONTEXT = {
   adms: "http://www.w3.org/ns/adms#",
   csvw: "http://www.w3.org/ns/csvw#",
@@ -34,7 +34,7 @@ export const HEALTHDCAT_AP_CONTEXT = {
   eli: "http://data.europa.eu/eli/ontology#",
   foaf: "http://xmlns.com/foaf/0.1/",
   geodcatap: "http://data.europa.eu/930/",
-  healthdcatap: "http://healthdataportal.eu/ns/health#",
+  healthdcatap: "https://data.health.europa.eu/healthdcat-ap/ns/health/",
   prov: "http://www.w3.org/ns/prov#",
   rdfs: "http://www.w3.org/2000/01/rdf-schema#",
   skos: "http://www.w3.org/2004/02/skos/core#",
@@ -42,7 +42,7 @@ export const HEALTHDCAT_AP_CONTEXT = {
   xsd: "http://www.w3.org/2001/XMLSchema#",
 } as const;
 
-export const RELEASE = "HealthDCAT-AP Release 8";
+export const RELEASE = "HealthDCAT-AP Release 9";
 
 /**
  * The languages a description can carry besides English, the source language
@@ -140,7 +140,7 @@ const FREQUENCY_LABELS: Record<string, string> = {
  * The graph and the editor store ISO 3166-1 alpha-2 codes, a subdivision such
  * as US-MA (its country is what the EU vocabulary has), or a continent; the
  * EU country vocabulary is keyed by alpha-3. Only the places the hub's
- * datasets cover are listed; scripts/healthdcat-ap/release-8/vocabularies.ttl
+ * datasets cover are listed; scripts/healthdcat-ap/release-9/vocabularies.ttl
  * holds the same concepts for the SHACL check. A code not listed is left out.
  */
 const COUNTRIES: Record<string, [string, string]> = {
@@ -250,6 +250,7 @@ const FILE_TYPES: [RegExp, string][] = [
 
 /** A standard as the graph writes it, to the HealthDCAT-AP Standard vocabulary. */
 const STANDARDS: [RegExp, string][] = [
+  [/openehr/i, "OPENEHR"],
   [/omop|ohdsi/i, "OMOP-CDM"],
   [/fhir/i, "FHIR"],
 ];
@@ -278,14 +279,36 @@ function standard(v: unknown) {
 }
 
 /**
+ * A dataset's dct:conformsTo: its `conformsToStandards` when it names more
+ * than one (a dataset from an openEHR CDR is openEHR at the source, FHIR R4
+ * in the graph and OMOP CDM after the transform, #1386 A6), else its
+ * `conformsTo`. Each a Standard from the EU vocabulary, once.
+ */
+function datasetStandards(ds: Props) {
+  const many = list(ds.conformsToStandards);
+  if (!many.length) return standard(ds.conformsTo);
+  const seen = new Set<string>();
+  const out = many
+    .map(standard)
+    .filter((s): s is { "@id": string; "@type": string } => {
+      if (!s || seen.has(s["@id"])) return false;
+      seen.add(s["@id"]);
+      return true;
+    });
+  return out.length > 1 ? out : out[0];
+}
+
+/**
  * A distribution's dct:conformsTo: the EU standard, and the German profiles
- * (MII Kerndatensatz) its resources passed (#1261). Release 8 restricts a
+ * (MII Kerndatensatz) its resources passed (#1261). Release 9 restricts a
  * Dataset's dct:conformsTo to the EU standard vocabulary, not a
  * Distribution's, and DCAT-AP puts a schema or profile there.
  * neo4j/register-national-profiles.cypher writes the CONFORMS_TO links.
  */
 function distributionStandards(d: Props) {
-  const profiles = list(d.nationalProfiles)
+  // The German profiles its resources passed, and the openEHR templates a
+  // distribution of a CDR's data is in (#1386 A6): both via CONFORMS_TO.
+  const profiles = [...list(d.nationalProfiles), ...list(d.templates)]
     .map(String)
     .sort()
     .map((c) => ({ "@id": c, "@type": "dct:Standard" }));
@@ -648,7 +671,7 @@ function dateLiteral(value: unknown): string | undefined {
   return value === null || value === undefined ? undefined : String(value);
 }
 
-/** A dcat:Dataset in Release 8, for the non-public profile. */
+/** A dcat:Dataset in Release 9, for the non-public profile. */
 export function toDataset(r: DatasetRecord): Record<string, unknown> {
   const ds = r.ds;
   const id = String(ds.dctIdentifier ?? ds.datasetId);
@@ -742,10 +765,10 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
     "foaf:page": { "@id": DOCS_PAGE, "@type": "foaf:Document" },
     "dct:issued": dateLiteral(ds.issued),
     "dct:modified": dateLiteral(ds.modified),
-    "dct:conformsTo": standard(ds.conformsTo),
+    "dct:conformsTo": datasetStandards(ds),
   };
   // Aggregate statistics, where the dataset's patients are in the graph and
-  // so in the hub's OMOP CDM analytics (neo4j/register-healthdcat-ap-r8.cypher).
+  // so in the hub's OMOP CDM analytics (neo4j/register-healthdcat-ap-r9.cypher).
   if (ds.hdcatapAnalyticsURL) {
     out["healthdcatap:analytics"] = {
       "@type": "dcat:Distribution",
@@ -779,7 +802,15 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
   if (r.publisher) {
     const a = agent(r.publisher, "Health data holder");
     // The holder keeps the data: it is also the custodian (geodcatap:custodian).
-    out["geodcatap:custodian"] = { "@id": a["@id"] };
+    // Release 9 makes the custodian state, exactly once, whether it is a
+    // trusted health data holder (Art. 72(2), 72(7)). The hub's Art. 72
+    // designation (neo4j/seed-compliance-matrix.cypher) sets trustedHolder on
+    // the participant; anyone else is not one, which is the default (ADR-117).
+    out["geodcatap:custodian"] = {
+      "@id": a["@id"],
+      "healthdcatap:trustedHealthDataHolder":
+        r.publisher.trustedHolder === true,
+    };
     out["dct:publisher"] = {
       ...a,
       "dct:type": publisherType(r.publisher, ds),
@@ -864,7 +895,7 @@ export function toCatalog(records: DatasetRecord[]): Record<string, unknown> {
       "foaf:name": "EHDS integration hub operator",
     },
     "dct:conformsTo": iri(
-      "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
+      "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
     ),
     "dcat:themeTaxonomy": iri(
       "http://publications.europa.eu/resource/authority/data-theme",
@@ -879,7 +910,8 @@ export const CATALOG_CYPHER = `
   WHERE $datasetId IS NULL OR ds.dctIdentifier = $datasetId OR ds.datasetId = $datasetId
   OPTIONAL MATCH (ds)-[:HAS_DISTRIBUTION]->(dist:Distribution)
   WITH ds, collect(DISTINCT dist {.*, nationalProfiles:
-    [(dist)-[:CONFORMS_TO]->(np:NationalProfile) | np.canonical]}) AS distributions
+    [(dist)-[:CONFORMS_TO]->(np:NationalProfile) | np.canonical],
+    templates: [(dist)-[:CONFORMS_TO]->(t:OpenEhrTemplate) | t.canonical]}) AS distributions
   OPTIONAL MATCH (ds)-[:PUBLISHED_BY]->(pub)
   WITH ds, distributions, head(collect(properties(pub))) AS publisher
   OPTIONAL MATCH (ds)-[:HAS_CONTACT_POINT]->(cp:ContactPoint)

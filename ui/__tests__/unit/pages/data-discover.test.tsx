@@ -541,6 +541,36 @@ describe("DataDiscoverPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("filters catalog by a variable and leaves out EDC assets (#1480 step 3)", async () => {
+    setupDefaultMocks({
+      catalog: [
+        {
+          ...CATALOG_RESPONSE[0],
+          variables: [{ name: "Observation", columns: ["code", "value"] }],
+        },
+        {
+          ...CATALOG_RESPONSE[1],
+          variables: [{ name: "measurement", columns: ["value_as_number"] }],
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    render(<DiscoverPage />);
+    await waitFor(() => screen.getByText("FHIR Patient Bundle"));
+    expect(
+      screen.queryByTestId("variable-filter-note"),
+    ).not.toBeInTheDocument();
+
+    await user.type(screen.getByTestId("variable-filter"), "value_as_number");
+    expect(screen.getByText("Cardiology Observations")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Diabetes Registry Dataset"),
+    ).not.toBeInTheDocument();
+    // An EDC asset declares no variables, and the page says so.
+    expect(screen.queryByText("FHIR Patient Bundle")).not.toBeInTheDocument();
+    expect(screen.getByTestId("variable-filter-note")).toBeInTheDocument();
+  });
+
   it("shows 'matching' count in stats bar when filter is active", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();

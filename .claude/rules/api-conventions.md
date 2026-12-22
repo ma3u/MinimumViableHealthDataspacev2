@@ -17,7 +17,7 @@ globs:
 | DCP           | v1.0                 | Decentralised Claims Protocol, VC attestation (`dcp-2025-1` is only the CFM profile tag)                                                                                 |
 | FHIR          | R4                   | Clinical data exchange (Patient, Condition, Observation, Medication)                                                                                                     |
 | OMOP CDM      | v5.4                 | Observational analytics (Person, ConditionOccurrence, DrugExposure)                                                                                                      |
-| HealthDCAT-AP | Release 8            | Dataset catalogue metadata (Catalogue, Dataset, Distribution); ADR-063                                                                                                   |
+| HealthDCAT-AP | Release 9            | Dataset catalogue metadata (Catalogue, Dataset, Distribution); ADR-117                                                                                                   |
 | EHDS          | Art. 3–10, 23, 51–81 | Reg. (EU) 2025/327: primary use (rights Art. 3–10, MyHealth@EU Art. 23) + secondary use (Chapter IV, Art. 51–81). Adopted numbers only: `docs/ehds-article-numbering.md` |
 | GDPR          | Art. 15–22           | Patient data access, rectification, erasure rights                                                                                                                       |
 | ODRL          | 2.2                  | Policy expressions on DataProduct nodes                                                                                                                                  |
@@ -82,6 +82,7 @@ GET  /fhir/Patient                    — list all patients
 GET  /fhir/Patient/:id/$everything    — full FHIR bundle for one patient
 POST /omop/cohort                     — OMOP cohort statistics (body: groupBy, concept, limit)
 GET  /catalog/datasets                — HealthDCAT-AP datasets from Neo4j
+GET  /catalog/quality                 — EU metadata quality score per dataset (hdeu-mqa-evaluator, ADR-118)
 ```
 
 ### Query patterns
@@ -278,6 +279,7 @@ Each mock file maps 1:1 to an API endpoint:
 | File                            | API endpoint                        |
 | ------------------------------- | ----------------------------------- |
 | `catalog.json`                  | `/api/catalog`                      |
+| `catalog_quality.json`          | `/api/catalog/quality`              |
 | `graph.json`                    | `/api/graph`                        |
 | `patient.json`                  | `/api/patient`                      |
 | `patient_profile_list.json`     | `/api/patient/profile`              |

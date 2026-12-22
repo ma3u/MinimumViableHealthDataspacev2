@@ -51,7 +51,7 @@ describe("the API reference's Scalar configuration", () => {
       .sort();
     expect(hrefs).toEqual(
       [
-        "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
+        "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
         "https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/",
         "https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/",
         "https://hl7.org/fhir/R4/",

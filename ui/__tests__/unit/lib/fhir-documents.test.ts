@@ -38,6 +38,7 @@ import {
   type LabObservationRow,
 } from "@/lib/fhir-documents/lab-report";
 import { buildPatientSummaryDocument } from "@/lib/fhir-documents/patient-summary";
+import { fhirDateTime } from "@/lib/fhir-documents/shared";
 import {
   documentUuid,
   type DocumentBundle,
@@ -366,6 +367,58 @@ describe("Patient Summary", () => {
       composition(odd).section[0] as unknown as { text: { div: string } }
     ).text.div;
     expect(text).toContain("&lt;b&gt;&amp;x&lt;/b&gt;");
+  });
+});
+
+describe("dates from openFHIR (#1386 A5)", () => {
+  it("keep a date, and a time with its zone, as they are", () => {
+    expect(fhirDateTime("2009-02-27")).toBe("2009-02-27");
+    expect(fhirDateTime("2009-02")).toBe("2009-02");
+    expect(fhirDateTime("2009-02-27T08:30:00Z")).toBe("2009-02-27T08:30:00Z");
+    expect(fhirDateTime("2009-02-27T08:30:00+01:00")).toBe(
+      "2009-02-27T08:30:00+01:00",
+    );
+    expect(fhirDateTime(null)).toBeNull();
+  });
+
+  it("keep only the day of a time without a zone, which no zone can be invented for", () => {
+    expect(fhirDateTime("2009-02-27T00:00:00")).toBe("2009-02-27");
+    expect(fhirDateTime("2009-02-27T08:30:00.000")).toBe("2009-02-27");
+  });
+
+  it("put no zoneless time into a Patient Summary", () => {
+    const doc = buildPatientSummaryDocument(
+      PATIENT,
+      {
+        conditions: [
+          {
+            id: "openehr-1",
+            code: "195967001",
+            system: "http://snomed.info/sct",
+            display: "Asthma",
+            clinicalStatus: "active",
+            onset: "2009-02-27T00:00:00",
+          },
+        ],
+        medications: [],
+        immunizations: [],
+        procedures: [
+          {
+            id: "openehr-2",
+            code: "80146002",
+            system: "http://snomed.info/sct",
+            display: "Appendectomy",
+            status: "completed",
+            performed: "2024-06-20T00:00:00",
+          },
+        ],
+      },
+      { timestamp: T, identity: { kind: "identified" } },
+    );
+    const text = JSON.stringify(doc);
+    expect(text).toContain('"onsetDateTime":"2009-02-27"');
+    expect(text).toContain('"performedDateTime":"2024-06-20"');
+    expect(text).not.toMatch(/T\d{2}:\d{2}:\d{2}"/);
   });
 });
 

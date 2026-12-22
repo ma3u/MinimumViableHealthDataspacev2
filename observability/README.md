@@ -25,7 +25,9 @@ compose stack publishes. Point them elsewhere with `MVHD_AUDIT_URL`, and set
 ## The dashboards
 
 **EHDS audit trail.** Is the evidence intact: the proxy re-verifies both hash chains
-(queries; contract negotiations and transfers) on every refresh, hash by hash. How many
+(queries; contract negotiations and transfers) on every refresh, hash by hash, and shows
+the last finished check, at most 15 minutes old. A tile that
+reads _not read_ had its query fail; it is not a zero. How many
 records, how many refused, and whether an audit write failed (each failure is a request
 that was not carried out). The newest records, from the chain. It opens with the auditor
 guide: what Regulation (EU) 2025/327 and the GDPR ask, and the seven steps of an audit;

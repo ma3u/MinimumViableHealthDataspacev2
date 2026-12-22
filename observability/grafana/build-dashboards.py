@@ -37,6 +37,16 @@ AUDIT = {"type": "yesoreyeram-infinity-datasource", "uid": "mvhd-audit"}
 PROXY = '{service_name=~".*neo4j-proxy.*"}'
 EDC = 'health-dataspace-(controlplane|siglet|identityhub|issuerservice)|mvhd-(controlplane|siglet|identityhub|issuerservice)'
 
+# A tile whose query failed: on 2026-12-22 the audit trail read "0 records",
+# "0 refused" while the proxy was down.
+NOT_READ = "not read"
+NOT_READ_MAP = {"type": "special", "options": {
+    "match": "null+nan", "result": {"text": NOT_READ, "color": "orange", "index": 9}}}
+
+# These dashboards read whole hash chains. A round that takes longer than the
+# refresh would have the next one start on top of it.
+CHAIN_REFRESH = "5m"
+
 OUTCOME_MAP = [
     {"type": "value", "options": {
         "0": {"text": "success", "color": "green", "index": 0},
@@ -88,7 +98,7 @@ def only(field, regex):
 def chain_stat(ids, title, chain, type_regex, x, y, w=4, h=4, thresholds=None, description="",
                field="type"):
     p = stat(ids, title, stats_target(chain, "totals"), x, y, w=w, h=h, thresholds=thresholds,
-             description=description, reduce="sum", fields="/^count$/")
+             description=description, reduce="sum", fields="/^count$/", no_value=NOT_READ)
     p["transformations"] = only(field, type_regex)
     return p
 
@@ -116,7 +126,9 @@ def row(ids, title, y):
 
 
 def stat(ids, title, target, x, y, w=4, h=4, mappings=None, thresholds=None,
-         unit="none", description="", reduce="lastNotNull", fields=""):
+         unit="none", description="", reduce="lastNotNull", fields="", no_value="0"):
+    """no_value is also what the tile shows when its query failed, beside a
+    small red mark. Where 0 would then read as a finding, pass words."""
     return {
         "type": "stat", "id": ids.next(), "title": title, "description": description,
         "datasource": target["datasource"], "targets": [target],
@@ -125,10 +137,11 @@ def stat(ids, title, target, x, y, w=4, h=4, mappings=None, thresholds=None,
                     "colorMode": "background", "graphMode": "none", "textMode": "value",
                     "justifyMode": "center"},
         "fieldConfig": {"defaults": {
-            "unit": unit, "mappings": mappings or [],
+            "unit": unit,
+            "mappings": (mappings or []) + ([NOT_READ_MAP] if no_value == NOT_READ else []),
             "thresholds": thresholds or {"mode": "absolute", "steps": [
                 {"color": "blue", "value": None}]},
-            "noValue": "0"}, "overrides": []},
+            "noValue": no_value}, "overrides": []},
     }
 
 
@@ -199,7 +212,8 @@ def chain_head(ids, title, chain, x, y, w=12, h=4):
     """The chain's head hash and length, to copy into the audit report."""
     return table(ids, title, infinity(f"/audit/chains/{chain}/verify",
                                       [("ok", "Intact", "string"), ("count", "Records", "number"),
-                                       ("head", "Head hash (SHA-256)", "string")]),
+                                       ("head", "Head hash (SHA-256)", "string"),
+                                       ("checkedAt", "Checked at", "timestamp")]),
                  x, y, w=w, h=h,
                  description="Copy both values into the audit report. At the next audit the chain must "
                              "still hold this head at the same record number; if it does not, records "
@@ -207,18 +221,19 @@ def chain_head(ids, title, chain, x, y, w=12, h=4):
                  overrides=[{"matcher": {"id": "byName", "options": "Head hash (SHA-256)"},
                              "properties": [{"id": "custom.width", "value": 620}]}],
                  transformations=[{"id": "organize", "options": {"indexByName": {
-                     "Intact": 0, "Records": 1, "Head hash (SHA-256)": 2}}}])
+                     "Intact": 0, "Records": 1, "Head hash (SHA-256)": 2, "Checked at": 3}}}])
 
 
 def count_over_range(selector):
-    return f"sum(count_over_time({selector} [$__range]))"
+    """0 when no line matches; Loki alone would answer with nothing at all."""
+    return f"sum(count_over_time({selector} [$__range])) or vector(0)"
 
 
-def dashboard(uid, title, description, panels, tags):
+def dashboard(uid, title, description, panels, tags, refresh="1m"):
     return {
         "uid": uid, "title": title, "description": description, "tags": tags,
         "timezone": "browser", "editable": False, "graphTooltip": 1,
-        "time": {"from": "now-24h", "to": "now"}, "refresh": "1m",
+        "time": {"from": "now-24h", "to": "now"}, "refresh": refresh,
         "schemaVersion": 39, "version": 1, "panels": panels,
         "templating": {"list": []}, "annotations": {"list": []},
         "links": [{"title": "Runbook: cost-efficient logging", "type": "link",
@@ -572,10 +587,10 @@ AUDITOR_GUIDE = """### How to audit this trail, step by step
 **What the law asks.** Under Regulation (EU) 2025/327 (EHDS), health data for secondary use is reached only with a data permit from the health data access body (Art. 61(1), Art. 68), and access to and activity in the secure processing environment is logged, the logs kept for at least one year (Art. 73(1)(e)). In primary use a person can see who accessed their data, kept for at least three years (Art. 9). GDPR Art. 5(2) and Art. 30 ask the controller to prove compliance and keep records of processing. Here every query, every contract negotiation and every data transfer becomes a FHIR R4 `AuditEvent`, hash-chained to the one before it, and a request whose record cannot be written is refused (fail closed).
 
 1. **Set the audit period** with the time picker, top right. Records are not deleted within the retention period, so widen the range before concluding that nothing happened.
-2. **Check integrity.** Both chains must read **INTACT**: the proxy recomputes every hash from the first record on every refresh. **BROKEN** means a record was changed, removed or reordered; stop and escalate. Copy both **chain heads** (record count and hash) into your report: at the next audit each chain must still hold that head at the same record number.
+2. **Check integrity.** Both chains must read **INTACT**: the proxy recomputes every hash from the first record, again on every refresh; the tile shows the last finished check, at most 15 minutes old (*Checked at*, below). **BROKEN** means a record was changed, removed or reordered; stop and escalate. **not read** means the tile's query failed, so it says nothing about the evidence: refresh, or use step 6. Copy both **chain heads** (record count, hash and *Checked at*) into your report: at the next audit each chain must still hold that head at the same record number.
 3. **Check completeness.** *Audit writes failed* must be 0, or explained. Each one is a request that was refused because its record could not be written: not a gap in the evidence, but an outage to account for.
 4. **Queries** (*Query records*). One row per natural-language or federated query: who asked (*Parties*), when, and the outcome. The question and the generated Cypher are kept only as SHA-256, so no record holds health data. *Refused* means a guard stopped the query (re-identification risk, ODRL prohibition, k-anonymity); read the reason.
-5. **Contracts and transfers** (*Contract and transfer records*, and the dashboard *EDC contracts and transfers*). Follow each negotiation from *requested* to *finalized* and each transfer from *requested* to *completed*. A transfer of health data for secondary use must name its contract agreement and its data permit (*Agreement, asset, permit*). A transfer refused for want of a permit is the gate working (Art. 61(1)). Every *terminated* or *failed* row carries the connector's reason.
+5. **Contracts and transfers** (*Contract and transfer records*, and the dashboard *EDC contracts and transfers*). Follow each negotiation from *requested* to *finalized* and each transfer from *requested* to *started*; only a push transfer goes on to *completed*, a pull stays *started* until the consumer ends it. A transfer of health data for secondary use must name its contract agreement and its data permit (*Agreement, asset, permit*). A transfer refused for want of a permit is the gate working (Art. 61(1)). Every *terminated* or *failed* row carries the connector's reason.
 6. **Re-verify outside this dashboard.** `scripts/verify-audit-chain.sh` reads Neo4j directly and recomputes the chain. The raw records are FHIR `AuditEvent`s at `/audit/chains/query/events` and `/audit/chains/dsp/events` on the proxy.
 7. **Write down** the period, both chain heads, the counts, every refusal and failed write with its reason, and any record marked *Demo* (demonstration traffic, not real use). A record with a *Load test run* was written by a k6 run against the hub (synthetic traffic, #571): count it apart, it is not a data user's access.
 
@@ -585,7 +600,9 @@ AUDITOR_GUIDE = """### How to audit this trail, step by step
 EDC_INTRO = ("**What this shows:** every DSP contract negotiation and data transfer, counted from the `dsp` hash "
              "chain. The hub writes a record when it asks the connector (*requested*) or refuses a transfer for want "
              "of a data permit; the connector's callbacks write every later state (*agreed*, *finalized*, *started*, "
-             "*completed*, *terminated*). **Empty?** Nothing was negotiated in the time range: widen it, or see "
+             "*completed*, *terminated*). **Completed at 0?** The hub's transfers are pulls: a pull stays *started* "
+             "until the consumer completes or terminates it, and only an import into a workspace ends one, so "
+             "*Started* counts the pulls that gave access; *Completed* counts pushes. **Empty?** Nothing was negotiated in the time range: widen it, or see "
              "*Newest record*. A negotiation that was started but never shows up points to the connector: see "
              "*Connector services* at the bottom. **Refused?** A transfer no data permit covers is refused "
              "(Art. 61(1)) and recorded. The k6 contract journey asks for one on purpose, one time in four: those "
@@ -599,17 +616,17 @@ def ehds_audit():
         # fields names the string column: a stat reads only numeric fields by
         # default, so these tiles showed "0" (noValue) instead of INTACT.
         stat(ids, "Query chain", infinity("/audit/chains/query/verify", [("ok", "ok", "string")]),
-             0, 4, mappings=INTACT, fields="/^ok$/", description="NLQ and federated queries. Verified hash by hash."),
+             0, 4, mappings=INTACT, fields="/^ok$/", no_value=NOT_READ, description="NLQ and federated queries. Verified hash by hash."),
         stat(ids, "Query records", infinity("/audit/chains/query/verify", [("count", "count", "number")]),
-             4, 4),
+             4, 4, no_value=NOT_READ),
         stat(ids, "Contract & transfer chain", infinity("/audit/chains/dsp/verify", [("ok", "ok", "string")]),
-             8, 4, mappings=INTACT, fields="/^ok$/",
+             8, 4, mappings=INTACT, fields="/^ok$/", no_value=NOT_READ,
              description="DSP negotiations and data transfers. Verified hash by hash."),
         stat(ids, "Contract & transfer records", infinity("/audit/chains/dsp/verify", [("count", "count", "number")]),
-             12, 4),
+             12, 4, no_value=NOT_READ),
         stat(ids, "Audit writes failed (request refused)",
              loki(count_over_range(f'{PROXY} |~ "audit write failed|could not be written"'), instant=True),
-             16, 4, thresholds=ALERT_ON_ANY,
+             16, 4, thresholds=ALERT_ON_ANY, no_value=NOT_READ,
              description="Each one is a query, negotiation or transfer that was not carried out because its record could not be written."),
         chain_stat(ids, "Refused queries", "query", "refused", 20, 4, w=2, field="outcome",
                    thresholds=WARN_ON_ANY,
@@ -635,7 +652,7 @@ def ehds_audit():
     p = guide + shift(p, 12) + shift(heads, 12)
     return dashboard("mvhd-ehds-audit", "EHDS audit trail",
                      "Integrity and content of the regulatory audit trail (ADR-045 plane 2).", p,
-                     ["ehds", "audit", "mvhd"])
+                     ["ehds", "audit", "mvhd"], refresh=CHAIN_REFRESH)
 
 
 def edc_logs_azure(ids, y):
@@ -685,7 +702,7 @@ def agreement_time(ids, title, field, target_ms, x, y):
     not k6's poll ticks. Green at the target, red at twice it."""
     t = infinity("/audit/chains/dsp/negotiation-timings?from=${__from}&to=${__to}",
                  [(field, field, "number"), ("finalized", "finalized", "number")])
-    return stat(ids, title, t, x, y, w=4, h=4, unit="ms", fields=f"/^{field}$/",
+    return stat(ids, title, t, x, y, w=4, h=4, unit="ms", fields=f"/^{field}$/", no_value="no data",
                 thresholds={"mode": "absolute", "steps": [
                     {"color": "green", "value": None},
                     {"color": "orange", "value": target_ms},
@@ -711,8 +728,11 @@ def edc_dsp(azure=False):
         row(ids, "Data transfers", 12),
         chain_stat(ids, "Requested", "dsp", "transfer-process.requested", 0, 13),
         chain_stat(ids, "Started", "dsp", "transfer-process.started", 4, 13),
-        chain_stat(ids, "Completed", "dsp", "transfer-process.completed", 8, 13,
-                   thresholds={"mode": "absolute", "steps": [{"color": "green", "value": None}]}),
+        chain_stat(ids, "Completed (push)", "dsp", "transfer-process.completed", 8, 13,
+                   thresholds={"mode": "absolute", "steps": [{"color": "green", "value": None}]},
+                   description="Push transfers the data plane finished. A pull stays started until the consumer "
+                               "completes or terminates it, and the hub's pulls are ended only by an import into "
+                               "a workspace, so 0 here with many started transfers is normal."),
         chain_stat(ids, "Refused (no data permit)", "dsp", "transfer-process.refused", 12, 13,
                    thresholds=WARN_ON_ANY, description="Art. 61(1): no access without a data permit (Art. 68)."),
         chain_stat(ids, "Terminated or failed", "dsp", "transfer-process.(terminated|failed)", 16, 13,
@@ -736,7 +756,7 @@ def edc_dsp(azure=False):
     p = [text(ids, EDC_INTRO, 0, 0, w=18, h=3), newest_record(ids, "dsp", 18, 0)] + shift(p, 3)
     return dashboard("mvhd-edc-dsp", "EDC contracts and transfers",
                      "Every DSP contract negotiation and data transfer by state, with refusals, failures and the connector's errors.",
-                     p, ["edc", "dsp", "audit", "mvhd"])
+                     p, ["edc", "dsp", "audit", "mvhd"], refresh=CHAIN_REFRESH)
 
 
 if __name__ == "__main__":

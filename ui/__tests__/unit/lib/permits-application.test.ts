@@ -137,6 +137,31 @@ describe("applicationClock (Art. 68(4))", () => {
     expect(c.daysToComplete).toBe(18);
   });
 
+  it("is no response once the four weeks pass, never a withdrawal (Release 9)", () => {
+    const paused = {
+      submittedAt: "2026-08-01T10:00:00Z",
+      incompleteNoticeAt: "2026-08-10T09:00:00Z",
+      completeBy: "2026-09-07T09:00:00Z",
+    };
+    const c = applicationClock(paused, true, now);
+    expect(c.clockState).toBe("paused");
+    expect(c.noResponse).toBe(true);
+    expect(c.daysToComplete).toBeLessThan(0);
+    // Before the four weeks end it is only stopped.
+    expect(
+      applicationClock(paused, true, Date.parse("2026-09-01T00:00:00Z"))
+        .noResponse,
+    ).toBe(false);
+    // Completing late starts the three months again.
+    const late = applicationClock(
+      { ...paused, completedAt: "2026-09-20T08:00:00Z" },
+      true,
+      now,
+    );
+    expect(late.clockState).toBe("running");
+    expect(late.noResponse).toBe(false);
+  });
+
   it("derives the four weeks when the seed left completeBy out", () => {
     const c = applicationClock(
       {

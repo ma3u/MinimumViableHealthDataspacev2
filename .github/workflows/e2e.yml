@@ -175,7 +175,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: HealthDCAT-AP Release 8 conformance of the seeded catalogue
+      - name: HealthDCAT-AP Release 9 conformance of the seeded catalogue
         if: matrix.shard == 1
         working-directory: .
         run: |

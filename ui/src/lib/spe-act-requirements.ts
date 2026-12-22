@@ -316,7 +316,7 @@ export const SPE_ACT_REQUIREMENTS: SpeActRequirement[] = [
     article: "Art. 18(2)(a), (b)",
     requirement:
       "Common data models, terminologies, units and metadata, documented with their versions.",
-    demo: "OMOP CDM 5.4, FHIR R4 (4.0.1) and HealthDCAT-AP Release 8 are listed with their versions in one place; the LOINC and SNOMED CT releases and the versions of code mappings are not yet pinned.",
+    demo: "OMOP CDM 5.4, FHIR R4 (4.0.1) and HealthDCAT-AP Release 9 are listed with their versions in one place; the LOINC and SNOMED CT releases and the versions of code mappings are not yet pinned.",
     status: "partial",
     evidence: [TOOLS_AND_STANDARDS, issue(1219)],
   },

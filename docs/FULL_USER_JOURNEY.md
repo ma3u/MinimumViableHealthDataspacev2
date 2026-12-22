@@ -201,7 +201,7 @@ sequenceDiagram
 | -------------- | -------------------------------------- |
 | **Actor**      | Data Holder (`clinicuser`)             |
 | **EHDS Ref**   | Art. 77: Dataset Description           |
-| **Standard**   | HealthDCAT-AP Release 8 (ADR-063)      |
+| **Standard**   | HealthDCAT-AP Release 9 (ADR-117)      |
 | **UI Page**    | `/data/share` (Create tab)             |
 | **API Routes** | `POST /api/assets`, `GET /api/catalog` |
 

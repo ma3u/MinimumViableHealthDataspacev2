@@ -105,7 +105,7 @@ python3 -c "import duckdb; c = duckdb.connect(); c.execute(open('/tmp/fhir-omop/
 ## The researcher's catalogue entry
 
 `catalog.py` turns a run into what a researcher reads before asking for access, a
-HealthDCAT-AP Release 8 dataset (ADR-063): how many people and records, which tables and
+HealthDCAT-AP Release 9 dataset (ADR-117): how many people and records, which tables and
 which of their columns are filled, the period, code systems and most frequent codes, how the
 extract was made, and per table how many rows have no person and how far it agrees with the
 hub's own transform. It reads the run's CSVs for the profile and keeps only aggregates.
@@ -118,7 +118,7 @@ python3 scripts/fhir-omop/catalog.py profile --run /tmp/fhir-omop/ig-adapted --f
 python3 scripts/fhir-omop/catalog.py seed --source "synthea-fhir-r4-mvd=scripts/fhir-omop/report/synthea/profile-adapted.json,scripts/fhir-omop/report/synthea/compare-adapted.json" --out neo4j/register-omop-ig-catalogue.cypher
 ```
 
-`neo4j/seed.sh` loads the seed before `register-healthdcat-ap-r8.cypher`, which completes it
+`neo4j/seed.sh` loads the seed before `register-healthdcat-ap-r9.cypher`, which completes it
 (access rights, contact point, each distribution's access URL). A unit test fails when the
 committed seed is not what the committed profile generates. The dataset is
 `dataset:omop-ig:synthea-fhir-r4-mvd`: `/catalog` finds it under Standard: OMOP CDM and shows

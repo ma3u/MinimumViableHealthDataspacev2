@@ -11,6 +11,13 @@
 "use client";
 
 import { fetchApi } from "@/lib/api";
+import {
+  QualityBadge,
+  QualityDetails,
+  qualityOf,
+  type CatalogQuality,
+  type DatasetQuality,
+} from "@/components/catalog/QualityScore";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -87,7 +94,7 @@ const EMPTY_ENTRY: Omit<DatasetEntry, "id"> = {
 };
 
 // The kinds the graph uses; the seed derives Art. 51 categories from them
-// when a holder states none (neo4j/register-healthdcat-ap-r8.cypher).
+// when a holder states none (neo4j/register-healthdcat-ap-r9.cypher).
 const DATASET_TYPES = [
   "RegistryData",
   "ClinicalTrial",
@@ -164,7 +171,7 @@ function generateId(title: string): string {
 
 /* ── RDF Turtle export ─────────────────────────────── */
 
-// The Turtle is the proxy's HealthDCAT-AP Release 8 document, the one CI
+// The Turtle is the proxy's HealthDCAT-AP Release 9 document, the one CI
 // validates with the official SHACL, in another syntax (#700). The static
 // export has no proxy and writes the page's minimal description instead.
 
@@ -331,6 +338,38 @@ function EditorContent() {
     ok: boolean;
     message: string;
   } | null>(null);
+  // The score the EU Dataset Catalogue would give each entry (ADR-118).
+  const [quality, setQuality] = useState<CatalogQuality | null>(null);
+  const [editQuality, setEditQuality] = useState<DatasetQuality | null>(null);
+
+  const loadQuality = useCallback(() => {
+    fetchApi("/api/catalog/quality")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: CatalogQuality | null) => {
+        if (q && Array.isArray(q.datasets)) setQuality(q);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadQuality();
+  }, [loadQuality]);
+
+  // Editing an entry shows every improvement the evaluator lists for it.
+  useEffect(() => {
+    setEditQuality(null);
+    if (!editingId || IS_STATIC || !quality?.available) return;
+    let cancelled = false;
+    fetchApi(`/api/catalog/quality?id=${encodeURIComponent(editingId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: DatasetQuality | null) => {
+        if (!cancelled && q && q.rating) setEditQuality(q);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [editingId, quality?.available]);
 
   const loadCatalog = useCallback(() => {
     fetchApi("/api/catalog")
@@ -437,6 +476,7 @@ function EditorContent() {
         setEditingId(null);
         setForm({ ...EMPTY_ENTRY });
         loadCatalog();
+        loadQuality();
         setTimeout(() => setTab("browse"), 1500);
       } else {
         const body = await res.text();
@@ -475,16 +515,16 @@ function EditorContent() {
           title={t("HealthDCAT-AP Editor")}
           icon={BookOpen}
           description={t(
-            "Create and edit dataset descriptions for EHDS secondary use. The hub serves them in HealthDCAT-AP Release 8, the DCAT-AP 3.0 profile for health data that Implementing Regulation (EU) 2026/2098 makes the form of every dataset description.",
+            "Create and edit dataset descriptions for EHDS secondary use. The hub serves them in HealthDCAT-AP Release 9, the DCAT-AP 3.0 profile for health data that Implementing Regulation (EU) 2026/2098 makes the form of every dataset description.",
           )}
           prevStep={{ href: "/catalog", label: tn("Dataset Catalog") }}
           nextStep={{ href: "/data/discover", label: th("Discover Data") }}
           infoText={t(
-            "Fields marked with * are mandatory in HealthDCAT-AP Release 8. A saved entry gets what Release 8 requires of every dataset (access body, distribution, variables, contact point), so it passes the official validation at once.",
+            "Fields marked with * are mandatory in HealthDCAT-AP Release 9. A saved entry gets what Release 9 requires of every dataset (access body, distribution, variables, contact point), so it passes the official validation at once.",
           )}
           docLink={{
-            href: "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
-            label: "HealthDCAT-AP Release 8",
+            href: "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
+            label: "HealthDCAT-AP Release 9",
             external: true,
           }}
         />
@@ -520,7 +560,7 @@ function EditorContent() {
               onClick={() => downloadAllTurtle(datasets)}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-(--badge-active-bg) text-(--badge-active-text) border border-(--badge-active-border) hover:opacity-80 transition-colors"
               title={t(
-                "Export the catalogue in HealthDCAT-AP Release 8, as RDF Turtle",
+                "Export the catalogue in HealthDCAT-AP Release 9, as RDF Turtle",
               )}
             >
               <Download size={14} />
@@ -591,6 +631,7 @@ function EditorContent() {
                               })}
                             </span>
                           )}
+                          <QualityBadge quality={qualityOf(quality, d.id)} />
                         </div>
                       </div>
                       <div className="flex gap-2 shrink-0 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -598,7 +639,7 @@ function EditorContent() {
                           onClick={() => downloadTurtle(d)}
                           className="p-1.5 rounded-sm hover:bg-(--surface-2) text-(--text-secondary) hover:text-green-300"
                           title={t(
-                            "Download in HealthDCAT-AP Release 8, as RDF Turtle (.ttl)",
+                            "Download in HealthDCAT-AP Release 9, as RDF Turtle (.ttl)",
                           )}
                         >
                           <Download size={14} />
@@ -926,6 +967,14 @@ function EditorContent() {
                 </FormField>
               </div>
             </fieldset>
+
+            {editingId && quality && (
+              <QualityDetails
+                available={quality.available}
+                reason={quality.reason}
+                quality={editQuality ?? qualityOf(quality, editingId)}
+              />
+            )}
 
             {/* Result message */}
             {result && (

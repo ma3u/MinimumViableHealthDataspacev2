@@ -33,7 +33,7 @@ meaning; OMOP is where the meaning is counted.
 | ------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | **LOINC** with UCUM | The test, and the unit it reports   | `LoincCode` nodes; Observations point at them (`CODED_BY`)                                                                                                                                      | Every value, on the device        |
 | **SNOMED CT**       | The clinical meaning of a condition | `SnomedConcept` nodes; FHIR Conditions and their OMOP rows point at them                                                                                                                        | Not yet                           |
-| **ICD-10**          | The diagnosis as it is billed       | `ICD10Code` nodes in the seed; [dataset descriptions](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/neo4j/register-healthdcat-ap-r8.cypher) name their cohorts' ICD-10 codes | Not yet: the app reads lab sheets |
+| **ICD-10**          | The diagnosis as it is billed       | `ICD10Code` nodes in the seed; [dataset descriptions](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/neo4j/register-healthdcat-ap-r9.cypher) name their cohorts' ICD-10 codes | Not yet: the app reads lab sheets |
 
 A FHIR resource without a code is JSON that travels well and means nothing at the other end.
 With a code, a value read from my paper on an iPhone and a value loaded from a hospital's

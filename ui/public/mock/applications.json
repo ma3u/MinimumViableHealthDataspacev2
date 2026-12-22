@@ -44,7 +44,7 @@
       "decisionDue": null,
       "daysToDecision": null,
       "clockState": "paused",
-      "daysToComplete": 18,
+      "daysToComplete": -70,
       "extended": false,
       "completeness": {
         "complete": false,
@@ -61,7 +61,11 @@
           }
         ]
       },
-      "undecided": true
+      "undecided": true,
+      "noResponse": true,
+      "noResponseAt": null,
+      "assessmentFeeEur": null,
+      "assessmentFeeAnnouncedAt": null
     },
     {
       "applicationId": "app-pharmaco-medreg-2026-002",
@@ -115,7 +119,11 @@
         "total": 11,
         "missing": []
       },
-      "undecided": true
+      "undecided": true,
+      "assessmentFeeEur": 1500,
+      "assessmentFeeAnnouncedAt": "2026-09-02T10:00:00Z",
+      "noResponse": false,
+      "noResponseAt": null
     }
   ],
   "scope": "own",

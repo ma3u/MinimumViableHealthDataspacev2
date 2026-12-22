@@ -777,7 +777,7 @@ export default function EEHRxFPage() {
                 </p>
                 <p>
                   {t(
-                    "Sources: four sets of synthetic or fictional data, listed under What we validated.",
+                    "Sources: synthetic or fictional data only, each set listed under What we validated.",
                   )}
                 </p>
                 <p className="font-mono text-[11px] break-words flex flex-wrap gap-x-3 gap-y-1">

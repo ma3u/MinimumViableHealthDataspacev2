@@ -113,10 +113,20 @@ describe("/applications", () => {
     const incomplete = cards[0];
     expect(
       within(incomplete).getByTestId("application-status"),
-    ).toHaveTextContent("incomplete, please complete");
+    ).toHaveTextContent("no response, please complete");
     expect(
       within(incomplete).getByTestId("application-clock"),
     ).toHaveTextContent("stopped; complete by 2026-10-13");
+    // Release 9: the missed four weeks are no response, not a withdrawal.
+    expect(
+      within(incomplete).getByTestId("application-no-response"),
+    ).toHaveTextContent("The application is not withdrawn");
+    // The assessment fee the access body announced before assessing.
+    expect(
+      within(cards[1]).getByTestId("application-assessment-fee"),
+    ).toHaveTextContent(
+      "1,500 EUR, announced by the access body on 2026-09-02",
+    );
     expect(
       within(incomplete).getByTestId("application-completeness"),
     ).toHaveTextContent("9 of 11; missing (a) (i)");

@@ -437,10 +437,14 @@ def _components(r):
 
 
 def parse_bundle(bundle_path: str, dataset_id: str):
-    """Parse a FHIR bundle into typed row lists ready for UNWIND upserts."""
+    """Parse a FHIR bundle file into typed row lists ready for UNWIND upserts."""
     with open(bundle_path, encoding="utf-8") as f:
         bundle = json.load(f)
+    return parse_bundle_data(bundle, dataset_id)
 
+
+def parse_bundle_data(bundle: dict, dataset_id: str):
+    """parse_bundle for a bundle already in memory (the openEHR path 1, #1386 A3)."""
     if bundle.get("resourceType") != "Bundle":
         return None
 

@@ -237,7 +237,7 @@ Vitest with coverage, every Playwright spec (WCAG 2.2 AA and the OWASP/BSI check
 | ----- | --------------------------- | ---------------------------------------------------------- |
 | ADR-1 | PostgreSQL vs Neo4j Split   | EDC runtime in PostgreSQL, health graph in Neo4j           |
 | ADR-2 | Dual EDC Data Planes        | Separate FHIR R4 (PUSH) and OMOP CDM (PULL) planes         |
-| ADR-3 | HealthDCAT-AP Alignment     | Superseded by ADR-063: HealthDCAT-AP Release 8             |
+| ADR-3 | HealthDCAT-AP Alignment     | Superseded by ADR-063, then ADR-117 (Release 9)            |
 | ADR-4 | Next.js Unified Frontend    | One App Router frontend with its API routes; static export |
 | ADR-5 | JAD + CFM Source Builds     | Superseded by ADR-076: EDC 1.0 runtimes are built here     |
 | ADR-6 | GHCR Image Publishing       | Source-built images published to GHCR                      |

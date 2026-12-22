@@ -92,7 +92,7 @@ const OMOP_URL = "https://ohdsi.github.io/CommonDataModel/cdm54.html";
 const ODRL_URL = "https://www.w3.org/TR/odrl-model/#x2-odrl-information-model";
 const DQV_URL = "https://www.w3.org/TR/vocab-dqv/";
 const HEALTHDCAT_AP_URL =
-  "https://data.health.europa.eu/healthdcat-ap/releases/release-8/";
+  "https://data.health.europa.eu/healthdcat-ap/releases/release-9/";
 const HEALTHDCAT_AP_LATEST_URL =
   "https://data.health.europa.eu/healthdcat-ap/releases/latest/";
 const SNOMED_URL = "https://browser.ihtsdotools.org/";
@@ -681,7 +681,7 @@ export default function UserGuidePage() {
             <li>
               <T area="docsGuide" tags={{ b: l2, h: ext(HEALTHDCAT_AP_URL) }}>
                 {
-                  "<b>L2 HealthDCAT-AP Metadata</b>: Catalogues, datasets, distributions, data services, as <h>HealthDCAT-AP Release 8</h> describes them"
+                  "<b>L2 HealthDCAT-AP Metadata</b>: Catalogues, datasets, distributions, data services, as <h>HealthDCAT-AP Release 9</h> describes them"
                 }
               </T>
             </li>
@@ -1501,7 +1501,7 @@ export default function UserGuidePage() {
                 tags={{
                   h: ext(HEALTHDCAT_AP_URL),
                   a: repo(
-                    "docs/ADRs/ADR-063-healthdcat-ap-release-8-and-its-namespace.md?plain=1#L42-L64",
+                    "docs/ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md?plain=1#L43-L54",
                   ),
                   i: ext(`${IMPL_2098_URL}#anx_1`),
                   d: ext(`${IMPL_2098_URL}#art_4`),
@@ -1509,7 +1509,7 @@ export default function UserGuidePage() {
                 }}
               >
                 {
-                  "Data holders create and edit their dataset descriptions here. The hub serves them as <h>HealthDCAT-AP Release 8</h> (<a>ADR-063</a>). <i>Implementing Regulation (EU) 2026/2098</i> requires every dataset description to express its minimum metadata in HealthDCAT-AP from 26 March 2029 (<d>Art. 4</d>), and cites the <l>latest release</l> rather than a release number. Mandatory fields are marked, and a saved entry carries what Release 8 requires (access body, distribution, variables, contact point), so it passes the official validation at once."
+                  "Data holders create and edit their dataset descriptions here. The hub serves them as <h>HealthDCAT-AP Release 9</h> (<a>ADR-117</a>). <i>Implementing Regulation (EU) 2026/2098</i> requires every dataset description to express its minimum metadata in HealthDCAT-AP from 26 March 2029 (<d>Art. 4</d>), and cites the <l>latest release</l> rather than a release number. Mandatory fields are marked, and a saved entry carries what Release 9 requires (access body, distribution, variables, contact point), so it passes the official validation at once."
                 }
               </T>
             </p>

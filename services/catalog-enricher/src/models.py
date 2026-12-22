@@ -45,8 +45,8 @@ class DatasetUpsert(BaseModel):
     distributions: list[dict[str, str]] = Field(default_factory=list)
     odrl_policy: dict[str, Any] | None = None
     last_seen_at: datetime
-    # HealthDCAT-AP Release 8 (#700), as vocabulary codes like the hub's own
-    # datasets carry them (neo4j/register-healthdcat-ap-r8.cypher).
+    # HealthDCAT-AP Release 9 (#700), as vocabulary codes like the hub's own
+    # datasets carry them (neo4j/register-healthdcat-ap-r9.cypher).
     access_rights: str | None = None
     applicable_legislation: list[str] = Field(default_factory=list)
     health_categories: list[str] = Field(default_factory=list)

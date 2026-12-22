@@ -7,7 +7,7 @@
   "baseResource": "Condition",
   "tested": 53,
   "passed": 53,
-  "warnings": 75,
+  "warnings": 115,
   "resources": [
     {
       "source": "documents",
@@ -2044,6 +2044,1326 @@
               "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
               "valueCode": "unknown"
             }
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary-own-copy.json#entry[1]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2009-02-27T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "195967001",
+              "display": "Asthma"
+            }
+          ],
+          "text": "Asthma"
+        },
+        "onsetDateTime": "2009-02-27T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary-own-copy.json#entry[2]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2013-09-14T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "40055000",
+              "display": "Chronic sinusitis"
+            }
+          ],
+          "text": "Chronic sinusitis"
+        },
+        "onsetDateTime": "2013-09-14T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary-own-copy.json#entry[3]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2015-11-02T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "38341003",
+              "display": "Hypertension"
+            }
+          ],
+          "text": "Hypertension"
+        },
+        "onsetDateTime": "2015-11-02T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary-own-copy.json#entry[4]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2017-06-20T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "414916001",
+              "display": "Obesity (BMI 31.2)"
+            }
+          ],
+          "text": "Obesity (BMI 31.2)"
+        },
+        "onsetDateTime": "2017-06-20T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary-own-copy.json#entry[5]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2018-04-10T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Diabetes mellitus type 2"
+            }
+          ],
+          "text": "Diabetes mellitus type 2"
+        },
+        "onsetDateTime": "2018-04-10T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary-own-copy.json#entry[6]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2020-01-15T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "73595000",
+              "display": "Stress (finding)"
+            }
+          ],
+          "text": "Stress (finding)"
+        },
+        "onsetDateTime": "2020-01-15T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary-own-copy.json#entry[7]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2021-03-08T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "271825005",
+              "display": "Respiratory distress"
+            }
+          ],
+          "text": "Respiratory distress"
+        },
+        "onsetDateTime": "2021-03-08T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary.json#entry[1]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2009-02-27T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "195967001",
+              "display": "Asthma"
+            }
+          ],
+          "text": "Asthma"
+        },
+        "onsetDateTime": "2009-02-27T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary.json#entry[2]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2013-09-14T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "40055000",
+              "display": "Chronic sinusitis"
+            }
+          ],
+          "text": "Chronic sinusitis"
+        },
+        "onsetDateTime": "2013-09-14T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary.json#entry[3]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2015-11-02T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "38341003",
+              "display": "Hypertension"
+            }
+          ],
+          "text": "Hypertension"
+        },
+        "onsetDateTime": "2015-11-02T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary.json#entry[4]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2017-06-20T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "414916001",
+              "display": "Obesity (BMI 31.2)"
+            }
+          ],
+          "text": "Obesity (BMI 31.2)"
+        },
+        "onsetDateTime": "2017-06-20T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary.json#entry[5]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2018-04-10T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Diabetes mellitus type 2"
+            }
+          ],
+          "text": "Diabetes mellitus type 2"
+        },
+        "onsetDateTime": "2018-04-10T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary.json#entry[6]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2020-01-15T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "73595000",
+              "display": "Stress (finding)"
+            }
+          ],
+          "text": "Stress (finding)"
+        },
+        "onsetDateTime": "2020-01-15T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-patient-summary.json#entry[7]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2021-03-08T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "271825005",
+              "display": "Respiratory distress"
+            }
+          ],
+          "text": "Respiratory distress"
+        },
+        "onsetDateTime": "2021-03-08T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P2-patient-summary.json#entry[10]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2022-01-11T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Type 2 diabetes mellitus"
+            }
+          ],
+          "text": "Type 2 diabetes mellitus"
+        },
+        "onsetDateTime": "2022-01-11T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P2-patient-summary.json#entry[11]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2022-09-27T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "90560007",
+              "display": "Gout"
+            }
+          ],
+          "text": "Gout"
+        },
+        "onsetDateTime": "2022-09-27T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P2-patient-summary.json#entry[12]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2023-02-14T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "84114007",
+              "display": "Heart failure (stage B)"
+            }
+          ],
+          "text": "Heart failure (stage B)"
+        },
+        "onsetDateTime": "2023-02-14T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P2-patient-summary.json#entry[1]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '1985-01-01T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "77176002",
+              "display": "Smoker"
+            }
+          ],
+          "text": "Smoker"
+        },
+        "onsetDateTime": "1985-01-01T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P2-patient-summary.json#entry[2]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2023-02-14T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "84114007",
+              "display": "Heart failure (stage B)"
+            }
+          ],
+          "text": "Heart failure (stage B)"
+        },
+        "onsetDateTime": "2023-02-14T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P2-patient-summary.json#entry[3]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "Element value '2014-07-09T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Condition.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "13644009",
+              "display": "Hypercholesterolaemia"
+            }
+          ],
+          "text": "Hypercholesterolaemia"
+        },
+        "onsetDateTime": "2014-07-09T00:00:00",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
           ]
         }
       }

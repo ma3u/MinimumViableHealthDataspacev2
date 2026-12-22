@@ -1176,7 +1176,7 @@ export default function QualityGatesPage() {
             <h4 className="font-semibold text-sm mb-1">Unit Tests</h4>
             <p className="text-xs text-(--text-secondary) mb-2">
               <code>vitest run --bail 1</code>: stops on first failure (
-              <RepoFile path=".pre-commit-config.yaml" lines="L86-L92">
+              <RepoFile path=".pre-commit-config.yaml" lines="L87-L93">
                 .pre-commit-config.yaml
               </RepoFile>
               )
@@ -1188,7 +1188,7 @@ export default function QualityGatesPage() {
             <p className="text-xs text-(--text-secondary) mb-2">
               <code>scripts/check-npm-audit.py ui --omit=dev</code>: npm audit,
               HIGH and CRITICAL fail unless excepted with an expiry (
-              <RepoFile path=".pre-commit-config.yaml" lines="L256-L261">
+              <RepoFile path=".pre-commit-config.yaml" lines="L257-L262">
                 .pre-commit-config.yaml
               </RepoFile>
               )

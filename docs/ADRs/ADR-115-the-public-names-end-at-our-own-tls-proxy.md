@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-**Status:** Accepted (2026-12-22). The proxy, its test and its deploy script are in the repository. It has not run on Azure yet, and no public name points at it: the rollout is in the [runbook](../knowledge/runbooks/tls-proxy.md).
+**Status:** Accepted (2026-12-22). The proxy runs on Azure since 2026-12-22 as `mvhd-tls-proxy`. No public name points at it yet: the rollout is in the [runbook](../knowledge/runbooks/tls-proxy.md).
 **Relates to:** [ADR-041](ADR-041-managed-postgres-on-azure-containerised-locally.md) and [ADR-096](ADR-096-the-kafka-broker-on-azure-is-event-hubs.md) (the environment without a VNet), [ADR-053](ADR-053-everything-stops-off-hours.md) (off hours), [ADR-066](ADR-066-the-hub-runs-its-own-eudi-verifier-behind-a-wallet-only-gate.md), [ADR-106](ADR-106-bolt-requires-the-coordinators-client-certificate.md); issue [#1465](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465)
 
 ## Context
@@ -37,6 +37,7 @@ So neither the target (ML-KEM) nor the BSI's interim (384 bits) can be had there
 - **The leg from the proxy to the ingress stays X25519 with an RSA-2048 certificate.** It runs on Microsoft's network inside the region. Closing it needs an environment with its own VNet, that is, a new environment for every app (#1465, phase 4).
 - The apps' default names (`*.azurecontainerapps.io`) stay reachable and bypass the proxy. Nothing links to them, and they offer what they offer today.
 - One more part that can fail: a single container without a second instance. While it restarts, all four names are away. The way back is the DNS record; with a TTL of 300 seconds that takes about five minutes.
+- **The apps no longer learn the visitor's address.** Container Instances hands the proxy an internal address (`10.92.0.x`, measured), and the proxy can only pass that on. The two limits per address in the UI (sandbox accounts and their challenges, [ADR-054](ADR-054-klarbefund-creates-a-sandbox-account-with-app-attest.md)) therefore count a call through the proxy toward their limit in all only: one person could use up the 100 accounts of an hour, each with an attestation or a wallet PID. The logs of Keycloak, Grafana and the verifier's gate show the internal address too. A host that sees the address, such as a small VM, would bring this back and need patching by us.
 - About €34 a month at list price (1 vCPU and 1 GiB in West Europe, running all day). It also runs in the off hours, because the offline notice comes through it.
 - Container Apps can no longer renew its own certificates for names whose DNS points elsewhere. The proxy does not use them. After they expire (as of today the first, for `auth.ehds`, on 3 March 2027) moving a name back also needs a new certificate binding.
 - The certificates' private keys are on an Azure Files share. Whoever holds the storage account's key can read them.

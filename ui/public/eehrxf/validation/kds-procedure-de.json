@@ -7,7 +7,7 @@
   "baseResource": "Procedure",
   "tested": 5,
   "passed": 4,
-  "warnings": 5,
+  "warnings": 6,
   "resources": [
     {
       "source": "documents",
@@ -200,6 +200,59 @@
           "start": "2019-04-02T10:00:00+02:00",
           "end": "2019-04-02T10:15:00+02:00"
         },
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure"
+          ]
+        }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "patient-2000-patient-summary.json#entry[2]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Procedure",
+          "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Procedure",
+          "message": "Procedure.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Procedure.performed.ofType(dateTime)",
+          "message": "Element value '2024-06-20T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "Procedure.performed.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "warning",
+          "expression": "Procedure",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Procedure",
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "173160006",
+              "display": "Diabetic Eye Screening"
+            }
+          ],
+          "text": "Diabetic Eye Screening"
+        },
+        "performedDateTime": "2024-06-20T00:00:00",
         "meta": {
           "profile": [
             "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure"
