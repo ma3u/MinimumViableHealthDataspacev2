@@ -16,18 +16,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   chainEvent,
+  resetSharedReads,
   GENESIS_HASH,
   buildQueryAuditEvent,
   type ChainedEvent,
 } from "../src/audit-chain.js";
 import { buildDspAuditEvent } from "../src/dsp-audit.js";
 
-const readChain = vi.fn();
 const readRecent = vi.fn();
 const chainStats = vi.fn();
 vi.mock("../src/audit-chain.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/audit-chain.js")>()),
-  readChain: (...a: unknown[]) => readChain(...a),
   readRecent: (...a: unknown[]) => readRecent(...a),
   chainStats: (...a: unknown[]) => chainStats(...a),
 }));
@@ -41,6 +40,10 @@ vi.mock("neo4j-driver", () => ({
 }));
 
 const { app } = await import("../src/index.js");
+const { setDriver } = await import("../src/db.js");
+const { chainStats: realStats } = await vi.importActual<
+  typeof import("../src/audit-chain.js")
+>("../src/audit-chain.js");
 import supertest from "supertest";
 const request = supertest(app);
 
@@ -82,16 +85,38 @@ function chainOf(resources: Record<string, unknown>[], chain: string) {
   return events;
 }
 
+/** Neo4j holding these records: they can only be streamed, one at a time. */
+function graphHolds(records: Record<string, unknown>[], failWith?: Error) {
+  const seen = { read: 0, closed: 0 };
+  const run = vi.fn(() => ({
+    async *[Symbol.asyncIterator]() {
+      if (failWith) throw failWith;
+      for (const r of records) {
+        seen.read += 1;
+        yield { get: (k: string) => r[k] };
+      }
+    },
+  }));
+  const session = vi.fn((_config: { fetchSize?: number }) => ({
+    run,
+    close: async () => void (seen.closed += 1),
+  }));
+  setDriver({ session } as unknown as Parameters<typeof setDriver>[0]);
+  return { run, session, seen };
+}
+const stored = (events: ChainedEvent[]) =>
+  events.map((e) => ({ ...e, resource: JSON.stringify(e.resource) }));
+
 beforeEach(() => {
-  readChain.mockReset();
+  resetSharedReads();
   readRecent.mockReset();
   chainStats.mockReset();
 });
 
 describe("GET /audit/chains/:chain/verify", () => {
-  it("reports an intact chain with its count and head", async () => {
+  it("reports an intact chain with its count, its head and when it was checked", async () => {
     const events = chainOf([transfer, transfer], "dsp");
-    readChain.mockResolvedValue(events);
+    graphHolds(stored(events));
     const res = await request.get("/audit/chains/dsp/verify");
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
@@ -99,21 +124,89 @@ describe("GET /audit/chains/:chain/verify", () => {
       ok: true,
       count: 2,
       head: events[1].hash,
+      checkedAt: expect.stringMatching(/^\d{4}-\d\d-\d\dT/),
     });
   });
 
-  it("reports the first altered record", async () => {
-    const events = chainOf([transfer, transfer], "dsp");
+  it("reports the first altered record, and stops reading there", async () => {
+    const events = chainOf([transfer, transfer, transfer, transfer], "dsp");
     events[1] = { ...events[1], resource: { ...transfer, outcome: "8" } };
-    readChain.mockResolvedValue(events);
+    const { seen } = graphHolds(stored(events));
+    const res = await request.get("/audit/chains/dsp/verify");
+    expect(res.body).toMatchObject({ ok: false, seq: 2 });
+    expect(seen).toEqual({ read: 2, closed: 1 });
+  });
+
+  it("finds a second record with the same number", async () => {
+    const events = chainOf([transfer, transfer], "dsp");
+    graphHolds(stored([events[0], events[1], events[1]]));
     const res = await request.get("/audit/chains/dsp/verify");
     expect(res.body).toMatchObject({ ok: false, seq: 2 });
   });
 
-  it("knows only the query and dsp chains", async () => {
+  it("knows only the audit chains", async () => {
+    const { run } = graphHolds([]);
     const res = await request.get("/audit/chains/other/verify");
     expect(res.status).toBe(404);
-    expect(readChain).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  // 2026-12-22: the dashboard's three requests per chain each read the whole
+  // chain into memory, and the proxy ran out of it.
+  it("reads the chain once for panels that ask together, a few records at a time", async () => {
+    const { run, session } = graphHolds(
+      stored(chainOf([transfer, transfer], "dsp")),
+    );
+    const all = await Promise.all(
+      [1, 2, 3].map(() => request.get("/audit/chains/dsp/verify")),
+    );
+    expect(all.map((r) => r.body.ok)).toEqual([true, true, true]);
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(session.mock.calls[0][0].fetchSize).toBeLessThanOrEqual(1000);
+  });
+
+  it("keeps the two chains apart", async () => {
+    const { run } = graphHolds([]);
+    await request.get("/audit/chains/dsp/verify");
+    await request.get("/audit/chains/query/verify");
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("answers 503 when the chain cannot be read, and tries again next time", async () => {
+    graphHolds([], new Error("ServiceUnavailable"));
+    expect((await request.get("/audit/chains/dsp/verify")).status).toBe(503);
+    graphHolds(stored(chainOf([transfer], "dsp")));
+    const res = await request.get("/audit/chains/dsp/verify");
+    expect(res.body).toMatchObject({ ok: true, count: 1 });
+  });
+});
+
+describe("chainStats", () => {
+  it("counts the streamed records by kind, outcome and time bucket", async () => {
+    const at = Date.parse(META.recorded);
+    graphHolds([
+      { at, resource: JSON.stringify(transfer) },
+      { at: at + 1000, resource: JSON.stringify(transfer) },
+      { at, resource: JSON.stringify({ ...transfer, outcome: "4" }) },
+    ]);
+    const [stats] = await Promise.all([
+      realStats("dsp", at - 1000, at + 5000, 60),
+      realStats("dsp", at - 1000, at + 5000, 60),
+    ]);
+    expect(stats.totals).toEqual([
+      { type: "transfer-process.started", outcome: "success", count: 2 },
+      { type: "transfer-process.started", outcome: "refused", count: 1 },
+    ]);
+    expect(stats.series).toEqual([
+      { time: META.recorded, type: "transfer-process.started", count: 3 },
+    ]);
+  });
+
+  it("says zero for a range without records, not nothing", async () => {
+    graphHolds([]);
+    const stats = await realStats("dsp", 1000, 2000, 60);
+    expect(stats.totals).toEqual([{ type: "none", outcome: "none", count: 0 }]);
+    expect(stats.series).toEqual([]);
   });
 });
 

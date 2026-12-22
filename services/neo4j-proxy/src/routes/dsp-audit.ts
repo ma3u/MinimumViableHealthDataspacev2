@@ -20,10 +20,9 @@ import { logger } from "../logger.js";
 import {
   QUERY_CHAIN,
   chainStats,
-  readChain,
+  checkChain,
   readRecent,
   summarize,
-  verifyChain,
 } from "../audit-chain.js";
 import { DSP_CHAIN } from "../dsp-audit.js";
 import {
@@ -355,7 +354,8 @@ const CHAINS = new Set([
  * GET /audit/chains/:chain/verify
  *
  * Recomputes every hash and link of the chain, as verify-audit-chain.ts does:
- * {chain, ok: true, count, head} or {chain, ok: false, seq, reason}. Same
+ * {chain, ok: true, count, head, checkedAt} or {chain, ok: false, seq,
+ * reason, checkedAt}. Requests within half a minute share one check. Same
  * token rule as the callback.
  */
 app.get(
@@ -372,7 +372,7 @@ app.get(
       return;
     }
     try {
-      res.json({ chain, ...verifyChain(await readChain(chain)) });
+      res.json({ chain, ...(await checkChain(chain)) });
     } catch (err) {
       logger.error({ err, chain }, "audit chain could not be read");
       res.status(503).json({ error: "The audit chain could not be read" });

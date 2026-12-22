@@ -16,7 +16,7 @@
 import neo4j from "neo4j-driver";
 import { NEO4J_PASSWORD, NEO4J_URI, NEO4J_USER } from "../config.js";
 import { setDriver } from "../db.js";
-import { QUERY_CHAIN, readChain, verifyChain } from "../audit-chain.js";
+import { QUERY_CHAIN, checkChain } from "../audit-chain.js";
 
 const chain = process.argv[2] ?? QUERY_CHAIN;
 const driver = neo4j.driver(
@@ -26,8 +26,7 @@ const driver = neo4j.driver(
 setDriver(driver);
 
 try {
-  const events = await readChain(chain);
-  const check = verifyChain(events);
+  const check = await checkChain(chain);
   if (check.ok) {
     console.log(
       `audit chain "${chain}": intact, ${check.count} record(s), head ${check.head}`,

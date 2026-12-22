@@ -119,22 +119,22 @@
     },
     "operations/dashboards": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "Die Dashboards",
         "summary": "Die drei Grafana-Dashboards des Live-Hubs mit Screenshots: EDC-Verträge und Übertragungen, der EHDS-Audit-Trail sowie Last- und Stresstest; was jede Zeile zeigt, wie man sie liest und wie man sich anmeldet."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Les tableaux de bord",
         "summary": "Les trois tableaux de bord Grafana du hub en ligne, avec captures : contrats et transferts EDC, la piste d’audit EEDS, et les tests de charge et de stress ; ce que montre chaque ligne, comment la lire et comment se connecter."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "De dashboards",
         "summary": "De drie Grafana-dashboards van de live hub, met schermafbeeldingen: EDC-contracten en -overdrachten, het EHDS-audittrail en de belasting- en stresstest; wat elke rij toont, hoe u die leest en hoe u zich aanmeldt."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Los cuadros de mando",
         "summary": "Los tres paneles de Grafana del hub en producción, con capturas: contratos y transferencias EDC, la pista de auditoría del EEDS y la prueba de carga y estrés; qué muestra cada fila, cómo leerla y cómo iniciar sesión."
       }
