@@ -29,7 +29,7 @@ haya intervenido nunca. Cómo se hacen se explica al
 | Cómo obtenerla          | [Beta pública de TestFlight](https://testflight.apple.com/join/ssADSXX6), 200 plazas                           |
 | Sitio web               | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund para iPhone y Mac en una página (en inglés)    |
 | Idiomas                 | Inglés y alemán, según el idioma del teléfono                                                                  |
-| Código fuente           | [`clients/ios/`](../../clients/ios/)                                                                           |
+| Código fuente           | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                |
 | Privacidad              | [Política de privacidad](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)        |
 | No es                   | un producto sanitario: explica qué es una medición y nunca juzga un valor ([más abajo](#not-a-medical-device)) |
 
@@ -431,12 +431,12 @@ ayudan, en este orden:
 ## Cómo se hacen estas capturas de pantalla
 
 Las imágenes de esta guía se toman en un simulador con
-[`clients/ios/Scripts/capture-screenshots.sh`](../../clients/ios/Scripts/capture-screenshots.sh),
+[`apps/ios/Scripts/capture-screenshots.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/capture-screenshots.sh),
 que abre la aplicación directamente en cada pantalla con el conjunto de datos de desarrollo
 ficticio:
 
 ```bash
-cd clients/ios
+cd apps/ios
 SEED=-MBDevData OUT=/tmp/shots \
   SCREENS="list detail scan trends reference history profile consent settings privacy consents connect" \
   Scripts/capture-screenshots.sh

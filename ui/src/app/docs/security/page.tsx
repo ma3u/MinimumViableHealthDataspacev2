@@ -45,9 +45,9 @@ const RUN_AGAIN = [
     "scripts/security/check-hub-blackbox.sh",
   ],
   [
-    "cd clients/ios && swift test --filter SecurityPostureTests",
+    "cd apps/ios && swift test --filter SecurityPostureTests",
     "the app's build-setting tests",
-    "clients/ios/Tests/SharedTests/SecurityPostureTests.swift",
+    "https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/SecurityPostureTests.swift",
   ],
 ];
 
@@ -136,7 +136,7 @@ export default function SecurityDocsPage() {
                 ),
                 swift: (
                   <a
-                    href={`${REPO_URL}/blob/main/.github/workflows/codeql-swift.yml`}
+                    href="https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-(--accent) underline"
@@ -193,7 +193,11 @@ export default function SecurityDocsPage() {
                 >
                   <td className="px-4 py-2 whitespace-nowrap">
                     <a
-                      href={`${REPO_URL}/blob/main/${file}`}
+                      href={
+                        file.startsWith("https://")
+                          ? file
+                          : `${REPO_URL}/blob/main/${file}`
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-(--accent) underline"

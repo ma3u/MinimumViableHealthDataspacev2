@@ -125,7 +125,7 @@ advisories arrive without a commit.
   dry run on 2026-11-04 listed 65 of 86 caches, 7.1 of 10.2 GB. npm caches
   stay with GitHub's seven-day rule. Image scans on pull requests restore
   main's Trivy database and save none. CodeQL skips changes that are only
-  `docs/`, Markdown or `clients/ios/`. The SwiftPM cache for iOS parity is
+  `docs/`, Markdown or [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios). The SwiftPM cache for iOS parity is
   left out: the job runs only when the app changes since PR 1, and a stale
   `.build` is a source of failures that a cold build does not have.
   The first run deleted 65 of 86 caches; 3.1 GB stayed.

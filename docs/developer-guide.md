@@ -205,7 +205,7 @@ baseline reports into `test-results/bruno/`. See `bruno/MVHDv2/README.md`.
 ### test.yml: every push and pull request
 
 1. Vitest for the UI (with coverage), the Neo4j proxy, the SPE loader and ePA ingest; OPA policy tests
-2. iOS analyte parity, only when `clients/ios/` changed
+2. iOS analyte parity, only when [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) changed
 3. One job of scans: Trivy (v0.69.3, CVE-2026-33634 safe), Kubescape (NSA + CIS), npm audit (high and above), the CycloneDX SBOM and the licence check
 
 ESLint, `tsc` and gitleaks over the pull request's commits run in PR Gate; E2E, WCAG 2.2 AA, the security pentest, Lighthouse and gitleaks over the whole history run in `nightly.yml`.
@@ -257,7 +257,7 @@ proxy are in [Post-quantum cryptography](developer/post-quantum-cryptography.md)
 - **Commits:** Conventional Commits (feat:, fix:, docs:, chore:)
 - **Branches:** Feature branches → PR to main
 - **Pre-commit:** 32 hooks: Prettier, ESLint, TypeScript, gitleaks, broken links, screenshot guard
-- **Pre-push:** Full Vitest (--bail), npm audit (HIGH+), and the iPhone app's analyte parity and CodeQL when `clients/ios/` changed
+- **Pre-push:** Full Vitest (--bail), npm audit (HIGH+), and the iPhone app's analyte parity and CodeQL when [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) changed
 - **Cypher:** MERGE only, PascalCase labels, UPPER_SNAKE_CASE relationships
 - **TypeScript:** Strict mode, @/_ path alias → ui/src/_
 - **Fictional orgs only:** AlphaKlinik Berlin, PharmaCo Research AG, MedReg DE, Limburg Medical Centre, Institut de Recherche Santé

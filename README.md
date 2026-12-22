@@ -241,7 +241,7 @@ MinimumViableHealthDataspacev2/
 ├── docker-compose.jad.yml        # JAD stack: EDC 1.0, identity, infrastructure, profiles
 ├── docker-compose.live.yml       # Live-mode UI override (port 3003)
 ├── LICENSE
-├── clients/ios/                  # Klarbefund, the iPhone lab-report scanner (issue #186)
+├── apps/ios/                  # Klarbefund, the iPhone lab-report scanner (issue #186)
 ├── docs/
 │   ├── architecture/diagrams/            # PlantUML sources, rendered to architecture/img/ by scripts/render-plantuml.sh
 │   ├── klarbefund/                       # The iPhone app: user guide and developer guide with screenshots, evidence
@@ -995,12 +995,12 @@ How to run it again:
 scripts/security/generate-sbom.sh --check   # the bills still match the lockfiles
 scripts/security/scan-repo.sh               # grype, npm audit, trivy, gitleaks, semgrep, hadolint, shellcheck
 scripts/security/check-hub-blackbox.sh      # 48 anonymous checks of the live hub (exits 3 off hours)
-cd clients/ios && swift test --filter SecurityPostureTests
+cd apps/ios && swift test --filter SecurityPostureTests
 ```
 
 CI runs the dependency and container scans on every push (`.github/workflows/security-scan.yml`,
 results in the [Security tab](https://github.com/ma3u/MinimumViableHealthDataspacev2/security))
-and CodeQL for TypeScript and Swift (`codeql.yml`, `codeql-swift.yml`). The Keycloak admin
+and CodeQL (`codeql.yml`; the iPhone app has its own in ma3u/relate-hackathon-team). The Keycloak admin
 console is kept off the internet by a Caddy sidecar (`scripts/azure/guard-keycloak-console.sh`).
 
 The basics still hold:

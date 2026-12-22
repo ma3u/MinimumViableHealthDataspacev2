@@ -23,7 +23,7 @@ GitHub Release. The mechanism works; nothing decides when to use it.
 - With no cadence, a partner who wants to know what changed reads 350 commit
   subjects or nothing.
 
-The iPhone app is versioned apart (`clients/ios/project.yml`, a build number
+The iPhone app is versioned apart ([`apps/ios/project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), a build number
 per TestFlight upload) and is not affected.
 
 ## Decision

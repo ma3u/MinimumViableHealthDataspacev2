@@ -30,7 +30,7 @@ on:
       - "services/matchbox/**"
       # The proxy sends these with every $validate (generated, ADR-097).
       - "services/neo4j-proxy/src/fhir-extension-domains.ts"
-      - "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle*.json"
+      - "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle*.json"
       - "neo4j/register-eehrxf-profiles.cypher"
       - "ui/public/mock/eehrxf.json"
       - "neo4j/register-national-profiles.cypher"
@@ -50,7 +50,7 @@ on:
       - "services/matchbox/**"
       # The proxy sends these with every $validate (generated, ADR-097).
       - "services/neo4j-proxy/src/fhir-extension-domains.ts"
-      - "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle*.json"
+      - "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle*.json"
       - "neo4j/register-eehrxf-profiles.cypher"
       - "ui/public/mock/eehrxf.json"
       - "neo4j/register-national-profiles.cypher"

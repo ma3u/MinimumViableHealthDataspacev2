@@ -17,9 +17,8 @@ scripts/eehrxf/validation-report.json
 scripts/eehrxf/validation-details.json
 scripts/eehrxf/samples/
 
-# Klarbefund 3D view: 3d-force-graph 1.80.1 byte for byte as the npm package ships it, and the page copied
-# from relate-hackathon-team scripts/graph3d.html at the pinned commit
-clients/ios/Sources/MeinBefund/Graph3D/
+# Golden FHIR bundles: written by services/epa-ingest/src/generate-fhir-golden.ts, compared byte for byte
+services/epa-ingest/__tests__/fixtures/fhir-golden-bundle*.json
 
 # openEHR (#1386 A2): openFHIR 3.0.8's mappings and templates byte for byte, and the round trip's
 # report and compositions, written by scripts/openehr/roundtrip.py

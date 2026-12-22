@@ -219,17 +219,13 @@ const ciGates: CiGate[] = [
     tests: "—",
     tool: (
       <>
-        <RepoFile path=".github/workflows/codeql.yml" lines="L44-L56">
+        <RepoFile path=".github/workflows/codeql.yml" lines="L38-L50">
           codeql.yml
         </RepoFile>{" "}
-        (JS/TS, Python, Actions) on every PR;{" "}
-        <RepoFile path=".github/workflows/codeql-swift.yml" lines="L36-L38">
-          codeql-swift.yml
-        </RepoFile>{" "}
-        when clients/ios changes, or locally with{" "}
-        <RepoFile path="clients/ios/Scripts/codeql-swift.sh">
-          Scripts/codeql-swift.sh
-        </RepoFile>
+        (JS/TS, Python, Actions) on every PR; the iPhone app has{" "}
+        <Src href="https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml">
+          its own
+        </Src>
       </>
     ),
     blocking: false,
@@ -283,7 +279,7 @@ const ciGates: CiGate[] = [
           Vitest {facts.toolVersions.vitest}
         </Src>{" "}
         + v8 coverage (
-        <RepoFile path=".github/workflows/test.yml" lines="L112-L155">
+        <RepoFile path=".github/workflows/test.yml" lines="L106-L143">
           test.yml
         </RepoFile>
         )
@@ -298,7 +294,7 @@ const ciGates: CiGate[] = [
     tool: (
       <>
         Vitest (
-        <RepoFile path=".github/workflows/test.yml" lines="L156-L201">
+        <RepoFile path=".github/workflows/test.yml" lines="L144-L189">
           test.yml
         </RepoFile>
         )
@@ -350,7 +346,7 @@ const ciGates: CiGate[] = [
     tool: (
       <>
         npm audit, HIGH+ (
-        <RepoFile path=".github/workflows/test.yml" lines="L478-L486">
+        <RepoFile path=".github/workflows/test.yml" lines="L445-L453">
           test.yml
         </RepoFile>
         , through{" "}
@@ -376,7 +372,7 @@ const ciGates: CiGate[] = [
           Trivy v{facts.toolVersions.trivy}
         </Src>{" "}
         (
-        <RepoFile path=".github/workflows/test.yml" lines="L345-L398">
+        <RepoFile path=".github/workflows/test.yml" lines="L339-L365">
           test.yml
         </RepoFile>
         )
@@ -393,7 +389,7 @@ const ciGates: CiGate[] = [
     tool: (
       <>
         Kubescape, NSA and CIS frameworks, critical findings (
-        <RepoFile path=".github/workflows/test.yml" lines="L399-L445">
+        <RepoFile path=".github/workflows/test.yml" lines="L366-L412">
           test.yml
         </RepoFile>
         )
@@ -497,7 +493,7 @@ const ciGates: CiGate[] = [
     tool: (
       <>
         CycloneDX npm, <Src href={CYCLONEDX_15_URL}>CycloneDX 1.5</Src> (
-        <RepoFile path=".github/workflows/test.yml" lines="L512-L531">
+        <RepoFile path=".github/workflows/test.yml" lines="L479-L498">
           test.yml
         </RepoFile>
         )
@@ -521,7 +517,7 @@ const ciGates: CiGate[] = [
     tool: (
       <>
         license-checker-rseidelsohn 4.4.2 with an allowlist (
-        <RepoFile path=".github/workflows/test.yml" lines="L559-L565">
+        <RepoFile path=".github/workflows/test.yml" lines="L526-L532">
           test.yml
         </RepoFile>
         )
@@ -655,7 +651,7 @@ const futureGates: FutureGate[] = [
     description: (
       <>
         license-checker-rseidelsohn in CI with an allowlist (
-        <RepoFile path=".github/workflows/test.yml" lines="L559-L565">
+        <RepoFile path=".github/workflows/test.yml" lines="L526-L532">
           test.yml
         </RepoFile>
         ): MIT, Apache-2.0, ISC, BSD-2/3-Clause, 0BSD, CC0-1.0, CC-BY-4.0,
@@ -693,13 +689,13 @@ const futureGates: FutureGate[] = [
       <>
         <Src href={CYCLONEDX_15_URL}>CycloneDX 1.5</Src> SBOM generated on every
         CI run for UI and Neo4j Proxy, uploaded as a 90-day artifact (
-        <RepoFile path=".github/workflows/test.yml" lines="L512-L531">
+        <RepoFile path=".github/workflows/test.yml" lines="L479-L498">
           test.yml
         </RepoFile>
         ). The bills committed in{" "}
         <RepoFile path="docs/sbom/README.md">docs/sbom</RepoFile> are{" "}
         <Src href={CYCLONEDX_17_URL}>CycloneDX 1.7</Src>, made by syft (
-        <RepoFile path="scripts/security/generate-sbom.sh" lines="L68">
+        <RepoFile path="scripts/security/generate-sbom.sh" lines="L66">
           generate-sbom.sh
         </RepoFile>
         ); the iPhone app&apos;s is 1.5. The CRA asks for a software bill of
@@ -822,7 +818,7 @@ const futureGates: FutureGate[] = [
       <>
         Kubescape blocks on critical findings (--severity-threshold critical)
         under the NSA and CIS frameworks (
-        <RepoFile path=".github/workflows/test.yml" lines="L419-L445">
+        <RepoFile path=".github/workflows/test.yml" lines="L386-L412">
           test.yml
         </RepoFile>
         ).
@@ -1180,7 +1176,7 @@ export default function QualityGatesPage() {
             <h4 className="font-semibold text-sm mb-1">Unit Tests</h4>
             <p className="text-xs text-(--text-secondary) mb-2">
               <code>vitest run --bail 1</code>: stops on first failure (
-              <RepoFile path=".pre-commit-config.yaml" lines="L86-L92">
+              <RepoFile path=".pre-commit-config.yaml" lines="L87-L93">
                 .pre-commit-config.yaml
               </RepoFile>
               )
@@ -1192,7 +1188,7 @@ export default function QualityGatesPage() {
             <p className="text-xs text-(--text-secondary) mb-2">
               <code>scripts/check-npm-audit.py ui --omit=dev</code>: npm audit,
               HIGH and CRITICAL fail unless excepted with an expiry (
-              <RepoFile path=".pre-commit-config.yaml" lines="L287-L292">
+              <RepoFile path=".pre-commit-config.yaml" lines="L257-L262">
                 .pre-commit-config.yaml
               </RepoFile>
               )
@@ -1273,7 +1269,7 @@ export default function QualityGatesPage() {
           <ul className="text-xs text-(--text-secondary) space-y-1 list-disc ml-4">
             <li>
               Trivy (
-              <RepoFile path=".github/workflows/test.yml" lines="L345-L354">
+              <RepoFile path=".github/workflows/test.yml" lines="L339-L348">
                 test.yml
               </RepoFile>
               ) and the nightly gitleaks (

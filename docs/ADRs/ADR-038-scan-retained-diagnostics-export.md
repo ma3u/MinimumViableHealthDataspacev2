@@ -93,7 +93,7 @@ Three facts shape what can be done about that:
   a scrape of its source. Prettier unquoted two keys, the scrape missed them,
   and `--check` reported a wrong table current. Data cannot be reformatted.
 - A diagnostics archive is health data in full. It lives outside this
-  repository, always; the replay tool refuses a path inside `clients/ios/`.
+  repository, always; the replay tool refuses a path inside [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios).
 - Import makes the good case cheap: a laboratory PDF yields `final` values with
   no recogniser in the path at all, and on a real German SI-unit report it maps
   45 of 46 measurements. The one it refuses is a row where the text layer merged

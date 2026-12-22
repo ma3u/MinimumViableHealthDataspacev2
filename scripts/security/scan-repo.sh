@@ -13,7 +13,7 @@
 # (trivy), secrets in the tree and in recent history (gitleaks), the local
 # Semgrep rules, Dockerfile lint (hadolint), shell lint (shellcheck) and
 # npm audit over each lockfile. CI runs the same scanners in
-# .github/workflows/security-scan.yml, codeql.yml, codeql-swift.yml and the
+# .github/workflows/security-scan.yml, codeql.yml and the
 # PR Gate; this script is for producing the same numbers on demand, for
 # instance for docs/security/security-test-report-*.md.
 #
@@ -86,7 +86,7 @@ gitleaks detect --source . --log-opts='-n 200' --report-format json --report-pat
 rc=$?; [ "$rc" = 0 ] && echo "  history: no leaks" || { echo "  history: leaks found, see $OUT/gitleaks-history.json"; fail=1; }
 
 echo "== semgrep: the repository's own rules (.semgrep/)"
-semgrep scan --config .semgrep --metrics=off --json -o "$OUT/semgrep.json" --quiet ui/src services clients/ios/Sources >/dev/null 2>&1 || true
+semgrep scan --config .semgrep --metrics=off --json -o "$OUT/semgrep.json" --quiet ui/src services >/dev/null 2>&1 || true
 python3 - "$OUT/semgrep.json" <<'PY' || fail=1
 import json, sys
 r = json.load(open(sys.argv[1])).get("results", [])
@@ -110,8 +110,8 @@ for x in bad:
 sys.exit(1 if bad else 0)
 PY
 
-echo "== shellcheck: scripts/ and clients/ios/Scripts at error severity"
-if find scripts clients/ios/Scripts -name '*.sh' -print0 | xargs -0 shellcheck -S error; then echo "  errors: 0"; else echo "  errors found"; fail=1; fi
+echo "== shellcheck: scripts/ at error severity"
+if find scripts -name '*.sh' -print0 | xargs -0 shellcheck -S error; then echo "  errors: 0"; else echo "  errors found"; fail=1; fi
 
 echo "== npm audit: production dependencies, HIGH and above (the pre-push rule)"
 for d in ui services/neo4j-proxy services/epa-ingest services/claude-federation; do

@@ -571,13 +571,7 @@ describe("bundle entry fullUrls (#1144)", () => {
 
   it("gives every entry a distinct, valid urn:uuid, the same for the same report", () => {
     const golden = JSON.parse(
-      readFileSync(
-        join(
-          __dirname,
-          "../../../clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle.json",
-        ),
-        "utf8",
-      ),
+      readFileSync(join(__dirname, "fixtures/fhir-golden-bundle.json"), "utf8"),
     ) as { bundle: { entry: { fullUrl: string }[] } };
     const urls = golden.bundle.entry.map((e) => e.fullUrl);
     for (const u of urls) {

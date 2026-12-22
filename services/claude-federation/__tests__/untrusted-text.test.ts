@@ -24,8 +24,8 @@ import {
   ANALYTE_LABELS,
 } from "../../epa-ingest/src/analytes.js";
 
-// The lists are the ones in clients/ios/Tests/SharedTests/UntrustedTextTests.swift
-// and in Klarbefund for Mac (ma3u/relate-hackathon-team), so the three withhold
+// The lists are the ones in apps/ios/Tests/SharedTests/UntrustedTextTests.swift
+// and in Klarbefund for Mac (both ma3u/relate-hackathon-team), so the three withhold
 // the same text.
 
 const INSTRUCTIONS = [

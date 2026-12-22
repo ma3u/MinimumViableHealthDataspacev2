@@ -127,11 +127,11 @@ describe("SecurityDocsPage", () => {
     ).toHaveAttribute("href", `${blob}/scripts/security/scan-repo.sh`);
     expect(
       screen
-        .getByText("cd clients/ios && swift test --filter SecurityPostureTests")
+        .getByText("cd apps/ios && swift test --filter SecurityPostureTests")
         .closest("a"),
     ).toHaveAttribute(
       "href",
-      `${blob}/clients/ios/Tests/SharedTests/SecurityPostureTests.swift`,
+      "https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/SecurityPostureTests.swift",
     );
     expect(screen.getByRole("link", { name: /^Vault/ })).toHaveAttribute(
       "href",
@@ -139,7 +139,7 @@ describe("SecurityDocsPage", () => {
     );
     expect(screen.getByRole("link", { name: "Swift" })).toHaveAttribute(
       "href",
-      `${blob}/.github/workflows/codeql-swift.yml`,
+      "https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml",
     );
   });
 });

@@ -41,7 +41,7 @@ const LICENSE_HEADER =
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SWIFT_TARGET = resolve(
   HERE,
-  "../../../clients/ios/Sources/Shared/PromptText.generated.swift",
+  "../generated/PromptText.generated.swift",
 );
 
 function swiftString(value: string): string {

@@ -15,21 +15,21 @@ preuves de [`evidence.md`](evidence.md) et de
 
 ## Prérequis
 
-| Quoi                                                                                   | Pourquoi                                                                                 | Vérification                         |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------ |
-| macOS 26                                                                               | [`Package.swift`](../../clients/ios/Package.swift) déclare `.macOS("26.0")`              | `sw_vers -productVersion`            |
-| [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes), sélectionné | La chaîne d’outils Swift 6 et le SDK macOS 26 avec Vision                                | `xcode-select -p`, `swift --version` |
-| [XcodeGen](https://github.com/yonaskolb/XcodeGen) (application uniquement)             | génère `MeinBefund.xcodeproj` à partir de [`project.yml`](../../clients/ios/project.yml) | `brew install xcodegen`              |
-| [CodeQL](https://docs.github.com/en/code-security/codeql-cli) (facultatif)             | l’analyse statique qu’exécutent le hook de pre-push et la CI                             | `brew install --cask codeql`         |
+| Quoi                                                                                   | Pourquoi                                                                                                                                | Vérification                         |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| macOS 26                                                                               | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) déclare `.macOS("26.0")`              | `sw_vers -productVersion`            |
+| [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes), sélectionné | La chaîne d’outils Swift 6 et le SDK macOS 26 avec Vision                                                                               | `xcode-select -p`, `swift --version` |
+| [XcodeGen](https://github.com/yonaskolb/XcodeGen) (application uniquement)             | génère `MeinBefund.xcodeproj` à partir de [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) | `brew install xcodegen`              |
+| [CodeQL](https://docs.github.com/en/code-security/codeql-cli) (facultatif)             | l’analyse statique qu’exécutent le hook de pre-push et la CI                                                                            | `brew install --cask codeql`         |
 
-Rien d’autre : le paquet n’a aucune dépendance tierce, il n’y a donc rien à
-résoudre ni à télécharger.
+Un paquet tiers : `HealthGraph` apporte [Relate](https://github.com/relatedb/relate),
+que Xcode télécharge une fois pour l’application. Les commandes ci-dessous n’ont besoin d’aucun des deux.
 
 ## 1. Compiler et tester
 
 ```bash
-git switch main && git pull --ff-only     # the published state; clone the repository first if you have none
-cd clients/ios
+git switch main && git pull --ff-only     # in a checkout of ma3u/relate-hackathon-team
+cd apps/ios
 
 swift build                       # Shared, ScanReplay, LabFile, AnalyteParity
 swift run AnalyteParity           # the Swift dictionary matches its TypeScript source
@@ -42,8 +42,8 @@ avec Vision, l’une après l’autre ; sur un Mac à puce Apple, toute la suite
 pris une dizaine de secondes après la compilation. Deux suites mesurent
 la précision :
 
-- [`ExtractionAccuracyTests`](../../clients/ios/Tests/SharedTests/ExtractionAccuracyTests.swift) : la mesure de précision elle-même, sans Vision ;
-- [`AccuracyBenchmarkTests`](../../clients/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift) : neuf conditions de numérisation, zéro erreur
+- [`ExtractionAccuracyTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/ExtractionAccuracyTests.swift) : la mesure de précision elle-même, sans Vision ;
+- [`AccuracyBenchmarkTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift) : neuf conditions de numérisation, zéro erreur
   silencieuse exigée pour chacune, comptages écrits dans le fichier JSON
   indiqué ci-dessus.
 
@@ -64,7 +64,7 @@ comptages et des codes LOINC, aucune valeur. Pour exécuter une seule suite :
    swift run ScanReplay ~/Pilot/klarbefund-diagnostics-2026-10-20 --truth --json   # counts only
    ```
 
-Les deux outils refusent un chemin situé dans [`clients/ios/`](../../clients/ios/). Obtenez le
+Les deux outils refusent un chemin situé dans [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios). Obtenez le
 consentement écrit de chaque participant avant l’étape 1, et supprimez
 l’export une fois les comptages relevés.
 
@@ -73,47 +73,15 @@ l’export une fois les comptages relevés.
 ```bash
 Scripts/codeql-swift.sh           # CodeQL on the app, ~15 minutes, exits 1 on a new finding
 Scripts/run-ui-tests.sh           # XCUITest on a simulator, demo data only
-xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see clients/ios/README.md
+xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see apps/ios/README.md
 ```
 
-Les scripts sont [`Scripts/codeql-swift.sh`](../../clients/ios/Scripts/codeql-swift.sh) et [`Scripts/run-ui-tests.sh`](../../clients/ios/Scripts/run-ui-tests.sh) ; l’autotest est décrit dans le [guide du développeur](developer-guide.md#the-self-test) et dans [`clients/ios/README.md`](../../clients/ios/README.md).
+Les scripts sont [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) et [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh) ; l’autotest est décrit dans le [guide du développeur](developer-guide.md#the-self-test) et dans [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
 
-## 4. Intégrer la suite Swift à la CI
+## 4. La suite Swift dans la CI
 
-Aujourd’hui, la CI ne compile que la cible `Shared` (`ios-analyte-parity`
-dans [`.github/workflows/test.yml`](../../.github/workflows/test.yml)) ; elle n’exécute jamais `swift test`.
-Ajoutez ce job après `ios-analyte-parity` et poussez-le avec un compte
-autorisé à modifier les workflows :
-
-```yaml
-ios-unit-tests:
-  name: iOS Unit Tests + Accuracy Benchmark (Swift)
-  runs-on: macos-26
-  defaults:
-    run:
-      working-directory: ./clients/ios
-  steps:
-    - uses: actions/checkout@v7
-    - name: Swift version
-      run: swift --version
-    - name: Run unit tests
-      env:
-        KLARBEFUND_BENCHMARK_OUT: ${{ runner.temp }}/klarbefund-accuracy-benchmark.json
-      run: swift test
-    - name: Upload accuracy benchmark
-      if: always()
-      uses: actions/upload-artifact@v7
-      with:
-        name: klarbefund-accuracy-benchmark
-        path: ${{ runner.temp }}/klarbefund-accuracy-benchmark.json
-        if-no-files-found: warn
-```
-
-`macos-26` est le [runner macOS 26 hébergé par GitHub](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md), dont le Xcode par défaut est la version 26.6 au 2026-11-07 ; les deux actions sont [`actions/checkout` v7](https://github.com/actions/checkout/releases/tag/v7.0.0) et [`actions/upload-artifact` v7](https://github.com/actions/upload-artifact/releases/tag/v7.0.0).
-
-Le JSON du benchmark devient alors un artefact téléchargeable de chaque
-exécution qui touche `clients/ios/`, ce qui est la forme reproductible qu’un
-relecteur externe peut vérifier.
+[`ios.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/ios.yml), dans le dépôt de l’application, exécute `swift test` à chaque modification de l’application, sur
+le runner GitHub sous [macOS 26](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
 
 ## 5. Ce qu’il faut rapporter
 

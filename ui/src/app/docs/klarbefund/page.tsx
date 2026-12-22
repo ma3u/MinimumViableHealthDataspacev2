@@ -137,7 +137,13 @@ export default function KlarbefundDocsPage() {
             <T
               area="docsCommon"
               tags={{
-                a: <ExternalA href={`${REPO_URL}/tree/main/clients/ios`} />,
+                a: (
+                  <ExternalA
+                    href={
+                      "https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios"
+                    }
+                  />
+                ),
                 issue: (
                   <a
                     href={`${REPO_URL}/issues/186`}

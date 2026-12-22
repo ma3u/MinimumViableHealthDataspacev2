@@ -110,7 +110,7 @@ const src = (path: string) => ext(`${REPO_BLOB}/${path}`);
 /** The same, shown as code: a file or command the text names. */
 const srcCode = (path: string) => (
   <a
-    href={`${REPO_BLOB}/${path}`}
+    href={path.startsWith("https://") ? path : `${REPO_BLOB}/${path}`}
     target="_blank"
     rel="noopener noreferrer"
     className="font-mono text-[0.9em] text-(--accent) underline hover:opacity-80"
@@ -982,7 +982,7 @@ export default function DeveloperGuidePage() {
                         `https://github.com/gitleaks/gitleaks/releases/tag/v${facts.toolVersions.gitleaks}`,
                       ),
                       c,
-                      a: src(".pre-commit-config.yaml#L127-L139"),
+                      a: src(".pre-commit-config.yaml#L103-L108"),
                     }}
                   >
                     {
@@ -996,7 +996,7 @@ export default function DeveloperGuidePage() {
                     tags={{
                       b: extBold("https://github.com/lycheeverse/lychee"),
                       c,
-                      a: src(".pre-commit-config.yaml#L163-L176"),
+                      a: src(".pre-commit-config.yaml#L137-L145"),
                     }}
                   >
                     {
@@ -2808,7 +2808,9 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                       ),
                       w: src(".github/workflows/security-scan.yml#L15-L37"),
                       q: src(".github/workflows/codeql.yml"),
-                      s: src(".github/workflows/codeql-swift.yml"),
+                      s: ext(
+                        "https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml",
+                      ),
                     }}
                   >
                     {
@@ -2846,7 +2848,7 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                 s: srcCode("scripts/security/scan-repo.sh"),
                 h: srcCode("scripts/security/check-hub-blackbox.sh"),
                 p: srcCode(
-                  "clients/ios/Tests/SharedTests/SecurityPostureTests.swift",
+                  "https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/SecurityPostureTests.swift",
                 ),
                 x: adr("ADR-011-security-testing.md"),
                 y: adr(
@@ -2855,7 +2857,7 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
               }}
             >
               {
-                "Run it again: <g>scripts/security/generate-sbom.sh</g> <c>--check</c>, <s>scripts/security/scan-repo.sh</s>, <h>scripts/security/check-hub-blackbox.sh</h> and <c>swift test --filter</c> <p>SecurityPostureTests</p> in <c>clients/ios</c>. Decisions: <x>ADR-011</x> (security testing) and <y>ADR-060</y> (the app lock; why pinning and jailbreak detection were declined)."
+                "Run it again: <g>scripts/security/generate-sbom.sh</g> <c>--check</c>, <s>scripts/security/scan-repo.sh</s>, <h>scripts/security/check-hub-blackbox.sh</h> and <c>swift test --filter</c> <p>SecurityPostureTests</p> in <c>apps/ios</c> of <c>ma3u/relate-hackathon-team</c>. Decisions: <x>ADR-011</x> (security testing) and <y>ADR-060</y> (the app lock; why pinning and jailbreak detection were declined)."
               }
             </T>
           </p>
@@ -2916,7 +2918,7 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                     tags={{
                       c,
                       p: srcCode("ui/src/content/published-docs.json"),
-                      k: src(".pre-commit-config.yaml#L226-L231"),
+                      k: src(".pre-commit-config.yaml#L195-L201"),
                     }}
                   >
                     {
@@ -3069,13 +3071,15 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                   area="docsDeveloper"
                   tags={{
                     c,
-                    a: repoFile("clients/ios/Scripts/capture-screenshots.sh"),
+                    a: ext(
+                      "https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/capture-screenshots.sh",
+                    ),
                     i: repoFile("docs/klarbefund/img", "tree"),
                     k: klarbefundLink,
                   }}
                 >
                   {
-                    "Klarbefund's come from a simulator through <a>clients/ios/Scripts/capture-screenshots.sh</a> with the fictional dev dataset (<c>-MBDevData -MBShot <screen></c>), at half resolution under <i>docs/klarbefund/img/</i>, as in <k>the Klarbefund guides</k>. No real report, value or organisation may ever appear in one."
+                    "Klarbefund's come from a simulator through <a>apps/ios/Scripts/capture-screenshots.sh</a> with the fictional dev dataset (<c>-MBDevData -MBShot <screen></c>), at half resolution under <i>docs/klarbefund/img/</i>, as in <k>the Klarbefund guides</k>. No real report, value or organisation may ever appear in one."
                   }
                 </T>
               </p>
@@ -3283,7 +3287,7 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                 title: "CI/CD Workflows",
                 href: `${GITHUB_REPO}/actions`,
                 desc: t(
-                  "pr-gate.yml, test.yml, nightly.yml with compliance.yml, security-scan.yml, codeql.yml, codeql-swift.yml, pages.yml, deploy-azure.yml, release.yml, aca-schedule.yml, reset-demo.yml, and one-off operations workflows",
+                  "pr-gate.yml, test.yml, nightly.yml with compliance.yml, security-scan.yml, codeql.yml, pages.yml, deploy-azure.yml, release.yml, aca-schedule.yml, reset-demo.yml, and one-off operations workflows",
                 ),
               },
               {
@@ -3370,14 +3374,12 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                   area="docsDeveloper"
                   tags={{
                     b,
-                    v: src(".pre-commit-config.yaml#L83-L92"),
-                    n: src(".pre-commit-config.yaml#L281-L292"),
-                    p: src(".pre-commit-config.yaml#L94-L108"),
-                    q: src(".pre-commit-config.yaml#L110-L125"),
+                    v: src(".pre-commit-config.yaml#L87-L93"),
+                    n: src(".pre-commit-config.yaml#L257-L262"),
                   }}
                 >
                   {
-                    "<b>Pre-push:</b> <v>Full Vitest suite (--bail)</v>, <n>npm audit (HIGH+)</n>, and, when the iPhone app changed, <p>its analyte parity check</p> and <q>CodeQL</q>"
+                    "<b>Pre-push:</b> <v>Full Vitest suite (--bail)</v> and <n>npm audit (HIGH+)</n>"
                   }
                 </T>
               </li>

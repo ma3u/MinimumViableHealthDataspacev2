@@ -27,7 +27,7 @@ What it costs:
   - The patient route works around this with `coalesce(omop.id, omop.personId, …)` ([`route.ts:75`](../../ui/src/app/api/patient/route.ts#L75)).
 - **A third name that nobody writes.** `/omop/person/:id/timeline` ([`omop.ts:101`](../../services/neo4j-proxy/src/routes/omop.ts#L101)) looks for `personSourceValue` and for a `MAPS_TO_OMOP_PERSON` edge. Nothing writes either, so the route has never found a person.
 - **`measurementId` holds text and integers at once.** On the local graph on 2026-11-21: 771 text, 8 integers.
-- **A CDM export does not fit.** The CDM declares `person_id` and every event id as integers. The Klarbefund app's export already writes integers ([`OmopExport.swift`](../../clients/ios/Sources/Shared/OmopExport.swift#L67)), and OHDSI tools such as ATLAS expect them.
+- **A CDM export does not fit.** The CDM declares `person_id` and every event id as integers. The Klarbefund app's export already writes integers ([`OmopExport.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/OmopExport.swift#L67)), and OHDSI tools such as ATLAS expect them.
 
 ## Decision
 

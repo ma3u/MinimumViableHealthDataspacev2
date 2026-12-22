@@ -1,6 +1,6 @@
 ---
 source: docs/sbom/README.md
-sourceHash: b6ea390a515e8f32871bc2a5e3054d3f902d56d7ff7838ab3ab1202a837b8a20
+sourceHash: 038012419db297023782d9d1d5397c0414748e5c844e8b51dc05c572876b06ba
 language: nl
 summary: Eén CycloneDX-stuklijst per uitrolbaar onderdeel, bytestabiel; --check faalt als een stuklijst niet meer bij haar lockfile past.
 ---
@@ -8,7 +8,7 @@ summary: Eén CycloneDX-stuklijst per uitrolbaar onderdeel, bytestabiel; --check
 # Software bills of materials
 
 Eén CycloneDX-bestand per uitrolbaar onderdeel ([1.7](https://cyclonedx.org/docs/1.7/json/) voor de hub en de
-drie diensten, [1.5](https://cyclonedx.org/docs/1.5/json/) voor de iPhone-app, zoals de `specVersion` van elk
+drie diensten, zoals de `specVersion` van elk
 bestand aangeeft), gegenereerd door
 [`scripts/security/generate-sbom.sh`](../../scripts/security/generate-sbom.sh) ([syft](https://github.com/anchore/syft/releases/tag/v1.51.1) over de lockfiles, geen
 `node_modules` nodig) en gecommit zodat een beoordelaar de SBOM naast de code
@@ -16,18 +16,15 @@ leest die ze beschrijft. `--check` faalt wanneer een gecommitte SBOM niet meer
 overeenkomt met de lockfiles; zo wordt een wijziging in de afhankelijkheden
 betrapt waarbij de SBOM is vergeten.
 
-| Bestand                                                    | Wat                                                                                         | Bron van waarheid                                                                                              |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [`ui.cdx.json`](ui.cdx.json)                               | de Next.js-hub, [`ui/`](../../ui)                                                           | [`ui/package-lock.json`](../../ui/package-lock.json)                                                           |
-| [`neo4j-proxy.cdx.json`](neo4j-proxy.cdx.json)             | de brug voor FHIR, OMOP en NLQ                                                              | [`services/neo4j-proxy/package-lock.json`](../../services/neo4j-proxy/package-lock.json)                       |
-| [`epa-ingest.cdx.json`](epa-ingest.cdx.json)               | de ePA-ingest-CLI en het analytenwoordenboek                                                | [`services/epa-ingest/package-lock.json`](../../services/epa-ingest/package-lock.json)                         |
-| [`claude-federation.cdx.json`](claude-federation.cdx.json) | de gehoste uitlegdienst ([ADR-034](../ADRs/ADR-034-claude-workload-identity-federation.md)) | [`services/claude-federation/package-lock.json`](../../services/claude-federation/package-lock.json)           |
-| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | de iPhone-app, [`clients/ios`](../../clients/ios)                                           | [`Package.swift`](../../clients/ios/Package.swift), [`project.yml`](../../clients/ios/project.yml), de imports |
+| Bestand                                                    | Wat                                                                                         | Bron van waarheid                                                                                    |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [`ui.cdx.json`](ui.cdx.json)                               | de Next.js-hub, [`ui/`](../../ui)                                                           | [`ui/package-lock.json`](../../ui/package-lock.json)                                                 |
+| [`neo4j-proxy.cdx.json`](neo4j-proxy.cdx.json)             | de brug voor FHIR, OMOP en NLQ                                                              | [`services/neo4j-proxy/package-lock.json`](../../services/neo4j-proxy/package-lock.json)             |
+| [`epa-ingest.cdx.json`](epa-ingest.cdx.json)               | de ePA-ingest-CLI en het analytenwoordenboek                                                | [`services/epa-ingest/package-lock.json`](../../services/epa-ingest/package-lock.json)               |
+| [`claude-federation.cdx.json`](claude-federation.cdx.json) | de gehoste uitlegdienst ([ADR-034](../ADRs/ADR-034-claude-workload-identity-federation.md)) | [`services/claude-federation/package-lock.json`](../../services/claude-federation/package-lock.json) |
 
-De iPhone-app declareert geen pakket van derden, dus haar SBOM somt de
-Apple-frameworks op die ze linkt (uit de `import`-statements, via
-[`scripts/security/generate-ios-sbom.py`](../../scripts/security/generate-ios-sbom.py)) en vermeldt dat in haar metadata. Dat
-is de controleerbare vorm van de bewering in
+De SBOM van de iPhone-app staat in de repository van de app, [`klarbefund-ios.cdx.json`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/sbom/klarbefund-ios.cdx.json), geschreven door [`Scripts/generate_sbom.py`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/generate_sbom.py): Relate, 3d-force-graph en de
+Apple-frameworks die ze linkt. Het is de controleerbare vorm van de bewering in
 [`docs/klarbefund/self-assessment.md`](../klarbefund/self-assessment.md)
 (BSI [TR-03161](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TR03161/TR-03161-1.pdf?__blob=publicationFile&v=2) O.TrdP).
 

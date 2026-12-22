@@ -29,7 +29,7 @@ beteiligt war. Wie sie entstehen, steht am
 | Bezugsquelle | [Öffentliche TestFlight-Beta](https://testflight.apple.com/join/ssADSXX6), 200 Plätze                                      |
 | Website      | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund für iPhone und Mac auf einer Seite (englisch)              |
 | Sprachen     | Englisch und Deutsch, entsprechend der Sprache des Telefons                                                                |
-| Quellcode    | [`clients/ios/`](../../clients/ios/)                                                                                       |
+| Quellcode    | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                            |
 | Datenschutz  | [Datenschutzerklärung](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                      |
 | Kein         | Medizinprodukt: Die App erklärt, was ein Messwert ist, und beurteilt nie einen Wert ([siehe unten](#not-a-medical-device)) |
 
@@ -540,12 +540,12 @@ helfen, in dieser Reihenfolge:
 ## Wie diese Screenshots entstehen
 
 Die Bilder in diesem Handbuch werden in einem Simulator aufgenommen, von
-[`clients/ios/Scripts/capture-screenshots.sh`](../../clients/ios/Scripts/capture-screenshots.sh),
+[`apps/ios/Scripts/capture-screenshots.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/capture-screenshots.sh),
 das die App mit dem fiktiven Entwicklungsdatensatz direkt in jeden Bildschirm
 startet:
 
 ```bash
-cd clients/ios
+cd apps/ios
 SEED=-MBDevData OUT=/tmp/shots \
   SCREENS="list detail scan trends reference history profile consent settings privacy consents connect graph relate relatePaired relateUSB relateUSBDone" \
   Scripts/capture-screenshots.sh

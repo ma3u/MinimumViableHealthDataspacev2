@@ -23,9 +23,10 @@
  *
  * Where a label lives is read from the document too: the nearest "app",
  * "page" or "website" before it in the same step, paragraph or table row.
- * "app" means the Klarbefund app (`clients/ios/Sources`, an English string
- * literal in Swift that `de.lproj/Localizable.strings` translates; English is
- * the base language, so `en.lproj` holds no overrides); anything else means
+ * "app" means the Klarbefund app (ma3u/relate-hackathon-team, `apps/ios`): an
+ * English string literal in Swift that `de.lproj/Localizable.strings`
+ * translates, as listed in `ui/__tests__/fixtures/klarbefund-app-labels.json`
+ * by `scripts/klarbefund-app-labels.py`; anything else means
  * the website (`ui/src`, without the docs pages, which quote the guide). The
  * wallet's name is `CITIZEN_WALLET.name` in the web source, so
  * `{CITIZEN_WALLET.name}` there reads as "d-you".
@@ -163,13 +164,14 @@ const WEB = filesUnder(path.join(REPO, "ui/src"), /\.tsx?$/, [
   .replace(/\{wallet\}/g, CITIZEN_WALLET.name)
   .replace(/\s+/g, " ");
 
-const IOS = path.join(REPO, "clients/ios/Sources");
-const SWIFT = filesUnder(IOS, /\.swift$/)
-  .map((f) => withoutComments(fs.readFileSync(f, "utf8")))
-  .join("\n");
-const GERMAN = fs.readFileSync(
-  path.join(IOS, "MeinBefund/de.lproj/Localizable.strings"),
-  "utf8",
+/** Written by scripts/klarbefund-app-labels.py from the app's repository. */
+const APP_LABELS = new Set<string>(
+  JSON.parse(
+    fs.readFileSync(
+      path.join(REPO, "ui/__tests__/fixtures/klarbefund-app-labels.json"),
+      "utf8",
+    ),
+  ).labels,
 );
 
 const LABELS = DOCUMENTS.flatMap(labelsOf);
@@ -193,12 +195,8 @@ describe("the wallet pages of the Klarbefund guide and runbook name real labels"
         return;
       }
       expect(
-        SWIFT.includes(JSON.stringify(label)),
-        `"${label}" in ${document} is an app label, but no Swift source under clients/ios/Sources has the string`,
-      ).toBe(true);
-      expect(
-        GERMAN.includes(`${JSON.stringify(label)} =`),
-        `"${label}" in ${document} is an app label, but de.lproj/Localizable.strings does not translate it`,
+        APP_LABELS.has(label),
+        `"${label}" in ${document} is an app label, but the app has no such translated string (is ui/__tests__/fixtures/klarbefund-app-labels.json current?)`,
       ).toBe(true);
     },
   );
