@@ -17,6 +17,7 @@ import {
   datePart,
   documentUuid,
   entry,
+  fhirDateTime,
   graphIdentifier,
   narrative,
   organizationResource,
@@ -233,7 +234,7 @@ export function buildLabReportDocument(
       text: r.display,
     },
     subject,
-    effectiveDateTime: r.effective,
+    effectiveDateTime: fhirDateTime(r.effective),
     // When the value was documented: the report's issue time, as on the
     // DiagnosticReport. The German lab profiles require it (#1172), and so
     // does the shared writer.
@@ -294,7 +295,7 @@ export function buildLabReportDocument(
     ],
     code: { coding: [REPORT_TYPE], text: report.title },
     subject,
-    effectiveDateTime: effective,
+    effectiveDateTime: fhirDateTime(effective),
     issued: report.issued ?? options.timestamp,
     performer: [ref(laboratory, laboratory.name as string)],
     result: observations.map((o) => ref(o)),
