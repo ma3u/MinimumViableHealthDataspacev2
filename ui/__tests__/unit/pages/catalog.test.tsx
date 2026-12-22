@@ -200,32 +200,44 @@ describe("CatalogPage", () => {
         screen.getByText("Synthetic FHIR Patient Cohort"),
       ).toBeInTheDocument();
     });
-    const filter = screen.getByTestId("variable-filter");
-    // The list offers every variable of the catalogue as table.column.
-    const options = [
-      ...document.querySelectorAll("#catalog-variable-options option"),
-    ].map((o) => o.getAttribute("value"));
+    const filter = screen.getByLabelText("Contained data");
+    expect(filter).toBe(screen.getByTestId("variable-filter"));
+    // Kinds of data in plain words, grouped by area, not table.column.
+    const options = [...filter.querySelectorAll("option")].map(
+      (o) => o.textContent,
+    );
     expect(options).toEqual([
-      "Observation.code",
-      "Observation.value",
-      "measurement.unit_source_value",
-      "measurement.value_as_number",
+      "Any kind of data",
+      "Kind of measurement or lab test (coded)",
+      "Measured value, such as a lab result",
+      "Unit of the measured value",
     ]);
+    expect(filter.querySelector("optgroup")?.getAttribute("label")).toBe(
+      "Measurements and lab values",
+    );
 
-    await user.type(filter, "value_as_number");
+    // FHIR's Observation.value and OMOP's value_as_number are one kind.
+    await user.selectOptions(filter, "measurement-value");
+    expect(screen.getByText("OMOP CDM Condition Data")).toBeInTheDocument();
+    expect(
+      screen.getByText("Synthetic FHIR Patient Cohort"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("variable-filter-help")).toHaveTextContent(
+      "Observation.value, measurement.value_as_number",
+    );
+
+    // Only the OMOP dataset names a unit.
+    await user.selectOptions(filter, "measurement-unit");
     expect(screen.getByText("OMOP CDM Condition Data")).toBeInTheDocument();
     expect(
       screen.queryByText("Synthetic FHIR Patient Cohort"),
     ).not.toBeInTheDocument();
 
-    await user.clear(filter);
-    await user.type(filter, "observation.");
+    // Back to everything.
+    await user.selectOptions(filter, "");
     expect(
       screen.getByText("Synthetic FHIR Patient Cohort"),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByText("OMOP CDM Condition Data"),
-    ).not.toBeInTheDocument();
   });
 
   it("filters datasets by theme", async () => {
