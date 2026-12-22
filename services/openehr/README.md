@@ -65,6 +65,7 @@ curl -s -X POST http://localhost:8103/person                       # every EHR: 
 curl -s -X POST http://localhost:8103/ehr                          # their compositions into OMOP
 python3 scripts/openehr/vocabulary.py check                        # all of it, with a report
 python3 scripts/openehr/eos.py check                               # opt-out and is_queryable in front of Eos
+python3 scripts/openehr/spe.py check                               # what each SPE workspace receives (needs the loader built)
 python3 scripts/openehr/path2.py check                             # path 1, Eos and path 2 in L4 (ADR-119)
 ```
 
@@ -611,6 +612,43 @@ checks pass and two runs write the same report.
 5. **What is not filtered.** `vocabulary.py` still calls Eos bare, on the
    synthetic test EHRs, to learn which concepts Eos asks for. It never runs
    against a holder's CDR.
+
+## What the SPE release found (A6)
+
+**The existing release path carries the openEHR source into the
+workspaces unchanged, but the permit does not choose the data**
+([`spe.md`](../../scripts/openehr/report/spe.md)). The hub releases into a
+Secure Processing Environment through one path, the SPE loader
+([ADR-068](../../docs/ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md)):
+`extract` seals the hub graph for an SPE under a key only an attested
+workspace gets. [`spe.py`](../../scripts/openehr/spe.py) `check` runs its
+plain-text twin, `export`, for both SPEs against a throwaway hub that holds
+the CDR's records through path 1, and reads what each workspace would
+receive. All seven checks pass and two runs write the same report. No new
+route was needed.
+
+1. **Every record arrives once, with its provenance.** The 29 openEHR
+   records and the 29 L4 rows of their patients reach exactly one workspace
+   each, and every record keeps `sourceSystem`, `compositionUid`,
+   `templateId` and `ehrId`.
+2. **The opt-out travels as a label.** The opted-out patient and both of
+   their records arrive labelled `OptedOut`; the workspace enforces it
+   ([ADR-062](../../docs/ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md)).
+   Path 2 is stricter: there `eos.py` keeps the patient out before Eos runs.
+3. **The Provenance nodes stay on the hub.** The loader exports the labels
+   it knows, and `Provenance`
+   ([ADR-104](../../docs/ADRs/ADR-104-who-produced-a-record-is-a-node-in-l3.md))
+   is not one of them, so the 8 nodes path 1 writes do not travel. What
+   they add to the records' own fields (the importing agent and when) is
+   not in the workspace.
+4. **The permit gates the key, not the data.** The extract carries the
+   permit's id, but the loader picks the patients without it: every
+   eligible patient on the hub, sorted by id, the first half to SPE-1
+   (AlphaKlinik Berlin), the second to SPE-2 (Limburg Medical Centre). So 3
+   of the 6 patients of AlphaKlinik's CDR land in Limburg Medical Centre's
+   workspace, and a permit for one dataset would release the same split.
+   Scoping an extract to the permit's datasets is a decision for every
+   source, not only openEHR.
 
 ## Not yet
 
