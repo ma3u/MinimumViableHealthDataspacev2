@@ -11,7 +11,10 @@ and the bottlenecks in the order they bind.
 failed request at any step, and the mixed `stress` run stayed under 1 % failed
 up to 200 users, with 2.8 % at 400. What does not scale is contract negotiation:
 the hub agrees at most 0.71 contracts per second at the control plane's
-0.5 vCPU, and 0.96 at 1 vCPU, however many users ask. In the mixed runs the
+0.5 vCPU, and 0.96 at 1 vCPU, however many users ask. A trace on 2026-12-22
+found why: the control plane handles every negotiation step of the hub on one
+worker thread, EDC's default (see [the trace](#the-trace-one-worker-for-every-negotiation-step)).
+In the mixed runs the
 control plane is at 100 % from 50 users on. Neo4j's 2 vCPU are the next
 ceiling, from about 100 users. The UI, the ceiling in October, and Postgres
 both had headroom left.
@@ -128,10 +131,52 @@ plane at half its new core (see [Scalability](#scalability-two-changes-each-put-
 So CPU is part of it but not all: something else on the path of a negotiation
 also takes one step at a time. It is not the NATS fetch of one task at a time
 (`edc.nats.cn.subscriber.batch-size=1`): with EDC's default fetch the ceiling
-went down, not up. Not measured yet, and next: the IdentityHub, which signs
-every DSP token at 0.25 vCPU and reached 39 % of it as a one-minute peak
-(41 % with the control plane at 1 vCPU; shorter peaks do not show at that grain), and the negotiation's own trace,
-step by step, under load.
+went down, not up. The trace below found the serial step: one worker.
+
+#### The trace: one worker for every negotiation step
+
+On 2026-12-22 `contracts-stress` ran again (`TIME_SCALE=0.6`, testid
+`20261222-1132-contracts-stress-aca`) with the OpenTelemetry agent on in the
+three EDC apps (`trace-edc.sh on`) and the IdentityHub doubled to 0.5 vCPU and
+1 GiB. Both were put back afterwards. Each negotiation is one trace in Tempo.
+The time of each trace splits into the work of its steps
+(`NegotiationProcessorsImpl.process*` and the management API call) and the
+time between them:
+
+| Users | Negotiation, median | Work of its steps | Waiting between steps | Longest single wait |
+| ----: | ------------------: | ----------------: | --------------------: | ------------------: |
+|     5 |              20.2 s |             5.1 s |                15.1 s |               5.1 s |
+|    10 |              14.0 s |             1.9 s |                12.2 s |               3.2 s |
+|    20 |              36.4 s |             2.5 s |                33.9 s |               6.5 s |
+|    40 |              50.8 s |             3.5 s |                47.3 s |              14.4 s |
+
+(Medians of 12 finished negotiations per step.) The work stays at 2 to 5 s.
+The waiting grows with the number of users, so the time goes to a queue, not
+to any one hop. Inside the steps nothing is slow: the IdentityHub answers
+`/api/sts/token` in 55 ms and each presentation query in 84 to 100 ms, and it
+used at most 13 % of a core, a quarter of its 0.5 vCPU. A bigger IdentityHub
+changes nothing.
+
+The queue is the control plane's NATS subscriber. In EDC 1.0.0 it handles the
+negotiation tasks it fetches with a pool of `edc.nats.cn.subscriber.workers`
+threads, and that is **1** by default
+([`NatsContractNegotiationSubscriberExtension.java`](https://github.com/eclipse-edc/Connector/blob/v1.0.0/extensions/control-plane/tasks/nats/subscriber/negotiation-tasks-subscriber-nats/src/main/java/org/eclipse/edc/virtual/controlplane/contract/negotiation/subscriber/NatsContractNegotiationSubscriberExtension.java#L152)).
+A task holds its worker while it waits for the counter-party's DSP answer,
+inside its transaction. EDC's own decision record names this head-of-line
+blocking and adds the pool for it
+([nats-subscriber-worker-pool](https://github.com/eclipse-edc/Connector/blob/v1.0.0/docs/developer/decision-records/2026-10-20-nats-subscriber-worker-pool/README.md)).
+The hub sets `batch-size` and `prefetch` but not `workers`, so every step of
+every negotiation on the hub runs one after the other. That fits all the
+numbers:
+
+- the ceiling is one over the work per negotiation: 0.71 per second is 1.4 s
+  of serial work, and with the agent's overhead on the same 0.5 vCPU the work
+  grew to 2 to 3.5 s and the rate fell to 0.36 to 0.39 per second (0.69 to
+  0.75 without the agent, run 1602), with no agreement within 60 s at 40 users;
+- more CPU makes each step faster, so 1 vCPU gives 0.96 per second, and the
+  control plane still uses only half of it: one thread at a time;
+- a bigger fetch batch cannot help, because the fetched tasks still wait for
+  the one worker.
 
 In the mixed `load` and `stress` runs the control plane is at 100 % of its
 0.5 vCPU from 50 users on, and every page that reads the connector slows
@@ -210,11 +255,12 @@ the work safely needs its own test on compose first.
 
 ## What follows
 
-- **Negotiation throughput.** Find the second serial step: trace
-  negotiations under `contracts-stress` (Tempo, as in
-  [fewer-hops-rollout](../knowledge/runbooks/fewer-hops-rollout.md#the-waits-between-the-steps-measured-on-compose-2026-12-19)),
-  and repeat run A with the IdentityHub at 0.5 vCPU
-  (`EDC_IH_CPU=0.5 EDC_IH_MEMORY=1Gi size-edc.sh mvhd-identityhub`).
+- **Negotiation throughput.** Give the control plane more than one worker:
+  `edc.nats.cn.subscriber.workers` (and `edc.nats.tp.subscriber.workers` for
+  transfers), as `-D` next to the fetch keys in `migrate-edc-to-v1.sh` and
+  `docker-compose.jad.yml`. Each worker holds a database connection for the
+  whole task, so the datasource pool must grow with it. Measure on compose
+  first, then repeat `contracts-stress` on Azure at 0.5 vCPU.
 - **The control plane's size.** 0.5 vCPU fits a demo with a few users at a
   time ([ADR-089](../ADRs/ADR-089-the-java-edc-apps-shrink-to-what-they-use.md));
   a workshop or a pilot with tens of concurrent researchers needs 1 vCPU.
