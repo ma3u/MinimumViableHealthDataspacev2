@@ -667,7 +667,7 @@ function CatalogContent() {
                   </label>
                   <input
                     id="catalog-variable"
-                    type="search"
+                    type="text"
                     list="catalog-variable-options"
                     value={variable}
                     onChange={(e) => setVariable(e.target.value)}

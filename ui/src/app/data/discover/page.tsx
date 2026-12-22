@@ -227,7 +227,7 @@ function DataDiscoverContent() {
           </label>
           <input
             id="discover-variable"
-            type="search"
+            type="text"
             list="discover-variable-options"
             placeholder={t("e.g. measurement.value_as_number")}
             value={variable}
