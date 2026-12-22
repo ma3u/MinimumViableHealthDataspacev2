@@ -1,0 +1,311 @@
+{
+  "manifest": {
+    "ids": 9,
+    "codes": 33
+  },
+  "subset": {
+    "concepts": 39,
+    "relationships": 6,
+    "unknown": [
+      [
+        "UCUM",
+        "mL/min/{1.73_m2}"
+      ],
+      [
+        "UCUM",
+        "{INR}"
+      ],
+      [
+        "local",
+        "at0131"
+      ]
+    ],
+    "vocabularies": [
+      "Condition Status",
+      "LOINC",
+      "None",
+      "OMOP Extension",
+      "SNOMED",
+      "Type Concept",
+      "UCUM",
+      "Visit"
+    ]
+  },
+  "eos": {
+    "person": {
+      "status": 200,
+      "count": 6
+    },
+    "ehr": {
+      "status": 200,
+      "body": {
+        "amount of ehrs mapped": 6,
+        "amount of clinical data table rows added": 9,
+        "amount of compositions mapped": 9
+      }
+    },
+    "errors": []
+  },
+  "notInManifest": {
+    "ids": [],
+    "codes": []
+  },
+  "counts": {
+    "person": {
+      "_rows": 6,
+      "gender_concept_id": {
+        "rows": 6,
+        "zero": 6
+      },
+      "race_concept_id": {
+        "rows": 6,
+        "zero": 6
+      },
+      "ethnicity_concept_id": {
+        "rows": 6,
+        "zero": 6
+      },
+      "gender_source_concept_id": {
+        "rows": 6,
+        "zero": 6
+      },
+      "race_source_concept_id": {
+        "rows": 6,
+        "zero": 6
+      },
+      "ethnicity_source_concept_id": {
+        "rows": 6,
+        "zero": 0
+      }
+    },
+    "visit_occurrence": {
+      "_rows": 9,
+      "visit_concept_id": {
+        "rows": 9,
+        "zero": 0
+      },
+      "visit_type_concept_id": {
+        "rows": 9,
+        "zero": 0
+      },
+      "visit_source_concept_id": {
+        "rows": 9,
+        "zero": 0
+      },
+      "admitted_from_concept_id": {
+        "rows": 9,
+        "zero": 9
+      },
+      "discharged_to_concept_id": {
+        "rows": 9,
+        "zero": 9
+      }
+    },
+    "condition_occurrence": {
+      "_rows": 33,
+      "condition_concept_id": {
+        "rows": 33,
+        "zero": 0
+      },
+      "condition_type_concept_id": {
+        "rows": 33,
+        "zero": 0
+      },
+      "condition_status_concept_id": {
+        "rows": 33,
+        "zero": 0
+      },
+      "condition_source_concept_id": {
+        "rows": 33,
+        "zero": 0
+      }
+    },
+    "measurement": {
+      "_rows": 12,
+      "measurement_concept_id": {
+        "rows": 12,
+        "zero": 0
+      },
+      "measurement_type_concept_id": {
+        "rows": 12,
+        "zero": 0
+      },
+      "operator_concept_id": {
+        "rows": 12,
+        "zero": 0
+      },
+      "value_as_concept_id": {
+        "rows": 12,
+        "zero": 0
+      },
+      "unit_concept_id": {
+        "rows": 12,
+        "zero": 3
+      },
+      "measurement_source_concept_id": {
+        "rows": 12,
+        "zero": 0
+      },
+      "unit_source_concept_id": {
+        "rows": 12,
+        "zero": 3
+      },
+      "meas_event_field_concept_id": {
+        "rows": 12,
+        "zero": 0
+      }
+    },
+    "observation": {
+      "_rows": 2,
+      "observation_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "observation_type_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "value_as_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "qualifier_concept_id": {
+        "rows": 2,
+        "zero": 2
+      },
+      "unit_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "observation_source_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "obs_event_field_concept_id": {
+        "rows": 2,
+        "zero": 0
+      }
+    },
+    "procedure_occurrence": {
+      "_rows": 2,
+      "procedure_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "procedure_type_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "modifier_concept_id": {
+        "rows": 2,
+        "zero": 0
+      },
+      "procedure_source_concept_id": {
+        "rows": 2,
+        "zero": 0
+      }
+    },
+    "drug_exposure": {
+      "_rows": 0,
+      "drug_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "drug_type_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "route_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "drug_source_concept_id": {
+        "rows": 0,
+        "zero": 0
+      }
+    },
+    "device_exposure": {
+      "_rows": 0,
+      "device_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "device_type_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "device_source_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "unit_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "unit_source_concept_id": {
+        "rows": 0,
+        "zero": 0
+      }
+    },
+    "specimen": {
+      "_rows": 0,
+      "specimen_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "specimen_type_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "unit_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "anatomic_site_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "disease_status_concept_id": {
+        "rows": 0,
+        "zero": 0
+      }
+    },
+    "death": {
+      "_rows": 0,
+      "death_type_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "cause_concept_id": {
+        "rows": 0,
+        "zero": 0
+      },
+      "cause_source_concept_id": {
+        "rows": 0,
+        "zero": 0
+      }
+    }
+  },
+  "verdicts": [
+    {
+      "check": "Eos converts the compositions (POST /ehr answers 200)",
+      "passed": true,
+      "observed": "{'amount of ehrs mapped': 6, 'amount of clinical data table rows added': 9, 'amount of compositions mapped': 9}"
+    },
+    {
+      "check": "Every concept Eos asked for is in the manifest",
+      "passed": true,
+      "observed": "0 ids, 0 codes missing"
+    },
+    {
+      "check": "Clinical rows reach the OMOP tables",
+      "passed": true,
+      "observed": "person 6, visit_occurrence 9, condition_occurrence 33, measurement 12, observation 2, procedure_occurrence 2"
+    },
+    {
+      "check": "Every condition, measurement, observation and procedure gets a standard concept",
+      "passed": true,
+      "observed": "condition_occurrence 0 of 33 at 0, measurement 0 of 12 at 0, observation 0 of 2 at 0, procedure_occurrence 0 of 2 at 0"
+    }
+  ]
+}

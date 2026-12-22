@@ -75,9 +75,11 @@ ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
 FROM source AS ddl
 # Eos's DDLs name the schema @cdmDatabaseSchema; its own image replaces that
 # with `public` (setup/ddls/replace_schema_variables.sh). Left out on
-# purpose: the vocabulary load (needs Athena CSVs, ADR-116 decision 9) and
-# the foreign-key constraints, which would refuse every row until the
-# vocabulary subset exists. Both come with A3 path 2.
+# purpose: the vocabulary, which scripts/openehr/vocabulary.py builds from
+# the public OHDSI service and loads into the running database (ADR-116
+# decision 9, #1386 A9), and the DDL's foreign-key constraints. Eos adds
+# its own anyway: it runs Hibernate with ddl-auto: update, which creates
+# 121 foreign keys on its first start, most of them to concept.
 RUN mkdir /ddl \
  && cp setup/ddls/create_schema.sql /ddl/A_create_schema.sql \
  && cp setup/ddls/OMOPCDM_postgresql_ddl.sql /ddl/B_OMOPCDM_postgresql_ddl.sql \

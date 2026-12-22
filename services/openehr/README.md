@@ -58,8 +58,12 @@ curl -s -u "$OPENEHR_USER:$OPENEHR_PASSWORD" -X POST -H 'Accept: application/jso
 curl -s http://localhost:8102/health                               # UP
 curl -s http://localhost:8102/bootstrap                            # what it loaded from the folders below
 
-# Eos: answers, finds the EHRs, and cannot convert them yet (see below)
-curl -s -X POST http://localhost:8103/person
+# Eos: converts once the OMOP vocabulary subset is in omop-db (#1386 A9)
+python3 scripts/openehr/vocabulary.py load                         # the subset, from api.ohdsi.org
+docker restart health-dataspace-eos                                # Eos reads concept 0 when it starts
+curl -s -X POST http://localhost:8103/person                       # a person per EHR
+curl -s -X POST http://localhost:8103/ehr                          # their compositions into OMOP
+python3 scripts/openehr/vocabulary.py check                        # all of it, with a report
 ```
 
 The round trip (#1386 A2) sends the hub's EEHRxF documents through openFHIR
@@ -478,6 +482,59 @@ dataset of the hub.
    only people with one, and keeps the stated ages when none has. On the
    hub's seed every Patient has a birth date, so nothing changes there.
 
+## What the vocabulary subset found (A9, path 2)
+
+**Eos converts all nine compositions with 39 concepts**
+([`vocabulary.md`](../../scripts/openehr/report/vocabulary.md)). ADR-116
+decision 9 asked for a subset from the public OHDSI vocabulary service,
+never an Athena download. Rather than guess which concepts Eos needs,
+[`vocabulary.py`](../../scripts/openehr/vocabulary.py) `discover` lets Eos
+say it: it loads what is known, logs omop-db's statements while Eos converts
+every EHR, reads each concept query from that log, fetches what was missing
+and runs again. After four rounds Eos asked for nothing new: 9 concept ids
+and 33 codes, in
+[`vocabulary/manifest.json`](vocabulary/manifest.json). `check` builds the
+subset from that manifest, loads it, runs Eos and counts what reached each
+OMOP table: 6 persons, 9 visits, 33 conditions, 12 measurements, 2
+observations and 2 procedures, every one with a standard concept. Two runs
+write the same report.
+
+1. **The repository holds ids and codes, never the concepts.** The SNOMED
+   CT licence question of #1384 is open, so the manifest names only what to
+   ask for; names are fetched when the subset is built and cached outside
+   the repository (`~/.cache/mvhd/omop-vocabulary`). The report holds counts
+   and codes, no concept names.
+2. **Eos looks concepts up four ways.** By id for the ones it or its
+   mappings fix (0; `9201` Inpatient Visit; `32817`, the EHR type concept;
+   `32893` Confirmed diagnosis; `44789059`, the ethnicity it writes for every
+   person); by vocabulary and code for each coded value
+   (`http://snomed.info/sct` becomes `SNOMED`, `http://loinc.org` `LOINC`);
+   by code alone for a unit when the quantity names no units system; and
+   through "Maps to" when a concept is not standard, then by id again for
+   the standard concept. Concept 0 must exist before Eos starts: it reads it
+   once, at start. Without `9201` every composition fails with
+   `InPatient Visit could not be found in the vocabulary`.
+3. **Two units have no OMOP concept, and stay 0.** openEHR writes UCUM, and
+   the lab report uses `mL/min/{1.73_m2}` (eGFR) and `{INR}`. OHDSI's UCUM
+   vocabulary has neither code; the closest, `mL/min/1.73.m2`, is not
+   standard. The subset lists them rather than guessing: 3 of 12
+   measurements carry unit concept 0. The local openEHR code `at0131` has no
+   concept either.
+4. **No demographics reach `person`.** Gender, race and year of birth are
+   0 for all six persons: openEHR keeps demographics outside the EHR, and
+   the compositions carry none. Path 1 has the same gap (A6 set them by hand
+   for its checks).
+5. **Eos adds foreign keys the DDL left out.** It runs Hibernate with
+   `ddl-auto: update`, which created 121 foreign keys on first start, most
+   of them to `concept`. So the clinical tables are emptied before the
+   vocabulary is replaced.
+6. **For the comparison of the paths** (next): Eos maps P2's composition,
+   which openFHIR refuses in path 1 (it repeats `84114007`). It writes 33
+   condition rows where path 1 has 16 Conditions: two of the six persons
+   have the same seven conditions, and four codes appear twice for one
+   person. Which of these are in the compositions and which Eos adds is
+   for that comparison.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
@@ -487,5 +544,7 @@ dataset of the hub.
   Health Data API design note is in
   [`issue-1386-openehr-source.md`](../../docs/planning/current/issue-1386-openehr-source.md#design-note-the-eu-health-data-api-over-an-openehr-holder-a5).
 
-- Path 2 (Eos to OMOP): waits on the vocabulary subset (ADR-116 decision 9).
+- Path 2 (Eos to OMOP): Eos converts with the vocabulary subset (A9); the
+  loader into L4 (keyed by CDM id, ADR-098, linked to path 1 through
+  `MAPPED_TO`) and the comparison of the two paths are next.
 - A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).
