@@ -318,7 +318,7 @@ function day(ms: number): string {
 }
 
 /** When the candidate's period ends, "" when its terms set no end. */
-export function candidateValidUntil(c: ReuseCandidate): string {
+function candidateValidUntil(c: ReuseCandidate): string {
   return c.policy ? agreementValidUntil(c.policy, c.signedAtMs) : "";
 }
 
