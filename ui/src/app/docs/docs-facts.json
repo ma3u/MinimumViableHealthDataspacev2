@@ -1607,7 +1607,7 @@
       "id": "ADR-115",
       "file": "ADR-115-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md",
       "title": "openEHR is an optional source, through EHRbase, openFHIR and Eos",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
