@@ -34,6 +34,8 @@ vi.mock("@/lib/spe-power", async (orig) => ({
 }));
 
 import { requireAuth } from "@/lib/auth-guard";
+import { keptTransferPage } from "@/lib/edc/kept-reads";
+import { __resetCacheForTests } from "@/lib/server-cache";
 import { POST } from "@/app/api/transfers/[id]/import/route";
 import { GET } from "@/app/api/spe-imports/[id]/graph/route";
 import { GET as LIST } from "@/app/api/spe-imports/route";
@@ -158,6 +160,25 @@ describe("POST /api/transfers/[id]/import", () => {
         reason: "Closed after import into SPE-1",
       }),
     );
+  });
+
+  it("drops the participant's kept transfer list, so the page sees the closed transfer", async () => {
+    // GET /api/transfers keeps the control plane's page a few seconds
+    // (lib/edc/kept-reads.ts, #1451); the page reads it again after an import.
+    __resetCacheForTests();
+    const page = { limit: 50, offset: 0 };
+    await keptTransferPage(CTX, page, async () => ["read before the import"]);
+    asRoles(["DATA_USER"]);
+    mockManagement.mockResolvedValue({ state: "STARTED" });
+    fetchMock
+      .mockResolvedValueOnce(json({ token: "tok" }))
+      .mockResolvedValueOnce(json(BUNDLE))
+      .mockResolvedValueOnce(json({ datasetId: TP, records: 1 }));
+
+    expect((await post({ participantId: CTX })).status).toBe(200);
+    expect(
+      await keptTransferPage(CTX, page, async () => ["read after the import"]),
+    ).toEqual(["read after the import"]);
   });
 
   it("keeps an import that could not close the transfer, and says so", async () => {

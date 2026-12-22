@@ -23,6 +23,7 @@ import { userToParticipantId } from "@/lib/odrl-engine";
 import { loadTestId } from "@/lib/proxy";
 import { pageFrom } from "@/lib/list-page";
 import { identityOfContext } from "@/lib/edc/context-lookup";
+import { forgetTransferPages, keptTransferPage } from "@/lib/edc/kept-reads";
 import { tagRows } from "@/lib/row-provenance";
 import {
   PERMIT_ARTICLE,
@@ -71,8 +72,12 @@ async function loadMockNegotiations(): Promise<unknown[]> {
  * GET /api/transfers?participantId=<id>[&limit=<n>&offset=<n>]: one page of
  * the participant's transfers, newest first; `limit` 50 unless asked, at
  * most 200 (lib/list-page.ts). The control plane's rows are merged with the
- * demo and mock rows, which only the first page (offset 0) carries.
- * POST /api/transfers: initiate a data transfer.
+ * demo and mock rows, which only the first page (offset 0) carries. The
+ * control plane's page is kept for a few seconds per participant and page
+ * (lib/edc/kept-reads.ts); the demo and mock rows are read on every call.
+ * POST /api/transfers: initiate a data transfer. Once the control plane has
+ * been asked, the participant's kept pages are dropped, so the list the
+ * transfer page reads right after it shows the new transfer.
  */
 
 export async function GET(req: NextRequest) {
@@ -95,14 +100,14 @@ export async function GET(req: NextRequest) {
 
   let realTransfers: unknown[] = [];
   try {
-    realTransfers = await edcClient.management<unknown[]>(
-      `/v5/participants/${participantId}/transferprocesses/request`,
-      "POST",
-      newestFirstQuery(page.limit, page.offset),
-    );
-    if (!Array.isArray(realTransfers)) {
-      realTransfers = [];
-    }
+    realTransfers = await keptTransferPage(participantId, page, async () => {
+      const rows = await edcClient.management<unknown[]>(
+        `/v5/participants/${participantId}/transferprocesses/request`,
+        "POST",
+        newestFirstQuery(page.limit, page.offset),
+      );
+      return Array.isArray(rows) ? rows : [];
+    });
   } catch (err) {
     console.warn(
       "Controlplane transfer list unavailable, using demo data:",
@@ -466,11 +471,18 @@ export async function POST(req: NextRequest) {
     };
 
     try {
-      const result = await edcClient.management<Record<string, unknown>>(
-        `/v5/participants/${participantId}/transferprocesses`,
-        "POST",
-        transferPayload,
-      );
+      let result: Record<string, unknown>;
+      try {
+        result = await edcClient.management<Record<string, unknown>>(
+          `/v5/participants/${participantId}/transferprocesses`,
+          "POST",
+          transferPayload,
+        );
+      } finally {
+        // Whatever the answer (a timeout may still have created the
+        // process), the list read next must not be one kept before it.
+        forgetTransferPages(participantId);
+      }
       const id =
         result && typeof result["@id"] === "string"
           ? (result["@id"] as string)

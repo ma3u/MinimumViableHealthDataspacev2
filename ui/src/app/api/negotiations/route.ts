@@ -24,7 +24,7 @@ import { loadTestId } from "@/lib/proxy";
 import { pageFrom } from "@/lib/list-page";
 import { contextIdForDid, forgetContexts } from "@/lib/edc/context-lookup";
 import { DSP_BASE, buildDspEndpoint } from "@/lib/edc/dsp-endpoint";
-import { shareInFlight } from "@/lib/server-cache";
+import { keptCatalog } from "@/lib/edc/kept-reads";
 import { tagRows } from "@/lib/row-provenance";
 import { promises as fs } from "fs";
 import path from "path";
@@ -90,10 +90,13 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
  * kept id, the list is read afresh and the request tried once more, so a
  * stack reset costs one retry rather than a demo catalogue.
  *
- * Requests for the same catalogue at the same moment share one DSP request:
- * the answer depends on the consumer context and the provider only (the
- * control plane is called with the hub's service token, not the person's),
- * and nothing is kept once it has answered.
+ * Requests for the same catalogue share one DSP request and keep its answer
+ * for 30 s (lib/edc/kept-reads.ts): the answer depends on the consumer
+ * context and the provider only (the control plane is called with the hub's
+ * service token, not the person's), so it is kept per consumer and provider
+ * and never shared between consumers. A failed request is not kept, so the
+ * next one asks the connector again and the demo catalogue below answers as
+ * before.
  */
 async function requestCatalog(
   participantId: string,
@@ -111,7 +114,7 @@ async function requestCatalog(
         protocol: DSP_PROTOCOL,
       },
     );
-  return shareInFlight(`catalog:${participantId}:${providerDid}`, async () => {
+  return keptCatalog(participantId, providerDid, async () => {
     const provider = await contextIdForDid(providerDid);
     try {
       return await ask(provider.id);

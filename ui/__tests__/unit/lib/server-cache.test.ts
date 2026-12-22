@@ -20,7 +20,8 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
   cached,
   forget,
-  shareInFlight,
+  forgetRecent,
+  shareRecent,
   __resetCacheForTests,
 } from "@/lib/server-cache";
 
@@ -171,38 +172,116 @@ describe("forget", () => {
   });
 });
 
-describe("shareInFlight (#1088)", () => {
+describe("shareRecent (#1088, #1451)", () => {
   it("gives callers that arrive during a load the same answer", async () => {
     let resolve!: (v: string) => void;
     const loader = vi.fn(() => new Promise<string>((r) => (resolve = r)));
-    const a = shareInFlight("s1", loader);
-    const b = shareInFlight("s1", loader);
+    const a = shareRecent("s1", 5_000, loader);
+    const b = shareRecent("s1", 5_000, loader);
     resolve("catalog");
     expect(await Promise.all([a, b])).toEqual(["catalog", "catalog"]);
     expect(loader).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps nothing once the load has answered", async () => {
-    expect(await shareInFlight("s2", async () => 1)).toBe(1);
-    expect(await shareInFlight("s2", async () => 2)).toBe(2);
+  it("keeps the answer for its time, then makes the next caller wait for a new one", async () => {
+    // Unlike cached(), an answer past its time is never served, however
+    // long nobody asked: the first caller after it waits for the new one.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const loader = vi
+        .fn<() => Promise<string>>()
+        .mockResolvedValueOnce("first")
+        .mockResolvedValueOnce("second");
+      expect(await shareRecent("s2", 5_000, loader)).toBe("first");
+
+      vi.setSystemTime(Date.now() + 4_999);
+      expect(await shareRecent("s2", 5_000, loader)).toBe("first");
+      expect(loader).toHaveBeenCalledTimes(1);
+
+      vi.setSystemTime(Date.now() + 1);
+      expect(await shareRecent("s2", 5_000, loader)).toBe("second");
+      expect(loader).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it("passes a failure to every waiting caller, and the next caller tries again", async () => {
+  it("keeps no failure: every waiting caller gets it, and the next caller tries again", async () => {
     let reject!: (e: Error) => void;
-    const failing = () => new Promise<string>((_, r) => (reject = r));
-    const a = shareInFlight("s3", failing);
-    const b = shareInFlight("s3", failing);
+    const failing = vi.fn(() => new Promise<string>((_, r) => (reject = r)));
+    const a = shareRecent("s3", 5_000, failing);
+    const b = shareRecent("s3", 5_000, failing);
     reject(new Error("dsp down"));
     await expect(a).rejects.toThrow("dsp down");
     await expect(b).rejects.toThrow("dsp down");
-    expect(await shareInFlight("s3", async () => "ok")).toBe("ok");
+    expect(failing).toHaveBeenCalledTimes(1);
+    expect(await shareRecent("s3", 5_000, async () => "ok")).toBe("ok");
   });
 
   it("keeps keys apart", async () => {
     const [x, y] = await Promise.all([
-      shareInFlight("s4", async () => "x"),
-      shareInFlight("s5", async () => "y"),
+      shareRecent("s4", 5_000, async () => "x"),
+      shareRecent("s5", 5_000, async () => "y"),
     ]);
     expect([x, y]).toEqual(["x", "y"]);
+    expect(await shareRecent("s4", 5_000, async () => "other")).toBe("x");
+  });
+
+  it("keeps at most a hundred answers, and lets the oldest go first", async () => {
+    for (let i = 0; i <= 100; i += 1) {
+      await shareRecent(`many:${i}`, 60_000, async () => i);
+    }
+    // 101 answers: the first one went, the others are kept.
+    expect(await shareRecent("many:0", 60_000, async () => -1)).toBe(-1);
+    expect(await shareRecent("many:2", 60_000, async () => -1)).toBe(2);
+    expect(await shareRecent("many:100", 60_000, async () => -1)).toBe(100);
+  });
+});
+
+describe("forgetRecent", () => {
+  it("drops the answers under a prefix and keeps the others", async () => {
+    await shareRecent("transfers:a:50:0", 5_000, async () => "a, page 1");
+    await shareRecent("transfers:a:50:50", 5_000, async () => "a, page 2");
+    await shareRecent("transfers:b:50:0", 5_000, async () => "b");
+    forgetRecent("transfers:a:");
+    expect(
+      await shareRecent("transfers:a:50:0", 5_000, async () => "new 1"),
+    ).toBe("new 1");
+    expect(
+      await shareRecent("transfers:a:50:50", 5_000, async () => "new 2"),
+    ).toBe("new 2");
+    expect(await shareRecent("transfers:b:50:0", 5_000, async () => "x")).toBe(
+      "b",
+    );
+  });
+
+  it("lets go of a load in flight: callers after it load afresh, and its late answer is not kept", async () => {
+    let answerOld!: (v: string) => void;
+    const before = shareRecent(
+      "f:k",
+      5_000,
+      () => new Promise<string>((r) => (answerOld = r)),
+    );
+    forgetRecent("f:");
+    expect(await shareRecent("f:k", 5_000, async () => "after")).toBe("after");
+
+    // The caller that asked before the change gets the load it waited for,
+    // and that answer, read before the change, does not replace the new one.
+    answerOld("before");
+    expect(await before).toBe("before");
+    expect(await shareRecent("f:k", 5_000, async () => "unused")).toBe("after");
+  });
+
+  it("does not keep the answer of a load it let go of", async () => {
+    let answerOld!: (v: string) => void;
+    const before = shareRecent(
+      "g:k",
+      5_000,
+      () => new Promise<string>((r) => (answerOld = r)),
+    );
+    forgetRecent("g:");
+    answerOld("before");
+    expect(await before).toBe("before");
+    expect(await shareRecent("g:k", 5_000, async () => "fresh")).toBe("fresh");
   });
 });
