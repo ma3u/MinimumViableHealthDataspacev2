@@ -4744,34 +4744,45 @@ paths:
   /api/compliance/applications/clock:
     post:
       tags: [Access Body]
-      summary: Stop or extend the decision clock of an application
+      summary: Act on an open application, its clock and its assessment fee
       x-required-roles: [HDAB_AUTHORITY]
       description: >-
         The access body acts on the Art. 68(4) clock (Regulation (EU)
         2025/327). INCOMPLETE tells the applicant which Art. 67(2) items are
         missing, stops the three months and gives four weeks to complete.
-        EXTEND extends the three months once, by three, with reasons. Both are
-        recorded on the application and shown to the applicant. Needs
-        HDAB_AUTHORITY.
+        EXTEND extends the three months once, by three, with reasons. FEE
+        announces the assessment fee before the assessment (Art. 62,
+        HealthData@EU Release 9), once, without moving the clock; feeEur
+        defaults to the body's assessment fee for the applicant's category.
+        NO_RESPONSE records that the four weeks passed unanswered: the
+        application is not withdrawn and stays INCOMPLETE (Release 9). Every
+        action is recorded on the application and shown to the applicant.
+        Needs HDAB_AUTHORITY.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [applicationId, action, reason]
+              required: [applicationId, action]
               properties:
                 applicationId: { type: string }
                 action:
                   {
                     type: string,
-                    enum: [INCOMPLETE, EXTEND],
+                    enum: [INCOMPLETE, EXTEND, FEE, NO_RESPONSE],
                     description: "Read case-insensitively",
                   }
                 reason:
                   {
                     type: string,
-                    description: "The missing items, or the reasons for the extension",
+                    description: "The missing items, or the reasons for the extension; required for INCOMPLETE and EXTEND",
+                  }
+                feeEur:
+                  {
+                    type: number,
+                    minimum: 0,
+                    description: "Only for FEE, the assessment fee in EUR",
                   }
       responses:
         "200":
@@ -4782,7 +4793,11 @@ paths:
                 type: object
                 properties:
                   applicationId: { type: string }
-                  action: { type: string, enum: [INCOMPLETE, EXTEND] }
+                  action:
+                    {
+                      type: string,
+                      enum: [INCOMPLETE, EXTEND, FEE, NO_RESPONSE],
+                    }
                   decisionDue: { type: [string, "null"], format: date-time }
                   daysToDecision: { type: [integer, "null"] }
                   clockState:
@@ -4793,6 +4808,30 @@ paths:
                   completeBy: { type: [string, "null"], format: date-time }
                   daysToComplete: { type: [integer, "null"] }
                   extended: { type: boolean }
+                  noResponse:
+                    {
+                      type: boolean,
+                      description: "The four weeks to complete passed unanswered",
+                    }
+                  noResponseAt:
+                    {
+                      type: string,
+                      format: date-time,
+                      description: Only for NO_RESPONSE,
+                    }
+                  status:
+                    {
+                      type: string,
+                      description: Only for NO_RESPONSE,
+                      INCOMPLETE,
+                    }
+                  assessmentFeeEur: { type: number, description: Only for FEE }
+                  assessmentFeeAnnouncedAt:
+                    {
+                      type: string,
+                      format: date-time,
+                      description: Only for FEE,
+                    }
                   reason: { type: string }
                   missing:
                     type: array

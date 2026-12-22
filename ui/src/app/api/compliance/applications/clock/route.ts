@@ -21,6 +21,7 @@ import {
   type ApplicationItems,
   type ClockInput,
 } from "@/lib/permits";
+import { assessmentFeeEur } from "@/lib/fees";
 
 export const dynamic = "force-dynamic";
 
@@ -32,18 +33,31 @@ export const dynamic = "force-dynamic";
  *               told what is missing and has four weeks to complete it. The
  *               three months stop and run again from the complete application.
  *   EXTEND      the three months are extended once, by three, with reasons.
+ *   FEE         the access body announces the assessment fee (Art. 62)
+ *               before it assesses; once, while the application is open.
+ *               It does not move the clock.
+ *   NO_RESPONSE the four weeks to complete passed and the applicant did not
+ *               answer. HealthData@EU Release 9 records this as "no
+ *               response" instead of withdrawing the application; it stays
+ *               open, the clock stays stopped, and the applicant may still
+ *               complete it.
  *
- * Both are recorded on the application and shown to the applicant. Issue
- * #206, M2.
+ * Every action is recorded on the application and shown to the applicant.
+ * Issue #206, M2; discussion #1480, step 4.
  */
 
-const ACTIONS = ["INCOMPLETE", "EXTEND"] as const;
+const ACTIONS = ["INCOMPLETE", "EXTEND", "FEE", "NO_RESPONSE"] as const;
+/** The actions that need reasons, for the applicant to read. */
+const NEEDS_REASON: readonly Action[] = ["INCOMPLETE", "EXTEND"];
 type Action = (typeof ACTIONS)[number];
 
 interface AppRow extends ClockInput, ApplicationItems {
   applicationId: string;
   status: string;
   decided: boolean;
+  applicantCategory?: string | null;
+  noResponseAt?: string | null;
+  assessmentFeeAnnouncedAt?: string | null;
 }
 
 export async function POST(req: NextRequest) {
@@ -62,11 +76,14 @@ export async function POST(req: NextRequest) {
   const reason = typeof body.reason === "string" ? body.reason.trim() : "";
   if (!applicationId || !ACTIONS.includes(action)) {
     return NextResponse.json(
-      { error: "applicationId and action (INCOMPLETE or EXTEND) are required" },
+      {
+        error:
+          "applicationId and action (INCOMPLETE, EXTEND, FEE or NO_RESPONSE) are required",
+      },
       { status: 400 },
     );
   }
-  if (!reason) {
+  if (!reason && NEEDS_REASON.includes(action)) {
     return NextResponse.json(
       {
         error:
@@ -90,6 +107,9 @@ export async function POST(req: NextRequest) {
             toString(app.extendedAt)          AS extendedAt,
             toString(app.incompleteNoticeAt)  AS incompleteNoticeAt,
             toString(app.completeBy)          AS completeBy,
+            toString(app.noResponseAt)        AS noResponseAt,
+            toString(app.assessmentFeeAnnouncedAt) AS assessmentFeeAnnouncedAt,
+            app.applicantCategory             AS applicantCategory,
             app.namedPersons                  AS namedPersons,
             app.requestedPurpose              AS requestedPurpose,
             app.intendedUse                   AS intendedUse,
@@ -129,6 +149,84 @@ export async function POST(req: NextRequest) {
     session.roles,
   );
   const at = new Date();
+
+  if (action === "FEE") {
+    if (app.assessmentFeeAnnouncedAt) {
+      return NextResponse.json(
+        { error: "The assessment fee was already announced" },
+        { status: 409 },
+      );
+    }
+    const asked = body.feeEur;
+    const feeEur =
+      asked === undefined || asked === null || asked === ""
+        ? assessmentFeeEur(app.applicantCategory)
+        : Number(asked);
+    if (!Number.isFinite(feeEur) || feeEur < 0) {
+      return NextResponse.json(
+        { error: "feeEur must be a number of euros, zero or more" },
+        { status: 400 },
+      );
+    }
+    await runQuery(
+      `MATCH (app:AccessApplication {applicationId: $applicationId})
+       SET app.assessmentFeeEur         = $feeEur,
+           app.assessmentFeeAnnouncedAt = datetime($at),
+           app.assessmentFeeBy          = $officerDid,
+           app.assessmentFeeNote        = $reason`,
+      {
+        applicationId,
+        feeEur: Math.round(feeEur),
+        at: at.toISOString(),
+        officerDid,
+        reason: reason || null,
+      },
+    );
+    return NextResponse.json({
+      applicationId,
+      action,
+      ...before,
+      assessmentFeeEur: Math.round(feeEur),
+      assessmentFeeAnnouncedAt: at.toISOString(),
+      reason,
+      article:
+        "Regulation (EU) 2025/327, Art. 62: the access body announces the assessment fee before it assesses the application",
+    });
+  }
+
+  if (action === "NO_RESPONSE") {
+    if (app.noResponseAt) {
+      return NextResponse.json(
+        { error: "No response was already recorded" },
+        { status: 409 },
+      );
+    }
+    if (before.clockState !== "paused" || !before.noResponse) {
+      return NextResponse.json(
+        {
+          error:
+            "Only an incomplete application whose four weeks have passed can be recorded as no response",
+        },
+        { status: 409 },
+      );
+    }
+    await runQuery(
+      `MATCH (app:AccessApplication {applicationId: $applicationId})
+       SET app.noResponseAt = datetime($at),
+           app.noResponseBy = $officerDid`,
+      { applicationId, at: at.toISOString(), officerDid },
+    );
+    return NextResponse.json({
+      applicationId,
+      action,
+      ...before,
+      noResponseAt: at.toISOString(),
+      status: "INCOMPLETE",
+      reason,
+      article:
+        "Regulation (EU) 2025/327, Art. 68(4): the four weeks passed without the missing items; recorded as no response, the application is not withdrawn",
+    });
+  }
 
   if (action === "EXTEND") {
     if (before.extended) {

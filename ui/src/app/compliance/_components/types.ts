@@ -76,6 +76,9 @@ export interface MatrixRow extends ApplicationItems, Partial<ApplicationClock> {
   extensionReason?: string | null;
   incompleteNoticeAt?: string | null;
   incompleteReason?: string | null;
+  noResponseAt?: string | null;
+  assessmentFeeEur?: number | null;
+  assessmentFeeAnnouncedAt?: string | null;
   statisticalAlternativeOffered?: boolean | null;
   submittedAt?: string | null;
   requestedPurpose?: string | null;
