@@ -467,7 +467,8 @@ dataset of the hub.
    a schema or profile on the distribution, as the German profiles already
    are (#1261). The CDR's distribution is `CONFORMS_TO` each
    `OpenEhrTemplate`, whose `canonical` is the `.opt` file in this folder.
-   The issue asked for Release 8; the hub moved to Release 9 with ADR-063.
+   The issue asked for Release 8; the hub moved to Release 9 with
+   [ADR-117](../../docs/ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md).
 3. **Its people are those with a record from openEHR.** Release 9's derived
    properties (people, ages, period, codes) come from them, without anyone
    who opted out (ADR-062): 5 described of the 6, `patient-2000` left out.
