@@ -1,0 +1,159 @@
+{
+  "afterExport": {
+    "3f249ea3-88b0-43ba-81dc-b62558b66823": {
+      "measurement": 2,
+      "observation": 2,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b": {
+      "condition_occurrence": 8,
+      "measurement": 5,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "791924a5-b871-4b65-8708-d92b45aa7af6": {
+      "condition_occurrence": 13,
+      "measurement": 5,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "f0f908e7-6048-4e18-9285-b69b6eefca83": {
+      "condition_occurrence": 8,
+      "person": 1,
+      "visit_occurrence": 1
+    }
+  },
+  "afterPurge": {
+    "3f249ea3-88b0-43ba-81dc-b62558b66823": {
+      "measurement": 2,
+      "observation": 2,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b": {
+      "condition_occurrence": 8,
+      "measurement": 5,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "77824994-9a67-4f7f-b5d5-b5d646142ddf": {
+      "condition_occurrence": 2,
+      "person": 1,
+      "visit_occurrence": 1
+    },
+    "791924a5-b871-4b65-8708-d92b45aa7af6": {
+      "condition_occurrence": 13,
+      "measurement": 5,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "f0f908e7-6048-4e18-9285-b69b6eefca83": {
+      "condition_occurrence": 8,
+      "person": 1,
+      "visit_occurrence": 1
+    }
+  },
+  "baseline": {
+    "3f249ea3-88b0-43ba-81dc-b62558b66823": {
+      "measurement": 2,
+      "observation": 2,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b": {
+      "condition_occurrence": 8,
+      "measurement": 5,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "77824994-9a67-4f7f-b5d5-b5d646142ddf": {
+      "condition_occurrence": 2,
+      "person": 1,
+      "visit_occurrence": 1
+    },
+    "791924a5-b871-4b65-8708-d92b45aa7af6": {
+      "condition_occurrence": 13,
+      "measurement": 5,
+      "person": 1,
+      "visit_occurrence": 2
+    },
+    "99cee41d-c17a-4cf3-a138-c4c84d328a51": {
+      "condition_occurrence": 2,
+      "person": 1,
+      "procedure_occurrence": 2,
+      "visit_occurrence": 1
+    },
+    "f0f908e7-6048-4e18-9285-b69b6eefca83": {
+      "condition_occurrence": 8,
+      "person": 1,
+      "visit_occurrence": 1
+    }
+  },
+  "export": {
+    "ehr": 200,
+    "leftOut": {
+      "77824994-9a67-4f7f-b5d5-b5d646142ddf": "not queryable in the CDR",
+      "99cee41d-c17a-4cf3-a138-c4c84d328a51": "opted out at the hub"
+    },
+    "person": 200,
+    "sent": [
+      "3f249ea3-88b0-43ba-81dc-b62558b66823",
+      "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b",
+      "791924a5-b871-4b65-8708-d92b45aa7af6",
+      "f0f908e7-6048-4e18-9285-b69b6eefca83"
+    ]
+  },
+  "notQueryablePatient": "fhir-pat-1002",
+  "optedOutPatient": "patient-2000",
+  "orphansAfterPurge": 0,
+  "purged": [
+    "99cee41d-c17a-4cf3-a138-c4c84d328a51"
+  ],
+  "queryableRestored": true,
+  "subjects": {
+    "3f249ea3-88b0-43ba-81dc-b62558b66823": "sandbox-demo",
+    "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b": "P1",
+    "77824994-9a67-4f7f-b5d5-b5d646142ddf": "fhir-pat-1002",
+    "791924a5-b871-4b65-8708-d92b45aa7af6": "P2",
+    "99cee41d-c17a-4cf3-a138-c4c84d328a51": "patient-2000",
+    "f0f908e7-6048-4e18-9285-b69b6eefca83": "9fcadfa3-8101-830a-b36f-0c0f274143d4"
+  },
+  "verdicts": [
+    {
+      "check": "Eos is sent no EHR of an opted-out patient",
+      "observed": "1 left out, 4 sent",
+      "passed": true
+    },
+    {
+      "check": "Eos is sent no EHR the CDR marks not queryable",
+      "observed": "1 left out",
+      "passed": true
+    },
+    {
+      "check": "purge removes every row of a person exported before opting out",
+      "observed": "6 rows before, 0 after, 0 orphans",
+      "passed": true
+    },
+    {
+      "check": "purge leaves everyone else as they were",
+      "observed": "5 EHRs compared",
+      "passed": true
+    },
+    {
+      "check": "After the export, no row for a left-out EHR",
+      "observed": "2 left out, 0 rows",
+      "passed": true
+    },
+    {
+      "check": "Every sent EHR converts as in a full run",
+      "observed": "54 rows for 4 EHRs",
+      "passed": true
+    },
+    {
+      "check": "The CDR's flag is set back",
+      "observed": "is_queryable true again",
+      "passed": true
+    }
+  ]
+}

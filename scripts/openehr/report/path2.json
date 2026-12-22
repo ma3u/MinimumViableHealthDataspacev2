@@ -1,11 +1,14 @@
 {
   "optedOutPatient": "patient-2000",
+  "leftOut": [
+    "opted out at the hub"
+  ],
   "loaded": {
-    "condition_occurrence": 33,
+    "condition_occurrence": 31,
     "measurement": 12,
-    "procedure_occurrence": 2,
+    "procedure_occurrence": 0,
     "drug_exposure": 0,
-    "visit_occurrence": 9
+    "visit_occurrence": 8
   },
   "notLoaded": {
     "observation": 2,
@@ -15,9 +18,9 @@
   },
   "matching": {
     "condition_occurrence": {
-      "linked": 16,
-      "withoutPath1": 17,
-      "path1Only": 0,
+      "linked": 15,
+      "withoutPath1": 16,
+      "path1Only": 1,
       "lossOfDetail": {}
     },
     "measurement": {
@@ -29,12 +32,10 @@
       }
     },
     "procedure_occurrence": {
-      "linked": 1,
-      "withoutPath1": 1,
-      "path1Only": 0,
-      "lossOfDetail": {
-        "date": 1
-      }
+      "linked": 0,
+      "withoutPath1": 0,
+      "path1Only": 1,
+      "lossOfDetail": {}
     },
     "drug_exposure": {
       "linked": 0,
@@ -53,16 +54,16 @@
       "OMOPVisitOccurrence": 0
     },
     "path2": {
-      "condition_occurrence": 33,
+      "condition_occurrence": 31,
       "measurement": 12,
-      "procedure_occurrence": 2,
+      "procedure_occurrence": 0,
       "drug_exposure": 0,
-      "visit_occurrence": 9
+      "visit_occurrence": 8
     },
     "persons": 6,
     "patientsWithTwoPersons": 0,
-    "optedOutRows": 5,
-    "optedOutExpected": 5,
+    "optedOutRows": 0,
+    "optedOutExpected": 0,
     "path1Before": {
       "OMOPConditionOccurrence": 16,
       "OMOPMeasurement": 12,
@@ -87,16 +88,16 @@
     "datedAtConversion": {
       "condition_occurrence": 0,
       "measurement": 0,
-      "procedure_occurrence": 2,
+      "procedure_occurrence": 0,
       "drug_exposure": 0,
-      "visit_occurrence": 6
+      "visit_occurrence": 5
     }
   },
   "verdicts": [
     {
       "check": "Every Eos row of a table L4 has is in L4",
       "passed": true,
-      "observed": "condition_occurrence 33 of 33, measurement 12 of 12, procedure_occurrence 2 of 2, visit_occurrence 9 of 9"
+      "observed": "condition_occurrence 31 of 31, measurement 12 of 12, visit_occurrence 8 of 8"
     },
     {
       "check": "One OMOP person per patient",
@@ -114,14 +115,14 @@
       "observed": "keys compared"
     },
     {
-      "check": "The opted-out patient's path 2 rows carry OptedOut",
+      "check": "The opted-out patient has no path 2 row",
       "passed": true,
-      "observed": "5 of 5"
+      "observed": "0 rows; Eos was not sent 1 EHR"
     },
     {
       "check": "Every path 2 row is linked from path 1 or counted as without a counterpart",
       "passed": true,
-      "observed": "condition_occurrence 16 linked, 17 without, measurement 12 linked, 0 without, procedure_occurrence 1 linked, 1 without, drug_exposure 0 linked, 0 without"
+      "observed": "condition_occurrence 15 linked, 16 without, measurement 12 linked, 0 without, procedure_occurrence 0 linked, 0 without, drug_exposure 0 linked, 0 without"
     }
   ]
 }
