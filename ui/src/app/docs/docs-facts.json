@@ -1623,7 +1623,7 @@
       "id": "ADR-120",
       "file": "ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md",
       "title": "The control plane on Azure gets a whole core and two NATS workers per subscriber",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

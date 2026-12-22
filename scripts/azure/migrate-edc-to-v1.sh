@@ -122,6 +122,7 @@ need_tag() {
 # a fetch of one meets is retried after 100 ms by EDC 1.0.0 itself
 # (eclipse-edc/Connector#6382). See
 # docs/knowledge/runbooks/fewer-hops-rollout.md, "The waits between the steps".
+# They run on EDC_CP_NATS_WORKERS workers each, two since ADR-120.
 settings() {
   case "$1" in
     controlplane) cat <<EOF
@@ -158,6 +159,8 @@ EDC_IAM_DCP_SCOPES_MANUFACTURER_VALUE=org.eclipse.dspace.dcp.vc.type:Manufacture
 -Dedc.nats.cn.subscriber.prefetch=1
 -Dedc.nats.tp.subscriber.batch-size=1
 -Dedc.nats.tp.subscriber.prefetch=1
+-Dedc.nats.cn.subscriber.workers=${EDC_CP_NATS_WORKERS}
+-Dedc.nats.tp.subscriber.workers=${EDC_CP_NATS_WORKERS}
 -Dedc.iam.dcp.scopes.ehds-participant.id=ehds-participant-scope
 -Dedc.iam.dcp.scopes.ehds-participant.type=POLICY
 -Dedc.iam.dcp.scopes.ehds-participant.value=org.eclipse.dspace.dcp.vc.type:EHDSParticipantCredential:read

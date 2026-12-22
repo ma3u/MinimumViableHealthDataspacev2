@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-22, by the maintainer: "Accept and apply")
 **Supersedes in part:** [ADR-089](ADR-089-the-java-edc-apps-shrink-to-what-they-use.md), decision 2, for the control plane only. The IdentityHub and the IssuerService keep their size.
 **Relates to:** [ADR-041](ADR-041-managed-postgres-on-azure-containerised-locally.md) (Postgres B1ms), [ADR-053](ADR-053-everything-stops-off-hours.md) (off hours), [ADR-061](ADR-061-the-ui-scales-out-on-whole-cores.md) (the UI's scale rule), [ADR-084](ADR-084-the-control-plane-restarts-when-its-nats-task-streams-are-gone.md) (the NATS task streams)
 **Tracks:** [#1451](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1451)
@@ -64,9 +64,13 @@ streams are on Azure).
    heap ceiling stays at half the container (`EDC_JVM_HEAP_OPTS`), so 1 GiB.
 2. **Two NATS workers per subscriber**, for negotiations and for transfers:
    `-Dedc.nats.cn.subscriber.workers=2` and
-   `-Dedc.nats.tp.subscriber.workers=2`, next to the fetch settings in
-   `scripts/azure/migrate-edc-to-v1.sh`. Never more workers than the pool can
-   serve: a third needs a larger pool, and so a larger Postgres tier, first.
+   `-Dedc.nats.tp.subscriber.workers=2`, from `EDC_CP_NATS_WORKERS` in
+   `scripts/azure/env.sh`. `size-edc.sh` puts them into the control plane's
+   `JAVA_TOOL_OPTIONS` in the same revision as its size, and gives the old
+   options back with the old size when that revision is not healthy;
+   `scripts/azure/migrate-edc-to-v1.sh` writes them next to the fetch settings
+   when it rebuilds the app. Never more workers than the pool can serve: a
+   third needs a larger pool, and so a larger Postgres tier, first.
 3. **The pool stays at 8**, and the replica count at one. Scaling the control
    plane out (a second replica on a rule) is a later decision, after a compose
    test that two replicas share the task streams safely and a Postgres tier

@@ -8,7 +8,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # =============================================================================
-# Gives the Java EDC apps the size env.sh names (ADR-089).
+# Gives the Java EDC apps the size env.sh names (ADR-089, ADR-120), and the
+# control plane its NATS workers per subscriber (EDC_CP_NATS_WORKERS, ADR-120).
 # =============================================================================
 #   size-edc.sh                 apply the sizes to the IssuerService, the
 #                               IdentityHub and the control plane, in that
@@ -51,18 +52,39 @@ size_of() { # <app>: the cpu and memory env.sh names for it
   fi
 }
 
-# JAVA_TOOL_OPTIONS with our heap option in it once: what is there stays, an
-# earlier -XX:MaxRAMPercentage goes. Reads the old value as $1. The words are
-# split by read, not by an unquoted expansion: the control plane's options
-# carry JSON lists, and a [ or * in one must not be matched against file names.
-with_heap_opts() {
-  local kept=() words=() word
-  read -ra words <<<"$1"
+# JAVA_TOOL_OPTIONS with our heap option in it once, and for the control plane
+# its NATS worker count: what is there stays, an earlier -XX:MaxRAMPercentage
+# and earlier worker settings go. Reads the app as $1 and the old value as $2.
+# The words are split by read, not by an unquoted expansion: the control
+# plane's options carry JSON lists, and a [ or * in one must not be matched
+# against file names.
+with_jvm_opts() {
+  local app="$1" kept=() words=() word
+  read -ra words <<<"$2"
   for word in ${words[@]+"${words[@]}"}; do
-    [[ "$word" == -XX:MaxRAMPercentage=* ]] || kept+=("$word")
+    case "$word" in
+      -XX:MaxRAMPercentage=*) ;;
+      -Dedc.nats.cn.subscriber.workers=* | -Dedc.nats.tp.subscriber.workers=*)
+        [[ "$app" == "$CONTROLPLANE_APP" ]] || kept+=("$word") ;;
+      *) kept+=("$word") ;;
+    esac
   done
   kept+=("$EDC_JVM_HEAP_OPTS")
+  if [[ "$app" == "$CONTROLPLANE_APP" ]]; then
+    kept+=("-Dedc.nats.cn.subscriber.workers=${EDC_CP_NATS_WORKERS}"
+      "-Dedc.nats.tp.subscriber.workers=${EDC_CP_NATS_WORKERS}")
+  fi
   echo "${kept[*]}"
+}
+
+# The worker settings in a JAVA_TOOL_OPTIONS value, and nothing else of it.
+workers_in() {
+  local words=() word out=()
+  read -ra words <<<"$1"
+  for word in ${words[@]+"${words[@]}"}; do
+    [[ "$word" == -Dedc.nats.??.subscriber.workers=* ]] && out+=("${word#-Dedc.nats.}")
+  done
+  if [[ ${#out[@]} -eq 0 ]]; then echo "not set, so one (the EDC default)"; else echo "${out[*]}"; fi
 }
 
 show() { # never prints JAVA_TOOL_OPTIONS itself, only whether the heap option is in it
@@ -79,6 +101,9 @@ show() { # never prints JAVA_TOOL_OPTIONS itself, only whether the heap option i
       echo "  heap option: $EDC_JVM_HEAP_OPTS"
     else
       echo "  heap option: not set (the JVM takes a quarter of the container)"
+    fi
+    if [[ "$app" == "$CONTROLPLANE_APP" ]]; then
+      echo "  NATS workers: $(workers_in "$jto")"
     fi
   done
 }
@@ -129,13 +154,14 @@ for app in "${APPS[@]}"; do
   # --set-env-vars merges, so every other variable stays.
   az containerapp update --name "$app" --resource-group "$RG" \
     --cpu "$cpu" --memory "$memory" \
-    --set-env-vars "JAVA_TOOL_OPTIONS=$(with_heap_opts "$old_jto")" \
+    --set-env-vars "JAVA_TOOL_OPTIONS=$(with_jvm_opts "$app" "$old_jto")" \
     -o none
 
   if ! wait_healthy "$app"; then
-    warn "Giving $app its old size back: ${old_cpu} vCPU, ${old_memory}"
+    warn "Giving $app its old size and JVM options back: ${old_cpu} vCPU, ${old_memory}"
     az containerapp update --name "$app" --resource-group "$RG" \
-      --cpu "$old_cpu" --memory "$old_memory" -o none
+      --cpu "$old_cpu" --memory "$old_memory" \
+      --set-env-vars "JAVA_TOOL_OPTIONS=${old_jto}" -o none
     wait_healthy "$app" || err "$app is not healthy at its old size either"
     exit 1
   fi

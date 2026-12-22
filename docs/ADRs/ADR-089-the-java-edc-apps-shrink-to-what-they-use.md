@@ -1,6 +1,7 @@
 # ADR-089: The Java EDC apps shrink to what they use; they are not rewritten in Rust
 
 **Status:** Accepted (2026-11-11, Matthias Buchhorn). Applied to the live apps the same day with `size-edc.sh`: each of the three was ready 22 to 26 seconds after its new revision was created. A negotiation under load at the new sizes is not measured yet.
+**Superseded in part by:** [ADR-120](ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md) (2026-12-22): the control plane's size, now 1 vCPU and 2 GiB with two NATS workers; the IdentityHub and the IssuerService keep the size decided here.
 **Date:** 2026-11-11
 **Relates to:** [ADR-053](ADR-053-everything-stops-off-hours.md), [ADR-056](ADR-056-neo4j-grows-to-2-vcpu-and-4-gib.md), [ADR-061](ADR-061-the-ui-scales-out-on-whole-cores.md), [ADR-078](ADR-078-edc-1-on-container-apps-without-cfm.md)
 

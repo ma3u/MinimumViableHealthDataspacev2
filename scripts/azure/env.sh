@@ -168,10 +168,16 @@ export UI_SCALE_CONCURRENCY="15"
 # unless told otherwise, so halving the container would halve the heap:
 # EDC_JVM_HEAP_OPTS keeps the heap ceiling where it was (512 MiB for the
 # control plane, 256 MiB for the other two). size-edc.sh applies these.
-# A load test sizes it up for one run (#1451) and puts it back without the variables:
-#   EDC_CP_CPU=1.0 EDC_CP_MEMORY=2Gi scripts/azure/size-edc.sh mvhd-controlplane
-export EDC_CP_CPU="${EDC_CP_CPU:-0.5}"
-export EDC_CP_MEMORY="${EDC_CP_MEMORY:-1Gi}"
+# The control plane is no longer sized from quiet days: ADR-120 gives it a
+# whole core, 2 GiB and two NATS workers per subscriber (negotiations and
+# transfers), measured under contracts-stress on 2026-12-22 (#1451) at 47 %
+# more agreements than 0.5 vCPU with EDC's one worker. More workers than the
+# pool of 8 can serve stalled the hub (four did). A load test may still size
+# it for one run and put it back without the variables:
+#   EDC_CP_CPU=0.5 EDC_CP_MEMORY=1Gi EDC_CP_NATS_WORKERS=1 scripts/azure/size-edc.sh mvhd-controlplane
+export EDC_CP_CPU="${EDC_CP_CPU:-1.0}"
+export EDC_CP_MEMORY="${EDC_CP_MEMORY:-2Gi}"
+export EDC_CP_NATS_WORKERS="${EDC_CP_NATS_WORKERS:-2}"
 export EDC_ID_CPU="0.25"
 export EDC_ID_MEMORY="0.5Gi"
 # The IdentityHub on its own (#1430, ADR-111): it signs every token of every
