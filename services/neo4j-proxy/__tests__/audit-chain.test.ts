@@ -13,15 +13,21 @@
  * AuditEvent it writes, the hash chain and its verification, and the
  * serialised append against Neo4j.
  */
-import { describe, it, expect, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+  DEDUPE_INDEX,
+  DEDUPE_LOOKUP,
   GENESIS_HASH,
+  INDEX_RETRY_MS,
+  STATS_INDEX,
   appendAuditEvent,
   QUERY_CHAIN,
   appendQueryAudit,
   buildQueryAuditEvent,
   canonicalJson,
   chainEvent,
+  resetSharedReads,
   sha256Hex,
   verifyChain,
   type ChainedEvent,
@@ -190,10 +196,14 @@ describe("appendQueryAudit", () => {
       async (work: (tx: { run: typeof run }) => unknown) => work({ run }),
     );
     const close = vi.fn();
+    // session.run creates the dedupe index before a keyed write (#1451).
+    const indexRun = vi.fn().mockResolvedValue({ records: [] });
     return {
       run,
       close,
-      driver: { session: vi.fn(() => ({ executeWrite, close })) },
+      driver: {
+        session: vi.fn(() => ({ executeWrite, close, run: indexRun })),
+      },
     };
   }
 
@@ -342,5 +352,124 @@ describe("appendQueryAudit", () => {
       "Neo4j unavailable",
     );
     expect(close).toHaveBeenCalled();
+  });
+});
+
+// #1451: the dedupe lookup read every AuditEvent of every chain, inside the
+// transaction that holds the head lock, so each connector callback took
+// longer the longer the trail. A (chain, dedupeKey) index makes it a seek.
+describe("the dedupe lookup's index", () => {
+  function keyedDriver(indexRun: ReturnType<typeof vi.fn>) {
+    const order: string[] = [];
+    const run = vi.fn().mockImplementation((q: string) => {
+      order.push(q === DEDUPE_LOOKUP ? "lookup" : "tx");
+      return Promise.resolve(
+        q.includes("RETURN c.seq")
+          ? {
+              records: [
+                { get: (k: string) => (k === "seq" ? 0 : "0".repeat(64)) },
+              ],
+            }
+          : { records: [] },
+      );
+    });
+    const executeWrite = vi.fn(
+      async (work: (tx: { run: typeof run }) => unknown) => work({ run }),
+    );
+    indexRun.mockImplementation(async () => {
+      order.push("index");
+      return { records: [] };
+    });
+    return {
+      run,
+      order,
+      driver: {
+        session: vi.fn(() => ({ run: indexRun, executeWrite, close: vi.fn() })),
+      },
+    };
+  }
+  const keyed = (key: string) =>
+    appendAuditEvent(
+      "dsp",
+      { id: key, recorded: "2026-12-22T18:00:00.000Z", k: key },
+      { participantId: "p", outcome: "success", dedupeKey: key },
+    );
+
+  beforeEach(() => {
+    resetSharedReads();
+  });
+
+  it("is created before the first keyed write, once per process", async () => {
+    const indexRun = vi.fn();
+    const fake = keyedDriver(indexRun);
+    setDriver(fake.driver as never);
+
+    await keyed("evt-1");
+    await keyed("evt-2");
+
+    expect(indexRun).toHaveBeenCalledTimes(1);
+    expect(indexRun).toHaveBeenCalledWith(DEDUPE_INDEX);
+    expect(fake.order[0]).toBe("index");
+    expect(DEDUPE_INDEX).toContain("ON (e.chain, e.dedupeKey)");
+  });
+
+  it("is not asked for by a record without a key", async () => {
+    const indexRun = vi.fn();
+    const fake = keyedDriver(indexRun);
+    setDriver(fake.driver as never);
+
+    await appendQueryAudit(input());
+
+    expect(indexRun).not.toHaveBeenCalled();
+  });
+
+  it("is what the transaction's lookup runs on", async () => {
+    const fake = keyedDriver(vi.fn());
+    setDriver(fake.driver as never);
+
+    await keyed("evt-3");
+
+    expect(fake.run.mock.calls[1][0]).toBe(DEDUPE_LOOKUP);
+    expect(DEDUPE_LOOKUP).toMatch(
+      /MATCH \(e:AuditEvent \{chain: k\.chain, dedupeKey: k\.key\}\)/,
+    );
+  });
+
+  it("does not stop a write when it cannot be created, and is tried again a minute later, not on every write", async () => {
+    const indexRun = vi.fn();
+    const fake = keyedDriver(indexRun);
+    indexRun.mockRejectedValueOnce(new Error("schema lock timeout"));
+    setDriver(fake.driver as never);
+    const t0 = Date.parse("2026-12-22T18:00:00.000Z");
+    const now = vi.spyOn(Date, "now").mockReturnValue(t0);
+    try {
+      const first = await keyed("evt-4");
+      expect(first.seq).toBe(1);
+      expect(indexRun).toHaveBeenCalledTimes(1);
+
+      now.mockReturnValue(t0 + INDEX_RETRY_MS - 1);
+      const second = await keyed("evt-5");
+      expect(second.seq).toBe(1);
+      expect(indexRun).toHaveBeenCalledTimes(1);
+
+      now.mockReturnValue(t0 + INDEX_RETRY_MS);
+      await keyed("evt-6");
+      expect(indexRun).toHaveBeenCalledTimes(2);
+
+      // Created now: no further attempts.
+      await keyed("evt-7");
+      expect(indexRun).toHaveBeenCalledTimes(2);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("is declared in init-schema.cypher as the proxy creates it", () => {
+    const schema = readFileSync(
+      new URL("../../../neo4j/init-schema.cypher", import.meta.url),
+      "utf8",
+    );
+    expect(schema).toContain(`${DEDUPE_INDEX};`);
+    expect(schema).toContain(`${STATS_INDEX};`);
   });
 });

@@ -299,6 +299,10 @@ CREATE INDEX audit_event_chain_seq IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain,
 // The dashboards count a chain by time range (GET /audit/chains/:chain/stats);
 // the proxy also creates this index itself (audit-chain.ts, STATS_INDEX).
 CREATE INDEX audit_event_chain_recorded IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.recorded);
+// Each append looks up its EDC event id, so a retried connector callback is not
+// recorded twice; without this index that lookup read every AuditEvent of every
+// chain (#1451). The proxy also creates it itself (audit-chain.ts, DEDUPE_INDEX).
+CREATE INDEX audit_event_chain_dedupe IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.dedupeKey);
 
 // A phone the patient connected with the Klarbefund app (#473, ADR-049):
 // (:Patient)-[:HAS_APP_CONNECTION]->(:AppConnection {deviceId, username,

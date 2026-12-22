@@ -153,6 +153,28 @@ describe("time to agreement", () => {
     expect(t.started).toBe(0);
   });
 
+  // #1451: a read that begins after a negotiation's start sees only its
+  // later states; timing it from one of them would make it look fast.
+  it("leaves out a negotiation whose start is not among the events read", () => {
+    const t = negotiationTimings(
+      [
+        e("a", "agreed", 1_000),
+        e("a", "verified", 1_200),
+        e("a", "finalized", 1_500),
+      ],
+      range,
+    );
+    expect(t).toMatchObject({ started: 0, finalized: 0, open: 0 });
+  });
+
+  it("times a negotiation that started in the range to its final event, also after the range", () => {
+    const t = negotiationTimings(
+      [e("a", "initiated", 3_599_000), e("a", "finalized", 3_630_000)],
+      range,
+    );
+    expect(t).toMatchObject({ started: 1, finalized: 1, p50Ms: 31_000 });
+  });
+
   it("can be limited to one k6 run", () => {
     const t = negotiationTimings(
       [

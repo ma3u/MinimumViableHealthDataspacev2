@@ -65,6 +65,11 @@ import {
  * written, and the hub then does not start the negotiation or transfer.
  * A retried connector event (same id) is not appended twice.
  *
+ * The connector sends its callbacks one at a time and waits for each answer
+ * (EDC 1.0 has one thread for them), so how long this takes is how many
+ * callbacks a minute the whole platform can record, with any number of proxy
+ * replicas (#1451). Nothing slow belongs before the answer.
+ *
  * The proxy is reachable inside the container environment only. When
  * AUDIT_CALLBACK_TOKEN is set, a caller must also present it, as the `token`
  * query parameter (the connector's callback URI) or the x-audit-token header.
@@ -230,7 +235,9 @@ app.get(
  * Time to agreement of the negotiations that started in the range, from the
  * connector's callback events: {started, finalized, terminated, open, p50Ms,
  * p95Ms, maxMs}. Default range: the last hour. `loadTest` limits it to one
- * k6 run (X-Load-Test, #571). Grafana's EDC dashboard reads it.
+ * k6 run (X-Load-Test, #571). Grafana's EDC dashboard reads it. An event the
+ * trail recorded up to ten minutes after the range still counts, at the
+ * connector's time (#1451).
  */
 app.get(
   "/audit/chains/dsp/negotiation-timings",

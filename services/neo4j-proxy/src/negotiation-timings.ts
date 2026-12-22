@@ -18,6 +18,13 @@
  * the first `finalized` or `terminated`. The time of an event is the
  * connector's (edcEventAt), or, for records written before that was kept,
  * when the proxy recorded it.
+ *
+ * Records are found by when the proxy recorded them, which under load was
+ * minutes after the connector reported them (#1451): a range read as it
+ * stood left those out, so the slowest negotiations of a run counted as
+ * open. The read reaches RECORDING_LAG_MS past the range, and a negotiation
+ * whose start was not among what was read is left out rather than timed
+ * from a later state.
  */
 import neo4j from "neo4j-driver";
 import { sharedRead, streamRecords } from "./audit-chain.js";
@@ -31,6 +38,12 @@ export interface TimedEvent {
   loadTest?: string;
 }
 
+/** How long after the range an event may have been recorded and still count. */
+export const RECORDING_LAG_MS = 10 * 60_000;
+
+/** The connector events a consumer negotiation begins with. */
+export const START_EVENTS = new Set(["initiated", "requesting", "requested"]);
+
 export interface NegotiationTimings {
   from: string;
   to: string;
@@ -38,9 +51,9 @@ export interface NegotiationTimings {
   started: number;
   finalized: number;
   terminated: number;
-  /** Started, but no final event in the range (yet). */
+  /** Started, but no final event recorded yet, or none by RECORDING_LAG_MS after the range. */
   open: number;
-  /** Start to finalized, in milliseconds; null when none finalized. */
+  /** Start to finalized, in milliseconds, also when it finalized after the range; null when none finalized. */
   p50Ms: number | null;
   p95Ms: number | null;
   maxMs: number | null;
@@ -72,6 +85,9 @@ export function negotiationTimings(
   let open = 0;
   for (const list of byProcess.values()) {
     list.sort((a, b) => a.at - b.at);
+    // Its start is not among what was read: it began before the range, or
+    // its start was never recorded. Either way nothing to time it from.
+    if (!START_EVENTS.has(list[0].event)) continue;
     const start = list[0].at;
     // A process whose first event is before the range started before it.
     if (start < range.from || start > range.to) continue;
@@ -138,7 +154,8 @@ export function timedEventOf(
 /**
  * The negotiation events recorded from a minute before `from` (a negotiation
  * that started at `from` may have reported its first state a moment earlier
- * than the proxy wrote it) to `to`.
+ * than the proxy wrote it) to RECORDING_LAG_MS after `to`, so an event the
+ * trail recorded late still counts at the connector's time.
  */
 export function readNegotiationEvents(
   fromMs: number,
@@ -154,7 +171,7 @@ export function readNegotiationEvents(
       {
         chain: DSP_CHAIN,
         from: neo4j.int(fromMs - 60_000),
-        to: neo4j.int(toMs),
+        to: neo4j.int(toMs + RECORDING_LAG_MS),
       },
       (r) => {
         const at = r.get("at");
