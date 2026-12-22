@@ -581,7 +581,10 @@ def run() -> int:
         template_id, file_name = target
         result["template"] = template_id
         try:
-            result["template_in_ehrbase"] = ensure_template(template_id, file_name)
+            # Whether this run uploaded it depends on what EHRbase held before,
+            # so it goes to the log, not the committed report (CI starts empty).
+            print(f"{template_id}: {ensure_template(template_id, file_name)}", file=sys.stderr)
+            result["template_in_ehrbase"] = True
             subject = subject_id(bundle)
             if subject is None:
                 raise StepError("no Patient in the document")

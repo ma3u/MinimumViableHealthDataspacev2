@@ -663,4 +663,6 @@ route was needed.
   [ADR-119](../../docs/ADRs/ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md)
   it stays on the comparison graph until a later ADR says which path the
   hub's L4 keeps for an openEHR holder.
-- A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).
+- Anything on Azure (A9). CI runs the round trip only
+  ([`openehr-roundtrip.yml`](../../.github/workflows/openehr-roundtrip.yml));
+  paths 1 and 2, Eos and the SPE check still run on a laptop.
