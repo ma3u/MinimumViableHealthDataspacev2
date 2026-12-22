@@ -1,0 +1,69 @@
+# Override for the HealthData@EU starter kit's local-scenario.yml
+# (docs/knowledge/runbooks/healthdata-eu-starter-kit-local.md).
+# Only the catalogue path runs, with smaller heaps so it fits next to the hub.
+services:
+  hdeu-hub-repo:
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx1g
+  hdeu-hub-search:
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx1g
+  hdeu-hub-store:
+    environment:
+      - JAVA_OPTS=-Xms256m -Xmx768m
+# Explicit subnets: with the hub's stacks running, Docker's predefined
+# address pools are used up ("all predefined address pools have been fully
+# subnetted"). Change 10.231 if it clashes with a network of yours.
+networks:
+  elastic-nw:
+    ipam:
+      config:
+        - subnet: 10.231.1.0/24
+  mongo-nw:
+    ipam:
+      config:
+        - subnet: 10.231.2.0/24
+  virtuoso-repo-nw:
+    ipam:
+      config:
+        - subnet: 10.231.3.0/24
+  search-repo-nw:
+    ipam:
+      config:
+        - subnet: 10.231.4.0/24
+  data-upload-repo-nw:
+    ipam:
+      config:
+        - subnet: 10.231.5.0/24
+  ui-search-nw:
+    ipam:
+      config:
+        - subnet: 10.231.6.0/24
+  ui-repo-nw:
+    ipam:
+      config:
+        - subnet: 10.231.7.0/24
+  ui-virtuoso-nw:
+    ipam:
+      config:
+        - subnet: 10.231.8.0/24
+  ui-data-upload-nw:
+    ipam:
+      config:
+        - subnet: 10.231.9.0/24
+  statistic-db-nw:
+    ipam:
+      config:
+        - subnet: 10.231.10.0/24
+  search-statistic-nw:
+    ipam:
+      config:
+        - subnet: 10.231.11.0/24
+  statistics-ui-nw:
+    ipam:
+      config:
+        - subnet: 10.231.12.0/24
+  proxy-ui-nw:
+    ipam:
+      config:
+        - subnet: 10.231.13.0/24

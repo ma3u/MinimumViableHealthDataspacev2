@@ -63,7 +63,8 @@ frontmatter. Spec:
 [dataplane-on-azure](runbooks/dataplane-on-azure.md) (draft) ·
 [spe-attestation-azure](runbooks/spe-attestation-azure.md) ·
 [cfm-fork](runbooks/cfm-fork.md) (draft) ·
-[claude-oidc-setup](runbooks/claude-oidc-setup.md)
+[claude-oidc-setup](runbooks/claude-oidc-setup.md) ·
+[healthdata-eu-starter-kit-local](runbooks/healthdata-eu-starter-kit-local.md) (#1480)
 
 ## security/ — reports and assessments
 
