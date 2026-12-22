@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-**Status:** Proposed (2026-12-22)
+**Status:** Accepted (2026-12-22, by the maintainer: "Accept and merge")
 **Relates to:** [ADR-117](ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md) (HealthDCAT-AP Release 9), [ADR-097](ADR-097-matchbox-runs-on-azure-with-its-packages-baked-in.md) (an outside validator behind the proxy)
 **Tracks:** Discussion [#1480](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1480) step 2
 
