@@ -31,6 +31,7 @@ import (#1173, ui/src/lib/fhir-documents/store.ts) do it:
   every run.
 
     python3 scripts/openehr/path1.py load --uri bolt://localhost:7687
+    python3 scripts/openehr/path1.py load --audit-proxy http://localhost:9090   # Art. 9
     python3 scripts/openehr/path1.py compare --container openehr-path1-neo4j
 
 `compare` runs three scenarios on a throwaway Neo4j container (it wipes it)
@@ -449,7 +450,10 @@ def register_templates(session) -> None:
         session.run(statement).consume()
 
 
-def load(uri: str, user: str, password: str) -> list[dict]:
+def load(uri: str, user: str, password: str, before_read=None) -> list[dict]:
+    """Path 1 for every composition. `before_read(composition)` runs before
+    each composition is read from the CDR (access_log.py records the read on
+    the person's audit chain there); when it raises, nothing more is read."""
     import load_fhir_neo4j as loader
 
     results = []
@@ -458,6 +462,8 @@ def load(uri: str, user: str, password: str) -> list[dict]:
         with driver.session() as session:
             register_templates(session)
             for composition in compositions():
+                if before_read:
+                    before_read(composition)
                 results.append(import_composition(session, loader, composition))
     finally:
         driver.close()
@@ -733,12 +739,21 @@ def main() -> int:
     one.add_argument("--uri", default="bolt://localhost:7687")
     one.add_argument("--user", default="neo4j")
     one.add_argument("--password", default="healthdataspace")
+    one.add_argument(
+        "--audit-proxy",
+        help="neo4j-proxy URL: record each read on the person's audit chain first (Art. 9, access_log.py)",
+    )
     many = sub.add_parser("compare", help="three scenarios on a throwaway Neo4j container")
     many.add_argument("--container", default="openehr-path1-neo4j")
     many.add_argument("--opted-out", default="patient-2000")
     args = parser.parse_args()
     if args.command == "load":
-        for result in load(args.uri, args.user, args.password):
+        before_read = None
+        if args.audit_proxy:
+            import access_log
+
+            before_read = access_log.recorder(args.audit_proxy)
+        for result in load(args.uri, args.user, args.password, before_read):
             print(json.dumps(result))
         print("Next: neo4j/fhir-to-omop-transform.cypher takes the new records into L4.")
         return 0

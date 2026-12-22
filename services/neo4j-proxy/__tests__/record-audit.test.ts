@@ -16,6 +16,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   buildRecordAuditEvent,
+  dedupeKey,
   recordAuditInput,
 } from "../src/record-audit.js";
 
@@ -106,6 +107,112 @@ describe("record audit events", () => {
     expect(recordAuditInput({ ...IMPORT, actorRole: "DATA_USER" })).toBeNull();
     expect(recordAuditInput({ ...IMPORT, patientId: "" })).toBeNull();
     expect(recordAuditInput({ ...IMPORT, outcome: "maybe" })).toBeNull();
+  });
+});
+
+const COMMIT = {
+  event: "cdr-commit",
+  outcome: "success",
+  patientId: "patient-2000",
+  actorId: "ehrbase-user",
+  actorRole: "DATA_HOLDER",
+  documentId:
+    "openehr|cd73ea0b-ae2f-4a05-baa5-33f373191049::ehrbase.alpha-klinik.local::1",
+  documentType: "MVHD Lab Report",
+  occurred: "2026-12-22T13:33:41.692478Z",
+  changeType: "249",
+  sourceSystem: "ehrbase.alpha-klinik.local",
+};
+
+describe("record audit events from an openEHR CDR (#1386 A5)", () => {
+  const meta = { id: "c1", recorded: "2026-12-22T14:00:00.000Z" };
+
+  it("copy a commit as the CDR recorded it: who, when, and what it did", () => {
+    const input = recordAuditInput(COMMIT);
+    expect(input).toEqual(COMMIT);
+    expect(buildRecordAuditEvent(input!, meta)).toMatchObject({
+      action: "C",
+      period: {
+        start: "2026-12-22T13:33:41.692478Z",
+        end: "2026-12-22T13:33:41.692478Z",
+      },
+      recorded: "2026-12-22T14:00:00.000Z",
+      subtype: [{ code: "create" }, { code: "cdr-commit" }],
+      agent: [
+        { who: { identifier: { value: "ehrbase-user" } }, requestor: true },
+        { who: { display: "ehrbase.alpha-klinik.local" }, requestor: false },
+      ],
+      source: { observer: { display: "ehrbase.alpha-klinik.local" } },
+    });
+  });
+
+  it.each([
+    ["251", "U", "update"],
+    ["523", "D", "delete"],
+  ])("map change type %s to action %s", (changeType, action, code) => {
+    const event = buildRecordAuditEvent(
+      recordAuditInput({ ...COMMIT, changeType })!,
+      meta,
+    );
+    expect(event.action).toBe(action);
+    expect((event.subtype as { code: string }[])[0].code).toBe(code);
+  });
+
+  it("call an attestation an execution, with no RESTful interaction", () => {
+    const event = buildRecordAuditEvent(
+      recordAuditInput({ ...COMMIT, changeType: "666" })!,
+      meta,
+    );
+    expect(event.action).toBe("E");
+    expect(event.subtype).toEqual([
+      expect.objectContaining({ code: "cdr-commit" }),
+    ]);
+  });
+
+  it("record the hub's own read, observed by the hub", () => {
+    const event = buildRecordAuditEvent(
+      recordAuditInput({
+        ...COMMIT,
+        event: "cdr-read",
+        actorId: "mvhd-openehr-path1",
+        actorRole: "SYSTEM",
+        changeType: undefined,
+      })!,
+      meta,
+    );
+    expect(event).toMatchObject({
+      action: "R",
+      subtype: [{ code: "read" }, { code: "cdr-read" }],
+      agent: [
+        { role: [{ text: "SYSTEM" }] },
+        { who: { display: "ehrbase.alpha-klinik.local" } },
+      ],
+      source: { observer: { display: "mvhd-neo4j-proxy" } },
+    });
+  });
+
+  it("key a commit on its version, a read on its version and time", () => {
+    expect(dedupeKey(recordAuditInput(COMMIT)!)).toBe(
+      `cdr-commit:${COMMIT.documentId}`,
+    );
+    expect(
+      dedupeKey(
+        recordAuditInput({
+          ...COMMIT,
+          event: "cdr-read",
+          changeType: undefined,
+        })!,
+      ),
+    ).toBe(`cdr-read:${COMMIT.documentId}:${COMMIT.occurred}`);
+    expect(dedupeKey(recordAuditInput(IMPORT)!)).toBeUndefined();
+  });
+
+  it("refuse a CDR event without its version, time or change type", () => {
+    expect(recordAuditInput({ ...COMMIT, documentId: undefined })).toBeNull();
+    expect(recordAuditInput({ ...COMMIT, occurred: undefined })).toBeNull();
+    expect(recordAuditInput({ ...COMMIT, occurred: "yesterday" })).toBeNull();
+    expect(recordAuditInput({ ...COMMIT, changeType: undefined })).toBeNull();
+    expect(recordAuditInput({ ...COMMIT, changeType: "x" })).toBeNull();
   });
 });
 
