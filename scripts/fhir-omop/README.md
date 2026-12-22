@@ -205,9 +205,15 @@ id), the vital-signs map puts the display into `measurement_concept_id`, the uni
 
 Found in **our** Cypher:
 
-- A coded laboratory result (urine colour, odour: `valueCodeableConcept`) becomes
-  `value_as_number` 0.0, and its value is lost; the IG writes the code to `value_as_concept_id` and
-  leaves the number empty. Four rows in the sample.
+- A coded laboratory result (urine colour, odour: `valueCodeableConcept`) became
+  `value_as_number` 0.0, and its value was lost; the IG writes the code to `value_as_concept_id` and
+  leaves the number empty. Four rows in the sample. **Fixed 2026-12-22:** the loader keeps the
+  coded value (`valueCode`, `valueCodeSystem`, `valueDisplay`), and the Cypher writes its code to
+  `value_source_value`, `value_as_concept_id` 0 (no standard concept yet, as
+  `measurement_concept_id`) and no number. A row written as 0.0 before is corrected on the next
+  run. The graph side of the Synthea sample, re-run on 2026-12-22, has the four rows with an empty
+  `value_as_number` and their SNOMED codes, and no 0.0 left, so they no longer differ from the IG on
+  `value_as_number`. The reports under `report/` are the run of 2026-12-19.
 - Columns the IG fills and the Cypher does not: every `*_datetime`, `visit_end_date`,
   `condition_end_date`, `procedure_end_date`, `visit_source_value`, the type concepts (32817, EHR),
   the condition status, the birth month and day, and `visit_occurrence_id` on the event rows.
