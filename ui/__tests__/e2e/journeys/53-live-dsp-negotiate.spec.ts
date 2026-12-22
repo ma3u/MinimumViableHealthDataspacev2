@@ -81,10 +81,25 @@ test.describe("Live DSP negotiation from the page (#876)", () => {
     await expect(page.getByText(/offer\(s\) found/)).toBeVisible({
       timeout: 30_000,
     });
+    const lookup = page
+      .waitForResponse((r) => r.url().includes("/api/agreements/reusable?"), {
+        timeout: 30_000,
+      })
+      .catch(() => null);
     await page
       .getByRole("button", { name: /Fhir Patient Search/i })
       .first()
       .click();
+    // The hub holds earlier agreements for this offer and offers one before
+    // a new negotiation (#1451); this journey negotiates, so it takes
+    // "Negotiate anew".
+    await lookup;
+    await expect(page.getByTestId("agreement-reuse-checking")).toHaveCount(0, {
+      timeout: 30_000,
+    });
+    if (await page.getByTestId("negotiate-anew").isVisible()) {
+      await page.getByTestId("negotiate-anew").click();
+    }
 
     const started = page.waitForResponse(
       (r) =>

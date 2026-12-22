@@ -35,7 +35,7 @@ const UNIT_MS: Record<string, number> = {
 };
 
 /** "inForceDate", "edc:inForceDate", or the full IRI, as its local name. */
-function localName(v: unknown): string {
+export function localName(v: unknown): string {
   const raw =
     typeof v === "string"
       ? v

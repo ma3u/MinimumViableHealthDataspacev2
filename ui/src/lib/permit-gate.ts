@@ -44,6 +44,8 @@ export interface PermitRow {
   validUntil: string | null;
   purpose: string | null;
   applicationId: string | null;
+  /** When the access body decided; an agreement is used again only after it (#1451). */
+  issuedAt?: string | null;
   revokedAt?: string | null;
   revocationReason?: string | null;
   /** The application invoked the Art. 71(4) exception (ADR-062). */
@@ -60,6 +62,8 @@ export interface PermitCheck {
   datasetMatched: boolean;
   validUntil: string | null;
   purpose: string | null;
+  /** When the chosen permit was issued; set only when it is allowed. */
+  issuedAt?: string | null;
   reason: string;
   article: string;
   /** Art. 67(2)(a): the persons the permit's application names. */
@@ -80,6 +84,8 @@ export async function findPermits(consumerDid: string): Promise<PermitRow[]> {
             toString(permit.validUntil)                             AS validUntil,
             coalesce(permit.permittedPurpose, app.requestedPurpose) AS purpose,
             app.applicationId                                       AS applicationId,
+            toString(coalesce(permit.decidedAt, permit.approvedAt, permit.validFrom))
+                                                                    AS issuedAt,
             toString(permit.revokedAt)                              AS revokedAt,
             permit.revocationReason                                 AS revocationReason,
             app.art71Exception = true                               AS art71Exception,
@@ -226,6 +232,7 @@ export async function checkPermit(input: {
       datasetMatched: true,
       validUntil: hit.validUntil,
       purpose: hit.purpose,
+      issuedAt: hit.issuedAt ?? null,
       namedPersons: hit.namedPersons ?? null,
       reason: `Covered by data permit ${hit.permitId} for ${hit.datasetId}.`,
     };
@@ -243,6 +250,7 @@ export async function checkPermit(input: {
     datasetMatched: Boolean(byAsset),
     validUntil: chosen.validUntil,
     purpose: chosen.purpose,
+    issuedAt: chosen.issuedAt ?? null,
     namedPersons: chosen.namedPersons ?? null,
     reason: byAsset
       ? `Covered by data permit ${chosen.permitId} for ${chosen.datasetId}.`

@@ -125,7 +125,21 @@ test.describe("Contract negotiation, catalog discovery", () => {
       .locator("div")
       .filter({ hasText: /offer\(s\) found/ })
       .last();
+    const lookup = page
+      .waitForResponse((r) => r.url().includes("/api/agreements/reusable?"), {
+        timeout: T,
+      })
+      .catch(() => null);
     await offerList.getByRole("button").first().click();
+    // An agreement held already is offered before a new negotiation (#1451,
+    // J1122); this journey negotiates, so it takes "Negotiate anew".
+    await lookup;
+    await expect(page.getByTestId("agreement-reuse-checking")).toHaveCount(0, {
+      timeout: T,
+    });
+    if (await page.getByTestId("negotiate-anew").isVisible()) {
+      await page.getByTestId("negotiate-anew").click();
+    }
     const negotiate = page.getByRole("button", { name: /Start Negotiation/i });
 
     // The offer's terms gate the negotiation (#876, ADR-077): Start Negotiation

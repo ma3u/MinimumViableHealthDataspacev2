@@ -136,6 +136,9 @@ const STATIC_MOCK_PREFIX: [string, string][] = [
   // An imported transfer in the graph viewer (#876)
   ["/api/spe-imports/", "/mock/spe_import_graph.json"],
   ["/api/transfers", "/mock/transfers.json"],
+  // An agreement held for an offer, used instead of negotiating (#1451);
+  // before the one-agreement prefix below, which would answer it otherwise.
+  ["/api/agreements/reusable", "/mock/agreements_reusable.json"],
   // One contract agreement, for the transfer details (#876)
   ["/api/agreements/", "/mock/agreement.json"],
   ["/api/tasks", "/mock/tasks.json"],

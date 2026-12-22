@@ -405,6 +405,9 @@ export async function POST(req: NextRequest) {
         protocol: DSP_PROTOCOL,
         assetId,
         offerId: offer,
+        // The terms the user agreed to, so a later visit can tell whether the
+        // provider still offers them (lib/agreement-reuse.ts, #1451).
+        ...(isPlainObject(offeredPolicy) ? { policy: offeredPolicy } : {}),
         createdAt: Date.now(),
         demo: true,
         demoReason:
