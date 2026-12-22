@@ -650,6 +650,23 @@ route was needed.
    Scoping an extract to the permit's datasets is a decision for every
    source, not only openEHR.
 
+## Where the hub shows an openEHR record (A8)
+
+A diagnosis that path 1 brought in from the CDR says so in the patient's
+`/overview`: its details name the source and template
+(`openEHR CDR, template EPS Patient Summary`) and the composition it came
+from, so a reader can find it in EHRbase. A diagnosis the hub took in as
+FHIR shows only its code. The source is read from the record's own
+`sourceSystem`, `compositionUid` and `templateId`
+([`record-source.ts`](../../ui/src/lib/record-source.ts)); `sourceSystem`
+alone is not enough, because a `CodeMapping` uses the same name for a code
+system. `/eehrxf` lists the CDR as its own validated source since A5. The
+retired graph explorer (`/graph`) is not changed.
+
+On the hub's own graph no openEHR records exist yet: path 1 writes them only
+where it is run (`path1.py load --uri ...`), and nothing on Azure runs it
+(A9).
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes

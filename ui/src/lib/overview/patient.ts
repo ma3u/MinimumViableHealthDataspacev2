@@ -31,6 +31,7 @@ import {
 } from "./derive";
 import { bundleToParameters, type FhirBundle } from "./observations";
 import type {
+  Fact,
   OverviewLayer,
   OverviewLink,
   OverviewNode,
@@ -38,6 +39,7 @@ import type {
   OverviewView,
 } from "./types";
 import { sandboxPatientId } from "@/lib/sandbox-account";
+import type { RecordSource } from "@/lib/record-source";
 
 export interface ProfileShape {
   patient: {
@@ -48,7 +50,13 @@ export interface ProfileShape {
     /** set in place of the birth date when the patient reads their own record */
     age?: number | null;
   };
-  conditions: { code: string; display: string; onsetDate?: string }[];
+  conditions: {
+    code: string;
+    display: string;
+    onsetDate?: string;
+    /** Set when an openEHR CDR recorded it (#1386 A8) */
+    source?: RecordSource;
+  }[];
   medications: { code: string; display: string }[];
   riskScores: Record<
     string,
@@ -215,6 +223,23 @@ const slug = (s: string) =>
 const fmtDate = (iso?: string | null) =>
   iso ? String(iso).slice(0, 10) : "n/a";
 
+/**
+ * Where a record came from, when an openEHR CDR made it: the system and
+ * template, and the composition, so a reader can find it in the CDR.
+ */
+function sourceFacts(source?: RecordSource): Fact[] {
+  if (!source) return [];
+  return [
+    [
+      "source",
+      source.templateId
+        ? `openEHR CDR, template ${source.templateId}`
+        : "openEHR CDR",
+    ],
+    ["composition", source.compositionUid],
+  ];
+}
+
 export function buildPatientView(input: PatientViewInput): OverviewView {
   const { profile, insights, research, observations } = input;
   const layers: OverviewLayer[] = [
@@ -341,7 +366,7 @@ export function buildPatientView(input: PatientViewInput): OverviewView {
       color: "#86efac",
       title: c.display,
       sub: `since ${fmtDate(c.onsetDate)}`,
-      facts: [["code", c.code]],
+      facts: [["code", c.code], ...sourceFacts(c.source)],
       article: "FHIR R4 Condition, SNOMED CT or ICD-10 coded",
     });
     link("me", id, { kind: "diagnosis", color: "#4ade80", distance: 55 });
