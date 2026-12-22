@@ -1,0 +1,113 @@
+{
+  "people": {
+    "9fcadfa3-8101-830a-b36f-0c0f274143d4": {
+      "Condition": 7,
+      "MedicationRequest": 0,
+      "MedicationStatement": 0,
+      "Immunization": 0,
+      "Procedure": 0,
+      "AllergyIntolerance": 0
+    },
+    "P1": {
+      "Condition": 7,
+      "MedicationRequest": 0,
+      "MedicationStatement": 0,
+      "Immunization": 0,
+      "Procedure": 0,
+      "AllergyIntolerance": 0
+    },
+    "P2": {
+      "Condition": 0,
+      "MedicationRequest": 0,
+      "MedicationStatement": 0,
+      "Immunization": 0,
+      "Procedure": 0,
+      "AllergyIntolerance": 0
+    },
+    "fhir-pat-1002": {
+      "Condition": 1,
+      "MedicationRequest": 0,
+      "MedicationStatement": 0,
+      "Immunization": 0,
+      "Procedure": 0,
+      "AllergyIntolerance": 0
+    },
+    "patient-2000": {
+      "Condition": 1,
+      "MedicationRequest": 0,
+      "MedicationStatement": 0,
+      "Immunization": 0,
+      "Procedure": 1,
+      "AllergyIntolerance": 0
+    },
+    "sandbox-demo": {
+      "Condition": 0,
+      "MedicationRequest": 0,
+      "MedicationStatement": 0,
+      "Immunization": 0,
+      "Procedure": 0,
+      "AllergyIntolerance": 0
+    }
+  },
+  "importedRecords": 17,
+  "missing": {
+    "9fcadfa3-8101-830a-b36f-0c0f274143d4": {},
+    "P1": {},
+    "P2": {},
+    "fhir-pat-1002": {},
+    "patient-2000": {},
+    "sandbox-demo": {}
+  },
+  "leftOut": {
+    "P2": [
+      "composition refused: openFHIR repeats 84114007 2 times, the composition holds it 1"
+    ],
+    "sandbox-demo": [
+      "1 AllergyIntolerance not loaded"
+    ]
+  },
+  "profiles": {
+    "bundle-eps-eu": {
+      "tested": 6,
+      "passed": 6,
+      "errors": {}
+    },
+    "composition-eps-eu": {
+      "tested": 6,
+      "passed": 6,
+      "errors": {}
+    },
+    "condition-eu-core": {
+      "tested": 16,
+      "passed": 16,
+      "errors": {}
+    },
+    "organization-eu-core": {
+      "tested": 6,
+      "passed": 6,
+      "errors": {}
+    },
+    "patient-eu-core": {
+      "tested": 6,
+      "passed": 6,
+      "errors": {}
+    }
+  },
+  "verdicts": [
+    {
+      "check": "Every record path 1 imported is in the person's Patient Summary",
+      "passed": true,
+      "observed": "17 records, all in a document"
+    },
+    {
+      "check": "Each document is tested as an EPS Bundle",
+      "passed": true,
+      "observed": "6 of 6 documents"
+    },
+    {
+      "check": "Every document and entry passes its EEHRxF profile",
+      "passed": true,
+      "observed": "bundle-eps-eu 6/6, composition-eps-eu 6/6, condition-eu-core 16/16, organization-eu-core 6/6, patient-eu-core 6/6"
+    }
+  ]
+}

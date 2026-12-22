@@ -93,6 +93,24 @@ export function graphIdentifier(id: string) {
   return { system: GRAPH_NODE_SYSTEM, value: id };
 }
 
+/**
+ * A graph value as a FHIR dateTime. A date, or a time with its zone, stays
+ * as it is. A time without a zone is no FHIR dateTime ("If a date has a time,
+ * it must have a timezone"), and the zone cannot be invented, so only its day
+ * is kept: openFHIR writes an openEHR date as `2009-02-27T00:00:00`, and path
+ * 1 stores it so (#1386 A5).
+ */
+export function fhirDateTime(value: string): string;
+export function fhirDateTime(
+  value: string | null | undefined,
+): string | null | undefined;
+export function fhirDateTime(
+  value: string | null | undefined,
+): string | null | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}T/.test(value)) return value;
+  return /(Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value.slice(0, 10);
+}
+
 /** The date part of a date or timestamp, or null. */
 export function datePart(value: string | null | undefined): string | null {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(value ?? "");

@@ -5,10 +5,14 @@ name: TLS proxy (ADR-115)
 #
 #   pull request   builds the image and runs services/tls-proxy/test.sh on it
 #   Mondays        checks the live names from outside (check-live.sh): fails when
-#                  a name that DNS has moved to the proxy no longer gets ML-KEM
-#   by hand        apply creates or updates the container group mvhd-tls-proxy
+#                  a name that DNS has moved to the proxy no longer gets ML-KEM,
+#                  refuses a client with only P-384, accepts X25519 or P-256 on
+#                  their own, or has a certificate with under 14 days left.
+#                  07:23 UTC, after the hub's start at 07:17 Berlin (ADR-058).
+#   by hand        live runs that same check now, with no Azure sign-in.
+#                  apply creates or updates the container group mvhd-tls-proxy
 #                  and prints the DNS records; it moves no name. check only
-#                  reports. Runs as the CI identity, like eudi-verifier.yml.
+#                  reports. Both run as the CI identity, like eudi-verifier.yml.
 #
 # Runbook: docs/knowledge/runbooks/tls-proxy.md
 
@@ -23,9 +27,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "apply creates or updates the proxy; check only reports"
+        description: "live checks the public names; apply creates or updates the proxy; check only reports"
         type: choice
-        options: [check, apply]
+        options: [check, apply, live]
         default: check
 
 permissions:
@@ -46,7 +50,7 @@ jobs:
 
   live:
     name: The live names
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || inputs.mode == 'live'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -56,7 +60,7 @@ jobs:
 
   azure:
     name: Azure (${{ inputs.mode }})
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode != 'live'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

@@ -313,6 +313,13 @@ export interface ApplicationClock {
   completeBy: string | null;
   daysToComplete: number | null;
   extended: boolean;
+  /**
+   * The four weeks to complete the application passed and the applicant has
+   * not completed it. HealthData@EU Release 9: this is "no response", not a
+   * withdrawal; the application stays open and the clock stays stopped
+   * until the applicant completes it or the access body decides.
+   */
+  noResponse: boolean;
 }
 
 /**
@@ -337,6 +344,7 @@ export function applicationClock(
     completeBy: null,
     daysToComplete: null,
     extended,
+    noResponse: false,
   };
   if (submitted === null) return none;
 
@@ -351,6 +359,7 @@ export function applicationClock(
       clockState: "paused",
       completeBy: new Date(by).toISOString(),
       daysToComplete: Math.ceil((by - now) / 86_400_000),
+      noResponse: by < now,
     };
   }
 

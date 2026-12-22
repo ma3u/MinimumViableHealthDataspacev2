@@ -220,7 +220,9 @@
       "validUntil": null,
       "decisionJustification": null,
       "decisionDue": "2026-12-01T09:00:00Z",
-      "daysToDecision": 75
+      "daysToDecision": 75,
+      "assessmentFeeEur": 1500,
+      "assessmentFeeAnnouncedAt": "2026-09-02T10:00:00Z"
     },
     {
       "consumerId": "did:web:riverside.example:participant",

@@ -1,0 +1,674 @@
+{
+  "resourceType": "Bundle",
+  "meta": {
+    "profile": [
+      "http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps"
+    ]
+  },
+  "identifier": {
+    "system": "urn:ietf:rfc:3986",
+    "value": "urn:uuid:d535cee5-318e-8521-b4ad-76ff58741b6d"
+  },
+  "type": "document",
+  "timestamp": "2026-11-20T09:00:00Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:7e8edc52-7cac-8f77-8cc4-d433473c93b2",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "7e8edc52-7cac-8f77-8cc4-d433473c93b2",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps"
+          ]
+        },
+        "identifier": {
+          "system": "https://ehds.mabu.red/fhir/sid/patient-summary",
+          "value": "P1"
+        },
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "60591-5",
+              "display": "Patient summary Document"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "date": "2026-11-20T09:00:00Z",
+        "author": [
+          {
+            "reference": "urn:uuid:b57b1d56-6938-8042-a23d-3d8d7dd39c5f",
+            "display": "EHDS Integration Hub (demo)"
+          }
+        ],
+        "title": "Patient Summary",
+        "custodian": {
+          "reference": "urn:uuid:b57b1d56-6938-8042-a23d-3d8d7dd39c5f",
+          "display": "EHDS Integration Hub (demo)"
+        },
+        "section": [
+          {
+            "title": "Problem list",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11450-4",
+                  "display": "Problem list - Reported"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Asthma, since 2009-02-27</li><li>Chronic sinusitis, since 2013-09-14</li><li>Hypertension, since 2015-11-02</li><li>Obesity (BMI 31.2), since 2017-06-20</li><li>Diabetes mellitus type 2, since 2018-04-10</li><li>Stress (finding), since 2020-01-15</li><li>Respiratory distress, since 2021-03-08</li></ul></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:98d4bb60-8315-8ae0-840e-09fd5f60c7cd"
+              },
+              {
+                "reference": "urn:uuid:2cd9673c-8f0d-8f4f-99af-495593857c36"
+              },
+              {
+                "reference": "urn:uuid:11575f39-40fb-8b7c-a43a-6cff9f86673a"
+              },
+              {
+                "reference": "urn:uuid:51a8716d-8ed6-8140-bdb3-3e60a09675dd"
+              },
+              {
+                "reference": "urn:uuid:2d8e5663-8624-8e90-80c2-dc1954332733"
+              },
+              {
+                "reference": "urn:uuid:d79bf1f2-011b-8e70-bcb2-646b56e86117"
+              },
+              {
+                "reference": "urn:uuid:69d6da22-03d1-8cb7-a091-9cc2d977c6f6"
+              }
+            ]
+          },
+          {
+            "title": "Allergies and intolerances",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48765-2",
+                  "display": "Allergies and adverse reactions Document"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record holds no information on allergies or intolerances; that is not a statement that there are none.</p></div>"
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "unavailable",
+                  "display": "Unavailable"
+                }
+              ]
+            }
+          },
+          {
+            "title": "Medication summary",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "10160-0",
+                  "display": "History of Medication use Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>No medication is recorded in this record.</p></div>"
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "unavailable",
+                  "display": "Unavailable"
+                }
+              ]
+            }
+          },
+          {
+            "title": "Immunizations",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11369-6",
+                  "display": "History of Immunization Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>No immunization is recorded in this record.</p></div>"
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "unavailable",
+                  "display": "Unavailable"
+                }
+              ]
+            }
+          },
+          {
+            "title": "History of procedures",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "47519-4",
+                  "display": "History of Procedures Document"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>No procedure is recorded in this record.</p></div>"
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "unavailable",
+                  "display": "Unavailable"
+                }
+              ]
+            }
+          },
+          {
+            "title": "Medical devices",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "46264-8",
+                  "display": "History of medical device use"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record holds no information on medical devices; that is not a statement that there are none.</p></div>"
+            },
+            "emptyReason": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                  "code": "unavailable",
+                  "display": "Unavailable"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "9fcadfa3-8101-830a-b36f-0c0f274143d4",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/patient-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/patient-record",
+            "value": "P1"
+          }
+        ],
+        "name": [
+          {
+            "text": "Maria Schmidt"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1979-03-15"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b57b1d56-6938-8042-a23d-3d8d7dd39c5f",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "b57b1d56-6938-8042-a23d-3d8d7dd39c5f",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/organization-obl-eu-eps"
+          ]
+        },
+        "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:98d4bb60-8315-8ae0-840e-09fd5f60c7cd",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "98d4bb60-8315-8ae0-840e-09fd5f60c7cd",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-f6677733-347f-535c-85ec-b4c0bf924d8f"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "195967001",
+              "display": "Asthma"
+            }
+          ],
+          "text": "Asthma"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "onsetDateTime": "2009-02-27",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:2cd9673c-8f0d-8f4f-99af-495593857c36",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "2cd9673c-8f0d-8f4f-99af-495593857c36",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-fddd3954-d5ab-595d-ac0a-5ed341031a13"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "40055000",
+              "display": "Chronic sinusitis"
+            }
+          ],
+          "text": "Chronic sinusitis"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "onsetDateTime": "2013-09-14",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:11575f39-40fb-8b7c-a43a-6cff9f86673a",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "11575f39-40fb-8b7c-a43a-6cff9f86673a",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-1022b8f2-814b-5172-93a7-948fb4d086e8"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "38341003",
+              "display": "Hypertension"
+            }
+          ],
+          "text": "Hypertension"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "onsetDateTime": "2015-11-02",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:51a8716d-8ed6-8140-bdb3-3e60a09675dd",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "51a8716d-8ed6-8140-bdb3-3e60a09675dd",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-76414bcc-bfc4-587a-83df-3d4067ef454d"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "414916001",
+              "display": "Obesity (BMI 31.2)"
+            }
+          ],
+          "text": "Obesity (BMI 31.2)"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "onsetDateTime": "2017-06-20",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:2d8e5663-8624-8e90-80c2-dc1954332733",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "2d8e5663-8624-8e90-80c2-dc1954332733",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-795d6c71-8a22-5088-9105-74e99ceaea9f"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "44054006",
+              "display": "Diabetes mellitus type 2"
+            }
+          ],
+          "text": "Diabetes mellitus type 2"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "onsetDateTime": "2018-04-10",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:d79bf1f2-011b-8e70-bcb2-646b56e86117",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "d79bf1f2-011b-8e70-bcb2-646b56e86117",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-617d2f1c-7d43-545d-a029-8d60ba9753af"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "73595000",
+              "display": "Stress (finding)"
+            }
+          ],
+          "text": "Stress (finding)"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "onsetDateTime": "2020-01-15",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:69d6da22-03d1-8cb7-a091-9cc2d977c6f6",
+      "resource": {
+        "resourceType": "Condition",
+        "id": "69d6da22-03d1-8cb7-a091-9cc2d977c6f6",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-5791340e-d291-56ee-ad9e-a76881a3b850"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "problem-list-item",
+                "display": "Problem List Item"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "271825005",
+              "display": "Respiratory distress"
+            }
+          ],
+          "text": "Respiratory distress"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "onsetDateTime": "2021-03-08",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

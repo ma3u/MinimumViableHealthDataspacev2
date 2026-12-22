@@ -152,4 +152,96 @@ describe("POST /api/compliance/applications/clock", () => {
     );
     expect(res.status).toBe(404);
   });
+
+  describe("the assessment fee before assessing (Art. 62, Release 9)", () => {
+    it("announces the reduced fee for the applicant's category", async () => {
+      mockRunQuery
+        .mockResolvedValueOnce([{ ...PENDING, applicantCategory: "ACADEMIC" }])
+        .mockResolvedValueOnce([]);
+      const res = await POST(post({ applicationId: "app-1", action: "fee" }));
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.assessmentFeeEur).toBe(750);
+      // The clock does not move.
+      expect(body.clockState).toBe("running");
+      const write = mockRunQuery.mock.calls[1][0] as string;
+      expect(write).toContain("app.assessmentFeeAnnouncedAt");
+      expect(write).not.toContain("app.status");
+    });
+
+    it("takes the amount the access body sets", async () => {
+      mockRunQuery.mockResolvedValueOnce([PENDING]).mockResolvedValueOnce([]);
+      const res = await POST(
+        post({ applicationId: "app-1", action: "FEE", feeEur: 900 }),
+      );
+      expect((await res.json()).assessmentFeeEur).toBe(900);
+    });
+
+    it("refuses a negative amount and a second announcement", async () => {
+      mockRunQuery.mockResolvedValueOnce([PENDING]);
+      const bad = await POST(
+        post({ applicationId: "app-1", action: "FEE", feeEur: -5 }),
+      );
+      expect(bad.status).toBe(400);
+      mockRunQuery.mockResolvedValueOnce([
+        { ...PENDING, assessmentFeeAnnouncedAt: "2026-09-02T09:00:00Z" },
+      ]);
+      const again = await POST(post({ applicationId: "app-1", action: "FEE" }));
+      expect(again.status).toBe(409);
+    });
+  });
+
+  describe("no response instead of withdrawal (Art. 68(4), Release 9)", () => {
+    const LAPSED = {
+      ...PENDING,
+      status: "INCOMPLETE",
+      incompleteNoticeAt: "2026-09-15T09:00:00Z",
+      completeBy: "2026-10-13T09:00:00Z",
+    };
+
+    it("records no response and keeps the application open", async () => {
+      mockRunQuery.mockResolvedValueOnce([LAPSED]).mockResolvedValueOnce([]);
+      const res = await POST(
+        post({ applicationId: "app-1", action: "NO_RESPONSE" }),
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.status).toBe("INCOMPLETE");
+      expect(body.noResponse).toBe(true);
+      const write = mockRunQuery.mock.calls[1][0] as string;
+      expect(write).toContain("app.noResponseAt");
+      expect(write).not.toMatch(/WITHDRAWN|app\.status/);
+    });
+
+    it("refuses while the four weeks are still running", async () => {
+      mockRunQuery.mockResolvedValueOnce([
+        {
+          ...LAPSED,
+          completeBy: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        },
+      ]);
+      const res = await POST(
+        post({ applicationId: "app-1", action: "NO_RESPONSE" }),
+      );
+      expect(res.status).toBe(409);
+    });
+
+    it("refuses on an application that was never incomplete", async () => {
+      mockRunQuery.mockResolvedValueOnce([PENDING]);
+      const res = await POST(
+        post({ applicationId: "app-1", action: "NO_RESPONSE" }),
+      );
+      expect(res.status).toBe(409);
+    });
+
+    it("records it once", async () => {
+      mockRunQuery.mockResolvedValueOnce([
+        { ...LAPSED, noResponseAt: "2026-10-20T09:00:00Z" },
+      ]);
+      const res = await POST(
+        post({ applicationId: "app-1", action: "NO_RESPONSE" }),
+      );
+      expect(res.status).toBe(409);
+    });
+  });
 });

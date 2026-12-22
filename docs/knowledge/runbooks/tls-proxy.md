@@ -10,9 +10,11 @@ timestamp: 2026-12-22T00:00:00Z
 Why it exists: [ADR-115](../../ADRs/ADR-115-the-public-names-end-at-our-own-tls-proxy.md).
 How it works: [handbook](../../developer/post-quantum-cryptography.md#the-tls-proxy).
 
-**State on 2026-12-22:** not deployed, no name moved. The steps below have not
-been run on Azure yet; what has been tested is the proxy itself, locally and
-against the live hub.
+**State on 2026-12-22:** deployed, and all four names point at it:
+`grafana.ehds` since 10:18, `verifier.ehds` since 13:58, `auth.ehds` since
+14:02 and `ehds` since 15:23, each with TTL 300 (#1465). The check below runs
+every Monday at 07:23 UTC in `.github/workflows/tls-proxy.yml`, and by hand
+with `gh workflow run tls-proxy.yml -f mode=live`.
 
 ## First deploy
 

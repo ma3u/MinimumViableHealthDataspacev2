@@ -65,6 +65,9 @@ interface Application extends ApplicationItems, ApplicationClock {
   extensionReason: string | null;
   incompleteNoticeAt: string | null;
   incompleteReason: string | null;
+  noResponseAt?: string | null;
+  assessmentFeeEur?: number | null;
+  assessmentFeeAnnouncedAt?: string | null;
   permitId: string | null;
   decision: string | null;
   decidedAt: string | null;
@@ -145,11 +148,13 @@ function StatusBadge({ app }: { app: Application }) {
         ? "refused"
         : d === "REVOKED"
           ? "permit revoked"
-          : app.clockState === "paused"
-            ? "incomplete, please complete"
-            : app.clockState === "extended"
-              ? "under decision, extended"
-              : "under decision";
+          : app.clockState === "paused" && app.noResponse
+            ? "no response, please complete"
+            : app.clockState === "paused"
+              ? "incomplete, please complete"
+              : app.clockState === "extended"
+                ? "under decision, extended"
+                : "under decision";
   const cls =
     d === "APPROVED"
       ? "bg-(--badge-active-bg) text-(--badge-active-text) border-(--badge-active-border)"
@@ -740,7 +745,11 @@ function ApplicationCard({
   const [received, setReceived] = useState<string | null>(null);
   const c = app.completeness;
   const days = (n: number | null | undefined) =>
-    typeof n === "number" ? ` (${t("{days} days", { days: n })})` : "";
+    typeof n !== "number"
+      ? ""
+      : n < 0
+        ? ` (${t("{n} days late", { n: -n })})`
+        : ` (${t("{days} days", { days: n })})`;
   return (
     <article
       className="rounded-lg border border-(--border) bg-(--surface) p-4 text-sm"
@@ -831,6 +840,35 @@ function ApplicationCard({
                       vars,
                     );
               })()}
+            </dd>
+          </div>
+        )}
+        {app.clockState === "paused" && app.noResponse && (
+          <div className="md:col-span-2" data-testid="application-no-response">
+            <dt className="inline text-(--text-secondary)">
+              {t("No response")}{" "}
+            </dt>
+            <dd className="inline">
+              {t(
+                "The four weeks ended {date} without the missing items. The application is not withdrawn: complete it, and the three months run again.",
+                { date: shortDate(app.completeBy) },
+              )}
+            </dd>
+          </div>
+        )}
+        {app.assessmentFeeAnnouncedAt && (
+          <div
+            className="md:col-span-2"
+            data-testid="application-assessment-fee"
+          >
+            <dt className="inline text-(--text-secondary)">
+              {t("Assessment fee, Art. 62")}{" "}
+            </dt>
+            <dd className="inline">
+              {t("{amount} EUR, announced by the access body on {date}", {
+                amount: (app.assessmentFeeEur ?? 0).toLocaleString("en-GB"),
+                date: shortDate(app.assessmentFeeAnnouncedAt),
+              })}
             </dd>
           </div>
         )}
