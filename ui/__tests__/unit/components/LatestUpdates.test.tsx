@@ -73,17 +73,25 @@ describe("the latest updates", () => {
     );
   });
 
-  it("leads with the TEHDAS2 results, the roadmap epics and the Simpl hackathon", () => {
-    const titles = LATEST_UPDATES.slice(0, 3).map((u) => u.title);
-    expect(titles).toEqual([
-      "The TEHDAS2 results, checked against the hub",
-      "The roadmap to 2031, epic by epic",
-      "A challenge for the Simpl hackathon",
+  it("leads with the December news, and keeps the Eclipse proposal honest", () => {
+    const titles = LATEST_UPDATES.map((u) => u.title);
+    expect(titles.slice(0, 5)).toEqual([
+      "After the NSA warning: our own TLS proxy with ML-KEM",
+      "Eclipse Dataspace Components 1.0.0, the final release, under load",
+      "Five findings for HL7 from our FHIR to OMOP test",
+      "Klarbefund on iPhone, Mac, Windows and Android",
+      "On the way to the Eclipse Foundation",
     ]);
-    const labels = LATEST_UPDATES.slice(0, 3).flatMap((u) =>
-      u.links.map((l) => l.label),
+    // Not published on projects.eclipse.org yet (#1389).
+    const eclipse = LATEST_UPDATES.find((u) => u.title.includes("Foundation"));
+    expect(eclipse?.text).toMatch(/not published or accepted yet/);
+    expect(titles).toEqual(
+      expect.arrayContaining([
+        "The TEHDAS2 results, checked against the hub",
+        "The roadmap to 2031, epic by epic",
+        "A challenge for the Simpl hackathon",
+      ]),
     );
-    expect(labels).toEqual(expect.arrayContaining(["#990", "#960"]));
   });
 
   it("links every entry to its pull request, issue or decision", () => {

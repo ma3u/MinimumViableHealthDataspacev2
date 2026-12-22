@@ -1,9 +1,9 @@
-# ADR-115: openEHR is an optional source, through EHRbase, openFHIR and Eos
+# ADR-116: openEHR is an optional source, through EHRbase, openFHIR and Eos
 
 Date: 2026-12-22
 
 **Status:** Accepted (2026-12-22, by the maintainer: "Accept it")
-**Tracks:** [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386) step A0 (the step first named ADR-109, which another decision has taken since), from Discussion [#1385](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1385)
+**Tracks:** [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386) step A0 (first named ADR-109, then ADR-115, both taken by other decisions since), from Discussion [#1385](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1385)
 **Relates to:** [ADR-053](ADR-053-everything-stops-off-hours.md) (off hours), [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md) (Art. 71 opt-out), [ADR-097](ADR-097-matchbox-runs-on-azure-with-its-packages-baked-in.md) (Matchbox validates EEHRxF), [ADR-098](ADR-098-omop-rows-are-keyed-by-their-cdm-id.md) and [ADR-112](ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md) (OMOP keys), [ADR-103](ADR-103-code-mappings-are-versioned-nodes-in-l5.md) (code mappings), [ADR-104](ADR-104-who-produced-a-record-is-a-node-in-l3.md) (provenance)
 
 ## Context

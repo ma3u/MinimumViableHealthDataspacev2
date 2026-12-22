@@ -50,6 +50,7 @@ frontmatter. Spec:
 [eudi-wallet-backend-local](runbooks/eudi-wallet-backend-local.md) ·
 [eudi-wallet-ios-local](runbooks/eudi-wallet-ios-local.md) ·
 [eudi-verifier-self-hosted](runbooks/eudi-verifier-self-hosted.md) ·
+[tls-proxy](runbooks/tls-proxy.md) (not deployed yet) ·
 [cost-efficient-logging](runbooks/cost-efficient-logging.md) ·
 [klarbefund-connect](runbooks/klarbefund-connect.md) ·
 [live-demo-off-hours](runbooks/live-demo-off-hours.md) ·
