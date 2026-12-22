@@ -268,18 +268,29 @@ times are rounded up to those points: both one-worker runs at 0.5 vCPU have a
 k6 median of 19.3 s, the two-worker run 11.7 s. The table above uses the
 connector's callback events instead, which the audit trail records for every
 state of a negotiation (`/audit/chains/dsp/negotiation-timings`, which
-Grafana's EDC dashboard reads). The trail stamps an event when it records it,
-not when the connector sent it, and under load it records late. Each callback
-is a hash-chain append of about 130 ms
+Grafana's EDC dashboard reads). Each record keeps the time at which the
+connector reported the event (`edcEventAt`, the `at` of EDC's event envelope,
+[ADR-111](../ADRs/ADR-111-fewer-hops-per-negotiation-on-azure.md)), and the
+timings are taken from it, so they are the connector's own times, to the
+millisecond.
+
+Under load the trail records late, which changes which records a reading
+finds, not their times. Each callback is a hash-chain append of about 130 ms
 ([`dsp-audit.ts`](../../services/neo4j-proxy/src/routes/dsp-audit.ts)); in the
 1 vCPU, two-worker run the proxy took at most about 650 a minute, with one
 replica or two, and it was still receiving that run's callbacks three minutes
-after the run ended. Times under load can be stretched by that. Their order
-holds: the runs with the most callbacks came out fastest.
+after the run ended. A reading selects records by when they were written, so
+one made right after a run, or with a `to` at its end, leaves the last
+negotiations open or out. Read a few minutes later, with a `to` a few minutes
+past the end, the finalized counts were k6's agreed counts (two more in
+`1336`).
 
-The negotiate page's live state comes from the same callbacks: the proxy
-publishes a state only after its append. Under load the page shows an
-agreement as late as the trail records it, minutes after the connector agreed.
+The negotiate page does not wait for the trail. It asks for the negotiation
+every 3 s for two minutes, and the live stream, which the proxy publishes after
+the append, only makes it ask sooner
+([`page.tsx`](../../ui/src/app/negotiate/page.tsx)). Under load the stream comes
+late, so the page shows an agreement at its next poll rather than the moment it
+happens.
 
 ### 2. Neo4j at 2 vCPU
 
@@ -374,11 +385,10 @@ the work safely needs its own test on compose first.
   time. Using a valid agreement the researcher already holds for the same
   offer would make a repeated request immediate.
 - **The callback path.** Appending callbacks in batches, or publishing the
-  live state before the append, keeps the audit trail and the negotiate page
-  up with the connector under load
+  live state before the append, lets the proxy keep up with the connector
+  under load: the trail is complete right after a run, and the negotiate page
+  shows an agreement when it happens rather than at its next 3 s poll
   ([how the times were measured](#how-the-agreement-times-were-measured)).
-- **k6's agreement time.** Shorter poll steps, or the page's live stream,
-  would end the rounding.
 - **`/api/tasks`.** It asks the management API twice per participant on every
   call; one query over all participants, or a short cache, takes that load off
   the control plane.
@@ -434,5 +444,6 @@ is, refuses an older one (`AADSTS70043`).
 
 The connector's agreement times of a run are on Grafana's EDC dashboard, from
 the proxy's `/audit/chains/dsp/negotiation-timings?from=<epoch ms>&to=<epoch ms>`.
-After a run under load, give the trail a few minutes to record the last
-callbacks before reading them.
+After a run under load, read them a few minutes later, with a `to` a few
+minutes past the run's end: the trail selects records by when it wrote them,
+and it writes a busy run's last callbacks minutes late.
