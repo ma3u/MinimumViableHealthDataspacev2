@@ -112,7 +112,26 @@ code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: ehds.mabu.red' "http://
 if [ "$code" = 308 ]; then ok "plain HTTP redirects to HTTPS"
 else bad "plain HTTP answers ${code}, wanted 308"; fi
 
+# Caddy sends an HTTPS upstream its own name in Host unless told otherwise. The
+# apps need the public one: without it Grafana redirects to itself for good.
+if [ -n "$IMAGE" ]; then
+  config="$(docker run --rm -e ACA_DOMAIN -e TLS_PROXY_GLOBAL "$IMAGE" \
+    caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile 2>/dev/null)"
+else config="$("$CADDY" adapt --config "$HERE/Caddyfile" --adapter caddyfile 2>/dev/null)"; fi
+count() { { grep -o "$1" <<<"$config" || true; } | wc -l | tr -d ' '; }
+proxied="$(count '"handler":"reverse_proxy"')"
+named="$(count '"Host":\["{http.request.host}"\]')"
+if [ "$proxied" = 4 ] && [ "$named" = 4 ]; then ok "all four apps get the public name in Host"
+else bad "${named} of ${proxied} apps get the public name in Host, wanted 4 of 4"; fi
+
 if [ "${1:-}" = "--live" ]; then
+  # The app itself at the ingress, also for a name that has moved to the proxy.
+  app() {
+    case "$1" in
+      ehds.*) echo mvhd-ui ;; auth.*) echo mvhd-keycloak ;;
+      verifier.*) echo mvhd-eudi-verifier ;; grafana.*) echo mvhd-observability ;;
+    esac
+  }
   through() {
     local host="$1" path="$2"
     curl -sk -m 30 -o /dev/null -w '%{http_code} %{redirect_url}' \
@@ -121,9 +140,10 @@ if [ "${1:-}" = "--live" ]; then
   for hp in ehds.mabu.red/ ehds.mabu.red/patient ehds.mabu.red/api/auth/providers \
     auth.ehds.mabu.red/realms/edcv/.well-known/openid-configuration \
     auth.ehds.mabu.red/admin/master/console/ verifier.ehds.mabu.red/healthz \
-    grafana.ehds.mabu.red/api/health; do
+    grafana.ehds.mabu.red/api/health grafana.ehds.mabu.red/ grafana.ehds.mabu.red/login; do
     host="${hp%%/*}" path="/${hp#*/}"
-    direct="$(curl -s -m 30 -o /dev/null -w '%{http_code} %{redirect_url}' "https://${host}${path}")"
+    direct="$(curl -s -m 30 -o /dev/null -w '%{http_code} %{redirect_url}' \
+      --connect-to "${host}:443:$(app "$host").${ACA_DOMAIN}:443" "https://${host}${path}")"
     proxied="$(through "$host" "$path")"
     if [ "$direct" = "$proxied" ]; then ok "https://${hp}: ${proxied}"
     else bad "https://${hp}: ${proxied} through the proxy, ${direct} direct"; fi

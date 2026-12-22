@@ -22,7 +22,7 @@ against the live hub.
    gh workflow run tls-proxy.yml -f mode=apply
    ```
 
-   The run ends with the DNS records for step 3 and the ones that undo it.
+   The run ends with the DNS records for step 4 and the ones that undo it.
 
 2. Look at it before any name moves:
 
@@ -41,7 +41,14 @@ against the live hub.
    Do not try HTTPS yet. The proxy would order a certificate, Let's Encrypt
    would not find it in DNS, and five failed orders an hour block the name.
 
-3. Move the names at the DNS provider of `mabu.red`. The day before, set the
+3. Compare what each app answers through the proxy with what it answers at the
+   ingress. This runs the same configuration on your machine:
+
+   ```bash
+   OPENSSL=/opt/homebrew/bin/openssl CADDY=$(which caddy) services/tls-proxy/test.sh --live
+   ```
+
+4. Move the names at the DNS provider of `mabu.red`. The day before, set the
    TTL of the four CNAME records to 300 seconds. Move `ehds` only once
    the UI on Azure counts calls through the proxy without an address (ADR-115,
    `clientAddress()`); before that, all visitors share 5 new accounts an hour.
@@ -49,7 +56,7 @@ against the live hub.
    then `verifier.ehds`, `auth.ehds`, and `ehds` last. Leave the `asuid.*` TXT
    records.
 
-4. After each name, wait for the TTL, open the name once in a browser, and
+5. After each name, wait for the TTL, open the name once in a browser, and
    check from outside:
 
    ```bash
@@ -59,7 +66,7 @@ against the live hub.
    `ok` means ML-KEM, a P-384 key, and X25519 on its own refused. The first
    request to a name takes some seconds longer: the certificate is ordered then.
 
-5. Check by hand, once per name:
+6. Check by hand, once per name:
 
    | Name            | Check                                                                                                                                                        |
    | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -69,7 +76,7 @@ against the live hub.
    | `ehds`          | the start page, a page behind the sign-in, the negotiate page (its events must stream)                                                                       |
    | `ehds`          | a request for a challenge (`POST /api/app-accounts/challenge`) more than 10 times a minute still answers 200: through the proxy only the limit in all counts |
 
-6. In relate-hackathon-team, set the hosts to required in
+7. In relate-hackathon-team, set the hosts to required in
    `scripts/pq_tls_check.sh`, and tick phase 1 in
    [#1465](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465).
 
@@ -95,6 +102,7 @@ Delete the container group last, when no name points at it.
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | All four names are away                   | The container group restarts or is stopped. `az container logs -g rg-mvhd-dev -n mvhd-tls-proxy`                                           |
 | One name, "certificate" error             | DNS does not point at the proxy everywhere yet, or a CAA record forbids Let's Encrypt                                                      |
+| A name redirects to itself without end    | The app gets the wrong name in `Host`. `header_up Host {host}` must be in the Caddyfile (Grafana, 2026-12-22)                              |
 | `502`                                     | The app behind the name does not answer. The same address under `*.azurecontainerapps.io` tells which                                      |
 | `handshake failure` for one client        | It offers neither ML-KEM nor P-384. Update the client; do not add X25519 back                                                              |
 | Certificates are ordered at every restart | The share `tls-proxy-data` is not mounted. Let's Encrypt gives out [5 a week](https://letsencrypt.org/docs/rate-limits/) for the same name |
