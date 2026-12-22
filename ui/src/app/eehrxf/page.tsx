@@ -175,7 +175,7 @@ const CHECK_LINKS = [
   },
   {
     label: "FHIR writer (Swift)",
-    href: `${BLOB}/clients/ios/Sources/Shared/FhirBundle.swift`,
+    href: "https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/FhirBundle.swift",
   },
   {
     label: "Synthea sample",

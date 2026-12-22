@@ -13,12 +13,12 @@ skinparam rectangle {
 rectangle "Developer workstation" as WS #C9E7B7 {
   Technology_Process(dev, "Local development\nnpm run dev, docker compose")
   Technology_Process(hooks, "pre-commit\nPrettier, ESLint, tsc, shellcheck,\nthe docs and content checks")
-  Technology_Process(push, "pre-push\nVitest, npm audit, CodeQL for Swift")
+  Technology_Process(push, "pre-push\nVitest, npm audit")
 }
 rectangle "Pull request" as PR #D9F0CB {
   Technology_Process(gate, "PR Gate\nhooks on the diff, API spec drift,\nBruno coverage, knip, gitleaks")
   Technology_Process(test, "test.yml\nunit tests, E2E,\nSBOM, Trivy, Kubescape")
-  Technology_Process(cql, "CodeQL\nTypeScript; Swift when\nclients/ios changes")
+  Technology_Process(cql, "CodeQL\nTypeScript, Python,\nworkflows")
   Technology_Process(sec, "security-scan.yml\nsource and image CVEs")
   Technology_Process(comp, "compliance.yml\nDSP TCK, DCP, EHDS, Bruno")
 }

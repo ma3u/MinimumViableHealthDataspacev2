@@ -29,7 +29,7 @@ bij betrokken was. Hoe ze worden gemaakt, staat aan het
 | Verkrijgbaar via | [Openbare TestFlight-bèta](https://testflight.apple.com/join/ssADSXX6), 200 plaatsen                                          |
 | Website          | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund voor iPhone en Mac op één pagina (Engelstalig)                |
 | Talen            | Engels en Duits, volgens de taal van de telefoon                                                                              |
-| Broncode         | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                                                          |
+| Broncode         | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                               |
 | Privacy          | [Privacybeleid](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                                |
 | Geen             | medisch hulpmiddel: de app legt uit wat een meting is en beoordeelt nooit een waarde ([zie hieronder](#not-a-medical-device)) |
 

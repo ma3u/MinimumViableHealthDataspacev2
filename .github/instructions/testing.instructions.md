@@ -80,7 +80,7 @@ npx playwright test --project=chromium
   `continue-on-error: true`, so a failure does **not** block the Pages deploy —
   read the logs, don't trust a green badge alone.
 
-## iOS (clients/ios)
+## iOS (apps/ios in ma3u/relate-hackathon-team)
 
 `swift test` for units; `Scripts/run-ui-tests.sh` for XCUITest. Every UI test
 launches with `-MBDemoSeed` (two fictional in-memory reports) and `-MBShot <screen>`

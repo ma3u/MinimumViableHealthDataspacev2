@@ -102,8 +102,8 @@ penetration test and not a certification.
   [`docs/security/bsi-c5-gap-analysis.md`](docs/security/bsi-c5-gap-analysis.md).
 - What an operator would have to add:
   [`docs/security/operational-guideline.md`](docs/security/operational-guideline.md).
-- In CI: CodeQL for TypeScript and Swift ([`codeql.yml`](.github/workflows/codeql.yml),
-  [`codeql-swift.yml`](.github/workflows/codeql-swift.yml)), SBOM and CVE scans of the
+- In CI: CodeQL ([`codeql.yml`](.github/workflows/codeql.yml); for the iPhone app
+  [`codeql-swift.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml) in its own repository), SBOM and CVE scans of the
   sources and images ([`security-scan.yml`](.github/workflows/security-scan.yml)),
   gitleaks in pre-commit, the PR Gate and the nightly run, and an npm audit gate; the
   bills of materials are in [`docs/sbom/`](docs/sbom/).

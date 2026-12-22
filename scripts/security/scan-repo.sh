@@ -13,7 +13,7 @@
 # (trivy), secrets in the tree and in recent history (gitleaks), the local
 # Semgrep rules, Dockerfile lint (hadolint), shell lint (shellcheck) and
 # npm audit over each lockfile. CI runs the same scanners in
-# .github/workflows/security-scan.yml, codeql.yml, codeql-swift.yml and the
+# .github/workflows/security-scan.yml, codeql.yml and the
 # PR Gate; this script is for producing the same numbers on demand, for
 # instance for docs/security/security-test-report-*.md.
 #

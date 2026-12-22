@@ -211,7 +211,7 @@ rules apply to it (in Germany § 65a SGB V), and the design needs a legal review
 - **In Klarbefund:** connect the app (Connect to EHDS), open Bonus programs,
   join, read the result, send, withdraw. Exercise minutes reach the record
   once "Send my device trends" is on. Without a phone,
-  `cd clients/ios && Scripts/run-ui-tests.sh BonusProgrammesUITests` runs the
+  `cd apps/ios && Scripts/run-ui-tests.sh BonusProgrammesUITests` runs the
   same steps against the demo hub (`-MBDemoSeed`, `-MBShot programmes`), and
   `swift test --filter BonusProgrammes` pins how the app reads the answers,
   the 403 after a withdrawal among them.

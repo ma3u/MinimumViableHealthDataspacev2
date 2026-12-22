@@ -454,10 +454,7 @@ export const GOLDEN_KIND_REPORTS: {
 ];
 
 const kindTarget = (name: string) =>
-  resolve(
-    HERE,
-    `../__tests__/fixtures/fhir-golden-bundle-${name}.json`,
-  );
+  resolve(HERE, `../__tests__/fixtures/fhir-golden-bundle-${name}.json`);
 
 export const GOLDEN_HOLTER_TARGET = resolve(
   HERE,

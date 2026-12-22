@@ -15,20 +15,20 @@ un Mac la evidencia de [`evidence.md`](evidence.md) y
 
 ## Requisitos previos
 
-| Qué                                                                                     | Por qué                                                                                  | Comprobación                         |
-| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------ |
+| Qué                                                                                     | Por qué                                                                                                                                 | Comprobación                         |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | macOS 26                                                                                | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) declara `.macOS("26.0")`              | `sw_vers -productVersion`            |
-| [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes), seleccionado | La cadena de herramientas de Swift 6 y el SDK de macOS 26 con Vision                     | `xcode-select -p`, `swift --version` |
+| [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes), seleccionado | La cadena de herramientas de Swift 6 y el SDK de macOS 26 con Vision                                                                    | `xcode-select -p`, `swift --version` |
 | [XcodeGen](https://github.com/yonaskolb/XcodeGen) (solo la aplicación)                  | genera `MeinBefund.xcodeproj` a partir de [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) | `brew install xcodegen`              |
-| [CodeQL](https://docs.github.com/en/code-security/codeql-cli) (opcional)                | el análisis estático que ejecutan el hook de pre-push y la CI                            | `brew install --cask codeql`         |
+| [CodeQL](https://docs.github.com/en/code-security/codeql-cli) (opcional)                | el análisis estático que ejecutan el hook de pre-push y la CI                                                                           | `brew install --cask codeql`         |
 
-Nada más: el paquete no tiene dependencias de terceros, así que no hay nada
-que resolver ni que descargar.
+Un paquete de terceros: `HealthGraph` incorpora [Relate](https://github.com/relatedb/relate),
+que Xcode descarga una vez para la aplicación. Los comandos siguientes no necesitan ninguno de los dos.
 
 ## 1. Compilar y probar
 
 ```bash
-git switch main && git pull --ff-only     # the published state; clone the repository first if you have none
+git switch main && git pull --ff-only     # in a checkout of ma3u/relate-hackathon-team
 cd apps/ios
 
 swift build                       # Shared, ScanReplay, LabFile, AnalyteParity
@@ -78,42 +78,10 @@ xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-tes
 
 Los scripts son [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) y [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); la autoprueba se describe en la [guía para desarrolladores](developer-guide.md#the-self-test) y en [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
 
-## 4. Incorporar la suite de Swift a la CI
+## 4. La suite de Swift en la CI
 
-Hoy la CI solo compila el target `Shared` (`ios-analyte-parity` en
-[`.github/workflows/test.yml`](../../.github/workflows/test.yml)); nunca ejecuta `swift test`. Añada este job
-después de `ios-analyte-parity` y súbalo con una cuenta autorizada a
-modificar workflows:
-
-```yaml
-ios-unit-tests:
-  name: iOS Unit Tests + Accuracy Benchmark (Swift)
-  runs-on: macos-26
-  defaults:
-    run:
-      working-directory: ./apps/ios
-  steps:
-    - uses: actions/checkout@v7
-    - name: Swift version
-      run: swift --version
-    - name: Run unit tests
-      env:
-        KLARBEFUND_BENCHMARK_OUT: ${{ runner.temp }}/klarbefund-accuracy-benchmark.json
-      run: swift test
-    - name: Upload accuracy benchmark
-      if: always()
-      uses: actions/upload-artifact@v7
-      with:
-        name: klarbefund-accuracy-benchmark
-        path: ${{ runner.temp }}/klarbefund-accuracy-benchmark.json
-        if-no-files-found: warn
-```
-
-`macos-26` es el [runner de macOS 26 alojado por GitHub](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md), cuyo Xcode predeterminado es la versión 26.6 a 2026-11-07; las dos actions son [`actions/checkout` v7](https://github.com/actions/checkout/releases/tag/v7.0.0) y [`actions/upload-artifact` v7](https://github.com/actions/upload-artifact/releases/tag/v7.0.0).
-
-El JSON del benchmark pasa entonces a ser un artefacto descargable de cada
-ejecución que afecte a [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios), que es la forma reproducible que un
-revisor externo puede comprobar.
+[`ios.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/ios.yml), en el repositorio de la aplicación, ejecuta `swift test` en cada cambio de la aplicación, en
+el runner de GitHub con [macOS 26](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
 
 ## 5. Qué traer de vuelta
 

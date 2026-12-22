@@ -1000,7 +1000,7 @@ cd apps/ios && swift test --filter SecurityPostureTests
 
 CI runs the dependency and container scans on every push (`.github/workflows/security-scan.yml`,
 results in the [Security tab](https://github.com/ma3u/MinimumViableHealthDataspacev2/security))
-and CodeQL for TypeScript and Swift (`codeql.yml`, `codeql-swift.yml`). The Keycloak admin
+and CodeQL (`codeql.yml`; the iPhone app has its own in ma3u/relate-hackathon-team). The Keycloak admin
 console is kept off the internet by a Caddy sidecar (`scripts/azure/guard-keycloak-console.sh`).
 
 The basics still hold:

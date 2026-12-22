@@ -23,7 +23,7 @@ leggen uit waarom daarover niet te onderhandelen valt.
 | Tool                                                                     | Versie                                                                                                                                                                                                                                                    | Waarom                                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | macOS met Xcode                                                          | [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes) of nieuwer, iOS 26 SDK of nieuwer; de CI bouwt met Xcode 26.6 op de [macOS 26-runner](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) | De app richt zich op iOS 26; het Swift-pakket declareert macOS 26 voor de tools                                                                                                                                                      |
-| Swift                                                                    | 6.0, [strikte concurrency](https://www.swift.org/documentation/concurrency/)                                                                                                                                                                              | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) en [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) leggen het allebei vast                                                                                                         |
+| Swift                                                                    | 6.0, [strikte concurrency](https://www.swift.org/documentation/concurrency/)                                                                                                                                                                              | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) en [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) leggen het allebei vast           |
 | [XcodeGen](https://github.com/yonaskolb/XcodeGen)                        | `brew install xcodegen`                                                                                                                                                                                                                                   | Het `.xcodeproj` wordt gegenereerd uit `project.yml` en nooit gecommit                                                                                                                                                               |
 | Node                                                                     | zoals voor `ui/`                                                                                                                                                                                                                                          | Alleen om het woordenboek opnieuw te genereren uit [`services/epa-ingest`](../../services/epa-ingest)                                                                                                                                |
 | [PlantUML](https://www.plantuml.com/), [Graphviz](https://graphviz.org/) | `brew install plantuml`                                                                                                                                                                                                                                   | Alleen om de diagrammen in deze handleiding opnieuw te renderen                                                                                                                                                                      |
@@ -107,13 +107,13 @@ Elk startargument hieronder bestaat alleen in een Debug-build. De controles zijn
 `#if DEBUG`, niet alleen een vlag: een vlag kan worden ontdekt, code die niet
 is gecompileerd niet.
 
-| Argument               | Wat het doet                                                                                                                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `-MBDemoSeed`          | Twee fictieve rapporten, alleen in het geheugen. Genoeg voor een schermafbeelding; hiermee start elke UI-test.                                                                 |
-| `-MBDevData`           | Zeven fictieve rapporten over drie jaar en vier bronnen, in code opgebouwd: een trend heeft vorm, de lijst met niet-gekoppelde regels heeft rijen, elk rapport heeft pagina’s. |
-| `-MBShot <screen>`     | Opent een scherm direct zodra de rapporten zijn geladen: `list detail scan trends reference history profile consent settings privacy consents connect`.                        |
-| `-MBSelfTest`          | Stuurt één synthetisch rapport door de hele pipeline in het app-target en logt 27 controles (zie [De zelftest](#the-self-test)).                                               |
-| `-MBExportDiagnostics` | Bouwt het diagnostiekarchief in de tijdelijke map van de app voor [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh).                              |
+| Argument               | Wat het doet                                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `-MBDemoSeed`          | Twee fictieve rapporten, alleen in het geheugen. Genoeg voor een schermafbeelding; hiermee start elke UI-test.                                                                                   |
+| `-MBDevData`           | Zeven fictieve rapporten over drie jaar en vier bronnen, in code opgebouwd: een trend heeft vorm, de lijst met niet-gekoppelde regels heeft rijen, elk rapport heeft pagina’s.                   |
+| `-MBShot <screen>`     | Opent een scherm direct zodra de rapporten zijn geladen: `list detail scan trends reference history profile consent settings privacy consents connect`.                                          |
+| `-MBSelfTest`          | Stuurt één synthetisch rapport door de hele pipeline in het app-target en logt 27 controles (zie [De zelftest](#the-self-test)).                                                                 |
+| `-MBExportDiagnostics` | Bouwt het diagnostiekarchief in de tijdelijke map van de app voor [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh). |
 
 De ontwikkeldataset wordt **opgebouwd, niet opgeslagen**. Een rij vermeldt het label, de waarde,
 de eenheid en het bereik dat het laboratorium heeft afgedrukt, en [`Analytes.lookup`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L2775) codeert haar
@@ -217,13 +217,17 @@ en [`PromptText.generated.swift`](https://github.com/ma3u/relate-hackathon-team/
 
 ```bash
 cd services/epa-ingest && npm run generate:swift
-cd apps/ios && swift run AnalyteParity      # 1760 codings, 96 units on 2026-11-07
+
+# then, in the app's repository, once that is on main:
+cd apps/ios && Scripts/sync_from_hub.py --update && swift run AnalyteParity
 ```
 
 Bewerk ze niet met de hand. Voeg een analyt toe aan [`analytes.ts`](../../services/epa-ingest/src/analytes.ts) of een bereik aan
 [`reference-ranges.ts`](../../services/epa-ingest/src/reference-ranges.ts), genereer opnieuw en commit beide. CI faalt wanneer een gegenereerd bestand
-niet meer aansluit op zijn bron, omdat een verouderde kopie precies de stille
-afwijking is die de monorepo moest voorkomen: een iPhone die Lp(a) op de ene manier codeert
+niet meer aansluit op zijn bron. De app heeft een eigen repository en kopieert de
+gegenereerde bestanden uit een vastgelegde commit van deze ([`Scripts/sync_from_hub.py`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/sync_from_hub.py)):
+haar CI faalt wanneer een kopie is gewijzigd, en een upload stopt wanneer hier een
+nieuwer bestand staat. Anders zou een iPhone Lp(a) op de ene manier kunnen coderen
 en de ingestdienst op een andere, opgemerkt wanneer een waarde bij een arts terechtkomt.
 
 De generator voor referentiebereiken weigert een bereik waarvan het woordenboek de analyt
@@ -348,12 +352,12 @@ registreert zich bij de hub
 
 ## Exports
 
-| Actie                            | Schrijver                                                                                                                                    | Inhoud                                                                                                                                                                                                                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actie                            | Schrijver                                                                                                                                                                                                                                  | Inhoud                                                                                                                                                                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Delen voor mijn arts             | [`ReportExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/ReportExport.swift), [`FhirBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/FhirBundle.swift) | Pdf-samenvatting met de originele pagina’s als bijlage, plus een FHIR R4-bundel                                                                                                                                                                                                 |
-| Exporteren voor onderzoek (OMOP) | [`OmopExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/OmopExport.swift)                                                                            | OMOP CDM v5.4 [`measurement.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement), [`person.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#person), [`observation_period.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#observation_period) |
-| Al mijn gegevens exporteren      | [`DataExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/DataExport.swift)                                                                        | elk rapport, elke pagina, elke waarde, elk profielveld en elke toestemming, als JSON en pdf’s                                                                                                                                                                                   |
-| Diagnostiek exporteren           | [`DiagnosticsBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DiagnosticsBundle.swift)                                                              | het record, beide Vision-doorgangen, de pagina’s, het sessielogboek                                                                                                                                                                                                             |
+| Exporteren voor onderzoek (OMOP) | [`OmopExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/OmopExport.swift)                                                                                                                           | OMOP CDM v5.4 [`measurement.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement), [`person.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#person), [`observation_period.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#observation_period) |
+| Al mijn gegevens exporteren      | [`DataExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/DataExport.swift)                                                                                                                       | elk rapport, elke pagina, elke waarde, elk profielveld en elke toestemming, als JSON en pdf’s                                                                                                                                                                                   |
+| Diagnostiek exporteren           | [`DiagnosticsBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DiagnosticsBundle.swift)                                                                                                             | het record, beide Vision-doorgangen, de pagina’s, het sessielogboek                                                                                                                                                                                                             |
 
 De OMOP-tabellen bevatten overal `measurement_concept_id = 0`, met opzet:
 LOINC koppelen aan een OMOP-concept vereist de [Athena](https://athena.ohdsi.org/)-woordenlijst, die niet op
@@ -378,14 +382,12 @@ elke Engelstalige telefoon uitgeleverd, en daarom bestaat het script.
 Scripts/codeql-swift.sh                        # CodeQL on the app and Shared, about 15 minutes
 ```
 
-[CodeQL](https://docs.github.com/en/code-security/codeql-cli) heeft een echte build nodig om Swift te zien, dus op GitHub draait het alleen wanneer
-[`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) verandert ([`.github/workflows/codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)), op een macOS-runner.
-De pre-push-hook `codeql-swift` voert dezelfde suite uit wanneer een push
-de Swift-bronnen wijzigt; hij eindigt met 1 bij elke bevinding die niet met haar
-reden in [`Scripts/codeql-accepted.txt`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-accepted.txt) staat. Swift heeft een macOS-runner nodig, die
-minder gelijktijdigheid biedt dan Linux, dus de iOS-job is op pad gefilterd op
-`clients/ios/**` en blokkeert nooit de web- of servicesuites; omgekeerd sluiten de
-workflows voor `ui/**` en `services/**` `clients/ios/**` uit.
+In de repository van de app voert [`ios.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/ios.yml) bij elke wijziging van de app de unittests, de
+analytpariteit, een simulatorbuild en de taalcontrole uit.
+[CodeQL](https://docs.github.com/en/code-security/codeql-cli) heeft een echte build nodig om Swift te zien, dus het draait wekelijks, met de hand
+en bij een pull request alleen wanneer de workflow, het script of `project.yml` verandert
+([`codeql-swift.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml)), op een macOS-runner. Het eindigt met 1 bij elke
+bevinding die niet met haar reden in [`Scripts/codeql-accepted.txt`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-accepted.txt) staat.
 
 De beveiligingsstatus van de app, het dreigingsmodel en wat een onafhankelijke
 test zou toevoegen, staan in het [dreigingsmodel](../security/threat-model-klarbefund.md),

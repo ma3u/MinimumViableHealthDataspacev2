@@ -22,7 +22,7 @@ ever being involved. How they are made is at the
 | Get it    | [Public TestFlight beta](https://testflight.apple.com/join/ssADSXX6), 200 places                              |
 | Website   | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund for iPhone and Mac in one page                |
 | Languages | English and German, following the phone's language                                                            |
-| Source    | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                                          |
+| Source    | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                               |
 | Privacy   | [Privacy policy](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)               |
 | Not       | a medical device: it explains what a measurement is and never judges a value ([below](#not-a-medical-device)) |
 

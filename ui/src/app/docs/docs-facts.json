@@ -605,18 +605,6 @@
       "stage": "pre-push"
     },
     {
-      "id": "ios-analyte-parity",
-      "name": "iPhone app analyte parity (swift run AnalyteParity)",
-      "source": "local",
-      "stage": "pre-push"
-    },
-    {
-      "id": "codeql-swift",
-      "name": "CodeQL on the iPhone app (Swift, about 15 min)",
-      "source": "local",
-      "stage": "pre-push"
-    },
-    {
       "id": "gitleaks",
       "name": "Secret Scan (gitleaks)",
       "source": "local",
@@ -1659,7 +1647,6 @@
       "SPE Policy Measurement (confcom)",
       "ePA Ingest Tests (Vitest)",
       "Claude Federation Tests (Vitest)",
-      "iOS Analyte Parity (Swift)",
       "Supply-chain and posture scans"
     ],
     "compliance.yml": [
@@ -1705,7 +1692,7 @@
     "/docs": "2026-12-18",
     "/docs/user-guide": "2026-12-19",
     "/docs/developer": "2026-12-22",
-    "/docs/developer/quality-gates": "2026-12-21",
+    "/docs/developer/quality-gates": "2026-12-22",
     "/docs/developer/api": "2026-12-19",
     "/docs/developer/reference": "2026-12-19",
     "/docs/developer/[slug]": "2026-12-22",

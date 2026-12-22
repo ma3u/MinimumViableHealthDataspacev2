@@ -29,7 +29,7 @@ haya intervenido nunca. Cómo se hacen se explica al
 | Cómo obtenerla          | [Beta pública de TestFlight](https://testflight.apple.com/join/ssADSXX6), 200 plazas                           |
 | Sitio web               | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund para iPhone y Mac en una página (en inglés)    |
 | Idiomas                 | Inglés y alemán, según el idioma del teléfono                                                                  |
-| Código fuente           | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                                           |
+| Código fuente           | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                |
 | Privacidad              | [Política de privacidad](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)        |
 | No es                   | un producto sanitario: explica qué es una medición y nunca juzga un valor ([más abajo](#not-a-medical-device)) |
 

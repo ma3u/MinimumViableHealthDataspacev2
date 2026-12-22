@@ -294,7 +294,7 @@ Rule: when a gate fails after a rebuild that kept Neo4j, check first whether
 
 ## 2026-11-18: CodeQL for Swift cannot run on macOS 27, Rosetta or not
 
-On macOS 27.2 the pre-push hook `codeql-swift` failed every push with "Bad
+On macOS 27.2 the pre-push hook (removed when the app moved to ma3u/relate-hackathon-team) `codeql-swift` failed every push with "Bad
 CPU type in executable", and installing Rosetta did not help. CodeQL's build
 tracer runs some system tools as x86_64 under Rosetta, and macOS 27 ships 85
 of the 672 binaries in `/usr/bin` without an x86_64 slice
@@ -305,8 +305,8 @@ GitHub's `codeql-swift.yml` runs on `macos-26` with an older Xcode and passes.
 
 Fix: [`apps/ios/Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) skips with a warning on macOS 27
 or Swift 6.4 and later; `CODEQL_SWIFT_TRY=1` runs it anyway. Rule: when the
-hook skips, the analysis of record is the workflow's; read its result on the
-pull request before merging an iPhone change.
+script skips, the analysis of record is the workflow's, [`codeql-swift.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml);
+read its result before a release.
 
 ## 2026-11-17: on EDC RC7 the issuer could not sign, because its key has a new name in Vault
 

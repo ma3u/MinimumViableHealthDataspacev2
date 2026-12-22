@@ -16,7 +16,7 @@ say why that is not negotiable.
 | Tool                                                                     | Version                                                                                                                                                                                                                                               | Why                                                                                                                                                                                                                                  |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | macOS with Xcode                                                         | [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes) or later, iOS 26 SDK or later; CI builds with Xcode 26.6 on the [macOS 26 runner](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) | The app targets iOS 26; the Swift package declares macOS 26 for the tools                                                                                                                                                            |
-| Swift                                                                    | 6.0, [strict concurrency](https://www.swift.org/documentation/concurrency/)                                                                                                                                                                           | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) and [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) both pin it                                                                                                                    |
+| Swift                                                                    | 6.0, [strict concurrency](https://www.swift.org/documentation/concurrency/)                                                                                                                                                                           | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) and [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) both pin it                      |
 | [XcodeGen](https://github.com/yonaskolb/XcodeGen)                        | `brew install xcodegen`                                                                                                                                                                                                                               | The `.xcodeproj` is generated from `project.yml` and never committed                                                                                                                                                                 |
 | Node                                                                     | as for `ui/`                                                                                                                                                                                                                                          | Only to regenerate the dictionary from [`services/epa-ingest`](../../services/epa-ingest)                                                                                                                                            |
 | [PlantUML](https://www.plantuml.com/), [Graphviz](https://graphviz.org/) | `brew install plantuml`                                                                                                                                                                                                                               | Only to re-render the diagrams in this guide                                                                                                                                                                                         |
@@ -107,7 +107,7 @@ compiled cannot.
 | `-MBShot <screen>`     | Opens a screen directly once the reports are loaded: `list detail scan trends reference history profile consent settings privacy consents connect programmes graph relate relatePaired relateUSB relateUSBDone`. |
 | `-MBSelfTest`          | Drives one synthetic report through the whole pipeline in the app target and logs 35 checks (see [The self-test](#the-self-test)).                                                                               |
 | `-MBUSBSelfTest`       | Listens for the Mac over the USB cable with a fixed test token and sends only the end frame ([Relate](#relate-the-graph-on-the-phone-and-on-the-mac)).                                                           |
-| `-MBExportDiagnostics` | Builds the diagnostics archive into the app's temporary directory for [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh).                                                            |
+| `-MBExportDiagnostics` | Builds the diagnostics archive into the app's temporary directory for [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh).             |
 
 The dev dataset is **built, not stored**. A row states the label, the value,
 the unit and the range the laboratory printed, and [`Analytes.lookup`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L3270) codes it
@@ -236,14 +236,18 @@ and [`PromptText.generated.swift`](https://github.com/ma3u/relate-hackathon-team
 
 ```bash
 cd services/epa-ingest && npm run generate:swift
-cd apps/ios && swift run AnalyteParity      # 1760 codings, 96 units on 2026-11-07
+
+# then, in the app's repository, once that is on main:
+cd apps/ios && Scripts/sync_from_hub.py --update && swift run AnalyteParity
 ```
 
 Do not hand-edit them. Add an analyte to [`analytes.ts`](../../services/epa-ingest/src/analytes.ts) or a range to
 [`reference-ranges.ts`](../../services/epa-ingest/src/reference-ranges.ts), regenerate, commit both. CI fails when a generated file
-is out of date with its source, because a stale copy is exactly the silent
-divergence the monorepo was chosen to prevent: an iPhone coding Lp(a) one way
-and the ingest service another, noticed when a value reaches a doctor.
+is out of date with its source. The app has its own repository and copies the
+generated files at a pinned commit of this one ([`Scripts/sync_from_hub.py`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/sync_from_hub.py)):
+its CI fails when a copy was changed, and an upload stops when this repository
+has a newer file. Otherwise an iPhone could code Lp(a) one way and the ingest
+service another, noticed when a value reaches a doctor.
 
 The reference-range generator refuses a range whose analyte the dictionary
 does not know or whose unit that analyte is not defined in. Only analytes with
@@ -368,12 +372,12 @@ registers with the hub
 
 ## Exports
 
-| Action                     | Writer                                                                                                                                       | Contents                                                                                                                                                                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Action                     | Writer                                                                                                                                                                                                                                     | Contents                                                                                                                                                                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Share for my doctor        | [`ReportExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/ReportExport.swift), [`FhirBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/FhirBundle.swift) | PDF summary with the original pages appended, plus a FHIR R4 bundle                                                                                                                                                                                                             |
-| Export for research (OMOP) | [`OmopExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/OmopExport.swift)                                                                            | OMOP CDM v5.4 [`measurement.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement), [`person.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#person), [`observation_period.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#observation_period) |
-| Export all my data         | [`DataExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/DataExport.swift)                                                                        | every report, page, value, profile field and consent, as JSON and PDFs                                                                                                                                                                                                          |
-| Export diagnostics         | [`DiagnosticsBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DiagnosticsBundle.swift)                                                              | the record, both Vision passes, the pages, the session log                                                                                                                                                                                                                      |
+| Export for research (OMOP) | [`OmopExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/OmopExport.swift)                                                                                                                           | OMOP CDM v5.4 [`measurement.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement), [`person.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#person), [`observation_period.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#observation_period) |
+| Export all my data         | [`DataExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/DataExport.swift)                                                                                                                       | every report, page, value, profile field and consent, as JSON and PDFs                                                                                                                                                                                                          |
+| Export diagnostics         | [`DiagnosticsBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DiagnosticsBundle.swift)                                                                                                             | the record, both Vision passes, the pages, the session log                                                                                                                                                                                                                      |
 
 The OMOP tables carry `measurement_concept_id = 0` throughout, deliberately:
 mapping LOINC to an OMOP concept needs the [Athena](https://athena.ohdsi.org/) vocabulary, which is not on
@@ -394,13 +398,13 @@ so a report becomes the same nodes on the phone, on the Mac, and in that
 repository's Python reference. The user's side is in the
 [user guide](user-guide.md#your-health-graph-on-this-iphone).
 
-| Piece                   | Where                                                                                                                                                                                                                      |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The library             | `HealthGraph` in [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), pinned to a commit; it brings Relate's `RelateFFI.xcframework` (iOS 16+, macOS 13+)                                                                       |
-| Graph on this iPhone    | [`OnDeviceGraph`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/OnDeviceGraph.swift), [`OnDeviceGraphView`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/OnDeviceGraphView.swift)                                                           |
-| Export to my Mac        | [`LocalRelateExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/LocalRelateExport.swift), [`LocalRelateView`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/LocalRelateView.swift)                                                       |
-| The pairing link        | [`LocalRelateLink`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/LocalRelateLink.swift): `klarbefund://relate?url=…&token=…&fp=…&name=…&store=…`                                                                                       |
-| The receiver on the Mac | [`swift/mac`](https://github.com/ma3u/relate-hackathon-team/tree/main/swift/mac) and [`scripts/health_vault.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/scripts/health_vault.sh) in relate-hackathon-team |
+| Piece                   | Where                                                                                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The library             | `HealthGraph` in [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), from the same repository as the app; it brings Relate's `RelateFFI.xcframework` (iOS 16+, macOS 13+)                                               |
+| Graph on this iPhone    | [`OnDeviceGraph`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/OnDeviceGraph.swift), [`OnDeviceGraphView`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/OnDeviceGraphView.swift)     |
+| Export to my Mac        | [`LocalRelateExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/LocalRelateExport.swift), [`LocalRelateView`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/LocalRelateView.swift) |
+| The pairing link        | [`LocalRelateLink`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/LocalRelateLink.swift): `klarbefund://relate?url=…&token=…&fp=…&name=…&store=…`                                                                                |
+| The receiver on the Mac | [`swift/mac`](https://github.com/ma3u/relate-hackathon-team/tree/main/swift/mac) and [`scripts/health_vault.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/scripts/health_vault.sh) in relate-hackathon-team                                         |
 
 <img src="img/klarbefund-relate-claude.gif" width="640" alt="Animation of the whole way: Klarbefund pairs with the receiver, sends 34 fictional reports, the Mac's Relate graph holds them, and Claude Desktop reads it over MCP">
 
@@ -512,12 +516,10 @@ swift run --package-path swift/mac health-graph usb --db /tmp/dev-graph/health.r
 
 ### Updating the library
 
-The `HealthGraph` package is pinned to a `revision` in
-[`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml). After a change lands in
-relate-hackathon-team, put its commit there, run `xcodegen generate`, and build
-once in Xcode so SwiftPM resolves it. The Relate binary is a 311 MB zip that
-SwiftPM downloads once into its cache; CI fetches it in the
-"Resolve Swift packages" step before CodeQL traces the build.
+The `HealthGraph` package is in the app's own repository ([`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml)
+names it by path), so a build always contains the library of its own commit.
+The Relate binary is a 311 MB zip that SwiftPM downloads once into its cache;
+CI fetches it in the "Resolve Swift packages" step before CodeQL traces the build.
 
 ### Screenshots of these screens
 
@@ -542,15 +544,12 @@ every English phone, which is why the script exists.
 Scripts/codeql-swift.sh                        # CodeQL on the app and Shared, about 15 minutes
 ```
 
-[CodeQL](https://docs.github.com/en/code-security/codeql-cli) needs a real build to see Swift, so on GitHub it runs weekly, by hand, and
-on a pull request only when the workflow, `Scripts/codeql-swift.sh` or
-`project.yml` changes ([`.github/workflows/codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)), on a macOS
-runner. The `codeql-swift` pre-push hook runs the same suite when a push
-changes the Swift sources; it exits 1 on any finding not listed, with its
-reason, in [`Scripts/codeql-accepted.txt`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-accepted.txt). Swift needs a macOS runner, which
-has lower concurrency than Linux, so the iOS job is path-filtered to
-`clients/ios/**` and never gates the web or service suites; conversely, the
-`ui/**` and `services/**` workflows exclude `clients/ios/**`.
+In the app's repository, [`ios.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/ios.yml) runs the unit tests, the analyte parity, a
+simulator build and the localisation check on every change to the app.
+[CodeQL](https://docs.github.com/en/code-security/codeql-cli) needs a real build to see Swift, so it runs weekly, by hand, and on a
+pull request only when the workflow, the script or `project.yml` changes
+([`codeql-swift.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml)), on a macOS runner. It exits 1 on any
+finding not listed, with its reason, in [`Scripts/codeql-accepted.txt`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-accepted.txt).
 
 The security posture of the app, its threat model and what an independent
 test would add are in the [threat model](../security/threat-model-klarbefund.md),
