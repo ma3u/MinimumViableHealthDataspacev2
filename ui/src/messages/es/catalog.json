@@ -93,5 +93,8 @@
   "The EU catalogue would not accept this record yet. Missing:": "El catálogo de la UE aún no aceptaría este registro. Falta:",
   "What would raise the score most ({shown} of {total}):": "Lo que más mejoraría la puntuación ({shown} de {total}):",
   "Scored by DG SANTE's hdeu-mqa-evaluator with": "Evaluado con el hdeu-mqa-evaluator de la DG SANTE según la",
-  "methodology {version}": "metodología {version}"
+  "methodology {version}": "metodología {version}",
+  "Variable": "Variable",
+  "e.g. measurement.value_as_number": "p. ej. measurement.value_as_number",
+  "{n} variables in the catalogue: a table, a column or table.column": "{n} variables en el catálogo: una tabla, una columna o tabla.columna"
 }

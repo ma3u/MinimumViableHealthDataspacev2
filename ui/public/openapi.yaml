@@ -358,6 +358,20 @@ components:
         conformsTo:
           type: array
           items: { type: string, format: uri }
+        variables:
+          description: >
+            healthdcatap:hasVariables: the tables of the dataset and their
+            columns (CSVW). The catalogue and /data/discover filter by them
+            as table.column (#1480).
+          type: array
+          items:
+            type: object
+            required: [name, columns]
+            properties:
+              name: { type: string }
+              columns:
+                type: array
+                items: { type: string }
     Jurisdiction:
       type: object
       required: [code, name, laws, milestones, accessBodies, participants]

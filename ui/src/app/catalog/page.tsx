@@ -43,6 +43,7 @@ import { useLanguage } from "@/lib/use-language";
 import { T, useT } from "@/lib/i18n/translate";
 import type { GeneratedBy, TableQuality } from "@/lib/catalog-generation";
 import { standardOf } from "@/lib/catalog-standard";
+import { hasVariable, variableOptions } from "@/lib/catalog-variables";
 import {
   QualityBadge,
   QualityDetails,
@@ -365,6 +366,8 @@ function CatalogContent() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedStandards, setSelectedStandards] = useState<string[]>([]);
   const [minSamples, setMinSamples] = useState(0);
+  // A variable the dataset must offer (healthdcatap:hasVariables, #1480).
+  const [variable, setVariable] = useState(searchParams.get("variable") ?? "");
   const [detailDataset, setDetailDataset] = useState<Dataset | null>(null);
   const [diagramDataset, setDiagramDataset] = useState<Dataset | null>(null);
   // The EU Dataset Catalogue's quality score, from DG SANTE's evaluator
@@ -462,6 +465,7 @@ function CatalogContent() {
   const allStandards = [
     ...new Set(datasets.map((d) => standardOf(d.conformsTo))),
   ].sort();
+  const allVariables = variableOptions(datasets);
 
   const visible = datasets.filter((d) => {
     // A search finds a dataset in any language it is described in.
@@ -487,6 +491,9 @@ function CatalogContent() {
     if (minSamples > 0 && (d.recordCount ?? 0) < minSamples) {
       return false;
     }
+    if (variable && !hasVariable(d.variables, variable)) {
+      return false;
+    }
     return true;
   });
 
@@ -508,6 +515,7 @@ function CatalogContent() {
     setSelectedStandards([]);
     setMinSamples(0);
     setSearchText("");
+    setVariable("");
   };
 
   return (
@@ -568,7 +576,7 @@ function CatalogContent() {
           <div className="grid grid-cols-12 gap-8">
             {/* ── Filter Sidebar ── */}
             <aside className="col-span-12 lg:col-span-3 min-w-0">
-              <div className="bg-(--surface) rounded-xl p-6 sticky top-6">
+              <div className="bg-(--surface) rounded-xl p-6 sticky top-6 max-h-[calc(100vh-3rem)] overflow-y-auto">
                 <h3 className="text-xs font-black text-(--text-primary) uppercase tracking-widest mb-6">
                   {t("Refine Search")}
                 </h3>
@@ -647,6 +655,37 @@ function CatalogContent() {
                       </label>
                     ))}
                   </div>
+                </div>
+
+                {/* Variable (HealthDCAT-AP Release 9 hasVariables) */}
+                <div className="mb-6">
+                  <label
+                    htmlFor="catalog-variable"
+                    className="block text-[10px] font-bold text-(--text-secondary) uppercase tracking-wider mb-3"
+                  >
+                    {t("Variable")}
+                  </label>
+                  <input
+                    id="catalog-variable"
+                    type="text"
+                    list="catalog-variable-options"
+                    value={variable}
+                    onChange={(e) => setVariable(e.target.value)}
+                    placeholder={t("e.g. measurement.value_as_number")}
+                    data-testid="variable-filter"
+                    className="w-full px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-xs font-mono outline-hidden focus:border-(--accent)"
+                  />
+                  <datalist id="catalog-variable-options">
+                    {allVariables.map((v) => (
+                      <option key={v} value={v} />
+                    ))}
+                  </datalist>
+                  <p className="mt-2 text-[10px] text-(--text-secondary)">
+                    {t(
+                      "{n} variables in the catalogue: a table, a column or table.column",
+                      { n: allVariables.length },
+                    )}
+                  </p>
                 </div>
 
                 {/* Sample size range */}
