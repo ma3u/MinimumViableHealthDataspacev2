@@ -20,9 +20,9 @@ import type { Driver } from "neo4j-driver";
 import { setDriver } from "../src/db.js";
 import {
   STATS_INDEX,
-  STATS_TTL_MS,
+  READ_TTL_MS,
   chainStats,
-  resetChainStatsCache,
+  resetSharedReads,
 } from "../src/audit-chain.js";
 
 const run = vi.fn();
@@ -35,24 +35,29 @@ const record = (at: number, code: string, outcome = "0") => ({
     k === "at" ? at : JSON.stringify({ subtype: [{ code }], outcome: outcome }),
 });
 
+/** What the driver gives back: awaited for the index, streamed for a count. */
+const answer = (records: ReturnType<typeof record>[]) => ({
+  async *[Symbol.asyncIterator]() {
+    yield* records;
+  },
+});
+
 const countQueries = () =>
   run.mock.calls.filter(([q]) => String(q).includes("MATCH (e:AuditEvent"))
     .length;
 
 beforeEach(() => {
   run.mockReset();
-  run.mockImplementation(async (q: string) =>
+  run.mockImplementation((q: string) =>
     String(q).startsWith("CREATE INDEX")
-      ? { records: [] }
-      : {
-          records: [
-            record(1_000, "contract-negotiation.requested"),
-            record(2_000, "transfer-process.started"),
-          ],
-        },
+      ? Promise.resolve()
+      : answer([
+          record(1_000, "contract-negotiation.requested"),
+          record(2_000, "transfer-process.started"),
+        ]),
   );
   setDriver(fakeDriver);
-  resetChainStatsCache();
+  resetSharedReads();
 });
 
 afterEach(() => {
@@ -81,10 +86,10 @@ describe("chainStats", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_800_000_000_000);
     await chainStats("dsp", 0, 10_000, 60);
-    vi.setSystemTime(1_800_000_000_000 + STATS_TTL_MS - 1);
+    vi.setSystemTime(1_800_000_000_000 + READ_TTL_MS - 1);
     await chainStats("dsp", 0, 10_000, 60);
     expect(countQueries()).toBe(1);
-    vi.setSystemTime(1_800_000_000_000 + STATS_TTL_MS);
+    vi.setSystemTime(1_800_000_000_000 + READ_TTL_MS);
     await chainStats("dsp", 0, 10_000, 60);
     expect(countQueries()).toBe(2);
   });
@@ -97,23 +102,23 @@ describe("chainStats", () => {
   });
 
   it("does not keep a failed read", async () => {
-    run.mockImplementation(async (q: string) => {
-      if (String(q).startsWith("CREATE INDEX")) return { records: [] };
+    run.mockImplementation((q: string) => {
+      if (String(q).startsWith("CREATE INDEX")) return Promise.resolve();
       throw new Error("Neo4j gone");
     });
     await expect(chainStats("dsp", 0, 10_000, 60)).rejects.toThrow(
       "Neo4j gone",
     );
-    run.mockImplementation(async () => ({ records: [] }));
+    run.mockImplementation(() => answer([]));
     await expect(chainStats("dsp", 0, 10_000, 60)).resolves.toMatchObject({
-      totals: [],
+      series: [],
     });
   });
 
   it("still counts when the index cannot be created", async () => {
-    run.mockImplementation(async (q: string) => {
+    run.mockImplementation((q: string) => {
       if (String(q).startsWith("CREATE INDEX")) throw new Error("no rights");
-      return { records: [record(1_000, "transfer-process.completed")] };
+      return answer([record(1_000, "transfer-process.completed")]);
     });
     const stats = await chainStats("dsp", 0, 10_000, 60);
     expect(stats.totals).toHaveLength(1);

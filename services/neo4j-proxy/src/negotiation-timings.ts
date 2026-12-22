@@ -20,7 +20,7 @@
  * when the proxy recorded it.
  */
 import neo4j from "neo4j-driver";
-import { driver } from "./db.js";
+import { sharedRead, streamRecords } from "./audit-chain.js";
 import { DSP_CHAIN } from "./dsp-audit.js";
 
 export interface TimedEvent {
@@ -140,14 +140,13 @@ export function timedEventOf(
  * that started at `from` may have reported its first state a moment earlier
  * than the proxy wrote it) to `to`.
  */
-export async function readNegotiationEvents(
+export function readNegotiationEvents(
   fromMs: number,
   toMs: number,
 ): Promise<TimedEvent[]> {
-  if (!driver) throw new Error("audit: no Neo4j driver");
-  const session = driver.session({ database: "neo4j" });
-  try {
-    const res = await session.run(
+  return sharedRead(`negotiations|${fromMs}|${toMs}`, async () => {
+    const out: TimedEvent[] = [];
+    await streamRecords(
       `MATCH (e:AuditEvent {chain: $chain})
        WHERE e.recorded >= datetime({epochMillis: $from})
          AND e.recorded <= datetime({epochMillis: $to})
@@ -157,16 +156,13 @@ export async function readNegotiationEvents(
         from: neo4j.int(fromMs - 60_000),
         to: neo4j.int(toMs),
       },
+      (r) => {
+        const at = r.get("at");
+        const ms = neo4j.isInt(at) ? at.toNumber() : Number(at);
+        const e = timedEventOf(ms, JSON.parse(String(r.get("resource"))));
+        if (e) out.push(e);
+      },
     );
-    const out: TimedEvent[] = [];
-    for (const r of res.records) {
-      const at = r.get("at");
-      const ms = neo4j.isInt(at) ? at.toNumber() : Number(at);
-      const e = timedEventOf(ms, JSON.parse(String(r.get("resource"))));
-      if (e) out.push(e);
-    }
     return out;
-  } finally {
-    await session.close();
-  }
+  });
 }

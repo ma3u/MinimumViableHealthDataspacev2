@@ -45,6 +45,11 @@ scripts/verify-audit-chain.sh
 NEO4J_URI=bolt://host:7687 NEO4J_USER=neo4j NEO4J_PASSWORD=... scripts/verify-audit-chain.sh
 ```
 
+The proxy makes the same check at `GET /audit/chains/query/verify` (and `dsp`),
+which Grafana reads. Both stream the chain: 300,000 records took 98 MiB. Before
+2026-12-22 each request loaded the whole chain, and one opening of the dashboard
+on 60,000 records ran out of the proxy's 512 MiB.
+
 Exit 0: `intact, N record(s), head <hash>`. Exit 1: `BROKEN at seq N: <reason>`,
 the first record that does not match. Exit 2: Neo4j could not be read.
 
