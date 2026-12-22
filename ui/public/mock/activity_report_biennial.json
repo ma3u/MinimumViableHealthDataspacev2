@@ -1,0 +1,182 @@
+{
+  "reportingPeriod": "2025-2026",
+  "biennialReport": {
+    "overviewOfHealthData": {
+      "dataAccess": {
+        "applicationsSubmitted": 6,
+        "applicationsAssessed": 4,
+        "permitsIssued": 3,
+        "applicationsRefused": 1,
+        "explanationRefused": "Applications refused: 1. Each refusal and its reasons are published in the access body's register (Art. 57(1)(j))."
+      },
+      "dataRequest": {
+        "applicationsSubmitted": 1,
+        "applicationsAssessed": 1,
+        "applicationsRefused": 0,
+        "explanationRefused": "No health data request was refused in the period.",
+        "commentsOnApplication": "",
+        "numberOfDataAccessApplicationsTransformed": 0
+      },
+      "applicantType": {
+        "legalHealthData": 6,
+        "naturalHealthData": 0
+      },
+      "perDataPurposeDataAccess": [
+        {
+          "purpose": "publicHealth",
+          "number": 1
+        },
+        {
+          "purpose": "policyRegulatory",
+          "number": 1
+        },
+        {
+          "purpose": "statistics",
+          "number": 0
+        },
+        {
+          "purpose": "education",
+          "number": 0
+        },
+        {
+          "purpose": "scientific",
+          "number": 4
+        },
+        {
+          "purpose": "deliveryOfCare",
+          "number": 0
+        }
+      ],
+      "perDataPurposeDataRequest": [
+        {
+          "purpose": "publicHealth",
+          "number": 0
+        },
+        {
+          "purpose": "policyRegulatory",
+          "number": 0
+        },
+        {
+          "purpose": "statistics",
+          "number": 1
+        },
+        {
+          "purpose": "education",
+          "number": 0
+        },
+        {
+          "purpose": "scientific",
+          "number": 0
+        },
+        {
+          "purpose": "deliveryOfCare",
+          "number": 0
+        }
+      ],
+      "perCategoryDataAccess": [
+        {
+          "category": "professionalStatus",
+          "number": 0
+        },
+        {
+          "category": "ehr",
+          "number": 2
+        },
+        {
+          "category": "registries",
+          "number": 1
+        },
+        {
+          "category": "healthFactors",
+          "number": 1
+        }
+      ],
+      "perCategoryDataRequest": [
+        {
+          "category": "professionalStatus",
+          "number": 0
+        },
+        {
+          "category": "ehr",
+          "number": 0
+        },
+        {
+          "category": "registries",
+          "number": 0
+        },
+        {
+          "category": "healthFactors",
+          "number": 0
+        }
+      ],
+      "summaryOfResults": "Results communicated under Art. 61(4): 1, of which 0 after the 18 months.\nReadmission after cardiac surgery (Limburg Medical Centre, 2026-09-01)",
+      "commentsOnDataRequest": "A health data request in the hub names no dataset, so requests are not counted per data category. Data categories of permits count the Art. 51(1) categories the granted dataset declares in HealthDCAT-AP; categories the Assistant does not list are left out."
+    },
+    "regulatoryCompliance": {
+      "adminFinesUsersCount": 0,
+      "adminFinesUsersAmount": 0,
+      "excludedDataUsersCount": 0,
+      "revokedPermitsCount": 0,
+      "adminFinesHoldersCount": 0,
+      "adminFinesHoldersAmount": 0,
+      "complianceSummary": "Measures are permit revocations under Art. 63(3), and the warnings, exclusions and fines (Art. 64) recorded on closed findings of non-compliance.",
+      "monitoringActionsCount": 1,
+      "monitoringSummary": "Supervision findings (Art. 63) closed in the period: 1.",
+      "breachesFoundCount": 1,
+      "breachesSummary": "Findings that ended in a measure: 1.",
+      "correctiveMeasuresCount": 1,
+      "correctiveMeasuresSummary": "warning: 1",
+      "legalIssuesCount": 0,
+      "legalIssuesSummary": "The hub records no legal proceedings."
+    },
+    "auditsOnHealthDataUsers": {
+      "numberOfAudits": 0,
+      "auditAreas": "Access to the data in the secure processing environment, from its access log (Art. 73).",
+      "numberOfNonComplianceIssues": 0,
+      "nonComplianceTypology": "Attempts to access data outside a permit, refused by the environment: 1.",
+      "auditSummary": "No audit of data users is recorded; the access log holds 41 access events, 40 of them under a permit.",
+      "numberOfCorrectiveActions": 0
+    },
+    "auditsSecureEnvironments": {
+      "speAuditsTotalCount": 0,
+      "speInternalAuditsCount": 0,
+      "speThirdPartyAuditsCount": 0
+    },
+    "exerciseOfRights": {
+      "personalHealthDataOptOutsCount": 2,
+      "complaintsReportedCount": 0
+    },
+    "stakeholderEngagement": {
+      "trainingProgrammesCount": 0,
+      "awarenessCampaignsCount": 0,
+      "engagementActivitiesSummary": "Stakeholder engagement is not recorded in the graph.",
+      "stakeholderTypesEngaged": ""
+    },
+    "revenuesFromPermits": {
+      "dataRequestProcessingFeesAmount": 300,
+      "dataAccessProcessingFeesAmount": 1500,
+      "dataPermitsRevenueAmount": 10875
+    },
+    "timelinessFulfilment": {
+      "avgProcessingTimeAccessAppDays": 47.8,
+      "avgProcessingTimeRequestAppDays": 14,
+      "timelinessExplanation": "Days from the application to the decision, over 4 decided applications. From the application to the first access to the data: 36.5 days on average over 2 permits (Art. 59(1)(h)).",
+      "fastTrackApplicationsCount": 0,
+      "longestProcessingTimeRecorded": 77
+    },
+    "dataQualityLabels": {
+      "numberOfLabelsPublished": 1
+    },
+    "policyOutputs": {
+      "peerReviewedPublicationsCount": 1,
+      "policyDocumentsCount": 0,
+      "regulatoryProceduresCount": 0,
+      "researchPolicySummary": "Readmission after cardiac surgery (Limburg Medical Centre, 2026-09-01)"
+    },
+    "digitalSolutions": {
+      "digitalHealthAiProductsDevelopedCount": 0,
+      "digitalHealthProductsDevelopedCount": 0,
+      "digitalHealthProductsSummary": "No IT product has been reported by a data user."
+    }
+  }
+}

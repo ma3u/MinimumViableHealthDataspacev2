@@ -20,6 +20,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FileBarChart, Download } from "lucide-react";
 import { T, useT } from "@/lib/i18n/translate";
+import { biennialPeriod, submissionWindow } from "@/lib/biennial-report";
 
 /**
  * The activity report of the health data access body, Regulation (EU)
@@ -374,6 +375,73 @@ function save(name: string, type: string, content: string) {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * The report for DG SANTE's Biennial Reporting Assistant: the body the
+ * Assistant takes for one biennial period, as a draft to complete there
+ * (HealthData@EU Release 9; discussion #1480, step 5).
+ */
+function BiennialExport() {
+  const t = useT("access");
+  const period = biennialPeriod(new Date());
+  const submit = submissionWindow(period);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const download = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetchApi(
+        `/api/activity-report?format=biennial&period=${period}`,
+      );
+      const body = await r.json();
+      if (!r.ok || body?.error) {
+        throw new Error(body?.error ?? `HTTP ${r.status}`);
+      }
+      save(
+        `biennial-report-${period}.json`,
+        "application/json",
+        JSON.stringify(body, null, 2),
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section
+      className="rounded-lg border border-(--border) bg-(--surface) p-4 mb-6 text-sm space-y-2"
+      data-testid="biennial-export"
+    >
+      <h2 className="text-base font-semibold text-(--text-primary)">
+        {t("For DG SANTE's Biennial Reporting Assistant")}
+      </h2>
+      <p className="text-(--text-secondary)">
+        {t(
+          "Reporting period {period}; the Assistant accepts its report from {opens} to {closes}. The download is the report in the Assistant's eleven sections, as a draft: what the hub does not record is zero and the section's text says so, to complete in the Assistant.",
+          { period, opens: submit.opens, closes: submit.closes },
+        )}
+      </p>
+      <button
+        type="button"
+        onClick={() => void download()}
+        disabled={busy}
+        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm border border-(--border) bg-(--surface) hover:bg-(--surface-2) text-(--text-primary) disabled:opacity-50"
+      >
+        <Download size={14} />{" "}
+        {busy
+          ? t("Preparing…")
+          : t("Download for the Assistant ({period})", { period })}
+      </button>
+      {error && (
+        <p className="text-(--danger-text)" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default function ActivityReportPage() {
   const t = useT("access");
   const [report, setReport] = useState<ActivityReport | null>(null);
@@ -515,6 +583,8 @@ export default function ActivityReportPage() {
                 <Download size={14} /> JSON
               </button>
             </div>
+
+            <BiennialExport />
 
             <div className="space-y-4">
               {ITEM_KEYS.map((k) => (

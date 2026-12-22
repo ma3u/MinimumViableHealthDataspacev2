@@ -61,6 +61,11 @@ const STATIC_MOCK_MAP: Record<string, string> = {
 
 /** Prefix-based mock paths — matched via startsWith (checked after exact, first match wins) */
 const STATIC_MOCK_PREFIX: [string, string][] = [
+  // The activity report for DG SANTE's Biennial Reporting Assistant (#1480)
+  [
+    "/api/activity-report?format=biennial",
+    "/mock/activity_report_biennial.json",
+  ],
   // HealthDCAT-AP Release 9 JSON-LD of one dataset (#700)
   ["/api/catalog/jsonld?", "/mock/catalog_jsonld.json"],
   // Persona-specific graph views (checked before default /api/graph)

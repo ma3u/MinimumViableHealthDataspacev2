@@ -365,5 +365,9 @@
   "No response": "Sin respuesta",
   "The four weeks ended {date} without the missing items. The application is not withdrawn: complete it, and the three months run again.": "Las cuatro semanas terminaron el {date} sin los elementos que faltaban. La solicitud no se retira: complétela y los tres meses vuelven a correr.",
   "Assessment fee, Art. 62": "Tasa de evaluación, art. 62",
-  "{amount} EUR, announced by the access body on {date}": "{amount} EUR, comunicada por el organismo de acceso el {date}"
+  "{amount} EUR, announced by the access body on {date}": "{amount} EUR, comunicada por el organismo de acceso el {date}",
+  "For DG SANTE's Biennial Reporting Assistant": "Para el Biennial Reporting Assistant de la DG SANTE",
+  "Reporting period {period}; the Assistant accepts its report from {opens} to {closes}. The download is the report in the Assistant's eleven sections, as a draft: what the hub does not record is zero and the section's text says so, to complete in the Assistant.": "Periodo de informe {period}; el Assistant acepta su informe del {opens} al {closes}. La descarga es el informe en las once secciones del Assistant, como borrador: lo que el hub no registra es cero y el texto de la sección lo indica, para completarlo en el Assistant.",
+  "Preparing…": "Preparando…",
+  "Download for the Assistant ({period})": "Descargar para el Assistant ({period})"
 }

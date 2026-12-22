@@ -365,5 +365,9 @@
   "No response": "No response",
   "The four weeks ended {date} without the missing items. The application is not withdrawn: complete it, and the three months run again.": "The four weeks ended {date} without the missing items. The application is not withdrawn: complete it, and the three months run again.",
   "Assessment fee, Art. 62": "Assessment fee, Art. 62",
-  "{amount} EUR, announced by the access body on {date}": "{amount} EUR, announced by the access body on {date}"
+  "{amount} EUR, announced by the access body on {date}": "{amount} EUR, announced by the access body on {date}",
+  "For DG SANTE's Biennial Reporting Assistant": "For DG SANTE's Biennial Reporting Assistant",
+  "Reporting period {period}; the Assistant accepts its report from {opens} to {closes}. The download is the report in the Assistant's eleven sections, as a draft: what the hub does not record is zero and the section's text says so, to complete in the Assistant.": "Reporting period {period}; the Assistant accepts its report from {opens} to {closes}. The download is the report in the Assistant's eleven sections, as a draft: what the hub does not record is zero and the section's text says so, to complete in the Assistant.",
+  "Preparing…": "Preparing…",
+  "Download for the Assistant ({period})": "Download for the Assistant ({period})"
 }

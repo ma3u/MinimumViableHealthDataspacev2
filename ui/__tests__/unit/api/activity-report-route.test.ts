@@ -228,6 +228,41 @@ describe("GET /api/activity-report", () => {
     expect(text).toContain("- Applications received: 2");
   });
 
+  it("exports a biennial period for DG SANTE's Assistant on ?format=biennial", async () => {
+    graphAnswers();
+    const res = await GET(req("?format=biennial&period=2025-2026"));
+    const body = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toContain(
+      "biennial-report-2025-2026.json",
+    );
+    expect(res.headers.get("x-submission-window")).toBe(
+      "2027-01-01/2027-06-30",
+    );
+    expect(body.reportingPeriod).toBe("2025-2026");
+    expect(Object.keys(body.biennialReport)).toHaveLength(11);
+    expect(body.biennialReport.overviewOfHealthData.dataAccess).toMatchObject({
+      applicationsSubmitted: 2,
+      permitsIssued: 1,
+    });
+    // The whole period, not the last 24 months.
+    const access = mockRunQuery.mock.calls.find(([c]) =>
+      c.trimStart().startsWith("MATCH (te:TransferEvent)"),
+    );
+    expect(access?.[1]).toMatchObject({
+      from: "2025-01-01T00:00:00.000Z",
+      to: "2026-12-31T23:59:59.999Z",
+    });
+  });
+
+  it("refuses a period that is not a biennial block", async () => {
+    graphAnswers();
+    const res = await GET(req("?format=biennial&period=2026-2027"));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain("2025-2026");
+  });
+
   it("answers 502 with the detail when the graph is unreachable", async () => {
     mockRunQuery.mockRejectedValue(new Error("Bolt down"));
     const res = await GET(req());
