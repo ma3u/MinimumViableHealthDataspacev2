@@ -71,6 +71,23 @@ python3 scripts/openehr/roundtrip.py                                   # about 2
 python3 -m unittest discover -s scripts/openehr -p "test_*.py" -v      # no network
 ```
 
+Path 1 (#1386 A3) reads those compositions back from EHRbase through AQL,
+turns each into FHIR with openFHIR and loads it into L3 with
+`scripts/load_fhir_neo4j.py`; `neo4j/fhir-to-omop-transform.cypher` takes it
+on into L4. `compare` runs three scenarios on a throwaway Neo4j (never the
+hub's: it wipes the database and refuses any container not named
+`openehr-path1*`) and writes
+[`scripts/openehr/report/path1.md`](../../scripts/openehr/report/path1.md).
+It needs the `neo4j` driver and Python 3.10 or later, like the loader:
+
+```bash
+docker run -d --name openehr-path1-neo4j -p 127.0.0.1::7687 -e NEO4J_AUTH=none \
+  -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.34-community
+python3 scripts/openehr/path1.py compare                               # about 30 s
+python3 scripts/openehr/path1.py load --uri bolt://localhost:7687      # one Neo4j, no wipe
+docker rm -f openehr-path1-neo4j
+```
+
 ## Folders
 
 | Folder                         | Mounted into                                | Holds                                                                       |
@@ -185,7 +202,56 @@ openEHR keeps demographics outside the composition, so Patient, Organization
 and Provenance do not come back by design; the report lists them as lost all
 the same.
 
+## What A3 path 1 found
+
+Local run, 2026-12-22, nine compositions from the round trip; the numbers are
+in [`path1.md`](../../scripts/openehr/report/path1.md).
+
+1. **openFHIR 3.0.8 overwrites a record when a list holds more than ten.**
+   `sliceForOccurrence` in `ToFhirMappingEngine`
+   ([line 572 at tag 3.0.8](https://github.com/openfhir/openfhir/blob/3.0.8/core/src/main/java/com/syntaric/openfhir/mapping/tofhir/ToFhirMappingEngine.java#L572))
+   tests `key.startsWith(prefix)` without a segment boundary, so the slice
+   for occurrence `:1` also takes the keys of `:10` to `:19`, and the later
+   values win. P2's summary holds twelve problems; EHRbase stores all twelve,
+   and openFHIR hands back Hypertension (`38341003`) as a second Heart failure
+   (`84114007`). With eleven problems the second becomes Gout; with ten
+   nothing changes. The filter a few lines above checks `candidate + "/"` and
+   is right. The A2 round trip counted this among the changed values without
+   seeing the cause. Path 1 therefore refuses a composition whose FHIR holds
+   a code more often than the composition does (`multiplied()`), and P2's
+   summary stays out of the graph until openFHIR is fixed (an upstream issue,
+   #1386 Part B).
+2. **Lab results take their report's time.** openFHIR returns a KDS lab
+   result without `effectiveDateTime` (A2 finding 4) while the
+   DiagnosticReport keeps it. Without the time no lab value matched the
+   direct load and path 1 wrote all 12 a second time, in L3 and in OMOP. With
+   it, a result the report lists takes the report's time, and all 12 match.
+3. **Matching by content works; nothing is written twice.** As the FHIR
+   document import does it (#1173): same code for a condition, code and day
+   for a procedure, code, day, value and unit for a result. With the direct
+   load in the graph first, path 1 confirmed 16 conditions, 12 lab results
+   and 1 procedure and wrote nothing; a second run changed nothing.
+4. **What path 1 tags.** A record it writes carries `sourceSystem:
+'openEHR'`, `compositionUid`, `templateId` and `ehrId` (ADR-116 decision
+   1). A record it confirms keeps its own source and gets only the
+   `Provenance` link: one `Provenance` per composition, activity
+   `openehr-import`, agent the CDR's system id, `TARGET` to every record it
+   wrote or confirmed. Its id is the composition version, so a new version is
+   a new import.
+5. **The opt-out reaches L4.** With `patient-2000` opted out before the
+   import, its condition and procedure carry `OptedOut` in L3, and the
+   transform carries it onto the OMOP person, condition and procedure.
+6. **Not loaded.** `load_fhir_neo4j.py` writes neither AllergyIntolerance
+   nor DiagnosticReport: one allergy and three lab reports stay out. The EPS
+   template has no medication section (A2 finding 2), so path 1 brings no
+   drug exposure where the direct load brings 12.
+7. **The direct load shares records between patients.** It keys a record by
+   its FHIR id alone, so P1's summary and P1's own copy (two Patient nodes)
+   share seven Condition nodes; path 1 keys by composition and keeps them
+   apart, which is why it counts 16 conditions where the direct load counts 9
+   outside P2. A question for the loader, not for path 1.
+
 ## Not yet
 
-- Both paths into the graph and the comparison report (A3).
+- Path 2 (Eos to OMOP): waits on the vocabulary subset (ADR-116 decision 9).
 - A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).
