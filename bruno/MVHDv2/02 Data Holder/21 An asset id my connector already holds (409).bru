@@ -1,0 +1,48 @@
+meta {
+  name: 21 An asset id my connector already holds (409)
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/api/assets
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+body:json {
+  {
+    "participantId": "{{uiParticipantId}}",
+    "assetId": "{{heldAssetId}}",
+    "name": "An asset id I already hold",
+    "contentType": "application/fhir+json",
+    "baseUrl": "http://neo4j-proxy:9090/fhir/Patient"
+  }
+}
+
+script:pre-request {
+  // Never a fixed id: where my connector lacks it, this request would
+  // register a new asset. With no id from 20 the body carries none, and the
+  // route answers 400 before it reaches the connector; Bruno would otherwise
+  // send the unfilled placeholder as the id.
+  if (!bru.getVar("heldAssetId")) {
+    req.setBody({ participantId: bru.getVar("uiParticipantId") });
+  }
+}
+
+tests {
+  const held = bru.getVar("heldAssetId");
+  if (!held) {
+    test("SKIPPED: my connector holds no asset on this stack", function () {});
+  } else {
+    test("the connector keeps the asset it holds (409)", function () {
+      expect(res.getStatus()).to.equal(409);
+      expect(res.getBody().error).to.include(held);
+    });
+  }
+}
