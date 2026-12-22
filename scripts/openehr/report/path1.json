@@ -1,0 +1,689 @@
+{
+  "optedOutPatient": "patient-2000",
+  "openEHR alone": {
+    "imports": [
+      {
+        "composition": "<EPS Patient Summary of 9fcadfa3-8101-830a-b36f-0c0f274143d4>",
+        "subject": "9fcadfa3-8101-830a-b36f-0c0f274143d4",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 7
+        },
+        "confirmed": {
+          "Condition": 0
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of P1>",
+        "subject": "P1",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 7
+        },
+        "confirmed": {
+          "Condition": 0
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<KDS_Laborbericht of P1>",
+        "subject": "P1",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 5
+        },
+        "confirmed": {
+          "Observation": 0
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 5,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of P2>",
+        "subject": "P2",
+        "templateId": "EPS Patient Summary",
+        "written": {},
+        "confirmed": {},
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": [
+          "84114007 2 times, the composition holds it 1"
+        ]
+      },
+      {
+        "composition": "<KDS_Laborbericht of P2>",
+        "subject": "P2",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 5
+        },
+        "confirmed": {
+          "Observation": 0
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 5,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of fhir-pat-1002>",
+        "subject": "fhir-pat-1002",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 1
+        },
+        "confirmed": {
+          "Condition": 0
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of patient-2000>",
+        "subject": "patient-2000",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 1,
+          "Procedure": 1
+        },
+        "confirmed": {
+          "Condition": 0,
+          "Procedure": 0
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of sandbox-demo>",
+        "subject": "sandbox-demo",
+        "templateId": "EPS Patient Summary",
+        "written": {},
+        "confirmed": {},
+        "notLoaded": {
+          "AllergyIntolerance": 1
+        },
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<KDS_Laborbericht of sandbox-demo>",
+        "subject": "sandbox-demo",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 2
+        },
+        "confirmed": {
+          "Observation": 0
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 2,
+        "refused": []
+      }
+    ],
+    "graph": {
+      "L3": {
+        "Condition": {
+          "all": 16,
+          "openEHR": 16,
+          "optedOut": 1,
+          "mapped": 16
+        },
+        "Observation": {
+          "all": 12,
+          "openEHR": 12,
+          "optedOut": 0,
+          "mapped": 12
+        },
+        "MedicationRequest": {
+          "all": 0,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
+        },
+        "Procedure": {
+          "all": 1,
+          "openEHR": 1,
+          "optedOut": 1,
+          "mapped": 1
+        },
+        "Encounter": {
+          "all": 0,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
+        }
+      },
+      "L4": {
+        "OMOPPerson": {
+          "all": 6,
+          "fromOpenEHR": 0,
+          "optedOut": 1
+        },
+        "OMOPVisitOccurrence": {
+          "all": 0,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPConditionOccurrence": {
+          "all": 16,
+          "fromOpenEHR": 16,
+          "optedOut": 1
+        },
+        "OMOPMeasurement": {
+          "all": 12,
+          "fromOpenEHR": 12,
+          "optedOut": 0
+        },
+        "OMOPDrugExposure": {
+          "all": 0,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPProcedureOccurrence": {
+          "all": 1,
+          "fromOpenEHR": 1,
+          "optedOut": 1
+        }
+      },
+      "provenance": {
+        "provenance": 8,
+        "targets": 29,
+        "confirmedTargets": 0
+      }
+    }
+  },
+  "FHIR direct": {
+    "graph": {
+      "L3": {
+        "Condition": {
+          "all": 21,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 21
+        },
+        "Observation": {
+          "all": 12,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 12
+        },
+        "MedicationRequest": {
+          "all": 12,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 12
+        },
+        "Procedure": {
+          "all": 1,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 1
+        },
+        "Encounter": {
+          "all": 0,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
+        }
+      },
+      "L4": {
+        "OMOPPerson": {
+          "all": 6,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPVisitOccurrence": {
+          "all": 0,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPConditionOccurrence": {
+          "all": 21,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPMeasurement": {
+          "all": 12,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPDrugExposure": {
+          "all": 12,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPProcedureOccurrence": {
+          "all": 1,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        }
+      },
+      "provenance": {
+        "provenance": 0,
+        "targets": 0,
+        "confirmedTargets": 0
+      }
+    }
+  },
+  "both": {
+    "imports": [
+      {
+        "composition": "<EPS Patient Summary of 9fcadfa3-8101-830a-b36f-0c0f274143d4>",
+        "subject": "9fcadfa3-8101-830a-b36f-0c0f274143d4",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0
+        },
+        "confirmed": {
+          "Condition": 7
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of P1>",
+        "subject": "P1",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0
+        },
+        "confirmed": {
+          "Condition": 7
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<KDS_Laborbericht of P1>",
+        "subject": "P1",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 0
+        },
+        "confirmed": {
+          "Observation": 5
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 5,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of P2>",
+        "subject": "P2",
+        "templateId": "EPS Patient Summary",
+        "written": {},
+        "confirmed": {},
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": [
+          "84114007 2 times, the composition holds it 1"
+        ]
+      },
+      {
+        "composition": "<KDS_Laborbericht of P2>",
+        "subject": "P2",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 0
+        },
+        "confirmed": {
+          "Observation": 5
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 5,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of fhir-pat-1002>",
+        "subject": "fhir-pat-1002",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0
+        },
+        "confirmed": {
+          "Condition": 1
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of patient-2000>",
+        "subject": "patient-2000",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0,
+          "Procedure": 0
+        },
+        "confirmed": {
+          "Condition": 1,
+          "Procedure": 1
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of sandbox-demo>",
+        "subject": "sandbox-demo",
+        "templateId": "EPS Patient Summary",
+        "written": {},
+        "confirmed": {},
+        "notLoaded": {
+          "AllergyIntolerance": 1
+        },
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<KDS_Laborbericht of sandbox-demo>",
+        "subject": "sandbox-demo",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 0
+        },
+        "confirmed": {
+          "Observation": 2
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 2,
+        "refused": []
+      }
+    ],
+    "graph": {
+      "L3": {
+        "Condition": {
+          "all": 21,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 21
+        },
+        "Observation": {
+          "all": 12,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 12
+        },
+        "MedicationRequest": {
+          "all": 12,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 12
+        },
+        "Procedure": {
+          "all": 1,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 1
+        },
+        "Encounter": {
+          "all": 0,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
+        }
+      },
+      "L4": {
+        "OMOPPerson": {
+          "all": 6,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPVisitOccurrence": {
+          "all": 0,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPConditionOccurrence": {
+          "all": 21,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPMeasurement": {
+          "all": 12,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPDrugExposure": {
+          "all": 12,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPProcedureOccurrence": {
+          "all": 1,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        }
+      },
+      "provenance": {
+        "provenance": 8,
+        "targets": 29,
+        "confirmedTargets": 29
+      }
+    },
+    "second run": {
+      "L3": {
+        "Condition": {
+          "all": 21,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 21
+        },
+        "Observation": {
+          "all": 12,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 12
+        },
+        "MedicationRequest": {
+          "all": 12,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 12
+        },
+        "Procedure": {
+          "all": 1,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 1
+        },
+        "Encounter": {
+          "all": 0,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
+        }
+      },
+      "L4": {
+        "OMOPPerson": {
+          "all": 6,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPVisitOccurrence": {
+          "all": 0,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPConditionOccurrence": {
+          "all": 21,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPMeasurement": {
+          "all": 12,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPDrugExposure": {
+          "all": 12,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        },
+        "OMOPProcedureOccurrence": {
+          "all": 1,
+          "fromOpenEHR": 0,
+          "optedOut": 0
+        }
+      },
+      "provenance": {
+        "provenance": 8,
+        "targets": 29,
+        "confirmedTargets": 29
+      }
+    },
+    "second run imports": [
+      {
+        "composition": "<EPS Patient Summary of 9fcadfa3-8101-830a-b36f-0c0f274143d4>",
+        "subject": "9fcadfa3-8101-830a-b36f-0c0f274143d4",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0
+        },
+        "confirmed": {
+          "Condition": 7
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of P1>",
+        "subject": "P1",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0
+        },
+        "confirmed": {
+          "Condition": 7
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<KDS_Laborbericht of P1>",
+        "subject": "P1",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 0
+        },
+        "confirmed": {
+          "Observation": 5
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 5,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of P2>",
+        "subject": "P2",
+        "templateId": "EPS Patient Summary",
+        "written": {},
+        "confirmed": {},
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": [
+          "84114007 2 times, the composition holds it 1"
+        ]
+      },
+      {
+        "composition": "<KDS_Laborbericht of P2>",
+        "subject": "P2",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 0
+        },
+        "confirmed": {
+          "Observation": 5
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 5,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of fhir-pat-1002>",
+        "subject": "fhir-pat-1002",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0
+        },
+        "confirmed": {
+          "Condition": 1
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of patient-2000>",
+        "subject": "patient-2000",
+        "templateId": "EPS Patient Summary",
+        "written": {
+          "Condition": 0,
+          "Procedure": 0
+        },
+        "confirmed": {
+          "Condition": 1,
+          "Procedure": 1
+        },
+        "notLoaded": {},
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<EPS Patient Summary of sandbox-demo>",
+        "subject": "sandbox-demo",
+        "templateId": "EPS Patient Summary",
+        "written": {},
+        "confirmed": {},
+        "notLoaded": {
+          "AllergyIntolerance": 1
+        },
+        "datedFromReport": 0,
+        "refused": []
+      },
+      {
+        "composition": "<KDS_Laborbericht of sandbox-demo>",
+        "subject": "sandbox-demo",
+        "templateId": "KDS_Laborbericht",
+        "written": {
+          "Observation": 0
+        },
+        "confirmed": {
+          "Observation": 2
+        },
+        "notLoaded": {
+          "DiagnosticReport": 1
+        },
+        "datedFromReport": 2,
+        "refused": []
+      }
+    ]
+  }
+}
