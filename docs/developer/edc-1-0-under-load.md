@@ -14,10 +14,10 @@ the hub agrees at most 0.71 contracts per second at the control plane's
 0.5 vCPU, and 0.96 at 1 vCPU, however many users ask. A trace on 2026-12-22
 found why: the control plane handles every negotiation step of the hub on one
 worker thread, EDC's default (see [the trace](#the-trace-one-worker-for-every-negotiation-step)).
-Two workers lift it by about a quarter, to 0.75 per second, until the
-control plane's CPU binds again; four stalled the hub at 10 users with the
-pool of 8 database connections that Azure's Postgres allows
-([more workers on Azure](#four-workers-on-azure-the-pool-runs-dry)).
+More workers did not lift it at 0.5 vCPU: two shortened each negotiation but
+agreed no more, because the control plane's CPU then binds, and four stalled
+the hub at 10 users with the pool of 8 database connections that Azure's
+Postgres allows ([more workers on Azure](#more-workers-on-azure)).
 In the mixed runs the
 control plane is at 100 % from 50 users on. Neo4j's 2 vCPU are the next
 ceiling, from about 100 users. The UI, the ceiling in October, and Postgres
@@ -182,44 +182,41 @@ numbers:
 - a bigger fetch batch cannot help, because the fetched tasks still wait for
   the one worker.
 
-#### Four workers on Azure: the pool runs dry
+#### More workers on Azure
 
-On 2026-12-22 the same `contracts-stress` (`TIME_SCALE=0.6`) ran three times on
+On 2026-12-22 the same `contracts-stress` (`TIME_SCALE=0.6`) ran four times on
 Azure, with the control plane at 0.5 vCPU and its pool of 8 database
 connections
 ([`04-edc-services.sh`](../../scripts/azure/04-edc-services.sh), which keeps it
 at 8 because the B1ms Flexible Server gives users 35 connections, and `load`
 peaked at 34). The worker count was set per subscriber, for negotiations and
-for transfers alike:
+for transfers alike. From 15:23 UTC `ehds.mabu.red`, which k6 calls, went
+through a new TLS proxy, so the 1-worker run was repeated behind it:
 
-| Users | 1 worker (agreements/s) | 2 workers (agreements/s) | 4 workers (agreements/s) |
-| ----: | ----------------------: | -----------------------: | -----------------------: |
-|     5 |                    0.47 |                     0.46 |                     0.43 |
-|    10 |                    0.60 |                     0.65 |                        0 |
-|    20 |                    0.60 |                     0.67 |                  stopped |
-|    40 |                    0.57 |                     0.75 |                  stopped |
+| Run (`20261222-…-contracts-stress-aca`) | Through the proxy | Agreed | Agreement p50 | API p95 | Control plane CPU, of 0.5 vCPU | Postgres connections, peak |
+| --------------------------------------- | :---------------: | -----: | ------------: | ------: | -----------------------------: | -------------------------: |
+| 1 worker, `1336`                        |        no         |    341 |        19.3 s |  2.54 s |                     up to 91 % |                         26 |
+| 1 worker, `1554`                        |        yes        |    367 |        19.3 s |  1.32 s |                     up to 80 % |                         27 |
+| 2 workers, `1515`                       |        yes        |    380 |        11.7 s |  3.71 s |                     up to 95 % |                         31 |
+| 4 workers, `1356`, stopped after 5 min  |        no         |     75 |             - |       - |                     64 to 74 % |                         27 |
 
-| Run                                | Agreed | Agreement p50 | API p95 | Control plane CPU, of 0.5 vCPU | Postgres connections, peak |
-| ---------------------------------- | -----: | ------------: | ------: | -----------------------------: | -------------------------: |
-| 1 worker, `20261222-1336`          |    341 |        19.3 s |  2.54 s |                     up to 91 % |                         26 |
-| 2 workers, `20261222-1515`         |    380 |        11.7 s |  3.71 s |                     up to 95 % |                         31 |
-| 4 workers, `20261222-1356` (5 min) |     75 |             - |       - |                     64 to 74 % |                         27 |
+**Two workers did not raise the ceiling measurably.** They agreed 380 against
+367 for one worker behind the same proxy, and the two one-worker runs differ by
+more than that (341 and 367). Per user step the rates swing by up to 0.15 per
+second between runs, because each step lasts only 60 to 75 s, so the steps do
+not separate the settings either. What two workers changed is the time a
+negotiation takes, a median of 11.7 s against 19.3 s, and what it costs the
+rest of the hub: the control plane ran at up to 95 % of its 0.5 vCPU against
+80 %, and the management API answered more slowly, p95 3.7 s against 1.3 s.
+With the step's work no longer waiting for the one worker, the control plane's
+CPU is the ceiling.
 
-**Two workers** (`20261222-1515-contracts-stress-aca`) raised the ceiling
-by about a quarter at 40 users and cut the median agreement time from 19 s to
-12 s, with no failed request. The control plane then sat at 91 to 95 % of its
-0.5 vCPU from 20 users on, so CPU binds again; the management API answered
-more slowly (p95 3.7 s against 2.5 s). The Postgres server stayed under its
-35 connections in every run.
-
-With 1 worker (`20261222-1336-contracts-stress-aca`) the ceiling held at about
-0.6 per second: 341 agreed, no failed request. With 4 workers for negotiations
-and 4 for transfers (`-Dedc.nats.cn.subscriber.workers=4`, `…tp…=4`,
-`20261222-1356-contracts-stress-aca`) agreements stopped at 10 users, the
-management API stopped answering (the UI logged 19 timeouts on the
+**Four workers stalled the hub.** With 4 for negotiations and 4 for transfers
+(`-Dedc.nats.cn.subscriber.workers=4`, `…tp…=4`) agreements stopped at 10
+users, the management API stopped answering (the UI logged 19 timeouts on the
 negotiation, catalogue and transfer calls) and six status polls came back 502,
-which ended the run. Its CPU stayed at 64 to 74 %: it was waiting, not
-working. After each test the control plane went back to 1 worker (now revision
+which ended the run. The control plane's CPU stayed at 64 to 74 %: it was
+waiting, not working. After each test it went back to 1 worker (now revision
 `0000228`) and a short `contracts` run agreed every negotiation again.
 
 The likely cause is the one EDC's decision record warns about: each worker
@@ -230,7 +227,7 @@ pool. Eight workers can hold all eight connections, and then neither the
 provider side nor the management API gets one. EDC does not report the pool's
 own use, so this is the explanation that fits, not a measurement: the server
 had connections to spare while the control plane waited. Two workers per
-subscriber hold at most four of the eight, which is why they work. More than
+subscriber hold at most four of the eight, which is why they do not stall. More than
 that needs a pool larger than the workers of both subscribers together, and on
 Azure more Postgres connections than B1ms has.
 
@@ -311,14 +308,13 @@ the work safely needs its own test on compose first.
 
 ## What follows
 
-- **Negotiation throughput.** Two workers per subscriber gave about a quarter
-  more with the pool as it is; four stalled the hub
-  ([above](#four-workers-on-azure-the-pool-runs-dry)). Not yet set: keeping
-  two means `-Dedc.nats.cn.subscriber.workers=2` and `…tp…=2` next to the
-  fetch keys in `migrate-edc-to-v1.sh` and `docker-compose.jad.yml`, at the
-  cost of a slower management API under load. Beyond two, the control plane
-  needs more CPU and a larger pool, which on Azure needs a larger Flexible
-  Server tier: a sizing decision for an ADR.
+- **Negotiation throughput.** At 0.5 vCPU the hub stays on EDC's one worker:
+  two shortened each negotiation but agreed no more and slowed the management
+  API, and four stalled the hub ([above](#more-workers-on-azure)). More
+  throughput needs more control plane CPU first; workers above two also need
+  a pool larger than the workers together, which on Azure needs a larger
+  Flexible Server tier. Both are a sizing decision for an ADR, to be measured
+  at 1 vCPU with 1 and 2 workers.
   On compose, `OFFER_ASSET=fhir-patient-search` makes a contracts run
   negotiate an offer the researcher can get (the first offer there needs a
   purpose credential only the wellbeing persona holds).
