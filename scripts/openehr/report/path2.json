@@ -1,0 +1,127 @@
+{
+  "optedOutPatient": "patient-2000",
+  "loaded": {
+    "condition_occurrence": 33,
+    "measurement": 12,
+    "procedure_occurrence": 2,
+    "drug_exposure": 0,
+    "visit_occurrence": 9
+  },
+  "notLoaded": {
+    "observation": 2,
+    "specimen": 0,
+    "device_exposure": 0,
+    "death": 0
+  },
+  "matching": {
+    "condition_occurrence": {
+      "linked": 16,
+      "withoutPath1": 17,
+      "path1Only": 0,
+      "lossOfDetail": {}
+    },
+    "measurement": {
+      "linked": 12,
+      "withoutPath1": 0,
+      "path1Only": 0,
+      "lossOfDetail": {
+        "unit": 3
+      }
+    },
+    "procedure_occurrence": {
+      "linked": 1,
+      "withoutPath1": 1,
+      "path1Only": 0,
+      "lossOfDetail": {
+        "date": 1
+      }
+    },
+    "drug_exposure": {
+      "linked": 0,
+      "withoutPath1": 0,
+      "path1Only": 0,
+      "lossOfDetail": {}
+    }
+  },
+  "sameKeys": true,
+  "graph": {
+    "path1": {
+      "OMOPConditionOccurrence": 16,
+      "OMOPMeasurement": 12,
+      "OMOPProcedureOccurrence": 1,
+      "OMOPDrugExposure": 0,
+      "OMOPVisitOccurrence": 0
+    },
+    "path2": {
+      "condition_occurrence": 33,
+      "measurement": 12,
+      "procedure_occurrence": 2,
+      "drug_exposure": 0,
+      "visit_occurrence": 9
+    },
+    "persons": 6,
+    "patientsWithTwoPersons": 0,
+    "optedOutRows": 5,
+    "optedOutExpected": 5,
+    "path1Before": {
+      "OMOPConditionOccurrence": 16,
+      "OMOPMeasurement": 12,
+      "OMOPProcedureOccurrence": 1,
+      "OMOPDrugExposure": 0,
+      "OMOPVisitOccurrence": 0
+    },
+    "path1After": {
+      "OMOPConditionOccurrence": 16,
+      "OMOPMeasurement": 12,
+      "OMOPProcedureOccurrence": 1,
+      "OMOPDrugExposure": 0,
+      "OMOPVisitOccurrence": 0
+    },
+    "path1Rerun": {
+      "OMOPConditionOccurrence": 16,
+      "OMOPMeasurement": 12,
+      "OMOPProcedureOccurrence": 1,
+      "OMOPDrugExposure": 0,
+      "OMOPVisitOccurrence": 0
+    },
+    "datedAtConversion": {
+      "condition_occurrence": 0,
+      "measurement": 0,
+      "procedure_occurrence": 2,
+      "drug_exposure": 0,
+      "visit_occurrence": 6
+    }
+  },
+  "verdicts": [
+    {
+      "check": "Every Eos row of a table L4 has is in L4",
+      "passed": true,
+      "observed": "condition_occurrence 33 of 33, measurement 12 of 12, procedure_occurrence 2 of 2, visit_occurrence 9 of 9"
+    },
+    {
+      "check": "One OMOP person per patient",
+      "passed": true,
+      "observed": "6 persons, 0 patients with two"
+    },
+    {
+      "check": "Path 1's L4 is the same with path 2 loaded and the transform run again",
+      "passed": true,
+      "observed": "29 rows before, 29 after, 29 after a rerun"
+    },
+    {
+      "check": "A second load gives the same keys",
+      "passed": true,
+      "observed": "keys compared"
+    },
+    {
+      "check": "The opted-out patient's path 2 rows carry OptedOut",
+      "passed": true,
+      "observed": "5 of 5"
+    },
+    {
+      "check": "Every path 2 row is linked from path 1 or counted as without a counterpart",
+      "passed": true,
+      "observed": "condition_occurrence 16 linked, 17 without, measurement 12 linked, 0 without, procedure_occurrence 1 linked, 1 without, drug_exposure 0 linked, 0 without"
+    }
+  ]
+}

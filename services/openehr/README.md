@@ -64,6 +64,7 @@ docker restart health-dataspace-eos                                # Eos reads c
 curl -s -X POST http://localhost:8103/person                       # a person per EHR
 curl -s -X POST http://localhost:8103/ehr                          # their compositions into OMOP
 python3 scripts/openehr/vocabulary.py check                        # all of it, with a report
+python3 scripts/openehr/path2.py check                             # path 1, Eos and path 2 in L4 (ADR-119)
 ```
 
 The round trip (#1386 A2) sends the hub's EEHRxF documents through openFHIR
@@ -535,6 +536,46 @@ write the same report.
    person. Which of these are in the compositions and which Eos adds is
    for that comparison.
 
+## What path 2 in L4 found
+
+**Path 2's rows sit next to path 1's in L4, and path 1 does not change**
+([`path2.md`](../../scripts/openehr/report/path2.md)).
+[`path2.py`](../../scripts/openehr/path2.py) `check` builds path 1 on the
+throwaway Neo4j, runs Eos with the vocabulary subset, and loads Eos's rows
+into L4 as
+[ADR-119](../../docs/ADRs/ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md)
+decides: on path 1's OMOP person (one per patient), tagged
+`omopPath: 'eos'`, keyed per ADR-098 by the MD5 of an openEHR reference, and
+linked from the path 1 node they match (same EHR, code and day) by
+`MAPPED_TO {path: 'eos', lossOfDetail}`. All six checks pass and two runs
+write the same report.
+
+1. **Loading path 2 into the hub's L4 would count every openEHR patient
+   twice.** The transform finds a patient's person through `MAPPED_TO`, and
+   the SPE release, the graph route and the NLQ schema read L4 the same way.
+   That is why ADR-119 keeps path 2 on the comparison graph, and why the
+   transform's "already mapped" checks now ignore a row with `omopPath`:
+   path 1's 29 L4 rows are the same before, after and after a rerun.
+2. **Every measurement matches, 3 of 12 without a unit concept.** The 12
+   lab values of path 2 each pair with a path 1 Observation on the same day;
+   the 3 losses are eGFR and INR, whose UCUM codes OHDSI does not have
+   (A9 finding 3).
+3. **16 of 33 conditions match, and the other 17 are explained.** 13 are
+   P2's, whose composition openFHIR refuses in path 1, so path 2 carries
+   conditions path 1 lost. The other 4 are one repeated condition per
+   patient for four patients, which Eos writes twice; no path 1 node is left
+   unmatched.
+4. **Eos dates what has no date with the time it runs.** 6 of 9 visits and
+   both procedures carry the conversion time, not a clinical date. A path 2
+   key includes the day, so those rows get a new key on every Eos run, and
+   the one procedure that matches path 1 is linked with `lossOfDetail:
+['date']`. The second procedure row is the same procedure written twice.
+5. **Allergies have no place in L4.** Eos writes the allergy as 2
+   `observation` rows; the hub's L4 has no `OMOPObservation` label, so they
+   are counted, not loaded.
+6. **The opt-out reaches path 2.** The opted-out patient's 5 path 2 rows
+   carry `OptedOut` (ADR-062), as path 1's do.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
@@ -544,7 +585,8 @@ write the same report.
   Health Data API design note is in
   [`issue-1386-openehr-source.md`](../../docs/planning/current/issue-1386-openehr-source.md#design-note-the-eu-health-data-api-over-an-openehr-holder-a5).
 
-- Path 2 (Eos to OMOP): Eos converts with the vocabulary subset (A9); the
-  loader into L4 (keyed by CDM id, ADR-098, linked to path 1 through
-  `MAPPED_TO`) and the comparison of the two paths are next.
+- Path 2 on the hub's own graph: by
+  [ADR-119](../../docs/ADRs/ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md)
+  it stays on the comparison graph until a later ADR says which path the
+  hub's L4 keeps for an openEHR holder.
 - A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).
