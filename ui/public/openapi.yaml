@@ -823,6 +823,78 @@ paths:
         "404": { description: No dataset with this id }
         "502": { description: The catalogue is unavailable }
 
+  /api/catalog/quality:
+    get:
+      tags: [Catalog]
+      summary: The EU Dataset Catalogue's metadata quality score of each dataset
+      description: >
+        Computed by DG SANTE's hdeu-mqa-evaluator (HealthDCAT-AP MQA methodology
+        1.0), never by the hub; the neo4j-proxy posts each dataset's Release 9
+        JSON-LD to it (ADR-118). Without `id`, every dataset with its three most
+        valuable improvements; with `id`, one dataset with all of them.
+        `available` is false when no evaluator runs. Scores are not final
+        (`isFinal: false`) because the hub tests no URLs.
+      parameters:
+        - name: id
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: The scores, or why there are none
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [available]
+                properties:
+                  available: { type: boolean }
+                  reason: { type: string }
+                  methodology:
+                    type: object
+                    properties:
+                      version: { type: string }
+                      iri: { type: string }
+                      hash: { type: string }
+                  datasets:
+                    type: array
+                    description: Without `id`, one entry per dataset.
+                    items:
+                      type: object
+                      required: [id]
+                      properties:
+                        id: { type: string }
+                        aliases: { type: array, items: { type: string } }
+                        title: { type: string }
+                        error: { type: string }
+                        profile: { type: string }
+                        score: { type: number }
+                        display: { type: string }
+                        rating:
+                          { type: string, enum: [excellent, good, sufficient] }
+                        isFinal: { type: boolean }
+                        groups: { type: object }
+                        preconditions: { type: object }
+                        improvements: { type: array, items: { type: object } }
+                        improvementsTotal: { type: integer }
+                        methodology: { type: object }
+                        assessedAt: { type: string }
+                  id: { type: string }
+                  aliases: { type: array, items: { type: string } }
+                  title: { type: string }
+                  profile: { type: string }
+                  score: { type: number }
+                  display: { type: string }
+                  rating: { type: string, enum: [excellent, good, sufficient] }
+                  isFinal: { type: boolean }
+                  groups: { type: object }
+                  preconditions: { type: object }
+                  improvements: { type: array, items: { type: object } }
+                  improvementsTotal: { type: integer }
+                  assessedAt: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: No dataset with this id }
+        "502": { description: The evaluator or the proxy did not answer }
   /api/catalog:
     get:
       tags: [Catalog]

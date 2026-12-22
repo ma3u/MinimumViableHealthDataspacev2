@@ -112,3 +112,14 @@ tagged with their language (one value per language, as DCAT-AP asks), and the
 catalogue shows the language a visitor picks in the menu bar, falling back to English
 per text and marking the fallback. The editor does not take translations yet,
 and the `catalog_search` fulltext index reads the English texts only.
+
+Quality score (#1480 step 2,
+[ADR-118](../../ADRs/ADR-118-the-eu-quality-score-comes-from-dg-santes-own-evaluator.md)):
+the score the EU Dataset Catalogue gives a dataset comes from DG SANTE's own
+`hdeu-mqa-evaluator`, never from the hub. The proxy posts each dataset's
+Release 9 JSON-LD to it (`GET /catalog/quality`, `GET /catalog/datasets/{id}/quality`,
+`services/neo4j-proxy/src/mqa.ts`), and the catalogue card, the dataset panel and
+the editor show the score, the rating and the improvements worth most points.
+The evaluator runs with `docker-compose.mqa.yml`, built from a pinned upstream
+commit. Without it the routes answer `available: false`. The live hub has none until
+`hdeu-mqa` carries a licence. Scores are not final, because the hub tests no URLs.

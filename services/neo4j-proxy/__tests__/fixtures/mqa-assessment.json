@@ -1,0 +1,1653 @@
+{
+  "methodology": {
+    "version": "1.0",
+    "iri": "https://data.health.europa.eu/healthdcat-ap/mqa/methodology/1.0",
+    "hash": "15a0be380c0e577f5fbfef26851a06c9cba3ddc7d7427bf57a682e542eba247e"
+  },
+  "dataset": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+  "profile": "NON_PUBLIC",
+  "categories": [
+    "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+    "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/MRMR"
+  ],
+  "categoriesApplied": [
+    {
+      "category": "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+      "label": "(a) electronic health records",
+      "factor": 2.0,
+      "indicators": ["F14", "F15", "F17", "I1"]
+    }
+  ],
+  "preconditions": {
+    "met": true,
+    "missing": [],
+    "message": null
+  },
+  "variablesGroup": "present",
+  "variablesDictionary": true,
+  "allDistributionsDeprecated": false,
+  "entities": [
+    {
+      "key": "dataset",
+      "type": "dataset",
+      "uri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "title": "AlphaKlinik Berlin Cardiac Registry",
+      "score": 77.09923664122137,
+      "earned": 25.25,
+      "available": 32.75,
+      "dimensions": {
+        "findability": {
+          "earned": 14.0,
+          "available": 16.5,
+          "indicators": 15
+        },
+        "accessibility": {
+          "earned": 2.0,
+          "available": 3.5,
+          "indicators": 4
+        },
+        "interoperability": {
+          "earned": 4.0,
+          "available": 4.0,
+          "indicators": 3
+        },
+        "reusability": {
+          "earned": 5.25,
+          "available": 8.75,
+          "indicators": 10
+        }
+      },
+      "indicators": [
+        {
+          "id": "F1",
+          "dimension": "findability",
+          "property": "dcat:keyword",
+          "check": "set",
+          "status": "verified",
+          "baseWeight": "verified",
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "F2",
+          "dimension": "findability",
+          "property": "healthdcatap:healthTheme",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "F3",
+          "dimension": "findability",
+          "property": "dct:type",
+          "check": "set",
+          "status": "verified",
+          "baseWeight": "verified",
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "F4",
+          "dimension": "findability",
+          "property": "dct:spatial",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "F5",
+          "dimension": "findability",
+          "property": "dct:temporal",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "F6",
+          "dimension": "findability",
+          "property": "dcat:temporalResolution",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "F7",
+          "dimension": "findability",
+          "property": "dct:issued",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "F8",
+          "dimension": "findability",
+          "property": "dct:modified",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "F9",
+          "dimension": "findability",
+          "property": "dct:relation",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "F10",
+          "dimension": "findability",
+          "property": "dct:publisher",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "F11",
+          "dimension": "findability",
+          "property": "geodcatap:custodian",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "F12",
+          "dimension": "findability",
+          "property": "dpv:hasPersonalData",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "F13",
+          "dimension": "findability",
+          "property": "healthdcatap:populationCoverage",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "F14",
+          "dimension": "findability",
+          "property": "healthdcatap:minTypicalAge",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 2.0,
+          "weight": 2.0,
+          "result": 1.0,
+          "points": 2.0,
+          "estimated": false
+        },
+        {
+          "id": "F15",
+          "dimension": "findability",
+          "property": "healthdcatap:maxTypicalAge",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 2.0,
+          "weight": 2.0,
+          "result": 1.0,
+          "points": 2.0,
+          "estimated": false
+        },
+        {
+          "id": "F16",
+          "dimension": "findability",
+          "property": "healthdcatap:numberOfRecords",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "F17",
+          "dimension": "findability",
+          "property": "healthdcatap:numberOfUniqueIndividuals",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 2.0,
+          "weight": 2.0,
+          "result": 1.0,
+          "points": 2.0,
+          "estimated": false
+        },
+        {
+          "id": "A1",
+          "dimension": "accessibility",
+          "property": "dcat:landingPage",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "A2",
+          "dimension": "accessibility",
+          "property": "adms:identifier",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A3",
+          "dimension": "accessibility",
+          "property": "adms:sample",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A4",
+          "dimension": "accessibility",
+          "property": "healthdcatap:analytics",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "I1",
+          "dimension": "interoperability",
+          "property": "healthdcatap:hasCodingSystem",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 2.0,
+          "weight": 2.0,
+          "result": 1.0,
+          "points": 2.0,
+          "estimated": false
+        },
+        {
+          "id": "I2",
+          "dimension": "interoperability",
+          "property": "dct:conformsTo",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "I3",
+          "dimension": "interoperability",
+          "property": "dct:language",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "R1",
+          "dimension": "reusability",
+          "property": "dpv:hasLegalBasis",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "R2",
+          "dimension": "reusability",
+          "property": "dpv:hasPurpose",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "R3",
+          "dimension": "reusability",
+          "property": "dct:provenance",
+          "check": "set",
+          "status": "verified",
+          "baseWeight": "verified",
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "R4",
+          "dimension": "reusability",
+          "property": "prov:wasGeneratedBy",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R5",
+          "dimension": "reusability",
+          "property": "dqv:hasQualityAnnotation",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R6",
+          "dimension": "reusability",
+          "property": "dcatap:applicableLegislation",
+          "check": "has-value",
+          "status": "scored",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": 0.25,
+          "result": 1.0,
+          "points": 0.25,
+          "estimated": false
+        },
+        {
+          "id": "R7",
+          "dimension": "reusability",
+          "property": "foaf:page",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "R8",
+          "dimension": "reusability",
+          "property": "dct:source",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R9",
+          "dimension": "reusability",
+          "property": "dct:isReferencedBy",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R10",
+          "dimension": "reusability",
+          "property": "healthdcatap:retentionPeriod",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "R11",
+          "dimension": "reusability",
+          "property": "dct:accrualPeriodicity",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 1.0,
+          "points": 1.0,
+          "estimated": false
+        },
+        {
+          "id": "R16",
+          "dimension": "reusability",
+          "property": "dcat:contactPoint",
+          "check": "set",
+          "status": "verified",
+          "baseWeight": "verified",
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "key": "distribution:1",
+      "type": "distribution",
+      "role": "distribution",
+      "uri": null,
+      "title": "FHIR R4 Bundle",
+      "deprecated": false,
+      "score": 48.38709677419355,
+      "earned": 3.75,
+      "available": 7.75,
+      "dimensions": {
+        "findability": {
+          "earned": 1.0,
+          "available": 2.0,
+          "indicators": 4
+        },
+        "accessibility": {
+          "earned": 1.5,
+          "available": 2.5,
+          "indicators": 5
+        },
+        "interoperability": {
+          "earned": 1.25,
+          "available": 1.25,
+          "indicators": 4
+        },
+        "reusability": {
+          "earned": 0.0,
+          "available": 2.0,
+          "indicators": 4
+        }
+      },
+      "indicators": [
+        {
+          "id": "F18",
+          "dimension": "findability",
+          "property": "dct:title",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "F19",
+          "dimension": "findability",
+          "property": "dct:description",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "F20",
+          "dimension": "findability",
+          "property": "dct:issued",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "F21",
+          "dimension": "findability",
+          "property": "dct:modified",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A5",
+          "dimension": "accessibility",
+          "property": "dcat:accessURL",
+          "check": "url-test",
+          "status": "pending",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false,
+          "urls": [
+            "https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry"
+          ]
+        },
+        {
+          "id": "A6",
+          "dimension": "accessibility",
+          "property": "dcat:downloadURL",
+          "check": "valid-url",
+          "status": "not-applicable",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "A7",
+          "dimension": "accessibility",
+          "property": "dcat:downloadURL",
+          "check": "url-test",
+          "status": "no-value",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "A8",
+          "dimension": "accessibility",
+          "property": "dct:format",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "A9",
+          "dimension": "accessibility",
+          "property": "dcat:mediaType",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "A10",
+          "dimension": "accessibility",
+          "property": "dcat:byteSize",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A11",
+          "dimension": "accessibility",
+          "property": "dcat:accessService",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A12",
+          "dimension": "accessibility",
+          "property": "dcatap:availability",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "I4",
+          "dimension": "interoperability",
+          "property": "dct:format",
+          "check": "vocabulary",
+          "status": "scored",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": 0.25,
+          "result": 1.0,
+          "points": 0.25,
+          "estimated": false
+        },
+        {
+          "id": "I5",
+          "dimension": "interoperability",
+          "property": "dct:format",
+          "check": "vocabulary",
+          "status": "scored",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": 0.25,
+          "result": 1.0,
+          "points": 0.25,
+          "estimated": false
+        },
+        {
+          "id": "I6",
+          "dimension": "interoperability",
+          "property": "dcat:mediaType",
+          "check": "vocabulary",
+          "status": "scored",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": 0.25,
+          "result": 1.0,
+          "points": 0.25,
+          "estimated": false
+        },
+        {
+          "id": "I7",
+          "dimension": "interoperability",
+          "property": "dct:conformsTo",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "R12",
+          "dimension": "reusability",
+          "property": "dct:license",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R13",
+          "dimension": "reusability",
+          "property": "dct:rights",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R14",
+          "dimension": "reusability",
+          "property": "foaf:page",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R15",
+          "dimension": "reusability",
+          "property": "adms:status",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "key": "distribution:2",
+      "type": "distribution",
+      "role": "analytics",
+      "uri": null,
+      "title": "Aggregate statistics of the hub's OMOP CDM data, which include this dataset",
+      "deprecated": false,
+      "score": 6.666666666666667,
+      "earned": 0.5,
+      "available": 7.5,
+      "dimensions": {
+        "findability": {
+          "earned": 0.5,
+          "available": 2.0,
+          "indicators": 4
+        },
+        "accessibility": {
+          "earned": 0.0,
+          "available": 3.0,
+          "indicators": 6
+        },
+        "interoperability": {
+          "earned": 0.0,
+          "available": 0.5,
+          "indicators": 1
+        },
+        "reusability": {
+          "earned": 0.0,
+          "available": 2.0,
+          "indicators": 4
+        }
+      },
+      "indicators": [
+        {
+          "id": "F18",
+          "dimension": "findability",
+          "property": "dct:title",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 1.0,
+          "points": 0.5,
+          "estimated": false
+        },
+        {
+          "id": "F19",
+          "dimension": "findability",
+          "property": "dct:description",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "F20",
+          "dimension": "findability",
+          "property": "dct:issued",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "F21",
+          "dimension": "findability",
+          "property": "dct:modified",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A5",
+          "dimension": "accessibility",
+          "property": "dcat:accessURL",
+          "check": "url-test",
+          "status": "pending",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false,
+          "urls": ["https://ehds.mabu.red/analytics"]
+        },
+        {
+          "id": "A6",
+          "dimension": "accessibility",
+          "property": "dcat:downloadURL",
+          "check": "valid-url",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A7",
+          "dimension": "accessibility",
+          "property": "dcat:downloadURL",
+          "check": "url-test",
+          "status": "no-value",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "A8",
+          "dimension": "accessibility",
+          "property": "dct:format",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A9",
+          "dimension": "accessibility",
+          "property": "dcat:mediaType",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A10",
+          "dimension": "accessibility",
+          "property": "dcat:byteSize",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A11",
+          "dimension": "accessibility",
+          "property": "dcat:accessService",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A12",
+          "dimension": "accessibility",
+          "property": "dcatap:availability",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "I4",
+          "dimension": "interoperability",
+          "property": "dct:format",
+          "check": "vocabulary",
+          "status": "no-value",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "I5",
+          "dimension": "interoperability",
+          "property": "dct:format",
+          "check": "vocabulary",
+          "status": "no-value",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "I6",
+          "dimension": "interoperability",
+          "property": "dcat:mediaType",
+          "check": "vocabulary",
+          "status": "no-value",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "I7",
+          "dimension": "interoperability",
+          "property": "dct:conformsTo",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R12",
+          "dimension": "reusability",
+          "property": "dct:license",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R13",
+          "dimension": "reusability",
+          "property": "dct:rights",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R14",
+          "dimension": "reusability",
+          "property": "foaf:page",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "R15",
+          "dimension": "reusability",
+          "property": "adms:status",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "key": "variables",
+      "type": "variables",
+      "uri": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4",
+      "title": null,
+      "score": 11.11111111111111,
+      "earned": 0.25,
+      "available": 2.25,
+      "dimensions": {
+        "findability": {
+          "earned": 0.0,
+          "available": 1.0,
+          "indicators": 1
+        },
+        "accessibility": {
+          "earned": 0.0,
+          "available": 1.0,
+          "indicators": 2
+        },
+        "interoperability": {
+          "earned": 0.25,
+          "available": 0.25,
+          "indicators": 1
+        }
+      },
+      "indicators": [
+        {
+          "id": "F22",
+          "dimension": "findability",
+          "property": "dcat:keyword",
+          "check": "set",
+          "status": "scored",
+          "baseWeight": 1.0,
+          "multiplier": 1.0,
+          "weight": 1.0,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A13",
+          "dimension": "accessibility",
+          "property": "csvw:url",
+          "check": "valid-url",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A14",
+          "dimension": "accessibility",
+          "property": "csvw:url",
+          "check": "url-test",
+          "status": "no-value",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "A15",
+          "dimension": "accessibility",
+          "property": "csvw:propertyUrl",
+          "check": "iri",
+          "status": "scored",
+          "baseWeight": 0.5,
+          "multiplier": 1.0,
+          "weight": 0.5,
+          "result": 0.0,
+          "points": 0.0,
+          "estimated": false
+        },
+        {
+          "id": "A16",
+          "dimension": "accessibility",
+          "property": "csvw:propertyUrl",
+          "check": "url-test",
+          "status": "no-value",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": null,
+          "result": null,
+          "points": null,
+          "estimated": false
+        },
+        {
+          "id": "I8",
+          "dimension": "interoperability",
+          "property": "csvw:datatype",
+          "check": "csvw-datatype",
+          "status": "scored",
+          "baseWeight": 0.25,
+          "multiplier": 1.0,
+          "weight": 0.25,
+          "result": 1.0,
+          "points": 0.25,
+          "estimated": false
+        }
+      ],
+      "tables": 1,
+      "columns": 2,
+      "tableDetails": [
+        {
+          "key": "table:1",
+          "title": "Condition",
+          "uri": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3ACondition",
+          "columns": 2,
+          "url": null,
+          "keyword": false,
+          "urlValid": false,
+          "propertyUrlIris": 0,
+          "validDatatypes": 2,
+          "columnUrls": {}
+        }
+      ]
+    }
+  ],
+  "groups": {
+    "dataset": 77.09923664122137,
+    "distribution": 27.526881720430108,
+    "variables": 11.11111111111111
+  },
+  "final": {
+    "score": 38.57907649092086,
+    "display": "38.6",
+    "rating": "good"
+  },
+  "isFinal": false,
+  "urls": [
+    {
+      "url": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry",
+      "uses": [
+        {
+          "indicator": "A5",
+          "entity": "distribution:1"
+        }
+      ],
+      "columns": 0,
+      "sampled": true
+    },
+    {
+      "url": "https://ehds.mabu.red/analytics",
+      "uses": [
+        {
+          "indicator": "A5",
+          "entity": "distribution:2"
+        }
+      ],
+      "columns": 0,
+      "sampled": true
+    }
+  ],
+  "urlVerdicts": [
+    {
+      "url": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aalpha-klinik-cardio-registry",
+      "verdict": "PENDING",
+      "protected": false,
+      "lastStatus": null,
+      "lastMethod": null,
+      "lastError": null,
+      "attempts": 0,
+      "failedInWindow": 0,
+      "nextAttemptAfter": "2026-12-22T12:58:32.766286464Z",
+      "untested": true
+    },
+    {
+      "url": "https://ehds.mabu.red/analytics",
+      "verdict": "PENDING",
+      "protected": false,
+      "lastStatus": null,
+      "lastMethod": null,
+      "lastError": null,
+      "attempts": 0,
+      "failedInWindow": 0,
+      "nextAttemptAfter": "2026-12-22T12:58:32.766286464Z",
+      "untested": true
+    }
+  ],
+  "improvements": [
+    {
+      "indicator": "F9",
+      "label": "Related resource",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "dct:relation",
+      "pointsLost": 1.0,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F12",
+      "label": "Personal data",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "dpv:hasPersonalData",
+      "pointsLost": 1.0,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A3",
+      "label": "Sample distribution",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "adms:sample",
+      "pointsLost": 1.0,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R5",
+      "label": "Quality annotation",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "dqv:hasQualityAnnotation",
+      "pointsLost": 1.0,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R8",
+      "label": "Source dataset",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "dct:source",
+      "pointsLost": 1.0,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R9",
+      "label": "Is referenced by",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "dct:isReferencedBy",
+      "pointsLost": 1.0,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F22",
+      "label": "Table keywords",
+      "entity": "variables",
+      "entityUri": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4",
+      "property": "dcat:keyword",
+      "pointsLost": 1.0,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F8",
+      "label": "Modification date",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "dct:modified",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A2",
+      "label": "Other identifier",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "adms:identifier",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R4",
+      "label": "Was generated by",
+      "entity": "dataset",
+      "entityUri": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalpha-klinik-cardio-registry",
+      "property": "prov:wasGeneratedBy",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F20",
+      "label": "Date of issue",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "dct:issued",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F21",
+      "label": "Modification date",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "dct:modified",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A10",
+      "label": "File size",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "dcat:byteSize",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A11",
+      "label": "Access service",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "dcat:accessService",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R12",
+      "label": "Licence information",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "dct:license",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R13",
+      "label": "Rights",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "dct:rights",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R14",
+      "label": "Documentation",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "foaf:page",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R15",
+      "label": "Status",
+      "entity": "distribution:1",
+      "entityUri": null,
+      "property": "adms:status",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F19",
+      "label": "Description",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dct:description",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F20",
+      "label": "Date of issue",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dct:issued",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "F21",
+      "label": "Modification date",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dct:modified",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A6",
+      "label": "Download URL",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dcat:downloadURL",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A8",
+      "label": "Format",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dct:format",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A9",
+      "label": "Media type",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dcat:mediaType",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A10",
+      "label": "File size",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dcat:byteSize",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A11",
+      "label": "Access service",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dcat:accessService",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A12",
+      "label": "Planned availability",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dcatap:availability",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "I7",
+      "label": "Linked schema",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dct:conformsTo",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R12",
+      "label": "Licence information",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dct:license",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R13",
+      "label": "Rights",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "dct:rights",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R14",
+      "label": "Documentation",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "foaf:page",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "R15",
+      "label": "Status",
+      "entity": "distribution:2",
+      "entityUri": null,
+      "property": "adms:status",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A13",
+      "label": "Table sample file",
+      "entity": "variables",
+      "entityUri": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4",
+      "property": "csvw:url",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    },
+    {
+      "indicator": "A15",
+      "label": "Semantic annotation",
+      "entity": "variables",
+      "entityUri": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4",
+      "property": "csvw:propertyUrl",
+      "pointsLost": 0.5,
+      "url": null,
+      "lastStatus": null
+    }
+  ],
+  "improvementsOmitted": 0,
+  "assessedAt": "2026-12-22T12:58:32.766286464Z"
+}

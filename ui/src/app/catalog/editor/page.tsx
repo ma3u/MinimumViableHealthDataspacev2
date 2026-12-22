@@ -11,6 +11,13 @@
 "use client";
 
 import { fetchApi } from "@/lib/api";
+import {
+  QualityBadge,
+  QualityDetails,
+  qualityOf,
+  type CatalogQuality,
+  type DatasetQuality,
+} from "@/components/catalog/QualityScore";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -331,6 +338,38 @@ function EditorContent() {
     ok: boolean;
     message: string;
   } | null>(null);
+  // The score the EU Dataset Catalogue would give each entry (ADR-118).
+  const [quality, setQuality] = useState<CatalogQuality | null>(null);
+  const [editQuality, setEditQuality] = useState<DatasetQuality | null>(null);
+
+  const loadQuality = useCallback(() => {
+    fetchApi("/api/catalog/quality")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: CatalogQuality | null) => {
+        if (q && Array.isArray(q.datasets)) setQuality(q);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadQuality();
+  }, [loadQuality]);
+
+  // Editing an entry shows every improvement the evaluator lists for it.
+  useEffect(() => {
+    setEditQuality(null);
+    if (!editingId || IS_STATIC || !quality?.available) return;
+    let cancelled = false;
+    fetchApi(`/api/catalog/quality?id=${encodeURIComponent(editingId)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: DatasetQuality | null) => {
+        if (!cancelled && q && q.rating) setEditQuality(q);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [editingId, quality?.available]);
 
   const loadCatalog = useCallback(() => {
     fetchApi("/api/catalog")
@@ -437,6 +476,7 @@ function EditorContent() {
         setEditingId(null);
         setForm({ ...EMPTY_ENTRY });
         loadCatalog();
+        loadQuality();
         setTimeout(() => setTab("browse"), 1500);
       } else {
         const body = await res.text();
@@ -591,6 +631,7 @@ function EditorContent() {
                               })}
                             </span>
                           )}
+                          <QualityBadge quality={qualityOf(quality, d.id)} />
                         </div>
                       </div>
                       <div className="flex gap-2 shrink-0 opacity-50 group-hover:opacity-100 transition-opacity">
@@ -926,6 +967,14 @@ function EditorContent() {
                 </FormField>
               </div>
             </fieldset>
+
+            {editingId && quality && (
+              <QualityDetails
+                available={quality.available}
+                reason={quality.reason}
+                quality={editQuality ?? qualityOf(quality, editingId)}
+              />
+            )}
 
             {/* Result message */}
             {result && (
