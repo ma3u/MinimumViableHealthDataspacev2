@@ -511,5 +511,9 @@
   "Vaccination": "Vaccinatie",
   "Diagnostic Report": "Diagnostisch verslag",
   "FHIR R4 Immunization: a vaccination given, with its lot": "FHIR R4 Immunization: een toegediende vaccinatie, met haar partij",
-  "FHIR R4 DiagnosticReport: a laboratory, imaging or ECG report and its conclusion": "FHIR R4 DiagnosticReport: een laboratorium-, beeldvormings- of ECG-verslag en de conclusie"
+  "FHIR R4 DiagnosticReport: a laboratory, imaging or ECG report and its conclusion": "FHIR R4 DiagnosticReport: een laboratorium-, beeldvormings- of ECG-verslag en de conclusie",
+  "openEHR Template": "openEHR-template",
+  "Record Origin": "Herkomst van het gegeven",
+  "An openEHR template a clinical data repository's records were made with, and the EEHRxF profile its mapping serves (ADR-116)": "Een openEHR-template waarmee de gegevens van een klinische gegevensopslag zijn gemaakt, en het EEHRxF-profiel dat de mapping ervan bedient (ADR-116)",
+  "Where a record came from: the import or document that wrote or confirmed it, and who sent it (ADR-104)": "Waar een gegeven vandaan komt: de import of het document dat het schreef of bevestigde, en wie het stuurde (ADR-104)"
 }

@@ -357,6 +357,9 @@ MERGE (prov:Provenance {provenanceId: $provenanceId})
     prov.name = 'openEHR import of ' + $templateId + ' ' + $uid,
     prov.compositionUid = $uid, prov.templateId = $templateId, prov.ehrId = $ehrId
 WITH prov
+OPTIONAL MATCH (t:OpenEhrTemplate {templateId: $templateId})
+FOREACH (_ IN CASE WHEN t IS NULL THEN [] ELSE [1] END | MERGE (prov)-[:USED]->(t))
+WITH DISTINCT prov
 UNWIND $targets AS target
 MATCH (n) WHERE elementId(n) = target
 MERGE (prov)-[:TARGET]->(n)
@@ -423,6 +426,29 @@ def import_composition(session, loader, composition: dict) -> dict:
     return result
 
 
+TEMPLATES_CYPHER = ROOT / "neo4j" / "register-openehr-templates.cypher"
+
+
+def statements(text: str) -> list[str]:
+    """The statements of a generated Cypher file: each ends with `;` at a line end."""
+    out = []
+    for chunk in text.split(";\n"):
+        body = "\n".join(line for line in chunk.splitlines() if not line.lstrip().startswith("//")).strip()
+        if body:
+            out.append(body.rstrip(";"))
+    return out
+
+
+def register_templates(session) -> None:
+    """The templates and their bindings (L2, L5) before the records that use them.
+
+    seed.sh does not load them: openEHR is off by default (ADR-116 decision 6),
+    so the graph knows the templates once it holds a record made from one.
+    """
+    for statement in statements(TEMPLATES_CYPHER.read_text(encoding="utf-8")):
+        session.run(statement).consume()
+
+
 def load(uri: str, user: str, password: str) -> list[dict]:
     import load_fhir_neo4j as loader
 
@@ -430,6 +456,7 @@ def load(uri: str, user: str, password: str) -> list[dict]:
     driver = connect(uri, user, password)
     try:
         with driver.session() as session:
+            register_templates(session)
             for composition in compositions():
                 results.append(import_composition(session, loader, composition))
     finally:
@@ -461,10 +488,13 @@ def guard(container: str) -> None:
 def fresh_graph(container: str) -> None:
     cypher_shell(container, "MATCH (n) CALL (n) { DETACH DELETE n } IN TRANSACTIONS OF 10000 ROWS")
     cypher_shell(container, file=ROOT / "neo4j" / "init-schema.cypher")
+    cypher_shell(container, file=ROOT / "neo4j" / "register-eehrxf-profiles.cypher")
 
 
 def transform(container: str) -> None:
+    """L4, then the CODED_BY backfill seed.sh runs after it (#19)."""
     cypher_shell(container, file=ROOT / "neo4j" / "fhir-to-omop-transform.cypher")
+    cypher_shell(container, file=ROOT / "neo4j" / "backfill-coded-by.cypher")
 
 
 def direct_load(uri: str) -> None:
@@ -534,6 +564,21 @@ def counts(uri: str) -> dict:
                 " count(CASE WHEN n IS NOT NULL AND n.sourceSystem IS NULL THEN 1 END) AS confirmedTargets"
             ).single()
             out["provenance"] = dict(rec)
+            rec = session.run(
+                "OPTIONAL MATCH (t:OpenEhrTemplate) WITH count(t) AS templates"
+                " OPTIONAL MATCH (:OpenEhrTemplate)-[m:MAPS_TO]->(:EEHRxFProfile)"
+                " WITH templates, count(m) AS mapsTo, count(CASE WHEN m.validated THEN 1 END) AS validated"
+                " OPTIONAL MATCH (:OpenEhrTemplate)-[:BINDS]->(cm:CodeMapping)"
+                " WITH templates, mapsTo, validated, count(cm) AS bindings,"
+                " count(CASE WHEN (cm)-[:TO_CODE]->() THEN 1 END) AS bindingsWithConcept"
+                " OPTIONAL MATCH (pv:Provenance {activity: 'openehr-import'})-[:USED]->(:OpenEhrTemplate)"
+                " WITH templates, mapsTo, validated, bindings, bindingsWithConcept, count(pv) AS importsUsingTemplate"
+                " OPTIONAL MATCH (n) WHERE n.sourceSystem = 'openEHR'"
+                " AND (n:Condition OR n:Observation OR n:MedicationRequest OR n:Procedure OR n:Encounter)"
+                " RETURN templates, mapsTo, validated, bindings, bindingsWithConcept, importsUsingTemplate,"
+                " count(n) AS openEHRRecords, count(CASE WHEN (n)-[:CODED_BY]->() THEN 1 END) AS openEHRRecordsCoded"
+            ).single()
+            out["model"] = dict(rec)
     finally:
         driver.close()
     return out
@@ -656,6 +701,18 @@ def markdown(report: dict) -> str:
         "",
     ]
     lines += [f"- {rtype}: {n}" for rtype, n in sorted(not_loaded.items())] or ["- none"]
+    model = alone["graph"]["model"]
+    lines += [
+        "",
+        "## L2 and L5 (openEHR alone)",
+        "",
+        f"- {model['templates']} `OpenEhrTemplate` nodes, {model['mapsTo']} `MAPS_TO` an EEHRxF profile"
+        f" ({model['validated']} validated; #1386 A5 validates).",
+        f"- {model['bindings']} term bindings as `CodeMapping` (ADR-103),"
+        f" {model['bindingsWithConcept']} of them with `TO_CODE` to a concept the graph holds.",
+        f"- {model['importsUsingTemplate']} imports `USED` their template;"
+        f" {model['openEHRRecordsCoded']} of {model['openEHRRecords']} records from openEHR are `CODED_BY` a concept.",
+    ]
     prov = alone["graph"]["provenance"]
     lines += [
         "",

@@ -778,6 +778,35 @@ CREATE CONSTRAINT national_profile_guide_id IF NOT EXISTS FOR (g:NationalProfile
 
 No relationship links a profile to FHIR nodes: the `PROFILES_RESOURCE` this section used to describe was never created. Coverage comes from validation (#1144).
 
+#### `OpenEhrTemplate` (#1386 A4, ADR-116)
+
+An openEHR template that a clinical data repository's records were made with. openEHR is a source, never the store (ADR-116): its records reach L3 through openFHIR and the FHIR loader (path 1), and the template says what they were recorded against. `scripts/openehr/templates.py` writes `neo4j/register-openehr-templates.cypher` from `services/openehr/templates/*.opt` and the FHIRconnect context mappings in `services/openehr/fhirconnect/`; do not edit the Cypher by hand. `seed.sh` does not load it, because openEHR is off by default (ADR-116 decision 6). `scripts/openehr/path1.py` loads it before its first import, so a graph that holds an openEHR record also holds its template.
+
+**Properties:**
+
+- `templateId: String!`: The template id as the CDR knows it (e.g., `EPS Patient Summary`, `KDS_Laborbericht`)
+- `version: String`: The template's `sem_ver` (e.g., `1.1.0-alpha.5`)
+- `uid: String`: The template's uid
+- `language: String`: Its original language (ISO 639-1)
+- `publisher`, `licence: String`: As the template states them
+- `file: String`: The `.opt` file in the repository; `sourceUrl: String`: where it was taken from
+- `archetypeIds: [String]`: The archetypes it uses
+
+Neither template names a CKM entry, so there is no `ckmUrl` yet.
+
+```cypher
+CREATE CONSTRAINT openehr_template_id IF NOT EXISTS FOR (t:OpenEhrTemplate) REQUIRE t.templateId IS UNIQUE;
+```
+
+```cypher
+(:OpenEhrTemplate)-[:MAPS_TO {mappingFile, mappingName, mappingVersion,
+    mappingProfileUrl, mappingProfileVersion, engine, validated, note}]->(:EEHRxFProfile)
+(:OpenEhrTemplate)-[:BINDS]->(:CodeMapping)
+```
+
+- `MAPS_TO`: The EEHRxF profile a template's mapping is meant to serve. `mappingProfileUrl` is the profile the mapping actually writes: the IPS Composition for the patient summary, the MII lab report (KDS) for the lab report, neither of them the HL7 Europe profile. `validated` stays `false` until the openFHIR output passes the EEHRxF validation (#1386 A5).
+- `BINDS`: The template's term bindings, as code mappings in L5 (section 6.1).
+
 ---
 
 ## 4. Layer 3: FHIR Clinical Knowledge Graph
@@ -951,6 +980,15 @@ A FHIR document read back into the record (#1173). It holds the document's metad
 
 The `Provenance` of each import (`provenanceId`, `recorded`, `activity`, `agentRole`, `agentId`, `documentId`) points to the document with `SOURCE` and to every node the import touched.
 
+#### Records from an openEHR CDR (#1386 A3 and A4, ADR-116)
+
+Path 1 (`scripts/openehr/path1.py`) writes the records of an openEHR composition with the FHIR loader's statements and the matching rule of the document import: a record the patient already has is confirmed, not written again. A record it writes carries:
+
+- `sourceSystem: 'openEHR'`, `compositionUid` (the composition version), `templateId`, `ehrId`
+- `imported: true`, `importedAt`, and `OptedOut` when its patient opted out (ADR-062)
+
+One `Provenance` per composition version (`activity: 'openehr-import'`, `agentRole: 'CDR'`, `agentId` the CDR's system id, `compositionUid`, `templateId`, `ehrId`) has `TARGET` to every record it wrote or confirmed, and `USED` to the template. A record path 1 only confirmed keeps its own source and gains just the `TARGET`.
+
 **Indexes:**
 
 ```cypher
@@ -1006,6 +1044,8 @@ CREATE INDEX immunization_performer IF NOT EXISTS FOR (im:Immunization) ON (im.p
 (:Patient)-[:HAS_ALLERGY_INTOLERANCE]->(:AllergyIntolerance)
 (:Patient)-[:HAS_DOCUMENT_REFERENCE]->(:DocumentReference)
 (:Provenance)-[:SOURCE]->(:DocumentReference)
+(:Provenance)-[:TARGET]->(:Condition|Observation|MedicationRequest|Procedure|...)
+(:Provenance {activity: 'openehr-import'})-[:USED]->(:OpenEhrTemplate)   // #1386 A4
 
 // Who and what produced a record (#1217, ADR-104)
 (:Observation|DiagnosticReport|Immunization)-[:PERFORMED_BY]->(:CareOrganization|PractitionerRole|Practitioner)
@@ -1351,6 +1391,8 @@ SNOMED CT) and the EDQM dose form as `Medication.form`; the original stays first
 
 **`AtcCode`** `{code, display, system, version, level}`, **`EdqmDoseForm`** `{code, display, system, version}`, **`OrphaCode`** `{code, display, system, version, disorderType}`.
 
+**Term bindings of an openEHR template** (#1386 A4) are code mappings too, written by `register-openehr-templates.cypher`. An archetype's own code (an at-code) bound to SNOMED CT or LOINC becomes a `CodeMapping` with `sourceSystem: 'openehr-local'` (openEHR's terminology id `local`), `sourceVersion` the archetype, `sourceCode` the at-code, `equivalence: 'equivalent'`, `reviewStatus: 'unreviewed'`, and a `mappingId` that carries the template's version (`openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0018->snomed:14657009@EPS Patient Summary 1.1.0-alpha.5`). The template `BINDS` it; `TO_CODE` links the concept only where the graph holds it. `sourceSystem` is never `openEHR`, which on an L3 node says where a record came from.
+
 **Indexes:**
 
 ```cypher
@@ -1438,6 +1480,7 @@ CREATE CONSTRAINT nedrex_drug_id IF NOT EXISTS FOR (ndr:NeDRexDrug) REQUIRE ndr.
 ```cypher
 (:CodeMapping)-[:FROM_CODE]->(:RxNormConcept|SnomedConcept)
 (:CodeMapping)-[:TO_CODE]->(:AtcCode|EdqmDoseForm|OrphaCode)
+(:OpenEhrTemplate)-[:BINDS]->(:CodeMapping)-[:TO_CODE]->(:SnomedConcept|LoincCode)   // template term bindings, #1386 A4
 (:RxNormConcept)-[:HAS_DOSE_FORM]->(:RxNormConcept {tty: 'DF'})   // the EDQM mapping starts from the dose form
 ```
 

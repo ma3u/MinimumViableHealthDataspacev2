@@ -81,6 +81,12 @@ CREATE CONSTRAINT eehrxf_implementing_act_ref IF NOT EXISTS FOR (a:EEHRxFImpleme
 // distribution, where every facade resource of the class passed (#1261)
 CREATE CONSTRAINT national_profile_id IF NOT EXISTS FOR (p:NationalProfile) REQUIRE p.profileId IS UNIQUE;
 CREATE CONSTRAINT national_profile_guide_id IF NOT EXISTS FOR (g:NationalProfileGuide) REQUIRE g.guideId IS UNIQUE;
+// openEHR templates a CDR's records were made with (#1386 A4, ADR-116), from
+// register-openehr-templates.cypher, which path 1 loads with its first import:
+// (:OpenEhrTemplate)-[:MAPS_TO]->(:EEHRxFProfile), validated false until A5,
+// (:OpenEhrTemplate)-[:BINDS]->(:CodeMapping) for its term bindings, and
+// (:Provenance {activity: 'openehr-import'})-[:USED]->(:OpenEhrTemplate)
+CREATE CONSTRAINT openehr_template_id IF NOT EXISTS FOR (t:OpenEhrTemplate) REQUIRE t.templateId IS UNIQUE;
 
 // ============================================================
 // Layer 3: FHIR Clinical Knowledge Graph

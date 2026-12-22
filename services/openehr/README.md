@@ -88,6 +88,17 @@ python3 scripts/openehr/path1.py load --uri bolt://localhost:7687      # one Neo
 docker rm -f openehr-path1-neo4j
 ```
 
+The templates and their term bindings (#1386 A4) are generated from the
+`.opt` files and the FHIRconnect context mappings into
+`neo4j/register-openehr-templates.cypher`; path 1 loads that file before its
+first import, `seed.sh` does not (openEHR is off by default, ADR-116
+decision 6):
+
+```bash
+python3 scripts/openehr/templates.py            # after a template or mapping changes
+python3 scripts/openehr/templates.py --check    # exit 1 if the Cypher is stale
+```
+
 ## Folders
 
 | Folder                         | Mounted into                                | Holds                                                                       |
@@ -251,7 +262,43 @@ in [`path1.md`](../../scripts/openehr/report/path1.md).
    apart, which is why it counts 16 conditions where the direct load counts 9
    outside P2. A question for the loader, not for path 1.
 
+## What A4 found
+
+Local run, 2026-12-22, the same nine compositions; the numbers are in the
+"L2 and L5" section of [`path1.md`](../../scripts/openehr/report/path1.md).
+The model is in
+[`docs/health-dataspace-graph-schema.md`](../../docs/health-dataspace-graph-schema.md)
+(sections 3.3, 4.1 and 6.1).
+
+1. **Neither mapping writes an EEHRxF profile.** The EPS mapping declares the
+   IPS Composition (`Composition-uv-ips` 2.0.0), the KDS mapping the MII lab
+   report (`DiagnosticReportLab` 2025.0.0). So `MAPS_TO` points at the EEHRxF
+   profile each is meant to serve (`composition-eps-eu`,
+   `diagnostic-report-lab-eu`), carries the profile the mapping really writes
+   as `mappingProfileUrl`, and says `validated: false` until A5 runs the
+   EEHRxF validation on openFHIR's output.
+2. **Only EPS has term bindings, and none of them reach a concept yet.** EPS
+   binds eleven at-codes of `CLUSTER.problem_qualifier.v2` (diagnostic status,
+   episodicity, current or past) to SNOMED CT; KDS binds nothing. They are
+   `CodeMapping` nodes (ADR-103, `sourceSystem: 'openehr-local'`), and none has
+   `TO_CODE`, because the graph holds none of the eleven concepts. The
+   clinical codes themselves (the problems, the LOINC analytes) are not
+   bindings but values: all 29 records path 1 wrote are `CODED_BY` a concept
+   once `backfill-coded-by.cypher` has run, as `seed.sh` runs it.
+3. **The chain from a record to its profile is in the graph.** A record
+   path 1 wrote or confirmed is `TARGET` of its import's `Provenance`, which
+   `USED` the template, which `MAPS_TO` the EEHRxF profile: 5 imports used EPS,
+   3 used KDS.
+4. **No CKM entry.** Neither template names one, so `OpenEhrTemplate` has no
+   `ckmUrl`; `sourceUrl` says where the files were taken from.
+5. **`Provenance` was missing from the graph explorer's labels**, though the
+   document import (#1173) writes it. It is now in `LABEL_LAYER` (L3, "Record
+   Origin") with `OpenEhrTemplate` (L2), in all five languages.
+
 ## Not yet
+
+- AllergyIntolerance and DiagnosticReport through path 1: the loader writes
+  neither (A3 finding 6); A5, EEHRxF out of the CDR, decides.
 
 - Path 2 (Eos to OMOP): waits on the vocabulary subset (ADR-116 decision 9).
 - A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).
