@@ -620,8 +620,13 @@ export const GRAPH_LAYER_META: Record<
   L5: { label: "Biomedical Ontology", short: "Ontology" },
 };
 
-/** Graph schema description for LLM context */
-const GRAPH_SCHEMA_CONTEXT = `
+/**
+ * Graph schema description for LLM context. Every relationship type in it must
+ * be one the seeds under neo4j/ write, in the direction they write it: a type
+ * nothing writes makes the model generate a query that silently returns no
+ * rows (nlq-schema-context.test.ts checks this).
+ */
+export const GRAPH_SCHEMA_CONTEXT = `
 Neo4j Health Knowledge Graph Schema (5 layers):
 
 Layer 1 - DSP Marketplace:
@@ -680,11 +685,15 @@ Key relationships:
   (:Observation|DiagnosticReport|Immunization)-[:PERFORMED_BY]->(:CareOrganization|PractitionerRole)
   (:Observation)-[:MEASURED_BY]->(:Device), (:MedicationRequest)-[:PRESCRIBED_BY]->(:PractitionerRole)
   (:PractitionerRole)-[:PRACTITIONER]->(:Practitioner), (:PractitionerRole)-[:AT_ORGANIZATION]->(:CareOrganization)
-  (:OMOPPerson)-[:MAPPED_FROM]->(:Patient)
+  (:Patient)-[:MAPPED_TO]->(:OMOPPerson), (:Encounter)-[:MAPPED_TO]->(:OMOPVisitOccurrence)
+  (:Condition)-[:MAPPED_TO]->(:OMOPConditionOccurrence), (:Observation)-[:MAPPED_TO]->(:OMOPMeasurement)
+  (:MedicationRequest)-[:MAPPED_TO]->(:OMOPDrugExposure), (:Procedure)-[:MAPPED_TO]->(:OMOPProcedureOccurrence)
   (:OMOPConditionOccurrence)-[:CODED_BY]->(:SnomedConcept)
   (:Participant)-[:OFFERS]->(:DataProduct)-[:GOVERNED_BY]->(:OdrlPolicy)
   (:DataProduct)-[:DESCRIBED_BY]->(:HealthDataset)
-  (:Contract)-[:COVERS]->(:DataProduct)
+  (:Contract)-[:GOVERNS]->(:DataProduct)
+  (:Contract)-[:PROVIDER]->(:Participant), (:Contract)-[:CONSUMER]->(:Participant)
+  (:HDABApproval)-[:APPROVED]->(:Contract)
 
 Fulltext indexes (use CALL db.index.fulltext.queryNodes):
   clinical_search — Condition.display, Observation.display, MedicationRequest.display, Procedure.display
