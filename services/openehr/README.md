@@ -61,9 +61,10 @@ curl -s http://localhost:8102/bootstrap                            # what it loa
 # Eos: converts once the OMOP vocabulary subset is in omop-db (#1386 A9)
 python3 scripts/openehr/vocabulary.py load                         # the subset, from api.ohdsi.org
 docker restart health-dataspace-eos                                # Eos reads concept 0 when it starts
-curl -s -X POST http://localhost:8103/person                       # a person per EHR
+curl -s -X POST http://localhost:8103/person                       # every EHR: test data only, see A6 opt-out
 curl -s -X POST http://localhost:8103/ehr                          # their compositions into OMOP
 python3 scripts/openehr/vocabulary.py check                        # all of it, with a report
+python3 scripts/openehr/eos.py check                               # opt-out and is_queryable in front of Eos
 python3 scripts/openehr/path2.py check                             # path 1, Eos and path 2 in L4 (ADR-119)
 ```
 
@@ -541,7 +542,8 @@ write the same report.
 **Path 2's rows sit next to path 1's in L4, and path 1 does not change**
 ([`path2.md`](../../scripts/openehr/report/path2.md)).
 [`path2.py`](../../scripts/openehr/path2.py) `check` builds path 1 on the
-throwaway Neo4j, runs Eos with the vocabulary subset, and loads Eos's rows
+throwaway Neo4j, runs Eos with the vocabulary subset on the EHRs that may go
+to research ([`eos.py`](../../scripts/openehr/eos.py), below), and loads Eos's rows
 into L4 as
 [ADR-119](../../docs/ADRs/ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md)
 decides: on path 1's OMOP person (one per patient), tagged
@@ -560,21 +562,55 @@ write the same report.
    lab values of path 2 each pair with a path 1 Observation on the same day;
    the 3 losses are eGFR and INR, whose UCUM codes OHDSI does not have
    (A9 finding 3).
-3. **16 of 33 conditions match, and the other 17 are explained.** 13 are
+3. **15 of 31 conditions match, and the other 16 are explained.** 13 are
    P2's, whose composition openFHIR refuses in path 1, so path 2 carries
-   conditions path 1 lost. The other 4 are one repeated condition per
-   patient for four patients, which Eos writes twice; no path 1 node is left
-   unmatched.
-4. **Eos dates what has no date with the time it runs.** 6 of 9 visits and
-   both procedures carry the conversion time, not a clinical date. A path 2
-   key includes the day, so those rows get a new key on every Eos run, and
-   the one procedure that matches path 1 is linked with `lossOfDetail:
-['date']`. The second procedure row is the same procedure written twice.
+   conditions path 1 lost. The other 3 are one repeated condition per
+   patient for three patients, which Eos writes twice. The one path 1
+   Condition without a path 2 row is the opted-out patient's: path 1 still
+   imports it and labels it `OptedOut` at the hub, Eos never sees it.
+4. **Eos dates what has no date with the time it runs.** 5 of 8 visits
+   carry the conversion time, not a clinical date. A path 2 key includes the
+   day, so those rows get a new key on every Eos run. (Before the opt-out
+   filter, the opted-out patient's two procedures showed the same: one
+   matched path 1 with `lossOfDetail: ['date']`, the other was the same
+   procedure written twice.)
 5. **Allergies have no place in L4.** Eos writes the allergy as 2
    `observation` rows; the hub's L4 has no `OMOPObservation` label, so they
    are counted, not loaded.
-6. **The opt-out reaches path 2.** The opted-out patient's 5 path 2 rows
-   carry `OptedOut` (ADR-062), as path 1's do.
+6. **The opt-out reaches path 2 before Eos does.** The opted-out patient
+   has no path 2 row at all: Eos is never sent their EHR. A row whose patient
+   opts out after the export still gets `OptedOut`, and `eos.py`'s `purge`
+   takes it out of omop-db.
+
+## What the opt-out in front of Eos found (A6)
+
+**Eos exports only the EHRs that may go to research**
+([`eos.md`](../../scripts/openehr/report/eos.md)). Art. 71 and ADR-062 ask
+that a person who objected is excluded before data leaves for secondary
+use. [`eos.py`](../../scripts/openehr/eos.py) `check` makes a full Eos run
+the baseline, then purges, then exports through the filter; all seven
+checks pass and two runs write the same report.
+
+1. **Eos's bare calls export everyone.** `POST /person` asks the CDR for
+   every EHR (`SELECT e/ehr_id/value FROM EHR e`), and `POST /ehr` converts
+   every EHR that has a person. Neither reads `EHR_STATUS.is_queryable`, and
+   A5 found EHRbase does not filter on it either. So the filter sits in front
+   of Eos, and Eos is never called bare: both endpoints take
+   `{"ehrIds": [...]}` and convert only those.
+2. **Two signals, one list.** An EHR is left out when its subject is
+   `OptedOut` in the hub's graph (ADR-062) or when the CDR marks it not
+   queryable. One AQL reads every EHR's subject and flag. In the run, the
+   hub's opt-out left out `patient-2000`, the CDR's flag `fhir-pat-1002`; the
+   other four EHRs converted exactly as in the full run (54 rows).
+3. **A later opt-out needs a purge.** Eos has no delete. `purge` removes
+   every row with the person's id, then their EHR mapping and person row, in
+   one transaction (children first, for the foreign keys Eos's Hibernate
+   adds): 6 rows before, none after, no orphans, everyone else unchanged.
+4. **The flag is the CDR's, so the check sets it back.** `is_queryable` is
+   false only for the run.
+5. **What is not filtered.** `vocabulary.py` still calls Eos bare, on the
+   synthetic test EHRs, to learn which concepts Eos asks for. It never runs
+   against a holder's CDR.
 
 ## Not yet
 

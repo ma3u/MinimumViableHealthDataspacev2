@@ -21,7 +21,9 @@ into L4 of a throwaway Neo4j next to path 1's:
   composition uid on a row);
 - `MAPPED_TO {path: 'eos', lossOfDetail}` from the path 1 node it matches by
   EHR, code and date; a row with no counterpart is loaded, not linked;
-- `OptedOut` on a row whose patient opted out (ADR-062).
+- nothing of a patient who opted out (ADR-062): Eos is sent only the EHRs
+  eos.py lets through, so their rows never reach omop-db. A row whose
+  patient opts out later still gets `OptedOut`.
 
 The transform ignores rows with `omopPath`, so path 1 is the same with or
 without path 2. Observations have no L4 label in the hub and are counted as
@@ -47,6 +49,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import eos  # noqa: E402
 import path1  # noqa: E402
 import vocabulary  # noqa: E402
 
@@ -172,9 +175,11 @@ def verdicts(report: dict) -> list[dict]:
          f"{sum(report['graph']['path1Before'].values())} rows before, "
          f"{sum(report['graph']['path1After'].values())} after, {sum(report['graph']['path1Rerun'].values())} after a rerun"),
         ("A second load gives the same keys", report["sameKeys"], "keys compared"),
-        ("The opted-out patient's path 2 rows carry OptedOut",
-         report["graph"]["optedOutRows"] == report["graph"]["optedOutExpected"] and report["graph"]["optedOutExpected"] > 0,
-         f"{report['graph']['optedOutRows']} of {report['graph']['optedOutExpected']}"),
+        ("The opted-out patient has no path 2 row",
+         report["graph"]["optedOutExpected"] == 0 and report["graph"]["optedOutRows"] == 0
+         and "opted out at the hub" in report.get("leftOut", []),
+         f"{report['graph']['optedOutExpected']} rows; Eos was not sent "
+         f"{report.get('leftOut', []).count('opted out at the hub')} EHR"),
         ("Every path 2 row is linked from path 1 or counted as without a counterpart",
          sum(m["linked"] + m["withoutPath1"] for m in report["matching"].values())
          == sum(v for t, v in loaded.items() if TABLES[t]["l3"]),
@@ -352,9 +357,7 @@ def check(container: str) -> dict:
 
     vocabulary.load(vocabulary.read_manifest())
     converted_on = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    eos = vocabulary.run_eos()
-    if eos["ehr"]["status"] != 200:
-        raise SystemExit(f"Eos did not convert: {eos['ehr']}")
+    exported = eos.export(uri)
     first = load(uri)
     after = graph_counts(uri)
     path1.transform(container)
@@ -365,6 +368,7 @@ def check(container: str) -> dict:
     graph["datedAtConversion"] = dated_on(uri, converted_on)
     report = {
         "optedOutPatient": OPTED_OUT,
+        "leftOut": sorted(exported["leftOut"].values()),
         "loaded": {t: n for t, n in second["loaded"].items()},
         "notLoaded": second["notLoaded"],
         "matching": second["matching"],

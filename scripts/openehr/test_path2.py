@@ -108,6 +108,7 @@ class Pair(unittest.TestCase):
 def report(**over):
     base = {
         "optedOutPatient": "patient-2000",
+        "leftOut": ["opted out at the hub"],
         "loaded": {"condition_occurrence": 2, "measurement": 1, "procedure_occurrence": 0,
                    "drug_exposure": 0, "visit_occurrence": 1},
         "notLoaded": {"observation": 2, "specimen": 0, "device_exposure": 0, "death": 0},
@@ -121,7 +122,7 @@ def report(**over):
         "graph": {
             "path2": {"condition_occurrence": 2, "measurement": 1, "procedure_occurrence": 0,
                       "drug_exposure": 0, "visit_occurrence": 1},
-            "persons": 5, "patientsWithTwoPersons": 0, "optedOutRows": 1, "optedOutExpected": 1,
+            "persons": 5, "patientsWithTwoPersons": 0, "optedOutRows": 0, "optedOutExpected": 0,
             "path1Before": {"OMOPMeasurement": 3}, "path1After": {"OMOPMeasurement": 3},
             "path1Rerun": {"OMOPMeasurement": 3},
         },
@@ -151,11 +152,15 @@ class Verdicts(unittest.TestCase):
         failed = [v["check"] for v in path2.verdicts(r) if not v["passed"]]
         self.assertEqual(failed, ["Every path 2 row is linked from path 1 or counted as without a counterpart"])
 
-    def test_no_opted_out_rows_is_not_a_pass(self):
+    def test_an_opted_out_row_fails(self):
         r = report()
-        r["graph"]["optedOutRows"] = r["graph"]["optedOutExpected"] = 0
-        self.assertIn("The opted-out patient's path 2 rows carry OptedOut",
-                      [v["check"] for v in path2.verdicts(r) if not v["passed"]])
+        r["graph"]["optedOutExpected"] = 2
+        self.assertEqual([v["check"] for v in path2.verdicts(r) if not v["passed"]],
+                         ["The opted-out patient has no path 2 row"])
+
+    def test_eos_sent_the_opted_out_ehr_fails(self):
+        self.assertIn("The opted-out patient has no path 2 row",
+                      [v["check"] for v in path2.verdicts(report(leftOut=[])) if not v["passed"]])
 
 
 class Markdown(unittest.TestCase):
