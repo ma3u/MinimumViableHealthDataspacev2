@@ -1,0 +1,49 @@
+meta {
+  name: 33 The agreement I already hold for an offer (DSP)
+  type: http
+  seq: 33
+}
+
+get {
+  url: {{baseUrl}}/api/agreements/reusable?participantId={{dspConsumerCtx}}&assetId={{dspAssetId}}&providerDid={{dspProviderDidQuery}}&providerId={{dspProviderCtx}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+tests {
+  const body = res.getBody() || {};
+  test("answers whether an agreement can be used again, and why not", function () {
+    expect(res.getStatus(), body.error || "").to.equal(200);
+    expect(body, "no reusable key").to.have.property("reusable");
+    expect(body, "no declined key").to.have.property("declined");
+  });
+  if (bru.getEnvVar("dspLiveFlow") !== "true" || !bru.getVar("dspAgreementId")) {
+    test("SKIPPED live check: this environment does not run the DSP flow end to end (#542)", function () {});
+  } else {
+    // Request 18 agreed to this offer moments ago, and request 19 got past the
+    // permit gate with it: the newest agreement is the one to use again.
+    test("offers the agreement request 18 finalized, with the permit that covers it", function () {
+      const why = body.declined ? `${body.declined.code}: ${body.declined.reason}` : "";
+      expect(body.reusable, why).to.be.an("object");
+      expect(body.reusable.agreementId).to.equal(bru.getVar("dspAgreementId"));
+      expect(body.reusable.negotiationId).to.equal(bru.getVar("dspNegotiationId"));
+      expect(body.reusable.permit.permitId, "no permit").to.be.a("string").that.is.not.empty;
+      expect(body.reusable.source).to.equal("controlplane");
+    });
+  }
+}
+
+docs {
+  Before the negotiate page starts a DSP negotiation it asks here whether the
+  consumer already holds an agreement for the offer that may be used again (#1451):
+  FINALIZED, not retired, its period not over, under the terms the provider offers
+  now, signed after the data permit that covers the request was issued, and with a
+  purpose that admits the permit's. The page offers it next to "Negotiate anew";
+  a negotiation takes seconds on the hub and the control plane's CPU caps how many
+  agree per second (`docs/developer/edc-1-0-under-load.md`). When no agreement
+  qualifies, `declined` says why the newest one does not.
+}

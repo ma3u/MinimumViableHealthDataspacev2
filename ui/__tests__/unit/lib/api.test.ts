@@ -188,6 +188,29 @@ describe("fetchApi", () => {
       );
     });
 
+    it("should route the agreement look-up to its own fixture, not one agreement's (#1451)", async () => {
+      vi.stubEnv("NEXT_PUBLIC_STATIC_EXPORT", "true");
+
+      mockFetch.mockResolvedValue(new Response("{}"));
+
+      const { fetchApi } = await import("@/lib/api");
+      await fetchApi(
+        "/api/agreements/reusable?participantId=x&assetId=fhir-patient-search&providerDid=did%3Aweb%3Aa",
+      );
+      await fetchApi("/api/agreements/agr-1?participantId=x");
+
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        1,
+        "/MinimumViableHealthDataspacev2/mock/agreements_reusable.json",
+        undefined,
+      );
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        2,
+        "/MinimumViableHealthDataspacev2/mock/agreement.json",
+        undefined,
+      );
+    });
+
     it("should route unknown endpoints to fetch with basePath prefix", async () => {
       vi.stubEnv("NEXT_PUBLIC_STATIC_EXPORT", "true");
 

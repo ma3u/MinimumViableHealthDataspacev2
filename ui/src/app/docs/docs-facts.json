@@ -58,6 +58,10 @@
       "methods": ["GET"]
     },
     {
+      "path": "/api/agreements/reusable",
+      "methods": ["GET"]
+    },
+    {
       "path": "/api/analytics",
       "methods": ["GET"]
     },
@@ -1668,8 +1672,8 @@
   },
   "openapi": {
     "version": "3.1.0",
-    "paths": 107,
-    "operations": 138
+    "paths": 108,
+    "operations": 139
   },
   "workflowJobs": {
     "test.yml": [

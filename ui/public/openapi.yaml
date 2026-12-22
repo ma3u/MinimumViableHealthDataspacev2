@@ -3070,6 +3070,110 @@ paths:
             description: The review could not be audited,
             or the workspace does not answer,
           }
+  /api/agreements/reusable:
+    get:
+      tags: [Transfers]
+      summary: An agreement the consumer holds for an offer, to use instead of negotiating again
+      description: >-
+        Asked by the negotiate page before it starts a DSP negotiation
+        (#1451). An agreement is offered when it is the consumer context's
+        own for this asset and provider, FINALIZED, not retired, its period
+        not over, under the terms the provider offers now (`offerTerms`),
+        signed no earlier than the data permit that covers the request was
+        issued, and with a purpose that admits the permit's. `reusable` is
+        that agreement; `declined` says why the newest one cannot be used.
+        The permit gate still runs when the transfer starts.
+      parameters:
+        - $ref: "#/components/parameters/ParticipantIdRequired"
+        - name: assetId
+          in: query
+          required: true
+          schema: { type: string }
+        - name: providerDid
+          in: query
+          required: true
+          description: The provider's DID, as the offer's assigner names it.
+          schema: { type: string }
+        - name: providerId
+          in: query
+          required: false
+          description: >-
+            The provider's participant context id, which negotiations this
+            hub recorded without a connector name instead of the DID.
+          schema: { type: string }
+        - name: offerTerms
+          in: query
+          required: false
+          description: >-
+            termsFingerprint() of the offer's policy (ui/src/lib/agreement-reuse.ts);
+            an agreement under other terms is not offered.
+          schema: { type: string, pattern: "^[0-9a-f]{16}$" }
+      responses:
+        "200":
+          description: The agreement to use, or why there is none
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reusable, declined]
+                properties:
+                  reusable:
+                    type: [object, "null"]
+                    properties:
+                      agreementId: { type: string }
+                      negotiationId: { type: string }
+                      assetId: { type: string }
+                      providerId: { type: string }
+                      consumerId: { type: string }
+                      counterPartyAddress: { type: string }
+                      signedAt: { type: string, format: date-time }
+                      validUntil:
+                        type: string
+                        description: Empty when the agreement's terms set no end
+                      policy: { type: object }
+                      permit:
+                        type: object
+                        properties:
+                          permitId: { type: string }
+                          purpose: { type: [string, "null"] }
+                          validUntil: { type: [string, "null"] }
+                          issuedAt: { type: [string, "null"] }
+                          datasetId: { type: [string, "null"] }
+                          datasetMatched: { type: boolean }
+                      source: { type: string, enum: [controlplane, demo, mock] }
+                  declined:
+                    type: [object, "null"]
+                    properties:
+                      agreementId: { type: string }
+                      signedAt: { type: string }
+                      code:
+                        type: string
+                        enum:
+                          [
+                            retired,
+                            not-finalized,
+                            expired,
+                            terms-changed,
+                            no-permit,
+                            permit-unknown,
+                            permit-newer,
+                            permit-undated,
+                            purpose-not-covered,
+                          ]
+                      reason: { type: string }
+                      permitId: { type: string }
+                      date: { type: string }
+                  upstreamError:
+                    type: string
+                    description: >-
+                      The connector's error when its agreements could not be
+                      read; only agreements this hub recorded were considered.
+        "400":
+          {
+            description: "participantId, assetId and providerDid are required, as plain ids and a DID",
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
   /api/agreements/{id}:
     get:
       tags: [Transfers]

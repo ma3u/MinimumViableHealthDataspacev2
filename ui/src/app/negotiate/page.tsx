@@ -35,6 +35,13 @@ import RowSourceBadge from "@/components/RowSourceBadge";
 import type { RowSource } from "@/lib/row-provenance";
 import { T, useT } from "@/lib/i18n/translate";
 import { DEFAULT_PAGE_SIZE } from "@/lib/list-page";
+import {
+  offerable,
+  termsFingerprint,
+  type DeclinedAgreement,
+  type ReusableAgreement,
+  type ReuseAnswer,
+} from "@/lib/agreement-reuse";
 
 interface ParticipantCtx {
   "@id": string;
@@ -251,6 +258,164 @@ function NegotiationProgress({
   );
 }
 
+/** "2026-03-20" from an ISO time, "" from nothing. */
+function isoDay(iso: string | null | undefined): string {
+  return (iso ?? "").slice(0, 10);
+}
+
+/**
+ * The agreement this consumer already holds for the offer (#1451), offered
+ * next to a new negotiation and never used silently. A negotiation takes
+ * seconds on the hub, and the control plane's CPU caps how many agree per
+ * second (docs/developer/edc-1-0-under-load.md); using a valid agreement
+ * again skips it. The rules are in lib/agreement-reuse.ts.
+ */
+function ReusePanel({
+  agreement,
+  consumerCtx,
+  provider,
+  onAnew,
+}: {
+  agreement: ReusableAgreement;
+  consumerCtx: string;
+  provider: string;
+  onAnew: () => void;
+}) {
+  const t = useT("research");
+  const query = new URLSearchParams({
+    participantId: consumerCtx,
+    contractId: agreement.agreementId,
+    // Lets the transfer page find an agreement older than its first page.
+    ...(agreement.negotiationId
+      ? { negotiationId: agreement.negotiationId }
+      : {}),
+  });
+  const permitUntil = isoDay(agreement.permit.validUntil);
+  return (
+    <div
+      data-testid="agreement-reuse"
+      className="mb-4 p-3 rounded text-sm bg-(--badge-active-bg) border border-(--badge-active-border) text-(--badge-active-text)"
+    >
+      <p className="flex flex-wrap items-center gap-2 font-medium">
+        <CheckCircle2 size={16} className="shrink-0" />
+        {t("You already hold an agreement with {provider} for this offer.", {
+          provider,
+        })}
+        <RowSourceBadge source={agreement.source} />
+      </p>
+      <p className="mt-1 text-xs">
+        {agreement.signedAt &&
+          `${t("Signed on {date}.", { date: isoDay(agreement.signedAt) })} `}
+        {permitUntil
+          ? t("Data permit {permit} covers it and is valid until {date}.", {
+              permit: agreement.permit.permitId,
+              date: permitUntil,
+            })
+          : t("Data permit {permit} covers it.", {
+              permit: agreement.permit.permitId,
+            })}{" "}
+        {agreement.validUntil
+          ? t("The agreement allows use until {date}.", {
+              date: isoDay(agreement.validUntil),
+            })
+          : t("The agreement sets no end date.")}
+      </p>
+      <p className="mt-1 text-xs">
+        {t(
+          "Using it goes straight to the transfer, without a new negotiation. The data permit is checked again when the transfer starts.",
+        )}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-4">
+        <Link
+          data-testid="use-existing-agreement"
+          href={`/data/transfer?${query}`}
+          className="flex items-center gap-1 px-3 py-1.5 rounded-sm bg-(--accent) text-white dark:text-gray-900 font-medium hover:bg-(--accent-hover)"
+        >
+          {t("Use the existing agreement")} <ArrowRight size={14} />
+        </Link>
+        <button
+          type="button"
+          data-testid="negotiate-anew"
+          onClick={onAnew}
+          className="text-xs underline hover:opacity-80"
+        >
+          {t("Negotiate anew")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Why the newest agreement for the offer is not offered again. */
+function ReuseDeclined({ declined }: { declined: DeclinedAgreement }) {
+  const t = useT("research");
+  const permit = declined.permitId ?? "";
+  const date = declined.date ?? "";
+  let text: string;
+  switch (declined.code) {
+    case "retired":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: the provider has retired it.",
+      );
+      break;
+    case "not-finalized":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: its negotiation is not finalized.",
+      );
+      break;
+    case "expired":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: its period ended on {date}.",
+        { date },
+      );
+      break;
+    case "terms-changed":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: the provider offers other terms now.",
+      );
+      break;
+    case "no-permit":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: no data permit covers this request, and no transfer starts without one.",
+      );
+      break;
+    case "permit-unknown":
+      text = t(
+        "Your earlier agreement for this offer cannot be used now: the data permit register did not answer.",
+      );
+      break;
+    case "permit-newer":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: it was signed before data permit {permit} was issued on {date}.",
+        { permit, date },
+      );
+      break;
+    case "permit-undated":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: it cannot be shown that it was made under data permit {permit}.",
+        { permit },
+      );
+      break;
+    case "purpose-not-covered":
+      text = t(
+        "Your earlier agreement for this offer cannot be used again: its purpose does not cover the purpose of data permit {permit}.",
+        { permit },
+      );
+      break;
+    default:
+      text = declined.reason;
+  }
+  return (
+    <p
+      data-testid="agreement-reuse-declined"
+      className="mb-4 flex gap-2 text-xs text-(--text-secondary)"
+    >
+      <AlertCircle size={14} className="shrink-0 mt-0.5" />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 export default function NegotiatePage() {
   const tc = useT("common");
   return (
@@ -322,6 +487,16 @@ function NegotiateContent() {
     error: string;
     gaveUp: boolean;
   } | null>(null);
+  // An agreement this consumer already holds for the selected offer, or why
+  // its newest one cannot be used again (#1451).
+  const [reuse, setReuse] = useState<{
+    key: string;
+    checking: boolean;
+    reusable: ReusableAgreement | null;
+    declined: DeclinedAgreement | null;
+  } | null>(null);
+  // The offer the user chose to negotiate anew although an agreement exists.
+  const [anewFor, setAnewFor] = useState<string | null>(null);
 
   useEffect(() => {
     fetchApi("/api/participants")
@@ -569,11 +744,67 @@ function NegotiateContent() {
     };
   }, [trackedId, selectedCtx]);
 
+  // Whenever another offer is selected, look for an agreement this consumer
+  // already holds for it. The form stays usable meanwhile: the look-up reads
+  // the connector, and a person who wants a new contract need not wait.
+  const reuseKey =
+    selectedOffer && selectedCtx
+      ? `${selectedCtx}|${selectedOffer.offerId}`
+      : "";
+  useEffect(() => {
+    const offer = selectedOffer;
+    const provider = offer?.assignerDid || providerDid;
+    if (!offer || !selectedCtx || !provider) return;
+    const key = `${selectedCtx}|${offer.offerId}`;
+    let cancelled = false;
+    setReuse({ key, checking: true, reusable: null, declined: null });
+    const query = new URLSearchParams({
+      participantId: selectedCtx,
+      assetId: offer.assetId,
+      providerDid: provider,
+      ...(providerCtxId ? { providerId: providerCtxId } : {}),
+      ...(offer.policy ? { offerTerms: termsFingerprint(offer.policy) } : {}),
+    });
+    fetchApi(`/api/agreements/reusable?${query}`)
+      .then((r) => (r.ok ? (r.json() as Promise<ReuseAnswer>) : null))
+      .then((answer) => {
+        if (cancelled) return;
+        setReuse({
+          key,
+          checking: false,
+          reusable: offerable(
+            answer,
+            {
+              assetId: offer.assetId,
+              providerDid: provider,
+              policy: offer.policy,
+            },
+            Date.now(),
+          ),
+          declined: answer?.declined ?? null,
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setReuse({ key, checking: false, reusable: null, declined: null });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedOffer, selectedCtx, providerDid, providerCtxId]);
+
   const negotiated =
     !!selectedOffer && negotiatedOffer === selectedOffer.offerId;
+  const reuseHere = reuse && reuse.key === reuseKey ? reuse : null;
+  const reusable =
+    selectedOffer && !negotiated && anewFor !== selectedOffer.offerId
+      ? reuseHere?.reusable ?? null
+      : null;
 
   /** Back to the agreement step for the same offer, on purpose. */
   function negotiateAgain() {
+    setAnewFor(selectedOffer?.offerId ?? null);
     setNegotiatedOffer(null);
     setTracked(null);
     setResult(null);
@@ -944,6 +1175,29 @@ function NegotiateContent() {
             </div>
           )}
 
+          {selectedOffer && !negotiated && reuseHere?.checking && (
+            <p
+              data-testid="agreement-reuse-checking"
+              className="mb-3 flex items-center gap-2 text-xs text-(--text-secondary)"
+            >
+              <Loader2 size={12} className="animate-spin" />
+              {t("Looking for an agreement you already hold for this offer…")}
+            </p>
+          )}
+
+          {reusable && (
+            <ReusePanel
+              agreement={reusable}
+              consumerCtx={selectedCtx}
+              provider={didToName(selectedOffer?.assignerDid || providerDid)}
+              onAnew={() => setAnewFor(selectedOffer?.offerId ?? null)}
+            />
+          )}
+
+          {selectedOffer && !negotiated && !reusable && reuseHere?.declined && (
+            <ReuseDeclined declined={reuseHere.declined} />
+          )}
+
           {selectedOffer?.policy && (
             <OfferTerms
               policy={selectedOffer.policy}
@@ -954,8 +1208,12 @@ function NegotiateContent() {
                   ?.displayName ?? didToName(selectedCtx)
               }
               accepted={termsAccepted}
-              onAcceptedChange={negotiated ? undefined : setTermsAccepted}
-              agreed={negotiated && tracked?.state === "FINALIZED"}
+              onAcceptedChange={
+                negotiated || reusable ? undefined : setTermsAccepted
+              }
+              agreed={
+                (negotiated && tracked?.state === "FINALIZED") || !!reusable
+              }
             />
           )}
 
@@ -968,7 +1226,7 @@ function NegotiateContent() {
             >
               {t("Negotiate this offer again")}
             </button>
-          ) : (
+          ) : reusable ? null : (
             <form onSubmit={handleNegotiate} className="space-y-3">
               {/* Hidden fields — populated automatically from Step 1 */}
               <input type="hidden" value={assetId} />

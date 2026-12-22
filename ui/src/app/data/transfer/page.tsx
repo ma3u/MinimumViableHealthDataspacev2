@@ -136,6 +136,47 @@ function f(obj: Record<string, unknown>, field: string): string {
   return (obj[field] ?? obj[`edc:${field}`] ?? "") as string;
 }
 
+/**
+ * The agreement a link names (?contractId=&negotiationId=) when it is not
+ * among the newest negotiations the list reads. The negotiate page links an
+ * agreement it offers to use again (#1451), which can be older than the
+ * list's first page; its negotiation, read by id, carries what a transfer
+ * needs. Null when the link names none, or it is not a finalized one.
+ */
+async function linkedAgreement(
+  list: Agreement[],
+  link: { contractId: string; negotiationId: string; participantId: string },
+): Promise<Agreement | null> {
+  if (IS_STATIC || !link.contractId || !link.negotiationId) return null;
+  if (list.some((a) => a["@id"] === link.contractId)) return null;
+  try {
+    const res = await fetchApi(
+      `/api/negotiations/${encodeURIComponent(
+        link.negotiationId,
+      )}?participantId=${encodeURIComponent(link.participantId)}`,
+    );
+    if (!res.ok) return null;
+    const n = (await res.json()) as Record<string, unknown>;
+    if (
+      f(n, "state") !== "FINALIZED" ||
+      f(n, "contractAgreementId") !== link.contractId
+    ) {
+      return null;
+    }
+    return {
+      "@id": link.contractId,
+      assetId: f(n, "assetId"),
+      counterPartyId: f(n, "counterPartyId"),
+      counterPartyAddress: f(n, "counterPartyAddress"),
+      type: f(n, "type"),
+      source: "controlplane",
+      agreedAt: Number(n.createdAt ?? n["edc:createdAt"]) || 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** Pretty-print an asset ID as a title */
 function assetLabel(id: string): string {
   return id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -827,6 +868,7 @@ function DataTransferContent() {
   const searchParams = useSearchParams();
   const preselectedCtx = searchParams.get("participantId") || "";
   const preContractId = searchParams.get("contractId") || "";
+  const preNegotiationId = searchParams.get("negotiationId") || "";
 
   const [participants, setParticipants] = useState<ParticipantCtx[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
@@ -948,12 +990,18 @@ function DataTransferContent() {
             }));
         })
         .catch(() => []),
-    ]).then(([tList, aList]) => {
+    ]).then(async ([tList, aList]) => {
+      const list = aList as Agreement[];
+      const linked = await linkedAgreement(list, {
+        contractId: preContractId,
+        negotiationId: preNegotiationId,
+        participantId: selectedCtx,
+      });
       setTransfers(tList as Transfer[]);
-      setAgreements(aList as Agreement[]);
+      setAgreements(linked ? [linked, ...list] : list);
       setLoading(false);
     });
-  }, [selectedCtx]);
+  }, [selectedCtx, preContractId, preNegotiationId]);
 
   // Follow a transfer the connector is still working on (INITIAL, REQUESTED)
   // until it settles; give up after two minutes and leave it to Refresh.
