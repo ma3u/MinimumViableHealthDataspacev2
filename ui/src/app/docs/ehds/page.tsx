@@ -38,8 +38,8 @@ const DECISIONS = [
     { a71: art("art_71") },
   ],
   [
-    "ADR-063",
-    "ADR-063-healthdcat-ap-release-8-and-its-namespace.md",
+    "ADR-117",
+    "ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md",
     "<r8>HealthDCAT-AP Release 9</r8> for <a77>Art. 77</a77> dataset descriptions",
     {
       r8: (

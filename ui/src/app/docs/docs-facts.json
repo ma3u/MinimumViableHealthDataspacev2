@@ -1301,7 +1301,7 @@
       "id": "ADR-063",
       "file": "ADR-063-healthdcat-ap-release-8-and-its-namespace.md",
       "title": "HealthDCAT-AP follows the release Implementing Regulation 2026/2098 points to, today Release 8, in its own namespace",
-      "status": "Accepted"
+      "status": "Superseded"
     },
     {
       "id": "ADR-064",
@@ -1619,7 +1619,7 @@
       "id": "ADR-117",
       "file": "ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md",
       "title": "HealthDCAT-AP Release 9, its official namespace, and the trusted data holder from the Art. 72 designation",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

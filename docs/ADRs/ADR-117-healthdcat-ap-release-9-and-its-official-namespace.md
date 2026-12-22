@@ -2,8 +2,8 @@
 
 Date: 2026-12-22
 
-**Status:** Proposed (2026-12-22)
-**Supersedes:** [ADR-063](ADR-063-healthdcat-ap-release-8-and-its-namespace.md) (on acceptance)
+**Status:** Accepted (2026-12-22, by the maintainer: "Accept ADR-117")
+**Supersedes:** [ADR-063](ADR-063-healthdcat-ap-release-8-and-its-namespace.md)
 **Relates to:** [ADR-020](ADR-020-cross-participant-dataset-discovery.md) (federated discovery), [ADR-114](ADR-114-a-real-world-source-has-the-hubs-own-dataset-type.md) (dataset type)
 **Tracks:** Discussion [#1480](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1480) step 1, [#700](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/700)
 

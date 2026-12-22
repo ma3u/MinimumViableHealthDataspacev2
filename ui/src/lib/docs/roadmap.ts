@@ -49,6 +49,8 @@ export const SRC = {
   fhir: "https://hl7.org/fhir/R4/",
   omop: "https://ohdsi.github.io/CommonDataModel/cdm54.html",
   healthDcatR8:
+    "https://data.health.europa.eu/healthdcat-ap/releases/release-8/",
+  healthDcatR9:
     "https://data.health.europa.eu/healthdcat-ap/releases/release-9/",
   eDelivery:
     "https://ec.europa.eu/digital-building-blocks/sites/display/DIGITAL/eDelivery",
@@ -81,6 +83,7 @@ export const SRC = {
     "https://simpl-programme.ec.europa.eu/book-page/bp02g-governance-authority-allows-dome-marketplace-discovery-its-data-space",
   sa12: "https://simpl-programme.ec.europa.eu/book-page/sa12-governance-authority-publishes-data-space-ai-services-dome-marketplace",
   adr063: `${REPO}/blob/main/docs/ADRs/ADR-063-healthdcat-ap-release-8-and-its-namespace.md`,
+  adr117: `${REPO}/blob/main/docs/ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md`,
   adr064: `${REPO}/blob/main/docs/ADRs/ADR-064-simpl-open-through-the-outside-agent-dcp-path.md`,
   adr065: `${REPO}/blob/main/docs/ADRs/ADR-065-the-eudi-wallet-sign-in-identifies-the-person.md`,
   /** The checks that a Governance Authority is trusted for its own types only. */
@@ -154,7 +157,7 @@ export const LANES: readonly Lane[] = [
     label: "Health standards",
     driver:
       "<fhir>HL7 FHIR</fhir>, <omop>OMOP</omop>, <hdcat>HealthDCAT-AP</hdcat>",
-    links: { fhir: SRC.fhir, omop: SRC.omop, hdcat: SRC.healthDcatR8 },
+    links: { fhir: SRC.fhir, omop: SRC.omop, hdcat: SRC.healthDcatR9 },
   },
   {
     id: "processing",
@@ -423,7 +426,7 @@ export const ITEMS: readonly RoadmapItem[] = [
     lane: "standards",
     short: "HealthDCAT-AP R8",
     title:
-      "<r8>HealthDCAT-AP Release 9</r8>, valid against the official shapes",
+      "<r8>HealthDCAT-AP Release 8</r8>, valid against the official shapes",
     priority: "P1",
     status: "done",
     start: "2026-10-13",
