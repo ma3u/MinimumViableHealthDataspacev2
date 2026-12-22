@@ -1,0 +1,193 @@
+{
+  "hub": {
+    "notExported": {
+      "Provenance": 8
+    },
+    "omop": {
+      "OMOPConditionOccurrence": 16,
+      "OMOPMeasurement": 12,
+      "OMOPProcedureOccurrence": 1
+    },
+    "openEHRRecords": [
+      "openehr-0632aebf-782c-50f5-ae65-2f1e6be45d5f",
+      "openehr-1022b8f2-814b-5172-93a7-948fb4d086e8",
+      "openehr-1abdb4df-ab78-5830-9f7f-3ac1ad3176ac",
+      "openehr-1b8dadb9-dd43-5446-83ca-3c415270651b",
+      "openehr-38ecefa3-505a-51fe-ad7f-7ee64290ee3f",
+      "openehr-487c036e-8815-5975-b1ed-8ace09aa5749",
+      "openehr-4d870912-cd71-5eee-82fd-696b6597d755",
+      "openehr-5791340e-d291-56ee-ad9e-a76881a3b850",
+      "openehr-58382de4-13c9-5e3d-9e97-e9cf8d07567b",
+      "openehr-5adde240-39a8-5adc-a2e6-44615cc75e25",
+      "openehr-5c25330b-7c06-56df-a5cf-bc7d87f7c935",
+      "openehr-617d2f1c-7d43-545d-a029-8d60ba9753af",
+      "openehr-7481f214-65da-5d84-81ef-93d7726a8dfd",
+      "openehr-74f2bbdc-1eeb-5893-ac30-7bdb68f3d318",
+      "openehr-76414bcc-bfc4-587a-83df-3d4067ef454d",
+      "openehr-795d6c71-8a22-5088-9105-74e99ceaea9f",
+      "openehr-92dee60b-dee8-567e-b968-4620b15051a5",
+      "openehr-94be4116-0326-5fea-a807-ec3310ae4b47",
+      "openehr-98107c71-1de9-507e-aaef-bacb34c81a85",
+      "openehr-9c1cd813-addc-52ba-8964-a3608a469b29",
+      "openehr-a38f2b14-2970-5507-96a5-7fe242bf7bee",
+      "openehr-abfe4143-8249-5ed5-b1c8-7e5e04c2ffb6",
+      "openehr-ad5e53c1-6803-55ab-85f7-7b5636649e78",
+      "openehr-add45c4e-17fd-56a6-be62-64ea8dcf91e9",
+      "openehr-bd9a1071-f2e4-564f-91db-4b0ae771dcd6",
+      "openehr-d4297af5-c215-5b92-bfb1-371b2091ba20",
+      "openehr-f6677733-347f-535c-85ec-b4c0bf924d8f",
+      "openehr-fddd3954-d5ab-595d-ac0a-5ed341031a13",
+      "openehr-ffd856a6-747f-5160-94b1-b70a6e0097d5"
+    ]
+  },
+  "optedOutPatient": "patient-2000",
+  "permit": "permit-openehr-check",
+  "spes": {
+    "1": {
+      "header": {
+        "eligible": 6,
+        "holder": "AlphaKlinik Berlin",
+        "patients": 3,
+        "permitId": "permit-openehr-check",
+        "speId": "SPE-1"
+      },
+      "omop": {
+        "OMOPConditionOccurrence": 14,
+        "OMOPMeasurement": 10
+      },
+      "openEHR": {
+        "byLabel": {
+          "Condition": 14,
+          "Observation": 10
+        },
+        "optedOut": [],
+        "optedOutPatientRecords": [],
+        "patients": [
+          "9fcadfa3-8101-830a-b36f-0c0f274143d4",
+          "P1",
+          "P2"
+        ],
+        "records": [
+          "openehr-0632aebf-782c-50f5-ae65-2f1e6be45d5f",
+          "openehr-1022b8f2-814b-5172-93a7-948fb4d086e8",
+          "openehr-1abdb4df-ab78-5830-9f7f-3ac1ad3176ac",
+          "openehr-1b8dadb9-dd43-5446-83ca-3c415270651b",
+          "openehr-38ecefa3-505a-51fe-ad7f-7ee64290ee3f",
+          "openehr-487c036e-8815-5975-b1ed-8ace09aa5749",
+          "openehr-5791340e-d291-56ee-ad9e-a76881a3b850",
+          "openehr-58382de4-13c9-5e3d-9e97-e9cf8d07567b",
+          "openehr-5adde240-39a8-5adc-a2e6-44615cc75e25",
+          "openehr-617d2f1c-7d43-545d-a029-8d60ba9753af",
+          "openehr-7481f214-65da-5d84-81ef-93d7726a8dfd",
+          "openehr-74f2bbdc-1eeb-5893-ac30-7bdb68f3d318",
+          "openehr-76414bcc-bfc4-587a-83df-3d4067ef454d",
+          "openehr-795d6c71-8a22-5088-9105-74e99ceaea9f",
+          "openehr-92dee60b-dee8-567e-b968-4620b15051a5",
+          "openehr-94be4116-0326-5fea-a807-ec3310ae4b47",
+          "openehr-98107c71-1de9-507e-aaef-bacb34c81a85",
+          "openehr-9c1cd813-addc-52ba-8964-a3608a469b29",
+          "openehr-abfe4143-8249-5ed5-b1c8-7e5e04c2ffb6",
+          "openehr-add45c4e-17fd-56a6-be62-64ea8dcf91e9",
+          "openehr-bd9a1071-f2e4-564f-91db-4b0ae771dcd6",
+          "openehr-f6677733-347f-535c-85ec-b4c0bf924d8f",
+          "openehr-fddd3954-d5ab-595d-ac0a-5ed341031a13",
+          "openehr-ffd856a6-747f-5160-94b1-b70a6e0097d5"
+        ],
+        "withoutProvenance": []
+      },
+      "optedOutPatientLabelled": false,
+      "patients": [
+        "9fcadfa3-8101-830a-b36f-0c0f274143d4",
+        "P1",
+        "P2"
+      ],
+      "provenance": 0
+    },
+    "2": {
+      "header": {
+        "eligible": 6,
+        "holder": "Limburg Medical Centre",
+        "patients": 3,
+        "permitId": "permit-openehr-check",
+        "speId": "SPE-2"
+      },
+      "omop": {
+        "OMOPConditionOccurrence": 2,
+        "OMOPMeasurement": 2,
+        "OMOPProcedureOccurrence": 1
+      },
+      "openEHR": {
+        "byLabel": {
+          "Condition": 2,
+          "Observation": 2,
+          "Procedure": 1
+        },
+        "optedOut": [
+          "openehr-4d870912-cd71-5eee-82fd-696b6597d755",
+          "openehr-5c25330b-7c06-56df-a5cf-bc7d87f7c935"
+        ],
+        "optedOutPatientRecords": [
+          "openehr-4d870912-cd71-5eee-82fd-696b6597d755",
+          "openehr-5c25330b-7c06-56df-a5cf-bc7d87f7c935"
+        ],
+        "patients": [
+          "fhir-pat-1002",
+          "patient-2000",
+          "sandbox-demo"
+        ],
+        "records": [
+          "openehr-4d870912-cd71-5eee-82fd-696b6597d755",
+          "openehr-5c25330b-7c06-56df-a5cf-bc7d87f7c935",
+          "openehr-a38f2b14-2970-5507-96a5-7fe242bf7bee",
+          "openehr-ad5e53c1-6803-55ab-85f7-7b5636649e78",
+          "openehr-d4297af5-c215-5b92-bfb1-371b2091ba20"
+        ],
+        "withoutProvenance": []
+      },
+      "optedOutPatientLabelled": true,
+      "patients": [
+        "fhir-pat-1002",
+        "patient-2000",
+        "sandbox-demo"
+      ],
+      "provenance": 0
+    }
+  },
+  "verdicts": [
+    {
+      "check": "Every openEHR record on the hub reaches a workspace",
+      "observed": "29 of 29",
+      "passed": true
+    },
+    {
+      "check": "No record reaches both workspaces",
+      "observed": "0 in both",
+      "passed": true
+    },
+    {
+      "check": "Every patient is in one workspace only",
+      "observed": "SPE-1 3 / SPE-2 3",
+      "passed": true
+    },
+    {
+      "check": "Every L4 row of these patients reaches a workspace",
+      "observed": "OMOPConditionOccurrence 16, OMOPMeasurement 12, OMOPProcedureOccurrence 1",
+      "passed": true
+    },
+    {
+      "check": "Every openEHR record keeps its provenance",
+      "observed": "sourceSystem, compositionUid, templateId, ehrId",
+      "passed": true
+    },
+    {
+      "check": "The opted-out patient's records travel with OptedOut",
+      "observed": "2 of 2 records, and the Patient",
+      "passed": true
+    },
+    {
+      "check": "The permit's id reaches the extract",
+      "observed": "permit-openehr-check",
+      "passed": true
+    }
+  ]
+}
