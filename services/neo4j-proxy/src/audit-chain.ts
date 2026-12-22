@@ -43,6 +43,17 @@ import { currentLoadTest, logger } from "./logger.js";
 // in one transaction. Each caller still resolves only once its own record is
 // committed, and rejects if the transaction fails, so nothing about fail
 // closed changes; the chain in the database is the same single chain.
+//
+// Batching does nothing for the connector's callbacks (#1451): EDC 1.0 runs
+// every asynchronous event subscriber on one thread
+// (RuntimeCoreServicesExtension, Executors.newFixedThreadPool(1)), and its
+// callback client waits for each answer, so callbacks arrive one at a time
+// and each is a batch of one. What a callback waits for is one transaction,
+// and that transaction used to look its EDC event id up by scanning every
+// audit record of every chain, since no index held dedupeKey: about 130 ms
+// on Azure on 2026-12-22, with some 50,000 records on the dsp chain alone,
+// and longer with every load test. DEDUPE_INDEX makes the lookup a seek,
+// whatever the size of the trail.
 
 export const QUERY_CHAIN = "query";
 export const GENESIS_HASH = "0".repeat(64);
@@ -423,12 +434,31 @@ async function flush(): Promise<void> {
 }
 
 /**
+ * The index the dedupe lookup needs. Without it each lookup read every
+ * (:AuditEvent) of every chain, inside the transaction that holds the
+ * chain's head lock, once per keyed record (#1451). init-schema.cypher
+ * declares it too; the proxy creates it as well, because the live graph only
+ * runs init-schema on a reset.
+ */
+export const DEDUPE_INDEX =
+  "CREATE INDEX audit_event_chain_dedupe IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.dedupeKey)";
+
+/** The records a batch's keys already have on their chains. */
+export const DEDUPE_LOOKUP = `UNWIND $keys AS k
+           MATCH (e:AuditEvent {chain: k.chain, dedupeKey: k.key})
+           RETURN k.chain AS chain, k.key AS key, e.seq AS seq,
+                  e.prevHash AS prevHash, e.hash AS hash, e.resource AS resource`;
+
+/**
  * One transaction for a batch: lock each chain's head (in a fixed order, so
  * two replicas never wait on each other), find the keys the chains already
  * hold, then number, hash and write the rest in queue order.
  */
 async function writeBatch(batch: PendingRecord[]): Promise<ChainedEvent[]> {
   if (!driver) throw new Error("audit: no Neo4j driver");
+  // Before the first keyed write only; a write goes ahead without the index,
+  // as slowly as it always did, if it cannot be created.
+  if (batch.some((p) => p.index.dedupeKey)) await ensureIndex(DEDUPE_INDEX);
   const session = driver.session({ database: "neo4j" });
   try {
     const events = await session.executeWrite(async (tx) => {
@@ -458,18 +488,12 @@ async function writeBatch(batch: PendingRecord[]): Promise<ChainedEvent[]> {
       const known = new Map<string, ChainedEvent>();
       const keyed = batch.filter((p) => p.index.dedupeKey);
       if (keyed.length > 0) {
-        const seen = await tx.run(
-          `UNWIND $keys AS k
-           MATCH (e:AuditEvent {chain: k.chain, dedupeKey: k.key})
-           RETURN k.chain AS chain, k.key AS key, e.seq AS seq,
-                  e.prevHash AS prevHash, e.hash AS hash, e.resource AS resource`,
-          {
-            keys: keyed.map((p) => ({
-              chain: p.chain,
-              key: p.index.dedupeKey,
-            })),
-          },
-        );
+        const seen = await tx.run(DEDUPE_LOOKUP, {
+          keys: keyed.map((p) => ({
+            chain: p.chain,
+            key: p.index.dedupeKey,
+          })),
+        });
         for (const r of seen.records) {
           known.set(`${String(r.get("chain"))}\u0000${String(r.get("key"))}`, {
             chain: String(r.get("chain")),
@@ -541,6 +565,7 @@ async function writeBatch(batch: PendingRecord[]): Promise<ChainedEvent[]> {
     });
     // A Plane 1 copy for dashboards (ADR-045 decision 12): what kind of
     // record, never who or which data. The chain stays the evidence.
+    const committedAt = Date.now();
     events.forEach((committed, i) => {
       const { chain, resource, index } = batch[i];
       if (committed.duplicate) {
@@ -550,6 +575,9 @@ async function writeBatch(batch: PendingRecord[]): Promise<ChainedEvent[]> {
         );
         return;
       }
+      // How long after the connector reported it the event was on the chain:
+      // what a load test reads to see whether the trail keeps up (#1451).
+      const reportedAt = Date.parse(detailValue(resource, "edcEventAt") ?? "");
       logger.info(
         {
           audit: {
@@ -561,6 +589,9 @@ async function writeBatch(batch: PendingRecord[]): Promise<ChainedEvent[]> {
             demo: detailValue(resource, "demo") === "true",
             ...(detailValue(resource, "loadTest")
               ? { load_test: detailValue(resource, "loadTest") }
+              : {}),
+            ...(Number.isFinite(reportedAt)
+              ? { lag_ms: committedAt - reportedAt }
               : {}),
             batch: batch.length,
           },
@@ -691,11 +722,12 @@ export function sharedRead<T>(key: string, read: () => Promise<T>): Promise<T> {
   return result;
 }
 
-/** For tests: forget what was read, and the index attempt. */
+/** For tests: forget what was read, and the index attempts. */
 export function resetSharedReads(): void {
   sharedReads.clear();
   lastChecks.clear();
-  statsIndex = null;
+  ensuredIndexes.clear();
+  failedIndexes.clear();
 }
 
 /**
@@ -773,26 +805,46 @@ export interface AuditStats {
 export const STATS_INDEX =
   "CREATE INDEX audit_event_chain_recorded IF NOT EXISTS FOR (e:AuditEvent) ON (e.chain, e.recorded)";
 
-let statsIndex: Promise<void> | null = null;
+/** The indexes this process has created, or is creating, by statement. */
+const ensuredIndexes = new Map<string, Promise<void>>();
+/** When an index could last not be created, by statement. */
+const failedIndexes = new Map<string, number>();
+/** How long after a failed attempt the next caller tries again. */
+export const INDEX_RETRY_MS = 60_000;
 
-function ensureStatsIndex(): Promise<void> {
+/**
+ * Creates an index once per process, in a session of its own (Neo4j does not
+ * mix schema and data changes in one transaction). Never rejects: what needs
+ * the index still works without it, only slowly. After a failure the next
+ * attempt waits INDEX_RETRY_MS, so a Neo4j that refuses the index does not
+ * cost every audit write a schema call and a warning.
+ */
+function ensureIndex(statement: string): Promise<void> {
   if (!driver) throw new Error("audit: no Neo4j driver");
-  if (!statsIndex) {
-    statsIndex = (async () => {
+  let ensured = ensuredIndexes.get(statement);
+  if (!ensured) {
+    const failedAt = failedIndexes.get(statement);
+    if (failedAt !== undefined && Date.now() - failedAt < INDEX_RETRY_MS) {
+      return Promise.resolve();
+    }
+    ensured = (async () => {
       const session = driver.session({ database: "neo4j" });
       try {
-        await session.run(STATS_INDEX);
+        await session.run(statement);
       } finally {
         await session.close();
       }
     })().catch((err) => {
-      // Counting still works without the index, only slowly; try again on
-      // the next count rather than never.
-      statsIndex = null;
-      logger.warn({ err }, "audit stats index could not be created");
+      ensuredIndexes.delete(statement);
+      failedIndexes.set(statement, Date.now());
+      logger.warn(
+        { err, index: /INDEX (\S+)/.exec(statement)?.[1] },
+        "audit index could not be created",
+      );
     });
+    ensuredIndexes.set(statement, ensured);
   }
-  return statsIndex;
+  return ensured;
 }
 
 /**
@@ -812,7 +864,7 @@ export function chainStats(
   return sharedRead(
     `stats|${chain}|${fromMs}|${toMs}|${bucketSeconds}`,
     async () => {
-      await ensureStatsIndex();
+      await ensureIndex(STATS_INDEX);
       const totals = new Map<
         string,
         { type: string; outcome: string; count: number }

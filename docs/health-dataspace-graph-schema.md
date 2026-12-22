@@ -381,6 +381,12 @@ The labels below run the hub around the marketplace: credentials, connector tena
 | `AuditEvent`      | `id`      | `chain`, `seq`, `prevHash`, `hash`, `recorded`, `eventType`, `outcome`, `participantId`, `resource`, `dedupeKey`                                                                                                                                                           | FHIR AuditEvent, hash-chained per chain (ADR-045 plane 2)           |
 | `AuditChain`      | `id`      | `head`, `seq`, `lockedAt`                                                                                                                                                                                                                                                  | One head node per chain, which serialises writes                    |
 
+`AuditEvent` has three indexes besides its key, all in `neo4j/init-schema.cypher`:
+`(chain, seq)` to read a chain in order, `(chain, recorded)` to count a time range,
+and `(chain, dedupeKey)` for the lookup that keeps a retried connector callback from
+being recorded twice. Without the last one every append read every audit record (#1451).
+The proxy creates the last two itself as well (`services/neo4j-proxy/src/audit-chain.ts`).
+
 #### Studies, quality and the patient's research view
 
 | Label               | Key            | Properties                                                                                                                                              | Notes                                                                                                                      |
