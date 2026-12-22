@@ -544,6 +544,13 @@ export default function DeveloperGuidePage() {
                 ),
               },
               {
+                href: "/docs/developer/post-quantum-cryptography",
+                title: t("Post-quantum cryptography"),
+                desc: t(
+                  "Which algorithms new code may use after the NSA and BSI warnings of December 2026, and how the hub's own TLS proxy with ML-KEM works.",
+                ),
+              },
+              {
                 href: "/docs/developer/secure-processing-environment",
                 title: t("The secure processing environment"),
                 desc: (

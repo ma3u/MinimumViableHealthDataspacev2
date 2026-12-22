@@ -62,7 +62,11 @@ plus the cheap limit as a second line.
   It refuses any login that is not a sandbox account. App Store guideline
   5.1.1(v) requires deletion in the app wherever an app creates an account.
 - 5 accounts per address and 100 in all per hour, in memory per replica, as a
-  second line behind the attestation.
+  second line behind the attestation. The address is the one the Container Apps
+  ingress appends to `X-Forwarded-For`, the last entry (corrected 2026-12-22:
+  it was the first, which a caller can make up). A call through the TLS proxy of
+  [ADR-115](ADR-115-the-public-names-end-at-our-own-tls-proxy.md) has no known
+  address, so only the limit in all applies to it.
 
 ## Consequences
 

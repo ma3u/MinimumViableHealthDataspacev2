@@ -9,6 +9,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { clientAddress } from "@/lib/account-rate-limit";
 import { issueChallenge } from "@/lib/app-attest";
 import { createRateLimiter } from "@/lib/rate-limit";
 
@@ -28,8 +29,7 @@ const limiter = createRateLimiter({
  * account yet; it hands out nothing but a signed, five-minute challenge.
  */
 export async function POST(request: Request) {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (!limiter.allow(address || "unknown")) {
+  if (!limiter.allow(clientAddress(request))) {
     return NextResponse.json(
       { error: "Too many requests, try again in a minute" },
       { status: 429 },

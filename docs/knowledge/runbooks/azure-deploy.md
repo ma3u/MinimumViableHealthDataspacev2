@@ -33,7 +33,7 @@ stopped after it). A new IG version in `scripts/eehrxf/profiles.json` is
 `python3 scripts/eehrxf/build.py` and a merge: a new tree hash, a new image.
 
 **Full-stack provisioning:** numbered scripts `scripts/azure/01-foundation.sh`
-… `24-neo4j-backup.sh`, config in `env.sh`. Post-deploy
+… `25-tls-proxy.sh`, config in `env.sh`. Post-deploy
 (`06-post-deploy.sh`) seeds Neo4j, bootstraps Vault, imports the Keycloak realm
 and hard-verifies the client redirect URIs (fails loudly on drift).
 

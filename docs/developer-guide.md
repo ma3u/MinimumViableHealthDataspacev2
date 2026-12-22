@@ -244,6 +244,14 @@ Vitest with coverage, every Playwright spec (WCAG 2.2 AA and the OWASP/BSI check
 | ADR-7 | DID:web and DSP Negotiation | did:web identifiers, DSP 2025-1 contract negotiation       |
 | ADR-8 | Testing Strategy            | Vitest, Playwright, pre-push gate                          |
 
+## Cryptography
+
+New keys: no 256-bit curve (X25519, P-256, Ed25519) on its own and no RSA-2048.
+TLS uses the hybrid X25519MLKEM768 where both sides have it, signatures P-384 or
+RSA from 3072 bits until ML-DSA is available. The table, the reasons and the TLS
+proxy are in [Post-quantum cryptography](developer/post-quantum-cryptography.md)
+([ADR-115](ADRs/ADR-115-the-public-names-end-at-our-own-tls-proxy.md)).
+
 ## Conventions
 
 - **Commits:** Conventional Commits (feat:, fix:, docs:, chore:)
