@@ -70,6 +70,25 @@
       "resources": 85
     },
     {
+      "sourceId": "openehr",
+      "label": "openEHR CDR via openFHIR",
+      "role": "Optional hub input, never counted",
+      "data": "The hub's fictional Patient Summaries and laboratory reports, stored as openEHR compositions in EHRbase (EPS and KDS templates) and mapped back to FHIR by openFHIR 3.0.8: what path 1 takes into the graph from an openEHR CDR. The openEHR overlay is optional and off by default (ADR-116), so these results are shown and stay out of every coverage figure.",
+      "generatedBy": "scripts/openehr/roundtrip.py",
+      "files": [
+        "scripts/eehrxf/samples/openehr/P1-lab-report.json",
+        "scripts/eehrxf/samples/openehr/P1-patient-summary-own-copy.json",
+        "scripts/eehrxf/samples/openehr/P1-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/P2-lab-report.json",
+        "scripts/eehrxf/samples/openehr/P2-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/fhir-pat-1002-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/patient-2000-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/sandbox-klarbefund-lab-report.json",
+        "scripts/eehrxf/samples/openehr/sandbox-patient-summary-with-allergy.json"
+      ],
+      "resources": 60
+    },
+    {
       "sourceId": "reference",
       "label": "Reference examples",
       "role": "Not hub data, never counted",
@@ -148,7 +167,7 @@
       "baseResource": "Condition",
       "tested": 53,
       "passed": 53,
-      "warnings": 75
+      "warnings": 115
     },
     {
       "profileId": "composition-eps-eu",
@@ -159,7 +178,7 @@
       "baseResource": "Composition",
       "tested": 6,
       "passed": 6,
-      "warnings": 6
+      "warnings": 12
     },
     {
       "profileId": "bundle-eps-eu",
@@ -170,7 +189,7 @@
       "baseResource": "Bundle",
       "tested": 6,
       "passed": 6,
-      "warnings": 110
+      "warnings": 146
     },
     {
       "profileId": "medication-request-eu",
@@ -236,7 +255,7 @@
       "baseResource": "DiagnosticReport",
       "tested": 4,
       "passed": 4,
-      "warnings": 9
+      "warnings": 12
     },
     {
       "profileId": "observation-results-lab-eu",
@@ -302,7 +321,7 @@
       "baseResource": "Condition",
       "tested": 33,
       "passed": 32,
-      "warnings": 2
+      "warnings": 22
     },
     {
       "profileId": "kds-procedure-de",
@@ -313,7 +332,7 @@
       "baseResource": "Procedure",
       "tested": 5,
       "passed": 4,
-      "warnings": 5
+      "warnings": 6
     },
     {
       "profileId": "kds-encounter-de",
@@ -346,7 +365,7 @@
       "baseResource": "DiagnosticReport",
       "tested": 4,
       "passed": 4,
-      "warnings": 9
+      "warnings": 12
     },
     {
       "profileId": "kds-medication-request-de",

@@ -223,7 +223,7 @@
   "Published by {publisher}": "Herausgegeben von {publisher}",
   "EEHRxF counterpart: {name}": "EEHRxF-Gegenstück: {name}",
   "No EEHRxF counterpart": "Kein EEHRxF-Gegenstück",
-  "Sources: four sets of synthetic or fictional data, listed under What we validated.": "Quellen: vier Sätze synthetischer oder fiktiver Daten, aufgeführt unter Was wir geprüft haben.",
+  "Sources: synthetic or fictional data only, each set listed under What we validated.": "Quellen: nur synthetische oder fiktive Daten, jeder Satz aufgeführt unter Was wir geprüft haben.",
   "What we validated": "Was wir geprüft haben",
   "All data checked here is synthetic or fictional: no real patient's data is validated or published. Open View resources on any profile to see each resource with its errors and warnings.": "Alle hier geprüften Daten sind synthetisch oder fiktiv: Es werden keine Daten echter Patientinnen und Patienten geprüft oder veröffentlicht. Öffnen Sie Ressourcen ansehen bei einem Profil, um jede Ressource mit ihren Fehlern und Warnungen zu sehen.",
   "View resources": "Ressourcen ansehen",
@@ -243,5 +243,6 @@
   "No resources match the filter": "Keine Ressourcen passen zum Filter",
   "Reference example: {passed}/{tested} pass, not counted": "Referenzbeispiel: {passed}/{tested} bestanden, nicht gezählt",
   "A fictional reference example, validated but never counted in coverage": "Ein fiktives Referenzbeispiel, geprüft, aber nie in der Abdeckung gezählt",
+  "From the optional openEHR overlay, validated but never counted in coverage": "Aus dem optionalen openEHR-Overlay, geprüft, aber nie in der Abdeckung gezählt",
   "not counted": "nicht gezählt"
 }

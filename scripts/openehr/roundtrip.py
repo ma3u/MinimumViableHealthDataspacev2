@@ -17,8 +17,11 @@ overlay (docker-compose.openehr.yml):
 4. openFHIR maps it to FHIR again (`/openfhir/tofhir`).
 5. The two FHIR versions are compared, field by field, per resource type.
 
-The comparison goes to scripts/openehr/report/roundtrip.{json,md}, and every
-stored composition to scripts/openehr/compositions/. Standard library only:
+The comparison goes to scripts/openehr/report/roundtrip.{json,md}, every
+stored composition to scripts/openehr/compositions/, and what openFHIR made of
+it to scripts/eehrxf/samples/openehr/, where scripts/eehrxf/validate.py
+checks it against the EEHRxF profiles as the source `openehr` (#1386 A5).
+Standard library only:
 
     docker compose -f docker-compose.openehr.yml up -d --build --wait
     python3 scripts/openehr/roundtrip.py
@@ -47,6 +50,8 @@ TEMPLATES_DIR = ROOT / "services" / "openehr" / "templates"
 OUT = Path(__file__).resolve().parent
 REPORT = OUT / "report"
 COMPOSITIONS = OUT / "compositions"
+# openFHIR's FHIR for each composition, the EEHRxF validator's `openehr` source.
+SAMPLES = ROOT / "scripts" / "eehrxf" / "samples" / "openehr"
 
 OPENFHIR = os.environ.get("OPENFHIR_URL", "http://localhost:8102")
 EHRBASE = os.environ.get("EHRBASE_URL", "http://localhost:8101/ehrbase") + "/rest/openehr/v1"
@@ -284,6 +289,50 @@ def mask(value, since: datetime):
     return value
 
 
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def as_sample(result: dict, source: dict, since: datetime) -> dict:
+    """openFHIR's FHIR for one composition, made the same on every run.
+
+    Two things change from run to run. openFHIR names each entry with a fresh
+    urn:uuid; every uuid the source document does not carry is numbered in
+    order of first appearance instead. And the composition's start time is the
+    moment it was committed, which openFHIR writes to Composition.date and
+    Bundle.timestamp; a time stamped during the run becomes the source
+    document's own date, the time the composition would carry had the CDR made
+    it when the document was written. Nothing else is touched, so the
+    validator sees what openFHIR wrote.
+    """
+    known = set(UUID.findall(json.dumps(source)))
+    composition = composition_of(source) or {}
+    written = composition.get("date") or source.get("timestamp")
+    numbers: dict[str, str] = {}
+
+    def fix(value):
+        if isinstance(value, dict):
+            return {key: fix(child) for key, child in value.items()}
+        if isinstance(value, list):
+            return [fix(child) for child in value]
+        if isinstance(value, str):
+            stamped = parse_time(value)
+            if stamped is not None and stamped >= since and written:
+                return written
+
+            def number(match: re.Match) -> str:
+                uuid = match.group(0)
+                if uuid in known:
+                    return uuid
+                if uuid not in numbers:
+                    numbers[uuid] = f"00000000-0000-4000-8000-{len(numbers) + 1:012d}"
+                return numbers[uuid]
+
+            return UUID.sub(number, value)
+        return value
+
+    return fix(result)
+
+
 def summarise(per_type: dict) -> dict[str, int]:
     totals: Counter = Counter()
     for entry in per_type.values():
@@ -516,6 +565,7 @@ def documents() -> list[Path]:
 def run() -> int:
     REPORT.mkdir(parents=True, exist_ok=True)
     COMPOSITIONS.mkdir(parents=True, exist_ok=True)
+    SAMPLES.mkdir(parents=True, exist_ok=True)
     results = []
     failed = 0
     cleared: set[str] = set()
@@ -553,6 +603,9 @@ def run() -> int:
             stored = read_back(ehr_id, uid)
             (COMPOSITIONS / path.name).write_text(json.dumps(mask(stored, since), indent=2, ensure_ascii=False) + "\n")
             back = to_fhir(stored, template_id, ehr_id)
+            (SAMPLES / path.name).write_text(
+                json.dumps(as_sample(back, bundle, since), indent=2, ensure_ascii=False) + "\n"
+            )
             per_type = compare(bundle, back)
             result["per_type"] = per_type
             result["totals"] = summarise(per_type)

@@ -36,7 +36,7 @@ export interface ViewerResource {
   source: string;
   origin: string;
   passed: boolean;
-  /** False for a reference example: shown, never counted in coverage. */
+  /** False for a reference example or the optional openEHR source: shown, never counted. */
   counted?: boolean;
   issues: ViewerIssue[];
   resource: Record<string, unknown>;
@@ -352,9 +352,13 @@ export default function ValidationViewer({
                     </span>
                     {current.counted === false && (
                       <span className="text-(--text-secondary) italic">
-                        {t(
-                          "A fictional reference example, validated but never counted in coverage",
-                        )}
+                        {current.source === "openehr"
+                          ? t(
+                              "From the optional openEHR overlay, validated but never counted in coverage",
+                            )
+                          : t(
+                              "A fictional reference example, validated but never counted in coverage",
+                            )}
                       </span>
                     )}
                     <span className="text-(--text-secondary)">

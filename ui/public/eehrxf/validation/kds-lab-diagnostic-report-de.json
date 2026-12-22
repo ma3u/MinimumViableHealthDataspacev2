@@ -7,7 +7,7 @@
   "baseResource": "DiagnosticReport",
   "tested": 4,
   "passed": 4,
-  "warnings": 9,
+  "warnings": 12,
   "resources": [
     {
       "source": "documents",
@@ -485,6 +485,309 @@
             "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab"
           ]
         }
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P1-lab-report.json#entry[0]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport",
+          "message": "DiagnosticReport.basedOn: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport",
+          "message": "DiagnosticReport.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.identifier[0]",
+          "message": "DiagnosticReport.identifier:befund.assigner: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.identifier[0]",
+          "message": "DiagnosticReport.identifier:befund.system: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "warning",
+          "expression": "DiagnosticReport",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FILL"
+                }
+              ]
+            },
+            "value": "lab-p1-2026-08-21-alphaklinik-berlin-zentrallabor-fictional"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6"
+              },
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB"
+              }
+            ],
+            "text": "laboratory"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11502-2",
+              "display": "Laboratory report 2026-08-21, AlphaKlinik Berlin, Zentrallabor (fictional)"
+            }
+          ],
+          "text": "Laboratory report 2026-08-21, AlphaKlinik Berlin, Zentrallabor (fictional)"
+        },
+        "effectiveDateTime": "2026-08-21T08:30:00Z",
+        "issued": "2026-08-21T08:30:00Z",
+        "result": [
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000003"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000004"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000005"
+          }
+        ]
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "P2-lab-report.json#entry[0]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport",
+          "message": "DiagnosticReport.basedOn: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport",
+          "message": "DiagnosticReport.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.identifier[0]",
+          "message": "DiagnosticReport.identifier:befund.assigner: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.identifier[0]",
+          "message": "DiagnosticReport.identifier:befund.system: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "warning",
+          "expression": "DiagnosticReport",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FILL"
+                }
+              ]
+            },
+            "value": "lab-p2-2026-09-08-limburg-medical-centre-klinisch-laboratorium-fic"
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6"
+              },
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB"
+              }
+            ],
+            "text": "laboratory"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11502-2",
+              "display": "Laboratory report 2026-09-08, Limburg Medical Centre, Klinisch Laboratorium (fictional)"
+            }
+          ],
+          "text": "Laboratory report 2026-09-08, Limburg Medical Centre, Klinisch Laboratorium (fictional)"
+        },
+        "effectiveDateTime": "2026-09-08T08:30:00Z",
+        "issued": "2026-09-08T08:30:00Z",
+        "result": [
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000003"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000004"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000005"
+          }
+        ]
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "sandbox-klarbefund-lab-report.json#entry[0]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport",
+          "message": "DiagnosticReport.basedOn: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport",
+          "message": "DiagnosticReport.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.effective.ofType(dateTime)",
+          "message": "Element value '2026-06-02T00:00:00' does not meet dateTime regex '([0-9]([0-9]([0-9][1-9]|[1-9]0)|[1-9]00)|[1-9]000)(-(0[1-9]|1[0-2])(-(0[1-9]|[1-2][0-9]|3[0-1])(T([01][0-9]|2[0-3]):[0-5][0-9]:([0-5][0-9]|60)(\\.[0-9]+)?(Z|(\\+|-)((0[0-9]|1[0-3]):[0-5][0-9]|14:00)))?)?)?'"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.effective.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.identifier[0]",
+          "message": "DiagnosticReport.identifier:befund.assigner: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.identifier[0]",
+          "message": "DiagnosticReport.identifier:befund.system: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab|2026.0.3)"
+        },
+        {
+          "severity": "error",
+          "expression": "DiagnosticReport.issued",
+          "message": "Not a valid instant format: '2026-06-02T00:00:00'"
+        },
+        {
+          "severity": "warning",
+          "expression": "DiagnosticReport",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab"
+          ]
+        },
+        "identifier": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FILL"
+                }
+              ]
+            },
+            "value": "klarbefund-0d3c6a52-6a3e-4c55-9d0e-8f1b2a7c4e19"
+          }
+        ],
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6"
+              },
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB"
+              }
+            ],
+            "text": "laboratory"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11502-2",
+              "display": "Laboratory report 2026-06-02, Praxislabor Musterstadt (fictional)"
+            }
+          ],
+          "text": "Laboratory report 2026-06-02, Praxislabor Musterstadt (fictional)"
+        },
+        "effectiveDateTime": "2026-06-02T00:00:00",
+        "issued": "2026-06-02T00:00:00",
+        "result": [
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+          }
+        ]
       }
     }
   ]

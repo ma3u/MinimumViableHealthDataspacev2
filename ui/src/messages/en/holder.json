@@ -223,7 +223,7 @@
   "Published by {publisher}": "Published by {publisher}",
   "EEHRxF counterpart: {name}": "EEHRxF counterpart: {name}",
   "No EEHRxF counterpart": "No EEHRxF counterpart",
-  "Sources: four sets of synthetic or fictional data, listed under What we validated.": "Sources: four sets of synthetic or fictional data, listed under What we validated.",
+  "Sources: synthetic or fictional data only, each set listed under What we validated.": "Sources: synthetic or fictional data only, each set listed under What we validated.",
   "What we validated": "What we validated",
   "All data checked here is synthetic or fictional: no real patient's data is validated or published. Open View resources on any profile to see each resource with its errors and warnings.": "All data checked here is synthetic or fictional: no real patient's data is validated or published. Open View resources on any profile to see each resource with its errors and warnings.",
   "View resources": "View resources",
@@ -243,5 +243,6 @@
   "No resources match the filter": "No resources match the filter",
   "Reference example: {passed}/{tested} pass, not counted": "Reference example: {passed}/{tested} pass, not counted",
   "A fictional reference example, validated but never counted in coverage": "A fictional reference example, validated but never counted in coverage",
+  "From the optional openEHR overlay, validated but never counted in coverage": "From the optional openEHR overlay, validated but never counted in coverage",
   "not counted": "not counted"
 }
