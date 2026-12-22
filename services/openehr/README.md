@@ -98,6 +98,16 @@ python3 scripts/openehr/path1.py load --uri bolt://localhost:7687      # one Neo
 docker rm -f openehr-path1-neo4j
 ```
 
+The opt-out black-box test (#1386 A5) uses the same throwaway Neo4j and a
+neo4j-proxy started against it, and writes
+[`scripts/openehr/report/optout.md`](../../scripts/openehr/report/optout.md):
+
+```bash
+(cd services/neo4j-proxy && npm ci && npm run build:rules && \
+  PORT=9190 NEO4J_URI=bolt://$(docker port openehr-path1-neo4j 7687) npx tsx src/index.ts) &
+python3 scripts/openehr/optout.py                                      # about 30 s
+```
+
 The templates and their term bindings (#1386 A4) are generated from the
 `.opt` files and the FHIRconnect context mappings into
 `neo4j/register-openehr-templates.cypher`; path 1 loads that file before its
@@ -353,6 +363,17 @@ it comes from six causes, each in openFHIR's output for every composition:
    `Condition.recordedDate` as missing on openFHIR's Conditions, but not on
    the hub's own, which have none either and pass. Why is not traced yet.
 
+**The opt-out holds for records from openEHR**
+([`optout.md`](../../scripts/openehr/report/optout.md)). `patient-2000`
+objects at the hub (ADR-062); path 1 imports their composition, and the
+transform takes it into L4. A neo4j-proxy started against that graph leaves
+them out of the cohort figures (15 of 16 conditions, 5 of 6 persons), answers
+404 for their OMOP timeline and their `$everything`, and serves the control
+patient. On the CDR, EHRbase 2.40.0 does not apply openEHR's own
+`EHR_STATUS.is_queryable`: set to false, the EHR's composition is still listed
+by AQL and served. So the hub's opt-out record is what keeps a person out;
+the CDR's flag is advice for the query writer.
+
 What follows for the graph: `MAPS_TO` stays `validated: false` for both
 templates, now because the validation ran and failed (see
 [`register-openehr-templates.cypher`](../../neo4j/register-openehr-templates.cypher)).
@@ -364,9 +385,9 @@ an EEHRxF lab mapping set, the gaps A2 already named.
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
   neither (A3 finding 6).
-- The rest of A5: the patient summary export for Art. 7 (#718), the EU Health
-  Data API design note, the access log (Art. 9) and the opt-out black-box
-  test.
+- The rest of A5: the patient summary export for Art. 7 (#718) and the
+  access log (Art. 9). The EU Health Data API design note is in
+  [`issue-1386-openehr-source.md`](../../docs/planning/current/issue-1386-openehr-source.md#design-note-the-eu-health-data-api-over-an-openehr-holder-a5).
 
 - Path 2 (Eos to OMOP): waits on the vocabulary subset (ADR-116 decision 9).
 - A CI job (`openehr-roundtrip.yml`, A8) and anything on Azure (A9).

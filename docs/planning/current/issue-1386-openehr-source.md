@@ -8,15 +8,56 @@ The issue's checklist is the record; this file says where the work stands.
 
 ## Where it stands (2026-12-22)
 
-| Step                       | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A0 decision record         | Done: ADR-116, accepted 2026-12-22 (#1468)                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| A1 compose overlay         | Done: [`docker-compose.openehr.yml`](../../../docker-compose.openehr.yml), all six services healthy locally; findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a1-found)                                                                                                                                                                                                                                                                     |
-| A2 templates and test data | Done: EPS patient summary and KDS lab report from openFHIR 3.0.8 in [`services/openehr/`](../../../services/openehr/); all nine hub documents round-trip, report in [`scripts/openehr/report/roundtrip.md`](../../../scripts/openehr/report/roundtrip.md); findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a2-found); discharge report waits for a mapping set                                                                             |
-| A3 two paths               | Path 1 done: [`scripts/openehr/path1.py`](../../../scripts/openehr/path1.py) loads the CDR's compositions through openFHIR and the L3 loader into L3 and L4, report in [`scripts/openehr/report/path1.md`](../../../scripts/openehr/report/path1.md), findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a3-path-1-found); path 2 waits on the vocabulary subset (ADR-116 decision 9), Eos converts nothing without it                        |
-| A4 graph model             | Done: [`scripts/openehr/templates.py`](../../../scripts/openehr/templates.py) writes [`register-openehr-templates.cypher`](../../../neo4j/register-openehr-templates.cypher): `OpenEhrTemplate` in L2 with `MAPS_TO` its EEHRxF profile (validated false until A5) and its term bindings as `CodeMapping` in L5; path 1 links each import's `Provenance` to its template; findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a4-found)        |
-| A5 EEHRxF out of the CDR   | Validation done: openFHIR's output for the nine compositions is the source `openehr` of the EEHRxF validation ([`validation-report.json`](../../../scripts/eehrxf/validation-report.json)), written by [`roundtrip.py`](../../../scripts/openehr/roundtrip.py), shown on `/eehrxf`, never counted; none of it passes, findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a5-found); export (#718), API note, access log and opt-out test open |
-| A6 to A10                  | Not started                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Step                       | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A0 decision record         | Done: ADR-116, accepted 2026-12-22 (#1468)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| A1 compose overlay         | Done: [`docker-compose.openehr.yml`](../../../docker-compose.openehr.yml), all six services healthy locally; findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a1-found)                                                                                                                                                                                                                                                                                                                                                                                                     |
+| A2 templates and test data | Done: EPS patient summary and KDS lab report from openFHIR 3.0.8 in [`services/openehr/`](../../../services/openehr/); all nine hub documents round-trip, report in [`scripts/openehr/report/roundtrip.md`](../../../scripts/openehr/report/roundtrip.md); findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a2-found); discharge report waits for a mapping set                                                                                                                                                                                                             |
+| A3 two paths               | Path 1 done: [`scripts/openehr/path1.py`](../../../scripts/openehr/path1.py) loads the CDR's compositions through openFHIR and the L3 loader into L3 and L4, report in [`scripts/openehr/report/path1.md`](../../../scripts/openehr/report/path1.md), findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a3-path-1-found); path 2 waits on the vocabulary subset (ADR-116 decision 9), Eos converts nothing without it                                                                                                                                                        |
+| A4 graph model             | Done: [`scripts/openehr/templates.py`](../../../scripts/openehr/templates.py) writes [`register-openehr-templates.cypher`](../../../neo4j/register-openehr-templates.cypher): `OpenEhrTemplate` in L2 with `MAPS_TO` its EEHRxF profile (validated false until A5) and its term bindings as `CodeMapping` in L5; path 1 links each import's `Provenance` to its template; findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a4-found)                                                                                                                                        |
+| A5 EEHRxF out of the CDR   | Validation done (#1489): openFHIR's output for the nine compositions is the source `openehr` of the EEHRxF validation ([`validation-report.json`](../../../scripts/eehrxf/validation-report.json)), shown on `/eehrxf`, never counted; none of it passes, findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a5-found). Opt-out black-box test done: [`optout.py`](../../../scripts/openehr/optout.py), report in [`optout.md`](../../../scripts/openehr/report/optout.md). EU Health Data API: design note below. Patient summary export (#718) and access log (Art. 9) open |
+| A6 to A10                  | Not started                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+
+## Design note: the EU Health Data API over an openEHR holder (A5)
+
+The question in #1386: can the EU Health Data API facade (E2 of
+[#1143](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1143),
+[EU Health Data API](https://build.fhir.org/ig/euridice-org/eu-health-data-api/en/)
+1.0.0-ballot) proxy openFHIR for a holder whose records live in an openEHR
+CDR? A note only; E2 decides whether to build.
+
+Two ways to answer a FHIR request for such a holder:
+
+1. **From the graph.** Path 1 has already taken the CDR's compositions into
+   L3, and the proxy's FHIR facade (`/fhir/*`,
+   [`fhir.ts`](../../../services/neo4j-proxy/src/routes/fhir.ts)) serves L3
+   with a `CapabilityStatement` (`/fhir/metadata`). Nothing new is needed
+   for search, and the Art. 71 filter of ADR-062 applies as for any record
+   (the A5 black-box test shows it does for records from openEHR).
+2. **Through openFHIR on request.** The facade finds the patient's EHR by
+   subject with AQL, reads the compositions over ITS-REST, sends each to
+   openFHIR's `tofhir` and returns the result. The answer is as fresh as the
+   CDR, and the hub keeps no copy.
+
+Recommendation: the first for search and `$export`, the second only for a
+document the holder must produce at the time of asking (a Patient Summary
+for Art. 7, E3), and only after openFHIR's output passes the EEHRxF
+validation. Reasons:
+
+- A5 found that openFHIR's output passes no EEHRxF profile: no subject and
+  no Patient, date-times without a zone, missing `fullUrl`. A facade that
+  proxied it would serve invalid FHIR, or repair it on the way out, which
+  is a mapping layer of its own in the wrong place. The repairs belong in
+  the FHIRconnect mappings upstream.
+- ADR-116 keeps openEHR a source, never the hub's store, and has the hub
+  reach a CDR only through ITS-REST and AQL. The second way stays inside that
+  (AQL to find, ITS-REST to read), but every request becomes a CDR round
+  trip and an openFHIR call; the first answers from one store.
+- The opt-out has one place to hold in the first way. In the second, the
+  facade must apply the hub's opt-out record before it asks the CDR, since
+  the A5 test shows EHRbase does not apply `is_queryable` to a query.
+- SMART scopes, `$export` and the `CapabilityStatement` the API asks for are
+  the same work in both ways and belong to E2, not to #1386.
 
 ## Carried forward from A5
 
@@ -28,6 +69,10 @@ The issue's checklist is the record; this file says where the work stands.
   Observations, no composition extension); an EEHRxF lab mapping set closes it.
 - `kds-condition-de` flags `recordedDate` on openFHIR's Conditions only: not
   traced yet.
+- EHRbase 2.40.0 returns an EHR with `is_queryable: false` to AQL and serves
+  its compositions: a CDR's own flag is no filter, the hub's opt-out record is
+  (optout.py). Path 1 could read the flag as an opt-out signal; an ADR-062
+  question, not decided here.
 
 ## Carried forward from A4
 
