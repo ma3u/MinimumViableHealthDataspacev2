@@ -73,6 +73,10 @@ Throughput peaks at 200 users and falls at 400. The pages, served by the UI from
 its own state, stay under 100 ms throughout: the UI is no longer the ceiling.
 The API and NLQ answers wait on the control plane and Neo4j.
 
+![The Load and stress test dashboard for 20261221-1537-stress-aca: virtual users climbing from 50 to 400, requests a second peaking at 68.5 and falling at 400 users, 1.01 % failed requests, the worst check at 73.6 %; the p95 by kind rising to 40.5 seconds for NLQ and 31.0 seconds for the API while the pages stay under 300 ms](img/edc-1-0-stress-client.jpg)
+
+![The Azure row of the same run: the control plane at 100 % of its 0.5 vCPU from 15:41 and Neo4j at 103 % of its 2 vCPU from 15:46, the UI no higher than 49 %; the control plane's memory rising to 73 %; the UI scaled to six replicas; no restarts; Postgres CPU at most 25.5 %](img/edc-1-0-stress-azure.jpg)
+
 ### `contracts-stress`, step by step
 
 | Users | req/s | API p95 | Agreement p95 | Agreements in 3 min | per second |
@@ -85,6 +89,10 @@ The API and NLQ answers wait on the control plane and Neo4j.
 From 10 users on the hub agrees exactly 127 contracts every three minutes,
 whatever the number of users. More users only make the queue longer, and the
 agreement time grows with it. No request failed.
+
+![The Load and stress test dashboard for 20261221-1602-contracts-stress-aca at 0.5 vCPU: virtual users stepping 5, 10, 20, 40, requests a second rising only to 8.7, no failed request, 645 iterations; the API p95 rising to 2.67 seconds and the p99 of all requests to 3.13 seconds at 40 users](img/edc-1-0-contracts-stress-client.jpg)
+
+![The Azure row of the same run: the control plane's CPU climbing step by step to 88 % of its 0.5 vCPU, the IdentityHub at most 38 %, Neo4j at most 20 %; memory flat; no restarts](img/edc-1-0-contracts-stress-azure.jpg)
 
 ## Against October and November
 
@@ -177,6 +185,10 @@ In `load` the negotiations now finish (143 agreed instead of 11 of 75), and
 drop: it is set now by the pages that read Neo4j, `/api/tasks` (9.3 s) and
 `/api/catalog` (8.1 s), with Neo4j at 94 %, because more requests got through.
 
+![The Load and stress test dashboard for 20261221-1645-contracts-stress-aca with the control plane at 1 vCPU: the same steps of 5 to 40 users, no failed request, 811 iterations against 645 at 0.5 vCPU, the worst check at 99.7 %; the API p95 at most 589 ms and the p99 of all requests 753 ms](img/edc-1-0-contracts-stress-1vcpu-client.jpg)
+
+![The Azure row of the same run: the control plane at most 49 % of 1 vCPU, the IdentityHub at 41 %, Neo4j at 30 %; no restarts](img/edc-1-0-contracts-stress-1vcpu-azure.jpg)
+
 **B. On top of A, EDC's default NATS fetch** (the four
 `edc.nats.{cn,tp}.subscriber.{batch-size,prefetch}` keys removed, revision
 `0000220`). Shortened to 60 % (`TIME_SCALE=0.6`, 1.8 minutes per step) to end
@@ -237,6 +249,12 @@ run (one CSV per app, one row per minute, from
 are in `load-tests/results/<testid>/` on the laptop that ran them; the folder
 is not committed (`load-tests/.gitignore`). Azure Monitor keeps the platform's
 side for 93 days, so the export can be repeated until then.
+
+The screenshots on this page were taken on 2026-12-22 from the live Grafana in
+kiosk mode (`&kiosk` on the run link), at 1600 pixels wide, as on
+[the dashboards page](../operations/dashboards.md#keeping-the-screenshots-current);
+each shows the client rows and the Azure row of one run. The files are in
+[`docs/developer/img/`](img/).
 
 ## Reproduce
 
