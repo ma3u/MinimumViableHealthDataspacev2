@@ -1,0 +1,52 @@
+meta {
+  name: 19 The EU quality score of my datasets
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/catalog/quality
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.available: isBoolean
+  res.body.datasets: isArray
+}
+
+tests {
+  // ADR-118: the score comes from DG SANTE's hdeu-mqa-evaluator. A stack
+  // without docker-compose.mqa.yml has none and must say so, not show a number.
+  test("an evaluator scores the catalogue, or the hub says there is none", function () {
+    const b = res.getBody();
+    if (!b.available) {
+      expect(b.reason, "why there is no score").to.be.a("string").and.not.empty;
+      expect(b.datasets).to.have.length(0);
+      console.log("SKIP: no quality evaluator on this stack (MQA_EVALUATOR_URL); start docker-compose.mqa.yml");
+      return;
+    }
+    expect(b.methodology.version).to.equal("1.0");
+    expect(b.datasets.length, "every dataset is scored").to.be.above(0);
+    for (const d of b.datasets) {
+      if (d.error) continue;
+      expect(d.rating, d.id).to.be.oneOf(["excellent", "good", "sufficient"]);
+      expect(d.display, d.id).to.match(/^\d+(\.\d)?$/);
+      expect(d.improvements.length, d.id).to.be.at.most(3);
+    }
+  });
+}
+
+docs {
+  AlphaKlinik Berlin checks the score the EU Dataset Catalogue will give its
+  datasets (HealthData@EU Release 9, ADR-118). The hub does not compute it: the
+  proxy asks DG SANTE's own evaluator, hdeu-mqa-evaluator, which runs next to
+  it with docker-compose.mqa.yml. `?id=<datasetId>` gives one dataset with every
+  improvement. Scores are not final (`isFinal: false`) because the hub does not
+  test the URLs.
+}

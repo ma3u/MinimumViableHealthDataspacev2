@@ -77,5 +77,21 @@
   "Tables and columns": "Tabellen und Spalten",
   "People": "Personen",
   "Period": "Zeitraum",
-  "Coding systems": "Kodiersysteme"
+  "Coding systems": "Kodiersysteme",
+  "Metadata quality": "Metadatenqualität",
+  "Quality": "Qualität",
+  "excellent": "ausgezeichnet",
+  "good": "gut",
+  "sufficient": "ausreichend",
+  "EU Dataset Catalogue metadata quality, methodology {version}": "Metadatenqualität im EU-Datensatzkatalog, Methodik {version}",
+  "EU Dataset Catalogue metadata quality, methodology {version}. Not final: the URLs have not been tested.": "Metadatenqualität im EU-Datensatzkatalog, Methodik {version}. Vorläufig: Die URLs wurden nicht geprüft.",
+  "Metadata quality (EU Dataset Catalogue)": "Metadatenqualität (EU-Datensatzkatalog)",
+  "No quality evaluator runs on this hub.": "Auf diesem Hub läuft kein Qualitätsbewerter.",
+  "This dataset has not been scored.": "Dieser Datensatz wurde nicht bewertet.",
+  "Profile": "Profil",
+  "Not final: the URLs have not been tested.": "Vorläufig: Die URLs wurden nicht geprüft.",
+  "The EU catalogue would not accept this record yet. Missing:": "Der EU-Katalog würde diesen Eintrag noch nicht annehmen. Es fehlt:",
+  "What would raise the score most ({shown} of {total}):": "Was die Bewertung am meisten verbessern würde ({shown} von {total}):",
+  "Scored by DG SANTE's hdeu-mqa-evaluator with": "Bewertet mit dem hdeu-mqa-evaluator der GD SANTE nach",
+  "methodology {version}": "Methodik {version}"
 }

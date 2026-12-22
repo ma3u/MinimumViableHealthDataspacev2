@@ -12,6 +12,8 @@
 const STATIC_MOCK_MAP: Record<string, string> = {
   "/api/catalog": "/mock/catalog.json",
   "/api/catalog/jsonld": "/mock/catalog_jsonld.json",
+  // Metadata quality scores from hdeu-mqa-evaluator (ADR-118)
+  "/api/catalog/quality": "/mock/catalog_quality.json",
   "/api/graph": "/mock/graph.json",
   "/api/compliance": "/mock/compliance.json",
   "/api/compliance/tck": "/mock/compliance_tck.json",

@@ -24,8 +24,14 @@ import userEvent from "@testing-library/user-event";
 
 // ── Mocks ────────────────────────────────────────────────────────────
 const mockFetchApi = vi.fn();
+// The EU quality score (ADR-118) is its own request, so the sequences below
+// keep counting only the catalogue's.
+const mockQualityApi = vi.fn();
 vi.mock("@/lib/api", () => ({
-  fetchApi: (...args: unknown[]) => mockFetchApi(...args),
+  fetchApi: (...args: unknown[]) =>
+    String(args[0]).startsWith("/api/catalog/quality")
+      ? mockQualityApi(...args)
+      : mockFetchApi(...args),
 }));
 
 const mockSearchParams = vi.fn(() => new URLSearchParams());
@@ -141,6 +147,10 @@ const TWO_DATASETS = [DATASET_A, DATASET_B];
 // ── Setup ────────────────────────────────────────────────────────────
 beforeEach(() => {
   mockFetchApi.mockReset();
+  mockQualityApi.mockReset();
+  mockQualityApi.mockImplementation(() =>
+    mockResponse({ available: false, reason: "none", datasets: [] }),
+  );
   mockSearchParams.mockReturnValue(new URLSearchParams());
 });
 
@@ -174,6 +184,33 @@ describe("CatalogEditorPage", () => {
         ).toBeInTheDocument();
         expect(screen.getByText("Cancer Registry Limburg")).toBeInTheDocument();
       });
+    });
+
+    it("shows the EU quality score the evaluator gave an entry", async () => {
+      mockFetchApi.mockReturnValue(mockResponse(TWO_DATASETS));
+      mockQualityApi.mockImplementation(() =>
+        mockResponse({
+          available: true,
+          datasets: [
+            {
+              id: "other-id",
+              aliases: [DATASET_A.id],
+              display: "38.6",
+              rating: "good",
+              isFinal: false,
+              improvements: [],
+            },
+          ],
+        }),
+      );
+      render(<DcatApEditorPage />);
+
+      await waitFor(() => {
+        expect(screen.getByTestId("quality-badge")).toHaveTextContent(
+          "Quality 38.6 · good",
+        );
+      });
+      expect(mockQualityApi).toHaveBeenCalledWith("/api/catalog/quality");
     });
 
     it("renders HealthDCAT-AP Editor heading", async () => {

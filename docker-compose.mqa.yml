@@ -1,0 +1,54 @@
+# =============================================================================
+# hdeu-mqa-evaluator: the EU Dataset Catalogue's metadata quality score (ADR-118)
+# =============================================================================
+# On top of the JAD stack (the neo4j-proxy is defined in docker-compose.jad.yml):
+#   docker compose -f docker-compose.yml -f docker-compose.jad.yml \
+#     -f docker-compose.mqa.yml up -d mqa-evaluator neo4j-proxy
+#
+# What this overlay switches on:
+#   - mqa-evaluator: DG SANTE's own evaluator from HealthData@EU Release 9,
+#     built from its source at a pinned commit of
+#     code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-mqa.
+#     No image is published and the repository has no licence file yet, so the
+#     hub neither copies its code nor ships an image of it: this builds it on
+#     your machine (ADR-118). The first `up` takes a few minutes (Maven fetches
+#     piveau from paca.fokus.fraunhofer.de); every start after that is offline.
+#     It holds no state and scores with the methodology bundled in the jar,
+#     HealthDCAT-AP MQA methodology 1.0.
+#   - neo4j-proxy: MQA_EVALUATOR_URL, so GET /catalog/quality and
+#     GET /catalog/datasets/{id}/quality score the catalogue. Without this
+#     overlay they answer `available: false` and the catalogue page says so.
+#
+# URL tests (POST /url-tests, ?testUrls=true) stay off: the hub's dataset URLs
+# point into the compose network, and the evaluator refuses private addresses
+# unless HDEU_MQA_URL_TEST_ALLOW_PRIVATE is set. Scores are therefore not final
+# (`isFinal: false`): the URL indicators count in neither the points earned nor
+# the points available.
+#
+# A new upstream commit is a new pin: change the commit below and the tag, then
+#   docker compose ... -f docker-compose.mqa.yml build mqa-evaluator
+#
+# Try it:
+#   curl -s http://localhost:8096/health
+#   -> {"status":"UP","methodologyVersion":"1.0"}
+#   curl -s http://localhost:9090/catalog/quality | jq '.datasets[0]'
+# =============================================================================
+
+services:
+  mqa-evaluator:
+    build:
+      # hdeu-mqa "Release 9", 2026-12-11
+      context: https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-mqa.git#1787a7124b0dd0ac0c108b0a88279358a72d1f6f
+      dockerfile: hdeu-mqa-evaluator/Dockerfile
+    image: mvhd/hdeu-mqa-evaluator:1787a712
+    container_name: health-dataspace-mqa-evaluator
+    mem_limit: 768m
+    environment:
+      JAVA_OPTS: "-XX:MaxRAMPercentage=75"
+    ports:
+      - "8096:8080"
+    restart: unless-stopped
+
+  neo4j-proxy:
+    environment:
+      MQA_EVALUATOR_URL: "http://health-dataspace-mqa-evaluator:8080"

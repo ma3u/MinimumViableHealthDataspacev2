@@ -94,6 +94,10 @@
       "methods": ["GET"]
     },
     {
+      "path": "/api/catalog/quality",
+      "methods": ["GET"]
+    },
+    {
       "path": "/api/catalog",
       "methods": ["GET", "POST", "DELETE"]
     },
@@ -1620,6 +1624,12 @@
       "file": "ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md",
       "title": "HealthDCAT-AP Release 9, its official namespace, and the trusted data holder from the Art. 72 designation",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-118",
+      "file": "ADR-118-the-eu-quality-score-comes-from-dg-santes-own-evaluator.md",
+      "title": "The metadata quality score is the one the EU Dataset Catalogue computes, from DG SANTE's own evaluator",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1658,8 +1668,8 @@
   },
   "openapi": {
     "version": "3.1.0",
-    "paths": 106,
-    "operations": 137
+    "paths": 107,
+    "operations": 138
   },
   "workflowJobs": {
     "test.yml": [
@@ -1717,7 +1727,7 @@
     "/docs": "2026-12-18",
     "/docs/user-guide": "2026-12-22",
     "/docs/developer": "2026-12-22",
-    "/docs/developer/quality-gates": "2026-12-21",
+    "/docs/developer/quality-gates": "2026-12-22",
     "/docs/developer/api": "2026-12-22",
     "/docs/developer/reference": "2026-12-22",
     "/docs/developer/[slug]": "2026-12-22",

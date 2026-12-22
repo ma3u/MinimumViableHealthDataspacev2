@@ -43,6 +43,13 @@ import { useLanguage } from "@/lib/use-language";
 import { T, useT } from "@/lib/i18n/translate";
 import type { GeneratedBy, TableQuality } from "@/lib/catalog-generation";
 import { standardOf } from "@/lib/catalog-standard";
+import {
+  QualityBadge,
+  QualityDetails,
+  qualityOf,
+  type CatalogQuality,
+  type DatasetQuality,
+} from "@/components/catalog/QualityScore";
 
 interface Dataset {
   id: string;
@@ -360,6 +367,12 @@ function CatalogContent() {
   const [minSamples, setMinSamples] = useState(0);
   const [detailDataset, setDetailDataset] = useState<Dataset | null>(null);
   const [diagramDataset, setDiagramDataset] = useState<Dataset | null>(null);
+  // The EU Dataset Catalogue's quality score, from DG SANTE's evaluator
+  // (ADR-118). Loaded after the datasets: a cold evaluator takes seconds.
+  const [quality, setQuality] = useState<CatalogQuality | null>(null);
+  const [detailQuality, setDetailQuality] = useState<DatasetQuality | null>(
+    null,
+  );
   // The language of the dataset descriptions, picked in the menu (#782);
   // the rest of the page stays English until the interface is translated.
   const lang = useLanguage();
@@ -412,6 +425,31 @@ function CatalogContent() {
           .finally(() => setLoading(false));
       });
   }, []);
+
+  useEffect(() => {
+    fetchApi("/api/catalog/quality")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: CatalogQuality | null) => {
+        if (q && Array.isArray(q.datasets)) setQuality(q);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Opening a dataset asks for every improvement, not only the first three.
+  useEffect(() => {
+    setDetailQuality(null);
+    if (!detailDataset || IS_STATIC || !quality?.available) return;
+    let cancelled = false;
+    fetchApi(`/api/catalog/quality?id=${encodeURIComponent(detailDataset.id)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((q: DatasetQuality | null) => {
+        if (!cancelled && q && q.rating) setDetailQuality(q);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [detailDataset, quality?.available]);
 
   const maxRecords = Math.max(...datasets.map((d) => d.recordCount ?? 0), 0);
 
@@ -774,12 +812,17 @@ function CatalogContent() {
                             )}
                           </p>
 
-                          {/* Legal basis tag */}
-                          {d.legalBasis && (
-                            <div className="mb-4">
-                              <span className="text-[10px] font-bold text-(--role-hdab-text) bg-(--role-hdab-bg) border border-(--role-hdab-border) px-2 py-0.5 rounded-full">
-                                {legalBasisLabel(d.legalBasis, t)}
-                              </span>
+                          {/* Legal basis tag and EU quality score */}
+                          {(d.legalBasis || qualityOf(quality, d.id)) && (
+                            <div className="mb-4 flex flex-wrap items-center gap-2">
+                              {d.legalBasis && (
+                                <span className="text-[10px] font-bold text-(--role-hdab-text) bg-(--role-hdab-bg) border border-(--role-hdab-border) px-2 py-0.5 rounded-full">
+                                  {legalBasisLabel(d.legalBasis, t)}
+                                </span>
+                              )}
+                              <QualityBadge
+                                quality={qualityOf(quality, d.id)}
+                              />
                             </div>
                           )}
 
@@ -946,6 +989,16 @@ function CatalogContent() {
                     </div>
                   ))}
               </div>
+
+              {quality && (
+                <QualityDetails
+                  available={quality.available}
+                  reason={quality.reason}
+                  quality={
+                    detailQuality ?? qualityOf(quality, detailDataset.id)
+                  }
+                />
+              )}
 
               {detailDataset.generatedBy && (
                 <GenerationDetails

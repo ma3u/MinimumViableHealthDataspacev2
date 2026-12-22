@@ -82,6 +82,7 @@ GET  /fhir/Patient                    — list all patients
 GET  /fhir/Patient/:id/$everything    — full FHIR bundle for one patient
 POST /omop/cohort                     — OMOP cohort statistics (body: groupBy, concept, limit)
 GET  /catalog/datasets                — HealthDCAT-AP datasets from Neo4j
+GET  /catalog/quality                 — EU metadata quality score per dataset (hdeu-mqa-evaluator, ADR-118)
 ```
 
 ### Query patterns
@@ -278,6 +279,7 @@ Each mock file maps 1:1 to an API endpoint:
 | File                            | API endpoint                        |
 | ------------------------------- | ----------------------------------- |
 | `catalog.json`                  | `/api/catalog`                      |
+| `catalog_quality.json`          | `/api/catalog/quality`              |
 | `graph.json`                    | `/api/graph`                        |
 | `patient.json`                  | `/api/patient`                      |
 | `patient_profile_list.json`     | `/api/patient/profile`              |
