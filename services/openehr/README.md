@@ -119,6 +119,16 @@ python3 scripts/openehr/access_log.py copy --proxy http://localhost:9090
 python3 scripts/openehr/path1.py load --audit-proxy http://localhost:9090
 ```
 
+The Art. 7 Patient Summary check (#1386 A5) imports into the same throwaway
+Neo4j, has the hub's own builder write each person's document into
+[`scripts/openehr/report/export/`](../../scripts/openehr/report/export) and
+validates it (Java 21, `ui/node_modules`), with the result in
+[`export.md`](../../scripts/openehr/report/export.md):
+
+```bash
+python3 scripts/openehr/export.py check                                # about 1 min
+```
+
 The templates and their term bindings (#1386 A4) are generated from the
 `.opt` files and the FHIRconnect context mappings into
 `neo4j/register-openehr-templates.cypher`; path 1 loads that file before its
@@ -403,6 +413,23 @@ only the hub's own reads; anyone reading the CDR directly is invisible. That
 is the gap #1386 says to report to EHRbase with a failing test, after
 Matthias's go.
 
+**The Art. 7 Patient Summary from the graph passes where openFHIR's does
+not** ([`export.md`](../../scripts/openehr/report/export.md)). On a graph that
+holds only the CDR's people and what path 1 imported, the builder behind
+`GET /api/patient/documents/patient-summary` writes each person's document.
+All 17 imported records reach a document. The first run failed
+`bundle-eps-eu` 3/6 and `condition-eu-core` 1/16 on one cause: openFHIR
+writes an openEHR date as `2009-02-27T00:00:00`, path 1 stores it, and the
+builder passed a time without a zone on. `fhirDateTime()` in
+[`shared.ts`](../../ui/src/lib/fhir-documents/shared.ts) now keeps only the
+day of such a time; then all six documents pass `bundle-eps-eu`,
+`composition-eps-eu`, `patient-eu-core` and `organization-eu-core`, and all
+16 Conditions `condition-eu-core`, where openFHIR's own output passes 0/6.
+What the document cannot carry is what never reached the graph: P2's
+composition (refused, openFHIR repeats a code), the sandbox allergy (the
+loader writes no `AllergyIntolerance`), and any medication (openFHIR's EPS
+output has none).
+
 What follows for the graph: `MAPS_TO` stays `validated: false` for both
 templates, now because the validation ran and failed (see
 [`register-openehr-templates.cypher`](../../neo4j/register-openehr-templates.cypher)).
@@ -414,8 +441,7 @@ an EEHRxF lab mapping set, the gaps A2 already named.
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
   neither (A3 finding 6).
-- The rest of A5: the patient summary export for Art. 7 (#718), and testing
-  the `EHR_ACCESS` directive model in FerroEHR against the Art. 8 restriction
+- The rest of A5: testing the `EHR_ACCESS` directive model in FerroEHR against the Art. 8 restriction
   flow (#1120), which waits on the licence question to its author. The EU
   Health Data API design note is in
   [`issue-1386-openehr-source.md`](../../docs/planning/current/issue-1386-openehr-source.md#design-note-the-eu-health-data-api-over-an-openehr-holder-a5).
