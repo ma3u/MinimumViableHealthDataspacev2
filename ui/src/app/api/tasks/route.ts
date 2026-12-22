@@ -10,6 +10,7 @@
 
 import { NextResponse } from "next/server";
 import { edcClient, EDC_CONTEXT } from "@/lib/edc";
+import { keptTaskList } from "@/lib/edc/kept-reads";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
 
@@ -73,6 +74,35 @@ function errorText(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
+const LIST_PATHS = {
+  negotiations: "contractnegotiations",
+  transfers: "transferprocesses",
+} as const;
+
+/**
+ * The context's negotiations or transfers as the control plane lists them
+ * for an empty query, kept a few seconds per context (`keptTaskList()` in
+ * lib/edc/kept-reads.ts). A failed read is not kept: it counts as an empty
+ * list, as before, and the next call asks again.
+ */
+function listOf(
+  ctxId: string,
+  kind: keyof typeof LIST_PATHS,
+): Promise<Record<string, unknown>[]> {
+  return keptTaskList(ctxId, kind, async () => {
+    const rows = await edcClient.management<Record<string, unknown>[]>(
+      `/v5/participants/${ctxId}/${LIST_PATHS[kind]}/request`,
+      "POST",
+      {
+        "@context": [EDC_CONTEXT],
+        "@type": "QuerySpec",
+        filterExpression: [],
+      },
+    );
+    return Array.isArray(rows) ? rows : [];
+  }).catch(() => []);
+}
+
 /**
  * GET /api/tasks — Aggregate all negotiations and transfers across
  * all participant contexts into a unified task list.
@@ -90,6 +120,14 @@ function errorText(err: unknown): string {
  * `backend.edc`; when the store is down too, it answers 502 with both errors.
  * It never serves fixtures: under load on Azure the fixtures hid an EDC 404
  * on every call (#571).
+ *
+ * Each context's two lists are kept for a few seconds
+ * (lib/edc/kept-reads.ts): under `load` on Azure the page's p95 was 13 s
+ * with the control plane saturated, and these lists add to its load
+ * (#1451). The hub drops them when it starts a negotiation, or starts or
+ * closes a transfer, for the context.
+ * The participant contexts are read on every call, so a connector that
+ * cannot be reached still sends the page to the store.
  */
 export async function GET(request: Request) {
   const auth = await requireAuth();
@@ -120,28 +158,8 @@ export async function GET(request: Request) {
         const pName = didToName(did);
 
         const [negotiations, transfers] = await Promise.all([
-          edcClient
-            .management<Record<string, unknown>[]>(
-              `/v5/participants/${ctxId}/contractnegotiations/request`,
-              "POST",
-              {
-                "@context": [EDC_CONTEXT],
-                "@type": "QuerySpec",
-                filterExpression: [],
-              },
-            )
-            .catch(() => []),
-          edcClient
-            .management<Record<string, unknown>[]>(
-              `/v5/participants/${ctxId}/transferprocesses/request`,
-              "POST",
-              {
-                "@context": [EDC_CONTEXT],
-                "@type": "QuerySpec",
-                filterExpression: [],
-              },
-            )
-            .catch(() => []),
+          listOf(ctxId, "negotiations"),
+          listOf(ctxId, "transfers"),
         ]);
 
         // Map negotiations → tasks

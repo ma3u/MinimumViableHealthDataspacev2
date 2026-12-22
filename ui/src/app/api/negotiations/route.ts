@@ -24,7 +24,7 @@ import { loadTestId } from "@/lib/proxy";
 import { pageFrom } from "@/lib/list-page";
 import { contextIdForDid, forgetContexts } from "@/lib/edc/context-lookup";
 import { DSP_BASE, buildDspEndpoint } from "@/lib/edc/dsp-endpoint";
-import { keptCatalog } from "@/lib/edc/kept-reads";
+import { forgetNegotiations, keptCatalog } from "@/lib/edc/kept-reads";
 import { tagRows } from "@/lib/row-provenance";
 import { promises as fs } from "fs";
 import path from "path";
@@ -141,6 +141,8 @@ async function requestCatalog(
  *   policyId:            alias for offerId (legacy)
  *   policy:              the offer's ODRL policy as the catalog gave it
  * }
+ * Once the control plane has been asked, the participant's negotiations the
+ * task list keeps are dropped, so the task list shows the new one.
  *
  * GET /api/negotiations?participantId=<id>[&limit=<n>&offset=<n>]: one page
  * of the participant's negotiations, newest first; `limit` 50 unless asked,
@@ -354,11 +356,19 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-      const result = await edcClient.management<Record<string, unknown>>(
-        `/v5/participants/${participantId}/contractnegotiations`,
-        "POST",
-        negotiationPayload,
-      );
+      let result: Record<string, unknown>;
+      try {
+        result = await edcClient.management<Record<string, unknown>>(
+          `/v5/participants/${participantId}/contractnegotiations`,
+          "POST",
+          negotiationPayload,
+        );
+      } finally {
+        // Whatever the answer (a timeout may still have created the
+        // negotiation), the task list read next must not be one kept
+        // before it (lib/edc/kept-reads.ts).
+        forgetNegotiations(participantId);
+      }
       await recordDspEventAfter({
         ...audited,
         event: "initiated",

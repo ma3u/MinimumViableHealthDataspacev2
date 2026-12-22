@@ -27,6 +27,7 @@ const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
 import { GET } from "@/app/api/tasks/route";
+import { __resetCacheForTests } from "@/lib/server-cache";
 
 /** A plain request: the route reads only the load test header from it. */
 const request = () => new Request("http://localhost/api/tasks");
@@ -35,6 +36,9 @@ describe("/api/tasks GET", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFetch.mockResolvedValue({ ok: false }); // default: sync fails silently
+    // Each context's lists are kept a few seconds (lib/edc/kept-reads.ts);
+    // every test here starts from what the control plane answers it.
+    __resetCacheForTests();
   });
 
   it("returns empty tasks when no participants found", async () => {

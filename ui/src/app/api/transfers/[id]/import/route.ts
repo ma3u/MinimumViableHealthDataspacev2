@@ -250,7 +250,8 @@ export async function POST(
   } catch (err) {
     console.error("Closing a transfer after its import failed:", { id }, err);
   }
-  // The transfer page reads the list again to follow the closed transfer.
+  // The transfer page and the task list read the list again to follow the
+  // closed transfer.
   forgetTransferPages(participantId);
 
   const result: SpeImportResult = {
