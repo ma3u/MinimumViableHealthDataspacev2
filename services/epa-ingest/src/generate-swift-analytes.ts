@@ -11,11 +11,14 @@
 /**
  * Emits the Swift analyte dictionary from the TypeScript one.
  *
- * `clients/ios` and this service do the same job on different devices, and the
- * failure mode the monorepo exists to prevent is **two divergent dictionaries**:
+ * The Klarbefund app (ma3u/relate-hackathon-team, `apps/ios`) and this service
+ * do the same job on different devices, and the failure mode to prevent is
+ * **two divergent dictionaries**:
  * an iPhone coding Lp(a) one way and the CLI another, discovered when a value
  * reaches a doctor. So the Swift table is generated, never written, and CI fails
- * when the generated file is out of date with its source.
+ * when the generated file is out of date with its source. The app copies the
+ * files from `generated/` with its `Scripts/sync_from_hub.py --update`, and
+ * checks them before every upload.
  *
  *   npm run generate:swift        # write it
  *   npm run generate:swift -- --check   # fail if it would change
@@ -53,11 +56,11 @@ const LICENSE_HEADER =
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const SWIFT_TARGET = resolve(
   HERE,
-  "../../../clients/ios/Sources/Shared/Analytes.generated.swift",
+  "../generated/Analytes.generated.swift",
 );
 export const RANGES_TARGET = resolve(
   HERE,
-  "../../../clients/ios/Sources/Shared/ReferenceRanges.generated.swift",
+  "../generated/ReferenceRanges.generated.swift",
 );
 const SOURCE_REL = "services/epa-ingest/src/analytes.ts";
 

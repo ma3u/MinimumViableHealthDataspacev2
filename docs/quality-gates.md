@@ -72,10 +72,10 @@ a parameter, never as query text (`.semgrep/cypher.ts` is its test, run by the
 `semgrep-rule-tests` hook). Semgrep CE cannot follow data across files, so CodeQL runs on
 GitHub, free on a public repo, results in the Security tab: `codeql.yml` analyses
 JavaScript/TypeScript, Python and the workflows on every PR and weekly, and `codeql-swift.yml`
-analyses the iPhone app only when `clients/ios/` changes, plus weekly, because a Swift
+analyses the iPhone app only when [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) changes, plus weekly, because a Swift
 analysis means a macOS build of about 17 minutes. The same analysis runs on the Mac as the
 `codeql-swift` pre-push hook when a push changes the app
-(`clients/ios/Scripts/codeql-swift.sh`; `SKIP=codeql-swift git push` skips it once). Suppress a Semgrep finding with `// nosemgrep: <rule-id> -- <reason>` on the line
+([`apps/ios/Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh); `SKIP=codeql-swift git push` skips it once). Suppress a Semgrep finding with `// nosemgrep: <rule-id> -- <reason>` on the line
 above; the reason is not optional.
 
 **Key rules:**
@@ -95,7 +95,7 @@ Run before `git push`. Catch issues that are too slow for pre-commit.
 | --- | ---------------- | ----------------------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
 | 1   | Unit tests       | Vitest `--bail 1`                               | **Blocks push** | Stops on first failure                                                              |
 | 2   | Dependency audit | `scripts/check-npm-audit.py` (npm audit, high+) | **Blocks push** | HIGH + CRITICAL CVEs, except time-boxed entries in `docs/npm-audit-exceptions.json` |
-| 3   | CodeQL (Swift)   | `clients/ios/Scripts/codeql-swift.sh`           | **Blocks push** | Only when the iPhone app changes; macOS only; `SKIP=codeql-swift` skips it once     |
+| 3   | CodeQL (Swift)   | [`apps/ios/Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh)           | **Blocks push** | Only when the iPhone app changes; macOS only; `SKIP=codeql-swift` skips it once     |
 | 4   | Analyte parity   | `swift run AnalyteParity`                       | **Blocks push** | Only when the app's shared Swift code or the analyte table changes; macOS only      |
 
 The Stage 1 table above lists the main hooks. All 32 commit hooks and these

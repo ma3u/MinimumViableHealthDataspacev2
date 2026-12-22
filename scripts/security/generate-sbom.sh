@@ -16,10 +16,8 @@
 #   scripts/security/generate-sbom.sh --check    # fail if a committed one is stale
 #
 # Needs syft (brew install syft). The npm projects are read from their
-# lockfiles, so no node_modules is required. The iPhone app has no third-party
-# package at all; its bill lists the Apple frameworks it links, derived from
-# the import statements by generate-ios-sbom.py, so that claim is checkable
-# without reading the build files.
+# lockfiles, so no node_modules is required. The iPhone app's bill is in its own
+# repository: ma3u/relate-hackathon-team, apps/ios/sbom.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -78,8 +76,5 @@ for part in "${PARTS[@]}"; do
     --exclude '**/node_modules/**' --exclude '**/.next/**' --exclude '**/dist/**' --exclude '**/coverage/**' --exclude '**/test-results/**' --exclude '**/playwright-report/**'
   emit "$name" "$TMP/$name.cdx.json"
 done
-
-python3 "$ROOT/scripts/security/generate-ios-sbom.py" "$ROOT/clients/ios" > "$TMP/klarbefund-ios.cdx.json"
-emit "klarbefund-ios" "$TMP/klarbefund-ios.cdx.json"
 
 [ "$stale" = 0 ] || exit 1

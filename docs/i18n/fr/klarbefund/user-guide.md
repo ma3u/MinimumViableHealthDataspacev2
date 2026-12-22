@@ -29,7 +29,7 @@ ait jamais été impliqué. La manière dont elles sont réalisées est expliqu�
 | Obtenir l’application | [Bêta publique TestFlight](https://testflight.apple.com/join/ssADSXX6), 200 places                                                 |
 | Site web              | [klarbefund.mabu.red](https://klarbefund.mabu.red/) : Klarbefund pour iPhone et Mac sur une page (en anglais)                      |
 | Langues               | Anglais et allemand, selon la langue du téléphone                                                                                  |
-| Code source           | [`clients/ios/`](../../clients/ios/)                                                                                               |
+| Code source           | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                                                               |
 | Confidentialité       | [Politique de confidentialité](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                      |
 | Pas                   | un dispositif médical : elle explique ce qu’est une mesure et ne juge jamais une valeur ([voir ci-dessous](#not-a-medical-device)) |
 
@@ -432,12 +432,12 @@ aident, dans cet ordre :
 ## Comment ces captures d’écran sont réalisées
 
 Les images de ce guide sont prises dans un simulateur par
-[`clients/ios/Scripts/capture-screenshots.sh`](../../clients/ios/Scripts/capture-screenshots.sh),
+[`apps/ios/Scripts/capture-screenshots.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/capture-screenshots.sh),
 qui lance l’application directement sur chaque écran avec le jeu de données de développement
 fictif :
 
 ```bash
-cd clients/ios
+cd apps/ios
 SEED=-MBDevData OUT=/tmp/shots \
   SCREENS="list detail scan trends reference history profile consent settings privacy consents connect" \
   Scripts/capture-screenshots.sh

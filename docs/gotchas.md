@@ -303,7 +303,7 @@ CodeQL does not support Swift 6.4 (Xcode 27.2) on any platform yet
 ([GitHub changelog, 2026-10-19](https://github.blog/changelog/2026-10-19-codeql-changes-for-macos-27-xcode-27-and-swift-6-4)).
 GitHub's `codeql-swift.yml` runs on `macos-26` with an older Xcode and passes.
 
-Fix: `clients/ios/Scripts/codeql-swift.sh` skips with a warning on macOS 27
+Fix: [`apps/ios/Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) skips with a warning on macOS 27
 or Swift 6.4 and later; `CODEQL_SWIFT_TRY=1` runs it anyway. Rule: when the
 hook skips, the analysis of record is the workflow's; read its result on the
 pull request before merging an iPhone change.
@@ -2325,7 +2325,7 @@ NATS, Kafka — any binary protocol on ACA needs explicit `--transport tcp`.
 
 ## 2026-09-20 — `xcodegen generate` drops the iOS signing team
 
-`clients/ios/MeinBefund.xcodeproj` is generated and git-ignored, and
+`apps/ios/MeinBefund.xcodeproj` is generated and git-ignored, and
 `project.yml` deliberately carries no `DEVELOPMENT_TEAM`, because the team id
 belongs to an account rather than to the repository. So every regeneration
 produces a project that builds for the simulator and fails for a device with:
@@ -2337,7 +2337,7 @@ error: Signing for "MeinBefund" requires a development team.
 Adding a Swift file to `Sources/` needs a regeneration, so this appears after
 an ordinary change with nothing to do with signing.
 
-Fix: `clients/ios/Scripts/install-device.sh` builds and installs in one step.
+Fix: [`apps/ios/Scripts/install-device.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/install-device.sh) builds and installs in one step.
 It reads `TEAM_ID` when set and otherwise takes the id from the Apple
 Distribution identity in the login keychain, so the id stays out of the repo
 and nobody has to rediscover it. `DEVICE_ID` overrides the device when more
@@ -2374,7 +2374,7 @@ automatic signing can only fetch a distribution profile by asking App Store
 Connect. The certificates and profiles being present on the machine does not
 help; they were installed by an earlier session that has since gone.
 
-`clients/ios/Scripts/archive-and-upload.sh` now takes this path whenever no
+[`apps/ios/Scripts/archive-and-upload.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/archive-and-upload.sh) now takes this path whenever no
 API key is in the environment, instead of stopping with the .ipa and telling
 you to find Transporter.
 

@@ -574,7 +574,7 @@ describe("bundle entry fullUrls (#1144)", () => {
       readFileSync(
         join(
           __dirname,
-          "../../../clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle.json",
+          "fixtures/fhir-golden-bundle.json",
         ),
         "utf8",
       ),

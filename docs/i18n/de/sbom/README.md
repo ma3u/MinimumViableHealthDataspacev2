@@ -22,7 +22,7 @@ Abhängigkeit auf, deren Stückliste vergessen wurde.
 | [`neo4j-proxy.cdx.json`](neo4j-proxy.cdx.json)             | die Brücke für FHIR, OMOP und NLQ                                                              | [`services/neo4j-proxy/package-lock.json`](../../services/neo4j-proxy/package-lock.json)                        |
 | [`epa-ingest.cdx.json`](epa-ingest.cdx.json)               | die ePA-Ingest-CLI und das Analyt-Wörterbuch                                                   | [`services/epa-ingest/package-lock.json`](../../services/epa-ingest/package-lock.json)                          |
 | [`claude-federation.cdx.json`](claude-federation.cdx.json) | der gehostete Erklärdienst ([ADR-034](../ADRs/ADR-034-claude-workload-identity-federation.md)) | [`services/claude-federation/package-lock.json`](../../services/claude-federation/package-lock.json)            |
-| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | die iPhone-App, [`clients/ios`](../../clients/ios)                                             | [`Package.swift`](../../clients/ios/Package.swift), [`project.yml`](../../clients/ios/project.yml), die Importe |
+| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | die iPhone-App, [`apps/ios`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                             | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift), [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), die Importe |
 
 Die iPhone-App bindet kein Paket Dritter ein. Ihre Stückliste führt daher die
 Apple-Frameworks auf, die sie linkt (aus den `import`-Anweisungen, durch

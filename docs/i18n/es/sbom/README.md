@@ -22,7 +22,7 @@ dependencias en el que se olvidó la lista.
 | [`neo4j-proxy.cdx.json`](neo4j-proxy.cdx.json)             | el puente de FHIR, OMOP y NLQ                                                                            | [`services/neo4j-proxy/package-lock.json`](../../services/neo4j-proxy/package-lock.json)                        |
 | [`epa-ingest.cdx.json`](epa-ingest.cdx.json)               | la CLI de ingesta de la ePA y el diccionario de analitos                                                 | [`services/epa-ingest/package-lock.json`](../../services/epa-ingest/package-lock.json)                          |
 | [`claude-federation.cdx.json`](claude-federation.cdx.json) | el servicio de explicaciones alojado ([ADR-034](../ADRs/ADR-034-claude-workload-identity-federation.md)) | [`services/claude-federation/package-lock.json`](../../services/claude-federation/package-lock.json)            |
-| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | la aplicación para iPhone, [`clients/ios`](../../clients/ios)                                            | [`Package.swift`](../../clients/ios/Package.swift), [`project.yml`](../../clients/ios/project.yml), los imports |
+| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | la aplicación para iPhone, [`apps/ios`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                            | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift), [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), los imports |
 
 La aplicación para iPhone no declara ningún paquete de terceros, por lo que
 su lista enumera los frameworks de Apple que enlaza (a partir de las

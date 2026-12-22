@@ -17,9 +17,9 @@ een Mac te produceren.
 
 | Wat                                                                                     | Waarom                                                                              | Controle                             |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------ |
-| macOS 26                                                                                | [`Package.swift`](../../clients/ios/Package.swift) declareert `.macOS("26.0")`      | `sw_vers -productVersion`            |
+| macOS 26                                                                                | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) declareert `.macOS("26.0")`      | `sw_vers -productVersion`            |
 | [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes), geselecteerd | Swift 6-toolchain en de macOS 26-SDK met Vision                                     | `xcode-select -p`, `swift --version` |
-| [XcodeGen](https://github.com/yonaskolb/XcodeGen) (alleen app)                          | genereert `MeinBefund.xcodeproj` uit [`project.yml`](../../clients/ios/project.yml) | `brew install xcodegen`              |
+| [XcodeGen](https://github.com/yonaskolb/XcodeGen) (alleen app)                          | genereert `MeinBefund.xcodeproj` uit [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) | `brew install xcodegen`              |
 | [CodeQL](https://docs.github.com/en/code-security/codeql-cli) (optioneel)               | de statische analyse die de pre-push-hook en de CI uitvoeren                        | `brew install --cask codeql`         |
 
 Verder niets: het pakket heeft geen afhankelijkheden van derden, dus er is
@@ -29,7 +29,7 @@ niets op te lossen of te downloaden.
 
 ```bash
 git switch main && git pull --ff-only     # the published state; clone the repository first if you have none
-cd clients/ios
+cd apps/ios
 
 swift build                       # Shared, ScanReplay, LabFile, AnalyteParity
 swift run AnalyteParity           # the Swift dictionary matches its TypeScript source
@@ -41,8 +41,8 @@ benchmarksuites renderen A4-vellen en lezen ze een voor een met Vision; op een
 Mac met Apple silicon duurde de hele suite na de build ongeveer tien
 seconden. Twee suites meten de nauwkeurigheid:
 
-- [`ExtractionAccuracyTests`](../../clients/ios/Tests/SharedTests/ExtractionAccuracyTests.swift): de nauwkeurigheidsmaat zelf, zonder Vision;
-- [`AccuracyBenchmarkTests`](../../clients/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift): negen scanomstandigheden, onder elk ervan nul
+- [`ExtractionAccuracyTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/ExtractionAccuracyTests.swift): de nauwkeurigheidsmaat zelf, zonder Vision;
+- [`AccuracyBenchmarkTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift): negen scanomstandigheden, onder elk ervan nul
   stille fouten vereist, tellingen geschreven naar het hierboven genoemde
   JSON-bestand.
 
@@ -63,7 +63,7 @@ LOINC-codes, geen waarden. Eén suite uitvoeren:
    swift run ScanReplay ~/Pilot/klarbefund-diagnostics-2026-10-20 --truth --json   # counts only
    ```
 
-Beide tools weigeren een pad binnen [`clients/ios/`](../../clients/ios/). Vraag vóór stap 1 de
+Beide tools weigeren een pad binnen [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios). Vraag vóór stap 1 de
 schriftelijke toestemming van elke deelnemer, en verwijder de export zodra
 de tellingen zijn verzameld.
 
@@ -72,10 +72,10 @@ de tellingen zijn verzameld.
 ```bash
 Scripts/codeql-swift.sh           # CodeQL on the app, ~15 minutes, exits 1 on a new finding
 Scripts/run-ui-tests.sh           # XCUITest on a simulator, demo data only
-xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see clients/ios/README.md
+xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see apps/ios/README.md
 ```
 
-De scripts zijn [`Scripts/codeql-swift.sh`](../../clients/ios/Scripts/codeql-swift.sh) en [`Scripts/run-ui-tests.sh`](../../clients/ios/Scripts/run-ui-tests.sh); de zelftest staat beschreven in de [ontwikkelaarsgids](developer-guide.md#the-self-test) en in [`clients/ios/README.md`](../../clients/ios/README.md).
+De scripts zijn [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) en [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); de zelftest staat beschreven in de [ontwikkelaarsgids](developer-guide.md#the-self-test) en in [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
 
 ## 4. De Swift-suite in de CI opnemen
 
@@ -90,7 +90,7 @@ ios-unit-tests:
   runs-on: macos-26
   defaults:
     run:
-      working-directory: ./clients/ios
+      working-directory: ./apps/ios
   steps:
     - uses: actions/checkout@v7
     - name: Swift version
@@ -111,7 +111,7 @@ ios-unit-tests:
 `macos-26` is de [door GitHub gehoste macOS 26-runner](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md), met op 2026-11-07 Xcode 26.6 als standaard; de twee actions zijn [`actions/checkout` v7](https://github.com/actions/checkout/releases/tag/v7.0.0) en [`actions/upload-artifact` v7](https://github.com/actions/upload-artifact/releases/tag/v7.0.0).
 
 De benchmark-JSON wordt dan een downloadbaar artefact van elke run die
-`clients/ios/` raakt, en dat is de reproduceerbare vorm die een externe
+[`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) raakt, en dat is de reproduceerbare vorm die een externe
 beoordelaar kan controleren.
 
 ## 5. Wat u moet terugbrengen

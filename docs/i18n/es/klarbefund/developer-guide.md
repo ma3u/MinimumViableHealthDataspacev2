@@ -8,9 +8,9 @@ summary: "Compilar, ejecutar y probar la app: el proceso desde la cámara hasta 
 # Guía para desarrolladores de Klarbefund
 
 Cómo compilar, ejecutar, probar y modificar la aplicación de iPhone en
-[`clients/ios/`](../../clients/ios/). La [guía del usuario](user-guide.md) muestra
+[`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios). La [guía del usuario](user-guide.md) muestra
 lo que ve una persona; esta guía muestra lo que lo hace posible. La ficha breve de comandos
-es [`clients/ios/README.md`](../../clients/ios/README.md); el trabajo se sigue
+es [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md); el trabajo se sigue
 en la [incidencia #186](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/186).
 
 Cada captura de pantalla y cada número de esta guía proceden del conjunto de datos de desarrollo
@@ -23,7 +23,7 @@ explican por qué esto no es negociable.
 | Herramienta                                                              | Versión                                                                                                                                                                                                                                                             | Para qué                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | macOS con Xcode                                                          | [Xcode 26](https://developer.apple.com/documentation/xcode-release-notes) o posterior, SDK de iOS 26 o posterior; la CI compila con Xcode 26.6 en el [runner de macOS 26](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md) | La aplicación se dirige a iOS 26; el paquete Swift declara macOS 26 para las herramientas                                                                                                                                             |
-| Swift                                                                    | 6.0, [concurrencia estricta](https://www.swift.org/documentation/concurrency/)                                                                                                                                                                                      | [`Package.swift`](../../clients/ios/Package.swift) y [`project.yml`](../../clients/ios/project.yml) la fijan ambos                                                                                                                    |
+| Swift                                                                    | 6.0, [concurrencia estricta](https://www.swift.org/documentation/concurrency/)                                                                                                                                                                                      | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift) y [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) la fijan ambos                                                                                                                    |
 | [XcodeGen](https://github.com/yonaskolb/XcodeGen)                        | `brew install xcodegen`                                                                                                                                                                                                                                             | El `.xcodeproj` se genera a partir de `project.yml` y nunca se hace commit de él                                                                                                                                                      |
 | Node                                                                     | como para `ui/`                                                                                                                                                                                                                                                     | Solo para regenerar el diccionario a partir de [`services/epa-ingest`](../../services/epa-ingest)                                                                                                                                     |
 | [PlantUML](https://www.plantuml.com/), [Graphviz](https://graphviz.org/) | `brew install plantuml`                                                                                                                                                                                                                                             | Solo para volver a renderizar los diagramas de esta guía                                                                                                                                                                              |
@@ -42,23 +42,23 @@ los componentes que los realizan, la capa tecnológica (verde) aquello sobre lo 
 se ejecuta. Una flecha de una banda inferior a una superior significa «sirve»; una flecha
 punteada con punta hueca significa «realiza». Tres cosas que se desprenden de ella:
 
-- **[`Sources/Shared`](../../clients/ios/Sources/Shared/)** es un paquete Swift que compila para iOS y macOS.
+- **[`Sources/Shared`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Sources/Shared)** es un paquete Swift que compila para iOS y macOS.
   Contiene el analizador, el posprocesamiento del reconocimiento de texto, el diccionario generado de analitos
   y los rangos de referencia, el modelo de registro con su procedencia, y
   los formatos de exportación ([FHIR R4](https://hl7.org/fhir/R4/), [OMOP CDM](https://ohdsi.github.io/CommonDataModel/cdm54.html), el paquete de diagnósticos). Nada de lo que
   contiene toca la red, el llavero ni el almacenamiento, y por eso cada
   número que calcula la aplicación puede reproducirse en un Mac con `swift test`.
-- **[`Sources/MeinBefund`](../../clients/ios/Sources/MeinBefund/)** es la aplicación: las vistas SwiftUI, el escaneo con [VisionKit](https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller), el
+- **[`Sources/MeinBefund`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Sources/MeinBefund)** es la aplicación: las vistas SwiftUI, el escaneo con [VisionKit](https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller), el
   almacenamiento sellado, la hoja de compartir de las exportaciones, la conexión con el EEDS, el bloqueo de la aplicación,
   los proveedores de análisis, y los datos de demostración y la autoprueba que solo existen en depuración.
-- **[`Tools/`](../../clients/ios/Tools)** son cuatro programas de línea de comandos sobre el paquete Shared:
-  [`LabFile`](../../clients/ios/Tools/LabFile) importa un PDF o una imagen exactamente como lo haría la aplicación, [`ScanReplay`](../../clients/ios/Tools/ScanReplay)
-  vuelve a pasar una exportación de diagnósticos por el analizador actual, [`AnalyteParity`](../../clients/ios/Tools/AnalyteParity)
-  demuestra que el diccionario generado es igual a su fuente TypeScript, e [`IconGen`](../../clients/ios/Tools/IconGen)
+- **[`Tools/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools)** son cuatro programas de línea de comandos sobre el paquete Shared:
+  [`LabFile`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/LabFile) importa un PDF o una imagen exactamente como lo haría la aplicación, [`ScanReplay`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/ScanReplay)
+  vuelve a pasar una exportación de diagnósticos por el analizador actual, [`AnalyteParity`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/AnalyteParity)
+  demuestra que el diccionario generado es igual a su fuente TypeScript, e [`IconGen`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/IconGen)
   dibuja el icono de la aplicación.
 
 ```
-clients/ios/
+apps/ios/
   project.yml                    XcodeGen spec: the Shared framework and the MeinBefund app
   Package.swift                  SwiftPM: Shared, the four tools, SharedTests
   Sources/Shared/                parser, provenance model, formats; *.generated.swift are generated
@@ -73,7 +73,7 @@ clients/ios/
 ## Compilar y ejecutar
 
 ```bash
-cd clients/ios
+cd apps/ios
 brew install xcodegen                          # once
 swift test                                     # the Shared package, on the Mac
 swift run AnalyteParity                        # the generated table agrees with its source
@@ -90,10 +90,10 @@ xcodebuild -project MeinBefund.xcodeproj -scheme MeinBefund \
   CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=YES build
 ```
 
-En un iPhone conectado: [`Scripts/install-device.sh`](../../clients/ios/Scripts/install-device.sh). El proyecto generado
+En un iPhone conectado: [`Scripts/install-device.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/install-device.sh). El proyecto generado
 no incluye ningún equipo de firma, por lo que un `xcodebuild` sin más para un dispositivo falla; el
 script aporta uno a partir de `TEAM_ID` o del llavero, e instala lo que ha
-compilado. TestFlight: [`Scripts/archive-and-upload.sh`](../../clients/ios/Scripts/archive-and-upload.sh); su encabezado nombra los cuatro
+compilado. TestFlight: [`Scripts/archive-and-upload.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/archive-and-upload.sh); su encabezado nombra los cuatro
 elementos que deben existir antes en la cuenta de Apple Developer. La versión está
 fijada en `project.yml`: `MARKETING_VERSION` coincide con el registro de [App Store Connect](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)
 y `CURRENT_PROJECT_VERSION` aumenta con cada subida, porque App
@@ -113,14 +113,14 @@ compilado no.
 | `-MBDevData`           | Siete informes ficticios a lo largo de tres años y cuatro fuentes, construidos en el código: una tendencia tiene forma, la lista de filas no asignadas tiene filas, cada informe tiene páginas. |
 | `-MBShot <screen>`     | Abre una pantalla directamente una vez cargados los informes: `list detail scan trends reference history profile consent settings privacy consents connect`.                                    |
 | `-MBSelfTest`          | Hace pasar un informe sintético por todo el pipeline en el target de la aplicación y registra 27 comprobaciones (véase [La autoprueba](#the-self-test)).                                        |
-| `-MBExportDiagnostics` | Genera el archivo de diagnósticos en el directorio temporal de la aplicación para [`Scripts/pull-diagnostics.sh`](../../clients/ios/Scripts/pull-diagnostics.sh).                               |
+| `-MBExportDiagnostics` | Genera el archivo de diagnósticos en el directorio temporal de la aplicación para [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh).                               |
 
 El conjunto de datos de desarrollo se **construye, no se almacena**. Una fila indica la etiqueta, el valor,
-la unidad y el rango que imprimió el laboratorio, y [`Analytes.lookup`](../../clients/ios/Sources/Shared/Analytes.generated.swift#L2775) la codifica
+la unidad y el rango que imprimió el laboratorio, y [`Analytes.lookup`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L2775) la codifica
 exactamente como codifica un escaneo. Ningún código del conjunto de datos puede ser erróneo, una fila que el
 diccionario no sabe codificar acaba por sí sola en la lista de filas no asignadas, y el
 conjunto de datos sigue al diccionario cuando este cambia. Las páginas las
-dibuja [`SyntheticSheet`](../../clients/ios/Sources/Shared/SyntheticSheet.swift), el mismo renderizador que leen las pruebas.
+dibuja [`SyntheticSheet`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/SyntheticSheet.swift), el mismo renderizador que leen las pruebas.
 
 Un arranque de demostración nunca se bloquea: el bloqueo de la aplicación lee el indicador de seed y permanece abierto,
 de modo que las pruebas de interfaz y el script de capturas de pantalla se ejecutan donde nadie puede responder a una
@@ -144,28 +144,28 @@ Fuente: [`diagrams/klarbefund-scan-pipeline.puml`](diagrams/klarbefund-scan-pipe
 El orden es fijo y cada paso tiene un único responsable
 ([ADR-033](../ADRs/ADR-033-lab-report-extraction-pipeline.md)):
 
-1. **Primero la procedencia.** [`LabImport`](../../clients/ios/Sources/Shared/LabImport.swift) decide según el archivo, nunca según su
+1. **Primero la procedencia.** [`LabImport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/LabImport.swift) decide según el archivo, nunca según su
    extensión: un PDF que contiene la capa de texto propia del laboratorio es
    `lab-issued-digital` y sus Observations son `final`; todo lo que tenga que
    pasar por el reconocimiento de texto es `ocr-transcribed` y `preliminary`. Es
    estricto a propósito, porque marcar una transcripción como `final` es el fallo
    que importa.
-2. **Reconocimiento.** [`VisionDocumentReader`](../../clients/ios/Sources/Shared/VisionDocumentReader.swift) ejecuta dos pasadas de [Vision](https://developer.apple.com/documentation/vision/recognizing-text-in-images), en alemán y en
+2. **Reconocimiento.** [`VisionDocumentReader`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/VisionDocumentReader.swift) ejecuta dos pasadas de [Vision](https://developer.apple.com/documentation/vision/recognizing-text-in-images), en alemán y en
    inglés, con la corrección lingüística **desactivada**: «corregir» `Lp(a)` o una
-   coma decimal es claramente perjudicial. [`DocumentReconciler`](../../clients/ios/Sources/Shared/DocumentReconciler.swift) fusiona las pasadas
-   y [`TableRoles`](../../clients/ios/Sources/Shared/TableRoles.swift) deduce, para cada tabla, qué columna contiene la etiqueta, el valor, la unidad
+   coma decimal es claramente perjudicial. [`DocumentReconciler`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DocumentReconciler.swift) fusiona las pasadas
+   y [`TableRoles`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/TableRoles.swift) deduce, para cada tabla, qué columna contiene la etiqueta, el valor, la unidad
    y el rango.
-3. **Análisis.** [`LabLineParser`](../../clients/ios/Sources/Shared/LabLineParser.swift) lee cada fila. Cuando el análisis ordinario no encuentra
+3. **Análisis.** [`LabLineParser`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/LabLineParser.swift) lee cada fila. Cuando el análisis ordinario no encuentra
    nada, entran en juego los lectores de hojas: presión arterial ambulatoria,
    ECG en reposo y de esfuerzo, Holter, prueba de esfuerzo cardiopulmonar, lactato,
    perfil de glucosa CGM, DXA y la pantalla de una báscula de composición corporal, que es
    un panel y no un informe, y de la que solo se lee el valor principal.
-4. **Codificación.** [`Analytes.lookup(label, unit)`](../../clients/ios/Sources/Shared/Analytes.generated.swift#L2775) elige el código LOINC. La unidad
+4. **Codificación.** [`Analytes.lookup(label, unit)`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L2775) elige el código LOINC. La unidad
    decide, nunca el nombre por sí solo. Una magnitud que LOINC no codifica (la grasa visceral
    como masa, una proporción de agua) se conserva con su unidad, sin código y con un
    motivo obligatorio; un organismo de un análisis de heces lleva su identificador de [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy),
    porque LOINC nombra pruebas y no organismos.
-5. **El encabezado.** [`ReportMetadata`](../../clients/ios/Sources/Shared/ReportMetadata.swift) y [`PrintedFields`](../../clients/ios/Sources/Shared/PrintedFields.swift) leen de la hoja el laboratorio,
+5. **El encabezado.** [`ReportMetadata`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/ReportMetadata.swift) y [`PrintedFields`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/PrintedFields.swift) leen de la hoja el laboratorio,
    la fecha de laboratorio, la fecha de emisión y el número de informe; la fecha de laboratorio
    tiene preferencia sobre las fechas de recepción y de emisión, y la persona la confirma
    antes de guardar.
@@ -173,7 +173,7 @@ El orden es fijo y cada paso tiene un único responsable
    no asignada o no leída. Una fila que no está en ninguna de las tres es indistinguible de
    una fila que nunca se imprimió, y así es exactamente como una vez se perdió una fila de HbA1c
    ([`docs/gotchas.md`](../gotchas.md#2026-09-19-the-measurement-that-justified-the-ocr-hybrid-was-taken-on-the-wrong-os), 2026-09-19). La autoprueba lo comprueba.
-7. **Revisión y guardado.** [`ReviewViews`](../../clients/ios/Sources/MeinBefund/ReviewViews.swift) muestra lo que se leyó; [`ReportStore`](../../clients/ios/Sources/MeinBefund/ReportStore.swift)
+7. **Revisión y guardado.** [`ReviewViews`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/ReviewViews.swift) muestra lo que se leyó; [`ReportStore`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/ReportStore.swift)
    lo sella.
 
 `swift run LabFile ~/Downloads/befund.pdf` ejecuta los pasos 1 a 6 en un Mac y
@@ -197,27 +197,27 @@ consents.sealed     the three consent decisions (ConsentLedger)
 
 La clave es [`ThisDeviceOnly`](https://developer.apple.com/documentation/security/ksecattraccessiblewhenunlockedthisdeviceonly) y no está disponible mientras el teléfono está bloqueado, de modo que una
 copia del contenedor solo produce texto cifrado y la instantánea que el propio sistema toma de la aplicación
-falla con `EPERM`; [`SecurityPostureTests`](../../clients/ios/Tests/SharedTests/SecurityPostureTests.swift) fija los ajustes de compilación y la
+falla con `EPERM`; [`SecurityPostureTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/SecurityPostureTests.swift) fija los ajustes de compilación y la
 [autoevaluación](self-assessment.md) recoge la medición. Los registros
 escritos antes de que existiera un campo siguen decodificándose: cada campo posterior es opcional o
 tiene un valor predeterminado.
 
 El bloqueo de la aplicación ([ADR-060](../ADRs/ADR-060-the-app-locks-with-face-id-and-answers-pinning-and-jailbreak-detection.md))
-consta de dos tipos. [`AppLockPolicy`](../../clients/ios/Sources/Shared/AppLockPolicy.swift), en Shared, decide _si_ corresponde una comprobación
-y es puro, de modo que [`AppLockPolicyTests`](../../clients/ios/Tests/SharedTests/AppLockPolicyTests.swift) se ejecuta en un Mac; [`AppLock`](../../clients/ios/Sources/MeinBefund/AppLock.swift), en la aplicación, pregunta
+consta de dos tipos. [`AppLockPolicy`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/AppLockPolicy.swift), en Shared, decide _si_ corresponde una comprobación
+y es puro, de modo que [`AppLockPolicyTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/AppLockPolicyTests.swift) se ejecuta en un Mac; [`AppLock`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/AppLock.swift), en la aplicación, pregunta
 a [LocalAuthentication](https://developer.apple.com/documentation/localauthentication) _cómo_, con Face ID, Touch ID o el código, y
-[`PrivacyCover`](../../clients/ios/Sources/MeinBefund/PrivacyCover.swift) dibuja la cubierta que ve el selector de aplicaciones. El mismo ADR explica por qué
+[`PrivacyCover`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/PrivacyCover.swift) dibuja la cubierta que ve el selector de aplicaciones. El mismo ADR explica por qué
 se descartaron el anclaje de certificados y la detección de jailbreak.
 
 ## El diccionario se genera, nunca se copia
 
-[`Sources/Shared/Analytes.generated.swift`](../../clients/ios/Sources/Shared/Analytes.generated.swift), [`ReferenceRanges.generated.swift`](../../clients/ios/Sources/Shared/ReferenceRanges.generated.swift)
-y [`PromptText.generated.swift`](../../clients/ios/Sources/Shared/PromptText.generated.swift) se producen a partir de
+[`Sources/Shared/Analytes.generated.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift), [`ReferenceRanges.generated.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/ReferenceRanges.generated.swift)
+y [`PromptText.generated.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/PromptText.generated.swift) se producen a partir de
 [`services/epa-ingest`](../../services/epa-ingest):
 
 ```bash
 cd services/epa-ingest && npm run generate:swift
-cd clients/ios && swift run AnalyteParity      # 1760 codings, 96 units on 2026-11-07
+cd apps/ios && swift run AnalyteParity      # 1760 codings, 96 units on 2026-11-07
 ```
 
 No los edite a mano. Añada un analito en [`analytes.ts`](../../services/epa-ingest/src/analytes.ts) o un rango en
@@ -241,13 +241,13 @@ swift test --filter AccuracyBenchmarkTests     # the accuracy benchmark; KLARBEF
 swift test --filter SecurityPostureTests       # the build settings the self-assessment relies on
 ```
 
-**La suite unitaria** ([`Tests/SharedTests/`](../../clients/ios/Tests/SharedTests/), [Swift Testing](https://developer.apple.com/documentation/testing)) es la más grande y detecta lo que
+**La suite unitaria** ([`Tests/SharedTests/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tests/SharedTests), [Swift Testing](https://developer.apple.com/documentation/testing)) es la más grande y detecta lo que
 puede razonarse: una unidad que elige el código equivocado, una fecha leída de la
-línea equivocada, una columna de exportación en el lugar equivocado. [`FhirBundleParityTests`](../../clients/ios/Tests/SharedTests/FhirBundleParityTests.swift) fija
+línea equivocada, una columna de exportación en el lugar equivocado. [`FhirBundleParityTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/FhirBundleParityTests.swift) fija
 el bundle al bundle de referencia que escribe `services/epa-ingest`, de modo que ambos generadores
 emiten el mismo FHIR para la misma hoja.
 
-**La suite de interfaz** ([`Tests/UITests/`](../../clients/ios/Tests/UITests/), [XCUITest](https://developer.apple.com/documentation/xctest/xcuiapplication)) existe porque la suite unitaria no detectó ninguno
+**La suite de interfaz** ([`Tests/UITests/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tests/UITests), [XCUITest](https://developer.apple.com/documentation/xctest/xcuiapplication)) existe porque la suite unitaria no detectó ninguno
 de los últimos defectos: una tarjeta recortada en el borde del gráfico, una selección
 que se olvidaba de sí misma en el siguiente renderizado, `LOINC Optional("2093-3")` en la única
 pantalla que una persona compara con su propio papel. Cada prueba arranca con
@@ -276,9 +276,9 @@ xcrun simctl spawn <udid> log show --last 2m --predicate 'subsystem == "red.mabu
 
 ### La prueba comparativa de precisión
 
-[`AccuracyBenchmarkTests`](../../clients/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift) lee con Vision hojas sintéticas de contenido conocido y, cuando
+[`AccuracyBenchmarkTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift) lee con Vision hojas sintéticas de contenido conocido y, cuando
 `KLARBEFUND_BENCHMARK_OUT` está definido, escribe la precisión a nivel de campo como JSON; la copia publicada es
-[`docs/klarbefund/accuracy-benchmark.json`](accuracy-benchmark.json), y [`ExtractionAccuracyTests`](../../clients/ios/Tests/SharedTests/ExtractionAccuracyTests.swift)
+[`docs/klarbefund/accuracy-benchmark.json`](accuracy-benchmark.json), y [`ExtractionAccuracyTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/ExtractionAccuracyTests.swift)
 prueba la medida en sí. La página de [evidencias](evidence.md) la cita y [run-on-mac](run-on-mac.md)
 reproduce cada número. Un informe real se mide de la misma manera, en el
 propio Mac de la persona y nunca en el repositorio, con `ScanReplay --truth`
@@ -316,7 +316,7 @@ La reproducción muestra lo que codificó el teléfono, lo que se codifica ahora
 o se ha perdido, y cada fila con su motivo. Añada un analito en [`analytes.ts`](../../services/epa-ingest/src/analytes.ts),
 regenere, reproduzca y observe cómo las filas de la hoja real pasan de no asignadas a
 codificadas sin volver a escanearla. Ambas herramientas rechazan cualquier ruta dentro de
-`clients/ios/`.
+[`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios).
 
 ## La conexión con el hub del EEDS
 
@@ -326,13 +326,13 @@ enlace `klarbefund://connect`; la aplicación consulta periódicamente a Keycloa
 se registra en el hub
 ([ADR-049](../ADRs/ADR-049-klarbefund-connects-by-device-grant.md)).
 
-- [`Shared/EHDSConnect.swift`](../../clients/ios/Sources/Shared/EHDSConnect.swift): el enlace, rechazado salvo que su hub y su emisor figuren
+- [`Shared/EHDSConnect.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/EHDSConnect.swift): el enlace, rechazado salvo que su hub y su emisor figuren
   en `TrustedHub.production` (más `.development` en una compilación de depuración), y el
-  sondeador con sus cuatro respuestas. [`EHDSConnectTests`](../../clients/ios/Tests/SharedTests/EHDSConnectTests.swift) cubre cada una.
-- [`EHDSConnection.swift`](../../clients/ios/Sources/MeinBefund/EHDSConnection.swift): los tokens y un identificador de dispositivo en el llavero como
+  sondeador con sus cuatro respuestas. [`EHDSConnectTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/EHDSConnectTests.swift) cubre cada una.
+- [`EHDSConnection.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/EHDSConnection.swift): los tokens y un identificador de dispositivo en el llavero como
   `ThisDeviceOnly`, la renovación, el registro, la lectura del historial, la desconexión (que
   revoca el token de actualización en Keycloak) y los dos interruptores de sincronización.
-- [`ConnectView.swift`](../../clients/ios/Sources/MeinBefund/ConnectView.swift): la hoja, el escáner de datos de [VisionKit](https://developer.apple.com/documentation/visionkit/datascannerviewcontroller) limitado a códigos QR,
+- [`ConnectView.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/ConnectView.swift): la hoja, el escáner de datos de [VisionKit](https://developer.apple.com/documentation/visionkit/datascannerviewcontroller) limitado a códigos QR,
   un campo para pegar y «¿Es esta su cuenta?».
 - **Crear una cuenta del EEDS** ([ADR-054](../ADRs/ADR-054-klarbefund-creates-a-sandbox-account-with-app-attest.md))
   llama a las dos rutas del hub que responden sin sesión; la cuenta
@@ -342,8 +342,8 @@ se registra en el hub
   ([ADR-057](../ADRs/ADR-057-klarbefund-sends-weekly-device-means.md)) publican
   en el propio historial de la persona; el propio historial contiene informes, vacunaciones
   y el plan de medicación ([ADR-059](../ADRs/ADR-059-the-record-holds-reports-vaccinations-and-the-medication-plan.md)).
-- [`ConnectUITests`](../../clients/ios/Tests/UITests/ConnectUITests.swift) y [`AccountUITests`](../../clients/ios/Tests/UITests/AccountUITests.swift) se ejecutan contra `DemoEHDSTransport` con
-  `-MBDemoSeed`; [`LiveConnectUITests`](../../clients/ios/Tests/UITests/LiveConnectUITests.swift) y [`LiveAccountUITests`](../../clients/ios/Tests/UITests/LiveAccountUITests.swift) se ejecutan contra un
+- [`ConnectUITests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/UITests/ConnectUITests.swift) y [`AccountUITests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/UITests/AccountUITests.swift) se ejecutan contra `DemoEHDSTransport` con
+  `-MBDemoSeed`; [`LiveConnectUITests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/UITests/LiveConnectUITests.swift) y [`LiveAccountUITests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/UITests/LiveAccountUITests.swift) se ejecutan contra un
   hub real cuando se les proporciona un enlace nuevo
   ([`docs/knowledge/runbooks/klarbefund-connect.md`](../knowledge/runbooks/klarbefund-connect.md)).
 
@@ -351,22 +351,22 @@ se registra en el hub
 
 | Acción                             | Generador                                                                                                                                    | Contenido                                                                                                                                                                                                                                                                       |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compartir para mi médico           | [`ReportExport`](../../clients/ios/Sources/MeinBefund/ReportExport.swift), [`FhirBundle`](../../clients/ios/Sources/Shared/FhirBundle.swift) | Resumen en PDF con las páginas originales anexadas, más un bundle FHIR R4                                                                                                                                                                                                       |
-| Exportar para investigación (OMOP) | [`OmopExport`](../../clients/ios/Sources/Shared/OmopExport.swift)                                                                            | OMOP CDM v5.4 [`measurement.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement), [`person.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#person), [`observation_period.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#observation_period) |
-| Exportar todos mis datos           | [`DataExport`](../../clients/ios/Sources/MeinBefund/DataExport.swift)                                                                        | cada informe, página, valor, campo del perfil y consentimiento, como JSON y PDF                                                                                                                                                                                                 |
-| Exportar diagnósticos              | [`DiagnosticsBundle`](../../clients/ios/Sources/Shared/DiagnosticsBundle.swift)                                                              | el registro, las dos pasadas de Vision, las páginas, el registro de la sesión                                                                                                                                                                                                   |
+| Compartir para mi médico           | [`ReportExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/ReportExport.swift), [`FhirBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/FhirBundle.swift) | Resumen en PDF con las páginas originales anexadas, más un bundle FHIR R4                                                                                                                                                                                                       |
+| Exportar para investigación (OMOP) | [`OmopExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/OmopExport.swift)                                                                            | OMOP CDM v5.4 [`measurement.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement), [`person.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#person), [`observation_period.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#observation_period) |
+| Exportar todos mis datos           | [`DataExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/DataExport.swift)                                                                        | cada informe, página, valor, campo del perfil y consentimiento, como JSON y PDF                                                                                                                                                                                                 |
+| Exportar diagnósticos              | [`DiagnosticsBundle`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DiagnosticsBundle.swift)                                                              | el registro, las dos pasadas de Vision, las páginas, el registro de la sesión                                                                                                                                                                                                   |
 
 Las tablas OMOP llevan `measurement_concept_id = 0` en todas partes, deliberadamente:
 asignar LOINC a un concepto OMOP requiere el vocabulario [Athena](https://athena.ohdsi.org/), que no está en
 un teléfono, e inventar un identificador pondría un identificador erróneo en una medición
-real. El rango impreso se conserva literalmente en [`RawLabValue.referenceText`](../../clients/ios/Sources/Shared/Provenance.swift#L67)
+real. El rango impreso se conserva literalmente en [`RawLabValue.referenceText`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Provenance.swift#L67)
 y viaja como [`referenceRange.text`](https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.text); un rango sin ningún número solo sobrevive
 ahí, y la regla [obs-3](https://hl7.org/fhir/R4/observation.html#invs) de FHIR lo permite: un rango de referencia debe tener al menos un límite inferior, uno superior o un texto.
 
 ## Idiomas
 
 El inglés es la base y el alemán la traducción, según el idioma del teléfono.
-[`Scripts/check-localization.sh`](../../clients/ios/Scripts/check-localization.sh) falla cuando una cadena visible para el usuario no tiene
+[`Scripts/check-localization.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/check-localization.sh) falla cuando una cadena visible para el usuario no tiene
 alemán o cuando una frase en alemán se ha quedado en la base inglesa; utiliza
 [`xcodebuild -exportLocalizations`](https://developer.apple.com/documentation/xcode/localization), el mismo extractor que usa el editor de Xcode, de modo
 que ve los literales `Text` de SwiftUI y los valores `INFOPLIST_KEY_*` que ningún grep sobre
@@ -380,10 +380,10 @@ Scripts/codeql-swift.sh                        # CodeQL on the app and Shared, a
 ```
 
 [CodeQL](https://docs.github.com/en/code-security/codeql-cli) necesita una compilación real para ver Swift, así que en GitHub solo se ejecuta cuando
-cambia `clients/ios/` ([`.github/workflows/codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)), en un runner de
+cambia [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) ([`.github/workflows/codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)), en un runner de
 macOS. El hook pre-push `codeql-swift` ejecuta la misma suite cuando un push
 modifica las fuentes Swift; termina con 1 ante cualquier hallazgo que no figure, con su
-motivo, en [`Scripts/codeql-accepted.txt`](../../clients/ios/Scripts/codeql-accepted.txt). Swift necesita un runner de macOS, que
+motivo, en [`Scripts/codeql-accepted.txt`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-accepted.txt). Swift necesita un runner de macOS, que
 ofrece menos concurrencia que Linux, así que el job de iOS se filtra por ruta a
 `clients/ios/**` y nunca bloquea las suites web o de servicios; a la inversa, los
 workflows de `ui/**` y `services/**` excluyen `clients/ios/**`.
@@ -395,7 +395,7 @@ y la [autoevaluación](self-assessment.md).
 
 ## Dos reglas que no son negociables
 
-1. **Ningún dato de salud en `clients/ios/`, nunca.** Ni informes de laboratorio, ni escaneos, ni
+1. **Ningún dato de salud en [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios), nunca.** Ni informes de laboratorio, ni escaneos, ni
    archivos de HealthKit exportados, ni capturas de pantalla con valores reales, ni
    siquiera temporalmente, ni siquiera ignorados por git. Los fixtures de prueba son sintéticos, como
    ya lo es [`services/epa-ingest/__tests__/fixtures/`](../../services/epa-ingest/__tests__/fixtures/). Las herramientas rechazan una

@@ -14,7 +14,7 @@ lockfiles, which is how a dependency change that forgot the bill is caught.
 | [`neo4j-proxy.cdx.json`](neo4j-proxy.cdx.json)             | the FHIR, OMOP and NLQ bridge                                                                      | [`services/neo4j-proxy/package-lock.json`](../../services/neo4j-proxy/package-lock.json)                        |
 | [`epa-ingest.cdx.json`](epa-ingest.cdx.json)               | the ePA ingest CLI and analyte dictionary                                                          | [`services/epa-ingest/package-lock.json`](../../services/epa-ingest/package-lock.json)                          |
 | [`claude-federation.cdx.json`](claude-federation.cdx.json) | the hosted explanation service ([ADR-034](../ADRs/ADR-034-claude-workload-identity-federation.md)) | [`services/claude-federation/package-lock.json`](../../services/claude-federation/package-lock.json)            |
-| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | the iPhone app, [`clients/ios`](../../clients/ios)                                                 | [`Package.swift`](../../clients/ios/Package.swift), [`project.yml`](../../clients/ios/project.yml), the imports |
+| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | the iPhone app, [`apps/ios`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                 | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift), [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), the imports |
 
 The iPhone app declares no third-party package, so its bill lists the Apple
 frameworks it links (from the `import` statements, by

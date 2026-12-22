@@ -91,40 +91,6 @@ repos:
         pass_filenames: false
         stages: [pre-push]
 
-  # The analyte parity check before a push that changes the iPhone app's
-  # shared code (#847). GitHub runs it in test.yml on a macOS runner, the
-  # scarcest kind (five at once); here it takes seconds after the first build
-  # (about two minutes). It covers the generated table too, which
-  # services/epa-ingest regenerates from analytes.ts. It skips with a warning
-  # where there is no macOS or Swift.
-  - repo: local
-    hooks:
-      - id: ios-analyte-parity
-        name: iPhone app analyte parity (swift run AnalyteParity)
-        language: system
-        entry: 'bash -c ''if [ "$(uname)" != Darwin ] || ! command -v swift >/dev/null 2>&1; then echo "[WARN] ios-analyte-parity skipped: needs macOS and Swift"; exit 0; fi; cd clients/ios && swift run AnalyteParity'''
-        files: ^clients/ios/(Sources/Shared/.*\.swift|Tools/AnalyteParity/.*|Package\.swift)$
-        pass_filenames: false
-        stages: [pre-push]
-
-  # CodeQL on the iPhone app before a push that changes it. CodeQL sees Swift
-  # only through a clean build, about 15 minutes, so this runs at push (once
-  # for the batch) rather than per commit, and only when the Swift sources,
-  # Package.swift, project.yml or the accepted list change. It skips with a
-  # warning where it cannot run (no macOS, Xcode or codeql: the PR Gate runs
-  # on Linux; macOS 27 or Swift 6.4, which CodeQL cannot trace yet, see the
-  # script), and `SKIP=codeql-swift git push` bypasses it once. GitHub runs
-  # the same analysis in codeql-swift.yml.
-  - repo: local
-    hooks:
-      - id: codeql-swift
-        name: CodeQL on the iPhone app (Swift, about 15 min)
-        language: system
-        entry: 'bash -c ''if [ "$(uname)" != Darwin ] || ! command -v xcodebuild >/dev/null 2>&1 || ! command -v codeql >/dev/null 2>&1; then echo "[WARN] codeql-swift skipped: needs macOS, Xcode and brew install --cask codeql"; exit 0; fi; clients/ios/Scripts/codeql-swift.sh'''
-        files: ^clients/ios/(Sources/.*\.swift|Package\.swift|project\.yml|Scripts/codeql-accepted\.txt)$
-        pass_filenames: false
-        stages: [pre-push]
-
   # Secret scanning: gitleaks on the staged diff (BSI C5:2020 CRY-04 secure key management,
   # https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/CloudComputing/ComplianceControlsCatalogue/2020/C5_2020.pdf#page=83)
   # A finding fails the commit. The entry used to be `gitleaks ... && ... || echo`,

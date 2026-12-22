@@ -52,7 +52,7 @@ In scope:
   [`k8s/`](k8s/), the Dockerfiles and compose files, and the workflows in
   [`.github/workflows/`](.github/workflows/);
 - the live demo at `ehds.mabu.red` and its sign-in at `auth.ehds.mabu.red`;
-- Klarbefund for iPhone, [`clients/ios/`](clients/ios/).
+- Klarbefund for iPhone, [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios).
 
 Not in scope, or to report elsewhere:
 

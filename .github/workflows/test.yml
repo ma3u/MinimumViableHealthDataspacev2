@@ -37,7 +37,6 @@ on:
       - "scripts/azure/21-aci-confidential-spe.sh"
       - "services/epa-ingest/**"
       - "services/claude-federation/**"
-      - "clients/ios/**"
       # ui/__tests__/unit/docs/klarbefund-wallet-guide.test.ts reads these
       # two documents: a change to them alone must re-run it (#708).
       - "docs/klarbefund/**"
@@ -57,7 +56,6 @@ on:
       - "scripts/azure/21-aci-confidential-spe.sh"
       - "services/epa-ingest/**"
       - "services/claude-federation/**"
-      - "clients/ios/**"
       - "docs/klarbefund/**"
       - "docs/knowledge/runbooks/klarbefund-connect.md"
   workflow_dispatch:
@@ -78,19 +76,15 @@ concurrency:
 
 jobs:
   # -----------------------------------------------------------------------
-  # What changed: the iOS parity check needs a macOS runner, of which a
-  # public repository gets five at a time, so it runs only when the Swift
-  # package changes. analytes.ts reaches it through the generated Swift file,
-  # which the epa-ingest drift check keeps current. The confcom check pulls
-  # the azure-cli image and an extension, so it runs only when the SPE
-  # template, the check or phase 21's pins change.
+  # What changed: the confcom check pulls the azure-cli image and an
+  # extension, so it runs only when the SPE template, the check or phase
+  # 21's pins change.
   # -----------------------------------------------------------------------
   changes:
     name: Changed paths
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      ios: ${{ steps.diff.outputs.ios }}
       confcom: ${{ steps.diff.outputs.confcom }}
     steps:
       - uses: actions/checkout@v7
@@ -113,16 +107,10 @@ jobs:
           # A manual run, a new branch (before is all zeros) or a base that
           # is not in the clone: run everything.
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            echo "ios=true" >>"$GITHUB_OUTPUT"
             echo "confcom=true" >>"$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only "$base"...HEAD)
-          if grep -qE '^(clients/ios/|\.github/workflows/test\.yml$)' <<<"$files"; then
-            echo "ios=true" >>"$GITHUB_OUTPUT"
-          else
-            echo "ios=false" >>"$GITHUB_OUTPUT"
-          fi
           if grep -qE '^(scripts/check-confcom-measurement\.sh|scripts/azure/aci/|scripts/azure/21-aci-confidential-spe\.sh|\.github/workflows/test\.yml)' <<<"$files"; then
             echo "confcom=true" >>"$GITHUB_OUTPUT"
           else
@@ -312,10 +300,16 @@ jobs:
       - name: Type-check (src + eval harness)
         run: npm run typecheck
 
-      # The Swift analyte table is generated from analytes.ts. A stale copy is
-      # the silent divergence the shared repository was chosen to prevent.
+      # The Swift analyte table is generated from analytes.ts, and the app
+      # (ma3u/relate-hackathon-team) copies it. A stale one is a silent
+      # divergence between the phone and this service.
       - name: Generated Swift analyte table is current
         run: npm run generate:swift -- --check
+
+      # The app tests its FHIR writer against copies of these bundles, so a
+      # change to the writer here has to show up in them.
+      - name: Golden FHIR bundles are current
+        run: npm run golden:fhir -- --check
 
       - name: Run tests with coverage
         run: npx vitest run --coverage --reporter=verbose
@@ -366,33 +360,6 @@ jobs:
 
       - name: Run tests
         run: npx vitest run --reporter=verbose
-
-  # -----------------------------------------------------------------------
-  # iOS Client — generated analyte table parity (Swift)
-  # Proves the generated Swift BEHAVES like the TypeScript it came from: same
-  # codings, same label/unit folding, same refusals. The drift check in
-  # epa-ingest-tests proves the file is current; this proves it is correct.
-  # macOS runners are free for public repos but scarce, so this runs only when
-  # the changes job saw the Swift package change, and never gates the web or
-  # service suites.
-  # -----------------------------------------------------------------------
-  ios-analyte-parity:
-    name: iOS Analyte Parity (Swift)
-    needs: changes
-    if: needs.changes.outputs.ios == 'true'
-    runs-on: macos-26 # macos-latest waited for a runner until cancelled (2026-12-02); codeql-swift gets macos-26 ones
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: ./clients/ios
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Swift version
-        run: swift --version
-
-      - name: Run parity check
-        run: swift run AnalyteParity
 
   # -----------------------------------------------------------------------
   # Supply-chain and posture scans, in one job (#847)

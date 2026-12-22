@@ -29,7 +29,7 @@ bij betrokken was. Hoe ze worden gemaakt, staat aan het
 | Verkrijgbaar via | [Openbare TestFlight-bèta](https://testflight.apple.com/join/ssADSXX6), 200 plaatsen                                          |
 | Website          | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund voor iPhone en Mac op één pagina (Engelstalig)                |
 | Talen            | Engels en Duits, volgens de taal van de telefoon                                                                              |
-| Broncode         | [`clients/ios/`](../../clients/ios/)                                                                                          |
+| Broncode         | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                                                          |
 | Privacy          | [Privacybeleid](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                                |
 | Geen             | medisch hulpmiddel: de app legt uit wat een meting is en beoordeelt nooit een waarde ([zie hieronder](#not-a-medical-device)) |
 
@@ -432,12 +432,12 @@ helpen, in deze volgorde:
 ## Hoe deze schermafbeeldingen worden gemaakt
 
 De afbeeldingen in deze handleiding worden in een simulator gemaakt door
-[`clients/ios/Scripts/capture-screenshots.sh`](../../clients/ios/Scripts/capture-screenshots.sh),
+[`apps/ios/Scripts/capture-screenshots.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/capture-screenshots.sh),
 dat de app met de fictieve ontwikkeldataset rechtstreeks in elk scherm
 start:
 
 ```bash
-cd clients/ios
+cd apps/ios
 SEED=-MBDevData OUT=/tmp/shots \
   SCREENS="list detail scan trends reference history profile consent settings privacy consents connect" \
   Scripts/capture-screenshots.sh

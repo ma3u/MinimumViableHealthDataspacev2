@@ -22,7 +22,7 @@ betrapt waarbij de SBOM is vergeten.
 | [`neo4j-proxy.cdx.json`](neo4j-proxy.cdx.json)             | de brug voor FHIR, OMOP en NLQ                                                              | [`services/neo4j-proxy/package-lock.json`](../../services/neo4j-proxy/package-lock.json)                       |
 | [`epa-ingest.cdx.json`](epa-ingest.cdx.json)               | de ePA-ingest-CLI en het analytenwoordenboek                                                | [`services/epa-ingest/package-lock.json`](../../services/epa-ingest/package-lock.json)                         |
 | [`claude-federation.cdx.json`](claude-federation.cdx.json) | de gehoste uitlegdienst ([ADR-034](../ADRs/ADR-034-claude-workload-identity-federation.md)) | [`services/claude-federation/package-lock.json`](../../services/claude-federation/package-lock.json)           |
-| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | de iPhone-app, [`clients/ios`](../../clients/ios)                                           | [`Package.swift`](../../clients/ios/Package.swift), [`project.yml`](../../clients/ios/project.yml), de imports |
+| [`klarbefund-ios.cdx.json`](klarbefund-ios.cdx.json)       | de iPhone-app, [`apps/ios`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                           | [`Package.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Package.swift), [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), de imports |
 
 De iPhone-app declareert geen pakket van derden, dus haar SBOM somt de
 Apple-frameworks op die ze linkt (uit de `import`-statements, via

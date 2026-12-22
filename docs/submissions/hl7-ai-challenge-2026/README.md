@@ -64,7 +64,7 @@ PLAYWRIGHT_BASE_URL=https://ma3u.github.io/MinimumViableHealthDataspacev2 RECORD
 screens from the current build with the fictional development dataset, 2.2 s each with a
 short crossfade: reports, a report, the original scan, trends, reference values, the health
 graph, export to my Mac, connect to EHDS, consents, privacy. Shoot them from
-`clients/ios` with
+[`apps/ios`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) with
 
 ```bash
 NAME=MB-Blog-Tour DEVICE=com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro SEED=-MBDevData OUT=/tmp/tour SCREENS="list detail scan trends reference relatePaired connect consents privacy" Scripts/capture-screenshots.sh

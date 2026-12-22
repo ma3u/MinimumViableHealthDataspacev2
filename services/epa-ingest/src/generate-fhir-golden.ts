@@ -19,7 +19,7 @@
  *
  * So the format is pinned instead of the code: this writes what the TypeScript
  * writer produces for a fixed input, and `FhirBundleParityTests` in
- * `clients/ios` asserts the Swift writer produces the same document. Either
+ * the app (ma3u/relate-hackathon-team, `apps/ios`, which copies these files) asserts the Swift writer produces the same document. Either
  * side drifting fails that test.
  *
  * The fixture values are fictional and chosen to exercise what actually breaks:
@@ -39,7 +39,7 @@ import type { CodedLabValue } from "./types.js";
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const GOLDEN_TARGET = resolve(
   HERE,
-  "../../../clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle.json",
+  "../__tests__/fixtures/fhir-golden-bundle.json",
 );
 
 /** Fixed so the bundle is byte-stable across runs. */
@@ -328,7 +328,7 @@ export const GOLDEN_EXERCISE_VALUES: CodedLabValue[] = [
 
 export const GOLDEN_EXERCISE_TARGET = resolve(
   HERE,
-  "../../../clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-exercise.json",
+  "../__tests__/fixtures/fhir-golden-bundle-exercise.json",
 );
 
 const GOLDEN_EXERCISE_META = {
@@ -456,12 +456,12 @@ export const GOLDEN_KIND_REPORTS: {
 const kindTarget = (name: string) =>
   resolve(
     HERE,
-    `../../../clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-${name}.json`,
+    `../__tests__/fixtures/fhir-golden-bundle-${name}.json`,
   );
 
 export const GOLDEN_HOLTER_TARGET = resolve(
   HERE,
-  "../../../clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-holter.json",
+  "../__tests__/fixtures/fhir-golden-bundle-holter.json",
 );
 
 const GOLDEN_HOLTER_META = {
@@ -473,7 +473,7 @@ const GOLDEN_HOLTER_META = {
 
 export const GOLDEN_ECG_TARGET = resolve(
   HERE,
-  "../../../clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-ecg.json",
+  "../__tests__/fixtures/fhir-golden-bundle-ecg.json",
 );
 
 const GOLDEN_ECG_META = {

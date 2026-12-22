@@ -19,7 +19,7 @@ counts.
 Sources, both of them what the hub actually takes in:
 
 - klarbefund: the golden bundles of the shared FHIR writer
-  (clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle*.json). The iPhone
+  (services/epa-ingest/__tests__/fixtures/fhir-golden-bundle*.json). The iPhone
   app and services/epa-ingest emit byte-identical bundles from it.
 - synthea: scripts/eehrxf/samples/synthea-sample.json, a seeded Synthea run cut
   down to the resource types scripts/load_fhir_neo4j.py loads
@@ -82,7 +82,7 @@ REPORT = HERE / "validation-report.json"
 # Every tested resource with its errors and warnings, for the viewer on
 # /eehrxf. build.py joins it with the resources and writes the viewer files.
 DETAILS = HERE / "validation-details.json"
-GOLDEN_GLOB = "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle*.json"
+GOLDEN_GLOB = "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle*.json"
 SYNTHEA_SAMPLE = "scripts/eehrxf/samples/synthea-sample.json"
 DOCUMENTS_DIR = "scripts/eehrxf/samples/documents"
 FACADE_SAMPLE = "scripts/eehrxf/samples/facade-sample.json"

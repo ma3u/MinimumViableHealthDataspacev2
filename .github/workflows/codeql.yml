@@ -1,21 +1,17 @@
 # ---------------------------------------------------------------------------
 # CodeQL — JavaScript/TypeScript, Python, GitHub Actions
 # ---------------------------------------------------------------------------
-# Advanced setup, replacing the repository's CodeQL default setup. The default
-# setup analysed Swift on every pull request and push: a macOS runner and
-# about 17 minutes each time, on changes that never touched clients/ios, and
-# it only built the Swift package, so the app's own 30 files were never
-# analysed. Swift now has its own path-filtered workflow (codeql-swift.yml)
-# and a local script (clients/ios/Scripts/codeql-swift.sh).
+# Advanced setup, replacing the repository's CodeQL default setup. The Swift
+# code, the Klarbefund iPhone app, is analysed where it lives:
+# ma3u/relate-hackathon-team, codeql-swift.yml.
 #
 # These three languages need no build (build-mode: none), take a minute or
 # two, and keep running on everything, as the default setup did.
 # ---------------------------------------------------------------------------
 name: CodeQL
 
-# A change that is only documentation or only the iPhone app has nothing for
-# these three languages to analyse (Swift is codeql-swift.yml), so it skips
-# them. On main a skipped push also stores no overlay database, which was one
+# A change that is only documentation has nothing for these three languages to
+# analyse, so it skips them. On main a skipped push also stores no overlay database, which was one
 # 190 MB cache per push (#847).
 on:
   push:
@@ -23,13 +19,11 @@ on:
     paths-ignore:
       - "docs/**"
       - "**/*.md"
-      - "clients/ios/**"
   pull_request:
     branches: [main]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
-      - "clients/ios/**"
   schedule:
     - cron: "27 4 * * 1"
   workflow_dispatch:

@@ -57,15 +57,15 @@
       "data": "Fictional lab values in the golden bundles of the shared FHIR writer. The values are invented to exercise the writer; the structure is exactly what the Klarbefund iPhone app and services/epa-ingest send.",
       "generatedBy": "services/epa-ingest/src/generate-fhir-golden.ts",
       "files": [
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-cgm.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-cpet.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-dxa.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-ecg.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-exercise.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-holter.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-lactate.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle-spirometry.json",
-        "clients/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle.json"
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-cgm.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-cpet.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-dxa.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-ecg.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-exercise.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-holter.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-lactate.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-spirometry.json",
+        "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle.json"
       ],
       "resources": 85
     },

@@ -16,7 +16,7 @@ consent page, and the phone polls Keycloak for its token.
 | Connected phones (Neo4j)         | `ui/src/lib/app-connections.ts`, `(:AppConnection)`, `/api/patient/app-devices`                   |
 | The record for the phone         | `GET /api/patient/app/record`, a FHIR R4 Bundle                                                   |
 | The website card                 | `ui/src/components/ConnectAppCard.tsx`                                                            |
-| The app                          | `clients/ios/Sources/Shared/EHDSConnect.swift`, `EHDSConnection.swift`, `ConnectView.swift`       |
+| The app                          | [`apps/ios/Sources/Shared/EHDSConnect.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/EHDSConnect.swift), `EHDSConnection.swift`, `ConnectView.swift`       |
 
 ## Set up
 
@@ -73,7 +73,7 @@ disconnect, and the refusal after it. Local only.
 The app side, against the same stack, with the real app in the simulator:
 
 ```bash
-cd clients/ios && xcodegen generate
+cd apps/ios && xcodegen generate
 xcodebuild build-for-testing -project MeinBefund.xcodeproj -scheme MeinBefund \
   -destination "platform=iOS Simulator,name=iPhone 17 Pro" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=YES
 # create a pairing and approve it (steps 1 and 2 of the check script), then:

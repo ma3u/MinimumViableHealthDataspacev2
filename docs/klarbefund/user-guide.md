@@ -22,7 +22,7 @@ ever being involved. How they are made is at the
 | Get it    | [Public TestFlight beta](https://testflight.apple.com/join/ssADSXX6), 200 places                              |
 | Website   | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund for iPhone and Mac in one page                |
 | Languages | English and German, following the phone's language                                                            |
-| Source    | [`clients/ios/`](../../clients/ios/)                                                                          |
+| Source    | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                                          |
 | Privacy   | [Privacy policy](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)               |
 | Not       | a medical device: it explains what a measurement is and never judges a value ([below](#not-a-medical-device)) |
 
@@ -529,12 +529,12 @@ help, in this order:
 ## How these screenshots are made
 
 The images in this guide are shot from a simulator by
-[`clients/ios/Scripts/capture-screenshots.sh`](../../clients/ios/Scripts/capture-screenshots.sh),
+[`apps/ios/Scripts/capture-screenshots.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/capture-screenshots.sh),
 launching the app straight into each screen with the fictional development
 dataset:
 
 ```bash
-cd clients/ios
+cd apps/ios
 SEED=-MBDevData OUT=/tmp/shots \
   SCREENS="list detail scan trends reference history profile consent settings privacy consents connect graph relate relatePaired relateUSB relateUSBDone" \
   Scripts/capture-screenshots.sh

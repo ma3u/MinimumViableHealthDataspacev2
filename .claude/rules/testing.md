@@ -17,7 +17,7 @@ globs:
 | Unit / component | Vitest 5        | `ui/vitest.config.ts`                  |
 | E2E browser      | Playwright      | `ui/playwright.config.ts`              |
 | iOS unit         | Swift Testing   | `cd clients/ios && swift test`         |
-| iOS on screen    | XCUITest        | `clients/ios/Scripts/run-ui-tests.sh`  |
+| iOS on screen    | XCUITest        | [`apps/ios/Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh)  |
 | DSP conformance  | Eclipse DSP TCK | `scripts/run-eclipse-dsp-tck.sh`       |
 | EHDS dataspace   | Our own checks  | `scripts/run-ehds-dataspace-checks.sh` |
 | EHDS identity    | Our own checks  | `scripts/run-ehds-identity-checks.sh`  |
@@ -177,7 +177,7 @@ The spec `19-static-github-pages.spec.ts` (J221–J260) tests the static export:
 
 ## iOS UI Tests (XCUITest)
 
-`clients/ios/Tests/UITests/`, run with `Scripts/run-ui-tests.sh`. One class per
+[`apps/ios/Tests/UITests/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tests/UITests), run with `Scripts/run-ui-tests.sh`. One class per
 screen, plus `AppDriver` for launching and waiting.
 
 Every test launches with `-MBDemoSeed`: two fictional reports held in memory,

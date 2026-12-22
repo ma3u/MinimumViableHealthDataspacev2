@@ -22,7 +22,7 @@
  *   `WITHHELD`.
  *
  * The phone already does this before the person sends
- * (clients/ios/Sources/Shared/UntrustedText.swift, #1376). It is repeated here
+ * (UntrustedText.swift in ma3u/relate-hackathon-team, apps/ios, #1376). It is repeated here
  * because a check that lives only in the client is a check an attacker skips:
  * a hand-built request reaches this service without passing the phone.
  *

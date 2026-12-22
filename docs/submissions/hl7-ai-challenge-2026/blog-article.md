@@ -64,7 +64,7 @@ nothing are listed, not dropped.
 **Encrypted on the device.** Each record and its pages are sealed with AES-GCM under a
 256-bit key that lives in the Keychain, readable only while this device is unlocked and never
 copied to another device
-([`ReportStore.swift`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/clients/ios/Sources/MeinBefund/ReportStore.swift#L175-L178)).
+([`ReportStore.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/ReportStore.swift#L175-L178)).
 The files use complete file protection and stay out of backups, and the app opens with Face
 ID or the passcode. Nothing leaves the phone unless the person sends it.
 
@@ -105,7 +105,7 @@ OMOP rows. The two FHIR writers must reproduce one golden bundle byte for byte.
 OMOP CDM 5.4 is where analysis happens, and both the phone and the hub write it. The phone
 writes measurement, person and observation_period tables with the printed range in range_low
 and range_high
-([`OmopExport.swift`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/clients/ios/Sources/Shared/OmopExport.swift)).
+([`OmopExport.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/OmopExport.swift)).
 The hub derives OMOP from its FHIR layer
 ([`fhir-to-omop-transform.cypher`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/neo4j/fhir-to-omop-transform.cypher)).
 

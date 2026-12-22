@@ -15,7 +15,7 @@ producto sanitario?_ La protección de datos, [BSI TR-03161](https://www.bsi.bun
 evalúan en [`self-assessment.md`](self-assessment.md); cómo ejecutar todo esto
 en un Mac se explica en [`run-on-mac.md`](run-on-mac.md). La descripción dirigida a las personas usuarias está en
 [`user-guide.md`](user-guide.md), la parte de desarrollo en
-[`clients/ios/README.md`](../../clients/ios/README.md).
+[`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
 
 Klarbefund es de código abierto bajo la [Apache License 2.0](../../LICENSE). El
 proyecto no es un proveedor: no hay ninguna empresa detrás, ningún contrato de soporte y
@@ -38,18 +38,18 @@ las obligaciones de protección de datos y de seguridad que ello conlleva.
 
 | Afirmación                                                        | Prueba                                                                                                                                                                                                                                                                                                                                                         |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Un escaneo degradado pierde filas, nunca inventa valores          | [`Tests/SharedTests/ScanningTests.swift`](../../clients/ios/Tests/SharedTests/ScanningTests.swift): hojas sintéticas con inclinación, reflejos, poca luz, desenfoque y baja resolución, leídas con Vision; cualquier valor codificado que no esté en la hoja hace fallar la prueba                                                                             |
-| Reglas numéricas alemanas (coma decimal, `1.240` = 1240, `0.300`) | [`Tests/SharedTests/LabLineParserTests.swift`](../../clients/ios/Tests/SharedTests/LabLineParserTests.swift)                                                                                                                                                                                                                                                   |
-| La unidad selecciona el código LOINC; la orina nunca es suero     | [`LabLineParserTests.swift`](../../clients/ios/Tests/SharedTests/LabLineParserTests.swift), [`RealScanLessonsTests.swift`](../../clients/ios/Tests/SharedTests/RealScanLessonsTests.swift) (diseños de 19 escaneos reales, todos los valores inventados)                                                                                                       |
+| Un escaneo degradado pierde filas, nunca inventa valores          | [`Tests/SharedTests/ScanningTests.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/ScanningTests.swift): hojas sintéticas con inclinación, reflejos, poca luz, desenfoque y baja resolución, leídas con Vision; cualquier valor codificado que no esté en la hoja hace fallar la prueba                                                                             |
+| Reglas numéricas alemanas (coma decimal, `1.240` = 1240, `0.300`) | [`Tests/SharedTests/LabLineParserTests.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/LabLineParserTests.swift)                                                                                                                                                                                                                                                   |
+| La unidad selecciona el código LOINC; la orina nunca es suero     | [`LabLineParserTests.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/LabLineParserTests.swift), [`RealScanLessonsTests.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/RealScanLessonsTests.swift) (diseños de 19 escaneos reales, todos los valores inventados)                                                                                                       |
 | Nada se descarta en silencio                                      | Autoprueba ([`-MBSelfTest`](developer-guide.md#the-self-test), 27 comprobaciones): cada fila impresa termina codificada, sin asignar o sin leer                                                                                                                                                                                                                |
-| Los valores de OCR siguen siendo preliminares                     | Modelo de procedencia ([`Sources/Shared/Provenance.swift`](../../clients/ios/Sources/Shared/Provenance.swift)): solo la capa de texto del PDF propio de un laboratorio produce [FHIR `final`](https://hl7.org/fhir/R4/valueset-observation-status.html)                                                                                                        |
-| Un escaneo real puede reproducirse sin el teléfono ni la imagen   | [`swift run ScanReplay`](../../clients/ios/Tools/ScanReplay), [`swift run LabFile`](../../clients/ios/Tools/LabFile); ambos rechazan rutas dentro de este repositorio                                                                                                                                                                                          |
-| Las exportaciones son estándar                                    | Bundle [FHIR R4](https://hl7.org/fhir/R4/bundle.html) con LOINC y [UCUM](https://ucum.org/ucum) ([`FhirBundleParityTests.swift`](../../clients/ios/Tests/SharedTests/FhirBundleParityTests.swift)), [OMOP CDM v5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) ([`OmopExportTests.swift`](../../clients/ios/Tests/SharedTests/OmopExportTests.swift)) |
+| Los valores de OCR siguen siendo preliminares                     | Modelo de procedencia ([`Sources/Shared/Provenance.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Provenance.swift)): solo la capa de texto del PDF propio de un laboratorio produce [FHIR `final`](https://hl7.org/fhir/R4/valueset-observation-status.html)                                                                                                        |
+| Un escaneo real puede reproducirse sin el teléfono ni la imagen   | [`swift run ScanReplay`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/ScanReplay), [`swift run LabFile`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/LabFile); ambos rechazan rutas dentro de este repositorio                                                                                                                                                                                          |
+| Las exportaciones son estándar                                    | Bundle [FHIR R4](https://hl7.org/fhir/R4/bundle.html) con LOINC y [UCUM](https://ucum.org/ucum) ([`FhirBundleParityTests.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/FhirBundleParityTests.swift)), [OMOP CDM v5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html) ([`OmopExportTests.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/OmopExportTests.swift)) |
 | Por defecto, los datos permanecen en el dispositivo               | OCR y análisis en el dispositivo, cifrado por elemento, sin copia de seguridad en iCloud, consentimientos separados, exportación y supresión ([`user-guide.md`](user-guide.md#privacy-and-safety))                                                                                                                                                             |
 
 ## Medición de la exactitud
 
-`ExtractionAccuracy` ([`clients/ios/Sources/Shared/ExtractionAccuracy.swift`](../../clients/ios/Sources/Shared/ExtractionAccuracy.swift))
+`ExtractionAccuracy` ([`apps/ios/Sources/Shared/ExtractionAccuracy.swift`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/ExtractionAccuracy.swift))
 compara una extracción con una verdad comprobada a mano, campo por campo: el valor con
 su comparador, la unidad, el código LOINC (o el rechazo esperado), el intervalo de referencia
 impreso y la fecha del laboratorio. Sus cifras principales:
@@ -63,7 +63,7 @@ impreso y la fecha del laboratorio. Sus cifras principales:
 
 Dos formas de ejecutarlo:
 
-1. **Referencia sintética, en CI.** [`AccuracyBenchmarkTests`](../../clients/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift) genera el
+1. **Referencia sintética, en CI.** [`AccuracyBenchmarkTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/AccuracyBenchmarkTests.swift) genera el
    panel sintético bajo nueve condiciones de escaneo, lo lee con Vision y verifica
    cero errores silenciosos en cada una. En local: `cd clients/ios && swift test`; con
    `KLARBEFUND_BENCHMARK_OUT=<file>` definido, los recuentos se escriben allí como JSON.
@@ -108,7 +108,7 @@ Dos formas de ejecutarlo:
    ```
 
    ```bash
-   cd clients/ios
+   cd apps/ios
    swift run ScanReplay ~/Pilot/export --truth          # per row: which fields were wrong, no values
    swift run ScanReplay ~/Pilot/export --truth --json   # counts only, the part to publish
    ```

@@ -982,7 +982,7 @@ export default function DeveloperGuidePage() {
                         `https://github.com/gitleaks/gitleaks/releases/tag/v${facts.toolVersions.gitleaks}`,
                       ),
                       c,
-                      a: src(".pre-commit-config.yaml#L127-L139"),
+                      a: src(".pre-commit-config.yaml#L93-L139"),
                     }}
                   >
                     {
@@ -996,7 +996,7 @@ export default function DeveloperGuidePage() {
                     tags={{
                       b: extBold("https://github.com/lycheeverse/lychee"),
                       c,
-                      a: src(".pre-commit-config.yaml#L163-L176"),
+                      a: src(".pre-commit-config.yaml#L129-L176"),
                     }}
                   >
                     {
@@ -2916,7 +2916,7 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                     tags={{
                       c,
                       p: srcCode("ui/src/content/published-docs.json"),
-                      k: src(".pre-commit-config.yaml#L226-L231"),
+                      k: src(".pre-commit-config.yaml#L192-L231"),
                     }}
                   >
                     {
@@ -3371,7 +3371,7 @@ gh workflow run aca-schedule.yml -f action=stop`}</pre>
                   tags={{
                     b,
                     v: src(".pre-commit-config.yaml#L83-L92"),
-                    n: src(".pre-commit-config.yaml#L281-L292"),
+                    n: src(".pre-commit-config.yaml#L247-L292"),
                     p: src(".pre-commit-config.yaml#L94-L108"),
                     q: src(".pre-commit-config.yaml#L110-L125"),
                   }}

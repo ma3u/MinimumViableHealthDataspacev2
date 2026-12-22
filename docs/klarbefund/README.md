@@ -22,8 +22,8 @@ these are their sources.
 | [Deutsche Leitlinien](leitlinien-zusammenfassung.md)        | anyone reading values  | In German: what six German guidelines say about the values Klarbefund shows, where they disagree, and how old their evidence is |
 | [Threat model](../security/threat-model-klarbefund.md)      | a security reviewer    | STRIDE analysis of the app; each mitigation names the code or test that shows it                                                |
 
-The source is in [`clients/ios/`](../../clients/ios/), with its own
-[README](../../clients/ios/README.md) as the command card. The beta is joined
+The source is in [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios), with its own
+[README](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md) as the command card. The beta is joined
 by the [public TestFlight link](https://testflight.apple.com/join/ssADSXX6)
 on an iPhone with iOS 26 or later. The app and Klarbefund for Mac are
 explained in one page at [klarbefund.mabu.red](https://klarbefund.mabu.red/).
