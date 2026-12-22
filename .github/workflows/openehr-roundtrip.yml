@@ -1,0 +1,106 @@
+name: openEHR round trip
+
+# The FHIR -> openEHR -> FHIR round trip of #1386 (A2, ADR-116), run against
+# the real overlay: EHRbase and openFHIR from docker-compose.openehr.yml,
+# pinned by digest. scripts/openehr/roundtrip.py sends every EEHRxF document
+# through openFHIR into EHRbase and back, and writes
+#   - the stored compositions      scripts/openehr/compositions/
+#   - the field-by-field report    scripts/openehr/report/roundtrip.{json,md}
+#   - what openFHIR makes of them  scripts/eehrxf/samples/openehr/
+# The last is the `openehr` source that eehrxf-validation.yml validates
+# against the HL7 Europe profiles (A5). Until now those files were made on a
+# laptop and committed; this job makes them again on every change that can
+# move them, and fails when they differ from what is committed. So a change
+# to a template, a FHIRconnect mapping, a document or the overlay cannot
+# change what /eehrxf claims for the openEHR source without the claim
+# changing in the same pull request, and that change then runs the EEHRxF
+# validation.
+#
+# Fails visibly (ADR-079): no continue-on-error. Eos and the OMOP database
+# are not started here (path 2 needs the vocabulary subset from
+# api.ohdsi.org, #1386 A9).
+#
+# Fixing a failure: start the overlay, run the round trip, commit what changed.
+#   docker compose -f docker-compose.openehr.yml up -d --wait ehrbase openfhir
+#   python3 scripts/openehr/roundtrip.py
+
+on:
+  pull_request:
+    paths:
+      - "scripts/openehr/roundtrip.py"
+      - "scripts/openehr/compositions/**"
+      - "scripts/openehr/report/roundtrip.*"
+      # roundtrip.py reads the documents and imports the EEHRxF tooling.
+      - "scripts/eehrxf/**"
+      - "scripts/load_fhir_neo4j.py"
+      - "scripts/generate-synthea.sh"
+      - "services/openehr/**"
+      - "docker-compose.openehr.yml"
+      - ".github/workflows/openehr-roundtrip.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "scripts/openehr/roundtrip.py"
+      - "scripts/openehr/compositions/**"
+      - "scripts/openehr/report/roundtrip.*"
+      # roundtrip.py reads the documents and imports the EEHRxF tooling.
+      - "scripts/eehrxf/**"
+      - "scripts/load_fhir_neo4j.py"
+      - "scripts/generate-synthea.sh"
+      - "services/openehr/**"
+      - "docker-compose.openehr.yml"
+      - ".github/workflows/openehr-roundtrip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openehr-roundtrip-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  roundtrip:
+    name: Round trip through EHRbase and openFHIR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Start EHRbase and openFHIR
+        run: docker compose -f docker-compose.openehr.yml up -d --wait --wait-timeout 600 ehrbase openfhir
+
+      - name: Round trip
+        run: python3 scripts/openehr/roundtrip.py
+
+      - name: The committed files are what the round trip makes
+        run: |
+          set -euo pipefail
+          outputs=(scripts/openehr/compositions scripts/openehr/report/roundtrip.json
+                   scripts/openehr/report/roundtrip.md scripts/eehrxf/samples/openehr)
+          changed="$(git status --porcelain -- "${outputs[@]}")"
+          if [ -n "$changed" ]; then
+            echo "::error title=openEHR round trip::the committed files differ from a fresh round trip; run it locally and commit them (see the top of this workflow)"
+            echo "$changed"
+            git --no-pager diff --stat -- "${outputs[@]}"
+            git --no-pager diff -- scripts/openehr/report/roundtrip.md | head -200
+            exit 1
+          fi
+          echo "The round trip reproduces the committed compositions, report and FHIR."
+
+      - name: Overlay logs
+        if: failure()
+        run: docker compose -f docker-compose.openehr.yml logs --no-color --tail 200 ehrbase openfhir
+
+      - name: Keep the round trip's output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: openehr-roundtrip
+          path: |
+            scripts/openehr/report/roundtrip.*
+            scripts/eehrxf/samples/openehr/
+          retention-days: 14

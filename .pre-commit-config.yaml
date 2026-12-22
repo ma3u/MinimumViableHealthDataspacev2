@@ -242,7 +242,7 @@ repos:
       - id: workflow-paths
         name: Workflows re-run when what they run changes
         language: system
-        entry: python3 scripts/check-workflow-paths.py .github/workflows/bruno-smoke.yml .github/workflows/catalog-crawler.yml .github/workflows/security-scan.yml
+        entry: python3 scripts/check-workflow-paths.py .github/workflows/bruno-smoke.yml .github/workflows/catalog-crawler.yml .github/workflows/security-scan.yml .github/workflows/openehr-roundtrip.yml
         files: ^(\.github/workflows/.*\.ya?ml|scripts/.*|jad/.*|ui/scripts/.*)$
         pass_filenames: false
         stages: [pre-commit]
