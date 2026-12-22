@@ -51,6 +51,9 @@
 (app) {
 	import hybrid
 	reverse_proxy https://{args[0]}.{$ACA_DOMAIN} {
+		# For an HTTPS upstream Caddy puts the upstream's name in Host. The apps
+		# need the public one: Grafana sends any other name back to it, forever.
+		header_up Host {host}
 		transport http {
 			tls_server_name {args[0]}.{$ACA_DOMAIN}
 			versions 1.1 2
