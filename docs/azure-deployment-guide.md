@@ -299,6 +299,9 @@ rehearsal. On the hub they are what the live apps carry beyond 4.2:
 - The push data plane with Event Hubs as its Kafka broker: `create-dataplane-database.sh`,
   then `23-dataplane.sh` (ADR-095, ADR-096).
 - The graph's nightly dump and its restore: `24-neo4j-backup.sh` (ADR-107).
+- Our own TLS proxy in front of the public names, for ML-KEM and P-384:
+  `25-tls-proxy.sh`, run by the workflow `tls-proxy.yml` (ADR-115,
+  [runbook](knowledge/runbooks/tls-proxy.md)). Not deployed yet.
 - The FHIR validator behind the proxy's `$validate`: `22-matchbox.sh`, run
   by the workflow `matchbox.yml` (ADR-097), once `deploy-azure.yml` has
   pushed `mvhd-matchbox:<tree hash>`.

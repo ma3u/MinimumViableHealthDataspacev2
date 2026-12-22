@@ -119,6 +119,10 @@ DOCS = [
      "EDC 1.0.0 on Azure under the whole k6 suite, run from inside the cluster on 2026-12-21: each run's "
      "numbers against October and November, where it stops scaling (negotiation at 0.71 agreements a "
      "second, the control plane's CPU, Neo4j from about 100 users), and the control plane at 1 vCPU."),
+    ("developer", "post-quantum-cryptography", "docs/developer/post-quantum-cryptography.md",
+     "What the warning of 2 December 2026 about today's cryptography means for the hub: which algorithms new "
+     "code may use and which not, which versions have ML-KEM, how our own TLS proxy in front of the hub "
+     "works, how to test it and how to check a connection."),
     ("developer", "secure-processing-environment", "docs/developer/secure-processing-environment.md",
      "How the hub builds the secure processing environment of Art. 73 from confidential containers: "
      "the two SPE workspaces on ACI with AMD SEV-SNP, the Trustee the access body runs, how a "
