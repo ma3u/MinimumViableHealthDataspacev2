@@ -229,10 +229,38 @@ class ObservationFidelity(unittest.TestCase):
         self.assertEqual([r["code"] for r in data["loinc_rows"]], ["8480-6"])
         self.assertEqual([r["code"] for r in data["obs_snomed_rows"]], ["271649006"])
 
+    def test_a_coded_result_keeps_its_code_and_has_no_number(self):
+        """#1432: a valueCodeableConcept was dropped, and the OMOP transform
+        wrote 0.0 for it. SNOMED first, as Synthea codes urine colour."""
+        row = self.parse({
+            "resourceType": "Observation", "id": "urine-colour",
+            "category": [{"coding": [{"code": "laboratory"}]}],
+            "code": {"coding": [{"system": "http://loinc.org", "code": "5778-6"}]},
+            "valueCodeableConcept": {"coding": [
+                {"system": "urn:oid:1.2.3", "code": "BR"},
+                {"system": "http://snomed.info/sct", "code": "371254008",
+                 "display": "Brown color (qualifier value)"},
+            ], "text": "Brown"},
+        })["observations"][0]
+        self.assertIsNone(row["value"])
+        self.assertEqual(
+            (row["valueCode"], row["valueCodeSystem"], row["valueDisplay"]),
+            ("371254008", "http://snomed.info/sct", "Brown color (qualifier value)"),
+        )
+
+    def test_a_numeric_result_has_no_coded_value(self):
+        row = self.parse({
+            "resourceType": "Observation", "id": "hb2",
+            "code": {"coding": [{"system": "http://loinc.org", "code": "718-7"}]},
+            "valueQuantity": {"value": 13.9, "unit": "g/dL"},
+        })["observations"][0]
+        self.assertEqual((row["valueCode"], row["valueDisplay"]), (None, None))
+
     def test_the_upsert_writes_what_the_parser_keeps(self):
         cypher = self.loader.UPSERT_OBSERVATIONS
         for prop in ("valueQuantity", "ucumCode", "codingCodes", "componentCodes",
-                     "componentValues", "componentUcumCodes", "componentAbsentCodes"):
+                     "componentValues", "componentUcumCodes", "componentAbsentCodes",
+                     "valueCode", "valueCodeSystem", "valueDisplay"):
             self.assertIn(f"o.{prop}", cypher)
 
 

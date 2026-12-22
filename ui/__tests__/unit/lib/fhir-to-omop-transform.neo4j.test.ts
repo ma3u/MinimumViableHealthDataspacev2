@@ -104,6 +104,29 @@ MERGE (bpo:Observation {id: 'it-omop-bp-panel'})
                 bpo.componentAbsentCodes = []
 MERGE (bpp)-[:HAS_OBSERVATION]->(bpo)
 
+MERGE (cp:Patient {id: 'it-omop-coded'})
+  ON CREATE SET cp.name = 'Testperson Coded', cp.gender = 'female',
+                cp.birthDate = '1982-02-02'
+MERGE (cobs:Observation {id: 'it-omop-coded-colour'})
+  ON CREATE SET cobs.code = '5778-6', cobs.display = 'Color of Urine',
+                cobs.category = 'laboratory', cobs.dateTime = '2024-06-07T09:00:00Z',
+                cobs.valueCode = '371254008', cobs.valueCodeSystem = 'http://snomed.info/sct',
+                cobs.valueDisplay = 'Brown color (qualifier value)'
+MERGE (cp)-[:HAS_OBSERVATION]->(cobs)
+MERGE (nobs:Observation {id: 'it-omop-coded-none'})
+  ON CREATE SET nobs.code = '2339-0', nobs.display = 'Glucose',
+                nobs.category = 'laboratory', nobs.dateTime = '2024-06-07T09:00:00Z'
+MERGE (cp)-[:HAS_OBSERVATION]->(nobs)
+MERGE (oldobs:Observation {id: 'it-omop-coded-written-before'})
+  ON CREATE SET oldobs.code = '5767-9', oldobs.display = 'Appearance of Urine',
+                oldobs.category = 'laboratory', oldobs.dateTime = '2024-06-07T09:00:00Z',
+                oldobs.valueCode = '7766007'
+MERGE (cp)-[:HAS_OBSERVATION]->(oldobs)
+MERGE (oldm:OMOPMeasurement {measurementId: -990101})
+  ON CREATE SET oldm.name = 'Appearance of Urine', oldm.valueAsNumber = 0.0,
+                oldm.measurementSourceValue = '5767-9'
+MERGE (oldobs)-[:MAPPED_TO]->(oldm)
+
 MERGE (out:Patient:OptedOut {resourceId: 'it-omop-optedout'})
   ON CREATE SET out.name = 'Testperson Opted Out', out.gender = 'male',
                 out.birthDate = date('1965-04-12')
@@ -321,6 +344,34 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
         value: 131,
         unit: "mm[Hg]",
         measured: "2024-05-06",
+      },
+    ]);
+  });
+
+  it("keeps a coded result's code and writes no 0.0 for a result without a number (#1432)", async () => {
+    const rows = (
+      await tx.run(
+        `MATCH (o:Observation)-[:MAPPED_TO]->(m:OMOPMeasurement)
+         WHERE o.id STARTS WITH 'it-omop-coded-'
+         RETURN o.id AS obs, m.valueAsNumber AS number,
+                m.valueAsConceptId AS concept, m.valueSourceValue AS source
+         ORDER BY obs`,
+      )
+    ).records.map((r) => r.toObject());
+    expect(rows).toEqual([
+      {
+        obs: "it-omop-coded-colour",
+        number: null,
+        concept: 0,
+        source: "371254008",
+      },
+      { obs: "it-omop-coded-none", number: null, concept: null, source: null },
+      // Written as 0.0 before the code was kept, corrected without a new row.
+      {
+        obs: "it-omop-coded-written-before",
+        number: null,
+        concept: 0,
+        source: "7766007",
       },
     ]);
   });

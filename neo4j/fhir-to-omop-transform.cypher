@@ -281,31 +281,50 @@ WHERE NOT EXISTS { MATCH (o)-[:MAPPED_TO]->(x:OMOPMeasurement) WHERE x.omopPath 
   // component, in 4b (#1218).
   AND (size(coalesce(o.componentCodes, [])) = 0
        OR coalesce(o.value, o.valueQuantity) IS NOT NULL)
+// A coded result (urine colour, smoking status: valueCodeableConcept) has no
+// number. It was written as valueAsNumber 0.0 and its code was lost (#1432,
+// scripts/fhir-omop/README.md). Its code is now value_source_value and its
+// value_as_concept_id 0, "no standard concept", as measurementConceptId is
+// until a vocabulary maps it; value_as_number stays empty, as it does for an
+// Observation with no value at all.
 WITH o, op, p:OptedOut AS optedOut, toString(coalesce(o.fhirId, o.id, o.resourceId)) AS key,
      left(toString(coalesce(o.dateTime, o.effectiveDate, o.date)), 10) AS day,
-     toFloat(coalesce(o.value, o.valueQuantity, '0')) AS value,
-     coalesce(o.unit, o.valueUnit, '') AS unit
+     toFloat(coalesce(o.value, o.valueQuantity)) AS value,
+     coalesce(o.unit, o.valueUnit, '') AS unit,
+     o.valueCode AS valueCode
 WHERE key IS NOT NULL
-WITH o, op, optedOut, key, day, value, unit,
+WITH o, op, optedOut, key, day, value, unit, valueCode,
+     CASE WHEN valueCode IS NULL THEN null ELSE 0 END AS valueConcept,
      reduce(n = 0, h IN split(left(apoc.util.md5(['Observation/' + key]), 13), '') |
        n * 16 + size(split('0123456789abcdef', h)[0])) AS cdmId
 MERGE (om:OMOPMeasurement {measurementId: cdmId})
   ON CREATE SET om.name                   = coalesce(o.display, o.name, key),
-                  om.measurementDate        = coalesce(day, ''),
-                  om.measurementSourceValue = o.code,
-                  om.valueAsNumber          = value,
-                  om.unit                   = unit,
-                  om.measurementConceptId   = 0,
-                  om.personId               = op.personId
-  ON MATCH SET  om.measurementDate        = coalesce(day, ''),
-                  om.measurementSourceValue = o.code,
-                  om.valueAsNumber          = value,
-                  om.unit                   = unit,
-                  om.personId               = op.personId
+                  om.measurementConceptId   = 0
+SET om.measurementDate        = coalesce(day, ''),
+    om.measurementSourceValue = o.code,
+    om.valueAsNumber          = value,
+    om.valueAsConceptId       = valueConcept,
+    om.valueSourceValue       = valueCode,
+    om.unit                   = unit,
+    om.personId               = op.personId
 MERGE (o)-[:MAPPED_TO]->(om)
 MERGE (op)-[:HAS_MEASUREMENT]->(om)
 FOREACH (_o IN CASE WHEN optedOut THEN [1] ELSE [] END | SET om:OptedOut)
 RETURN count(om) AS omop_measurements_mapped;
+
+// Rows written before the coded value was kept: step 4 skips an Observation
+// it has mapped, so a row that holds 0.0 for a result with no number is
+// corrected here, and gets the code once the loader has stored it.
+MATCH (o:Observation)-[:MAPPED_TO]->(om:OMOPMeasurement)
+WHERE om.omopPath IS NULL
+  AND size(coalesce(o.componentCodes, [])) = 0
+  AND coalesce(o.value, o.valueQuantity) IS NULL
+  AND (om.valueAsNumber IS NOT NULL
+       OR coalesce(om.valueSourceValue, '') <> coalesce(o.valueCode, ''))
+SET om.valueAsNumber    = null,
+    om.valueAsConceptId = CASE WHEN o.valueCode IS NULL THEN null ELSE 0 END,
+    om.valueSourceValue = o.valueCode
+RETURN count(om) AS omop_measurements_without_a_number_corrected;
 
 // Link OMOPMeasurement → LoincCode (vocabulary bridge)
 MATCH (o:Observation)-[:CODED_BY]->(lc:LoincCode)

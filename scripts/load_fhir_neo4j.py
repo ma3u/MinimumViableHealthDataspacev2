@@ -117,6 +117,9 @@ SET o.resourceId = row.id,
     o.valueQuantity = row.value,
     o.unit     = row.unit,
     o.ucumCode = row.ucumCode,
+    o.valueCode       = row.valueCode,
+    o.valueCodeSystem = row.valueCodeSystem,
+    o.valueDisplay    = row.valueDisplay,
     o.category = row.category,
     o.codingSystems  = row.codingSystems,
     o.codingCodes    = row.codingCodes,
@@ -413,6 +416,24 @@ def _codings(concept):
     return sorted(codings, key=lambda c: "loinc" not in (c.get("system") or "").lower())
 
 
+def _coded_value(r):
+    """(code, system, display) of an Observation's valueCodeableConcept.
+
+    A coded result (urine colour, smoking status) has no number; the loader
+    kept nothing of it, and the OMOP transform wrote 0.0 for it (#1432,
+    scripts/fhir-omop/README.md). SNOMED first, then the first coding with a
+    code; the text alone when there is no coding."""
+    concept = r.get("valueCodeableConcept") or {}
+    codings = sorted(
+        (c for c in concept.get("coding", []) if c.get("code")),
+        key=lambda c: "snomed" not in (c.get("system") or "").lower(),
+    )
+    if codings:
+        c = codings[0]
+        return c["code"], c.get("system") or None, c.get("display") or concept.get("text") or None
+    return None, None, concept.get("text") or None
+
+
 def _components(r):
     """An Observation's components as aligned lists (#1218).
 
@@ -545,6 +566,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
             display = primary.get("display", text) if codings else ""
             system = primary.get("system", "")
             value, unit, ucum = _quantity(r.get("valueQuantity"))
+            value_code, value_system, value_display = _coded_value(r)
             cat_codings = (r.get("category") or [{}])[0].get("coding", [])
             cat = cat_codings[0].get("code", "") if cat_codings else ""
             row = {
@@ -552,6 +574,8 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 "dateTime": r.get("effectiveDateTime", ""),
                 "code": code, "display": display, "system": system,
                 "value": value, "unit": unit or None, "ucumCode": ucum or None,
+                "valueCode": value_code, "valueCodeSystem": value_system,
+                "valueDisplay": value_display,
                 "category": cat, "patientId": patient_id,
                 "codingSystems": [c.get("system", "") for c in codings],
                 "codingCodes": [c["code"] for c in codings],
