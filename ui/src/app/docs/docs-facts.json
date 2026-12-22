@@ -1618,6 +1618,12 @@
       "file": "ADR-118-the-eu-quality-score-comes-from-dg-santes-own-evaluator.md",
       "title": "The metadata quality score is the one the EU Dataset Catalogue computes, from DG SANTE's own evaluator",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-120",
+      "file": "ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md",
+      "title": "The control plane on Azure gets a whole core and two NATS workers per subscriber",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {
