@@ -2,7 +2,7 @@
   {
     "document": "P1-lab-report.json",
     "template": "KDS_Laborbericht",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::P1",
     "as_received": "committed",
     "per_type": {
@@ -589,7 +589,7 @@
   {
     "document": "P1-patient-summary-own-copy.json",
     "template": "EPS Patient Summary",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::9fcadfa3-8101-830a-b36f-0c0f274143d4",
     "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
     "adapted": [
@@ -1181,7 +1181,7 @@
   {
     "document": "P1-patient-summary.json",
     "template": "EPS Patient Summary",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::P1",
     "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
     "adapted": [
@@ -1780,7 +1780,7 @@
   {
     "document": "P2-lab-report.json",
     "template": "KDS_Laborbericht",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::P2",
     "as_received": "committed",
     "per_type": {
@@ -2367,7 +2367,7 @@
   {
     "document": "P2-patient-summary.json",
     "template": "EPS Patient Summary",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::P2",
     "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
     "adapted": [
@@ -2812,7 +2812,7 @@
   {
     "document": "fhir-pat-1002-patient-summary.json",
     "template": "EPS Patient Summary",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::fhir-pat-1002",
     "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
     "adapted": [
@@ -3387,7 +3387,7 @@
   {
     "document": "patient-2000-patient-summary.json",
     "template": "EPS Patient Summary",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::patient-2000",
     "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1\"}'",
     "adapted": [
@@ -3877,7 +3877,7 @@
   {
     "document": "sandbox-klarbefund-lab-report.json",
     "template": "KDS_Laborbericht",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::sandbox-demo",
     "as_received": "committed",
     "per_type": {
@@ -4516,7 +4516,7 @@
   {
     "document": "sandbox-patient-summary-with-allergy.json",
     "template": "EPS Patient Summary",
-    "template_in_ehrbase": "present",
+    "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::sandbox-demo",
     "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Problems\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures\\''",
     "adapted": [
