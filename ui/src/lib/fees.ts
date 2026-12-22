@@ -47,6 +47,20 @@ export const CATEGORY_REDUCTION: Record<ApplicantCategory, number> = {
   COMMERCIAL: 0,
 };
 
+/**
+ * The assessment fee the access body announces before it assesses an
+ * application (HealthData@EU Release 9): its own assessment work, with the
+ * Art. 62(3) reduction for the applicant's category. Datasets, the SPE and
+ * the holder's work come later, with the permit.
+ */
+export function assessmentFeeEur(applicantCategory?: string | null): number {
+  const reduction =
+    applicantCategory && applicantCategory in CATEGORY_REDUCTION
+      ? CATEGORY_REDUCTION[applicantCategory as ApplicantCategory]
+      : 0;
+  return Math.round(BODY_FEES.assessment * (1 - reduction));
+}
+
 export interface FeeEstimate {
   category: ApplicantCategory;
   categoryLabel: string;

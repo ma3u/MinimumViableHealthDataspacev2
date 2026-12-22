@@ -20,6 +20,23 @@ export function DecisionClock({ row }: { row: MatrixRow }) {
   if (!row.hasApplication) {
     return <span className="text-(--text-secondary)">—</span>;
   }
+  if (isUndecided(row) && row.clockState === "paused" && row.noResponse) {
+    return (
+      <span
+        className="text-(--danger-text)"
+        title={t(
+          "The applicant did not complete the application by {date}. This is recorded as no response, not as a withdrawal (HealthData@EU Release 9); the application stays open and the access body can still decide.",
+          { date: shortDate(row.completeBy) },
+        )}
+      >
+        {row.noResponseAt
+          ? t("no response, recorded {date}", {
+              date: shortDate(row.noResponseAt),
+            })
+          : t("no response by {date}", { date: shortDate(row.completeBy) })}
+      </span>
+    );
+  }
   if (isUndecided(row) && row.clockState === "paused") {
     return (
       <span
