@@ -93,5 +93,8 @@
   "The EU catalogue would not accept this record yet. Missing:": "De EU-catalogus zou dit record nog niet aanvaarden. Ontbreekt:",
   "What would raise the score most ({shown} of {total}):": "Wat de score het meest zou verhogen ({shown} van {total}):",
   "Scored by DG SANTE's hdeu-mqa-evaluator with": "Beoordeeld door de hdeu-mqa-evaluator van DG SANTE volgens",
-  "methodology {version}": "methodologie {version}"
+  "methodology {version}": "methodologie {version}",
+  "Variable": "Variabele",
+  "e.g. measurement.value_as_number": "bijv. measurement.value_as_number",
+  "{n} variables in the catalogue: a table, a column or table.column": "{n} variabelen in de catalogus: een tabel, een kolom of tabel.kolom"
 }

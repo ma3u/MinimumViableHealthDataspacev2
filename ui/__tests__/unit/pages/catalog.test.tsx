@@ -177,6 +177,57 @@ describe("CatalogPage", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("filters datasets by a variable they offer (#1480 step 3)", async () => {
+    const fhir = {
+      ...sampleDataset,
+      variables: [{ name: "Observation", columns: ["code", "value"] }],
+    };
+    const omop = {
+      ...secondDataset,
+      variables: [
+        {
+          name: "measurement",
+          columns: ["value_as_number", "unit_source_value"],
+        },
+      ],
+    };
+    mockFetchApi.mockReturnValue(mockResponse([fhir, omop]));
+    const user = userEvent.setup();
+    render(<CatalogPage />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Synthetic FHIR Patient Cohort"),
+      ).toBeInTheDocument();
+    });
+    const filter = screen.getByTestId("variable-filter");
+    // The list offers every variable of the catalogue as table.column.
+    const options = [
+      ...document.querySelectorAll("#catalog-variable-options option"),
+    ].map((o) => o.getAttribute("value"));
+    expect(options).toEqual([
+      "Observation.code",
+      "Observation.value",
+      "measurement.unit_source_value",
+      "measurement.value_as_number",
+    ]);
+
+    await user.type(filter, "value_as_number");
+    expect(screen.getByText("OMOP CDM Condition Data")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Synthetic FHIR Patient Cohort"),
+    ).not.toBeInTheDocument();
+
+    await user.clear(filter);
+    await user.type(filter, "observation.");
+    expect(
+      screen.getByText("Synthetic FHIR Patient Cohort"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("OMOP CDM Condition Data"),
+    ).not.toBeInTheDocument();
+  });
+
   it("filters datasets by theme", async () => {
     mockFetchApi.mockReturnValue(mockResponse([sampleDataset, secondDataset]));
     const user = userEvent.setup();

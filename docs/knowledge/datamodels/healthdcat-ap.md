@@ -123,3 +123,14 @@ the editor show the score, the rating and the improvements worth most points.
 The evaluator runs with `docker-compose.mqa.yml`, built from a pinned upstream
 commit. Without it the routes answer `available: false`. The live hub has none until
 `hdeu-mqa` carries a licence. Scores are not final, because the hub tests no URLs.
+
+Variables (#1480 step 3): `healthdcatap:hasVariables` is a CSVW table group per
+dataset (`(:HealthDataset)-[:HAS_VARIABLES]->(:VariablesTableGroup)-[:HAS_TABLE]->(:VariablesTable)-[:HAS_COLUMN]->(:VariablesColumn)`).
+`register-healthdcat-ap-r9.cypher` links every structured dataset without its
+own group to the tables of its standard, OMOP CDM 5.4 or FHIR R4; the OMOP IG
+extract has its own five tables. The catalogue and `/data/discover` filter by
+variable (`?variable=`, a table, a column or `table.column`,
+`ui/src/lib/catalog-variables.ts`). EDC assets declare no variables, so
+discover shows only datasets once a variable is set. `HDCAT-2.7` in
+`scripts/run-ehds-tests.sh` fails when an OMOP-backed dataset lists no OMOP
+`person` columns.
