@@ -437,6 +437,47 @@ Causes 1, 2 and 3 are in the mapping engine or the FHIRconnect mappings and
 belong upstream; 4 and 5 need an EPS template with a medication section and
 an EEHRxF lab mapping set, the gaps A2 already named.
 
+## What A6 found
+
+**The CDR's dataset is described in HealthDCAT-AP Release 9 and passes the
+official SHACL** ([`dataset.md`](../../scripts/openehr/report/dataset.md),
+the served JSON-LD in [`dataset.jsonld`](../../scripts/openehr/report/dataset.jsonld)).
+[`register-openehr-dataset-hdcatap.cypher`](../../neo4j/register-openehr-dataset-hdcatap.cypher)
+describes what path 1 imports as `dataset:alphaklinik-openehr-cdr`, held by
+AlphaKlinik Berlin. `path1.py load` runs it after every import, then
+[`register-healthdcat-ap-r9.cypher`](../../neo4j/register-healthdcat-ap-r9.cypher),
+so the description follows the records. `scripts/openehr/dataset.py check`
+serves it through a real neo4j-proxy (`GET /catalog/datasets`) on a graph
+with the CDR's people, one of them opted out, and runs
+[`validate.py`](../../scripts/healthdcat-ap/validate.py) on the answer: DCAT-AP
+3.0.1 and Release 9 for non-public data both conform, 0 violations. The one
+warning (a publisher that is not an EU-managed concept) is the same for every
+dataset of the hub.
+
+1. **`dct:conformsTo` names three standards.** The data is openEHR at the
+   source, FHIR R4 in the graph and OMOP CDM 5.4 after the transform. The EU
+   standard vocabulary has a term for each (`OPENEHR`, `FHIR`, `OMOP-CDM`);
+   the serialiser
+   ([`healthdcat-ap.ts`](../../services/neo4j-proxy/src/healthdcat-ap.ts))
+   knew only the last two. It now maps openEHR, and a dataset with
+   `conformsToStandards` gets each of them once. `conformsTo` stays the one
+   string the rest of the hub reads.
+2. **The templates go on the distribution, not the dataset.** Release 9
+   restricts a dataset's `dct:conformsTo` to the EU vocabulary; DCAT-AP puts
+   a schema or profile on the distribution, as the German profiles already
+   are (#1261). The CDR's distribution is `CONFORMS_TO` each
+   `OpenEhrTemplate`, whose `canonical` is the `.opt` file in this folder.
+   The issue asked for Release 8; the hub moved to Release 9 with
+   [ADR-117](../../docs/ADRs/ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md).
+3. **Its people are those with a record from openEHR.** Release 9's derived
+   properties (people, ages, period, codes) come from them, without anyone
+   who opted out (ADR-062): 5 described of the 6, `patient-2000` left out.
+4. **A person without a birth date made the youngest age 200.** The derived
+   ages started from 200 and took the lowest; a person path 1 imported
+   before any demographics has no birth date. Release 9's step 6c now counts
+   only people with one, and keeps the stated ages when none has. On the
+   hub's seed every Patient has a birth date, so nothing changes there.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes

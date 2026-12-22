@@ -1,0 +1,497 @@
+{
+  "@context": {
+    "adms": "http://www.w3.org/ns/adms#",
+    "csvw": "http://www.w3.org/ns/csvw#",
+    "cv": "http://data.europa.eu/m8g/",
+    "dcat": "http://www.w3.org/ns/dcat#",
+    "dcatap": "http://data.europa.eu/r5r/",
+    "dct": "http://purl.org/dc/terms/",
+    "dpv": "https://w3id.org/dpv#",
+    "dqv": "http://www.w3.org/ns/dqv#",
+    "eli": "http://data.europa.eu/eli/ontology#",
+    "foaf": "http://xmlns.com/foaf/0.1/",
+    "geodcatap": "http://data.europa.eu/930/",
+    "healthdcatap": "https://data.health.europa.eu/healthdcat-ap/ns/health/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "vcard": "http://www.w3.org/2006/vcard/ns#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@id": "https://ehds.mabu.red/catalog",
+  "@type": "dcat:Catalog",
+  "dct:title": [
+    {
+      "@value": "EHDS integration hub, HealthDCAT-AP catalogue",
+      "@language": "en"
+    },
+    {
+      "@value": "EHDS-Integrationshub, HealthDCAT-AP-Katalog",
+      "@language": "de"
+    }
+  ],
+  "dct:description": [
+    {
+      "@value": "Health datasets of the hub, described in HealthDCAT-AP Release 9. All are synthetic.",
+      "@language": "en"
+    },
+    {
+      "@value": "Gesundheitsdatensätze des Hubs, beschrieben in HealthDCAT-AP Release 9. Alle sind synthetisch.",
+      "@language": "de"
+    }
+  ],
+  "dcatap:applicableLegislation": {
+    "@id": "http://data.europa.eu/eli/reg/2025/327/oj",
+    "@type": "eli:LegalResource"
+  },
+  "dct:publisher": {
+    "@id": "https://ehds.mabu.red/agents/operator",
+    "@type": "foaf:Agent",
+    "foaf:name": "EHDS integration hub operator"
+  },
+  "dct:conformsTo": {
+    "@id": "https://data.health.europa.eu/healthdcat-ap/releases/release-9/"
+  },
+  "dcat:themeTaxonomy": {
+    "@id": "http://publications.europa.eu/resource/authority/data-theme"
+  },
+  "dcat:dataset": [
+    {
+      "@id": "https://ehds.mabu.red/catalog/datasets/dataset%3Aalphaklinik-openehr-cdr",
+      "@type": "dcat:Dataset",
+      "dct:identifier": "dataset:alphaklinik-openehr-cdr",
+      "dct:title": {
+        "@value": "AlphaKlinik Berlin openEHR records (synthetic)",
+        "@language": "en"
+      },
+      "dct:description": {
+        "@value": "Synthetic patient records that AlphaKlinik Berlin (fictional) keeps in an openEHR clinical data repository (EHRbase 2.40.0): European Patient Summaries and laboratory reports, in the openEHR templates named on the distribution. The hub reads them only through the openEHR REST API and AQL, maps them with openFHIR 3.0.8 to FHIR R4 and loads them into its graph, then transforms them into OMOP CDM 5.4.",
+        "@language": "en"
+      },
+      "dct:accessRights": {
+        "@id": "http://publications.europa.eu/resource/authority/access-right/NON_PUBLIC",
+        "@type": "dct:RightsStatement"
+      },
+      "dcatap:applicableLegislation": [
+        {
+          "@id": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "@type": "eli:LegalResource"
+        }
+      ],
+      "dct:type": {
+        "@id": "http://publications.europa.eu/resource/authority/dataset-type/SYNTHETIC_DATA",
+        "@type": "skos:Concept",
+        "skos:prefLabel": {
+          "@value": "Synthetic data",
+          "@language": "en"
+        }
+      },
+      "dcat:theme": {
+        "@id": "http://publications.europa.eu/resource/authority/data-theme/HEAL",
+        "@type": "skos:Concept",
+        "skos:prefLabel": {
+          "@value": "Health",
+          "@language": "en"
+        }
+      },
+      "dcat:keyword": [
+        {
+          "@value": "openEHR",
+          "@language": "en"
+        },
+        {
+          "@value": "EHRbase",
+          "@language": "en"
+        },
+        {
+          "@value": "European Patient Summary",
+          "@language": "en"
+        },
+        {
+          "@value": "laboratory report",
+          "@language": "en"
+        },
+        {
+          "@value": "synthetic data",
+          "@language": "en"
+        },
+        {
+          "@value": "EHDS secondary use",
+          "@language": "en"
+        }
+      ],
+      "dct:provenance": {
+        "@type": "dct:ProvenanceStatement",
+        "rdfs:label": "Synthetic data generated for the EHDS integration hub (Synthea, FHIR R4, transformed to OMOP CDM 5.4); it describes no real person."
+      },
+      "healthdcatap:healthCategory": [
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/healthcategories/EHRS",
+          "@type": "skos:Concept",
+          "skos:prefLabel": {
+            "@value": "Electronic health data from EHRs",
+            "@language": "en"
+          }
+        }
+      ],
+      "healthdcatap:healthTheme": [],
+      "dct:language": [
+        {
+          "@id": "http://publications.europa.eu/resource/authority/language/ENG",
+          "@type": "dct:LinguisticSystem"
+        }
+      ],
+      "dct:spatial": [
+        {
+          "@id": "http://publications.europa.eu/resource/authority/country/DEU",
+          "@type": "dct:Location",
+          "skos:prefLabel": {
+            "@value": "Germany",
+            "@language": "en"
+          }
+        }
+      ],
+      "dcat:landingPage": {
+        "@id": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aalphaklinik-openehr-cdr",
+        "@type": "foaf:Document"
+      },
+      "dpv:hasPurpose": [
+        {
+          "@id": "https://w3id.org/dpv#ScientificResearch",
+          "@type": "dpv:Purpose"
+        }
+      ],
+      "dpv:hasLegalBasis": {
+        "@id": "https://ehds.mabu.red/legal-basis/ehds-data-permit",
+        "@type": "dpv:LegalBasis",
+        "rdfs:label": "Data permit of a health data access body, Regulation (EU) 2025/327, Art. 68",
+        "dct:source": {
+          "@id": "http://data.europa.eu/eli/reg/2025/327/oj"
+        }
+      },
+      "healthdcatap:hasCodingSystem": [
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/SNOMED-CT",
+          "@type": "dct:Standard"
+        },
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/LOINC",
+          "@type": "dct:Standard"
+        },
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/ICD-10",
+          "@type": "dct:Standard"
+        },
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/coding-system/RXNORM",
+          "@type": "dct:Standard"
+        }
+      ],
+      "healthdcatap:hasStructuredData": {
+        "@value": "true",
+        "@type": "xsd:boolean"
+      },
+      "healthdcatap:numberOfRecords": {
+        "@value": "5",
+        "@type": "xsd:nonNegativeInteger"
+      },
+      "healthdcatap:numberOfUniqueIndividuals": {
+        "@value": "5",
+        "@type": "xsd:nonNegativeInteger"
+      },
+      "healthdcatap:minTypicalAge": {
+        "@value": "42",
+        "@type": "xsd:nonNegativeInteger"
+      },
+      "healthdcatap:maxTypicalAge": {
+        "@value": "68",
+        "@type": "xsd:nonNegativeInteger"
+      },
+      "dct:temporal": {
+        "@type": "dct:PeriodOfTime",
+        "dcat:startDate": {
+          "@value": "2009-02-27",
+          "@type": "xsd:date"
+        },
+        "dcat:endDate": {
+          "@value": "2023-09-12",
+          "@type": "xsd:date"
+        }
+      },
+      "healthdcatap:retentionPeriod": {
+        "@type": "dct:PeriodOfTime",
+        "dcat:startDate": {
+          "@value": "2009-02-27",
+          "@type": "xsd:date"
+        },
+        "dcat:endDate": {
+          "@value": "2033-09-12",
+          "@type": "xsd:date"
+        }
+      },
+      "healthdcatap:populationCoverage": {
+        "@value": "Synthetic patients of the hub whose records AlphaKlinik Berlin keeps in its openEHR CDR",
+        "@language": "en"
+      },
+      "healthdcatap:hasCodeValues": [
+        "SNOMED-CT:38341003",
+        "SNOMED-CT:195967001",
+        "SNOMED-CT:271825005",
+        "SNOMED-CT:40055000",
+        "SNOMED-CT:414916001",
+        "SNOMED-CT:44054006",
+        "SNOMED-CT:73595000"
+      ],
+      "dct:accrualPeriodicity": {
+        "@id": "http://publications.europa.eu/resource/authority/frequency/IRREG",
+        "@type": [
+          "skos:Concept",
+          "dct:Frequency"
+        ],
+        "skos:prefLabel": {
+          "@value": "irregular",
+          "@language": "en"
+        }
+      },
+      "dcat:temporalResolution": {
+        "@value": "P1D",
+        "@type": "xsd:duration"
+      },
+      "foaf:page": {
+        "@id": "https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/ehds",
+        "@type": "foaf:Document"
+      },
+      "dct:issued": "2026-12-22",
+      "dct:modified": "2026-12-22",
+      "dct:conformsTo": [
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/OPENEHR",
+          "@type": "dct:Standard"
+        },
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/FHIR",
+          "@type": "dct:Standard"
+        },
+        {
+          "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/OMOP-CDM",
+          "@type": "dct:Standard"
+        }
+      ],
+      "healthdcatap:analytics": {
+        "@type": "dcat:Distribution",
+        "dct:title": "Aggregate statistics of the hub's OMOP CDM data, which include this dataset",
+        "dcat:accessURL": {
+          "@id": "https://ehds.mabu.red/analytics"
+        },
+        "dcatap:applicableLegislation": {
+          "@id": "http://data.europa.eu/eli/reg/2025/327/oj",
+          "@type": "eli:LegalResource"
+        }
+      },
+      "healthdcatap:hasVariables": [
+        {
+          "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4",
+          "@type": "csvw:TableGroup",
+          "dct:title": "FHIR R4 resources of the dataset",
+          "csvw:table": [
+            {
+              "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3ACondition",
+              "@type": "csvw:Table",
+              "dct:title": "Condition",
+              "csvw:column": [
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3ACondition#code",
+                  "@type": "csvw:Column",
+                  "csvw:name": "code",
+                  "csvw:title": "Diagnosis code",
+                  "dct:description": "SNOMED CT or ICD-10 code of the condition",
+                  "csvw:datatype": "string"
+                },
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3ACondition#onsetDateTime",
+                  "@type": "csvw:Column",
+                  "csvw:name": "onsetDateTime",
+                  "csvw:title": "Onset",
+                  "dct:description": "When the condition began",
+                  "csvw:datatype": "dateTime"
+                }
+              ]
+            },
+            {
+              "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AMedicationRequest",
+              "@type": "csvw:Table",
+              "dct:title": "Medication request",
+              "csvw:column": [
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AMedicationRequest#authoredOn",
+                  "@type": "csvw:Column",
+                  "csvw:name": "authoredOn",
+                  "csvw:title": "Prescribed on",
+                  "dct:description": "When the medication was prescribed",
+                  "csvw:datatype": "date"
+                },
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AMedicationRequest#medicationCode",
+                  "@type": "csvw:Column",
+                  "csvw:name": "medicationCode",
+                  "csvw:title": "Medication code",
+                  "dct:description": "RxNorm code of the medication",
+                  "csvw:datatype": "string"
+                }
+              ]
+            },
+            {
+              "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AObservation",
+              "@type": "csvw:Table",
+              "dct:title": "Observation",
+              "csvw:column": [
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AObservation#code",
+                  "@type": "csvw:Column",
+                  "csvw:name": "code",
+                  "csvw:title": "LOINC code",
+                  "dct:description": "What was measured, as a LOINC code",
+                  "csvw:datatype": "string"
+                },
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AObservation#effectiveDateTime",
+                  "@type": "csvw:Column",
+                  "csvw:name": "effectiveDateTime",
+                  "csvw:title": "Date",
+                  "dct:description": "When the value was measured",
+                  "csvw:datatype": "dateTime"
+                },
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AObservation#unit",
+                  "@type": "csvw:Column",
+                  "csvw:name": "unit",
+                  "csvw:title": "Unit",
+                  "dct:description": "The UCUM unit of the value",
+                  "csvw:datatype": "string"
+                },
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3AObservation#value",
+                  "@type": "csvw:Column",
+                  "csvw:name": "value",
+                  "csvw:title": "Value",
+                  "dct:description": "The measured value",
+                  "csvw:datatype": "decimal"
+                }
+              ]
+            },
+            {
+              "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3APatient",
+              "@type": "csvw:Table",
+              "dct:title": "Patient",
+              "csvw:column": [
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3APatient#birthYear",
+                  "@type": "csvw:Column",
+                  "csvw:name": "birthYear",
+                  "csvw:title": "Year of birth",
+                  "dct:description": "Year of birth only, the date is withheld (Art. 66)",
+                  "csvw:datatype": "integer"
+                },
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3APatient#gender",
+                  "@type": "csvw:Column",
+                  "csvw:name": "gender",
+                  "csvw:title": "Administrative gender",
+                  "dct:description": "FHIR administrative gender",
+                  "csvw:datatype": "string"
+                },
+                {
+                  "@id": "https://ehds.mabu.red/catalog/variables/vars%3Afhir-r4%3APatient#id",
+                  "@type": "csvw:Column",
+                  "csvw:name": "id",
+                  "csvw:title": "Pseudonymous patient id",
+                  "dct:description": "Research pseudonym of the person; never a name",
+                  "csvw:datatype": "string"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "healthdcatap:hdab": {
+        "@id": "did:web:medreg.de:hdab",
+        "@type": "foaf:Agent",
+        "foaf:name": "MedReg DE",
+        "cv:contactPoint": {
+          "@id": "did:web:medreg.de:hdab#contact-point",
+          "@type": "cv:ContactPoint",
+          "cv:contactPage": {
+            "@id": "https://ehds.mabu.red/information"
+          }
+        }
+      },
+      "geodcatap:custodian": {
+        "@id": "did:web:alpha-klinik.de:participant",
+        "healthdcatap:trustedHealthDataHolder": false
+      },
+      "dct:publisher": {
+        "@id": "did:web:alpha-klinik.de:participant",
+        "@type": "foaf:Agent",
+        "foaf:name": "AlphaKlinik Berlin",
+        "cv:contactPoint": {
+          "@id": "did:web:alpha-klinik.de:participant#contact-point",
+          "@type": "cv:ContactPoint",
+          "cv:email": "data-access@alphaklinik-berlin.example"
+        }
+      },
+      "dcat:contactPoint": {
+        "@type": "vcard:Kind",
+        "vcard:fn": "AlphaKlinik Berlin data access desk",
+        "vcard:hasEmail": {
+          "@id": "mailto:data-access@alphaklinik-berlin.example"
+        }
+      },
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "dcat:accessURL": {
+            "@id": "https://ehds.mabu.red/data/discover?dataset=dataset%3Aalphaklinik-openehr-cdr"
+          },
+          "dcatap:applicableLegislation": [
+            {
+              "@id": "http://data.europa.eu/eli/reg/2025/327/oj",
+              "@type": "eli:LegalResource"
+            }
+          ],
+          "dcat:mediaType": {
+            "@id": "https://www.iana.org/assignments/media-types/application/json",
+            "@type": "dct:MediaType"
+          },
+          "dct:format": {
+            "@id": "http://publications.europa.eu/resource/authority/file-type/JSON",
+            "@type": "dct:MediaTypeOrExtent"
+          },
+          "dct:conformsTo": [
+            {
+              "@id": "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/OPENEHR",
+              "@type": "dct:Standard"
+            },
+            {
+              "@id": "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/openehr/templates/EPS%20Patient%20Summary.opt",
+              "@type": "dct:Standard"
+            },
+            {
+              "@id": "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/openehr/templates/KDS_Laborbericht.opt",
+              "@type": "dct:Standard"
+            }
+          ],
+          "dct:title": "openEHR compositions of the CDR (ITS-REST 1.1 and AQL)",
+          "dct:description": "Reached through the health data access body, under a data permit (Regulation (EU) 2025/327, Art. 68)",
+          "dcatap:availability": {
+            "@id": "http://publications.europa.eu/resource/authority/planned-availability/STABLE",
+            "@type": "skos:Concept",
+            "skos:prefLabel": {
+              "@value": "stable",
+              "@language": "en"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -450,6 +450,19 @@ def register_templates(session) -> None:
         session.run(statement).consume()
 
 
+DATASET_CYPHER = ROOT / "neo4j" / "register-openehr-dataset-hdcatap.cypher"
+RELEASE_9_CYPHER = ROOT / "neo4j" / "register-healthdcat-ap-r9.cypher"
+
+
+def register_dataset(session) -> None:
+    """The HealthDCAT-AP description of what path 1 imported (#1386 A6): the
+    dataset, then Release 9's mandatory and derived properties, which follow
+    the records, so after every import."""
+    for path in (DATASET_CYPHER, RELEASE_9_CYPHER):
+        for statement in statements(path.read_text(encoding="utf-8")):
+            session.run(statement).consume()
+
+
 def load(uri: str, user: str, password: str, before_read=None) -> list[dict]:
     """Path 1 for every composition. `before_read(composition)` runs before
     each composition is read from the CDR (access_log.py records the read on
@@ -465,6 +478,7 @@ def load(uri: str, user: str, password: str, before_read=None) -> list[dict]:
                 if before_read:
                     before_read(composition)
                 results.append(import_composition(session, loader, composition))
+            register_dataset(session)
     finally:
         driver.close()
     return results

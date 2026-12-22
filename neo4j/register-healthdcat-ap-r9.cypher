@@ -302,7 +302,9 @@ MATCH (d:HealthDataset)<-[:FROM_DATASET]-(p:Patient)
 WHERE NOT p:OptedOut
 WITH d, collect(p) AS people
 WITH d, people,
-     [p IN people | duration.between(date(substring(toString(p.birthDate), 0, 10)), date()).years] AS ages
+     // A person without a birth date has no age; counted as 200 they made
+     // the youngest age 200 (#1386 A6, people imported with no Patient data).
+     [p IN people WHERE p.birthDate IS NOT NULL | duration.between(date(substring(toString(p.birthDate), 0, 10)), date()).years] AS ages
 CALL {
   WITH people
   UNWIND people AS p
@@ -334,8 +336,10 @@ WITH d, people, ages, codes,
      CASE WHEN onsetLast IS NULL OR encounterLast > onsetLast THEN encounterLast ELSE onsetLast END AS last
 SET d.hdcatapNumberOfUniqueIndividuals = size(people),
     d.hdcatapNumberOfRecords = coalesce(d.hdcatapNumberOfRecords, size(people)),
-    d.hdcatapMinTypicalAge = reduce(lo = 200, a IN ages | CASE WHEN a < lo THEN a ELSE lo END),
-    d.hdcatapMaxTypicalAge = reduce(hi = 0, a IN ages | CASE WHEN a > hi THEN a ELSE hi END),
+    d.hdcatapMinTypicalAge = CASE WHEN size(ages) = 0 THEN d.hdcatapMinTypicalAge
+                                  ELSE reduce(lo = 200, a IN ages | CASE WHEN a < lo THEN a ELSE lo END) END,
+    d.hdcatapMaxTypicalAge = CASE WHEN size(ages) = 0 THEN d.hdcatapMaxTypicalAge
+                                  ELSE reduce(hi = 0, a IN ages | CASE WHEN a > hi THEN a ELSE hi END) END,
     d.dctTemporalStart = toString(first),
     d.dctTemporalEnd = toString(last),
     d.hdcatapCodeValues = codes,
