@@ -1,0 +1,12 @@
+# Override for the HealthData@EU starter kit's crossborder_gateway/docker-compose.yml
+# (docs/knowledge/runbooks/healthdata-eu-starter-kit-local.md): the Connected
+# Entity Dispatcher uses the image built beforehand, and the network a fixed
+# subnet because Docker's predefined pools are used up.
+services:
+  national-dispatcher-1:
+    image: hdeu-national-dispatcher:latest
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.231.20.0/24
