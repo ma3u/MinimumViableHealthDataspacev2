@@ -1639,7 +1639,7 @@
       "id": "ADR-121",
       "file": "ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md",
       "title": "The permit chooses what an SPE workspace receives",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

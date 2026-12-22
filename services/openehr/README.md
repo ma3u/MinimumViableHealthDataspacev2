@@ -618,7 +618,7 @@ checks pass and two runs write the same report.
 **The existing release path carries the openEHR source into the
 workspaces unchanged, and since
 [ADR-121](../../docs/ADRs/ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md)
-(proposed) the permit chooses the data**
+the permit chooses the data**
 ([`spe.md`](../../scripts/openehr/report/spe.md)). The hub releases into a
 Secure Processing Environment through one path, the SPE loader
 ([ADR-068](../../docs/ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md)):

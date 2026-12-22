@@ -2,7 +2,7 @@
 
 Date: 2026-12-22
 
-**Status:** Proposed (2026-12-22)
+**Status:** Accepted (2026-12-22, by the maintainer: "Accept ADR-121"); proposed 2026-12-22
 **Amends:** [ADR-069](ADR-069-two-spe-workspaces-as-aci-confidential-containers.md) decision 4 ("the admin job exports each SPE's half of the hub's synthetic patients"): which patients an extract holds. The sealing, the key and the share stay as decided there. ADR-069 is not edited.
 **Relates to:** [ADR-068](ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md) (the permit is the policy), [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md) (the opt-out label), [ADR-110](ADR-110-a-workspace-starts-on-a-sealed-prebuilt-store.md) (the store is built from the extract)
 **Tracks:** [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386) A6, the finding of [#1514](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1514)
