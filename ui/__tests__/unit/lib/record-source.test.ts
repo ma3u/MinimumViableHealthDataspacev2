@@ -1,0 +1,55 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { describe, expect, it } from "vitest";
+import { recordSource } from "@/lib/record-source";
+
+describe("recordSource (#1386 A8)", () => {
+  const record = {
+    sourceSystem: "openEHR",
+    compositionUid: "8f2c::alphaklinik.cdr::1",
+    templateId: "KDS_Laborbericht",
+  };
+
+  it("names the composition and template of a record path 1 wrote", () => {
+    expect(recordSource(record)).toEqual({
+      system: "openEHR",
+      compositionUid: "8f2c::alphaklinik.cdr::1",
+      templateId: "KDS_Laborbericht",
+    });
+  });
+
+  it("leaves the template out when the record has none", () => {
+    expect(recordSource({ ...record, templateId: "" })).toEqual({
+      system: "openEHR",
+      compositionUid: "8f2c::alphaklinik.cdr::1",
+    });
+  });
+
+  it("needs the composition: sourceSystem alone is not a CDR record", () => {
+    expect(recordSource({ sourceSystem: "openEHR" })).toBeNull();
+    expect(recordSource({ ...record, compositionUid: 7 })).toBeNull();
+  });
+
+  it("ignores a code mapping's code system", () => {
+    expect(
+      recordSource({
+        sourceSystem: "http://snomed.info/sct",
+        compositionUid: "x",
+      }),
+    ).toBeNull();
+  });
+
+  it("gives nothing for a record the hub took in as FHIR", () => {
+    expect(
+      recordSource({ resourceId: "cond-1", display: "Asthma" }),
+    ).toBeNull();
+  });
+});

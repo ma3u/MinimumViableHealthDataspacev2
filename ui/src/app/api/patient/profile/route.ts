@@ -18,6 +18,7 @@ import {
 } from "@/lib/patient/own-record";
 import { HEALTH_INTERESTS } from "@/lib/patient/interests";
 import { ownRecordView } from "@/lib/patient-identity";
+import { recordSource } from "@/lib/record-source";
 
 export const dynamic = "force-dynamic";
 
@@ -96,12 +97,22 @@ export async function GET(req: Request) {
          LIMIT 1`,
       { patientId },
     ),
-    runQuery<{ code: string; display: string; onsetDate: string }>(
+    runQuery<{
+      code: string;
+      display: string;
+      onsetDate: string;
+      sourceSystem: string | null;
+      compositionUid: string | null;
+      templateId: string | null;
+    }>(
       `MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition)
          WHERE coalesce(p.id, p.resourceId, elementId(p)) = $patientId
          RETURN coalesce(c.code, '') AS code,
                 coalesce(c.display, c.code, 'Unknown') AS display,
-                coalesce(c.onsetDate, c.date, '') AS onsetDate
+                coalesce(c.onsetDate, c.date, '') AS onsetDate,
+                c.sourceSystem AS sourceSystem,
+                c.compositionUid AS compositionUid,
+                c.templateId AS templateId
          ORDER BY c.onsetDate DESC
          LIMIT 20`,
       { patientId },
@@ -268,7 +279,17 @@ export async function GET(req: Request) {
 
   return NextResponse.json({
     patient,
-    conditions: conditionRows,
+    // A diagnosis an openEHR CDR recorded says so (#1386 A8, ADR-116).
+    conditions: conditionRows.map(
+      ({ sourceSystem, compositionUid, templateId, ...c }) => {
+        const source = recordSource({
+          sourceSystem,
+          compositionUid,
+          templateId,
+        });
+        return source ? { ...c, source } : c;
+      },
+    ),
     medications: medicationRows,
     observations: observationRows,
     totalConditionCount,
