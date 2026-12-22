@@ -346,5 +346,9 @@
   "Technical and organisational measures against misuse are sufficient": "Les mesures techniques et organisationnelles contre les abus sont suffisantes",
   "The ethics assessment complies with national law": "L’évaluation éthique est conforme au droit national",
   "An Art. 71(4) exception, where used, is justified": "Une exception au titre de l’art. 71, par. 4, si elle est invoquée, est justifiée",
-  "All other requirements of Chapter IV are met": "Toutes les autres exigences du chapitre IV sont remplies"
+  "All other requirements of Chapter IV are met": "Toutes les autres exigences du chapitre IV sont remplies",
+  "For DG SANTE's Biennial Reporting Assistant": "Pour le Biennial Reporting Assistant de la DG SANTE",
+  "Reporting period {period}; the Assistant accepts its report from {opens} to {closes}. The download is the report in the Assistant's eleven sections, as a draft: what the hub does not record is zero and the section's text says so, to complete in the Assistant.": "Période de rapport {period} ; l'Assistant accepte son rapport du {opens} au {closes}. Le téléchargement est le rapport dans les onze sections de l'Assistant, sous forme de brouillon : ce que le hub n'enregistre pas vaut zéro et le texte de la section le dit, à compléter dans l'Assistant.",
+  "Preparing…": "Préparation…",
+  "Download for the Assistant ({period})": "Télécharger pour l'Assistant ({period})"
 }

@@ -24,11 +24,19 @@ import {
   type RequestRow,
   type ResultReportRow,
 } from "@/lib/activity-report";
+import {
+  FIRST_PERIOD_START_YEAR,
+  biennialPeriod,
+  periodBounds,
+  submissionWindow,
+  toBiennialReport,
+} from "@/lib/biennial-report";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/activity-report[?from=YYYY-MM-DD&to=YYYY-MM-DD&format=md]
+ * GET /api/activity-report?format=biennial[&period=YYYY-YYYY]
  *
  * The activity report of the health data access body, Regulation (EU)
  * 2025/327 Art. 59(1)(a) to (k), generated from the graph for the period
@@ -36,12 +44,33 @@ export const dynamic = "force-dynamic";
  * on the body's website; Every API route needs a session since #404 (ADR-044), so it is
  * served to any signed-in participant. Nothing personal leaves this route:
  * organisations, counts, dates and reasons. Issue #206, M6.
+ *
+ * format=biennial is the same report for one biennial period (default: the
+ * one today falls in), in the JSON DG SANTE's Biennial Reporting Assistant
+ * takes (lib/biennial-report.ts), as a draft to complete there. Discussion
+ * #1480, step 5.
  */
 export async function GET(request: NextRequest) {
   const auth = await requireAuth();
   if (isAuthError(auth)) return auth;
   const params = request.nextUrl.searchParams;
-  const { from, to } = reportPeriod(params.get("from"), params.get("to"));
+  const biennial = params.get("format") === "biennial";
+  const period = biennial
+    ? params.get("period") ?? biennialPeriod(new Date())
+    : null;
+  const bounds = period ? periodBounds(period) : null;
+  if (biennial && !bounds) {
+    return NextResponse.json(
+      {
+        error: `period must be a biennial block from ${FIRST_PERIOD_START_YEAR}, e.g. ${FIRST_PERIOD_START_YEAR}-${
+          FIRST_PERIOD_START_YEAR + 1
+        }`,
+      },
+      { status: 400 },
+    );
+  }
+  const { from, to } =
+    bounds ?? reportPeriod(params.get("from"), params.get("to"));
   const window = { from: from.toISOString(), to: to.toISOString() };
 
   try {
@@ -87,6 +116,9 @@ export async function GET(request: NextRequest) {
                   coalesce(granted.datasetId, granted.id, app.datasetId) AS datasetId,
                   coalesce(granted.title, requested.title, granted.name, requested.name) AS datasetTitle,
                   permit.feeEur AS feeEur,
+                  coalesce(granted.hdcatapHealthCategories, requested.hdcatapHealthCategories) AS healthCategories,
+                  permit.statisticalAlternativeOffered AS statisticalAlternativeOffered,
+                  app.assessmentFeeEur AS assessmentFeeEur,
                   reduce(m = null, x IN accessTimes |
                     CASE WHEN x IS NULL OR x = 'null' THEN m
                          WHEN m IS NULL OR x < m THEN x ELSE m END) AS firstAccessAt
@@ -98,6 +130,7 @@ export async function GET(request: NextRequest) {
                   r.status AS status,
                   r.purpose AS purpose,
                   toString(r.submittedAt) AS submittedAt,
+                  toString(coalesce(r.decidedAt, r.answeredAt)) AS decidedAt,
                   r.feeEur AS feeEur`,
       ),
       runQuery<AccessRow>(
@@ -148,6 +181,7 @@ export async function GET(request: NextRequest) {
            WHERE toUpper(coalesce(f.status, '')) = 'CLOSED'
            OPTIONAL MATCH (f)-[:AGAINST]->(party:Participant)
            RETURN f.findingId AS findingId, party.name AS party,
+                  party.participantType AS partyType,
                   f.measure AS measure, f.measureNote AS note,
                   f.fineEur AS fineEur, toString(f.closedAt) AS closedAt
            ORDER BY f.closedAt`,
@@ -160,7 +194,7 @@ export async function GET(request: NextRequest) {
       ),
     ]);
 
-    const report = buildActivityReport({
+    const input = {
       bodies,
       applications,
       requests,
@@ -171,7 +205,25 @@ export async function GET(request: NextRequest) {
       optOuts,
       from,
       to,
-    });
+    };
+    const report = buildActivityReport(input);
+
+    if (biennial && period) {
+      const submit = submissionWindow(period);
+      // The body the Assistant's backend takes: the period and the report.
+      const body = {
+        reportingPeriod: period,
+        biennialReport: toBiennialReport(input, report),
+      };
+      return NextResponse.json(body, {
+        status: 200,
+        headers: {
+          "Content-Disposition": `attachment; filename="biennial-report-${period}.json"`,
+          "X-Reporting-Period": period,
+          "X-Submission-Window": `${submit.opens}/${submit.closes}`,
+        },
+      });
+    }
 
     if (params.get("format") === "md") {
       return new NextResponse(toMarkdown(report), {

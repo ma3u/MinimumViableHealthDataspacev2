@@ -40,14 +40,28 @@ Page: `/supervision` (the body records and closes; a data user or holder answers
 
 ## Results, transparency, fees, trusted holders (Art. 61(4), 58, 59, 62, 72)
 
-| Route                                  | Who                                           | What                                                                                                                                                               |
-| -------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/compliance/results`         | permit holder                                 | A result of the use (`kind`: publication, policy document, regulatory procedure, IT product, other); deadline 18 months after the permit's validity end; `onTime`. |
-| `GET /api/compliance/results`          | any session (ADR-044)                         | Every result.                                                                                                                                                      |
-| `GET /api/permits`                     | any session (ADR-044)                         | The register: applications with their clock, decisions, revocations, `measures`, `results`, fees, `decidedUnder` (Art. 68, 69(3) or 72).                           |
-| `GET /api/information`                 | any session (ADR-044)                         | The Art. 58(1) items from the graph: the bodies and their contact (e), who has access to what and why (f), results (g), opt-outs, retention, the fee schedule.     |
-| `GET /api/activity-report`             | any session (ADR-044)                         | Art. 59(1)(a) to (k); now with results (a, j, k), fees (g) and fines and other measures (b).                                                                       |
-| `POST /api/compliance/requests/decide` | HDAB, or a trusted holder for its own dataset | `decidedUnder` is `Art. 69(3)` or `Art. 72`; an approval carries the request fee.                                                                                  |
+| Route                                  | Who                                           | What                                                                                                                                                                                               |
+| -------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/compliance/results`         | permit holder                                 | A result of the use (`kind`: publication, policy document, regulatory procedure, IT product, other); deadline 18 months after the permit's validity end; `onTime`.                                 |
+| `GET /api/compliance/results`          | any session (ADR-044)                         | Every result.                                                                                                                                                                                      |
+| `GET /api/permits`                     | any session (ADR-044)                         | The register: applications with their clock, decisions, revocations, `measures`, `results`, fees, `decidedUnder` (Art. 68, 69(3) or 72).                                                           |
+| `GET /api/information`                 | any session (ADR-044)                         | The Art. 58(1) items from the graph: the bodies and their contact (e), who has access to what and why (f), results (g), opt-outs, retention, the fee schedule.                                     |
+| `GET /api/activity-report`             | any session (ADR-044)                         | Art. 59(1)(a) to (k); now with results (a, j, k), fees (g) and fines and other measures (b). `?format=biennial&period=2025-2026`: the body of DG SANTE's Biennial Reporting Assistant (see below). |
+| `POST /api/compliance/requests/decide` | HDAB, or a trusted holder for its own dataset | `decidedUnder` is `Art. 69(3)` or `Art. 72`; an approval carries the request fee.                                                                                                                  |
+
+**For the Biennial Reporting Assistant (discussion #1480, step 5).** HealthData@EU
+Release 9 adds the Biennial Reporting Assistant to DG SANTE's Test Portal: an access body
+reports per fixed two-year period counted from 2025 (2025-2026, 2027-2028, ...), from
+1 January to 30 June of the following year, in eleven sections whose every field is
+required. `GET /api/activity-report?format=biennial` answers
+`{ reportingPeriod, biennialReport }` in that shape
+([`ui/src/lib/biennial-report.ts`](../../../ui/src/lib/biennial-report.ts)): purposes map to
+the six of Art. 53(1), the categories of the granted datasets' HealthDCAT-AP
+health categories to the four the Assistant counts (EHRS, PHDR, DIOH, IDHP), fines split
+between data holders and data users by the party's participant type. It is a draft: what
+the hub does not record (legal issues, training, fast-track, natural-person applicants,
+SPE audits) is 0 and the section's text says so, for the access body to complete in the
+Assistant. The download button is on `/activity-report`.
 
 Pages: `/information`, `/permits`, `/activity-report` (any signed-in participant, ADR-044), `/requests` (a trusted holder sees and decides requests on its datasets).
 
