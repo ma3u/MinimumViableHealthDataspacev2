@@ -20,7 +20,7 @@ import { logger } from "../logger.js";
 import {
   QUERY_CHAIN,
   chainStats,
-  checkChain,
+  latestCheck,
   readRecent,
   summarize,
 } from "../audit-chain.js";
@@ -355,8 +355,8 @@ const CHAINS = new Set([
  *
  * Recomputes every hash and link of the chain, as verify-audit-chain.ts does:
  * {chain, ok: true, count, head, checkedAt} or {chain, ok: false, seq,
- * reason, checkedAt}. Requests within half a minute share one check. Same
- * token rule as the callback.
+ * reason, checkedAt}. The answer is the last finished check while a new one
+ * runs, never older than 15 minutes. Same token rule as the callback.
  */
 app.get(
   "/audit/chains/:chain/verify",
@@ -372,7 +372,7 @@ app.get(
       return;
     }
     try {
-      res.json({ chain, ...(await checkChain(chain)) });
+      res.json({ chain, ...(await latestCheck(chain)) });
     } catch (err) {
       logger.error({ err, chain }, "audit chain could not be read");
       res.status(503).json({ error: "The audit chain could not be read" });

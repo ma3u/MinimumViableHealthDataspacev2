@@ -107,6 +107,13 @@ chain, and panels that ask for the same thing within half a minute share one
 read. Before 22 December 2026 every panel loaded the chain into memory for
 itself, and opening the dashboard could take the proxy down.
 
+Checking a chain takes longer with every record, about a minute for 54,000. So
+the integrity tiles show the last finished check while a new one runs. It is at
+most 15 minutes old, _Checked at_ says when it began, and a change to a record
+shows on the refresh after the check that found it. Only the first view after the
+proxy starts, or after 15 minutes without one, waits for a whole check; Grafana
+gives it 180 seconds.
+
 ## Load and stress test
 
 ![The load and stress test dashboard on the stress run of 6 October 2026: virtual users climbing from 50 to 400, up to 107 requests a second, 0 % failed requests, 0 rate-limited, the worst check at 84.9 %, 15,091 iterations; the p95 by kind rising to 5.6 seconds for NLQ, 5.1 seconds for the API and 3.7 seconds for pages from the 200-user stage](img/load-stress-test.jpg)

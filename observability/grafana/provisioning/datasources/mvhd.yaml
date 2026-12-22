@@ -15,6 +15,10 @@ datasources:
     url: ${MVHD_AUDIT_URL}
     editable: false
     jsonData:
+      # The first check of a chain after the proxy starts reads every record:
+      # 54,467 took longer than the default of 60 seconds (2026-12-22). Below
+      # the 240 seconds after which the Container Apps ingress gives up.
+      timeoutInSeconds: 180
       allowedHosts:
         - ${MVHD_AUDIT_URL}
       httpHeaderName1: x-audit-token

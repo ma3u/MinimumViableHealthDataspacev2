@@ -694,6 +694,7 @@ export function sharedRead<T>(key: string, read: () => Promise<T>): Promise<T> {
 /** For tests: forget what was read, and the index attempt. */
 export function resetSharedReads(): void {
   sharedReads.clear();
+  lastChecks.clear();
   statsIndex = null;
 }
 
@@ -869,9 +870,7 @@ export function chainStats(
  * Recomputes every hash and link of a chain in Neo4j, from its first record.
  * `checkedAt` says when the check began, since panels share one result.
  */
-export function checkChain(
-  chain = QUERY_CHAIN,
-): Promise<ChainCheck & { checkedAt: string }> {
+export function checkChain(chain = QUERY_CHAIN): Promise<DatedCheck> {
   return sharedRead(`check|${chain}`, async () => {
     const checkedAt = new Date().toISOString();
     const checker = chainChecker();
@@ -891,6 +890,41 @@ export function checkChain(
     );
     return { ...checker.done(), checkedAt };
   });
+}
+
+type DatedCheck = ChainCheck & { checkedAt: string };
+
+/** How old a finished check may be and still answer a dashboard. */
+export const CHECK_MAX_AGE_MS = 15 * 60_000;
+const lastChecks = new Map<string, DatedCheck>();
+
+/**
+ * The chain's check for a dashboard: the last finished one if it began less
+ * than CHECK_MAX_AGE_MS ago, while a new one runs, and otherwise the new one.
+ *
+ * A check takes longer with every record: 54,467 took more than the 60 seconds
+ * Grafana waited, on the proxy's quarter of a core (2026-12-22). A check that
+ * fails drops the last one, so a chain that cannot be read stops saying that it
+ * is intact.
+ */
+export function latestCheck(chain = QUERY_CHAIN): Promise<DatedCheck> {
+  const last = lastChecks.get(chain);
+  const next = checkChain(chain).then(
+    (check) => {
+      lastChecks.set(chain, check);
+      return check;
+    },
+    (err) => {
+      lastChecks.delete(chain);
+      throw err;
+    },
+  );
+  if (!last || Date.now() - Date.parse(last.checkedAt) >= CHECK_MAX_AGE_MS)
+    return next;
+  next.catch((err) =>
+    logger.error({ err, chain }, "audit chain could not be read"),
+  );
+  return Promise.resolve(last);
 }
 
 /** The answer when the record could not be written: no data, a 503. */
