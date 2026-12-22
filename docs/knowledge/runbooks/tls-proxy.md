@@ -42,7 +42,10 @@ against the live hub.
    would not find it in DNS, and five failed orders an hour block the name.
 
 3. Move the names at the DNS provider of `mabu.red`. The day before, set the
-   TTL of the four CNAME records to 300 seconds. Start with `grafana.ehds`,
+   TTL of the four CNAME records to 300 seconds. Move `ehds` only once
+   the UI on Azure counts calls through the proxy without an address (ADR-115,
+   `clientAddress()`); before that, all visitors share 5 new accounts an hour.
+   Start with `grafana.ehds`,
    then `verifier.ehds`, `auth.ehds`, and `ehds` last. Leave the `asuid.*` TXT
    records.
 
@@ -58,13 +61,13 @@ against the live hub.
 
 5. Check by hand, once per name:
 
-   | Name            | Check                                                                                  |
-   | --------------- | -------------------------------------------------------------------------------------- |
-   | `grafana.ehds`  | sign in, open a dashboard                                                              |
-   | `verifier.ehds` | sign in to the hub with the EUDI wallet                                                |
-   | `auth.ehds`     | sign in as a demo user, sign out                                                       |
-   | `ehds`          | the start page, a page behind the sign-in, the negotiate page (its events must stream) |
-   | `ehds`          | `x-forwarded-for`: the rate limit must count per visitor, not the proxy's address      |
+   | Name            | Check                                                                                                                                                        |
+   | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | `grafana.ehds`  | sign in, open a dashboard                                                                                                                                    |
+   | `verifier.ehds` | sign in to the hub with the EUDI wallet                                                                                                                      |
+   | `auth.ehds`     | sign in as a demo user, sign out                                                                                                                             |
+   | `ehds`          | the start page, a page behind the sign-in, the negotiate page (its events must stream)                                                                       |
+   | `ehds`          | a request for a challenge (`POST /api/app-accounts/challenge`) more than 10 times a minute still answers 200: through the proxy only the limit in all counts |
 
 6. In relate-hackathon-team, set the hosts to required in
    `scripts/pq_tls_check.sh`, and tick phase 1 in
