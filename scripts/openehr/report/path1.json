@@ -202,6 +202,16 @@
         "provenance": 8,
         "targets": 29,
         "confirmedTargets": 0
+      },
+      "model": {
+        "templates": 2,
+        "mapsTo": 2,
+        "validated": 0,
+        "bindings": 11,
+        "bindingsWithConcept": 0,
+        "importsUsingTemplate": 8,
+        "openEHRRecords": 29,
+        "openEHRRecordsCoded": 29
       }
     }
   },
@@ -275,6 +285,16 @@
         "provenance": 0,
         "targets": 0,
         "confirmedTargets": 0
+      },
+      "model": {
+        "templates": 0,
+        "mapsTo": 0,
+        "validated": 0,
+        "bindings": 0,
+        "bindingsWithConcept": 0,
+        "importsUsingTemplate": 0,
+        "openEHRRecords": 0,
+        "openEHRRecordsCoded": 0
       }
     }
   },
@@ -480,6 +500,16 @@
         "provenance": 8,
         "targets": 29,
         "confirmedTargets": 29
+      },
+      "model": {
+        "templates": 2,
+        "mapsTo": 2,
+        "validated": 0,
+        "bindings": 11,
+        "bindingsWithConcept": 0,
+        "importsUsingTemplate": 8,
+        "openEHRRecords": 0,
+        "openEHRRecordsCoded": 0
       }
     },
     "second run": {
@@ -551,6 +581,16 @@
         "provenance": 8,
         "targets": 29,
         "confirmedTargets": 29
+      },
+      "model": {
+        "templates": 2,
+        "mapsTo": 2,
+        "validated": 0,
+        "bindings": 11,
+        "bindingsWithConcept": 0,
+        "importsUsingTemplate": 8,
+        "openEHRRecords": 0,
+        "openEHRRecordsCoded": 0
       }
     },
     "second run imports": [

@@ -511,5 +511,9 @@
   "Vaccination": "Vaccination",
   "Diagnostic Report": "Compte rendu diagnostique",
   "FHIR R4 Immunization: a vaccination given, with its lot": "FHIR R4 Immunization : une vaccination administrée, avec son lot",
-  "FHIR R4 DiagnosticReport: a laboratory, imaging or ECG report and its conclusion": "FHIR R4 DiagnosticReport : un compte rendu de laboratoire, d'imagerie ou d'ECG et sa conclusion"
+  "FHIR R4 DiagnosticReport: a laboratory, imaging or ECG report and its conclusion": "FHIR R4 DiagnosticReport : un compte rendu de laboratoire, d'imagerie ou d'ECG et sa conclusion",
+  "openEHR Template": "Modèle openEHR",
+  "Record Origin": "Origine de l'enregistrement",
+  "An openEHR template a clinical data repository's records were made with, and the EEHRxF profile its mapping serves (ADR-116)": "Un modèle openEHR avec lequel les enregistrements d'un entrepôt de données cliniques ont été créés, et le profil EEHRxF que sert sa correspondance (ADR-116)",
+  "Where a record came from: the import or document that wrote or confirmed it, and who sent it (ADR-104)": "D'où vient un enregistrement : l'import ou le document qui l'a écrit ou confirmé, et qui l'a envoyé (ADR-104)"
 }

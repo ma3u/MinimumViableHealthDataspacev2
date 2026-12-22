@@ -8,21 +8,31 @@ The issue's checklist is the record; this file says where the work stands.
 
 ## Where it stands (2026-12-22)
 
-| Step                       | State                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A0 decision record         | Done: ADR-116, accepted 2026-12-22 (#1468)                                                                                                                                                                                                                                                                                                                                                                                                              |
-| A1 compose overlay         | Done: [`docker-compose.openehr.yml`](../../../docker-compose.openehr.yml), all six services healthy locally; findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a1-found)                                                                                                                                                                                                                                              |
-| A2 templates and test data | Done: EPS patient summary and KDS lab report from openFHIR 3.0.8 in [`services/openehr/`](../../../services/openehr/); all nine hub documents round-trip, report in [`scripts/openehr/report/roundtrip.md`](../../../scripts/openehr/report/roundtrip.md); findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a2-found); discharge report waits for a mapping set                                                      |
-| A3 two paths               | Path 1 done: [`scripts/openehr/path1.py`](../../../scripts/openehr/path1.py) loads the CDR's compositions through openFHIR and the L3 loader into L3 and L4, report in [`scripts/openehr/report/path1.md`](../../../scripts/openehr/report/path1.md), findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a3-path-1-found); path 2 waits on the vocabulary subset (ADR-116 decision 9), Eos converts nothing without it |
-| A4 to A10                  | Not started                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Step                       | State                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A0 decision record         | Done: ADR-116, accepted 2026-12-22 (#1468)                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| A1 compose overlay         | Done: [`docker-compose.openehr.yml`](../../../docker-compose.openehr.yml), all six services healthy locally; findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a1-found)                                                                                                                                                                                                                                                              |
+| A2 templates and test data | Done: EPS patient summary and KDS lab report from openFHIR 3.0.8 in [`services/openehr/`](../../../services/openehr/); all nine hub documents round-trip, report in [`scripts/openehr/report/roundtrip.md`](../../../scripts/openehr/report/roundtrip.md); findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a2-found); discharge report waits for a mapping set                                                                      |
+| A3 two paths               | Path 1 done: [`scripts/openehr/path1.py`](../../../scripts/openehr/path1.py) loads the CDR's compositions through openFHIR and the L3 loader into L3 and L4, report in [`scripts/openehr/report/path1.md`](../../../scripts/openehr/report/path1.md), findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a3-path-1-found); path 2 waits on the vocabulary subset (ADR-116 decision 9), Eos converts nothing without it                 |
+| A4 graph model             | Done: [`scripts/openehr/templates.py`](../../../scripts/openehr/templates.py) writes [`register-openehr-templates.cypher`](../../../neo4j/register-openehr-templates.cypher): `OpenEhrTemplate` in L2 with `MAPS_TO` its EEHRxF profile (validated false until A5) and its term bindings as `CodeMapping` in L5; path 1 links each import's `Provenance` to its template; findings in [`services/openehr/README.md`](../../../services/openehr/README.md#what-a4-found) |
+| A5 to A10                  | Not started                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+## Carried forward from A4
+
+- The eleven SNOMED CT concepts EPS binds are not in the graph, so their
+  `CodeMapping` nodes have no `TO_CODE`; a terminology seed with them (or
+  #1384) closes that.
+- `MAPS_TO` stays `validated: false` until A5 validates openFHIR's output
+  against the EEHRxF profiles.
 
 ## Carried forward from A3 path 1
 
 - openFHIR 3.0.8 overwrites the second item of a list longer than ten
-  (`sliceForOccurrence`): report it upstream with P2's twelve problems; path 1
-  refuses such a composition until it is fixed.
+  (`sliceForOccurrence`): reported as
+  [openFHIR/openfhir#198](https://github.com/openFHIR/openfhir/issues/198);
+  path 1 refuses such a composition until it is fixed.
 - `load_fhir_neo4j.py` writes no AllergyIntolerance and no DiagnosticReport;
-  A4 decides whether path 1 needs them.
+  A5 decides whether path 1 needs them (A4 left them out).
 - The loader keys records by FHIR id alone, so two documents with the same
   ids share nodes across Patient nodes.
 

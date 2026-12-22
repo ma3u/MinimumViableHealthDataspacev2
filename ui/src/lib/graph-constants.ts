@@ -82,6 +82,8 @@ export const LABEL_LAYER: Record<string, number> = {
   // German profiles (MII Kerndatensatz) next to the EEHRxF ones
   NationalProfile: 2,
   NationalProfileGuide: 2,
+  // #1386 A4 (ADR-116): openEHR templates and the EEHRxF profile they map to
+  OpenEhrTemplate: 2,
   // L3: FHIR R4 Clinical
   Patient: 3,
   ImportedRecord: 3,
@@ -97,6 +99,8 @@ export const LABEL_LAYER: Record<string, number> = {
   PractitionerRole: 3,
   CareOrganization: 3,
   Device: 3,
+  // ADR-104: one per import, TARGET every record it wrote or confirmed
+  Provenance: 3,
   // L4: OMOP CDM Analytics
   OMOPPerson: 4,
   OMOPVisitOccurrence: 4,
@@ -275,6 +279,7 @@ export const NODE_DISPLAY_NAMES: Record<string, string> = {
   EEHRxFCategory: "Profile Category",
   NationalProfile: "German Profile",
   NationalProfileGuide: "German Profile Guide",
+  OpenEhrTemplate: "openEHR Template",
   // L3 Clinical
   Patient: "My Data",
   ImportedRecord: "Imported Record",
@@ -289,6 +294,7 @@ export const NODE_DISPLAY_NAMES: Record<string, string> = {
   PractitionerRole: "Professional Role",
   CareOrganization: "Care Provider",
   Device: "Device",
+  Provenance: "Record Origin",
   // L4 Research
   OMOPPerson: "Research Subject",
   OMOPVisitOccurrence: "Research Visit",
@@ -354,11 +360,15 @@ export const NODE_TOOLTIPS: Record<string, string> = {
     "FHIR R4 Organization: the provider or department that treated or measured",
   Device:
     "FHIR R4 Device: what measured a value, coded in EMDN when it is a medical device",
+  Provenance:
+    "Where a record came from: the import or document that wrote or confirmed it, and who sent it (ADR-104)",
   OMOPPerson: "OMOP CDM Person — pseudonymised research subject record",
   OMOPConditionOccurrence: "OMOP CDM — condition mapped for research analytics",
   OMOPMeasurement: "OMOP CDM — measurement mapped for research analytics",
   HealthDataset:
     "HealthDCAT-AP Dataset — metadata describing a shareable dataset",
+  OpenEhrTemplate:
+    "An openEHR template a clinical data repository's records were made with, and the EEHRxF profile its mapping serves (ADR-116)",
   PublishedAggregate:
     "A figure a source released for publication, with its source, licence, release date and small-count rule (ADR-094)",
   SnomedConcept: "SNOMED CT — standardised clinical terminology concept",
@@ -412,6 +422,7 @@ export const LABEL_SORT_ORDER: Record<string, number> = {
   EEHRxFCategory: 4,
   NationalProfile: 4,
   NationalProfileGuide: 4,
+  OpenEhrTemplate: 4,
   ContactPoint: 5,
   PublishedAggregate: 6,
   // L3 — patients → clinical events
@@ -427,6 +438,7 @@ export const LABEL_SORT_ORDER: Record<string, number> = {
   Practitioner: 9,
   CareOrganization: 10,
   Device: 11,
+  Provenance: 12,
   // L4 — persons → conditions → measurements → drugs
   OMOPPerson: 0,
   OMOPConditionOccurrence: 1,
@@ -480,6 +492,7 @@ export const LABEL_GROUP: Record<string, string> = {
   EEHRxFCategory: "dataset",
   NationalProfile: "dataset",
   NationalProfileGuide: "dataset",
+  OpenEhrTemplate: "dataset",
   ContactPoint: "dataset",
   PublishedAggregate: "dataset",
   Patient: "clinical",
@@ -495,6 +508,7 @@ export const LABEL_GROUP: Record<string, string> = {
   PractitionerRole: "clinical",
   CareOrganization: "clinical",
   Device: "clinical",
+  Provenance: "clinical",
   OMOPPerson: "analytics",
   OMOPConditionOccurrence: "analytics",
   OMOPMeasurement: "analytics",
