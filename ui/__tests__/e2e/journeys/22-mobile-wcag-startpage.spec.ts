@@ -612,15 +612,20 @@ test.describe("U5: Start Page — Tablet Viewport", () => {
     const count = await cards.count();
     expect(count).toBeGreaterThan(1);
 
-    // First two cards should be side by side (same y = same row)
-    if (count >= 2) {
-      const box1 = await cards.nth(0).boundingBox();
-      const box2 = await cards.nth(1).boundingBox();
-      expect(box1).toBeTruthy();
-      expect(box2).toBeTruthy();
-      // On tablet (768px) with sm:grid-cols-2, cards should be in 2 columns
-      expect(box1!.y).toBeCloseTo(box2!.y, -1);
-    }
+    // First two cards should be side by side: same row, different column.
+    // Read the grid's own layout (offsetTop/offsetLeft), both in one call.
+    // boundingBox() includes the cards' fade-in-up transform (16px, staggered
+    // 60ms per card), so two reads during the entrance animation could land
+    // up to 16px apart and fail on a layout that is right.
+    const [first, second] = await cards.evaluateAll((els) =>
+      els.slice(0, 2).map((el) => {
+        const h = el as HTMLElement;
+        return { top: h.offsetTop, left: h.offsetLeft };
+      }),
+    );
+    // On tablet (768px) with sm:grid-cols-2, cards should be in 2 columns
+    expect(second.top).toBe(first.top);
+    expect(second.left).toBeGreaterThan(first.left);
   });
 });
 
