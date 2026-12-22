@@ -215,9 +215,17 @@ function participantContexts(persona) {
   return contexts;
 }
 
+// OFFER_ASSET names the dataset to negotiate; without it, the first one. On
+// compose the first is bonus-programme-answer, whose attestedPurpose only the
+// wellbeing persona holds, so every researcher negotiation is refused
+// ("Unauthorized"): OFFER_ASSET=fhir-patient-search there.
+const OFFER_ASSET = __ENV.OFFER_ASSET || "";
+
 function firstOffer(catalog) {
   let datasets = catalog.dataset || catalog["dcat:dataset"] || [];
   if (!Array.isArray(datasets)) datasets = [datasets];
+  if (OFFER_ASSET)
+    datasets = datasets.filter((ds) => ds["@id"] === OFFER_ASSET);
   for (const ds of datasets) {
     let policies = ds.hasPolicy || ds["odrl:hasPolicy"] || [];
     if (!Array.isArray(policies)) policies = [policies];

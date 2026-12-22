@@ -25,6 +25,7 @@
 # abort on failed requests only, not on latency), KC_USER/KC_PASSWORD (signin), YES=1
 # (skip the confirmation for a stress, spike or soak run against azure),
 # AGREEMENT_TIMEOUT_S (contracts: how long a negotiation may take to agree, 60).
+# OFFER_ASSET (contracts: the dataset to negotiate, default the first offered).
 # K6_JSON=1 also writes every sample to results/<testid>.ndjson, for the p95
 # per endpoint without Prometheus (load-tests/README.md, "Per endpoint").
 #
@@ -129,6 +130,7 @@ k6 run ${out[@]+"${out[@]}"} --tag "testid=$TESTID" \
   -e "TESTID=$TESTID" -e "SESSIONS=$SESSIONS" -e "TIME_SCALE=${TIME_SCALE:-1}" \
   -e "ABORT_ON=${ABORT_ON:-}" -e "DSP_ADDRESS=${DSP_ADDRESS:-}" \
   -e "AGREEMENT_TIMEOUT_S=${AGREEMENT_TIMEOUT_S:-60}" \
+  -e "OFFER_ASSET=${OFFER_ASSET:-}" \
   -e "KC_USER=${KC_USER:-researcher}" -e "KC_PASSWORD=${KC_PASSWORD:-${KC_USER:-researcher}}" \
   -e "SUMMARY_PATH=$RESULTS/$TESTID.json" \
   "$HERE/platform.js"
