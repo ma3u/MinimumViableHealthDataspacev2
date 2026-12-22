@@ -250,6 +250,7 @@ const FILE_TYPES: [RegExp, string][] = [
 
 /** A standard as the graph writes it, to the HealthDCAT-AP Standard vocabulary. */
 const STANDARDS: [RegExp, string][] = [
+  [/openehr/i, "OPENEHR"],
   [/omop|ohdsi/i, "OMOP-CDM"],
   [/fhir/i, "FHIR"],
 ];
@@ -278,6 +279,26 @@ function standard(v: unknown) {
 }
 
 /**
+ * A dataset's dct:conformsTo: its `conformsToStandards` when it names more
+ * than one (a dataset from an openEHR CDR is openEHR at the source, FHIR R4
+ * in the graph and OMOP CDM after the transform, #1386 A6), else its
+ * `conformsTo`. Each a Standard from the EU vocabulary, once.
+ */
+function datasetStandards(ds: Props) {
+  const many = list(ds.conformsToStandards);
+  if (!many.length) return standard(ds.conformsTo);
+  const seen = new Set<string>();
+  const out = many
+    .map(standard)
+    .filter((s): s is { "@id": string; "@type": string } => {
+      if (!s || seen.has(s["@id"])) return false;
+      seen.add(s["@id"]);
+      return true;
+    });
+  return out.length > 1 ? out : out[0];
+}
+
+/**
  * A distribution's dct:conformsTo: the EU standard, and the German profiles
  * (MII Kerndatensatz) its resources passed (#1261). Release 9 restricts a
  * Dataset's dct:conformsTo to the EU standard vocabulary, not a
@@ -285,7 +306,9 @@ function standard(v: unknown) {
  * neo4j/register-national-profiles.cypher writes the CONFORMS_TO links.
  */
 function distributionStandards(d: Props) {
-  const profiles = list(d.nationalProfiles)
+  // The German profiles its resources passed, and the openEHR templates a
+  // distribution of a CDR's data is in (#1386 A6): both via CONFORMS_TO.
+  const profiles = [...list(d.nationalProfiles), ...list(d.templates)]
     .map(String)
     .sort()
     .map((c) => ({ "@id": c, "@type": "dct:Standard" }));
@@ -742,7 +765,7 @@ export function toDataset(r: DatasetRecord): Record<string, unknown> {
     "foaf:page": { "@id": DOCS_PAGE, "@type": "foaf:Document" },
     "dct:issued": dateLiteral(ds.issued),
     "dct:modified": dateLiteral(ds.modified),
-    "dct:conformsTo": standard(ds.conformsTo),
+    "dct:conformsTo": datasetStandards(ds),
   };
   // Aggregate statistics, where the dataset's patients are in the graph and
   // so in the hub's OMOP CDM analytics (neo4j/register-healthdcat-ap-r9.cypher).
@@ -887,7 +910,8 @@ export const CATALOG_CYPHER = `
   WHERE $datasetId IS NULL OR ds.dctIdentifier = $datasetId OR ds.datasetId = $datasetId
   OPTIONAL MATCH (ds)-[:HAS_DISTRIBUTION]->(dist:Distribution)
   WITH ds, collect(DISTINCT dist {.*, nationalProfiles:
-    [(dist)-[:CONFORMS_TO]->(np:NationalProfile) | np.canonical]}) AS distributions
+    [(dist)-[:CONFORMS_TO]->(np:NationalProfile) | np.canonical],
+    templates: [(dist)-[:CONFORMS_TO]->(t:OpenEhrTemplate) | t.canonical]}) AS distributions
   OPTIONAL MATCH (ds)-[:PUBLISHED_BY]->(pub)
   WITH ds, distributions, head(collect(properties(pub))) AS publisher
   OPTIONAL MATCH (ds)-[:HAS_CONTACT_POINT]->(cp:ContactPoint)

@@ -403,3 +403,67 @@ describe("German profiles on a distribution (#1261)", () => {
     );
   });
 });
+
+describe("a dataset from an openEHR CDR (#1386 A6)", () => {
+  const STD =
+    "https://hdeu-dcat.data.health.europa.eu/resource/authority/standard/";
+  const EPS =
+    "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/openehr/templates/EPS%20Patient%20Summary.opt";
+  const described = (
+    ds: Record<string, unknown>,
+    distributions: Record<string, unknown>[] = [],
+  ) =>
+    toDataset({
+      ds: { datasetId: "o", title: "O", ...ds },
+      distributions,
+      publisher: null,
+      contact: null,
+      hdab: null,
+      variables: [],
+    }) as Record<string, any>;
+
+  it("names openEHR from the EU standard vocabulary", () => {
+    expect(described({ conformsTo: "openEHR" })["dct:conformsTo"]).toEqual({
+      "@id": STD + "OPENEHR",
+      "@type": "dct:Standard",
+    });
+  });
+
+  it("names every standard the data is in, once each, in order", () => {
+    expect(
+      described({
+        conformsTo: "openEHR",
+        conformsToStandards: ["openEHR", "FHIR R4", "OMOP CDM 5.4", "HL7 FHIR"],
+      })["dct:conformsTo"],
+    ).toEqual([
+      { "@id": STD + "OPENEHR", "@type": "dct:Standard" },
+      { "@id": STD + "FHIR", "@type": "dct:Standard" },
+      { "@id": STD + "OMOP-CDM", "@type": "dct:Standard" },
+    ]);
+  });
+
+  it("leaves out a standard the vocabulary has no term for", () => {
+    expect(
+      described({ conformsToStandards: ["openEHR", "a local format"] })[
+        "dct:conformsTo"
+      ],
+    ).toEqual({ "@id": STD + "OPENEHR", "@type": "dct:Standard" });
+  });
+
+  it("names the templates on the distribution, after the standard", () => {
+    expect(
+      described({ conformsTo: "openEHR" }, [
+        { conformsTo: "openEHR", templates: [EPS] },
+      ])["dcat:distribution"][0]["dct:conformsTo"],
+    ).toEqual([
+      { "@id": STD + "OPENEHR", "@type": "dct:Standard" },
+      { "@id": EPS, "@type": "dct:Standard" },
+    ]);
+  });
+
+  it("reads the templates from the distribution's CONFORMS_TO links", () => {
+    expect(CATALOG_CYPHER).toContain(
+      "[(dist)-[:CONFORMS_TO]->(t:OpenEhrTemplate) | t.canonical]",
+    );
+  });
+});
