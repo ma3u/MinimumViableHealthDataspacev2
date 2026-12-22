@@ -17,7 +17,9 @@
 //     docker exec -i health-dataspace-neo4j cypher-shell -u neo4j -p healthdataspace
 //
 // Re-runnable: MERGE only, and a second run creates nothing (every step skips
-// a record that is already MAPPED_TO its OMOP counterpart).
+// a record that is already MAPPED_TO its OMOP counterpart). A row with
+// `omopPath` is another path's (openEHR path 2, ADR-119, only on the
+// comparison graph) and does not count: path 1 maps the record anyway.
 //
 // Two shapes of the FHIR layer reach this script, and it reads both:
 //
@@ -242,7 +244,7 @@ RETURN count(ov) AS omop_visits_mapped;
 
 MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT (c)-[:MAPPED_TO]->(:OMOPConditionOccurrence)
+WHERE NOT EXISTS { MATCH (c)-[:MAPPED_TO]->(x:OMOPConditionOccurrence) WHERE x.omopPath IS NULL }
 WITH c, op, p:OptedOut AS optedOut, toString(coalesce(c.fhirId, c.id, c.resourceId)) AS key,
      left(toString(c.onsetDate), 10) AS day
 WHERE key IS NOT NULL
@@ -273,7 +275,7 @@ RETURN count(sc) AS snomed_links_on_omop_conditions;
 
 MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT (o)-[:MAPPED_TO]->(:OMOPMeasurement)
+WHERE NOT EXISTS { MATCH (o)-[:MAPPED_TO]->(x:OMOPMeasurement) WHERE x.omopPath IS NULL }
   AND coalesce(o.category, '') IN ['laboratory', 'vital-signs', '']
   // A panel with components and no value of its own is measured per
   // component, in 4b (#1218).
@@ -352,7 +354,7 @@ RETURN count(om) AS omop_component_measurements_mapped;
 
 MATCH (p:Patient)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT (m)-[:MAPPED_TO]->(:OMOPDrugExposure)
+WHERE NOT EXISTS { MATCH (m)-[:MAPPED_TO]->(x:OMOPDrugExposure) WHERE x.omopPath IS NULL }
 WITH DISTINCT m, op, p:OptedOut AS optedOut, toString(coalesce(m.fhirId, m.id, m.resourceId)) AS key,
      left(toString(m.date), 10) AS day
 WHERE key IS NOT NULL
@@ -384,7 +386,7 @@ RETURN count(rxn) AS rxnorm_links_on_omop_drug_exposures;
 
 MATCH (p:Patient)-[:HAS_PROCEDURE]->(pr:Procedure)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT (pr)-[:MAPPED_TO]->(:OMOPProcedureOccurrence)
+WHERE NOT EXISTS { MATCH (pr)-[:MAPPED_TO]->(x:OMOPProcedureOccurrence) WHERE x.omopPath IS NULL }
 WITH pr, op, p:OptedOut AS optedOut, toString(coalesce(pr.fhirId, pr.id, pr.resourceId)) AS key,
      left(toString(coalesce(pr.performedStart, pr.date)), 10) AS day
 WHERE key IS NOT NULL

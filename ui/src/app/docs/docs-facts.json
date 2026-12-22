@@ -1618,6 +1618,12 @@
       "file": "ADR-118-the-eu-quality-score-comes-from-dg-santes-own-evaluator.md",
       "title": "The metadata quality score is the one the EU Dataset Catalogue computes, from DG SANTE's own evaluator",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-119",
+      "file": "ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md",
+      "title": "openEHR path 2 lives in L4 only on the comparison graph, and shares path 1's OMOP person",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
