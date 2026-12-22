@@ -129,8 +129,14 @@ dataset (`(:HealthDataset)-[:HAS_VARIABLES]->(:VariablesTableGroup)-[:HAS_TABLE]
 `register-healthdcat-ap-r9.cypher` links every structured dataset without its
 own group to the tables of its standard, OMOP CDM 5.4 or FHIR R4; the OMOP IG
 extract has its own five tables. The catalogue and `/data/discover` filter by
-variable (`?variable=`, a table, a column or `table.column`,
-`ui/src/lib/catalog-variables.ts`). EDC assets declare no variables, so
+kind of data, not by column name: "Measured value, such as a lab result"
+gathers FHIR's `Observation.value` and OMOP's `measurement.value_as_number`,
+grouped by area (Person, Diagnoses, Measurements and lab values, Medication,
+Procedures, Visits and stays, Linking records), with the columns behind a
+choice shown underneath. A column no kind knows shows by its own name under
+Other. `?variable=` takes a kind's id (`measurement-value`) or, for older
+links, a table, a column or `table.column` (`VARIABLE_KINDS` and
+`matchesVariable()` in `ui/src/lib/catalog-variables.ts`). EDC assets declare no variables, so
 discover shows only datasets once a variable is set. `HDCAT-2.7` in
 `scripts/run-ehds-tests.sh` fails when an OMOP-backed dataset lists no OMOP
 `person` columns.

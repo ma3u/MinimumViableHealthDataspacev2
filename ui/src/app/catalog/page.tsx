@@ -43,7 +43,8 @@ import { useLanguage } from "@/lib/use-language";
 import { T, useT } from "@/lib/i18n/translate";
 import type { GeneratedBy, TableQuality } from "@/lib/catalog-generation";
 import { standardOf } from "@/lib/catalog-standard";
-import { hasVariable, variableOptions } from "@/lib/catalog-variables";
+import { matchesVariable, variableChoices } from "@/lib/catalog-variables";
+import VariableFilter from "@/components/VariableFilter";
 import {
   QualityBadge,
   QualityDetails,
@@ -465,7 +466,7 @@ function CatalogContent() {
   const allStandards = [
     ...new Set(datasets.map((d) => standardOf(d.conformsTo))),
   ].sort();
-  const allVariables = variableOptions(datasets);
+  const variableChoicesList = variableChoices(datasets);
 
   const visible = datasets.filter((d) => {
     // A search finds a dataset in any language it is described in.
@@ -491,7 +492,7 @@ function CatalogContent() {
     if (minSamples > 0 && (d.recordCount ?? 0) < minSamples) {
       return false;
     }
-    if (variable && !hasVariable(d.variables, variable)) {
+    if (variable && !matchesVariable(d.variables, variable)) {
       return false;
     }
     return true;
@@ -659,33 +660,14 @@ function CatalogContent() {
 
                 {/* Variable (HealthDCAT-AP Release 9 hasVariables) */}
                 <div className="mb-6">
-                  <label
-                    htmlFor="catalog-variable"
-                    className="block text-[10px] font-bold text-(--text-secondary) uppercase tracking-wider mb-3"
-                  >
-                    {t("Variable")}
-                  </label>
-                  <input
+                  <VariableFilter
                     id="catalog-variable"
-                    type="text"
-                    list="catalog-variable-options"
+                    choices={variableChoicesList}
                     value={variable}
-                    onChange={(e) => setVariable(e.target.value)}
-                    placeholder={t("e.g. measurement.value_as_number")}
-                    data-testid="variable-filter"
-                    className="w-full px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-xs font-mono outline-hidden focus:border-(--accent)"
+                    onChange={setVariable}
+                    labelClassName="block text-[10px] font-bold text-(--text-secondary) uppercase tracking-wider mb-3"
+                    selectClassName="w-full px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-xs outline-hidden focus:border-(--accent)"
                   />
-                  <datalist id="catalog-variable-options">
-                    {allVariables.map((v) => (
-                      <option key={v} value={v} />
-                    ))}
-                  </datalist>
-                  <p className="mt-2 text-[10px] text-(--text-secondary)">
-                    {t(
-                      "{n} variables in the catalogue: a table, a column or table.column",
-                      { n: allVariables.length },
-                    )}
-                  </p>
                 </div>
 
                 {/* Sample size range */}
