@@ -245,9 +245,9 @@ if [ "${SEED_PHASE:-}" = "demo-only" ]; then
   # and check_dataset_publishers failed the run (Azure, 2026-11-28). MERGE only.
   run_file "$SEED_DIR"/register-fhir-dataset-hdcatap-spe2.cypher "FHIR DCAT-AP SPE2: its Organization names its Participant (#514)"
   run_file "$SEED_DIR"/migrate-dataset-publishers.cypher "every dataset names its publisher Participant (#514)"
-  run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
   run_file "$SEED_DIR"/migrate-clinical-keys.cypher "clinical nodes keyed by resourceId, lab values with a unit (#1222)"
   run_file "$SEED_DIR"/migrate-observation-values.cypher "Observation values as numbers (#1218)"
+  run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
   run_file "$SEED_DIR"/seed-catalog-translations.cypher "dataset descriptions in German, French and Dutch (#782)"
   run_file "$SEED_DIR"/seed-jurisdictions.cypher "national EHDS implementation profiles (#782)"
   echo ""
@@ -333,9 +333,9 @@ run_file "$SEED_DIR"/migrate-fictional-organisations.cypher "real organisations 
 run_file "$SEED_DIR"/register-omop-ig-catalogue.cypher "OMOP CDM extracts of the FHIR to OMOP IG (#1432)"
 run_file "$SEED_DIR"/register-healthdcat-ap-r9.cypher "HealthDCAT-AP Release 9 dataset descriptions (#700)"
 run_file "$SEED_DIR"/migrate-dataset-publishers.cypher "every dataset names its publisher Participant (#514)"
-run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
 run_file "$SEED_DIR"/migrate-clinical-keys.cypher "clinical nodes keyed by resourceId, lab values with a unit (#1222)"
 run_file "$SEED_DIR"/migrate-observation-values.cypher "Observation values as numbers (#1218)"
+run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
 run_file "$SEED_DIR"/seed-catalog-translations.cypher "dataset descriptions in German, French and Dutch (#782)"
 
 # Phase 26a: bootstrap :Participant source labels + dspCatalogUrl so the
