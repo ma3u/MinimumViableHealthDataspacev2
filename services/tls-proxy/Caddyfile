@@ -1,0 +1,95 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# The hub's own TLS proxy (ADR-115): the public names end here, not at the
+# Container Apps ingress, which offers X25519 and P-256 only and an RSA-2048
+# certificate. A client gets the hybrid key exchange with ML-KEM, or P-384 if
+# it cannot, and an ECDSA P-384 certificate from Let's Encrypt.
+#
+# Environment:
+#   ACA_DOMAIN         default domain of the Container Apps environment
+#   UI_HOST, AUTH_HOST, VERIFIER_HOST, GRAFANA_HOST   the public names
+#   TLS_PROXY_GLOBAL   extra global options; test.sh sets local_certs
+#   HTTP_PORT, HTTPS_PORT   80 and 443 unless a test says otherwise
+{
+	admin off
+	persist_config off
+	http_port {$HTTP_PORT:80}
+	https_port {$HTTPS_PORT:443}
+	key_type p384
+	# A container group cannot open TCP and UDP on one address, so no HTTP/3.
+	servers {
+		protocols h1 h2
+	}
+	# A certificate is ordered at the first handshake for a name, so a name can
+	# move here in DNS at any time and no order fails before it did. Only the
+	# names listed below are ordered.
+	on_demand_tls {
+		ask http://127.0.0.1:9180/
+	}
+	{$TLS_PROXY_GLOBAL}
+}
+
+(hybrid) {
+	tls {
+		on_demand
+		# No X25519 and no P-256 on their own: both are what the warning of
+		# 2 December 2026 is about. P-384 is for clients without ML-KEM.
+		curves x25519mlkem768 secp384r1
+	}
+}
+
+# The ingress routes on the Host header, and its own certificate covers the
+# app's default name: that name goes into the handshake, the public one stays
+# in Host. The proxy's certificate for the name therefore does not depend on
+# the one Container Apps manages, which stops renewing once DNS points here.
+(app) {
+	import hybrid
+	reverse_proxy https://{args[0]}.{$ACA_DOMAIN} {
+		transport http {
+			tls_server_name {args[0]}.{$ACA_DOMAIN}
+			versions 1.1 2
+		}
+	}
+	# No query, no headers and only the network part of an address: a sign-in
+	# carries its one-time code in the query and in the Location header.
+	log {
+		output stdout
+		format filter {
+			request>headers delete
+			resp_headers delete
+			request>uri regexp \?.* ""
+			request>remote_ip ip_mask 16 32
+			request>client_ip ip_mask 16 32
+		}
+	}
+}
+
+{$UI_HOST:ehds.mabu.red} {
+	import app mvhd-ui
+}
+
+{$AUTH_HOST:auth.ehds.mabu.red} {
+	import app mvhd-keycloak
+}
+
+{$VERIFIER_HOST:verifier.ehds.mabu.red} {
+	import app mvhd-eudi-verifier
+}
+
+{$GRAFANA_HOST:grafana.ehds.mabu.red} {
+	import app mvhd-observability
+}
+
+# Which names may have a certificate. Loopback only.
+http://127.0.0.1:9180 {
+	bind 127.0.0.1
+	@ours query domain={$UI_HOST:ehds.mabu.red} domain={$AUTH_HOST:auth.ehds.mabu.red} domain={$VERIFIER_HOST:verifier.ehds.mabu.red} domain={$GRAFANA_HOST:grafana.ehds.mabu.red}
+	respond @ours 200
+	respond 403
+}

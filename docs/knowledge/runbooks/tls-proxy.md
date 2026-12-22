@@ -1,0 +1,103 @@
+---
+type: runbook
+title: The TLS proxy, from the first deploy to moving the public names and back
+description: Deploy mvhd-tls-proxy, move ehds, auth, verifier and grafana to it in DNS one by one, check ML-KEM from outside, and go back.
+resource: services/tls-proxy/, scripts/azure/25-tls-proxy.sh, .github/workflows/tls-proxy.yml
+tags: [runbook, azure, tls, post-quantum, ml-kem, dns, issue-1465, adr-115]
+timestamp: 2026-12-22T00:00:00Z
+---
+
+Why it exists: [ADR-115](../../ADRs/ADR-115-the-public-names-end-at-our-own-tls-proxy.md).
+How it works: [handbook](../../developer/post-quantum-cryptography.md#the-tls-proxy).
+
+**State on 2026-12-22:** not deployed, no name moved. The steps below have not
+been run on Azure yet; what has been tested is the proxy itself, locally and
+against the live hub.
+
+## First deploy
+
+1. Create the container group. Nobody notices: no name points at it.
+
+   ```bash
+   gh workflow run tls-proxy.yml -f mode=apply
+   ```
+
+   The run ends with the DNS records for step 3 and the ones that undo it.
+
+2. Look at it before any name moves:
+
+   ```bash
+   gh workflow run tls-proxy.yml -f mode=check
+   ```
+
+   It must say `mvhd-tls-proxy: Running`, and "not at the proxy yet" for each
+   name. Plain HTTP answers already, with a redirect to HTTPS (put in the
+   address the check printed):
+
+   ```bash
+   curl -sI --connect-to ehds.mabu.red:80:<address of the proxy>:80 http://ehds.mabu.red/
+   ```
+
+   Do not try HTTPS yet. The proxy would order a certificate, Let's Encrypt
+   would not find it in DNS, and five failed orders an hour block the name.
+
+3. Move the names at the DNS provider of `mabu.red`. The day before, set the
+   TTL of the four CNAME records to 300 seconds. Start with `grafana.ehds`,
+   then `verifier.ehds`, `auth.ehds`, and `ehds` last. Leave the `asuid.*` TXT
+   records.
+
+4. After each name, wait for the TTL, open the name once in a browser, and
+   check from outside:
+
+   ```bash
+   OPENSSL=/opt/homebrew/bin/openssl services/tls-proxy/check-live.sh
+   ```
+
+   `ok` means ML-KEM, a P-384 key, and X25519 on its own refused. The first
+   request to a name takes some seconds longer: the certificate is ordered then.
+
+5. Check by hand, once per name:
+
+   | Name            | Check                                                                                  |
+   | --------------- | -------------------------------------------------------------------------------------- |
+   | `grafana.ehds`  | sign in, open a dashboard                                                              |
+   | `verifier.ehds` | sign in to the hub with the EUDI wallet                                                |
+   | `auth.ehds`     | sign in as a demo user, sign out                                                       |
+   | `ehds`          | the start page, a page behind the sign-in, the negotiate page (its events must stream) |
+   | `ehds`          | `x-forwarded-for`: the rate limit must count per visitor, not the proxy's address      |
+
+6. In relate-hackathon-team, set the hosts to required in
+   `scripts/pq_tls_check.sh`, and tick phase 1 in
+   [#1465](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465).
+
+## Going back
+
+Set the CNAME of the name to its Container App again
+(`scripts/azure/25-tls-proxy.sh --dns` prints both sets). With a TTL of 300
+seconds it takes about five minutes. The apps still have their bindings and
+certificates.
+
+Those certificates are no longer renewed while DNS points at the proxy. Once
+one has expired, move the name back first and then bind it again:
+
+```bash
+az containerapp hostname bind -g rg-mvhd-dev -n mvhd-ui --hostname ehds.mabu.red --environment mvhd-env --validation-method CNAME
+```
+
+Delete the container group last, when no name points at it.
+
+## When something is wrong
+
+| What you see                              | Likely cause                                                                                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| All four names are away                   | The container group restarts or is stopped. `az container logs -g rg-mvhd-dev -n mvhd-tls-proxy`                                           |
+| One name, "certificate" error             | DNS does not point at the proxy everywhere yet, or a CAA record forbids Let's Encrypt                                                      |
+| `502`                                     | The app behind the name does not answer. The same address under `*.azurecontainerapps.io` tells which                                      |
+| `handshake failure` for one client        | It offers neither ML-KEM nor P-384. Update the client; do not add X25519 back                                                              |
+| Certificates are ordered at every restart | The share `tls-proxy-data` is not mounted. Let's Encrypt gives out [5 a week](https://letsencrypt.org/docs/rate-limits/) for the same name |
+
+## Changing it
+
+Edit `services/tls-proxy/Caddyfile`, run `test.sh`, merge, then run the
+workflow with `apply`. The image tag is the last commit that touched the folder.
+Updating the group restarts it: some seconds without the hub.

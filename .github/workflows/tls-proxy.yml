@@ -1,0 +1,87 @@
+name: TLS proxy (ADR-115)
+
+# The hub's own TLS proxy in front of the public names (#1465): ML-KEM or
+# P-384 for the key exchange, P-384 certificates.
+#
+#   pull request   builds the image and runs services/tls-proxy/test.sh on it
+#   Mondays        checks the live names from outside (check-live.sh): fails when
+#                  a name that DNS has moved to the proxy no longer gets ML-KEM
+#   by hand        apply creates or updates the container group mvhd-tls-proxy
+#                  and prints the DNS records; it moves no name. check only
+#                  reports. Runs as the CI identity, like eudi-verifier.yml.
+#
+# Runbook: docs/knowledge/runbooks/tls-proxy.md
+
+on:
+  pull_request:
+    paths:
+      - "services/tls-proxy/**"
+      - "scripts/azure/25-tls-proxy.sh"
+      - ".github/workflows/tls-proxy.yml"
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "apply creates or updates the proxy; check only reports"
+        type: choice
+        options: [check, apply]
+        default: check
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: The proxy's TLS rules
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t mvhd-tls-proxy:test services/tls-proxy
+      - name: Handshakes, one group at a time
+        run: IMAGE=mvhd-tls-proxy:test services/tls-proxy/test.sh
+
+  live:
+    name: The live names
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Which group each public name negotiates
+        run: services/tls-proxy/check-live.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+  azure:
+    name: Azure (${{ inputs.mode }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    concurrency:
+      group: "azure-tls-proxy"
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The image tag is the last commit that touched services/tls-proxy.
+          fetch-depth: 0
+      - name: Azure Login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Run 25-tls-proxy.sh
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = "check" ]; then
+            ./scripts/azure/25-tls-proxy.sh --check </dev/null | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            ./scripts/azure/25-tls-proxy.sh </dev/null | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

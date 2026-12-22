@@ -35,6 +35,106 @@ const pr = (n: number) => ({ label: `#${n}`, href: `${REPO}/pull/${n}` });
  *  that every language has them. */
 export const LATEST_UPDATES: Update[] = [
   {
+    date: "2026-12-22",
+    title: "After the NSA warning: our own TLS proxy with ML-KEM",
+    text: "On 2 December the NSA and CISA warned that some cryptography in use today is weakened; Google and Microsoft back the warning, and the BSI followed. We checked where the hub signs and exchanges keys, and planned the move in four phases. A TLS proxy of our own with ML-KEM and P-384 is built and tested; the hub's public addresses move to it next.",
+    links: [
+      {
+        label: "The handbook",
+        href: `${BASE_PATH}/docs/developer/post-quantum-cryptography`,
+      },
+      { label: "#1465", href: `${REPO}/issues/1465` },
+      {
+        label: "ADR-115",
+        href: `${REPO}/blob/main/docs/ADRs/ADR-115-the-public-names-end-at-our-own-tls-proxy.md`,
+      },
+    ],
+  },
+  {
+    date: "2026-12-21",
+    title: "Eclipse Dataspace Components 1.0.0, the final release, under load",
+    text: "The live hub runs the final 1.0.0 release since 21 December. The whole load test ran against it the same day: the contract runs had no failed request, and the mixed run stayed under 1 % failed up to 200 users. What does not scale yet is negotiation, at 0.71 contracts a second and 0.96 with twice the CPU.",
+    links: [
+      {
+        label: "The measurements",
+        href: `${BASE_PATH}/docs/developer/edc-1-0-under-load`,
+      },
+      { label: "#930", href: `${REPO}/issues/930` },
+      ...[1436, 1460].map(pr),
+    ],
+  },
+  {
+    date: "2026-12-21",
+    title: "Five findings for HL7 from our FHIR to OMOP test",
+    text: "The same FHIR data now runs through the hub's own mapping to OMOP and through the maps of the HL7 FHIR to OMOP guide, and both results are compared table by table. As received, the guide's maps carried over 20 of 183 sample resources. The causes are filed with HL7 as five tickets, FHIR-60394 to FHIR-60398.",
+    links: [
+      { label: "#1432", href: `${REPO}/issues/1432` },
+      {
+        label: "ADR-112",
+        href: `${REPO}/blob/main/docs/ADRs/ADR-112-omop-keys-are-64-bit-in-the-cdm-export.md`,
+      },
+      ...[1433, 1453].map(pr),
+    ],
+  },
+  {
+    date: "2026-12-07",
+    title: "Klarbefund on iPhone, Mac, Windows and Android",
+    text: "Klarbefund has its own website and now runs on four systems: iPhone and Mac through TestFlight, Windows from the Microsoft Store, and Android as a beta. The iPhone shows the person's health graph in 3D, finds a lab value by name while you type, and exports to a Mac paired by QR code, where the graph stays on the person's own computer.",
+    links: [
+      { label: "Website", href: "https://klarbefund.mabu.red/" },
+      {
+        label: "TestFlight",
+        href: "https://testflight.apple.com/join/ssADSXX6",
+      },
+      {
+        label: "Microsoft Store",
+        href: "https://apps.microsoft.com/detail/9n03bjv0prjq",
+      },
+      ...[1113, 1193, 1333, 1367].map(pr),
+    ],
+  },
+  {
+    date: "2026-12-06",
+    title: "On the way to the Eclipse Foundation",
+    text: "We are preparing to propose the hub and Klarbefund as an open-source project of the Eclipse Foundation: the Eclipse Health Integration Hub, which tests health data standards against each other on Eclipse Dataspace Components. The proposal is drafted, five committers have agreed, and the first questions are with the Foundation. It is not published or accepted yet. A talk for OCX 2027 in Brussels is submitted.",
+    links: [
+      { label: "#1389", href: `${REPO}/issues/1389` },
+      { label: "#1388", href: `${REPO}/issues/1388` },
+    ],
+  },
+  {
+    date: "2026-11-29",
+    title: "Confidential workspaces that answer only a known caller",
+    text: "Each secure processing environment now has its own gateway. It answers only the hub's coordinator, which must show a certificate, applies the opt-out filter and the minimum group size inside the workspace, and records every query. A forced refusal was tested on Azure: the workspace that failed attestation got no key, and the audit trail shows it.",
+    links: [
+      { label: "#1236", href: `${REPO}/issues/1236` },
+      {
+        label: "ADR-106",
+        href: `${REPO}/blob/main/docs/ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md`,
+      },
+      ...[1330].map(pr),
+    ],
+  },
+  {
+    date: "2026-11-28",
+    title: "The official DCP compatibility kit: 95 of 95",
+    text: "The Eclipse test kit for the Decentralized Claims Protocol now runs against the hub's identity hub and issuer, and every one of its 95 tests passes: presenting credentials, requesting them and issuing them. The kit runs in the public compliance workflow.",
+    links: [
+      { label: "#971", href: `${REPO}/issues/971` },
+      ...[1312, 1314].map(pr),
+    ],
+  },
+  {
+    date: "2026-11-26",
+    title: "Every European EHR exchange profile has a checked example",
+    text: "Each profile of the European EHR exchange format on the hub now has a resource that the HL7 validator has checked, from the patient summary to the discharge report. The same data is also checked against the core data set of the German Medical Informatics Initiative, and the page shows both side by side.",
+    links: [
+      { label: "The profiles", href: `${BASE_PATH}/eehrxf` },
+      { label: "#1261", href: `${REPO}/issues/1261` },
+      ...[1260, 1264].map(pr),
+    ],
+  },
+  {
     date: "2026-11-09",
     title: "The TEHDAS2 results, checked against the hub",
     text: "Each of the 21 TEHDAS2 documents is mapped to the hub: its status, where the hub does it, what is missing and the issue that closes it. The Regulation comes first, and every deliberate deviation is stated. A demo along the sessions of the Joint Action's final conference on 16 November is prepared.",
