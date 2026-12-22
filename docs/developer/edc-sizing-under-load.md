@@ -268,7 +268,10 @@ refused for the dataset no permit covers.
     30 s per consumer context and provider (`keptCatalog()` in
     `ui/src/lib/edc/kept-reads.ts`), and a page of the transfer list for
     5 s, dropped when the hub starts or closes one of the participant's
-    transfers; a new offer shows within 30 s.
+    transfers; a new offer shows within 30 s. The task list keeps each
+    context's negotiations and transfers for 5 s too (`keptTaskList()`),
+    dropped when the hub starts a negotiation or starts or closes a
+    transfer for that context.
   - **Where the catalogue time goes is not settled.** On the compose stack
     the DSP catalogue request itself takes 25 to 54 ms warm and the context
     list about 20 ms, so neither explains 1.5 s on Azure. There the request

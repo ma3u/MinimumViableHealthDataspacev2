@@ -19,8 +19,21 @@
  * - The catalogue request keeps the provider's catalogue for 30 s per
  *   consumer context and provider, never across consumers, and keeps no
  *   failure, so the demo catalogue answers as before.
+ * - GET /api/tasks keeps each participant context's negotiations and
+ *   transfers for a few seconds and keeps no failure. A negotiation the hub
+ *   starts drops that participant's negotiations, a transfer it starts drops
+ *   their transfers. The contexts are read on every call, so a connector
+ *   that cannot be reached still sends the page to the store (#571).
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  beforeEach,
+  afterEach,
+  type MockInstance,
+} from "vitest";
 import { NextRequest } from "next/server";
 
 const mockManagement = vi.fn();
@@ -45,12 +58,20 @@ vi.mock("@/lib/permit-gate", () => ({
   recordPermittedTransfer: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { GET as negotiations } from "@/app/api/negotiations/route";
+import {
+  GET as negotiations,
+  POST as startNegotiation,
+} from "@/app/api/negotiations/route";
+import { GET as tasks } from "@/app/api/tasks/route";
 import {
   GET as transfers,
   POST as startTransfer,
 } from "@/app/api/transfers/route";
-import { CATALOG_KEPT_MS, TRANSFER_PAGE_KEPT_MS } from "@/lib/edc/kept-reads";
+import {
+  CATALOG_KEPT_MS,
+  TASK_LIST_KEPT_MS,
+  TRANSFER_PAGE_KEPT_MS,
+} from "@/lib/edc/kept-reads";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { __resetDemoRecordsForTests, recordDemo } from "@/lib/demo-records";
 
@@ -317,5 +338,230 @@ describe("GET /api/negotiations?catalog=true, kept for 30 s", () => {
     );
     expect(await (await catalog()).json()).toEqual(catalogFor("pharma-ctx"));
     expect(catalogRequests()).toHaveLength(2);
+  });
+});
+
+describe("GET /api/tasks, kept for a few seconds per participant", () => {
+  const CONTEXTS = [
+    { "@id": "ctx-1", identity: "did:web:h:alpha-klinik" },
+    { "@id": "ctx-2", identity: "did:web:h:pharmaco" },
+  ];
+  type Kind = "contractnegotiations" | "transferprocesses";
+  type Row = { "@id": string; state: string; stateTimestamp: number };
+  /** What the control plane holds per participant context. */
+  let held: Record<string, Record<Kind, Row[]>>;
+  let fetchSpy: MockInstance<typeof fetch>;
+
+  const listCalls = (kind: Kind, ctx?: string) =>
+    mockManagement.mock.calls.filter((c) =>
+      ctx
+        ? c[0] === `/v5/participants/${ctx}/${kind}/request`
+        : String(c[0]).endsWith(`/${kind}/request`),
+    );
+  const read = async () => {
+    const res = await tasks(new Request("http://localhost/api/tasks"));
+    return (await res.json()) as {
+      tasks: { id: string; state: string }[];
+      source: string;
+      backend?: Record<string, string>;
+    };
+  };
+  const taskIds = async () => (await read()).tasks.map((t) => t.id);
+  const stateOf = async (id: string) =>
+    (await read()).tasks.find((t) => t.id === id)?.state;
+  const negotiate = (ctx: string) =>
+    startNegotiation(
+      new NextRequest("http://localhost:3000/api/negotiations", {
+        method: "POST",
+        body: JSON.stringify({
+          participantId: ctx,
+          counterPartyId: "alpha-ctx",
+          providerDid: "did:web:h:alpha-klinik",
+          offerId: "offer-fhir-patient-search",
+          assetId: "fhir-patient-search",
+        }),
+      }),
+    );
+  const transfer = (ctx: string) =>
+    startTransfer(
+      new NextRequest("http://localhost:3000/api/transfers", {
+        method: "POST",
+        body: JSON.stringify({
+          participantId: ctx,
+          contractId: "agreement-live-1",
+          assetId: "fhir-patient-search",
+          counterPartyAddress:
+            "http://controlplane:8082/api/dsp/alpha-ctx/2025-1",
+          consumerDid: "did:web:pharmaco.de:research",
+        }),
+      }),
+    );
+
+  beforeEach(() => {
+    held = {
+      "ctx-1": {
+        contractnegotiations: [
+          { "@id": "cn-1", state: "FINALIZED", stateTimestamp: 100 },
+        ],
+        transferprocesses: [
+          { "@id": "tp-1", state: "STARTED", stateTimestamp: 200 },
+        ],
+      },
+      "ctx-2": {
+        contractnegotiations: [
+          { "@id": "cn-2", state: "REQUESTED", stateTimestamp: 300 },
+        ],
+        transferprocesses: [],
+      },
+    };
+    mockManagement.mockImplementation(async (path: string) => {
+      if (path === "/v5/participants") return CONTEXTS;
+      const listed =
+        /^\/v5\/participants\/([^/]+)\/(contractnegotiations|transferprocesses)\/request$/.exec(
+          path,
+        );
+      // Copies: what the hub keeps must not change when the connector does.
+      if (listed)
+        return held[listed[1]][listed[2] as Kind].map((r) => ({ ...r }));
+      const started =
+        /^\/v5\/participants\/([^/]+)\/(contractnegotiations|transferprocesses)$/.exec(
+          path,
+        );
+      if (started) {
+        const kind = started[2] as Kind;
+        const row =
+          kind === "contractnegotiations"
+            ? { "@id": "cn-new", state: "REQUESTED", stateTimestamp: 400 }
+            : { "@id": "tp-new", state: "REQUESTED", stateTimestamp: 500 };
+        held[started[1]][kind].unshift(row);
+        return { "@id": row["@id"] };
+      }
+      throw new Error(`unexpected management call ${path}`);
+    });
+    // The route syncs what it read to the task store on every call.
+    fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 204 }));
+  });
+
+  afterEach(() => {
+    fetchSpy.mockRestore();
+  });
+
+  it("answers a second call from the kept lists without listing them again", async () => {
+    expect(await taskIds()).toEqual(["cn-2", "tp-1", "cn-1"]);
+    expect(await taskIds()).toEqual(["cn-2", "tp-1", "cn-1"]);
+    // One list of each kind per context, for both calls.
+    expect(listCalls("contractnegotiations")).toHaveLength(2);
+    expect(listCalls("transferprocesses")).toHaveLength(2);
+  });
+
+  it("reads afresh once the lists are TASK_LIST_KEPT_MS old, never serving the older answer", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await read();
+    // The connector agrees cn-2 right after the first call.
+    held["ctx-2"].contractnegotiations = [
+      { "@id": "cn-2", state: "FINALIZED", stateTimestamp: 300 },
+    ];
+    vi.setSystemTime(Date.now() + TASK_LIST_KEPT_MS - 1);
+    expect(await stateOf("cn-2")).toBe("REQUESTED");
+    expect(listCalls("contractnegotiations")).toHaveLength(2);
+
+    // At TASK_LIST_KEPT_MS the first caller waits for the new lists: no
+    // stale answer while they load, as cached() would give.
+    vi.setSystemTime(Date.now() + 1);
+    expect(await stateOf("cn-2")).toBe("FINALIZED");
+    expect(listCalls("contractnegotiations")).toHaveLength(4);
+    expect(listCalls("transferprocesses")).toHaveLength(4);
+  });
+
+  it("drops the participant's negotiations once the hub starts one, and only theirs", async () => {
+    await read();
+    expect((await negotiate("ctx-1")).status).toBe(201);
+
+    // The task list read right after shows the new negotiation.
+    expect(await taskIds()).toEqual(["cn-new", "cn-2", "tp-1", "cn-1"]);
+    expect(listCalls("contractnegotiations", "ctx-1")).toHaveLength(2);
+    // Another participant's negotiations, and the transfers, stay kept.
+    expect(listCalls("contractnegotiations", "ctx-2")).toHaveLength(1);
+    expect(listCalls("transferprocesses")).toHaveLength(2);
+  });
+
+  it("drops the negotiations when the control plane's answer to the start is lost too", async () => {
+    await read();
+    const answer = mockManagement.getMockImplementation()!;
+    mockManagement.mockImplementation(
+      async (path: string, ...rest: unknown[]) => {
+        if (path === "/v5/participants/ctx-1/contractnegotiations") {
+          // The connector creates the negotiation; its answer times out.
+          await answer(path, ...rest);
+          throw new Error("504 Gateway Timeout");
+        }
+        return answer(path, ...rest);
+      },
+    );
+    expect((await negotiate("ctx-1")).status).toBe(502);
+    expect(await taskIds()).toContain("cn-new");
+    expect(listCalls("contractnegotiations", "ctx-1")).toHaveLength(2);
+  });
+
+  it("drops the participant's transfers once the hub starts one, and only theirs", async () => {
+    await read();
+    expect((await transfer("ctx-1")).status).toBe(201);
+
+    expect(await taskIds()).toEqual(["tp-new", "cn-2", "tp-1", "cn-1"]);
+    expect(listCalls("transferprocesses", "ctx-1")).toHaveLength(2);
+    expect(listCalls("transferprocesses", "ctx-2")).toHaveLength(1);
+    expect(listCalls("contractnegotiations")).toHaveLength(2);
+  });
+
+  it("keeps no failed read: the context's list counts as empty, and the next call asks again", async () => {
+    const answer = mockManagement.getMockImplementation()!;
+    let down = true;
+    mockManagement.mockImplementation(
+      async (path: string, ...rest: unknown[]) => {
+        if (
+          down &&
+          path === "/v5/participants/ctx-1/contractnegotiations/request"
+        )
+          throw new Error("503 Service Unavailable");
+        return answer(path, ...rest);
+      },
+    );
+    expect(await taskIds()).toEqual(["cn-2", "tp-1"]);
+
+    down = false;
+    expect(await taskIds()).toEqual(["cn-2", "tp-1", "cn-1"]);
+    expect(listCalls("contractnegotiations", "ctx-1")).toHaveLength(2);
+    // The lists that did answer were kept.
+    expect(listCalls("contractnegotiations", "ctx-2")).toHaveLength(1);
+    expect(listCalls("transferprocesses")).toHaveLength(2);
+  });
+
+  it("lists the contexts on every call, so an unreachable connector still sends the page to the store (#571)", async () => {
+    await read();
+    const answer = mockManagement.getMockImplementation()!;
+    mockManagement.mockImplementation(
+      async (path: string, ...rest: unknown[]) => {
+        if (path === "/v5/participants") throw new Error("Connection refused");
+        return answer(path, ...rest);
+      },
+    );
+    fetchSpy.mockImplementation(async (input) =>
+      String(input).endsWith("/tasks")
+        ? new Response(
+            JSON.stringify({
+              tasks: [{ id: "stored-1", type: "negotiation" }],
+              counts: { total: 1, negotiations: 1, transfers: 0, active: 0 },
+            }),
+            { headers: { "Content-Type": "application/json" } },
+          )
+        : new Response(null, { status: 204 }),
+    );
+
+    const body = await read();
+    expect(body.source).toBe("store");
+    expect(body.backend).toEqual({ edc: "Connection refused" });
+    expect(body.tasks.map((t) => t.id)).toEqual(["stored-1"]);
   });
 });

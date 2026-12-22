@@ -76,8 +76,9 @@ async function loadMockNegotiations(): Promise<unknown[]> {
  * control plane's page is kept for a few seconds per participant and page
  * (lib/edc/kept-reads.ts); the demo and mock rows are read on every call.
  * POST /api/transfers: initiate a data transfer. Once the control plane has
- * been asked, the participant's kept pages are dropped, so the list the
- * transfer page reads right after it shows the new transfer.
+ * been asked, the participant's kept pages are dropped, the task list's
+ * included, so the list the transfer page reads right after it shows the
+ * new transfer.
  */
 
 export async function GET(req: NextRequest) {

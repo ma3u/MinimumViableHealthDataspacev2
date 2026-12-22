@@ -34,7 +34,7 @@ vi.mock("@/lib/spe-power", async (orig) => ({
 }));
 
 import { requireAuth } from "@/lib/auth-guard";
-import { keptTransferPage } from "@/lib/edc/kept-reads";
+import { keptTaskList, keptTransferPage } from "@/lib/edc/kept-reads";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { POST } from "@/app/api/transfers/[id]/import/route";
 import { GET } from "@/app/api/spe-imports/[id]/graph/route";
@@ -162,12 +162,15 @@ describe("POST /api/transfers/[id]/import", () => {
     );
   });
 
-  it("drops the participant's kept transfer list, so the page sees the closed transfer", async () => {
-    // GET /api/transfers keeps the control plane's page a few seconds
-    // (lib/edc/kept-reads.ts, #1451); the page reads it again after an import.
+  it("drops the participant's kept transfer lists, so the page and the task list see the closed transfer", async () => {
+    // GET /api/transfers and GET /api/tasks keep the control plane's lists a
+    // few seconds (lib/edc/kept-reads.ts, #1451); both read them again after
+    // an import.
     __resetCacheForTests();
     const page = { limit: 50, offset: 0 };
     await keptTransferPage(CTX, page, async () => ["read before the import"]);
+    await keptTaskList(CTX, "transfers", async () => ["read before"]);
+    await keptTaskList(CTX, "negotiations", async () => ["negotiations"]);
     asRoles(["DATA_USER"]);
     mockManagement.mockResolvedValue({ state: "STARTED" });
     fetchMock
@@ -179,6 +182,13 @@ describe("POST /api/transfers/[id]/import", () => {
     expect(
       await keptTransferPage(CTX, page, async () => ["read after the import"]),
     ).toEqual(["read after the import"]);
+    expect(
+      await keptTaskList(CTX, "transfers", async () => ["read after"]),
+    ).toEqual(["read after"]);
+    // The import changes no negotiation: those stay kept.
+    expect(
+      await keptTaskList(CTX, "negotiations", async () => ["read again"]),
+    ).toEqual(["negotiations"]);
   });
 
   it("keeps an import that could not close the transfer, and says so", async () => {
