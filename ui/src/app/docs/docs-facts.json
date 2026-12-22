@@ -1608,6 +1608,12 @@
       "file": "ADR-115-the-public-names-end-at-our-own-tls-proxy.md",
       "title": "The public names end at our own TLS proxy, with ML-KEM or P-384",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-116",
+      "file": "ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md",
+      "title": "openEHR is an optional source, through EHRbase, openFHIR and Eos",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
