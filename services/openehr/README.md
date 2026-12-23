@@ -663,6 +663,16 @@ alone is not enough, because a `CodeMapping` uses the same name for a code
 system. `/eehrxf` lists the CDR as its own validated source since A5. The
 retired graph explorer (`/graph`) is not changed.
 
+A diagnosis the patient already had when path 1 ran carries none of those
+fields: path 1 writes no second record, and its `Provenance` (activity
+`openehr-import`) points at the existing one instead (ADR-104). The profile
+route reads that Provenance too, so a diagnosis the CDR confirmed shows the
+same source; the record's own fields win when it has them. On a local hub
+graph with the FHIR seed, path 1 confirmed all 7 of P1's diagnoses and wrote
+none, and before this change none of them showed a source. P2's summary was
+refused (84114007 twice on the hub, once in the composition), so P2's
+diagnoses still show none.
+
 On the hub's own graph no openEHR records exist yet: path 1 writes them only
 where it is run (`path1.py load --uri ...`), and nothing on Azure runs it
 (A9).
