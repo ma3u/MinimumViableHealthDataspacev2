@@ -64,9 +64,10 @@
       >
       Nothing is sent anywhere unless you choose it. There are three such
       choices, all off at first: asking a service of your choice about values
-      you pick, sending data to your own computer, and sending data to an
-      account on our demo hub. Each is described below. You can also export
-      files yourself.
+      you pick, sending data to your own computer, and, only in test versions
+      from TestFlight, sending data to an account on our demo hub. Each is
+      described below. You can also export files and an encrypted backup
+      yourself.
     </p>
 
     <h2>What the app holds, and where</h2>
@@ -122,8 +123,8 @@
     </table>
 
     <p>
-      The store is excluded from iCloud Backup. Health data is not written to
-      iCloud and is not written to Apple Health.
+      The store is excluded from iCloud Backup. The app does not store health
+      data in iCloud and does not write it to Apple Health.
     </p>
 
     <h2>Special category data</h2>
@@ -176,12 +177,14 @@
       computer.
     </p>
 
-    <h2>Connecting to the EHDS demo hub (optional)</h2>
+    <h2>Connecting to the EHDS demo hub (optional, TestFlight only)</h2>
     <p>
-      The app can connect to <code>ehds.mabu.red</code>, a demonstration of the
-      European Health Data Space run by the controller named above. It is not a
-      health service. The app does everything else without it. The hub has its
-      own <a href="../hub/privacy.html">privacy notice</a>.
+      The version from the App Store does not have this connection. A test
+      version from TestFlight can connect to <code>ehds.mabu.red</code>, a
+      demonstration of the European Health Data Space run by the controller
+      named above. It is not a health service. The app does everything else
+      without it. The hub has its own
+      <a href="../hub/privacy.html">privacy notice</a>.
     </p>
     <table>
       <tr>
@@ -242,7 +245,22 @@
       also empties the app. If the hub cannot be reached, the app says so and
       you can try again. The hub is switched off at night and at weekends. After
       a deletion the hub keeps the number of the App Attest key, without your
-      username, so that it cannot be used for a second account.
+      username, so that it cannot be used for a second account. If you change
+      from TestFlight to the version from the App Store, delete the account in
+      the app first: afterwards the app can no longer do it, and you have to
+      write to us.
+    </p>
+
+    <h2>Encrypted backup</h2>
+    <p>
+      From build 31 you can save a backup file with your reports, their scanned
+      pages and technical scan data, your profile and your consents. It is
+      encrypted on your phone with a password you choose. We never receive the
+      file or the password, and without the password nobody can open it,
+      including us. You decide where to save it. Saved with "Save to Files" to
+      iCloud Drive, the app removes it again. If you send the file with another
+      app, the terms of that app apply to the file. We cannot delete a backup
+      you have saved; you delete it where you put it.
     </p>
 
     <h2>Diagnostics you can export</h2>
