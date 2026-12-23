@@ -1,0 +1,1000 @@
+{
+  "freshehr": {
+    "repo": "freshehr/EHDS",
+    "commit": "1a38396ecfeb058cd08a4e1cfe01502b4082fa3e"
+  },
+  "xtehr": {
+    "mapped": "0.2.1",
+    "current": "1.0.0",
+    "base": "https://www.xt-ehr.eu/fhir/models"
+  },
+  "summary": {
+    "mapped": 110,
+    "valid": 76,
+    "moved": 27,
+    "removed": 6,
+    "not in 0.2.1": 1,
+    "valid with changes": 7
+  },
+  "paths": [
+    {
+      "path": "EHDSAllergyIntolerance",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.agentOrAllergen",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.certainty",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.criticality",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.description",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSAllergyIntolerance.note",
+      "note": "free text moved to note"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.onsetDate",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.reaction",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.reaction.date",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSAllergyIntolerance.reaction.onset",
+      "note": "renamed"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.reaction.manifestation",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.reaction.severity",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.status",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSAllergyIntolerance.header.status",
+      "note": "the header's status (1..1) now carries the clinical status"
+    },
+    {
+      "path": "EHDSAllergyIntolerance.typeOfPropensity",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "status": "removed",
+      "note": "allergy or intolerance is no longer a separate element"
+    },
+    {
+      "path": "EHDSBodyStructure",
+      "templates": [
+        "local/EHDS Body structure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSBodyStructure.description",
+      "templates": [
+        "local/EHDS Body structure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSBodyStructure.laterality",
+      "templates": [
+        "local/EHDS Body structure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSBodyStructure.location",
+      "templates": [
+        "local/EHDS Body structure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSBodyStructure.locationQualifier",
+      "templates": [
+        "local/EHDS Body structure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.category",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.diagnosisAssertionStatus",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.endDate",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.externalResource",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.onsetDate",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.problem",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.problemStatus",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSCondition.header.status",
+      "note": "the header's status (1..1) now carries the clinical status"
+    },
+    {
+      "path": "EHDSCondition.resolutionCircumstances",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid",
+      "changes": {
+        "cardinality": [
+          "0..*",
+          "0..1"
+        ]
+      }
+    },
+    {
+      "path": "EHDSCondition.severity",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSCondition.stage",
+      "templates": [
+        "EHDS Condition.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.expiryDate",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.identifier",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDevice.instanceIdentifier",
+      "note": "split into instanceIdentifier and udi"
+    },
+    {
+      "path": "EHDSDevice.lotNumber",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.manufactureDate",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.manufacturer",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.modelNumber",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.name",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid",
+      "changes": {
+        "types": [
+          [
+            "string"
+          ],
+          [
+            "Base"
+          ]
+        ]
+      }
+    },
+    {
+      "path": "EHDSDevice.note",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid",
+      "changes": {
+        "cardinality": [
+          "0..*",
+          "0..1"
+        ]
+      }
+    },
+    {
+      "path": "EHDSDevice.serialNumber",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.type",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDevice.version",
+      "templates": [
+        "EHDS Device.t.json"
+      ],
+      "status": "valid",
+      "changes": {
+        "cardinality": [
+          "0..1",
+          "0..*"
+        ]
+      }
+    },
+    {
+      "path": "EHDSDeviceUse",
+      "templates": [
+        "EHDS Device use.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSDeviceUse.endDate",
+      "templates": [
+        "EHDS Device use.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDeviceUse.periodOfUse",
+      "note": "start and end merged into one period"
+    },
+    {
+      "path": "EHDSDeviceUse.startDate",
+      "templates": [
+        "EHDS Device use.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDeviceUse.periodOfUse",
+      "note": "start and end merged into one period"
+    },
+    {
+      "path": "EHDSDosaging",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.asNeeded",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.asNeeded",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.asNeededFor",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "removed",
+      "note": "only asNeeded remains; the coded reason is gone"
+    },
+    {
+      "path": "EHDSDosaging.doseAndRate.dose[x]",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.doseAndRate.dose[x]",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.doseAndRate.rate[x]",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.doseAndRate.rate[x]",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.sequence",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.sequence",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.text",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.renderedDosageInstruction",
+      "note": "free text dosage is now the rendered instruction"
+    },
+    {
+      "path": "EHDSDosaging.timing",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.repeat",
+      "note": "timing flattened into repeat"
+    },
+    {
+      "path": "EHDSDosaging.timing.event",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "removed",
+      "note": "no exact administration times in 1.0.0; repeat.timeOfDay is the closest"
+    },
+    {
+      "path": "EHDSDosaging.timing.repeat.dayOfWeek",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.repeat.dayOfWeek",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.timing.repeat.duration",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.repeat.duration",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.timing.repeat.eventTime",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.repeat.eventTime",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSDosaging.timing.repeat.eventTime.offset",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "removed",
+      "note": "eventTime is a single element in 1.0.0"
+    },
+    {
+      "path": "EHDSDosaging.timing.repeat.eventTime.when",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.repeat.eventTime",
+      "note": "eventTime is a single element in 1.0.0"
+    },
+    {
+      "path": "EHDSDosaging.timing.repeat.frequency",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSDosage.dosageDetails.repeat.frequency",
+      "note": "model renamed to EHDSDosage"
+    },
+    {
+      "path": "EHDSMedication",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.batch.expirationDate",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.batch.lotNumber",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.doseForm",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.identifyingCode.identifyingCodeCodeableConcept",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "not in 0.2.1",
+      "successor": "EHDSMedication.identifyingCode[x]",
+      "note": "the choice element, written as a slice name"
+    },
+    {
+      "path": "EHDSMedication.item",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.amount",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.containedQuantity",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.doseForm",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.ingredient",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.ingredient.isActive",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.ingredient.strengthInfo",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.ingredient.strengthInfo.strength",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.item.ingredient.substance",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.marketingAuthorisationHolder.organisationName",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedication.packSize",
+      "templates": [
+        "EHDS Medication.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSMedication.item.amount",
+      "note": "the items' combined amount is the package size"
+    },
+    {
+      "path": "EHDSMedication.productName",
+      "templates": [
+        "EHDS Medication statement.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationDispense",
+      "templates": [
+        "local/EHDS Medication Dispense.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationDispense.comment",
+      "templates": [
+        "local/EHDS Medication Dispense.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSMedicationDispense.note",
+      "note": "renamed"
+    },
+    {
+      "path": "EHDSMedicationDispense.dispensedQuantity",
+      "templates": [
+        "local/EHDS Medication Dispense.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationDispense.substitution.reason",
+      "templates": [
+        "local/EHDS Medication Dispense.t.json"
+      ],
+      "status": "removed",
+      "note": "the dispense no longer records why it substituted"
+    },
+    {
+      "path": "EHDSMedicationDispense.substitution.substitutionOccurred",
+      "templates": [
+        "local/EHDS Medication Dispense.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSMedicationDispense.substitutionOccurred",
+      "note": "moved up out of substitution"
+    },
+    {
+      "path": "EHDSMedicationPrescription",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.comment",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSMedicationPrescription.prescriptionItem.note",
+      "note": "renamed"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.identifier",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid",
+      "changes": {
+        "cardinality": [
+          "0..1",
+          "1..*"
+        ]
+      }
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.indication[x]",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid",
+      "changes": {
+        "types": [
+          [
+            "CodeableConcept",
+            "http://www.xt-ehr.eu/fhir/models/StructureDefinition/EHDSCondition"
+          ],
+          [
+            "CodeableConcept",
+            "string"
+          ]
+        ]
+      }
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.intendedUseType",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.medication",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.preparationInstructions",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "removed",
+      "note": "no preparation instructions in 1.0.0"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.quantityPrescribed",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.substitution.allowed[x]",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.substitution.reason[x]",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSMedicationStatement",
+      "templates": [
+        "EHDS Medication statement.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSMedicationUse",
+      "note": "model renamed to EHDSMedicationUse"
+    },
+    {
+      "path": "EHDSMedicationStatement.medicationReason",
+      "templates": [
+        "EHDS Medication statement.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSMedicationUse.reason[x]",
+      "note": "renamed"
+    },
+    {
+      "path": "EHDSMedicationStatement.periodOfUse",
+      "templates": [
+        "EHDS Medication statement.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSMedicationUse.periodOfUse",
+      "note": "model renamed to EHDSMedicationUse"
+    },
+    {
+      "path": "EHDSPatientSummary.allergiesAndIntolerances",
+      "templates": [
+        "local/EHDS Allergies and Intolerances.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.allergiesAndIntolerances.emptyReason",
+      "templates": [
+        "local/EHDS Allergies and Intolerances.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.medicalDevicesAndImplants.emptyReason",
+      "templates": [
+        "local/EHDS Medical Devices and Implants.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.medicationSummary",
+      "templates": [
+        "local/EHDS Medication Summary.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.medicationSummary.emptyReason",
+      "templates": [
+        "local/EHDS Medication Summary.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.problems",
+      "templates": [
+        "local/EHDS Problems.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.problems.emptyReason",
+      "templates": [
+        "local/EHDS Problems.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.procedures",
+      "templates": [
+        "local/EHDS Procedures.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSPatientSummary.procedures.emptyReason",
+      "templates": [
+        "local/EHDS Procedures.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSProcedure",
+      "templates": [
+        "EHDS Procedure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSProcedure.code",
+      "templates": [
+        "EHDS Procedure.t.json"
+      ],
+      "status": "valid",
+      "changes": {
+        "cardinality": [
+          "0..1",
+          "1..1"
+        ]
+      }
+    },
+    {
+      "path": "EHDSProcedure.complication",
+      "templates": [
+        "EHDS Procedure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSProcedure.date[x]",
+      "templates": [
+        "EHDS Procedure.t.json"
+      ],
+      "status": "moved",
+      "successor": "EHDSProcedure.procedureDate[x]",
+      "note": "renamed"
+    },
+    {
+      "path": "EHDSProcedure.note",
+      "templates": [
+        "EHDS Procedure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSProcedure.outcome",
+      "templates": [
+        "EHDS Procedure.t.json"
+      ],
+      "status": "valid"
+    },
+    {
+      "path": "EHDSProcedure.reason[x]",
+      "templates": [
+        "EHDS Procedure.t.json"
+      ],
+      "status": "valid"
+    }
+  ],
+  "coverage": {
+    "EHDSAllergyIntolerance": {
+      "obliged": 3,
+      "covered": 3,
+      "missing": [],
+      "header": 2,
+      "headerCovered": 1
+    },
+    "EHDSCondition": {
+      "obliged": 2,
+      "covered": 2,
+      "missing": [],
+      "header": 3,
+      "headerCovered": 2
+    },
+    "EHDSDevice": {
+      "obliged": 3,
+      "covered": 0,
+      "missing": [
+        "EHDSDevice.name.type",
+        "EHDSDevice.name.value",
+        "EHDSDevice.udi"
+      ],
+      "header": 0,
+      "headerCovered": 0
+    },
+    "EHDSDeviceUse": {
+      "obliged": 1,
+      "covered": 1,
+      "missing": [],
+      "header": 2,
+      "headerCovered": 0
+    },
+    "EHDSDosage": {
+      "obliged": 6,
+      "covered": 3,
+      "missing": [
+        "EHDSDosage.dosageDetails.repeat.bounds[x]",
+        "EHDSDosage.dosageDetails.repeat.frequency.numberOfTimes",
+        "EHDSDosage.dosageDetails.repeat.frequency.period"
+      ],
+      "header": 0,
+      "headerCovered": 0
+    },
+    "EHDSMedication": {
+      "obliged": 3,
+      "covered": 3,
+      "missing": [],
+      "header": 0,
+      "headerCovered": 0
+    },
+    "EHDSMedicationDispense": {
+      "obliged": 3,
+      "covered": 2,
+      "missing": [
+        "EHDSMedicationDispense.relatedRequest"
+      ],
+      "header": 4,
+      "headerCovered": 0
+    },
+    "EHDSMedicationPrescription": {
+      "obliged": 6,
+      "covered": 5,
+      "missing": [
+        "EHDSMedicationPrescription.prescriptionItem.status"
+      ],
+      "header": 5,
+      "headerCovered": 0
+    },
+    "EHDSMedicationUse": {
+      "obliged": 3,
+      "covered": 3,
+      "missing": [],
+      "header": 2,
+      "headerCovered": 0
+    },
+    "EHDSPatientSummary": {
+      "obliged": 18,
+      "covered": 15,
+      "missing": [
+        "EHDSPatientSummary.alerts.medicalAlert",
+        "EHDSPatientSummary.immunisations.immunisation",
+        "EHDSPatientSummary.pregnancyHistory.currentPregnancyStatus"
+      ],
+      "header": 9,
+      "headerCovered": 0
+    },
+    "EHDSProcedure": {
+      "obliged": 2,
+      "covered": 2,
+      "missing": [],
+      "header": 2,
+      "headerCovered": 0
+    }
+  }
+}
