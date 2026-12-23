@@ -1652,6 +1652,12 @@
       "file": "ADR-123-omop-rows-hold-no-invented-values.md",
       "title": "OMOP rows hold no invented values",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-124",
+      "file": "ADR-124-app-accounts-stay-out-of-the-omop-layer.md",
+      "title": "App accounts stay out of the OMOP layer",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

@@ -25,8 +25,10 @@ load (FHIR must exist first); each FHIR node links to its OMOP node by `MAPPED_T
 Only records of realised events are mapped
 ([ADR-122](../../ADRs/ADR-122-the-omop-transform-reads-the-record-status.md)): a refuted diagnosis,
 a cancelled result or a procedure that was not done gets no OMOP row, and its FHIR node says why in
-`omopExcluded` (`verificationStatus: refuted`). A record without a status is mapped. What the last
-run left out:
+`omopExcluded` (`verificationStatus: refuted`). A record without a status is mapped. A Klarbefund app account and
+every record the app sent stay out as well, with the reason `app account`
+([ADR-124](../../ADRs/ADR-124-app-accounts-stay-out-of-the-omop-layer.md)). What the last run left
+out:
 
 ```cypher
 MATCH (r) WHERE r.omopExcluded IS NOT NULL

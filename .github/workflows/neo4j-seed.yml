@@ -17,13 +17,14 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: "full: every seed file. demo-only: governance and audit seeds, under a minute. phase26-only: the Phase 26 fast path. api-cleanup: remove what the API collection's journeys added."
+        description: "full: every seed file. demo-only: governance and audit seeds, under a minute. phase26-only: the Phase 26 fast path. omop-only: the FHIR to OMOP transform. api-cleanup: remove what the API collection's journeys added."
         type: choice
         default: full
         options:
           - full
           - demo-only
           - phase26-only
+          - omop-only
           - api-cleanup
   # Demo Smoke calls this with api-cleanup after the API collection has run
   # against the live hub (neo4j/remove-api-collection-runs.cypher).

@@ -151,6 +151,18 @@ check_nedrex_links() {
   [ "$linked" = "1" ] || failed+=("SnomedConcept 38341003 not linked to NeDRex mondo.0005044: ${linked:-unknown} (#1167)")
 }
 
+# ADR-124: a Klarbefund app account is a real person's and has no place in the
+# research layer. fhir-to-omop-transform.cypher removes what an older run wrote.
+check_app_accounts_not_in_omop() {
+  local mapped
+  mapped=$(cypher-shell -a "$NEO4J_URI" -u "$NEO4J_USER" -p "$NEO4J_PASSWORD" \
+    --non-interactive --format plain \
+    "RETURN COUNT { MATCH (p:Patient)-[:MAPPED_TO]->(:OMOPPerson) WHERE p.sandbox = true OR p.appAccount IS NOT NULL } + COUNT { MATCH (r:Observation {contributedBy: 'klarbefund-app'})-[:MAPPED_TO]->(:OMOPMeasurement) } AS mapped;" \
+    2>/dev/null | tail -1)
+  echo "app accounts and app records in OMOP: ${mapped:-unknown}"
+  [ "$mapped" = "0" ] || failed+=("app accounts or app records in OMOP: ${mapped:-unknown} (ADR-124)")
+}
+
 finish() {
   echo ""
   if [ "${#failed[@]}" -gt 0 ]; then
@@ -177,6 +189,20 @@ if [ "${SEED_PHASE:-}" = "api-cleanup" ]; then
     2>/dev/null | tail -1)
   echo "left from API collection runs: ${left:-unknown}"
   [ "$left" = "0" ] || failed+=("API collection runs left: ${left:-unknown}")
+  finish
+fi
+
+# OMOP fast-path: the FHIR to OMOP transform and the concept ids of the rows it
+# writes, on the graph as it is. For a change of the transform's rules, which
+# demo-only leaves out and full buries among every other seed (ADR-124).
+if [ "${SEED_PHASE:-}" = "omop-only" ]; then
+  echo ""
+  echo "=== SEED_PHASE=omop-only — running the FHIR to OMOP transform ==="
+  run_file "$SEED_DIR"/fhir-to-omop-transform.cypher "FHIR→OMOP transform"
+  run_file "$SEED_DIR"/seed-omop-concept-ids.cypher "OMOP standard concept ids for conditions and drugs (#1167)"
+  echo ""
+  echo "=== Verifying ==="
+  check_app_accounts_not_in_omop
   finish
 fi
 
@@ -434,5 +460,6 @@ check_terminology_keys
 check_nedrex_links
 check_dataset_publishers
 check_clinical_keys
+check_app_accounts_not_in_omop
 
 finish
