@@ -456,9 +456,17 @@ callback was more than 2 s behind.
 
 **Why the catalogue slows: the transfers of every load test.** The same `load`
 run measured the catalogue at a median of 0.54 s on 2026-12-21 at 15:13 UTC,
-2.6 s at 16:28 and 32.7 s on 2026-12-23. No change to the catalogue lay
-between the first two, only the transfers of the runs in between. The
-catalogue's query ([`route.ts`](../../ui/src/app/api/catalog/route.ts)) matches
+2.6 s at 16:28 and 32.7 s on 2026-12-23. All three ran the same query on the
+same Neo4j: the catalogue's GET query
+([`route.ts`](../../ui/src/app/api/catalog/route.ts)) last changed on
+2026-12-19, and Neo4j has kept its revision since before the first of them.
+What was merged since
+([#1482](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1482),
+[#1488](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1488),
+[#1492](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1492),
+[#1520](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1520))
+changed the catalogue page, the proxy's serialiser and a separate route for
+the quality score, not this query. What changed is the data it reads. The query matches
 each dataset's providers, consumers, FHIR patients, transfers and access body
 in one row set and collects them at the end, so a dataset has one row for each
 combination of them. Every permitted transfer adds a `DataTransfer` node with a
@@ -467,9 +475,8 @@ combination of them. Every permitted transfer adds a `DataTransfer` node with a
 journey, so a dataset's rows grow with its transfers times its patients, and
 the Synthea dataset links every patient
 ([`register-fhir-dataset-hdcatap.cypher`](../../neo4j/register-fhir-dataset-hdcatap.cypher)).
-The list of variables that
-[#1492](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1492) added
-to the same `RETURN` is built for each of those rows. Reading each list on its
+The list of variables in the same `RETURN` is built for each of those rows.
+Reading each list on its
 own (`COLLECT { … }`) keeps a dataset at one row; that is a change of its own,
 not part of this page.
 
