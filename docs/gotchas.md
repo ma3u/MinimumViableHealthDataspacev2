@@ -3,6 +3,29 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-23: an SPE extract outgrew Node's 1 GB heap
+
+The ADR-121 rollout's `21-aci-confidential-spe.sh --extracts --rekey` failed in
+the admin job (`mvhd-trustee-admin`, 1 CPU, 2Gi): `JavaScript heap out of
+memory` at about 1 GB, while exporting SPE-1. Node sizes its default heap from
+the container, and the loader builds an extract in memory: it reads the nodes
+and relationships, joins them into one JSONL string, and seals it. Nothing had
+changed on Azure: a key reaches Trustee only after a finished export, and
+`extract-all.sh` writes to `.tmp` first, so the workspaces still unlocked.
+
+The hub had grown, not the code. Counted read-only on the hub that morning:
+`dataset:synthea-fhir-r4-mvd` holds 423 patients (the runbook still expected
+about 215), and one half, 211 patients, has 146,979 clinical records (mean 224
+Observations per patient, max 6,998), 266,471 outgoing relationships and 31.6 M
+characters of text. The old split would take the same 211.
+
+The workspace would have failed next. Parsing a synthetic extract of that size
+(294,169 nodes, 560,000 relationships, 194 MB of JSONL) peaks at 1.1 GB RSS
+before a single write, and `spe-ingest` had 1 GB. Both now have 4 GB and
+`NODE_OPTIONS=--max-old-space-size=3072`. The admin job is the most a
+Consumption job gets; a workspace group is 2 vCPU and 8 GB. The next step, when
+the hub grows again, is an export and an ingest that stream, not more memory.
+
 ## 2026-12-21: kafka-clients 4.4.0 cannot push to Azure Event Hubs
 
 Moving the push data plane to 1.0.0 on Azure, `23-dataplane.sh check-streaming`
