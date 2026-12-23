@@ -14,7 +14,9 @@ set -euo pipefail
 #   extract-all.sh <out-dir> [--store]
 #
 # The holder's upload of Art. 73(2), run as the access body: for each SPE in
-# SPE_NUMBERS (default "1 2") export its half of the hub's synthetic patients,
+# SPE_NUMBERS (default "1 2") export the patients its permit grants (ADR-121:
+# the datasets SPE_PERMIT_ID GRANTS_ACCESS_TO that the SPE's holder holds;
+# a permit that gives an SPE nothing stops the run at that SPE, before its key),
 # seal it under a new key, put the key into Trustee at
 # default/spe-<n>/extract-key and write <out-dir>/spe-<n>.enc (ciphertext
 # only). The permit (SPE_PERMIT_ID) records the policy hash. Used by the

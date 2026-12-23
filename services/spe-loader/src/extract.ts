@@ -67,8 +67,16 @@ export interface ExtractHeader {
   permitId: string;
   policyHash: string | null;
   createdAt: string;
-  /** Synthetic patients in the hub, before the split. */
+  /**
+   * Eligible patients of the permit's datasets, before they are shared out
+   * between the SPEs (ADR-121). Before ADR-121: every eligible patient on
+   * the hub, before the split.
+   */
   eligible: number;
+  /** The permit's datasets this SPE's holder holds (ADR-121). */
+  datasets?: string[];
+  /** Patients each holder holds alone in a dataset, released to neither. */
+  withheld?: number;
   patients: number;
   nodes: number;
   relationships: number;

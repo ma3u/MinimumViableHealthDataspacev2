@@ -1634,6 +1634,12 @@
       "file": "ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md",
       "title": "The control plane on Azure gets a whole core and two NATS workers per subscriber",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-121",
+      "file": "ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md",
+      "title": "The permit chooses what an SPE workspace receives",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

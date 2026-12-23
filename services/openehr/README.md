@@ -616,16 +616,21 @@ checks pass and two runs write the same report.
 ## What the SPE release found (A6)
 
 **The existing release path carries the openEHR source into the
-workspaces unchanged, but the permit does not choose the data**
+workspaces unchanged, and since
+[ADR-121](../../docs/ADRs/ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md)
+the permit chooses the data**
 ([`spe.md`](../../scripts/openehr/report/spe.md)). The hub releases into a
 Secure Processing Environment through one path, the SPE loader
 ([ADR-068](../../docs/ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md)):
 `extract` seals the hub graph for an SPE under a key only an attested
 workspace gets. [`spe.py`](../../scripts/openehr/spe.py) `check` runs its
 plain-text twin, `export`, for both SPEs against a throwaway hub that holds
-the CDR's records through path 1, and reads what each workspace would
-receive. All seven checks pass and two runs write the same report. No new
-route was needed.
+the CDR's records through path 1 and a permit that `GRANTS_ACCESS_TO`
+AlphaKlinik Berlin's dataset (`dataset:alphaklinik-openehr-cdr`), then
+revokes the permit and exports again. All nine checks pass, and passing runs
+write the same report. In one of six runs the throwaway hub's own load
+missed two records of one patient before the loader ran; the check failed
+on that, as it should. No new route was needed.
 
 1. **Every record arrives once, with its provenance.** The 29 openEHR
    records and the 29 L4 rows of their patients reach exactly one workspace
@@ -641,14 +646,17 @@ route was needed.
    is not one of them, so the 8 nodes path 1 writes do not travel. What
    they add to the records' own fields (the importing agent and when) is
    not in the workspace.
-4. **The permit gates the key, not the data.** The extract carries the
-   permit's id, but the loader picks the patients without it: every
+4. **The permit chooses the data.** Before ADR-121 the loader picked every
    eligible patient on the hub, sorted by id, the first half to SPE-1
-   (AlphaKlinik Berlin), the second to SPE-2 (Limburg Medical Centre). So 3
-   of the 6 patients of AlphaKlinik's CDR land in Limburg Medical Centre's
-   workspace, and a permit for one dataset would release the same split.
-   Scoping an extract to the permit's datasets is a decision for every
-   source, not only openEHR.
+   (AlphaKlinik Berlin), the second to SPE-2 (Limburg Medical Centre), so 3
+   of the 6 patients of AlphaKlinik's CDR landed in Limburg Medical Centre's
+   workspace. Now it takes the patients of the datasets the permit grants,
+   for the SPE whose holder publishes or offers them: all 6 patients go to
+   SPE-1, SPE-2 is refused ("covers no dataset Limburg Medical Centre
+   holds"), and the same permit revoked releases nothing. A dataset both
+   clinics hold, such as the hub's Synthea cohort, is still split in halves.
+   The scope is the patient, not the record: a patient in two datasets
+   brings the records of both (ADR-121, Consequences).
 
 ## Where the hub shows an openEHR record (A8)
 

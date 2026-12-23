@@ -22,13 +22,30 @@ import {
   type ExtractNode,
   type ExtractRel,
 } from "./extract.js";
-import { selectHalf, type SpeDefinition } from "./spes.js";
+import {
+  SPES,
+  selectHalf,
+  type SpeDefinition,
+  type SpeNumber,
+} from "./spes.js";
 
 // ---------------------------------------------------------------------------
 // export: the hub graph to one SPE's extract (read only)
 // ---------------------------------------------------------------------------
 //
-// For each patient of the SPE's half it takes
+// The permit chooses the patients (ADR-121). It is the HDABApproval whose
+// approvalId is SPE_PERMIT_ID; the datasets it covers are the ones it
+// GRANTS_ACCESS_TO, the relationship the access body's permit route writes
+// and the transfer gate reads; a dataset's patients are the ones FROM_DATASET
+// it. A dataset goes to the SPE whose holder holds it: publishes it
+// (PUBLISHED_BY) or offers a data product it describes (OFFERS, DESCRIBED_BY).
+// A dataset both holders hold is split as ADR-069 split the hub: its patients
+// in the hub's order, the first half to SPE-1, the second to SPE-2. A patient
+// lands in one workspace at most (assignPatients). A permit that is missing,
+// not approved, revoked or expired, or that gives this SPE no patient, is
+// refused: no extract is made, so no key goes to Trustee.
+//
+// For each patient the SPE receives it takes
 //   - the Patient,
 //   - its clinical records one hop away (CLINICAL_LABELS),
 //   - its OMOPPerson (MAPPED_TO) and the OMOP records one hop from that,
@@ -44,13 +61,32 @@ import { selectHalf, type SpeDefinition } from "./spes.js";
 
 const BATCH = 500;
 
+const PERMIT_SCOPE = `
+OPTIONAL MATCH (permit:HDABApproval {approvalId: $permitId})
+OPTIONAL MATCH (permit)-[:GRANTS_ACCESS_TO]->(ds:HealthDataset)
+OPTIONAL MATCH (ds)-[:PUBLISHED_BY]->(pub:Participant)
+OPTIONAL MATCH (offerer:Participant)-[:OFFERS]->(:DataProduct)-[:DESCRIBED_BY]-(ds)
+WITH permit, ds,
+     collect(DISTINCT pub.participantId) + collect(DISTINCT offerer.participantId) AS holders
+WITH permit,
+     collect(CASE WHEN ds IS NULL THEN null
+                  ELSE {datasetId: coalesce(ds.datasetId, ds.id), holders: holders} END) AS datasets
+RETURN permit IS NOT NULL                                     AS found,
+       toUpper(coalesce(permit.status, ''))                   AS status,
+       toString(permit.revokedAt)                             AS revokedAt,
+       toString(coalesce(permit.validUntil, permit.expiresOn)) AS validUntil,
+       datasets`;
+
 const SELECT_PATIENTS = `
-MATCH (p:Patient)
+UNWIND $datasets AS datasetId
+MATCH (ds:HealthDataset) WHERE coalesce(ds.datasetId, ds.id) = datasetId
+MATCH (p:Patient)-[:FROM_DATASET]->(ds)
 WHERE coalesce(p.sandbox, false) = false
   AND p.appAccount IS NULL
   AND NOT (p)-[:HAS_APP_CONNECTION]->()
-WITH p ORDER BY coalesce(p.resourceId, p.id, elementId(p))
-RETURN collect(elementId(p)) AS ids`;
+RETURN DISTINCT elementId(p) AS id,
+       coalesce(p.resourceId, p.id, elementId(p)) AS sortKey,
+       datasetId`;
 
 const NEIGHBOURS = `
 UNWIND $ids AS id
@@ -103,19 +139,194 @@ async function collectIds(
 
 const unique = (xs: string[]) => [...new Set(xs)];
 
+export interface PermitScope {
+  found: boolean;
+  status: string;
+  revokedAt: string | null;
+  validUntil: string | null;
+  datasets: { datasetId: string; holders: string[] }[];
+}
+
+/** Who holds a dataset among the two SPE holders. */
+export type DatasetShare = SpeNumber | "both" | "neither";
+
+/**
+ * The datasets a permit covers, or why it covers none. A permit counts when
+ * it is APPROVED, not revoked and not past its validUntil (or expiresOn).
+ */
+export function permitDatasets(
+  permitId: string,
+  scope: PermitScope,
+  now: Date,
+): { datasetId: string; share: DatasetShare }[] {
+  const refuse = (why: string): never => {
+    throw new Error(`permit ${permitId} ${why}; nothing is released`);
+  };
+  if (!scope.found) refuse("is not on the hub");
+  if (scope.status !== "APPROVED")
+    refuse(`is ${scope.status || "without a status"}, not APPROVED`);
+  if (scope.revokedAt) refuse(`was revoked at ${scope.revokedAt}`);
+  if (scope.validUntil) {
+    // A date alone (expiresOn) holds to the end of that day.
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(scope.validUntil)
+      ? `${scope.validUntil}T23:59:59.999Z`
+      : scope.validUntil.replace(/\[.*\]$/, "");
+    const until = Date.parse(end);
+    if (Number.isNaN(until))
+      refuse(`has a validity end the loader cannot read (${scope.validUntil})`);
+    if (until < now.getTime()) refuse(`expired at ${scope.validUntil}`);
+  }
+  if (scope.datasets.length === 0)
+    refuse("grants access to no dataset (GRANTS_ACCESS_TO)");
+  return scope.datasets.map(({ datasetId, holders }) => {
+    const held = ([1, 2] as const).filter((n) =>
+      holders.includes(SPES[n].holderDid),
+    );
+    const share: DatasetShare =
+      held.length === 2 ? "both" : held.length === 1 ? held[0] : "neither";
+    return { datasetId, share };
+  });
+}
+
+export interface PatientRow {
+  id: string;
+  sortKey: string;
+  datasetId: string;
+}
+
+export interface Assignment {
+  /** Each SPE's patients (element ids), in the hub's order. */
+  spe: Record<SpeNumber, string[]>;
+  /** Eligible patients of the permit's datasets. */
+  eligible: number;
+  /** Patients each holder holds alone in a dataset: released to neither. */
+  withheld: number;
+}
+
+const byKey = (a: PatientRow, b: PatientRow) =>
+  a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : 0;
+
+/**
+ * Shares the permit's patients out between the two SPEs, the same way in
+ * both runs, so no patient lands in two workspaces. A patient that one
+ * holder's own dataset reaches goes to that holder's SPE. A patient that only
+ * datasets both holders hold reach is split: those patients in the hub's
+ * order, the first half (floor) to SPE-1, the rest to SPE-2 (selectHalf). A
+ * patient that each holder's own dataset reaches goes to neither, since the
+ * extract takes a patient's whole record and would give one holder the
+ * other's. A dataset neither SPE's holder holds releases nothing.
+ */
+export function assignPatients(
+  rows: readonly PatientRow[],
+  shares: readonly { datasetId: string; share: DatasetShare }[],
+): Assignment {
+  const shareOf = new Map(shares.map((d) => [d.datasetId, d.share]));
+  const patients = new Map<
+    string,
+    { row: PatientRow; own: Set<SpeNumber>; shared: boolean }
+  >();
+  for (const row of rows) {
+    const p = patients.get(row.id) ?? {
+      row,
+      own: new Set<SpeNumber>(),
+      shared: false,
+    };
+    const share = shareOf.get(row.datasetId) ?? "neither";
+    if (share === "both") p.shared = true;
+    else if (share !== "neither") p.own.add(share);
+    patients.set(row.id, p);
+  }
+  const spe: Record<SpeNumber, PatientRow[]> = { 1: [], 2: [] };
+  const split: PatientRow[] = [];
+  let withheld = 0;
+  for (const p of patients.values()) {
+    if (p.own.size === 2) withheld += 1;
+    else if (p.own.size === 1) spe[[...p.own][0]].push(p.row);
+    else if (p.shared) split.push(p.row);
+  }
+  split.sort(byKey);
+  spe[1].push(...selectHalf(split, "first"));
+  spe[2].push(...selectHalf(split, "second"));
+  return {
+    spe: {
+      1: spe[1].sort(byKey).map((r) => r.id),
+      2: spe[2].sort(byKey).map((r) => r.id),
+    },
+    eligible: patients.size,
+    withheld,
+  };
+}
+
+function scopeFrom(
+  record: { get(key: string): unknown } | undefined,
+): PermitScope {
+  if (!record)
+    return {
+      found: false,
+      status: "",
+      revokedAt: null,
+      validUntil: null,
+      datasets: [],
+    };
+  const datasets = (
+    (record.get("datasets") as
+      | { datasetId: unknown; holders: unknown[] }[]
+      | null) ?? []
+  )
+    .filter((d) => d && d.datasetId != null)
+    .map((d) => ({
+      datasetId: String(d.datasetId),
+      holders: [...new Set((d.holders ?? []).map(String))],
+    }));
+  const text = (v: unknown) => (v == null ? null : String(v));
+  return {
+    found: record.get("found") === true,
+    status: String(record.get("status") ?? ""),
+    revokedAt: text(record.get("revokedAt")),
+    validUntil: text(record.get("validUntil")),
+    datasets,
+  };
+}
+
 export async function exportExtract(
   session: Session,
   spe: SpeDefinition,
   meta: { permitId: string; policyHash: string | null; now?: Date },
 ): Promise<Extract> {
-  const all = (await session.run(SELECT_PATIENTS)).records[0]?.get("ids") as
-    | string[]
-    | undefined;
-  const eligible = all ?? [];
-  const patients = selectHalf(eligible, spe.half);
+  const now = meta.now ?? new Date();
+  const scope = scopeFrom(
+    (await session.run(PERMIT_SCOPE, { permitId: meta.permitId })).records[0],
+  );
+  const shares = permitDatasets(meta.permitId, scope, now);
+  const held = shares
+    .filter((d) => d.share === spe.n || d.share === "both")
+    .map((d) => d.datasetId)
+    .sort();
+  if (held.length === 0) {
+    throw new Error(
+      `permit ${meta.permitId} covers no dataset ${spe.holder} holds (${shares
+        .map((d) => d.datasetId)
+        .join(", ")}); nothing is released to ${spe.id}`,
+    );
+  }
+  const rows = (
+    await session.run(SELECT_PATIENTS, {
+      datasets: shares.map((d) => d.datasetId),
+    })
+  ).records.map((r) => ({
+    id: String(r.get("id")),
+    sortKey: String(r.get("sortKey")),
+    datasetId: String(r.get("datasetId")),
+  }));
+  const assignment = assignPatients(rows, shares);
+  const patients = assignment.spe[spe.n];
   if (patients.length === 0) {
     throw new Error(
-      "the hub has no synthetic patients to export; is it seeded?",
+      `permit ${meta.permitId} gives ${spe.id} no patient: ${held.join(
+        ", ",
+      )} hold ${assignment.eligible} eligible patients, ${
+        assignment.withheld
+      } withheld; nothing is released`,
     );
   }
   const clinical = await collectIds(session, NEIGHBOURS, patients, {
@@ -175,8 +386,10 @@ export async function exportExtract(
       holder: spe.holder,
       permitId: meta.permitId,
       policyHash: meta.policyHash,
-      createdAt: (meta.now ?? new Date()).toISOString(),
-      eligible: eligible.length,
+      createdAt: now.toISOString(),
+      eligible: assignment.eligible,
+      datasets: held,
+      withheld: assignment.withheld,
       patients: nodes.filter((n) => n.primary === "Patient").length,
       nodes: nodes.length,
       relationships: rels.length,

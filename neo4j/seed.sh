@@ -247,6 +247,7 @@ if [ "${SEED_PHASE:-}" = "demo-only" ]; then
   run_file "$SEED_DIR"/migrate-dataset-publishers.cypher "every dataset names its publisher Participant (#514)"
   run_file "$SEED_DIR"/migrate-clinical-keys.cypher "clinical nodes keyed by resourceId, lab values with a unit (#1222)"
   run_file "$SEED_DIR"/migrate-observation-values.cypher "Observation values as numbers (#1218)"
+  run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
   run_file "$SEED_DIR"/seed-catalog-translations.cypher "dataset descriptions in German, French and Dutch (#782)"
   run_file "$SEED_DIR"/seed-jurisdictions.cypher "national EHDS implementation profiles (#782)"
   echo ""
@@ -334,6 +335,7 @@ run_file "$SEED_DIR"/register-healthdcat-ap-r9.cypher "HealthDCAT-AP Release 9 d
 run_file "$SEED_DIR"/migrate-dataset-publishers.cypher "every dataset names its publisher Participant (#514)"
 run_file "$SEED_DIR"/migrate-clinical-keys.cypher "clinical nodes keyed by resourceId, lab values with a unit (#1222)"
 run_file "$SEED_DIR"/migrate-observation-values.cypher "Observation values as numbers (#1218)"
+run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
 run_file "$SEED_DIR"/seed-catalog-translations.cypher "dataset descriptions in German, French and Dutch (#782)"
 
 # Phase 26a: bootstrap :Participant source labels + dspCatalogUrl so the

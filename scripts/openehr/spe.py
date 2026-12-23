@@ -20,7 +20,10 @@ through path 1, and reads what each workspace would receive:
 - the opted-out patient's records travel with the `OptedOut` label
   (ADR-062: the workspace enforces the opt-out);
 - what does not travel: openEHR-sourced nodes the extract leaves out;
-- how the patients split between the two SPEs, and what the permit chose.
+- the permit chooses (ADR-121): it grants AlphaKlinik Berlin's openEHR
+  dataset, so every record goes to AlphaKlinik's workspace (SPE-1), Limburg
+  Medical Centre's (SPE-2) is refused, and the same permit revoked releases
+  nothing.
 
     python3 scripts/openehr/spe.py check
 
@@ -34,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -50,6 +54,10 @@ REPORT = HERE / "report"
 LOADER = ROOT / "services" / "spe-loader" / "dist" / "cli.js"
 OPTED_OUT = "patient-2000"
 PERMIT = "permit-openehr-check"
+DATASET = "dataset:alphaklinik-openehr-cdr"
+HOLDER_SPE = "1"  # AlphaKlinik Berlin publishes the CDR's dataset
+PARTICIPANTS = {"did:web:alpha-klinik.de:participant": "AlphaKlinik Berlin",
+                "did:web:lmc.nl:clinic": "Limburg Medical Centre"}
 PROVENANCE = ["sourceSystem", "compositionUid", "templateId", "ehrId"]
 SPES = ["1", "2"]
 
@@ -118,21 +126,40 @@ def summarise(extract: dict) -> dict:
     }
 
 
+def received(report: dict) -> dict:
+    """The SPEs that got an extract; a refused one has only `refused`."""
+    return {k: s for k, s in report["spes"].items() if "refused" not in s}
+
+
+def overlap(sets: list[set]) -> set:
+    return {x for i, a in enumerate(sets) for b in sets[i + 1:] for x in a & b}
+
+
 def verdicts(report: dict) -> list[dict]:
     hub = report["hub"]
-    spes = report["spes"]
+    spes = received(report)
     sets = [set(s["openEHR"]["records"]) for s in spes.values()]
     union = set().union(*sets)
-    overlap = set.intersection(*sets) if len(sets) > 1 else set()
+    both = overlap(sets)
     patients = [set(s["patients"]) for s in spes.values()]
     out_records = {k for s in spes.values() for k in s["openEHR"]["optedOutPatientRecords"]}
     labelled = {k for s in spes.values() for k in s["openEHR"]["optedOut"]}
+    holder = report["datasetHolder"]
+    others = [k for k in report["spes"] if k != holder]
+    revoked = report.get("revoked") or {}
     checks = [
         ("Every openEHR record on the hub reaches a workspace", union == set(hub["openEHRRecords"]),
          f"{len(union)} of {len(hub['openEHRRecords'])}"),
-        ("No record reaches both workspaces", not overlap, f"{len(overlap)} in both"),
-        ("Every patient is in one workspace only", not set.intersection(*patients),
-         " / ".join(f"SPE-{k} {len(s['patients'])}" for k, s in spes.items())),
+        ("No record reaches both workspaces", not both, f"{len(both)} in both"),
+        ("Every patient is in one workspace only", not overlap(patients),
+         " / ".join(f"SPE-{k} " + ("refused" if "refused" in s else str(len(s["patients"])))
+                    for k, s in report["spes"].items())),
+        ("The permit's dataset reaches its holder's workspace only",
+         holder in spes and set(spes[holder]["openEHR"]["records"]) == set(hub["openEHRRecords"])
+         and all("refused" in report["spes"][k] for k in others),
+         f"{report['dataset']} to SPE-{holder}; "
+         + "; ".join(f"SPE-{k} refused" if "refused" in report["spes"][k] else f"SPE-{k} received data"
+                     for k in others)),
         ("Every L4 row of these patients reaches a workspace",
          dict(sum((Counter(s["omop"]) for s in spes.values()), Counter())) == hub["omop"],
          ", ".join(f"{label} {n}" for label, n in sorted(hub["omop"].items()))),
@@ -143,8 +170,11 @@ def verdicts(report: dict) -> list[dict]:
          bool(out_records) and out_records <= labelled
          and any(s["optedOutPatientLabelled"] for s in spes.values()),
          f"{len(out_records & labelled)} of {len(out_records)} records, and the Patient"),
-        ("The permit's id reaches the extract", all(s["header"]["permitId"] == report["permit"] for s in spes.values()),
+        ("The permit's id reaches the extract",
+         bool(spes) and all(s["header"]["permitId"] == report["permit"] for s in spes.values()),
          report["permit"]),
+        ("The same permit revoked releases nothing", "refused" in revoked and bool(revoked.get("refused")),
+         revoked["refused"] if "refused" in revoked else "released data"),
     ]
     return [{"check": n, "passed": bool(ok), "observed": o} for n, ok, o in checks]
 
@@ -155,7 +185,9 @@ def markdown(report: dict) -> str:
         "",
         "Written by `scripts/openehr/spe.py check` (#1386 A6). The SPE loader's `export` ran for both",
         "SPEs against a throwaway hub holding the CDR's records through path 1, with",
-        f"`{report['optedOutPatient']}` opted out and the permit `{report['permit']}`.",
+        f"`{report['optedOutPatient']}` opted out and the permit `{report['permit']}`, which grants",
+        f"`{report['dataset']}` (published by AlphaKlinik Berlin). The loader releases only the",
+        "patients of the datasets a permit grants, to the SPE whose holder holds them (ADR-121).",
         "",
         "| Check | Result | Observed |",
         "| ----- | ------ | -------- |",
@@ -164,10 +196,13 @@ def markdown(report: dict) -> str:
     lines += ["", "| SPE | Holder | Patients | openEHR records | openEHR patients |",
               "| --- | ------ | -------- | --------------- | ---------------- |"]
     for k, s in report["spes"].items():
+        if "refused" in s:
+            lines.append(f"| SPE-{k} | {s['holder']} | refused | none | {s['refused']} |")
+            continue
         by = ", ".join(f"{label} {n}" for label, n in s["openEHR"]["byLabel"].items())
         lines.append(f"| SPE-{k} | {s['header']['holder']} | {len(s['patients'])} | {by or 'none'} | "
                      f"{', '.join(f'`{p}`' for p in s['openEHR']['patients']) or 'none'} |")
-    left = {k: v - sum(s.get("provenance", 0) for s in report["spes"].values()) if k == "Provenance" else v
+    left = {k: v - sum(s.get("provenance", 0) for s in received(report).values()) if k == "Provenance" else v
             for k, v in report["hub"]["notExported"].items()}
     left = {k: v for k, v in left.items() if v}
     lines += ["", "openEHR-sourced nodes on the hub that no workspace receives: "
@@ -213,7 +248,11 @@ def clinical_labels() -> list[str]:
 CLINICAL: list[str] = []
 
 
-def export(spe: str, uri: str, work: Path) -> str:
+REFUSED = "nothing is released"
+
+
+def export(spe: str, uri: str, work: Path) -> dict:
+    """The extract's text, or the loader's refusal (ADR-121). Any other failure stops the check."""
     out = work / f"spe-{spe}.jsonl"
     env = {**os.environ, "HUB_NEO4J_URI": uri, "HUB_NEO4J_USER": "neo4j", "HUB_NEO4J_PASSWORD": "unused",
            "SPE_PERMIT_ID": PERMIT}
@@ -221,8 +260,48 @@ def export(spe: str, uri: str, work: Path) -> str:
                            "--policy-hash", "sha256:" + "0" * 64],
                           capture_output=True, text=True, env=env, check=False)
     if done.returncode != 0:
+        reason = refusal(done.stderr)
+        if reason:
+            return {"refused": reason}
         raise SystemExit(f"spe-loader export --spe {spe}: {done.stderr.strip()[:400]}")
-    return out.read_text()
+    return {"text": out.read_text()}
+
+
+def refusal(stderr: str) -> str | None:
+    """The loader's refusal line, without the stack trace, or None."""
+    for line in stderr.splitlines():
+        if REFUSED in line:
+            return re.sub(r"^.*?\b[Ee]rror: ", "", line).strip()
+    return None
+
+
+def participants(uri: str) -> None:
+    """The two holders, so the dataset names its publisher (register-openehr-dataset-hdcatap.cypher)."""
+    driver = path1.connect(uri)
+    try:
+        with driver.session() as s:
+            s.run("UNWIND $ps AS p MERGE (x:Participant {participantId: p.did}) SET x.name = p.name",
+                  ps=[{"did": d, "name": n} for d, n in PARTICIPANTS.items()]).consume()
+    finally:
+        driver.close()
+
+
+def grant(uri: str, status: str) -> None:
+    """The access body's permit for the CDR's dataset, as /api/compliance/permits writes it."""
+    driver = path1.connect(uri)
+    try:
+        with driver.session() as s:
+            s.run("MERGE (a:HDABApproval {approvalId: $permit}) SET a.status = $status "
+                  "WITH a MATCH (d:HealthDataset {datasetId: $dataset}) MERGE (a)-[:GRANTS_ACCESS_TO]->(d)",
+                  permit=PERMIT, status=status, dataset=DATASET).consume()
+    finally:
+        driver.close()
+
+
+def holder(spe: str) -> str:
+    text = (ROOT / "services" / "spe-loader" / "src" / "spes.ts").read_text()
+    block = text.split(f"  {spe}: {{", 1)[1]
+    return block.split('holder: "', 1)[1].split('"', 1)[0]
 
 
 def check(container: str) -> dict:
@@ -234,12 +313,20 @@ def check(container: str) -> dict:
     uri = f"bolt://{port.stdout.split()[0]}"
     path1.fresh_graph(container)
     path1.patients_only(uri, OPTED_OUT)
+    participants(uri)
     path1.load(uri, "neo4j", "unused")
     path1.transform(container)
-    report = {"optedOutPatient": OPTED_OUT, "permit": PERMIT, "hub": hub_facts(uri), "spes": {}}
+    grant(uri, "APPROVED")
+    report = {"optedOutPatient": OPTED_OUT, "permit": PERMIT, "dataset": DATASET, "datasetHolder": HOLDER_SPE,
+              "hub": hub_facts(uri), "spes": {}}
     with tempfile.TemporaryDirectory() as work:
         for spe in SPES:
-            report["spes"][spe] = summarise(read_extract(export(spe, uri, Path(work))))
+            got = export(spe, uri, Path(work))
+            report["spes"][spe] = ({"refused": got["refused"], "holder": holder(spe)} if "refused" in got
+                                   else summarise(read_extract(got["text"])))
+        grant(uri, "REVOKED")
+        got = export(HOLDER_SPE, uri, Path(work))
+        report["revoked"] = {"refused": got["refused"]} if "refused" in got else {"released": True}
     report["verdicts"] = verdicts(report)
     return report
 
