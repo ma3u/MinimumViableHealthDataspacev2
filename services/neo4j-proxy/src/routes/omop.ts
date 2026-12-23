@@ -37,9 +37,14 @@ app.post(
       let cypher: string;
 
       if (groupBy === "gender") {
+        // The concept id is what every writer of an OMOPPerson sets.
         cypher = `
         MATCH (p:OMOPPerson)
-        RETURN p.genderSourceValue AS group, count(p) AS count
+        RETURN CASE p.genderConceptId
+                 WHEN 8507 THEN 'male'
+                 WHEN 8532 THEN 'female'
+                 ELSE 'unknown'
+               END AS group, count(p) AS count
         ORDER BY count DESC LIMIT $limit
       `;
       } else if (groupBy === "ageDecade") {

@@ -274,6 +274,14 @@ WHERE (recorded IS NULL AND op.yearOfBirth = 1900)
 SET op.yearOfBirth = recorded
 RETURN count(op) AS omop_birth_years_corrected;
 
+// The same for the gender of a person step 1 did not write:
+// neo4j/insert-synthetic-schema-data.cypher leaves seven without one.
+
+MATCH (p:Patient)-[:MAPPED_TO]->(op:OMOPPerson)
+WHERE op.genderConceptId IS NULL
+SET op.genderConceptId = CASE p.gender WHEN 'male' THEN 8507 WHEN 'female' THEN 8532 ELSE 0 END
+RETURN count(op) AS omop_genders_filled;
+
 // Steps 2 to 6 MERGE each event on the key derived from its FHIR record. A row
 // scripts/generate-graph-seed.py already wrote for that record has the same
 // key, so it is found rather than written a second time, and gets the
