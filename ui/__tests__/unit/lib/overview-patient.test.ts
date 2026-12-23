@@ -75,6 +75,32 @@ describe("buildPatientView", () => {
   const view = buildPatientView(input());
   const byId = new Map(view.nodes.map((n) => [n.id, n]));
 
+  it("says which diagnoses an openEHR CDR recorded (#1386 A8)", () => {
+    const profile = read("patient_profile_patient1");
+    const [first, ...rest] = profile.conditions;
+    profile.conditions = [
+      {
+        ...first,
+        source: {
+          system: "openEHR",
+          compositionUid: "2d78::ehrbase.alpha-klinik.local::1",
+          templateId: "EPS Patient Summary",
+        },
+      },
+      ...rest,
+    ];
+    const view = buildPatientView(input({ profile }));
+    const facts = (code: string) =>
+      view.nodes.find((n) => n.id === `cond:${code}`)?.facts ?? [];
+    expect(facts(first.code)).toEqual([
+      ["code", first.code],
+      ["source", "openEHR CDR, template EPS Patient Summary"],
+      ["composition", "2d78::ehrbase.alpha-klinik.local::1"],
+    ]);
+    // A diagnosis the hub took in as FHIR keeps only its code.
+    expect(facts(rest[0].code)).toEqual([["code", rest[0].code]]);
+  });
+
   it("answers the patient's question with the adopted articles", () => {
     expect(view.persona).toBe("patient");
     expect(view.me).toEqual({ id: "P1", name: "Patient 7f915eed" });

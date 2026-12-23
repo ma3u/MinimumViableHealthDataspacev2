@@ -561,10 +561,14 @@ describe("DataDiscoverPage", () => {
       screen.queryByTestId("variable-filter-note"),
     ).not.toBeInTheDocument();
 
-    await user.type(screen.getByTestId("variable-filter"), "value_as_number");
-    expect(screen.getByText("Cardiology Observations")).toBeInTheDocument();
+    await user.selectOptions(
+      screen.getByLabelText("Contained data"),
+      "measurement-kind",
+    );
+    // Observation.code (FHIR) is a kind of measurement; value_as_number is not.
+    expect(screen.getByText("Diabetes Registry Dataset")).toBeInTheDocument();
     expect(
-      screen.queryByText("Diabetes Registry Dataset"),
+      screen.queryByText("Cardiology Observations"),
     ).not.toBeInTheDocument();
     // An EDC asset declares no variables, and the page says so.
     expect(screen.queryByText("FHIR Patient Bundle")).not.toBeInTheDocument();

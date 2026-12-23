@@ -13,10 +13,11 @@ import Link from "next/link";
 
 import { fetchApi } from "@/lib/api";
 import {
-  hasVariable,
-  variableOptions,
+  matchesVariable,
+  variableChoices,
   type VariableTable,
 } from "@/lib/catalog-variables";
+import VariableFilter from "@/components/VariableFilter";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageIntro from "@/components/PageIntro";
@@ -176,8 +177,8 @@ function DataDiscoverContent() {
             keywordMatch(c.publisher ?? "", filter),
         )
       : catalog
-  ).filter((c) => hasVariable(c.variables, variable));
-  const allVariables = variableOptions(catalog);
+  ).filter((c) => matchesVariable(c.variables, variable));
+  const variableChoicesList = variableChoices(catalog);
 
   const showAssets = tab === "all" || tab === "assets";
   const showCatalog = tab === "all" || tab === "catalog";
@@ -219,34 +220,21 @@ function DataDiscoverContent() {
 
         {/* Variable filter (healthdcatap:hasVariables) */}
         <div className="mb-4">
-          <label
-            htmlFor="discover-variable"
-            className="block text-xs font-medium text-(--text-secondary) mb-1"
-          >
-            {t("Variable")}
-          </label>
-          <input
+          <VariableFilter
             id="discover-variable"
-            type="text"
-            list="discover-variable-options"
-            placeholder={t("e.g. measurement.value_as_number")}
+            choices={variableChoicesList}
             value={variable}
-            onChange={(e) => setVariable(e.target.value)}
-            data-testid="variable-filter"
-            className="w-full px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-sm font-mono outline-hidden focus:border-layer2"
+            onChange={setVariable}
+            labelClassName="block text-xs font-medium text-(--text-secondary) mb-1"
+            selectClassName="w-full px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-sm outline-hidden focus:border-layer2"
           />
-          <datalist id="discover-variable-options">
-            {allVariables.map((v) => (
-              <option key={v} value={v} />
-            ))}
-          </datalist>
           {variable.trim() && (
             <p
               className="mt-1 text-xs text-(--text-secondary)"
               data-testid="variable-filter-note"
             >
               {t(
-                "Showing HealthDCAT-AP datasets that offer this variable; EDC assets declare no variables.",
+                "Only HealthDCAT-AP datasets are shown: EDC assets do not say which data they contain.",
               )}
             </p>
           )}

@@ -121,6 +121,61 @@ describe("GET /api/patient/profile", () => {
     );
   });
 
+  it("marks a diagnosis an openEHR CDR recorded and no other (#1386 A8)", async () => {
+    mockRunQuery.mockResolvedValueOnce([
+      {
+        id: "P1",
+        name: "P1",
+        gender: "female",
+        birthDate: "",
+        chosenInterests: null,
+      },
+    ]);
+    mockRunQuery.mockResolvedValueOnce([
+      {
+        code: "59621000",
+        display: "Essential hypertension",
+        onsetDate: "2019-03-01",
+        sourceSystem: "openEHR",
+        compositionUid: "2d78::ehrbase.alpha-klinik.local::1",
+        templateId: "EPS Patient Summary",
+      },
+      {
+        code: "44054006",
+        display: "Diabetes mellitus type 2",
+        onsetDate: "2018-01-01",
+        sourceSystem: null,
+        compositionUid: null,
+        templateId: null,
+      },
+    ]);
+    mockRunQuery.mockResolvedValueOnce([]); // medications
+    mockRunQuery.mockResolvedValueOnce([]); // observations
+    mockRunQuery.mockResolvedValueOnce([{ total: 2 }]);
+    const data = await (
+      await GET(
+        new Request("http://localhost/api/patient/profile?patientId=P1"),
+      )
+    ).json();
+    expect(data.conditions).toEqual([
+      {
+        code: "59621000",
+        display: "Essential hypertension",
+        onsetDate: "2019-03-01",
+        source: {
+          system: "openEHR",
+          compositionUid: "2d78::ehrbase.alpha-klinik.local::1",
+          templateId: "EPS Patient Summary",
+        },
+      },
+      {
+        code: "44054006",
+        display: "Diabetes mellitus type 2",
+        onsetDate: "2018-01-01",
+      },
+    ]);
+  });
+
   it("suggests interests from the record while the patient chose none", async () => {
     mockRunQuery.mockResolvedValueOnce([
       {
