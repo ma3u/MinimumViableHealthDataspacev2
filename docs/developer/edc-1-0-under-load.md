@@ -438,14 +438,16 @@ callbacks left the connector late. Two workers busy with negotiation steps
 would explain it; the control plane's CPU, at 61 %, does not. The callbacks
 still ended in the minute in which k6 did.
 
-**`load`: nothing failed and the negotiations are fast, but the catalogue page
-is twelve times slower.** All 84 negotiations agreed, at a median of 1.5 s, and
+**`load`: no request failed and the negotiations are fast, but the catalogue
+page is twelve times slower.** All 84 negotiations agreed, at a median of 1.5 s, and
 `/api/tasks` (p95 2.2 s against 9.2 s), the transfer list (0.7 s against
 3.3 s) and the catalogue request (0.3 s against 2.5 s) were faster than in
 `1628`. The control plane used at most a quarter of its core. The API p95 of
-21.2 s, which crossed k6's threshold, comes from one request: `GET /api/catalog`,
+21.2 s comes from one request: `GET /api/catalog`,
 with a median of 32.7 s and a p95 of 41.1 s against 2.6 s and 8.1 s, 12,411 of
-the run's request seconds. Neo4j was at 100 % of its 2 vCPU from the third
+the run's request seconds. The run crossed two of k6's thresholds, both on
+time: the API p95, and the checks, of which 95.69 % passed where 99 % must,
+every failure being `api under 1000 ms` (1,073 of 7,139 API calls). Neo4j was at 100 % of its 2 vCPU from the third
 minute to the end, and `/api/overview` and `/api/analytics`, which read it too,
 slowed with it. Users waiting on the catalogue made fewer requests, 12,502
 against 16,495, and reached 84 negotiations against 143. The audit trail kept
