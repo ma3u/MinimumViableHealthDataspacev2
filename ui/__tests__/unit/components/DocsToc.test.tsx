@@ -14,7 +14,7 @@
  * get one without declaring it.
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, within, act } from "@testing-library/react";
+import { render, screen, within, act, waitFor } from "@testing-library/react";
 import {
   collectHeadings,
   DocsTocInline,
@@ -183,9 +183,12 @@ describe("DocsTocSidebar and DocsTocInline", () => {
     ]);
     // jsdom lays nothing out, so every heading counts as scrolled past and
     // the last one is current; what matters is that exactly one is.
-    expect(
-      links.filter((l) => l.getAttribute("aria-current") === "location"),
-    ).toHaveLength(1);
+    // The list renders one pass before the effect that marks the current entry.
+    await waitFor(() =>
+      expect(
+        links.filter((l) => l.getAttribute("aria-current") === "location"),
+      ).toHaveLength(1),
+    );
   });
 
   it("offers the same index folded at the top for narrow screens", async () => {

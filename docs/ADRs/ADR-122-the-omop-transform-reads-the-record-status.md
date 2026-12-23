@@ -2,9 +2,7 @@
 
 Date: 2026-12-23
 
-## Status
-
-Proposed
+**Status:** Proposed
 
 ## Context
 

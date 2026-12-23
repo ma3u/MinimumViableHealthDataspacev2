@@ -54,7 +54,12 @@ COMPOSITIONS = OUT / "compositions"
 SAMPLES = ROOT / "scripts" / "eehrxf" / "samples" / "openehr"
 
 OPENFHIR = os.environ.get("OPENFHIR_URL", "http://localhost:8102")
-EHRBASE = os.environ.get("EHRBASE_URL", "http://localhost:8101/ehrbase") + "/rest/openehr/v1"
+# The CDR's openEHR REST base (ITS-REST, ".../rest/openehr/v1"). Every call to
+# the CDR goes through it, so any CDR can stand in for EHRbase (#1386 A10):
+# OPENEHR_REST_URL names the base, EHRBASE_URL the overlay's EHRbase.
+EHRBASE = os.environ.get("OPENEHR_REST_URL") or (
+    os.environ.get("EHRBASE_URL", "http://localhost:8101/ehrbase") + "/rest/openehr/v1"
+)
 USER = os.environ.get("OPENEHR_USER", "ehrbase-user")
 PASSWORD = os.environ.get("OPENEHR_PASSWORD", "ehrbase-local")
 
@@ -562,10 +567,14 @@ def documents() -> list[Path]:
     return found
 
 
-def run() -> int:
-    REPORT.mkdir(parents=True, exist_ok=True)
-    COMPOSITIONS.mkdir(parents=True, exist_ok=True)
-    SAMPLES.mkdir(parents=True, exist_ok=True)
+def round_trip(compositions_dir: Path, samples_dir: Path) -> tuple[list[dict], int]:
+    """Every document through the CDR and back; (results, failed steps).
+
+    Writes each stored composition to `compositions_dir` and openFHIR's FHIR
+    for it to `samples_dir`. The results are masked like the files.
+    """
+    compositions_dir.mkdir(parents=True, exist_ok=True)
+    samples_dir.mkdir(parents=True, exist_ok=True)
     results = []
     failed = 0
     cleared: set[str] = set()
@@ -604,9 +613,9 @@ def run() -> int:
                 result["adapted"] = notes
                 uid = commit(ehr_id, to_openehr(adapted, template_id))
             stored = read_back(ehr_id, uid)
-            (COMPOSITIONS / path.name).write_text(json.dumps(mask(stored, since), indent=2, ensure_ascii=False) + "\n")
+            (compositions_dir / path.name).write_text(json.dumps(mask(stored, since), indent=2, ensure_ascii=False) + "\n")
             back = to_fhir(stored, template_id, ehr_id)
-            (SAMPLES / path.name).write_text(
+            (samples_dir / path.name).write_text(
                 json.dumps(as_sample(back, bundle, since), indent=2, ensure_ascii=False) + "\n"
             )
             per_type = compare(bundle, back)
@@ -616,7 +625,12 @@ def run() -> int:
             failed += 1
             result["error"] = str(error)
         print(f"{path.name}: {result.get('error') or result.get('totals')}")
-    results = mask(results, since)
+    return mask(results, since), failed
+
+
+def run() -> int:
+    REPORT.mkdir(parents=True, exist_ok=True)
+    results, failed = round_trip(COMPOSITIONS, SAMPLES)
     (REPORT / "roundtrip.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
     (REPORT / "roundtrip.md").write_text(markdown(results))
     return 1 if failed else 0

@@ -685,6 +685,52 @@ On the hub's own graph no openEHR records exist yet: path 1 writes them only
 where it is run (`path1.py load --uri ...`), and nothing on Azure runs it
 (A9).
 
+## Is a CDR ready for the hub? (A10)
+
+[`run-cdr-conformance.sh`](../../scripts/openehr/run-cdr-conformance.sh)
+checks what Levels 1 and 2 need from a clinical data repository, against any
+CDR, through the openEHR REST API and AQL only:
+
+```bash
+scripts/openehr/run-cdr-conformance.sh http://localhost:8101/ehrbase/rest/openehr/v1
+OPENEHR_USER=... OPENEHR_PASSWORD=... scripts/openehr/run-cdr-conformance.sh https://<cdr>/rest/openehr/v1
+```
+
+1. **system:** the CDR describes itself (`OPTIONS` on the REST base); the
+   report is named after it.
+2. **templates:** the EPS and KDS templates are uploaded, or already there,
+   and read back.
+3. **round trip:** the nine EEHRxF documents go through openFHIR into EHRs
+   held by AlphaKlinik Berlin, are committed and read back
+   ([`roundtrip.py`](../../scripts/openehr/roundtrip.py)).
+4. **AQL:** the query path 1 sends finds exactly the compositions step 3
+   committed, each with its template, and the query the Eos loader sends
+   finds one queryable EHR per subject.
+5. **EEHRxF:** openFHIR's FHIR for the stored compositions against the HL7
+   Europe profiles. These are findings, not failures: they measure the
+   mapping as much as the CDR.
+
+Steps 1 to 4 decide the exit code. openFHIR stays the hub's own, whichever
+CDR is tested (`OPENFHIR_URL`). EHRbase 2.40.0 passes all four in about 20
+seconds with the validator:
+[`report/conformance/ehrbase-v2.40.0.md`](../../scripts/openehr/report/conformance/ehrbase-v2.40.0.md).
+Its EEHRxF findings are the A5 ones: 0 of 35 resources pass (Bundle, EPS
+Composition, Condition, lab DiagnosticReport). The round trip clears and
+recommits the test subjects' compositions, so run it on a CDR that holds
+test data only.
+
+Nothing in `scripts/openehr/` reaches past the REST API:
+[`test_conformance.py`](../../scripts/openehr/test_conformance.py) fails on a
+CDR URL not built from the configured REST base, on a JDBC URL or EHRbase's
+database container in a script, and on an Eos that reads the CDR other than
+over REST (`EOS_OPENEHR_BASE_URL`). CI runs the suite against EHRbase in
+[`openehr-roundtrip.yml`](../../.github/workflows/openehr-roundtrip.yml) and
+fails when the committed report differs.
+
+Not yet: another CDR. FerroEHR, the Better sandbox, EHRServer and ArcEHR
+would run the same command; results are published only with the vendor's
+consent.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
@@ -698,6 +744,6 @@ where it is run (`path1.py load --uri ...`), and nothing on Azure runs it
   [ADR-119](../../docs/ADRs/ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md)
   it stays on the comparison graph until a later ADR says which path the
   hub's L4 keeps for an openEHR holder.
-- Anything on Azure (A9). CI runs the round trip only
+- Anything on Azure (A9). CI runs the round trip and the conformance suite only
   ([`openehr-roundtrip.yml`](../../.github/workflows/openehr-roundtrip.yml));
   paths 1 and 2, Eos and the SPE check still run on a laptop.
