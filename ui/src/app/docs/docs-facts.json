@@ -1645,7 +1645,7 @@
       "id": "ADR-122",
       "file": "ADR-122-the-omop-transform-reads-the-record-status.md",
       "title": "The OMOP transform reads the record's status",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

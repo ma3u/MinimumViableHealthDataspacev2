@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-23, by the maintainer: "Accept and merge."); proposed 2026-12-23
 
 ## Context
 
