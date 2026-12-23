@@ -16,14 +16,26 @@ found why: the control plane handles every negotiation step of the hub on one
 worker thread, EDC's default (see [the trace](#the-trace-one-worker-for-every-negotiation-step)).
 At 0.5 vCPU a second worker does not lift it, because the control plane's CPU
 then binds. At 1 vCPU it does: two workers reached 1.17 agreements per second
-and agreed 539 contracts in the run in which today's 0.5 vCPU with one worker
-agrees 367. Four workers stalled the hub at 10 users with the pool of 8
+and agreed 539 contracts in the run in which the setting of the time, 0.5 vCPU
+with one worker, agreed 367. Four workers stalled the hub at 10 users with the pool of 8
 database connections that Azure's Postgres allows
 ([more workers on Azure](#more-workers-on-azure)).
 In the mixed runs the
 control plane is at 100 % from 50 users on. Neo4j's 2 vCPU are the next
 ceiling, from about 100 users. The UI, the ceiling in October, and Postgres
 both had headroom left.
+
+**Since 2026-12-23** the control plane runs that setting, 1 vCPU with two
+workers per subscriber
+([ADR-120](../ADRs/ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md)).
+Measured on the live hub that morning, `contracts-stress` agreed 655
+contracts against 539 at the same setting the day before, with the management
+API's p95 at 468 ms instead of 1.36 s and the control plane at most 61 % busy:
+the transfer list and the catalogue request now come from short caches. The
+mixed `load` run had no failed request either, but the catalogue page took a
+median of 33 s. Its query multiplies each dataset's transfers by its patients,
+and every load test adds transfers
+([ADR-120 on the live hub](#adr-120-on-the-live-hub)).
 
 ## What ran
 
@@ -33,10 +45,15 @@ both had headroom left.
 | IdentityHub     | `1.0.0-55e17c3070b7`, 0.25 vCPU and 0.5 GiB                                                                                                                                                              |
 | IssuerService   | `1.0.0-55e17c3070b7`, 0.25 vCPU and 0.5 GiB                                                                                                                                                              |
 | Push data plane | `mvhd-edc-dataplane:1.0.0-7edeb8cae0bd` (kafka-clients 4.3.2, [#1454](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1454)); no run here streams                                            |
-| UI              | 1 vCPU per replica, 1 to 6 replicas on 15 concurrent requests ([ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md))                                                                           |
+| UI              | 0.5 vCPU and 1 GiB per replica, 1 to 6 replicas on Container Apps' default HTTP rule; not [ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md)'s size (below)                                  |
 | Neo4j           | 2 vCPU, 4 GiB ([ADR-056](../ADRs/ADR-056-neo4j-grows-to-2-vcpu-and-4-gib.md))                                                                                                                            |
 | Postgres        | Flexible Server `mvhd-pg-b53a0449`, Burstable B1ms ([ADR-041](../ADRs/ADR-041-managed-postgres-on-azure-containerised-locally.md))                                                                       |
 | Runner          | k6 2.3.0 as the job `mvhd-load-test` inside the environment, image `mvhd-k6:cebe70bd`; 2 vCPU and 4 GiB, 4 vCPU and 8 GiB for `stress`, `spike` and `contracts-stress`, so k6 is never what limits a run |
+
+The UI row is what Azure ran, checked on 2026-12-23: ADR-061 and `env.sh`
+give the UI 1 vCPU, 2 GiB and a scale rule of its own, but every revision kept
+on Azure, back to 2026-12-10, has run 0.5 vCPU and 1 GiB with the default
+rule. All runs on this page had that size.
 
 The dependency bumps merged the same day in
 [#1448](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1448)
@@ -226,9 +243,10 @@ used at most half its 1 vCPU, the one thread at a time of
 up to 86 %. The management API's p95 rose from 0.7 s to 1.4 s, and Postgres
 peaked at 30 of its 35 connections. It is one run each, and the two one-worker
 runs at 0.5 vCPU differed by 8 %, so the gain is real but not precise.
-Against today's setting, 0.5 vCPU and one worker, 1 vCPU and two workers agreed
-47 % more in the same run (539 against 367) and cut the median from 14.1 s to
-6.5 s.
+Against the setting of the time, 0.5 vCPU and one worker, 1 vCPU and two
+workers agreed 47 % more in the same run (539 against 367) and cut the median
+from 14.1 s to 6.5 s. ADR-120 made it the hub's setting; how it did on the live
+hub is in [ADR-120 on the live hub](#adr-120-on-the-live-hub).
 
 **Four workers stalled the hub.** With 4 for negotiations and 4 for transfers
 (`-Dedc.nats.cn.subscriber.workers=4`, `…tp…=4`) agreements stopped at 10
@@ -284,6 +302,14 @@ one made right after a run, or with a `to` at its end, leaves the last
 negotiations open or out. Read a few minutes later, with a `to` a few minutes
 past the end, the finalized counts were k6's agreed counts (two more in
 `1336`).
+
+[#1510](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1510)
+took the lookup that made an append slow: the proxy now finds a callback it
+has already recorded through an index on the chain and the EDC event id. On
+2026-12-23, in `contracts-stress` at the same setting as `1843`, an append took
+30 to 70 ms at the median, the proxy took up to 1,208 callbacks a minute,
+none refused or failed, and the callbacks ended in the minute in which k6 did
+([ADR-120 on the live hub](#adr-120-on-the-live-hub)).
 
 The negotiate page does not wait for the trail. It asks for the negotiation
 every 3 s for two minutes, and the live stream, which the proxy publishes after
@@ -359,41 +385,141 @@ reads its task streams with a NATS pull consumer, and
 records how fragile those streams are on Azure. Whether two replicas share
 the work safely needs its own test on compose first.
 
+## ADR-120 on the live hub
+
+[ADR-120](../ADRs/ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md)
+makes the best setting measured above the hub's own: the control plane at
+1 vCPU and 2 GiB, with two NATS workers per subscriber. On 2026-12-23 at
+07:28 UTC `scripts/azure/size-edc.sh mvhd-controlplane` applied it (revision
+`mvhd-controlplane--0000233`, healthy about a minute later), and it stays.
+Three runs followed, one at a time, while deploys waited
+([ADR-092](../ADRs/ADR-092-the-deploy-hold-reads-signals-the-deploy-job-can-read.md)).
+Four changes had reached the hub since the runs above:
+
+- [#1506](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1506):
+  short caches for the transfer list and the catalogue request;
+- [#1510](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1510):
+  an index on the EDC event id, so a callback no longer reads the whole audit
+  trail;
+- [#1513](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1513):
+  the negotiate page uses a valid agreement the researcher already holds
+  instead of negotiating again; k6 negotiates through the API directly, so no
+  run here uses it;
+- [#1515](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1515):
+  the task list keeps each context's negotiations and transfers for 5 s.
+
+| Run                                                                                                                                                                                           | Requests        | Failed | API p95 | Agreed     | Agreement p50 / p95 | Control plane CPU, of 1 vCPU | Postgres connections, peak | Before                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ | ------- | ---------- | ------------------- | ---------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`20261223-0744-contracts-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261223-0744-contracts-aca&from=1798011840000&to=1798012200000)               | 560 (2.6/s)     | 0.00 % | 475 ms  | 87 of 87   | 2.1 / 3.2 s         | up to 48 %                   | 25                         | `20261221-1506` at 0.5 vCPU: API p95 1.06 s, agreements 3.3 / 11.4 s by k6's clock                          |
+| [`20261223-0750-contracts-stress-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261223-0750-contracts-stress-aca&from=1798012200000&to=1798013040000) | 5,017 (8.2/s)   | 0.00 % | 468 ms  | 655 of 655 | 5.4 / 16.9 s        | up to 61 %                   | 29                         | `20261222-1843`, the same setting: 539 agreed, 6.5 / 21.7 s, API p95 1.36 s, CPU up to 86 %, 30 connections |
+| [`20261223-0804-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261223-0804-load-aca&from=1798013040000&to=1798014120000)                         | 12,502 (13.7/s) | 0.00 % | 21.2 s  | 84 of 84   | 1.5 / 2.3 s         | up to 25 %                   | 28                         | `20261221-1628` at 1 vCPU and one worker: 16,495 requests, API p95 4.53 s, 143 agreed                       |
+
+The agreement times are the connector's
+([how they were measured](#how-the-agreement-times-were-measured)), read for
+each run's own window a few minutes after it ended. `contracts-stress` ran with
+`TIME_SCALE=0.6`, as on 2026-12-22.
+
+**`contracts-stress`: 22 % more agreements than the day before at the same
+setting, on less CPU.** `20261222-1843` ran the control plane exactly as
+ADR-120 does and agreed 539; this run agreed 655, with the connector's median
+at 5.4 s instead of 6.5 s and its p95 at 16.9 s instead of 21.7 s. The
+management API's p95 fell from 1.36 s to 468 ms, and the control plane used at
+most 61 % of its core instead of 86 %. The setting did not change; the work
+around negotiation did. In `1843` the transfer list and the catalogue request
+took 451 s and 264 s of request time against 192 s for starting negotiations;
+here they took 89 s and 24 s against 148 s, with the catalogue request
+answered from #1506's cache at a median of 12 ms. One run each, as before.
+
+**At 40 users the connector's callbacks come late.** Up to 20 users the trail
+recorded a callback a median of 0.3 s or less after the connector's event. In
+the last two minutes, at 40 users, that median rose to 8 s and then 21 s, while
+the proxy still answered each callback in 33 to 69 ms at the median, so the
+callbacks left the connector late. Two workers busy with negotiation steps
+would explain it; the control plane's CPU, at 61 %, does not. The callbacks
+still ended in the minute in which k6 did.
+
+**`load`: nothing failed and the negotiations are fast, but the catalogue page
+is twelve times slower.** All 84 negotiations agreed, at a median of 1.5 s, and
+`/api/tasks` (p95 2.2 s against 9.2 s), the transfer list (0.7 s against
+3.3 s) and the catalogue request (0.3 s against 2.5 s) were faster than in
+`1628`. The control plane used at most a quarter of its core. The API p95 of
+21.2 s, which crossed k6's threshold, comes from one request: `GET /api/catalog`,
+with a median of 32.7 s and a p95 of 41.1 s against 2.6 s and 8.1 s, 12,411 of
+the run's request seconds. Neo4j was at 100 % of its 2 vCPU from the third
+minute to the end, and `/api/overview` and `/api/analytics`, which read it too,
+slowed with it. Users waiting on the catalogue made fewer requests, 12,502
+against 16,495, and reached 84 negotiations against 143. The audit trail kept
+up: an append took about 115 ms at the median with Neo4j that busy, and no
+callback was more than 2 s behind.
+
+**Why the catalogue slows: the transfers of every load test.** The same `load`
+run measured the catalogue at a median of 0.54 s on 2026-12-21 at 15:13 UTC,
+2.6 s at 16:28 and 32.7 s on 2026-12-23. No change to the catalogue lay
+between the first two, only the transfers of the runs in between. The
+catalogue's query ([`route.ts`](../../ui/src/app/api/catalog/route.ts)) matches
+each dataset's providers, consumers, FHIR patients, transfers and access body
+in one row set and collects them at the end, so a dataset has one row for each
+combination of them. Every permitted transfer adds a `DataTransfer` node with a
+`TRANSFERS` link to its dataset
+([`permit-gate.ts`](../../ui/src/lib/permit-gate.ts)), one per k6 contract
+journey, so a dataset's rows grow with its transfers times its patients, and
+the Synthea dataset links every patient
+([`register-fhir-dataset-hdcatap.cypher`](../../neo4j/register-fhir-dataset-hdcatap.cypher)).
+The list of variables that
+[#1492](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1492) added
+to the same `RETURN` is built for each of those rows. Reading each list on its
+own (`COLLECT { … }`) keeps a dataset at one row; that is a change of its own,
+not part of this page.
+
 ## What follows
 
+- **The catalogue query.** Each dataset's transfers multiply its rows, and
+  every load test adds transfers, so the catalogue gets slower with each run:
+  a median of 32.7 s under `load` on 2026-12-23
+  ([above](#adr-120-on-the-live-hub)). Reading each list on its own
+  (`COLLECT { … }`), and counting a dataset's FHIR resources rather than
+  listing them, since the page shows only how many there are, bring it back
+  to one row per dataset; a short cache, as the catalogue request has, takes
+  the rest off Neo4j.
 - **Negotiation throughput.** 1 vCPU with two workers per subscriber is the
-  best setting measured: 47 % more agreements than 0.5 vCPU with one worker and
-  the median time to agreement under half, within the pool of 8
-  ([above](#more-workers-on-azure)). Making it the default is the sizing
-  decision of the next point. More than two workers needs a pool above the
-  workers together, and on Azure a larger Postgres tier.
+  hub's setting since 2026-12-23
+  ([ADR-120](../ADRs/ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md)):
+  on the live hub `contracts-stress` agreed 655, against 367 at 0.5 vCPU with
+  one worker ([above](#adr-120-on-the-live-hub)). At 40 users the connector
+  sends its callbacks up to 21 s late, a sign that the two workers are the
+  limit now. More than two workers needs a pool above the workers together,
+  and on Azure a larger Postgres tier.
   On compose, `OFFER_ASSET=fhir-patient-search` makes a contracts run
   negotiate an offer the researcher can get (the first offer there needs a
   purpose credential only the wellbeing persona holds).
-- **The control plane's size.** 0.5 vCPU fits a demo with a few users at a
-  time ([ADR-089](../ADRs/ADR-089-the-java-edc-apps-shrink-to-what-they-use.md));
-  a workshop or a pilot with tens of concurrent researchers needs 1 vCPU.
-  Changing the size for good is a decision for a new ADR, not for this page.
-- **Work on the control plane that is not negotiation.** Under load the
-  transfer list (`GET /api/transfers`, a page of 50 per call) and the
-  catalogue request before each negotiation take more request time than
-  starting the negotiations: 451 s and 264 s against 192 s at 1 vCPU with two
-  workers, 655 s and 414 s against 194 s at 0.5 vCPU. A smaller first page or a
-  short cache for the list, and a short cache per consumer for the catalogue,
-  leave the CPU to negotiations.
-- **Agreements reused.** The negotiate page starts a new negotiation every
-  time. Using a valid agreement the researcher already holds for the same
-  offer would make a repeated request immediate.
-- **The callback path.** Appending callbacks in batches, or publishing the
-  live state before the append, lets the proxy keep up with the connector
-  under load: the trail is complete right after a run, and the negotiate page
-  shows an agreement when it happens rather than at its next 3 s poll
+- **Work on the control plane that is not negotiation.** Done in
+  [#1506](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1506),
+  which caches the transfer list and the catalogue request: in
+  `contracts-stress` they took 89 s and 24 s of request time against 148 s for
+  starting negotiations, where they took 451 s and 264 s against 192 s before.
+- **Agreements reused.** Done in
+  [#1513](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1513):
+  the negotiate page uses a valid agreement the researcher already holds for
+  the same offer. k6 negotiates through the API, so the load tests do not show
+  it.
+- **The callback path.**
+  [#1510](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1510)
+  indexed the lookup that made each append slow. The trail keeps up with the
+  connector, a run's callbacks end with it, and the live stream the negotiate
+  page listens to comes within a second of the connector's event, except at
+  40 users, where the connector itself sends the callbacks late
   ([how the times were measured](#how-the-agreement-times-were-measured)).
-- **`/api/tasks`.** It asks the management API twice per participant on every
-  call; one query over all participants, or a short cache, takes that load off
-  the control plane.
+- **`/api/tasks`.** Done in
+  [#1515](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1515),
+  which keeps each context's negotiations and transfers for 5 s: a p95 of
+  2.2 s in `load` against 9.2 s.
 - **Neo4j.** 2 vCPU are the ceiling of the catalogue and NLQ from about 100
-  users; `size-neo4j.sh` can give it more, with the restart it needs.
+  users, and on 2026-12-23 the catalogue query alone held them at 100 % with 50. The query comes first; `size-neo4j.sh` can give Neo4j more, with the
+  restart it needs.
+- **The UI's size.** ADR-061 and `env.sh` give the UI 1 vCPU, 2 GiB and a
+  scale rule of its own; Azure runs 0.5 vCPU and 1 GiB on the default rule
+  ([what ran](#what-ran)). Either `size-ui.sh` applies ADR-061 again, or a new
+  ADR records the smaller size.
 - **The proxy's replicas.** `scripts/azure/offhours.sh` scales
   `mvhd-neo4j-proxy` to 1 to 2 replicas at every morning start, against
   [ADR-099](../ADRs/ADR-099-the-proxy-runs-one-replica-while-spe-inboxes-are-in-memory.md),
