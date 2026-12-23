@@ -16,6 +16,12 @@ name: openEHR round trip
 # changing in the same pull request, and that change then runs the EEHRxF
 # validation.
 #
+# The same job then runs the CDR conformance suite of A10 against EHRbase
+# (scripts/openehr/run-cdr-conformance.sh): template upload, the round trip,
+# the AQL queries path 1 and the Eos loader send, and the EEHRxF validation of
+# openFHIR's FHIR, all over the openEHR REST API. It fails when a check fails
+# and when scripts/openehr/report/conformance/ differs from what is committed.
+#
 # Fails visibly (ADR-079): no continue-on-error. Eos and the OMOP database
 # are not started here (path 2 needs the vocabulary subset from
 # api.ohdsi.org, #1386 A9).
@@ -23,6 +29,7 @@ name: openEHR round trip
 # Fixing a failure: start the overlay, run the round trip, commit what changed.
 #   docker compose -f docker-compose.openehr.yml up -d --wait ehrbase openfhir
 #   python3 scripts/openehr/roundtrip.py
+#   scripts/openehr/run-cdr-conformance.sh http://localhost:8101/ehrbase/rest/openehr/v1
 
 on:
   pull_request:
@@ -30,6 +37,9 @@ on:
       - "scripts/openehr/roundtrip.py"
       - "scripts/openehr/compositions/**"
       - "scripts/openehr/report/roundtrip.*"
+      - "scripts/openehr/conformance.py"
+      - "scripts/openehr/run-cdr-conformance.sh"
+      - "scripts/openehr/report/conformance/**"
       # roundtrip.py reads the documents and imports the EEHRxF tooling.
       - "scripts/eehrxf/**"
       - "scripts/load_fhir_neo4j.py"
@@ -43,6 +53,9 @@ on:
       - "scripts/openehr/roundtrip.py"
       - "scripts/openehr/compositions/**"
       - "scripts/openehr/report/roundtrip.*"
+      - "scripts/openehr/conformance.py"
+      - "scripts/openehr/run-cdr-conformance.sh"
+      - "scripts/openehr/report/conformance/**"
       # roundtrip.py reads the documents and imports the EEHRxF tooling.
       - "scripts/eehrxf/**"
       - "scripts/load_fhir_neo4j.py"
@@ -69,6 +82,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      # The conformance suite's EEHRxF step runs the HL7 FHIR Validator, cached
+      # as eehrxf-validation.yml caches it.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/mvhd
+            ~/.fhir/packages
+          key: eehrxf-${{ hashFiles('scripts/eehrxf/profiles.json') }}
 
       - name: Start EHRbase and openFHIR
         run: docker compose -f docker-compose.openehr.yml up -d --wait --wait-timeout 600 ehrbase openfhir
@@ -91,6 +116,21 @@ jobs:
           fi
           echo "The round trip reproduces the committed compositions, report and FHIR."
 
+      - name: CDR conformance suite against EHRbase (A10)
+        run: scripts/openehr/run-cdr-conformance.sh http://localhost:8101/ehrbase/rest/openehr/v1
+
+      - name: The committed conformance report is what the suite makes
+        run: |
+          set -euo pipefail
+          changed="$(git status --porcelain -- scripts/openehr/report/conformance)"
+          if [ -n "$changed" ]; then
+            echo "::error title=openEHR conformance::the committed conformance report differs from a fresh run; run the suite locally and commit it (see the top of this workflow)"
+            echo "$changed"
+            git --no-pager diff -- scripts/openehr/report/conformance | head -200
+            exit 1
+          fi
+          echo "The suite reproduces the committed conformance report."
+
       - name: Overlay logs
         if: failure()
         run: docker compose -f docker-compose.openehr.yml logs --no-color --tail 200 ehrbase openfhir
@@ -102,5 +142,6 @@ jobs:
           name: openehr-roundtrip
           path: |
             scripts/openehr/report/roundtrip.*
+            scripts/openehr/report/conformance/
             scripts/eehrxf/samples/openehr/
           retention-days: 14
