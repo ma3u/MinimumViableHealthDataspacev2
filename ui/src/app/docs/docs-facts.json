@@ -1657,7 +1657,7 @@
       "id": "ADR-124",
       "file": "ADR-124-app-accounts-stay-out-of-the-omop-layer.md",
       "title": "App accounts stay out of the OMOP layer",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

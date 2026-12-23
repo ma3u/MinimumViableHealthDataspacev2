@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 
-**Status:** Proposed (2026-12-23), for the maintainer to accept
+**Status:** Accepted (2026-12-23, by the maintainer: "Accept and merge"); proposed 2026-12-23
 **Relates to:** [ADR-054](ADR-054-klarbefund-creates-a-sandbox-account-with-app-attest.md) and [ADR-067](ADR-067-a-pid-links-to-an-account-by-a-keyed-fingerprint.md) (how an account is made), [ADR-121](ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md) (the workspace extract), [ADR-122](ADR-122-the-omop-transform-reads-the-record-status.md) (the exclusion marker), [ADR-123](ADR-123-omop-rows-hold-no-invented-values.md) (amended: the reason of decision 3)
 
 ## Context
