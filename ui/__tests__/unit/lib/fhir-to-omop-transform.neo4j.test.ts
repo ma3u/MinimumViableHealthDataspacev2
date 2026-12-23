@@ -624,6 +624,15 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
     expect(born).toEqual({ y: 1900 });
   });
 
+  it("fills the gender of a person another writer left without one", async () => {
+    const rows = await one(
+      `MATCH (:Patient {id: 'it-omop-invented'})-[:MAPPED_TO]->(m)
+       MATCH (:Patient {id: 'it-omop-gen'})-[:MAPPED_TO]->(f)
+       RETURN m.genderConceptId AS male, f.genderConceptId AS female`,
+    );
+    expect(rows).toEqual({ male: 8507, female: 8532 });
+  });
+
   it("gives a person the birth year once the record has one", async () => {
     await tx.run(
       `MATCH (p:Patient {id: 'it-omop-nobirth'}) SET p.birthDate = '1988-08-08'`,

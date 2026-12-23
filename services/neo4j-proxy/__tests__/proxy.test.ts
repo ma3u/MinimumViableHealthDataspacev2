@@ -221,6 +221,13 @@ describe("Neo4j Proxy API", () => {
       await request.post("/omop/cohort").send({ groupBy: "gender" });
 
       expect(mockRun).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /CASE p\.genderConceptId\s+WHEN 8507 THEN 'male'\s+WHEN 8532 THEN 'female'\s+ELSE 'unknown'/,
+        ),
+        expect.any(Object),
+      );
+      // No writer sets it, so grouping by it put everyone in one null group.
+      expect(mockRun).not.toHaveBeenCalledWith(
         expect.stringContaining("genderSourceValue"),
         expect.any(Object),
       );
