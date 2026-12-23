@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { recordSource } from "@/lib/record-source";
+import { recordOrImportSource, recordSource } from "@/lib/record-source";
 
 describe("recordSource (#1386 A8)", () => {
   const record = {
@@ -50,6 +50,48 @@ describe("recordSource (#1386 A8)", () => {
   it("gives nothing for a record the hub took in as FHIR", () => {
     expect(
       recordSource({ resourceId: "cond-1", display: "Asthma" }),
+    ).toBeNull();
+  });
+});
+
+describe("recordOrImportSource (#1386 A8, ADR-104)", () => {
+  const provenance = {
+    compositionUid: "58f9::alphaklinik.cdr::1",
+    templateId: "EPS Patient Summary",
+  };
+
+  it("takes a confirmed record's source from its import Provenance", () => {
+    expect(recordOrImportSource({ display: "Asthma" }, provenance)).toEqual({
+      system: "openEHR",
+      compositionUid: "58f9::alphaklinik.cdr::1",
+      templateId: "EPS Patient Summary",
+    });
+  });
+
+  it("prefers the record's own fields to the Provenance", () => {
+    expect(
+      recordOrImportSource(
+        {
+          sourceSystem: "openEHR",
+          compositionUid: "8f2c::alphaklinik.cdr::2",
+          templateId: "KDS_Laborbericht",
+        },
+        provenance,
+      ),
+    ).toEqual({
+      system: "openEHR",
+      compositionUid: "8f2c::alphaklinik.cdr::2",
+      templateId: "KDS_Laborbericht",
+    });
+  });
+
+  it("gives nothing without either, or for a Provenance with no composition", () => {
+    expect(recordOrImportSource({ display: "Asthma" }, null)).toBeNull();
+    expect(
+      recordOrImportSource(
+        { display: "Asthma" },
+        { compositionUid: null, templateId: "EPS Patient Summary" },
+      ),
     ).toBeNull();
   });
 });

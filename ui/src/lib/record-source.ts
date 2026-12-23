@@ -14,8 +14,8 @@
  *
  * Path 1 (`scripts/openehr/path1.py`) writes every record it imports with
  * `sourceSystem: 'openEHR'`, the composition it came from and the template
- * that composition was made with. The graph explorer shows that as a badge on
- * the record, so a reader can tell a CDR's record from one the hub took in as
+ * that composition was made with. The patient overview shows that next to the
+ * diagnosis, so a reader can tell a CDR's record from one the hub took in as
  * FHIR without reading the property list.
  *
  * `sourceSystem` alone is not enough: a `CodeMapping` uses the same name for
@@ -42,4 +42,28 @@ export function recordSource(
       ? { templateId: template }
       : {}),
   };
+}
+
+/** The composition a path 1 `Provenance` (activity `openehr-import`) names. */
+export interface ImportProvenance {
+  compositionUid: string | null;
+  templateId: string | null;
+}
+
+/**
+ * A record the hub already held when path 1 imported the same entry carries
+ * none of the fields above: path 1 writes nothing then, and its Provenance
+ * points at the existing record instead (ADR-104). The record's own fields
+ * win; the Provenance speaks only when the record has none.
+ */
+export function recordOrImportSource(
+  record: Record<string, unknown>,
+  provenance: ImportProvenance | null,
+): RecordSource | null {
+  return (
+    recordSource(record) ??
+    (provenance
+      ? recordSource({ ...provenance, sourceSystem: "openEHR" })
+      : null)
+  );
 }

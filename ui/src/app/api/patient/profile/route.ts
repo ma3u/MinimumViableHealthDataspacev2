@@ -18,7 +18,7 @@ import {
 } from "@/lib/patient/own-record";
 import { HEALTH_INTERESTS } from "@/lib/patient/interests";
 import { ownRecordView } from "@/lib/patient-identity";
-import { recordSource } from "@/lib/record-source";
+import { recordOrImportSource } from "@/lib/record-source";
 
 export const dynamic = "force-dynamic";
 
@@ -104,15 +104,22 @@ export async function GET(req: Request) {
       sourceSystem: string | null;
       compositionUid: string | null;
       templateId: string | null;
+      importCompositionUid: string | null;
+      importTemplateId: string | null;
     }>(
       `MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition)
          WHERE coalesce(p.id, p.resourceId, elementId(p)) = $patientId
+         OPTIONAL MATCH (pv:Provenance {activity: 'openehr-import'})-[:TARGET]->(c)
+         WITH c, pv ORDER BY pv.recorded DESC
+         WITH c, collect(pv)[0] AS pv
          RETURN coalesce(c.code, '') AS code,
                 coalesce(c.display, c.code, 'Unknown') AS display,
                 coalesce(c.onsetDate, c.date, '') AS onsetDate,
                 c.sourceSystem AS sourceSystem,
                 c.compositionUid AS compositionUid,
-                c.templateId AS templateId
+                c.templateId AS templateId,
+                pv.compositionUid AS importCompositionUid,
+                pv.templateId AS importTemplateId
          ORDER BY c.onsetDate DESC
          LIMIT 20`,
       { patientId },
@@ -279,14 +286,26 @@ export async function GET(req: Request) {
 
   return NextResponse.json({
     patient,
-    // A diagnosis an openEHR CDR recorded says so (#1386 A8, ADR-116).
+    // A diagnosis an openEHR CDR recorded or confirmed says so (#1386 A8,
+    // ADR-116); a confirmed one is known by its import Provenance (ADR-104).
     conditions: conditionRows.map(
-      ({ sourceSystem, compositionUid, templateId, ...c }) => {
-        const source = recordSource({
-          sourceSystem,
-          compositionUid,
-          templateId,
-        });
+      ({
+        sourceSystem,
+        compositionUid,
+        templateId,
+        importCompositionUid,
+        importTemplateId,
+        ...c
+      }) => {
+        const source = recordOrImportSource(
+          { sourceSystem, compositionUid, templateId },
+          importCompositionUid
+            ? {
+                compositionUid: importCompositionUid,
+                templateId: importTemplateId,
+              }
+            : null,
+        );
         return source ? { ...c, source } : c;
       },
     ),
