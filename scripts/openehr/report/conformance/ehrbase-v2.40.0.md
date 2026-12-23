@@ -25,7 +25,7 @@ results are findings, because they measure openFHIR's mapping as much as the CDR
 
 ## Round trip fields
 
-Kept 436, changed 69, lost 1187, added 39 (fields counted once per resource; detail per document in the JSON).
+Kept 436, changed 69, lost 1187, added 39 (fields counted once per resource). Totals per document are in the JSON; the field-by-field detail is `roundtrip.py`'s report, with `OPENEHR_REST_URL` set to this CDR.
 
 ## EEHRxF profiles (findings)
 

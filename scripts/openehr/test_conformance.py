@@ -119,6 +119,15 @@ class Report(unittest.TestCase):
     def test_field_totals_add_up_every_document(self):
         self.assertEqual(conformance.field_totals(ROUND_TRIP), {"kept": 5, "changed": 1, "lost": 1, "added": 4})
 
+    def test_a_document_keeps_its_outcome_and_totals_not_the_field_detail(self):
+        result = {**ROUND_TRIP[0], "template_in_ehrbase": True, "per_type": {"Composition": {}}}
+        self.assertEqual(
+            conformance.document(result),
+            {"document": "P1-lab-report.json", "template": "KDS_Laborbericht", "subject": f"{NS}::P1", "totals": {"kept": 3, "lost": 1}},
+        )
+        failed = conformance.document({"document": "x.json", "error": "at 2026-12-23T07:14:20Z: HTTP 500"})
+        self.assertEqual(failed, {"document": "x.json", "error": "at <time>: HTTP 500"})
+
     def test_eehrxf_findings_keep_only_profiles_the_cdr_was_tested_on(self):
         profiles = {
             "condition-eu-core": {

@@ -170,6 +170,18 @@ def field_totals(results: list[dict]) -> dict[str, int]:
     return totals
 
 
+def document(result: dict) -> dict:
+    """One document as the report keeps it: what happened and its field totals.
+
+    The field-by-field detail is roundtrip.py's report; run it with
+    OPENEHR_REST_URL set for any CDR.
+    """
+    kept = {k: result[k] for k in ("document", "template", "subject", "as_received", "adapted", "totals") if k in result}
+    if "error" in result:
+        kept["error"] = short(result["error"])
+    return kept
+
+
 def eehrxf_findings(profiles: dict) -> list[dict]:
     """Per EEHRxF profile the CDR's FHIR was tested against: passed of tested."""
     out = []
@@ -214,7 +226,8 @@ def markdown(report: dict) -> str:
         "## Round trip fields",
         "",
         f"Kept {t['kept']}, changed {t['changed']}, lost {t['lost']}, added {t['added']}"
-        " (fields counted once per resource; detail per document in the JSON).",
+        " (fields counted once per resource). Totals per document are in the JSON; the"
+        " field-by-field detail is `roundtrip.py`'s report, with `OPENEHR_REST_URL` set to this CDR.",
         "",
         "## EEHRxF profiles (findings)",
         "",
@@ -346,7 +359,7 @@ def run(check_fhir: bool) -> dict:
         "conformant": all(c["passed"] for c in checks),
         "checks": checks,
         "fields": field_totals(results),
-        "documents": [{**r, "error": short(r["error"])} if "error" in r else r for r in results],
+        "documents": [document(r) for r in results],
         "eehrxf": None if profiles is None else eehrxf_findings(profiles),
     }
 
