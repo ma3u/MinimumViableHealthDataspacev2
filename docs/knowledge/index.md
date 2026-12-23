@@ -28,7 +28,8 @@ frontmatter. Spec:
 [healthdcat-ap](datamodels/healthdcat-ap.md) ·
 [participant-directory](datamodels/participant-directory.md) ·
 [secondary-use-opt-out](datamodels/secondary-use-opt-out.md) ·
-[bonus-programme-consent](datamodels/bonus-programme-consent.md)
+[bonus-programme-consent](datamodels/bonus-programme-consent.md) ·
+[openehr-source](datamodels/openehr-source.md)
 
 ## apis/ — surfaces & contracts
 
