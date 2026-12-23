@@ -178,6 +178,43 @@ MERGE (oldco:OMOPConditionOccurrence {id: 'omop-cond-it-omop-legacy-cond'})
                 oldco.personId = 'omop-person-it-omop-legacy'
 MERGE (oldc)-[:MAPPED_TO]->(oldco)
 MERGE (oldop)-[:HAS_CONDITION_OCCURRENCE]->(oldco)
+
+MERGE (nob:Patient {id: 'it-omop-nobirth'})
+  ON CREATE SET nob.name = 'Testperson No Birth Date', nob.gender = 'female'
+MERGE (nobm:MedicationRequest {id: 'it-omop-nobirth-med'})
+  ON CREATE SET nobm.code = '197361', nobm.display = 'Amlodipine 5mg', nobm.date = '2024-02-04'
+MERGE (nob)-[:HAS_MEDICATION]->(nobm)
+FOREACH (c IN ['AMB', 'IMP', 'EMER', 'OBSENC', 'VR', 'HH', 'inpatient', 'it-omop-other'] |
+  MERGE (ve:Encounter {id: 'it-omop-class-' + c})
+    ON CREATE SET ve.class = c, ve.date = '2024-02-04'
+  MERGE (nob)-[:HAS_ENCOUNTER]->(ve))
+
+MERGE (inv:Patient {id: 'it-omop-invented'})
+  ON CREATE SET inv.name = 'Testperson Invented', inv.gender = 'male'
+MERGE (invop:OMOPPerson {personId: -990301})
+  ON CREATE SET invop.name = 'OMOP person -990301', invop.yearOfBirth = 1900
+MERGE (inv)-[:MAPPED_TO]->(invop)
+MERGE (invm:MedicationRequest {id: 'it-omop-invented-med'})
+  ON CREATE SET invm.code = '197361', invm.display = 'Amlodipine 5mg', invm.date = '2024-02-04'
+MERGE (inv)-[:HAS_MEDICATION]->(invm)
+MERGE (invd:OMOPDrugExposure {drugExposureId: -990302})
+  ON CREATE SET invd.name = 'Amlodipine 5mg', invd.daysSupply = 30
+MERGE (invm)-[:MAPPED_TO]->(invd)
+MERGE (invop)-[:HAS_DRUG_EXPOSURE]->(invd)
+MERGE (inve:Encounter {id: 'it-omop-invented-enc'})
+  ON CREATE SET inve.class = 'HH', inve.date = '2024-02-04'
+MERGE (inv)-[:HAS_ENCOUNTER]->(inve)
+MERGE (invv:OMOPVisitOccurrence {visitOccurrenceId: -990303})
+  ON CREATE SET invv.name = 'Visit 2024-02-04', invv.visitConceptId = 9202
+MERGE (inve)-[:MAPPED_TO]->(invv)
+MERGE (invop)-[:HAS_VISIT_OCCURRENCE]->(invv)
+
+MERGE (cen:Patient {id: 'it-omop-born-1900'})
+  ON CREATE SET cen.name = 'Testperson Born 1900', cen.gender = 'female',
+                cen.birthDate = '1900-06-01'
+MERGE (cenc:Condition {id: 'it-omop-born-1900-cond'})
+  ON CREATE SET cenc.code = '38341003', cenc.display = 'Hypertension', cenc.onsetDate = '1960-01-01'
+MERGE (cen)-[:HAS_CONDITION]->(cenc)
 `;
 
 /**
@@ -570,6 +607,56 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
       reason: null,
       id: cdmId("Condition/it-omop-error-cond"),
     });
+  });
+
+  it("leaves the birth year and the days' supply empty when nothing states them (ADR-123)", async () => {
+    for (const id of ["it-omop-nobirth", "it-omop-invented"]) {
+      const row = await one(
+        `MATCH (:Patient {id: $id})-[:MAPPED_TO]->(op:OMOPPerson)-[:HAS_DRUG_EXPOSURE]->(od)
+         RETURN op.yearOfBirth AS yearOfBirth, od.daysSupply AS daysSupply`,
+        { id },
+      );
+      expect(row).toEqual({ yearOfBirth: null, daysSupply: null });
+    }
+    const born = await one(
+      `MATCH (:Patient {id: 'it-omop-born-1900'})-[:MAPPED_TO]->(op) RETURN op.yearOfBirth AS y`,
+    );
+    expect(born).toEqual({ y: 1900 });
+  });
+
+  it("gives a person the birth year once the record has one", async () => {
+    await tx.run(
+      `MATCH (p:Patient {id: 'it-omop-nobirth'}) SET p.birthDate = '1988-08-08'`,
+    );
+    await runTransform();
+    const row = await one(
+      `MATCH (:Patient {id: 'it-omop-nobirth'})-[:MAPPED_TO]->(op) RETURN op.yearOfBirth AS y`,
+    );
+    expect(row).toEqual({ y: 1988 });
+  });
+
+  it("types a visit by the IG's table, and by 0 when the class is unknown (ADR-123)", async () => {
+    const rows = (
+      await tx.run(
+        `MATCH (:Patient {id: 'it-omop-nobirth'})-[:HAS_ENCOUNTER]->()-[:MAPPED_TO]->(v)
+         RETURN v.visitSourceValue AS class, v.visitConceptId AS concept`,
+      )
+    ).records.map((r) => [r.get("class"), Number(r.get("concept"))]);
+    expect(Object.fromEntries(rows)).toEqual({
+      AMB: 9202,
+      IMP: 9201,
+      EMER: 9203,
+      OBSENC: 262,
+      VR: 722455,
+      HH: 581476,
+      inpatient: 9201,
+      "it-omop-other": 0,
+    });
+    const before = await one(
+      `MATCH (:Encounter {id: 'it-omop-invented-enc'})-[:MAPPED_TO]->(v)
+       RETURN v.visitConceptId AS concept, v.visitSourceValue AS class`,
+    );
+    expect(before).toEqual({ concept: 581476, class: "HH" });
   });
 
   it("is idempotent: a second run creates and deletes nothing", () => {

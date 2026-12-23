@@ -46,7 +46,7 @@ app.post(
         cypher = `
         MATCH (p:OMOPPerson)
         WITH (date().year - p.yearOfBirth) / 10 * 10 AS decade, count(*) AS count
-        RETURN toString(decade) + 's' AS group, count
+        RETURN coalesce(toString(decade) + 's', 'unknown') AS group, count
         ORDER BY decade LIMIT $limit
       `;
       } else {

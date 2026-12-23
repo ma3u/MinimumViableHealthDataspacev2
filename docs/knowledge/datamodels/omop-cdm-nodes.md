@@ -33,4 +33,9 @@ MATCH (r) WHERE r.omopExcluded IS NOT NULL
 RETURN labels(r)[0] AS resourceType, r.omopExcluded AS reason, count(r) AS records
 ```
 
+A value the source does not state stays empty
+([ADR-123](../../ADRs/ADR-123-omop-rows-hold-no-invented-values.md)): `yearOfBirth` without a birth
+date, `daysSupply` always. A visit whose class has no standard concept has `visitConceptId` 0 and
+its class in `visitSourceValue`.
+
 `OMOPDrugExposure` holds prescriptions written, `stopped` ones included, not doses given.

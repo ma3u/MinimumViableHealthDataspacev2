@@ -239,7 +239,8 @@ WITH p,
      reduce(n = 0, h IN split(left(apoc.util.md5(['Patient/' + key]), 13), '') |
        n * 16 + size(split('0123456789abcdef', h)[0])) AS personId,
      CASE p.gender WHEN 'male' THEN 8507 WHEN 'female' THEN 8532 ELSE 0 END AS gender,
-     coalesce(toInteger(left(toString(p.birthDate), 4)), 1900) AS yearOfBirth
+     // Unknown stays empty (ADR-123). It was 1900, a person of 126 in every age group.
+     toInteger(left(toString(p.birthDate), 4)) AS yearOfBirth
 MERGE (op:OMOPPerson {personId: personId})
   ON CREATE SET op.name            = 'OMOP person ' + personId,
                 op.genderConceptId = gender,
@@ -247,7 +248,7 @@ MERGE (op:OMOPPerson {personId: personId})
                 op.ethnicity       = 'Unknown',
                 op.raceConceptId   = 0
   ON MATCH SET  op.genderConceptId = gender,
-                op.yearOfBirth     = yearOfBirth
+                op.yearOfBirth     = coalesce(yearOfBirth, op.yearOfBirth)
 MERGE (p)-[:MAPPED_TO]->(op)
 FOREACH (_o IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET op:OptedOut)
 RETURN count(op) AS omop_persons_mapped;
@@ -261,12 +262,57 @@ WHERE op.name = p.name
 SET op.name = 'OMOP person ' + toString(op.personId)
 RETURN count(op) AS omop_person_names_removed;
 
+// ── 1c. Repair: the birth year follows the record (ADR-123) ─────────────────
+// Step 1 skips a person it has mapped. One that carries the invented 1900 loses
+// it, and one without a year gets it once the patient has a birth date. A
+// person whose patient was born in 1900 keeps the year.
+
+MATCH (p:Patient)-[:MAPPED_TO]->(op:OMOPPerson)
+WITH op, toInteger(left(toString(p.birthDate), 4)) AS recorded
+WHERE (recorded IS NULL AND op.yearOfBirth = 1900)
+   OR (recorded IS NOT NULL AND op.yearOfBirth IS NULL)
+SET op.yearOfBirth = recorded
+RETURN count(op) AS omop_birth_years_corrected;
+
 // Steps 2 to 6 MERGE each event on the key derived from its FHIR record. A row
 // scripts/generate-graph-seed.py already wrote for that record has the same
 // key, so it is found rather than written a second time, and gets the
 // MAPPED_TO it lacked.
 
 // ── 2. OMOPVisitOccurrence from Encounter ────────────────────────────────
+// The visit concept comes from the encounter's class first (ADR-123), by the
+// IG's table (https://hl7.org/fhir/uv/omop/2.0.0/en/ConceptMap-EncounterClass.html);
+// `ambulatory`, `inpatient` and `emergency` are the words of
+// scripts/generate-graph-seed.py. Any other class is 0, "no standard concept",
+// and visitSourceValue keeps it. Every class but three used to be an
+// outpatient visit, home and virtual ones and the word `inpatient` included.
+// The concept is written on the Encounter, so that a visit an earlier run
+// mapped is corrected by the same table.
+
+MATCH (e:Encounter)
+WITH e, CASE e.class
+       WHEN 'AMB'        THEN 9202
+       WHEN 'ambulatory' THEN 9202
+       WHEN 'IMP'        THEN 9201
+       WHEN 'inpatient'  THEN 9201
+       WHEN 'EMER'       THEN 9203
+       WHEN 'emergency'  THEN 9203
+       WHEN 'OBSENC'     THEN 262
+       WHEN 'VR'         THEN 722455
+       WHEN 'HH'         THEN 581476
+       ELSE 0
+     END AS concept
+WHERE e.omopVisitConceptId IS NULL OR e.omopVisitConceptId <> concept
+SET e.omopVisitConceptId = concept
+RETURN count(e) AS encounter_classes_mapped;
+
+MATCH (e:Encounter)-[:MAPPED_TO]->(ov:OMOPVisitOccurrence)
+WHERE ov.omopPath IS NULL
+  AND (coalesce(ov.visitConceptId, -1) <> e.omopVisitConceptId
+       OR coalesce(ov.visitSourceValue, '') <> coalesce(e.class, ''))
+SET ov.visitConceptId   = e.omopVisitConceptId,
+    ov.visitSourceValue = e.class
+RETURN count(ov) AS omop_visit_concepts_corrected;
 
 MATCH (p:Patient)-[:HAS_ENCOUNTER]->(e:Encounter)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
@@ -274,12 +320,7 @@ WHERE e.omopExcluded IS NULL
   AND NOT (e)-[:MAPPED_TO]->(:OMOPVisitOccurrence)
 WITH e, op, p:OptedOut AS optedOut, toString(coalesce(e.fhirId, e.id, e.resourceId)) AS key,
      left(toString(e.date), 10) AS day,
-     CASE e.class
-       WHEN 'AMB'  THEN 9202
-       WHEN 'IMP'  THEN 9201
-       WHEN 'EMER' THEN 9203
-       ELSE 9202
-     END AS visitConceptId
+     e.omopVisitConceptId AS visitConceptId
 WHERE key IS NOT NULL
 WITH e, op, optedOut, key, day, visitConceptId,
      reduce(n = 0, h IN split(left(apoc.util.md5(['Encounter/' + key]), 13), '') |
@@ -288,9 +329,11 @@ MERGE (ov:OMOPVisitOccurrence {visitOccurrenceId: cdmId})
   ON CREATE SET ov.name           = 'Visit ' + coalesce(day, key),
                   ov.visitStartDate = coalesce(day, ''),
                   ov.visitConceptId = visitConceptId,
+                  ov.visitSourceValue = e.class,
                   ov.personId       = op.personId
   ON MATCH SET  ov.visitStartDate = coalesce(day, ''),
                   ov.visitConceptId = visitConceptId,
+                  ov.visitSourceValue = e.class,
                   ov.personId       = op.personId
 MERGE (e)-[:MAPPED_TO]->(ov)
 MERGE (op)-[:HAS_VISIT_OCCURRENCE]->(ov)
@@ -430,6 +473,8 @@ FOREACH (_ IN CASE WHEN lc IS NULL THEN [] ELSE [1] END | MERGE (om)-[:CODED_BY]
 RETURN count(om) AS omop_component_measurements_mapped;
 
 // ── 5. OMOPDrugExposure from MedicationRequest ───────────────────────────
+// No daysSupply: the CDM wants it empty unless the source states it, and no
+// source of the hub does. It was 30 for every prescription (ADR-123).
 
 MATCH (p:Patient)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
@@ -446,7 +491,6 @@ MERGE (od:OMOPDrugExposure {drugExposureId: cdmId})
                   od.drugExposureStart = coalesce(day, ''),
                   od.drugSourceValue   = coalesce(m.code, m.medicationCode),
                   od.drugConceptId     = 0,
-                  od.daysSupply        = 30,
                   od.personId          = op.personId
   ON MATCH SET  od.drugExposureStart = coalesce(day, ''),
                   od.drugSourceValue   = coalesce(m.code, m.medicationCode),
@@ -455,6 +499,14 @@ MERGE (m)-[:MAPPED_TO]->(od)
 MERGE (op)-[:HAS_DRUG_EXPOSURE]->(od)
 FOREACH (_o IN CASE WHEN optedOut THEN [1] ELSE [] END | SET od:OptedOut)
 RETURN count(od) AS omop_drug_exposures_mapped;
+
+// Repair: rows written before carry the invented 30. A loader that starts to
+// read a real supply has to restrict this step.
+MATCH (:MedicationRequest)-[:MAPPED_TO]->(od:OMOPDrugExposure)
+WHERE od.omopPath IS NULL AND od.daysSupply = 30
+WITH DISTINCT od
+REMOVE od.daysSupply
+RETURN count(od) AS omop_invented_days_supply_removed;
 
 // Link OMOPDrugExposure → RxNormConcept (vocabulary bridge)
 MATCH (m:MedicationRequest)-[:CODED_BY]->(rxn:RxNormConcept)
