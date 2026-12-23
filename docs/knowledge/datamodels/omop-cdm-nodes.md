@@ -21,3 +21,16 @@ Derived from [fhir-r4-nodes](fhir-r4-nodes.md) by
 load (FHIR must exist first); each FHIR node links to its OMOP node by `MAPPED_TO`. A coded result (an Observation's
 `valueCodeableConcept`) has no `valueAsNumber`: its code is `valueSourceValue` and its
 `valueAsConceptId` 0 until a vocabulary maps it. Cohort stats via neo4j-proxy `/omop/cohort`.
+
+Only records of realised events are mapped
+([ADR-122](../../ADRs/ADR-122-the-omop-transform-reads-the-record-status.md)): a refuted diagnosis,
+a cancelled result or a procedure that was not done gets no OMOP row, and its FHIR node says why in
+`omopExcluded` (`verificationStatus: refuted`). A record without a status is mapped. What the last
+run left out:
+
+```cypher
+MATCH (r) WHERE r.omopExcluded IS NOT NULL
+RETURN labels(r)[0] AS resourceType, r.omopExcluded AS reason, count(r) AS records
+```
+
+`OMOPDrugExposure` holds prescriptions written, `stopped` ones included, not doses given.

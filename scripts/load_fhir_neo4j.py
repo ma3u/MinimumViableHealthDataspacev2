@@ -82,7 +82,8 @@ SET c.resourceId = row.id,
     c.code      = row.code,
     c.display   = row.display,
     c.system    = row.system,
-    c.status    = row.status
+    c.status    = row.status,
+    c.verificationStatus = row.verificationStatus
 WITH c, row WHERE row.patientId <> ''
 MATCH (p:Patient {id: row.patientId})
 MERGE (p)-[:HAS_CONDITION]->(c)
@@ -121,6 +122,7 @@ SET o.resourceId = row.id,
     o.valueCodeSystem = row.valueCodeSystem,
     o.valueDisplay    = row.valueDisplay,
     o.category = row.category,
+    o.status   = row.status,
     o.codingSystems  = row.codingSystems,
     o.codingCodes    = row.codingCodes,
     o.codingDisplays = row.codingDisplays,
@@ -547,10 +549,15 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
             onset = r.get("onsetDateTime", (r.get("onsetPeriod") or {}).get("start", ""))
             cs_codings = (r.get("clinicalStatus") or {}).get("coding", [])
             status = cs_codings[0].get("code", "") if cs_codings else ""
+            # ADR-122: a refuted or unconfirmed diagnosis must not become an
+            # OMOP condition, so the transform needs to see it.
+            vs_codings = (r.get("verificationStatus") or {}).get("coding", [])
+            verification = vs_codings[0].get("code") if vs_codings else None
             row = {
                 "id": cid, "name": display or cid, "onsetDate": onset,
                 "code": code, "display": display, "system": system,
-                "status": status, "patientId": patient_id,
+                "status": status, "verificationStatus": verification,
+                "patientId": patient_id,
             }
             conditions.append(row)
             if code and "snomed" in system.lower():
@@ -576,7 +583,8 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 "value": value, "unit": unit or None, "ucumCode": ucum or None,
                 "valueCode": value_code, "valueCodeSystem": value_system,
                 "valueDisplay": value_display,
-                "category": cat, "patientId": patient_id,
+                "category": cat, "status": r.get("status"),
+                "patientId": patient_id,
                 "codingSystems": [c.get("system", "") for c in codings],
                 "codingCodes": [c["code"] for c in codings],
                 "codingDisplays": [c.get("display", "") for c in codings],
