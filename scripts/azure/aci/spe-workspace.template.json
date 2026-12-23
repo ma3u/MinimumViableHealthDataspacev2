@@ -229,8 +229,12 @@
                 "/bolt-tls"
               ],
               "ports": [{ "protocol": "TCP", "port": 8443 }],
-              "resources": { "requests": { "cpu": 0.5, "memoryInGB": 1 } },
+              "resources": { "requests": { "cpu": 0.5, "memoryInGB": 4 } },
               "environmentVariables": [
+                {
+                  "name": "NODE_OPTIONS",
+                  "value": "--max-old-space-size=3072"
+                },
                 {
                   "name": "WORKSPACE_NEO4J_URI",
                   "value": "bolt+ssc://localhost:7687"

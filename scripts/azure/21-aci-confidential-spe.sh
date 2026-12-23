@@ -558,8 +558,13 @@ properties:
         image: ${SPE_LOADER_IMAGE}
         command: ["spe-loader"]
         args: ["trustee-configure"]
-        resources: {cpu: 1.0, memory: 2Gi}
+        # The extract is built in memory (export, JSONL, seal). Half of the
+        # hub's 423 Synthea patients, 146,979 clinical records, overflowed
+        # Node's default 1 GB heap at 2Gi (2026-12-23); 4Gi is the most a
+        # Consumption job gets, and the heap leaves 1 GiB for the buffers.
+        resources: {cpu: 2.0, memory: 4Gi}
         env:
+          - {name: NODE_OPTIONS, value: "--max-old-space-size=3072"}
           - {name: TRUSTEE_URL, value: "http://${TRUSTEE_APP}"}
           - {name: TRUSTEE_ADMIN_TOKEN_FILE, value: /keys/admin-token}
           - {name: HUB_NEO4J_URI, value: "${NEO4J_BOLT_URI}"}
