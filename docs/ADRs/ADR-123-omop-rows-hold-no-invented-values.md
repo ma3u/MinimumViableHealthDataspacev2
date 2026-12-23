@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-23, by the maintainer: "Accept and merge"); proposed 2026-12-23
 **Relates to:** [ADR-122](ADR-122-the-omop-transform-reads-the-record-status.md) (which records reach OMOP), [ADR-098](ADR-098-omop-rows-are-keyed-by-their-cdm-id.md) (the keys), [ADR-119](ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md) (the openEHR path)
 
 ## Context

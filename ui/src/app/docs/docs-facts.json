@@ -1651,7 +1651,7 @@
       "id": "ADR-123",
       "file": "ADR-123-omop-rows-hold-no-invented-values.md",
       "title": "OMOP rows hold no invented values",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
