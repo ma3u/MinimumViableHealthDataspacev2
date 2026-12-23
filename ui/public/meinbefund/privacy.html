@@ -50,8 +50,8 @@
   <body>
     <h1>Klarbefund, Privacy Policy</h1>
     <p class="updated">
-      Last updated 19 September 2026. Controller: Matthias Buchhorn. Contact:
-      the repository issue tracker at
+      Last updated 23 December 2026. Controller: Matthias Buchhorn. Contact: the
+      repository issue tracker at
       <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues"
         >github.com/ma3u/MinimumViableHealthDataspacev2</a
       >.
@@ -62,9 +62,11 @@
         >Klarbefund reads your paper laboratory reports and keeps the values on
         your phone.</strong
       >
-      Nothing is sent anywhere unless you choose, per question, to have a value
-      explained, and you are shown exactly which values would leave before
-      anything does.
+      Nothing is sent anywhere unless you choose it. There are three such
+      choices, all off at first: asking a service of your choice about values
+      you pick, sending data to your own computer, and sending data to an
+      account on our demo hub. Each is described below. You can also export
+      files yourself.
     </p>
 
     <h2>What the app holds, and where</h2>
@@ -89,8 +91,24 @@
         </td>
         <td>On the device, each record individually encrypted (AES-GCM)</td>
         <td>
-          Only the values you select, only when you ask a question; or inside a
-          diagnostics archive you build and send yourself
+          Only the values you select, when you ask a service a question; the
+          reports, once you switch on sending to your computer or to the demo
+          hub; or inside a file you export yourself
+        </td>
+      </tr>
+      <tr>
+        <td>
+          Apple Health readings, if you allow access: heart rate at rest, heart
+          rate variability, steps, weight, body fat, exercise, active energy,
+          cardio fitness, breathing rate, blood oxygen and sleep
+        </td>
+        <td>
+          In Apple Health. The app only reads them, to show weekly means beside
+          your lab values
+        </td>
+        <td>
+          Only as weekly means, and only once you switch on sending to your
+          computer or to the demo hub
         </td>
       </tr>
       <tr>
@@ -114,6 +132,10 @@
       Art. 9 GDPR. Processing on your device happens because you chose to scan
       the report. Sending values for an explanation happens only on your
       explicit consent, given for each individual request, under Art. 9(2)(a).
+      Sending to the demo hub also rests on your explicit consent, which you
+      give with a switch for reports and a separate one for Apple Health data.
+      You withdraw it by switching off; that does not affect what was sent
+      before.
     </p>
 
     <h2>When you ask for an explanation</h2>
@@ -122,6 +144,99 @@
       values travel, together with your question. Your name, date of birth and
       insurance number are never sent. They may be printed on the scanned page,
       which stays on the device and is never sent either.
+    </p>
+
+    <h2>Sending to your own computer (optional)</h2>
+    <p>
+      You can pair the app with Klarbefund on your own Mac by scanning a code
+      the Mac shows. The app then sends directly to that computer over your
+      local network, encrypted, and checks that it is the computer from the
+      code. Nothing goes through a server of ours, and we never receive this
+      data. Three switches decide what is sent:
+    </p>
+    <ul>
+      <li>
+        your reports: values, units, reference ranges, dates, the line of text
+        each value was read from, and the names of the report and the
+        laboratory;
+      </li>
+      <li>weekly means from Apple Health;</li>
+      <li>your year of birth and sex, if you entered them in the app.</li>
+    </ul>
+    <p>
+      The scanned pages are not sent. Switching off stops further sending, but
+      the computer keeps what it has until you delete it there. If you connect
+      an AI program to Klarbefund on the Mac, the entries it reads go to the
+      maker of that program under its own terms, unless the model runs on your
+      computer.
+    </p>
+
+    <h2>Connecting to the EHDS demo hub (optional)</h2>
+    <p>
+      The app can connect to <code>ehds.mabu.red</code>, a demonstration of the
+      European Health Data Space run by the controller named above. It is not a
+      health service. The app does everything else without it. The hub has its
+      own <a href="../hub/privacy.html">privacy notice</a>.
+    </p>
+    <table>
+      <tr>
+        <th>When you</th>
+        <th>The hub receives</th>
+      </tr>
+      <tr>
+        <td>Create an account</td>
+        <td>
+          A random device number, the name of your phone, and Apple's
+          confirmation that the request comes from this app (App Attest). You
+          are not asked for a name or an email address. The hub makes up a
+          username and password, which the app keeps in the iOS Keychain
+        </td>
+      </tr>
+      <tr>
+        <td>Connect an existing account</td>
+        <td>
+          The sign-in, the random device number and the name of your phone
+        </td>
+      </tr>
+      <tr>
+        <td>Switch on "Send my reports"</td>
+        <td>
+          The values that have a LOINC code, with units, reference ranges,
+          dates, the line of text each value was read from, and the names of the
+          report and the laboratory. Not the scanned pages. Only an account
+          created in the app can receive them
+        </td>
+      </tr>
+      <tr>
+        <td>Switch on "Send my device trends"</td>
+        <td>
+          Weekly means of the Apple Health readings listed above, with the names
+          of the devices that measured them. The hub stores five of them (heart
+          rate at rest, heart rate variability, steps, exercise and weight) and
+          discards the others
+        </td>
+      </tr>
+      <tr>
+        <td>Join a bonus program</td>
+        <td>
+          Your consent to that program. The program receives a yes or no per
+          year, never the values behind it
+        </td>
+      </tr>
+    </table>
+    <p>
+      The hub runs on Microsoft Azure in the West Europe region (the
+      Netherlands). Microsoft is our processor. Your data is not used for
+      advertising or sold.
+    </p>
+    <p>
+      <strong>Deleting it.</strong> "Delete account" in the app deletes the
+      login, the record with every value and consent, and the connected phones.
+      "Delete all my data" does the same for an account created in the app and
+      also empties the app. If the hub cannot be reached, the app says so and
+      you can try again. The hub is switched off at night and at weekends. After
+      a deletion the hub keeps the number of the App Attest key, without your
+      username, so that it cannot be used for a second account.
     </p>
 
     <h2>Diagnostics you can export</h2>
@@ -148,7 +263,7 @@
         <td>No network is used at all</td>
       </tr>
       <tr>
-        <td>Klarbefund service (optional)</td>
+        <td>Klarbefund service (optional, not in every version of the app)</td>
         <td>The app provider</td>
         <td>Azure OpenAI, EU data zone</td>
         <td>Via the provider's service, which sees the selected values</td>
@@ -185,10 +300,11 @@
 
     <h2>Signing in, and why</h2>
     <p>
-      Signing in is required only for the Klarbefund service, and only so that
-      the daily limit of 20 analyses can be counted per person. The counter
-      stores a one-way hash of your account identifier and a number. It does not
-      store your name or email.
+      Two optional features need a login: the demo hub described above, and the
+      Klarbefund service. The service needs it only so that the daily limit of
+      20 analyses can be counted per person. The counter stores a one-way hash
+      of your account identifier and a number. It does not store your name or
+      email.
     </p>
     <p>
       The default costs the app provider nothing and is not metered, so it asks
@@ -235,18 +351,21 @@
     <h2>Your rights</h2>
     <p>
       Because the data lives on your device, you exercise most rights directly:
-      delete a report in the app and it is gone. For anything held by the
-      service, the daily counter, contact the address above. You have the rights
-      of access, rectification, erasure, restriction, portability and objection
-      under Arts. 15 to 21 GDPR, and the right to complain to a supervisory
-      authority.
+      delete a report in the app and it is gone from the phone. What you sent to
+      the demo hub you delete with the account, in the app. For anything else
+      held by the hub or by the service's daily counter, contact the address
+      above, but do not post health data there: it is public. You have the
+      rights of access, rectification, erasure, restriction, portability and
+      objection under Arts. 15 to 21 GDPR, and the right to complain to a
+      supervisory authority.
     </p>
 
     <h2>Retention</h2>
     <p>
-      Reports stay until you delete them or delete the app. The daily counter
-      holds a hash and a number per day and is not needed beyond the day it
-      counts.
+      Reports stay until you delete them or delete the app. What you sent to the
+      demo hub stays until you delete the account; the hub does not delete
+      unused accounts by itself. The daily counter holds a hash and a number per
+      day and is not needed beyond the day it counts.
     </p>
 
     <h2>Children</h2>
