@@ -1101,7 +1101,7 @@ Maps to OMOP `person` table.
 
 - `personId: Long!` — OMOP person_id
 - `genderConceptId: Long!` — OMOP Concept ID for gender
-- `yearOfBirth: Int!`
+- `yearOfBirth: Int` — empty when the record has no birth date (ADR-123)
 - `monthOfBirth: Int`
 - `dayOfBirth: Int`
 - `birthDatetime: DateTime`
@@ -1201,7 +1201,7 @@ Maps to OMOP `drug_exposure` table.
 - `stopReason: String`
 - `refills: Int`
 - `quantity: Float`
-- `daysSupply: Int`
+- `daysSupply: Int` — only a value the source states (ADR-123)
 - `sig: String` — Dosage instructions
 - `routeConceptId: Long`
 - `lotNumber: String`
@@ -1236,7 +1236,8 @@ Maps to OMOP `visit_occurrence` table.
 
 - `visitOccurrenceId: Long!`
 - `personId: Long!`
-- `visitConceptId: Long!` — Inpatient, Outpatient, ER, etc.
+- `visitConceptId: Long!` — Inpatient, Outpatient, ER, etc.; 0 for a class without a standard concept (ADR-123)
+- `visitSourceValue: String` — the encounter's class as recorded
 - `visitStartDate: Date!`
 - `visitStartDatetime: DateTime`
 - `visitEndDate: Date`

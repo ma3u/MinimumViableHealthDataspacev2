@@ -242,7 +242,7 @@ WHERE NOT (p)-[:MAPPED_TO]->(:OMOPPerson)
 MERGE (op:OMOPPerson {personId: $personId})
   ON CREATE SET op.name = 'OMOP person ' + $personId,
                 op.genderConceptId = CASE p.gender WHEN 'male' THEN 8507 WHEN 'female' THEN 8532 ELSE 0 END,
-                op.yearOfBirth = coalesce(toInteger(left(toString(p.birthDate), 4)), 1900),
+                op.yearOfBirth = toInteger(left(toString(p.birthDate), 4)),
                 op.ethnicity = 'Unknown', op.raceConceptId = 0
 MERGE (p)-[:MAPPED_TO]->(op)
 FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET op:OptedOut)

@@ -32,6 +32,10 @@ import textwrap
 random.seed(42)  # reproducible
 
 
+# The OMOP visit concept of each encounter class drawn below (ADR-123).
+VISIT_CONCEPTS = {"ambulatory": 9202, "inpatient": 9201, "emergency": 9203}
+
+
 def cdm_id(reference: str) -> int:
     """ADR-098: an OMOP row's CDM key, 52 bits of the MD5 of its FHIR reference.
 
@@ -503,13 +507,17 @@ for i in range(NUM_PATIENTS):
         """)
         node_count += 1
 
-        # OMOP Visit Occurrence
+        # OMOP Visit Occurrence, typed by the encounter's class (ADR-123). The
+        # type used to be drawn at random; the draw stays, so that every later
+        # record keeps its values and its id on a graph seeded before.
+        random.choice([9201, 9202, 9203])
         emit(f"""
             MERGE (vo:OMOPVisitOccurrence {{visitOccurrenceId: {cdm_id('Encounter/' + enc_id)}}})
             SET vo.name = 'Visit {enc_id}',
                 vo.personId = {pid},
                 vo.visitStartDate = '{enc_year}-{enc_month:02d}-01',
-                vo.visitConceptId = {random.choice([9201, 9202, 9203])}
+                vo.visitConceptId = {VISIT_CONCEPTS[enc_class]},
+                vo.visitSourceValue = '{enc_class}'
             WITH vo
             MATCH (op:OMOPPerson {{personId: {pid}}})
             MATCH (enc:Encounter {{id: '{enc_id}'}})
