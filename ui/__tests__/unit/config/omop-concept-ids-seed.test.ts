@@ -186,17 +186,22 @@ describe("RxNorm recode migration (#1167)", () => {
     }
   });
 
-  it("seed.sh runs the migration, then the concept seed, in both phases", () => {
+  it("seed.sh runs the migration, then the concept seed, in the full and the demo-only phase", () => {
+    // omop-only (ADR-124) works on a graph these two have already migrated.
+    const [before, rest] = seedSh.split(
+      'if [ "${SEED_PHASE:-}" = "omop-only" ]; then',
+    );
+    const phases = before + rest.slice(rest.indexOf("\nfi\n"));
     const MIG = 'run_file "$SEED_DIR"/migrate-rxnorm-codes.cypher';
     const SEED = 'run_file "$SEED_DIR"/seed-omop-concept-ids.cypher';
-    expect(seedSh.split(MIG).length - 1).toBe(2);
-    expect(seedSh.split(SEED).length - 1).toBe(2);
-    const transform = seedSh.indexOf(
+    expect(phases.split(MIG).length - 1).toBe(2);
+    expect(phases.split(SEED).length - 1).toBe(2);
+    const transform = phases.indexOf(
       'run_file "$SEED_DIR"/fhir-to-omop-transform.cypher',
     );
-    const lastSeed = seedSh.lastIndexOf(SEED);
-    expect(seedSh.lastIndexOf(MIG)).toBeLessThan(lastSeed);
-    expect(seedSh.indexOf(MIG)).toBeLessThan(seedSh.indexOf(SEED));
+    const lastSeed = phases.lastIndexOf(SEED);
+    expect(phases.lastIndexOf(MIG)).toBeLessThan(lastSeed);
+    expect(phases.indexOf(MIG)).toBeLessThan(phases.indexOf(SEED));
     expect(lastSeed).toBeGreaterThan(transform);
   });
 });

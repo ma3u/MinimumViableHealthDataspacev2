@@ -169,3 +169,29 @@ describe("seed.sh runs the migration and checks it (#1222)", () => {
     expect(seedSh.match(/^\s*check_clinical_keys$/gm)).toHaveLength(2);
   });
 });
+
+describe("seed.sh runs the OMOP transform on its own (ADR-124)", () => {
+  const phase = seedSh
+    .split('if [ "${SEED_PHASE:-}" = "omop-only" ]; then')[1]
+    .split("\nfi\n")[0];
+
+  it("loads the transform and the concept ids, and nothing else", () => {
+    expect(
+      [...phase.matchAll(/run_file "\$SEED_DIR"\/(\S+)/g)].map((m) => m[1]),
+    ).toEqual([
+      "fhir-to-omop-transform.cypher",
+      "seed-omop-concept-ids.cypher",
+    ]);
+  });
+
+  it("fails this run and the full one when an app account is in OMOP", () => {
+    expect(phase).toContain("check_app_accounts_not_in_omop");
+    expect(seedSh.match(/^\s*check_app_accounts_not_in_omop$/gm)).toHaveLength(
+      2,
+    );
+  });
+
+  it("is a choice of the seed workflow", () => {
+    expect(read(".github/workflows/neo4j-seed.yml")).toContain("- omop-only");
+  });
+});

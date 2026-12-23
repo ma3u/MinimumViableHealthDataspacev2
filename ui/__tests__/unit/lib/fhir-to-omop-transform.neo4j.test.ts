@@ -215,6 +215,36 @@ MERGE (cen:Patient {id: 'it-omop-born-1900'})
 MERGE (cenc:Condition {id: 'it-omop-born-1900-cond'})
   ON CREATE SET cenc.code = '38341003', cenc.display = 'Hypertension', cenc.onsetDate = '1960-01-01'
 MERGE (cen)-[:HAS_CONDITION]->(cenc)
+
+// ADR-124: an app account an older run mapped, with a row whose Observation
+// the app has since replaced, and a demo patient a phone is connected to.
+MERGE (acc:Patient {id: 'it-omop-account'})
+  ON CREATE SET acc.sandbox = true, acc.appAccount = 'kb-it-omop'
+MERGE (accobs:Observation {id: 'it-omop-account-obs'})
+  ON CREATE SET accobs.code = '2339-0', accobs.category = 'laboratory', accobs.status = 'final',
+                accobs.valueQuantity = 5.1, accobs.contributedBy = 'klarbefund-app'
+MERGE (acc)-[:HAS_OBSERVATION]->(accobs)
+MERGE (acccond:Condition {id: 'it-omop-account-cond'})
+  ON CREATE SET acccond.code = '38341003'
+MERGE (acc)-[:HAS_CONDITION]->(acccond)
+MERGE (accop:OMOPPerson {personId: -990401})
+MERGE (acc)-[:MAPPED_TO]->(accop)
+MERGE (accrow:OMOPMeasurement {measurementId: -990402})
+MERGE (accobs)-[:MAPPED_TO]->(accrow)
+MERGE (accop)-[:HAS_MEASUREMENT]->(accrow)
+MERGE (accgone:OMOPMeasurement {measurementId: -990403})
+MERGE (accop)-[:HAS_MEASUREMENT]->(accgone)
+MERGE (phone:Patient {id: 'it-omop-connected'})
+  ON CREATE SET phone.gender = 'female', phone.birthDate = '1970-07-07'
+MERGE (conn:AppConnection {deviceId: 'it-omop-device'})
+MERGE (phone)-[:HAS_APP_CONNECTION]->(conn)
+MERGE (phcond:Condition {id: 'it-omop-connected-cond'})
+  ON CREATE SET phcond.code = '38341003', phcond.onsetDate = '2020-01-01'
+MERGE (phone)-[:HAS_CONDITION]->(phcond)
+MERGE (phobs:Observation {id: 'it-omop-connected-obs'})
+  ON CREATE SET phobs.code = '2339-0', phobs.category = 'laboratory',
+                phobs.valueQuantity = 5.2, phobs.contributedBy = 'klarbefund-app'
+MERGE (phone)-[:HAS_OBSERVATION]->(phobs)
 `;
 
 /**
@@ -631,6 +661,30 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
        RETURN m.genderConceptId AS male, f.genderConceptId AS female`,
     );
     expect(rows).toEqual({ male: 8507, female: 8532 });
+  });
+
+  it("keeps an app account out of OMOP and leaves its own record as it is (ADR-124)", async () => {
+    const account = await one(
+      `MATCH (p:Patient {id: 'it-omop-account'})
+       RETURN COUNT { (p)-[:MAPPED_TO]->() } AS persons,
+              COUNT { MATCH (x) WHERE x.personId = -990401
+                        OR x.measurementId IN [-990402, -990403] } AS rows,
+              COLLECT { MATCH (p)-->(r) RETURN r.omopExcluded ORDER BY r.id } AS reasons`,
+    );
+    expect(account).toEqual({
+      persons: 0,
+      rows: 0,
+      reasons: ["app account", "app account"],
+    });
+  });
+
+  it("maps a connected demo patient's own record, not what the phone sent (ADR-124)", async () => {
+    const rows = await one(
+      `MATCH (p:Patient {id: 'it-omop-connected'})
+       RETURN COUNT { (p)-[:HAS_CONDITION]->()-[:MAPPED_TO]->() } AS conditions,
+              COUNT { (p)-[:HAS_OBSERVATION]->()-[:MAPPED_TO]->() } AS observations`,
+    );
+    expect(rows).toEqual({ conditions: 1, observations: 0 });
   });
 
   it("gives a person the birth year once the record has one", async () => {

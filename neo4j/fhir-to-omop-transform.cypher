@@ -170,9 +170,17 @@ RETURN count(x) AS event_person_keys_set;
 // takes a MedicationRequest only with the intent `instance-order`. The hub's
 // sources write `order`, so its drug exposures are prescriptions written, and
 // `stopped` is a past prescription. Both are kept (ADR-122).
+//
+// First of all, the record of a Klarbefund app account never reaches OMOP
+// (ADR-124): it is a real person's, who made an account for themself and gave
+// no study consent. `sandbox` and `appAccount` mark the account,
+// `contributedBy` a record the app sent, whoever's record it is in.
 
 MATCH (r:Encounter|Condition|Observation|MedicationRequest|Procedure)
 WITH r, CASE
+  WHEN r.contributedBy = 'klarbefund-app'
+    OR EXISTS { (p:Patient)-->(r) WHERE p.sandbox = true OR p.appAccount IS NOT NULL }
+    THEN 'app account'
   WHEN r:Condition THEN
     CASE WHEN coalesce(r.verificationStatus, '') IN ['', 'confirmed'] THEN null
          ELSE 'verificationStatus: ' + r.verificationStatus END
@@ -200,6 +208,17 @@ WHERE r.omopExcluded IS NOT NULL
 WITH collect(DISTINCT x) AS rows
 FOREACH (x IN rows | DETACH DELETE x)
 RETURN size(rows) AS omop_rows_of_excluded_records_removed;
+
+// An app account's person goes with every row it has, found from the person:
+// the app replaces its weekly means on each sync, which left rows whose
+// Observation is gone (219 of 409 on the live hub, 2026-12-23).
+MATCH (p:Patient)-[:MAPPED_TO]->(op:OMOPPerson)
+WHERE p.sandbox = true OR p.appAccount IS NOT NULL
+OPTIONAL MATCH (op)-[:HAS_VISIT_OCCURRENCE|HAS_CONDITION_OCCURRENCE|HAS_MEASUREMENT|HAS_DRUG_EXPOSURE|HAS_PROCEDURE_OCCURRENCE]->(x)
+WITH collect(DISTINCT op) AS persons, collect(DISTINCT x) AS rows
+FOREACH (n IN rows + persons | DETACH DELETE n)
+RETURN size(persons) AS omop_persons_of_app_accounts_removed,
+       size(rows) AS omop_rows_of_app_accounts_removed;
 
 // ── 0c. Exclusion report ─────────────────────────────────────────────────────
 // Filtering leaves no trace in L4, so each run says what it left out and why.
