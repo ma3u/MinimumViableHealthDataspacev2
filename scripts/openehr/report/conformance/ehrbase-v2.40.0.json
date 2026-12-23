@@ -1,0 +1,234 @@
+{
+  "cdr": "ehrbase-v2.40.0",
+  "system": {
+    "conformance_profile": "STANDARD",
+    "endpoints": [
+      "/ehr",
+      "/definition",
+      "/query"
+    ],
+    "restapi_specs_version": "1.0.3",
+    "solution": "EHRbase",
+    "solution_version": "v2.40.0",
+    "vendor": "Vitagroup"
+  },
+  "conformant": true,
+  "checks": [
+    {
+      "check": "system: OPTIONS on the REST base",
+      "passed": true,
+      "detail": "EHRbase v2.40.0, REST 1.0.3"
+    },
+    {
+      "check": "templates: upload and read back",
+      "passed": true,
+      "detail": "EPS Patient Summary, KDS_Laborbericht"
+    },
+    {
+      "check": "round trip: commit and read back",
+      "passed": true,
+      "detail": "9 documents committed and read back"
+    },
+    {
+      "check": "aql: path 1's compositions",
+      "passed": true,
+      "detail": "9 compositions of 6 subjects, each with its template"
+    },
+    {
+      "check": "aql: the Eos loader's EHRs",
+      "passed": true,
+      "detail": "one queryable EHR for each of 6 subjects"
+    }
+  ],
+  "fields": {
+    "kept": 436,
+    "changed": 69,
+    "lost": 1187,
+    "added": 39
+  },
+  "documents": [
+    {
+      "document": "P1-lab-report.json",
+      "template": "KDS_Laborbericht",
+      "subject": "alpha-klinik-berlin::P1",
+      "as_received": "committed",
+      "totals": {
+        "kept": 66,
+        "changed": 2,
+        "lost": 139,
+        "added": 1
+      }
+    },
+    {
+      "document": "P1-patient-summary-own-copy.json",
+      "template": "EPS Patient Summary",
+      "subject": "alpha-klinik-berlin::9fcadfa3-8101-830a-b36f-0c0f274143d4",
+      "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+      "adapted": [
+        "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
+        "History of procedures: emptyReason.text = 'No information about past history of procedures'",
+        "Medical devices: emptyReason.text = 'No information about medical devices'"
+      ],
+      "totals": {
+        "kept": 59,
+        "changed": 12,
+        "lost": 223,
+        "added": 8
+      }
+    },
+    {
+      "document": "P1-patient-summary.json",
+      "template": "EPS Patient Summary",
+      "subject": "alpha-klinik-berlin::P1",
+      "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+      "adapted": [
+        "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
+        "History of procedures: emptyReason.text = 'No information about past history of procedures'",
+        "Medical devices: emptyReason.text = 'No information about medical devices'"
+      ],
+      "totals": {
+        "kept": 59,
+        "changed": 12,
+        "lost": 224,
+        "added": 8
+      }
+    },
+    {
+      "document": "P2-lab-report.json",
+      "template": "KDS_Laborbericht",
+      "subject": "alpha-klinik-berlin::P2",
+      "as_received": "committed",
+      "totals": {
+        "kept": 66,
+        "changed": 2,
+        "lost": 139,
+        "added": 1
+      }
+    },
+    {
+      "document": "P2-patient-summary.json",
+      "template": "EPS Patient Summary",
+      "subject": "alpha-klinik-berlin::P2",
+      "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+      "adapted": [
+        "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
+        "History of procedures: emptyReason.text = 'No information about past history of procedures'",
+        "Medical devices: emptyReason.text = 'No information about medical devices'"
+      ],
+      "totals": {
+        "kept": 91,
+        "changed": 20,
+        "lost": 209,
+        "added": 13
+      }
+    },
+    {
+      "document": "fhir-pat-1002-patient-summary.json",
+      "template": "EPS Patient Summary",
+      "subject": "alpha-klinik-berlin::fhir-pat-1002",
+      "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+      "adapted": [
+        "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
+        "History of procedures: emptyReason.text = 'No information about past history of procedures'",
+        "Medical devices: emptyReason.text = 'No information about medical devices'"
+      ],
+      "totals": {
+        "kept": 18,
+        "changed": 5,
+        "lost": 111,
+        "added": 2
+      }
+    },
+    {
+      "document": "patient-2000-patient-summary.json",
+      "template": "EPS Patient Summary",
+      "subject": "alpha-klinik-berlin::patient-2000",
+      "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1\"}'",
+      "adapted": [
+        "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
+        "Medical devices: emptyReason.text = 'No information about medical devices'"
+      ],
+      "totals": {
+        "kept": 23,
+        "changed": 7,
+        "lost": 40,
+        "added": 2
+      }
+    },
+    {
+      "document": "sandbox-klarbefund-lab-report.json",
+      "template": "KDS_Laborbericht",
+      "subject": "alpha-klinik-berlin::sandbox-demo",
+      "as_received": "committed",
+      "totals": {
+        "kept": 32,
+        "changed": 3,
+        "lost": 89,
+        "added": 1
+      }
+    },
+    {
+      "document": "sandbox-patient-summary-with-allergy.json",
+      "template": "EPS Patient Summary",
+      "subject": "alpha-klinik-berlin::sandbox-demo",
+      "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Problems\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures\\''",
+      "adapted": [
+        "Problem list: emptyReason.text = 'No information about current problems'",
+        "History of procedures: emptyReason.text = 'No information about past history of procedures'",
+        "Medical devices: emptyReason.text = 'No information about medical devices'"
+      ],
+      "totals": {
+        "kept": 22,
+        "changed": 6,
+        "lost": 13,
+        "added": 3
+      }
+    }
+  ],
+  "eehrxf": [
+    {
+      "profile": "bundle-eps-eu",
+      "ig": "hl7.fhir.eu.eps#1.0.0-ballot",
+      "tested": 6,
+      "passed": 0,
+      "topIssues": [
+        "Bundle.entry[n]: Bundle entry missing fullUrl",
+        "Bundle.entry[n]: Bundle.entry.fullUrl: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps|1.0.0-ballot)",
+        "Bundle.entry[n]: Bundle.entry.fullUrl: minimum required = 1, but only found 0 (from http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips|2.0.0)"
+      ]
+    },
+    {
+      "profile": "composition-eps-eu",
+      "ig": "hl7.fhir.eu.eps#1.0.0-ballot",
+      "tested": 6,
+      "passed": 0,
+      "topIssues": [
+        "Composition: Composition.identifier: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps|1.0.0-ballot)",
+        "Composition: Composition.section: minimum required = 5, but only found 4 (from http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps|1.0.0-ballot)",
+        "Composition: Composition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/eps/StructureDefinition/composition-eu-eps|1.0.0-ballot)"
+      ]
+    },
+    {
+      "profile": "condition-eu-core",
+      "ig": "hl7.fhir.eu.base#2.0.1",
+      "tested": 20,
+      "passed": 0,
+      "topIssues": [
+        "Condition.onset.ofType(dateTime): If a date has a time, it must have a timezone",
+        "Condition: Condition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core|2.0.1)",
+        "Condition: Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+      ]
+    },
+    {
+      "profile": "diagnostic-report-lab-eu",
+      "ig": "hl7.fhir.eu.laboratory#2.1.0",
+      "tested": 3,
+      "passed": 0,
+      "topIssues": [
+        "DiagnosticReport: DiagnosticReport.extension: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/laboratory/StructureDefinition/DiagnosticReport-eu-lab|2.1.0)",
+        "DiagnosticReport: DiagnosticReport.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/laboratory/StructureDefinition/DiagnosticReport-eu-lab|2.1.0)",
+        "DiagnosticReport: Slice '...' for extension '...': a matching slice is required, but not found (from http://hl7.eu/fhir/laboratory/StructureDefinition/DiagnosticReport-eu-lab|2.1.0). Note that other slices are allowed in addition to this re"
+      ]
+    }
+  ]
+}
