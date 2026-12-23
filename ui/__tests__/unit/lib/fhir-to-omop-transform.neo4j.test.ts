@@ -180,6 +180,80 @@ MERGE (oldc)-[:MAPPED_TO]->(oldco)
 MERGE (oldop)-[:HAS_CONDITION_OCCURRENCE]->(oldco)
 `;
 
+/**
+ * ADR-122: one record per status, `kept` when it describes a realised event.
+ * `rel` is the relationship from the patient.
+ */
+const STATUS_CASES = (
+  [
+    [
+      "Condition",
+      "HAS_CONDITION",
+      "verificationStatus",
+      ["confirmed"],
+      [
+        "refuted",
+        "entered-in-error",
+        "unconfirmed",
+        "provisional",
+        "differential",
+      ],
+    ],
+    [
+      "Observation",
+      "HAS_OBSERVATION",
+      "status",
+      ["final", "amended", "corrected"],
+      ["registered", "preliminary", "cancelled", "entered-in-error", "unknown"],
+    ],
+    [
+      "Procedure",
+      "HAS_PROCEDURE",
+      "status",
+      ["completed"],
+      [
+        "preparation",
+        "in-progress",
+        "not-done",
+        "on-hold",
+        "stopped",
+        "entered-in-error",
+        "unknown",
+      ],
+    ],
+    [
+      "Encounter",
+      "HAS_ENCOUNTER",
+      "status",
+      ["finished", "in-progress", "arrived", "triaged"],
+      ["planned", "cancelled", "entered-in-error", "unknown"],
+    ],
+    [
+      "MedicationRequest",
+      "HAS_MEDICATION",
+      "status",
+      ["active", "completed", "stopped"],
+      ["draft", "on-hold", "cancelled", "entered-in-error", "unknown"],
+    ],
+    [
+      "MedicationRequest",
+      "HAS_MEDICATION",
+      "intent",
+      ["order", "instance-order"],
+      ["proposal", "plan", "option"],
+    ],
+  ] as [string, string, string, string[], string[]][]
+).flatMap(([label, rel, field, kept, left]) =>
+  [...kept, ...left].map((value) => ({
+    label,
+    rel,
+    field,
+    value,
+    kept: kept.includes(value),
+    id: `it-omop-status-${label}-${field}-${value}`,
+  })),
+);
+
 /** Each OMOP label and its CDM key (ADR-098). */
 const CDM_KEYS: [string, string][] = [
   ["OMOPPerson", "personId"],
@@ -225,6 +299,27 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
   beforeAll(async () => {
     tx = session.beginTransaction();
     await tx.run(FIXTURES);
+    await tx.run("CREATE (:Patient {id: 'it-omop-status', gender: 'female'})");
+    for (const c of STATUS_CASES) {
+      await tx.run(
+        `MATCH (p:Patient {id: 'it-omop-status'})
+         CREATE (r:${c.label} {id: $id, code: 'x', category: 'laboratory', ${c.field}: $value})
+         CREATE (p)-[:${c.rel}]->(r)`,
+        c,
+      );
+    }
+    // A patient whose only record was entered in error, already mapped by a
+    // run before ADR-122; and one of another path (ADR-119), which stays.
+    await tx.run(
+      `CREATE (p:Patient {id: 'it-omop-error'})-[:HAS_CONDITION]->
+              (c:Condition {id: 'it-omop-error-cond', verificationStatus: 'refuted'})
+       CREATE (p)-[:MAPPED_TO]->(op:OMOPPerson {personId: -990201})
+       CREATE (op)-[:HAS_CONDITION_OCCURRENCE]->
+              (oc:OMOPConditionOccurrence {conditionOccurrenceId: -990202})
+       CREATE (c)-[:MAPPED_TO]->(oc)
+       CREATE (c)-[:MAPPED_TO {path: 'eos'}]->
+              (:OMOPConditionOccurrence {conditionOccurrenceId: -990203, omopPath: 'eos'})`,
+    );
     first = await runTransform();
     second = await runTransform();
   });
@@ -433,6 +528,48 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
        RETURN op:OptedOut AS person, c:OptedOut AS condition`,
     );
     expect(rows).toEqual({ person: true, condition: true });
+  });
+
+  it("maps only records of realised events, and says why it left one out (ADR-122)", async () => {
+    const rows = (
+      await tx.run(
+        `MATCH (r) WHERE r.id STARTS WITH 'it-omop-status-'
+         RETURN r.id AS id, EXISTS { (r)-[:MAPPED_TO]->() } AS mapped, r.omopExcluded AS reason`,
+      )
+    ).records.map((r) => r.toObject());
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    for (const c of STATUS_CASES) {
+      expect(byId.get(c.id)).toEqual({
+        id: c.id,
+        mapped: c.kept,
+        reason: c.kept ? null : `${c.field}: ${c.value}`,
+      });
+    }
+  });
+
+  it("removes the row an earlier run wrote for a refuted diagnosis, and no other path's", async () => {
+    const left = await one(
+      `MATCH (c:Condition {id: 'it-omop-error-cond'})
+       RETURN [(c)-[:MAPPED_TO]->(x) | x.conditionOccurrenceId] AS rows,
+              COUNT { (:OMOPPerson {personId: -990201}) } AS persons`,
+    );
+    expect(left).toEqual({ rows: [-990203], persons: 0 });
+  });
+
+  it("maps a record again once its status is corrected", async () => {
+    await tx.run(
+      `MATCH (c:Condition {id: 'it-omop-error-cond'}) SET c.verificationStatus = 'confirmed'`,
+    );
+    await runTransform();
+    const row = await one(
+      `MATCH (c:Condition {id: 'it-omop-error-cond'})-[:MAPPED_TO]->(x)
+       WHERE x.omopPath IS NULL
+       RETURN c.omopExcluded AS reason, x.conditionOccurrenceId AS id`,
+    );
+    expect(row).toEqual({
+      reason: null,
+      id: cdmId("Condition/it-omop-error-cond"),
+    });
   });
 
   it("is idempotent: a second run creates and deletes nothing", () => {

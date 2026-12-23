@@ -604,6 +604,7 @@ function patientSummary(
             id: keyOf(e),
             ...code(r.code, SNOMED),
             clinicalStatus: statusCode(r.clinicalStatus),
+            verificationStatus: statusCode(r.verificationStatus),
             onset: str(r.onsetDateTime) ?? str(obj(r.onsetPeriod).start),
           } satisfies ConditionRow);
           break;

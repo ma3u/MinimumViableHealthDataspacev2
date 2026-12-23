@@ -156,6 +156,58 @@ WHERE op.personId IS NOT NULL
 SET x.personId = op.personId
 RETURN count(x) AS event_person_keys_set;
 
+// ── 0b. Records that describe no realised event (ADR-122) ───────────────────
+// The HL7 FHIR to OMOP IG 2.0.0 (rule f2o-060) keeps a record out of the
+// clinical event tables when it was entered in error, cancelled, planned, not
+// done or not confirmed. Without this a refuted diagnosis counts as one. The
+// reason is written on the FHIR record as `omopExcluded`; steps 1 to 6 skip a
+// record that has it, step 0c reports it. The allowed values are the IG's:
+// anything else a record states, `unknown` included, keeps it out. A record
+// that states nothing is mapped: many seeds and older loads kept no status,
+// and FHIR makes verificationStatus optional.
+//
+// One deliberate difference, the hub's convention for prescriptions: the IG
+// takes a MedicationRequest only with the intent `instance-order`. The hub's
+// sources write `order`, so its drug exposures are prescriptions written, and
+// `stopped` is a past prescription. Both are kept (ADR-122).
+
+MATCH (r:Encounter|Condition|Observation|MedicationRequest|Procedure)
+WITH r, CASE
+  WHEN r:Condition THEN
+    CASE WHEN coalesce(r.verificationStatus, '') IN ['', 'confirmed'] THEN null
+         ELSE 'verificationStatus: ' + r.verificationStatus END
+  WHEN r:MedicationRequest AND NOT coalesce(r.intent, '') IN
+       ['', 'order', 'original-order', 'reflex-order', 'filler-order', 'instance-order']
+    THEN 'intent: ' + r.intent
+  WHEN coalesce(r.status, '') = '' THEN null
+  WHEN r:Encounter AND r.status IN ['finished', 'in-progress', 'arrived', 'triaged'] THEN null
+  WHEN r:Observation AND r.status IN ['final', 'amended', 'corrected'] THEN null
+  WHEN r:MedicationRequest AND r.status IN ['active', 'completed', 'stopped'] THEN null
+  WHEN r:Procedure AND r.status = 'completed' THEN null
+  ELSE 'status: ' + r.status
+END AS reason
+WHERE coalesce(r.omopExcluded, '') <> coalesce(reason, '')
+SET r.omopExcluded = reason
+RETURN count(r) AS records_reclassified;
+
+// A row an earlier run wrote for such a record goes. Only this path's rows: a
+// row with `omopPath` is another path's.
+MATCH (r:Encounter|Condition|Observation|MedicationRequest|Procedure)-[:MAPPED_TO]->(x)
+WHERE r.omopExcluded IS NOT NULL
+  AND x.omopPath IS NULL
+  AND (x:OMOPVisitOccurrence OR x:OMOPConditionOccurrence OR x:OMOPMeasurement
+    OR x:OMOPDrugExposure OR x:OMOPProcedureOccurrence)
+WITH collect(DISTINCT x) AS rows
+FOREACH (x IN rows | DETACH DELETE x)
+RETURN size(rows) AS omop_rows_of_excluded_records_removed;
+
+// ── 0c. Exclusion report ─────────────────────────────────────────────────────
+// Filtering leaves no trace in L4, so each run says what it left out and why.
+MATCH (r:Encounter|Condition|Observation|MedicationRequest|Procedure)
+WHERE r.omopExcluded IS NOT NULL
+RETURN labels(r)[0] AS resourceType, r.omopExcluded AS reason, count(r) AS records_excluded
+ORDER BY resourceType, reason;
+
 // ── 1. OMOPPerson from Patient ───────────────────────────────────────────────
 // Map each FHIR Patient to an OMOPPerson with CDM-compatible fields.
 //
@@ -172,12 +224,16 @@ MATCH (p:Patient)
 WHERE NOT (p)-[:MAPPED_TO]->(:OMOPPerson)
 WITH p, toString(coalesce(p.fhirId, p.id, p.resourceId)) AS key
 WHERE key IS NOT NULL
-  AND (EXISTS { (p)-[:HAS_CONDITION]->(:Condition) }
-    OR EXISTS { (p)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(:MedicationRequest) }
-    OR EXISTS { (p)-[:HAS_PROCEDURE]->(:Procedure) }
+  AND (EXISTS { (p)-[:HAS_CONDITION]->(c:Condition) WHERE c.omopExcluded IS NULL }
+    OR EXISTS {
+      (p)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
+      WHERE m.omopExcluded IS NULL
+    }
+    OR EXISTS { (p)-[:HAS_PROCEDURE]->(pr:Procedure) WHERE pr.omopExcluded IS NULL }
     OR EXISTS {
       (p)-[:HAS_OBSERVATION]->(o:Observation)
-      WHERE coalesce(o.category, '') IN ['laboratory', 'vital-signs', '']
+      WHERE o.omopExcluded IS NULL
+        AND coalesce(o.category, '') IN ['laboratory', 'vital-signs', '']
     })
 WITH p,
      reduce(n = 0, h IN split(left(apoc.util.md5(['Patient/' + key]), 13), '') |
@@ -214,7 +270,8 @@ RETURN count(op) AS omop_person_names_removed;
 
 MATCH (p:Patient)-[:HAS_ENCOUNTER]->(e:Encounter)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT (e)-[:MAPPED_TO]->(:OMOPVisitOccurrence)
+WHERE e.omopExcluded IS NULL
+  AND NOT (e)-[:MAPPED_TO]->(:OMOPVisitOccurrence)
 WITH e, op, p:OptedOut AS optedOut, toString(coalesce(e.fhirId, e.id, e.resourceId)) AS key,
      left(toString(e.date), 10) AS day,
      CASE e.class
@@ -244,7 +301,8 @@ RETURN count(ov) AS omop_visits_mapped;
 
 MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT EXISTS { MATCH (c)-[:MAPPED_TO]->(x:OMOPConditionOccurrence) WHERE x.omopPath IS NULL }
+WHERE c.omopExcluded IS NULL
+  AND NOT EXISTS { MATCH (c)-[:MAPPED_TO]->(x:OMOPConditionOccurrence) WHERE x.omopPath IS NULL }
 WITH c, op, p:OptedOut AS optedOut, toString(coalesce(c.fhirId, c.id, c.resourceId)) AS key,
      left(toString(c.onsetDate), 10) AS day
 WHERE key IS NOT NULL
@@ -275,7 +333,8 @@ RETURN count(sc) AS snomed_links_on_omop_conditions;
 
 MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT EXISTS { MATCH (o)-[:MAPPED_TO]->(x:OMOPMeasurement) WHERE x.omopPath IS NULL }
+WHERE o.omopExcluded IS NULL
+  AND NOT EXISTS { MATCH (o)-[:MAPPED_TO]->(x:OMOPMeasurement) WHERE x.omopPath IS NULL }
   AND coalesce(o.category, '') IN ['laboratory', 'vital-signs', '']
   // A panel with components and no value of its own is measured per
   // component, in 4b (#1218).
@@ -340,7 +399,8 @@ RETURN count(lc) AS loinc_links_on_omop_measurements;
 // LOINC code.
 MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE size(coalesce(o.componentCodes, [])) > 0
+WHERE o.omopExcluded IS NULL
+  AND size(coalesce(o.componentCodes, [])) > 0
   AND coalesce(o.category, '') IN ['laboratory', 'vital-signs', '']
 WITH o, op, p:OptedOut AS optedOut, toString(coalesce(o.fhirId, o.id, o.resourceId)) AS key,
      left(toString(coalesce(o.dateTime, o.effectiveDate, o.date)), 10) AS day
@@ -373,7 +433,8 @@ RETURN count(om) AS omop_component_measurements_mapped;
 
 MATCH (p:Patient)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT EXISTS { MATCH (m)-[:MAPPED_TO]->(x:OMOPDrugExposure) WHERE x.omopPath IS NULL }
+WHERE m.omopExcluded IS NULL
+  AND NOT EXISTS { MATCH (m)-[:MAPPED_TO]->(x:OMOPDrugExposure) WHERE x.omopPath IS NULL }
 WITH DISTINCT m, op, p:OptedOut AS optedOut, toString(coalesce(m.fhirId, m.id, m.resourceId)) AS key,
      left(toString(m.date), 10) AS day
 WHERE key IS NOT NULL
@@ -405,7 +466,8 @@ RETURN count(rxn) AS rxnorm_links_on_omop_drug_exposures;
 
 MATCH (p:Patient)-[:HAS_PROCEDURE]->(pr:Procedure)
 MATCH (p)-[:MAPPED_TO]->(op:OMOPPerson)
-WHERE NOT EXISTS { MATCH (pr)-[:MAPPED_TO]->(x:OMOPProcedureOccurrence) WHERE x.omopPath IS NULL }
+WHERE pr.omopExcluded IS NULL
+  AND NOT EXISTS { MATCH (pr)-[:MAPPED_TO]->(x:OMOPProcedureOccurrence) WHERE x.omopPath IS NULL }
 WITH pr, op, p:OptedOut AS optedOut, toString(coalesce(pr.fhirId, pr.id, pr.resourceId)) AS key,
      left(toString(coalesce(pr.performedStart, pr.date)), 10) AS day
 WHERE key IS NOT NULL

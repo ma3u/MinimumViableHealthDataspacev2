@@ -1640,6 +1640,12 @@
       "file": "ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md",
       "title": "The permit chooses what an SPE workspace receives",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-122",
+      "file": "ADR-122-the-omop-transform-reads-the-record-status.md",
+      "title": "The OMOP transform reads the record's status",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1740,7 +1746,7 @@
     "/docs/developer/api": "2026-12-22",
     "/docs/developer/reference": "2026-12-22",
     "/docs/developer/[slug]": "2026-12-23",
-    "/docs/architecture": "2026-12-22",
+    "/docs/architecture": "2026-12-23",
     "/docs/security": "2026-12-23",
     "/docs/security/[slug]": "2026-12-23",
     "/docs/klarbefund": "2026-12-23",

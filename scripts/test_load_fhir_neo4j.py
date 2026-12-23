@@ -31,6 +31,7 @@ import importlib.util
 import json
 import re
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -262,6 +263,45 @@ class ObservationFidelity(unittest.TestCase):
                      "componentValues", "componentUcumCodes", "componentAbsentCodes",
                      "valueCode", "valueCodeSystem", "valueDisplay"):
             self.assertIn(f"o.{prop}", cypher)
+
+
+class RecordStatus(unittest.TestCase):
+    """ADR-122: the OMOP transform reads the status, so the loader keeps it."""
+
+    def test_the_status_fields_are_parsed_and_written(self):
+        loader = load_loader()
+        bundle = {
+            "resourceType": "Bundle",
+            "entry": [
+                {"resource": {"resourceType": "Patient", "id": "p"}},
+                {"resource": {
+                    "resourceType": "Condition", "id": "c",
+                    "subject": {"reference": "Patient/p"},
+                    "verificationStatus": {"coding": [{"code": "refuted"}]},
+                }},
+                {"resource": {
+                    "resourceType": "Condition", "id": "silent",
+                    "subject": {"reference": "Patient/p"},
+                }},
+                {"resource": {
+                    "resourceType": "Observation", "id": "o",
+                    "subject": {"reference": "Patient/p"},
+                    "status": "cancelled",
+                }},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bundle.json"
+            path.write_text(json.dumps(bundle), encoding="utf-8")
+            data = loader.parse_bundle(str(path), "")
+        self.assertEqual(
+            [c["verificationStatus"] for c in data["conditions"]], ["refuted", None]
+        )
+        self.assertEqual(data["observations"][0]["status"], "cancelled")
+        self.assertIn(
+            "c.verificationStatus = row.verificationStatus", loader.UPSERT_CONDITIONS
+        )
+        self.assertIn("o.status   = row.status", loader.UPSERT_OBSERVATIONS)
 
 
 class EveryMergeOnTheKey(unittest.TestCase):

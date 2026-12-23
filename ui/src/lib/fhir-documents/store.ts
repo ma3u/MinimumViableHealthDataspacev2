@@ -228,7 +228,7 @@ const BLOCKS: Block[] = [
     natural: `r.code IS NOT NULL AND same.code = r.code`,
     create: `n.code = r.code, n.codeSystem = r.system, n.display = r.display,
       n.name = r.display, n.clinicalStatus = r.clinicalStatus,
-      n.onsetDate = r.onset`,
+      n.verificationStatus = r.verificationStatus, n.onsetDate = r.onset`,
     after: CODED_BY("SnomedConcept", "conceptId", "code"),
   },
   {

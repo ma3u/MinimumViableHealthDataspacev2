@@ -74,6 +74,8 @@ export interface ConditionRow {
   system: string | null;
   display: string;
   clinicalStatus: string | null;
+  /** Absent on rows that never carried one; the OMOP transform reads it (ADR-122). */
+  verificationStatus?: string | null;
   onset: string | null;
 }
 
