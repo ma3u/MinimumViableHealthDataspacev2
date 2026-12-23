@@ -92,7 +92,7 @@
         <td>On the device, each record individually encrypted (AES-GCM)</td>
         <td>
           Only the values you select, when you ask a service a question; the
-          reports, once you switch on sending to your computer or to the demo
+          reports, once you pair your computer or switch on sending to the demo
           hub; or inside a file you export yourself
         </td>
       </tr>
@@ -107,8 +107,8 @@
           your lab values
         </td>
         <td>
-          Only as weekly means, and only once you switch on sending to your
-          computer or to the demo hub
+          Only as weekly means, and only once you pair your computer or switch
+          on sending to the demo hub
         </td>
       </tr>
       <tr>
@@ -152,7 +152,9 @@
       the Mac shows. The app then sends directly to that computer over your
       local network, encrypted, and checks that it is the computer from the
       code. Nothing goes through a server of ours, and we never receive this
-      data. Three switches decide what is sent:
+      data. What is sent has three switches. Pairing with a new Mac switches on
+      the first two and sends them at once; the app says so before you pair. Up
+      to build 30 you switch them on yourself:
     </p>
     <ul>
       <li>
@@ -161,7 +163,10 @@
         laboratory;
       </li>
       <li>weekly means from Apple Health;</li>
-      <li>your year of birth and sex, if you entered them in the app.</li>
+      <li>
+        your year of birth and sex, if you entered them in the app. This is off
+        until you switch it on.
+      </li>
     </ul>
     <p>
       The scanned pages are not sent. Switching off stops further sending, but
@@ -210,10 +215,11 @@
       <tr>
         <td>Switch on "Send my device trends"</td>
         <td>
-          Weekly means of the Apple Health readings listed above, with the names
-          of the devices that measured them. The hub stores five of them (heart
-          rate at rest, heart rate variability, steps, exercise and weight) and
-          discards the others
+          Weekly means of four Apple Health readings: heart rate at rest, heart
+          rate variability, steps and weight, with the names of the devices that
+          measured them. Up to build 30 the app sent all the readings listed
+          above; the hub stored these four and exercise, and discarded the
+          others
         </td>
       </tr>
       <tr>
