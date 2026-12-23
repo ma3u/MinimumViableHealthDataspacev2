@@ -67,7 +67,8 @@ interface Dataset {
   recordCount: number;
   providers?: string[];
   consumers?: string[];
-  fhirResources?: string[];
+  /** How many FHIR patients the dataset links; the API names none (#475). */
+  fhirPatientCount?: number;
   transfers?: string[];
   translations?: Partial<Record<MetadataLanguage, Translation>>;
   accessBody?: string | null;
@@ -941,9 +942,9 @@ function CatalogContent() {
                   },
                   {
                     label: "FHIR Patients",
-                    value: detailDataset.fhirResources?.length
+                    value: detailDataset.fhirPatientCount
                       ? t("{count} linked", {
-                          count: detailDataset.fhirResources.length,
+                          count: detailDataset.fhirPatientCount,
                         })
                       : undefined,
                   },

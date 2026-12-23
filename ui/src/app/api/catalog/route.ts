@@ -55,7 +55,10 @@ interface CatalogRow {
   accessBodyCountry?: string | null;
   providers: string[];
   consumers: string[];
-  fhirResources: string[];
+  /** How many FHIR patients the dataset links. A count and not the patients:
+   * every signed-in role reads the catalogue, and only some may see who a
+   * patient is (#475). */
+  fhirPatientCount: number;
   transfers: string[];
   /** The period the data covers and the code systems it uses (HealthDCAT-AP). */
   temporalStart?: string | null;
@@ -87,6 +90,13 @@ export async function GET() {
 
   let realRows: CatalogRow[] = [];
   try {
+    // Each list is read on its own, so a dataset is one row (one per
+    // publisher). The query used to chain an OPTIONAL MATCH per list and
+    // aggregate only in RETURN: a dataset's providers, consumers, patients,
+    // transfers and access bodies multiplied into a row for every
+    // combination, and the variables were built again for each row. Every
+    // permitted transfer adds a DataTransfer, so the catalogue slowed with
+    // each load test, to a median of 32.7 s under `load` on 2026-12-23 (#1451).
     const rows = await runQuery<
       CatalogRow & {
         props: Record<string, unknown>;
@@ -95,21 +105,19 @@ export async function GET() {
     >(
       `MATCH (d:HealthDataset)
        OPTIONAL MATCH (d)-[:PUBLISHED_BY]->(pub:Participant)
-       OPTIONAL MATCH (dp)-[:DESCRIBED_BY]->(d)
-       OPTIONAL MATCH (d)-[:DESCRIBED_BY]->(dp2:DataProduct)
-       WITH d, pub, coalesce(dp, dp2) AS product
-       OPTIONAL MATCH (product)<-[:OFFERS]-(prov:Participant)
-       OPTIONAL MATCH (product)<-[:CONSUMES]-(cons:Participant)
-       OPTIONAL MATCH (fhir:Patient)-[:FROM_DATASET]->(d)
-       OPTIONAL MATCH (dt:DataTransfer)-[:TRANSFERS]->(d)
-       OPTIONAL MATCH (hdab:Participant)-[:GOVERNS]->(d)
+       WITH DISTINCT d, coalesce(pub.name, pub.participantId) AS publisher,
+            [(x)-[:DESCRIBED_BY]->(d) | x] AS describedBy,
+            [(d)-[:DESCRIBED_BY]->(y:DataProduct) | y] AS describes
+       // The products the dataset describes, else those that describe it.
+       WITH d, publisher,
+            CASE WHEN size(describedBy) > 0 THEN describedBy ELSE describes END AS products
        RETURN coalesce(d.id, d.datasetId)  AS id,
               d.title                   AS title,
               d.description             AS description,
               d.license                 AS license,
               d.conformsTo              AS conformsTo,
               [(d)-[:HAS_DISTRIBUTION]->(:Distribution)-[:CONFORMS_TO]->(np:NationalProfile) | np.name] AS germanProfiles,
-              coalesce(pub.name, pub.participantId) AS publisher,
+              publisher,
               d.theme                   AS theme,
               d.hdcatapDatasetType      AS datasetType,
               d.hdcatapLegalBasisForAccess AS legalBasis,
@@ -131,12 +139,20 @@ export async function GET() {
                  .titleFr, .descriptionFr, .hdcatapKeywordsFr,
                  .titleNl, .descriptionNl, .hdcatapKeywordsNl,
                  .titleEs, .descriptionEs, .hdcatapKeywordsEs} AS props,
-              head(collect(DISTINCT hdab.name))    AS accessBody,
-              head(collect(DISTINCT hdab.country)) AS accessBodyCountry,
-              collect(DISTINCT prov.name) AS providers,
-              collect(DISTINCT cons.name) AS consumers,
-              collect(DISTINCT fhir.name) AS fhirResources,
-              collect(DISTINCT dt.name)   AS transfers`,
+              head([(h:Participant)-[:GOVERNS]->(d) WHERE h.name IS NOT NULL | h.name])       AS accessBody,
+              head([(h:Participant)-[:GOVERNS]->(d) WHERE h.country IS NOT NULL | h.country]) AS accessBodyCountry,
+              COLLECT { UNWIND products AS product
+                        MATCH (product)<-[:OFFERS]-(prov:Participant)
+                        WHERE prov.name IS NOT NULL
+                        RETURN DISTINCT prov.name } AS providers,
+              COLLECT { UNWIND products AS product
+                        MATCH (product)<-[:CONSUMES]-(cons:Participant)
+                        WHERE cons.name IS NOT NULL
+                        RETURN DISTINCT cons.name } AS consumers,
+              COUNT { (:Patient)-[:FROM_DATASET]->(d) } AS fhirPatientCount,
+              COLLECT { MATCH (dt:DataTransfer)-[:TRANSFERS]->(d)
+                        WHERE dt.name IS NOT NULL
+                        RETURN DISTINCT dt.name } AS transfers`,
     );
     // The translations are properties named with the language as suffix
     // (neo4j/seed-catalog-translations.cypher); the page gets them as a map.
@@ -323,7 +339,7 @@ export async function POST(request: NextRequest) {
       recordCount: rest.recordCount ?? 0,
       providers: publisher ? [publisher] : [],
       consumers: [],
-      fhirResources: [],
+      fhirPatientCount: 0,
       transfers: [],
     };
 

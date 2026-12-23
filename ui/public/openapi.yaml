@@ -350,11 +350,16 @@ components:
           type: array
           items: { type: string }
         transfers:
-          type: array
-          items: { type: object }
-        fhirResources:
+          description: The names of the transfers recorded for the dataset.
           type: array
           items: { type: string }
+        fhirPatientCount:
+          description: >
+            How many FHIR patients the dataset links. A count and not the
+            patients: every signed-in role reads the catalogue, and only some
+            may see who a patient is (#475).
+          type: integer
+          minimum: 0
         conformsTo:
           type: array
           items: { type: string, format: uri }

@@ -319,6 +319,46 @@ describe("GET /api/catalog", () => {
     expect(ids).toContain("dataset:cancer-registry");
     expect(ids).toContain("dataset:mock-only");
   });
+
+  it("reads each list on its own, so a dataset stays one row (#1451)", async () => {
+    mockRunQuery.mockResolvedValue([]);
+    mockReadFile.mockRejectedValue(new Error("ENOENT"));
+
+    await GET();
+
+    const cypher: string = mockRunQuery.mock.calls[0][0];
+    // One OPTIONAL MATCH per list, aggregated in RETURN, made a row for every
+    // combination of a dataset's providers, consumers, patients, transfers
+    // and access bodies; each load test adds transfers, and the catalogue
+    // took a median of 32.7 s under load on 2026-12-23. Only the publisher
+    // stays an OPTIONAL MATCH; every list is a subquery or a comprehension.
+    expect(cypher.match(/OPTIONAL MATCH/g)).toHaveLength(1);
+    expect(cypher).toContain(
+      "OPTIONAL MATCH (d)-[:PUBLISHED_BY]->(pub:Participant)",
+    );
+    expect(cypher).not.toMatch(/\bcollect\(/);
+    expect(cypher).toMatch(
+      /COLLECT \{ MATCH \(dt:DataTransfer\)-\[:TRANSFERS\]->\(d\)/,
+    );
+  });
+
+  it("counts a dataset's FHIR patients and names none of them (#475)", async () => {
+    mockRunQuery.mockResolvedValue([
+      { ...MOCK_ENTRY_A, fhirPatientCount: 423 },
+    ]);
+    mockReadFile.mockRejectedValue(new Error("ENOENT"));
+
+    const data = await (await GET()).json();
+
+    expect(data[0].fhirPatientCount).toBe(423);
+    expect(data[0]).not.toHaveProperty("fhirResources");
+    // Every signed-in role reads the catalogue: a patient is only counted.
+    const cypher: string = mockRunQuery.mock.calls[0][0];
+    expect(cypher.match(/:Patient\b/g)).toHaveLength(1);
+    expect(cypher).toContain(
+      "COUNT { (:Patient)-[:FROM_DATASET]->(d) } AS fhirPatientCount",
+    );
+  });
 });
 
 // ── POST /api/catalog ────────────────────────────────────────────────
