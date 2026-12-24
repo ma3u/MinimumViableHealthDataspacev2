@@ -1,0 +1,1389 @@
+{
+  "freshehr": {
+    "repo": "freshehr/EHDS",
+    "commit": "1a38396ecfeb058cd08a4e1cfe01502b4082fa3e"
+  },
+  "xtehr": {
+    "mapped": "0.2.1",
+    "current": "1.0.0"
+  },
+  "summary": {
+    "annotations": 123,
+    "templates changed": 12,
+    "by status": {
+      "moved": 34,
+      "removed": 7,
+      "valid": 82
+    },
+    "values changed": {
+      "mapTargetFhirPath": 34,
+      "mapTargetName": 20,
+      "mapTargetCardinality": 16,
+      "mapTargetDefinition": 59
+    }
+  },
+  "after": {
+    "mapped": 107,
+    "in 1.0.0": 101,
+    "not in 1.0.0": 6,
+    "cardinality differs": 0
+  },
+  "left": [
+    {
+      "path": "EHDSAllergyIntolerance.typeOfPropensity",
+      "templates": [
+        "EHDS Allergy intolerance.t.json"
+      ],
+      "note": "allergy or intolerance is no longer a separate element"
+    },
+    {
+      "path": "EHDSDosaging.asNeededFor",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "note": "only asNeeded remains; the coded reason is gone"
+    },
+    {
+      "path": "EHDSDosaging.timing.event",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "note": "no exact administration times in 1.0.0; repeat.timeOfDay is the closest"
+    },
+    {
+      "path": "EHDSDosaging.timing.repeat.eventTime.offset",
+      "templates": [
+        "EHDS Dosaging.t.json"
+      ],
+      "note": "eventTime is a single element in 1.0.0"
+    },
+    {
+      "path": "EHDSMedicationDispense.substitution.reason",
+      "templates": [
+        "local/EHDS Medication Dispense.t.json"
+      ],
+      "note": "the dispense no longer records why it substituted"
+    },
+    {
+      "path": "EHDSMedicationPrescription.prescriptionItem.preparationInstructions",
+      "templates": [
+        "local/EHDS Medication Prescription.t.json"
+      ],
+      "note": "no preparation instructions in 1.0.0"
+    }
+  ],
+  "cardinality differs": [],
+  "templates": {
+    "EHDS Allergy intolerance.t.json": [
+      {
+        "path": "EHDSAllergyIntolerance.agentOrAllergen",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "A specific allergen or other agent/substance (drug, food, chemical agent, etc.) to which the patient has an adverse reaction propensity.",
+            "Code for an allergy or intolerance statement (either a positive or a negated/excluded statement). This may be a code for a substance or pharmaceutical product that is considered to be responsible for the adverse reaction risk (e.g., \"Latex\"), an allergy or intolerance condition (e.g., \"Latex allergy\"), or a negated/excluded code for a specific substance or class (e.g., \"No latex allergy\")\n  It must be clinically safe to only process the 'code' and ignore the 'reaction.substance'."
+          ]
+        }
+      },
+      {
+        "path": "EHDSAllergyIntolerance.status",
+        "status": "moved",
+        "successor": "EHDSAllergyIntolerance.header.status",
+        "note": "the header's status (1..1) now carries the clinical status",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSAllergyIntolerance.status",
+            "EHDSAllergyIntolerance.header.status"
+          ],
+          "mapTargetCardinality": [
+            "0..1",
+            "1..1"
+          ]
+        }
+      },
+      {
+        "path": "EHDSAllergyIntolerance.certainty",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSAllergyIntolerance.criticality",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSAllergyIntolerance.onsetDate",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSAllergyIntolerance.typeOfPropensity",
+        "status": "removed",
+        "note": "allergy or intolerance is no longer a separate element",
+        "changes": {}
+      },
+      {
+        "path": "EHDSAllergyIntolerance.description",
+        "status": "moved",
+        "successor": "EHDSAllergyIntolerance.note",
+        "note": "free text moved to note",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSAllergyIntolerance.description",
+            "EHDSAllergyIntolerance.note"
+          ],
+          "mapTargetName": [
+            "description",
+            "note"
+          ]
+        }
+      },
+      {
+        "path": "EHDSAllergyIntolerance",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "EHDS refined base model for allergy/intolerance",
+            "Model for allergy or intolerance."
+          ]
+        }
+      },
+      {
+        "path": "EHDSAllergyIntolerance.reaction",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Adverse Reaction Events linked to exposure to substance.",
+            "Adverse reaction events linked to exposure to substance."
+          ]
+        }
+      },
+      {
+        "path": "EHDSAllergyIntolerance.reaction.manifestation",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSAllergyIntolerance.reaction.date",
+        "status": "moved",
+        "successor": "EHDSAllergyIntolerance.reaction.onset",
+        "note": "renamed",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSAllergyIntolerance.reaction.date",
+            "EHDSAllergyIntolerance.reaction.onset"
+          ],
+          "mapTargetName": [
+            "date",
+            "onset"
+          ]
+        }
+      },
+      {
+        "path": "EHDSAllergyIntolerance.reaction.severity",
+        "status": "valid",
+        "changes": {}
+      }
+    ],
+    "EHDS Condition.t.json": [
+      {
+        "path": "EHDSCondition",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.problem",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.onsetDate",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.severity",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.endDate",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.diagnosisAssertionStatus",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.category",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.problemStatus",
+        "status": "moved",
+        "successor": "EHDSCondition.header.status",
+        "note": "the header's status (1..1) now carries the clinical status",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSCondition.problemStatus",
+            "EHDSCondition.header.status"
+          ],
+          "mapTargetName": [
+            "problemStatus",
+            "status"
+          ],
+          "mapTargetCardinality": [
+            "0..1",
+            "1..1"
+          ],
+          "mapTargetDefinition": [
+            "Status of the condition/problem (active, resolved, inactive, ...)",
+            "Status of the condition/problem (e.g. active, resolved, inactive, etc)"
+          ]
+        }
+      },
+      {
+        "path": "EHDSCondition.problemStatus",
+        "status": "moved",
+        "successor": "EHDSCondition.header.status",
+        "note": "the header's status (1..1) now carries the clinical status",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSCondition.problemStatus",
+            "EHDSCondition.header.status"
+          ],
+          "mapTargetName": [
+            "problemStatus",
+            "status"
+          ],
+          "mapTargetCardinality": [
+            "0..1",
+            "1..1"
+          ],
+          "mapTargetDefinition": [
+            "Status of the condition/problem (active, resolved, inactive, ...)",
+            "Status of the condition/problem (e.g. active, resolved, inactive, etc)"
+          ]
+        }
+      },
+      {
+        "path": "EHDSCondition.problemStatus",
+        "status": "moved",
+        "successor": "EHDSCondition.header.status",
+        "note": "the header's status (1..1) now carries the clinical status",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSCondition.problemStatus",
+            "EHDSCondition.header.status"
+          ],
+          "mapTargetName": [
+            "problemStatus",
+            "status"
+          ],
+          "mapTargetCardinality": [
+            "0..1",
+            "1..1"
+          ],
+          "mapTargetDefinition": [
+            "Status of the condition/problem (active, resolved, inactive, ...)",
+            "Status of the condition/problem (e.g. active, resolved, inactive, etc)"
+          ]
+        }
+      },
+      {
+        "path": "EHDSCondition.problemStatus",
+        "status": "moved",
+        "successor": "EHDSCondition.header.status",
+        "note": "the header's status (1..1) now carries the clinical status",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSCondition.problemStatus",
+            "EHDSCondition.header.status"
+          ],
+          "mapTargetName": [
+            "problemStatus",
+            "status"
+          ],
+          "mapTargetCardinality": [
+            "0..1",
+            "1..1"
+          ],
+          "mapTargetDefinition": [
+            "Status of the condition/problem (active, resolved, inactive, ...)",
+            "Status of the condition/problem (e.g. active, resolved, inactive, etc)"
+          ]
+        }
+      },
+      {
+        "path": "EHDSCondition.resolutionCircumstances",
+        "status": "valid",
+        "changes": {
+          "mapTargetCardinality": [
+            "0..*",
+            "0..1"
+          ]
+        }
+      },
+      {
+        "path": "EHDSCondition.stage",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSCondition.externalResource",
+        "status": "valid",
+        "changes": {}
+      }
+    ],
+    "EHDS Device use.t.json": [
+      {
+        "path": "EHDSDeviceUse",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "EHDS refined base model for device use information",
+            "Model for information about the use of a device in the care of patient."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDeviceUse.startDate",
+        "status": "moved",
+        "successor": "EHDSDeviceUse.periodOfUse",
+        "note": "start and end merged into one period",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDeviceUse.startDate",
+            "EHDSDeviceUse.periodOfUse"
+          ],
+          "mapTargetName": [
+            "startDate",
+            "periodOfUse"
+          ],
+          "mapTargetDefinition": [
+            "Date when the device was implantable to the patient or the external device was first in use.",
+            "The period of time during which the device was implanted in the patient or the external device was in use."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDeviceUse.endDate",
+        "status": "moved",
+        "successor": "EHDSDeviceUse.periodOfUse",
+        "note": "start and end merged into one period",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDeviceUse.endDate",
+            "EHDSDeviceUse.periodOfUse"
+          ],
+          "mapTargetName": [
+            "endDate",
+            "periodOfUse"
+          ],
+          "mapTargetDefinition": [
+            "Date when the device was explanted from the patient or the external device was no longer in use.",
+            "The period of time during which the device was implanted in the patient or the external device was in use."
+          ]
+        }
+      }
+    ],
+    "EHDS Device.t.json": [
+      {
+        "path": "EHDSDevice",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "EHDS refined base model for Device information",
+            "Model for device information"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.name",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "The name and name type of the device as known to the manufacturer and/or patient",
+            "The name and name type of the device."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.type",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSDevice.identifier",
+        "status": "moved",
+        "successor": "EHDSDevice.instanceIdentifier",
+        "note": "split into instanceIdentifier and udi",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDevice.identifier",
+            "EHDSDevice.instanceIdentifier"
+          ],
+          "mapTargetName": [
+            "identifier",
+            "instanceIdentifier"
+          ],
+          "mapTargetCardinality": [
+            "1..*",
+            "0..*"
+          ],
+          "mapTargetDefinition": [
+            "Normalised identifier of the device instance, such as UDI according to REGULATION (EU) 2017/745. Multiple identifiers can be used.",
+            "Identifier of the device instance"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.identifier",
+        "status": "moved",
+        "successor": "EHDSDevice.instanceIdentifier",
+        "note": "split into instanceIdentifier and udi",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDevice.identifier",
+            "EHDSDevice.instanceIdentifier"
+          ],
+          "mapTargetName": [
+            "identifier",
+            "instanceIdentifier"
+          ],
+          "mapTargetCardinality": [
+            "1..*",
+            "0..*"
+          ],
+          "mapTargetDefinition": [
+            "Normalised identifier of the device instance, such as UDI according to REGULATION (EU) 2017/745. Multiple identifiers can be used.",
+            "Identifier of the device instance"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.manufacturer",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Name of device manufacturer",
+            "Name of device manufacturer. If the manufacturer code is included in an identifier, manufacturer must correspond to that code."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.manufactureDate",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSDevice.serialNumber",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Serial number assigned by the manufacturer",
+            "Serial number assigned by the manufacturer. May be omitted if included in an identifier."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.modelNumber",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSDevice.lotNumber",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Lot number of manufacture",
+            "Lot number of device. May be omitted if included in an identifier."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.version",
+        "status": "valid",
+        "changes": {
+          "mapTargetCardinality": [
+            "0..1",
+            "0..*"
+          ],
+          "mapTargetDefinition": [
+            "The actual design of the device or software version running on the device",
+            "The actual design of the device and/or software version running on the device"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.expiryDate",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "The date and time beyond which this device is no longer valid or should not be used (if applicable).",
+            "The date and time beyond which this device is no longer valid or should not be used (if applicable)"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDevice.note",
+        "status": "valid",
+        "changes": {
+          "mapTargetCardinality": [
+            "0..*",
+            "0..1"
+          ],
+          "mapTargetDefinition": [
+            "Device notes and comments",
+            "Device note and/or comment"
+          ]
+        }
+      }
+    ],
+    "EHDS Dosaging.t.json": [
+      {
+        "path": "EHDSDosaging",
+        "status": "moved",
+        "successor": "EHDSDosage",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging",
+            "EHDSDosage"
+          ],
+          "mapTargetName": [
+            "EHDSDosaging",
+            "EHDSDosage"
+          ],
+          "mapTargetDefinition": [
+            "Logical model for usage instructions for administring the requested product. Based on FHIR Dosage complex data type. When implemented, this model may be reduced significantly according to the specific use case.",
+            "The model covers usage instructions for administering a medicinal product, focusing on the most frequently used data elements. More complex dosage schemes may require additional elements, which should be communicated as part of the rendered dosage instructions element."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.sequence",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.sequence",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.sequence",
+            "EHDSDosage.dosageDetails.sequence"
+          ],
+          "mapTargetDefinition": [
+            "Order of the dosage instruction, in case one treatment consists of several dosaging schemes",
+            "Order of the dosage instruction, in case one treatment consists of several dosage steps. When two schemes share the same sequence number, they are meant to be running in parallel."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.text",
+        "status": "moved",
+        "successor": "EHDSDosage.renderedDosageInstruction",
+        "note": "free text dosage is now the rendered instruction",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.text",
+            "EHDSDosage.renderedDosageInstruction"
+          ],
+          "mapTargetName": [
+            "text",
+            "renderedDosageInstruction"
+          ],
+          "mapTargetDefinition": [
+            "Free text usage/dosage instructions when structured dosage information is not fully provided",
+            "Full dosage information as human-readable text covering all dosage steps. Generating the text follows local rules and should include all locally implemented dosage data even when such elements are not present in this model."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.doseAndRate.rate[x]",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.doseAndRate.rate[x]",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.doseAndRate.rate[x]",
+            "EHDSDosage.dosageDetails.doseAndRate.rate[x]"
+          ],
+          "mapTargetDefinition": [
+            "Time period during which one defined dose is administered (per 1 hour, per 5-10 minutes)",
+            "Amount of medication per time period (e.g. 100mg per 1 hour). When rate is provided per 1 time unit, Quantity data type can be used with a suitable unit (e.g. mg/h, ug/min)."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.doseAndRate.dose[x]",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.doseAndRate.dose[x]",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.doseAndRate.dose[x]",
+            "EHDSDosage.dosageDetails.doseAndRate.dose[x]"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing.repeat.duration",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.repeat.duration",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.timing.repeat.duration",
+            "EHDSDosage.dosageDetails.repeat.duration"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.repeat",
+        "note": "timing flattened into repeat",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.timing",
+            "EHDSDosage.dosageDetails.repeat"
+          ],
+          "mapTargetName": [
+            "timing",
+            "repeat"
+          ],
+          "mapTargetDefinition": [
+            "When medication should be administered (period, time of day, frequency, etc)",
+            "Repetition of the administration."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing.event",
+        "status": "removed",
+        "note": "no exact administration times in 1.0.0; repeat.timeOfDay is the closest",
+        "changes": {}
+      },
+      {
+        "path": "EHDSDosaging.timing.repeat.eventTime",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.repeat.eventTime",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.timing.repeat.eventTime",
+            "EHDSDosage.dosageDetails.repeat.eventTime"
+          ],
+          "mapTargetDefinition": [
+            "An event the administration is bound to, e.g 'before meal', '30 min before meal'",
+            "Time period or event when the administration should happen ('before meal', 'immediately', 'morning')"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing.repeat.eventTime.when",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.repeat.eventTime",
+        "note": "eventTime is a single element in 1.0.0",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.timing.repeat.eventTime.when",
+            "EHDSDosage.dosageDetails.repeat.eventTime"
+          ],
+          "mapTargetDefinition": [
+            "Time period or event ('before meal', 'immediately', 'morning')",
+            "Time period or event when the administration should happen ('before meal', 'immediately', 'morning')"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing.repeat.eventTime.offset",
+        "status": "removed",
+        "note": "eventTime is a single element in 1.0.0",
+        "changes": {}
+      },
+      {
+        "path": "EHDSDosaging.asNeededFor",
+        "status": "removed",
+        "note": "only asNeeded remains; the coded reason is gone",
+        "changes": {}
+      },
+      {
+        "path": "EHDSDosaging.asNeeded",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.asNeeded",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.asNeeded",
+            "EHDSDosage.dosageDetails.asNeeded"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing.repeat.frequency",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.repeat.frequency",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.timing.repeat.frequency",
+            "EHDSDosage.dosageDetails.repeat.frequency"
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.repeat",
+        "note": "timing flattened into repeat",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.timing",
+            "EHDSDosage.dosageDetails.repeat"
+          ],
+          "mapTargetName": [
+            "timing",
+            "repeat"
+          ],
+          "mapTargetDefinition": [
+            "When medication should be administered (period, time of day, frequency, etc)",
+            "Repetition of the administration."
+          ]
+        }
+      },
+      {
+        "path": "EHDSDosaging.timing.event",
+        "status": "removed",
+        "note": "no exact administration times in 1.0.0; repeat.timeOfDay is the closest",
+        "changes": {}
+      },
+      {
+        "path": "EHDSDosaging.timing.repeat.dayOfWeek",
+        "status": "moved",
+        "successor": "EHDSDosage.dosageDetails.repeat.dayOfWeek",
+        "note": "model renamed to EHDSDosage",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSDosaging.timing.repeat.dayOfWeek",
+            "EHDSDosage.dosageDetails.repeat.dayOfWeek"
+          ]
+        }
+      }
+    ],
+    "EHDS Medication statement.t.json": [
+      {
+        "path": "EHDSMedicationStatement",
+        "status": "moved",
+        "successor": "EHDSMedicationUse",
+        "note": "model renamed to EHDSMedicationUse",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedicationStatement",
+            "EHDSMedicationUse"
+          ],
+          "mapTargetName": [
+            "EHDSMedicationStatement",
+            "EHDSMedicationUse"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationStatement.medicationReason",
+        "status": "moved",
+        "successor": "EHDSMedicationUse.reason[x]",
+        "note": "renamed",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedicationStatement.medicationReason",
+            "EHDSMedicationUse.reason[x]"
+          ],
+          "mapTargetName": [
+            "medicationReason",
+            "reason[x]"
+          ],
+          "mapTargetDefinition": [
+            "Coded reason for the use of the medication (typically diagnosis, or a procedure)",
+            "Reason for the use of the medication (typically diagnosis, or a procedure)"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.productName",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Name of the product (full name, invented name, other). When the product has different names, the appropriate one for the context should be used. Translations of names can be provided.",
+            "Current trade name (authorised name) of the product. When medication is specified by a CodeableConcept, the name may be omitted when available as the display name of the concept."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationStatement.periodOfUse",
+        "status": "moved",
+        "successor": "EHDSMedicationUse.periodOfUse",
+        "note": "model renamed to EHDSMedicationUse",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedicationStatement.periodOfUse",
+            "EHDSMedicationUse.periodOfUse"
+          ],
+          "mapTargetDefinition": [
+            "Period when patient took, is taking or is expected to take the medication. This information may be expressed using start and end date times OR indicating the duration. The first is used to indicate a specified interval (e.g., from March 15th, 2017); the latter for indicating a 'floating' period (e.g., 2 weeks). In case of unbounded period (continuous therapy), the end element will be valued with an exceptional value.",
+            "Period when the patient took, is taking or is expected to take the medication"
+          ]
+        }
+      }
+    ],
+    "EHDS Medication.t.json": [
+      {
+        "path": "EHDSMedication",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Logical model for prescribed/dispensed medication. The model is shared by statements, requests, dispensations, and treatment lines. Each of those may have different restrictions in FHIR profile. Model is suitable for generic/virtual medications as well as branded/real products.",
+            "Logical model for prescribed/dispensed medication. The model is shared by statements, requests, dispensations, and administrations. Each of those may have different restrictions in a FHIR profile. The model is suitable for generic/virtual medications as well as branded/real products. The model aims to have basic alignment with ISO IDMP but it does not cover the full complexity needed for medication registries."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.doseForm",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Dose form(s) on a product level. Dose form for a single package item is defined below.",
+            "Dose form at the package level (e.g. authorised dose form), corresponding to IDMP Combined Pharmaceutical Dose Form (this includes terms from EDQM Combination Pack or Combined Dose Form lists). Dose form for a single package item is defined in item.doseForm."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.marketingAuthorisationHolder.organisationName",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Name of the organisation holding the authorisation for marketing/mahufacturing",
+            "Name of the organisation holding the authorisation for marketing/manufacturing"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.batch.expirationDate",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedication.identifyingCode.identifyingCodeCodeableConcept",
+        "status": "moved",
+        "successor": "EHDSMedication.identifyingCode[x]",
+        "note": "the choice element, written as a slice name",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedication.identifyingCode.identifyingCodeCodeableConcept",
+            "EHDSMedication.identifyingCode[x]"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.batch.lotNumber",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Batch identifier of the medicinal product",
+            "Batch identifier of the medicinal product."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "A medication item. For combination packs, this can be manufactured items with each item having its own dose form and ingredients+strengths defined",
+            "A medication item. For combination packs, this can be multiple manufactured items with each item having its own dose form and ingredients+strengths defined"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item.doseForm",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Dose form",
+            "Administrable or manufactured item dose form, depending on the type of medication definition. This should not include combined dose forms."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item.amount",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Number of such manufactured items in this product (5 vials)",
+            "Number of such items in this product (5 vials). The combined amount of all items will be considered to be the total package size."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item.containedQuantity",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Manufactured item quantity for liquids (3ml / 1 vial)",
+            "Manufactured item quantity per one item (3 ml / 1 vial)"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item.ingredient",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedication.item.ingredient.substance",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedication.item.ingredient.isActive",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Marks if the ingredient is considered an active ingredient. Typically excipients are not needed, so by default active ingredients are expected.",
+            "Marks whether the ingredient is considered an active ingredient. Excipients are typically not needed, and by default only active ingredients are expected."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item.ingredient.strengthInfo.strength",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Concentration or presentation strength, e.g 100mg/1ml or 500mg per 1 tablet",
+            "Concentration or presentation strength, e.g '100 mg/1 ml' or '500 mg per 1 tablet'"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item.ingredient.strengthInfo.strength",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Concentration or presentation strength, e.g 100mg/1ml or 500mg per 1 tablet",
+            "Concentration or presentation strength, e.g '100 mg/1 ml' or '500 mg per 1 tablet'"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedication.item.ingredient.strengthInfo",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedication.packSize",
+        "status": "moved",
+        "successor": "EHDSMedication.item.amount",
+        "note": "the items' combined amount is the package size",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedication.packSize",
+            "EHDSMedication.item.amount"
+          ],
+          "mapTargetName": [
+            "packSize",
+            "amount"
+          ],
+          "mapTargetCardinality": [
+            "0..*",
+            "0..1"
+          ],
+          "mapTargetDefinition": [
+            "Overall amount of product in one package (100ml; 20 tablets; 1 creme & 6 pessaries)",
+            "Number of such items in this product (5 vials). The combined amount of all items will be considered to be the total package size."
+          ]
+        }
+      }
+    ],
+    "EHDS Procedure.t.json": [
+      {
+        "path": "EHDSProcedure",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "EHDS refined base model for an action that is or was performed on or for a patient",
+            "The model provides basic information about a procedure performed on or for a patient. This includes surgical, therapeutic, and diagnostic procedures, as well as specimen collection. The model does not cover procedures in the planning stage."
+          ]
+        }
+      },
+      {
+        "path": "EHDSProcedure.code",
+        "status": "valid",
+        "changes": {
+          "mapTargetCardinality": [
+            "0..1",
+            "1..1"
+          ],
+          "mapTargetDefinition": [
+            "Code identifying the procedure",
+            "Concept code and display name identifying the type of procedure"
+          ]
+        }
+      },
+      {
+        "path": "EHDSProcedure.reason[x]",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "The reason why the procedure was performed. This may be a concept from a terminology or a reference to a specific instance that describes the reason.",
+            "The reason the procedure was performed. This may be a concept from a terminology or a reference to a specific instance that describes the reason."
+          ]
+        }
+      },
+      {
+        "path": "EHDSProcedure.outcome",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "The outcome of the procedure - did it resolve the reasons for the procedure being performed?",
+            "The immediate result of the procedure (e.g. successful, unsuccessful). This does not include assessment over a longer period of time."
+          ]
+        }
+      },
+      {
+        "path": "EHDSProcedure.complication",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Any complications that occurred during the procedure, or in the immediate post-performance period. These are generally tracked separately from the procedure description, which will typically describe the procedure itself rather than any 'post procedure' issues.",
+            "Any complications that occurred during the procedure, or in the immediate post-procedure period. These are generally tracked separately from the procedure description, which will typically describe the procedure itself rather than any 'post procedure' issues."
+          ]
+        }
+      },
+      {
+        "path": "EHDSProcedure.note",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSProcedure.date[x]",
+        "status": "moved",
+        "successor": "EHDSProcedure.procedureDate[x]",
+        "note": "renamed",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSProcedure.date[x]",
+            "EHDSProcedure.procedureDate[x]"
+          ],
+          "mapTargetName": [
+            "date[x]",
+            "procedureDate[x]"
+          ]
+        }
+      },
+      {
+        "path": "EHDSProcedure.date[x]",
+        "status": "moved",
+        "successor": "EHDSProcedure.procedureDate[x]",
+        "note": "renamed",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSProcedure.date[x]",
+            "EHDSProcedure.procedureDate[x]"
+          ],
+          "mapTargetName": [
+            "date[x]",
+            "procedureDate[x]"
+          ]
+        }
+      }
+    ],
+    "local/EHDS Allergies and Intolerances.t.json": [
+      {
+        "path": "EHDSPatientSummary.allergiesAndIntolerances",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.allergiesAndIntolerances.emptyReason",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.allergiesAndIntolerances.emptyReason",
+        "status": "valid",
+        "changes": {}
+      }
+    ],
+    "local/EHDS Body structure.t.json": [
+      {
+        "path": "EHDSBodyStructure",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "EHDS refined base model for Body structure",
+            "Model for body structure"
+          ]
+        }
+      },
+      {
+        "path": "EHDSBodyStructure.location",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSBodyStructure.locationQualifier",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Additional qualifier of the body structure (e.g. upper, lower, left side).",
+            "Additional qualifier of the body structure (e.g. upper, lower, distal, proximal)."
+          ]
+        }
+      },
+      {
+        "path": "EHDSBodyStructure.laterality",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSBodyStructure.description",
+        "status": "valid",
+        "changes": {}
+      }
+    ],
+    "local/EHDS Medical Devices and Implants.t.json": [
+      {
+        "path": "EHDSPatientSummary.medicalDevicesAndImplants.emptyReason",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Reason for absence of data",
+            "Use if no conditions are listed"
+          ]
+        }
+      }
+    ],
+    "local/EHDS Medication Dispense.t.json": [
+      {
+        "path": "EHDSMedicationDispense",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Logical model for medication dispensation (based on request or independently)",
+            "Logical model for medication dispensation (based on a request and dispensed in a pharmacy). Implementers should take into account, if allowed and needed, the calculation of remaining dispensable product based on this information."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationDispense.substitution.substitutionOccurred",
+        "status": "moved",
+        "successor": "EHDSMedicationDispense.substitutionOccurred",
+        "note": "moved up out of substitution",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedicationDispense.substitution.substitutionOccurred",
+            "EHDSMedicationDispense.substitutionOccurred"
+          ],
+          "mapTargetCardinality": [
+            "1..1",
+            "0..1"
+          ],
+          "mapTargetDefinition": [
+            "Indicated whether substitution was made by the dispenser",
+            "Whether substitution was made by the dispenser. Definition of substitution is specific to the jurisdiction."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationDispense.substitution.reason",
+        "status": "removed",
+        "note": "the dispense no longer records why it substituted",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedicationDispense.comment",
+        "status": "moved",
+        "successor": "EHDSMedicationDispense.note",
+        "note": "renamed",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedicationDispense.comment",
+            "EHDSMedicationDispense.note"
+          ],
+          "mapTargetName": [
+            "comment",
+            "note"
+          ],
+          "mapTargetCardinality": [
+            "0..*",
+            "0..1"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationDispense.dispensedQuantity",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Number of dispensed packages if the pack size is known, or number of smaller items/units",
+            "Number of dispensed packages if the package size is known, or number of smaller items/units, according to the medication dispensed. A unit is expected."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationDispense.dispensedQuantity",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Number of dispensed packages if the pack size is known, or number of smaller items/units",
+            "Number of dispensed packages if the package size is known, or number of smaller items/units, according to the medication dispensed. A unit is expected."
+          ]
+        }
+      }
+    ],
+    "local/EHDS Medication Prescription.t.json": [
+      {
+        "path": "EHDSMedicationPrescription",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Logical model for medication prescription. A prescription contains one or more prescription items.",
+            "Logical model for medication prescription. A prescription contains one or more prescription items (medications)."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem",
+        "status": "valid",
+        "changes": {
+          "mapTargetDefinition": [
+            "Prescription line for one medication. In many countries, only one item is allowed. In case multiple medications are allowed, all lines need to be authored together.",
+            "Prescription line for one medication. In many countries, only one item is allowed and there shall be no expectation to be able to manage multiple items. In case multiple medications are allowed, all items need to be authored together."
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.identifier",
+        "status": "valid",
+        "changes": {
+          "mapTargetCardinality": [
+            "0..1",
+            "1..*"
+          ],
+          "mapTargetDefinition": [
+            "Identifier for a single item on prescription, if exists. In case of single-item prescription, this identifier is typically the same as prescription identifier.",
+            "Identifier for a single item on prescription, if exists. In case of single-item prescription, this identifier is typically the same as prescription identifier. [Used for searching]"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.medication",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.indication[x]",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.intendedUseType",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.preparationInstructions",
+        "status": "removed",
+        "note": "no preparation instructions in 1.0.0",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.substitution.allowed[x]",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.substitution.reason[x]",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.comment",
+        "status": "moved",
+        "successor": "EHDSMedicationPrescription.prescriptionItem.note",
+        "note": "renamed",
+        "changes": {
+          "mapTargetFhirPath": [
+            "EHDSMedicationPrescription.prescriptionItem.comment",
+            "EHDSMedicationPrescription.prescriptionItem.note"
+          ],
+          "mapTargetCardinality": [
+            "0..*",
+            "0..1"
+          ],
+          "mapTargetDefinition": [
+            "Additional information or comments",
+            "Additional information or comments, e.g. message to the dispenser"
+          ]
+        }
+      },
+      {
+        "path": "EHDSMedicationPrescription.prescriptionItem.quantityPrescribed",
+        "status": "valid",
+        "changes": {}
+      }
+    ],
+    "local/EHDS Medication Summary.t.json": [
+      {
+        "path": "EHDSPatientSummary.medicationSummary",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.medicationSummary.emptyReason",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.medicationSummary.emptyReason",
+        "status": "valid",
+        "changes": {}
+      }
+    ],
+    "local/EHDS Problems.t.json": [
+      {
+        "path": "EHDSPatientSummary.problems",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.problems.emptyReason",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.problems.emptyReason",
+        "status": "valid",
+        "changes": {}
+      }
+    ],
+    "local/EHDS Procedures.t.json": [
+      {
+        "path": "EHDSPatientSummary.procedures",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.procedures.emptyReason",
+        "status": "valid",
+        "changes": {}
+      },
+      {
+        "path": "EHDSPatientSummary.procedures.emptyReason",
+        "status": "valid",
+        "changes": {}
+      }
+    ]
+  }
+}

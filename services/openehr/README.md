@@ -782,6 +782,37 @@ become the baseline ADR-116 names: they need the 1.0.0 paths first. The
 successors are our reading of the 1.0.0 definitions; Xt-EHR publishes no
 element-level change log.
 
+### The templates at 1.0.0
+
+```bash
+python3 scripts/openehr/xtehr_rewrite.py --out /tmp/freshehr-1.0.0
+```
+
+[`xtehr_rewrite.py`](../../scripts/openehr/xtehr_rewrite.py) writes that
+change into freshEHR's templates, from the same pinned inputs. It replaces
+annotation values in the text and nothing else, so each file keeps the
+layout freshEHR's tooling gave it. The result is
+[`report/freshehr-xtehr-1.0.0.patch`](../../scripts/openehr/report/freshehr-xtehr-1.0.0.patch),
+which `git apply` takes in a checkout of commit `1a38396e`, and
+[`report/xtehr-rewrite.md`](../../scripts/openehr/report/xtehr-rewrite.md):
+
+1. 123 annotations name an EHDS model, in 16 templates; 12 templates
+   change. 34 annotations take a new path, 129 values change in all.
+2. Cardinality and definition change only where freshEHR had copied
+   0.2.1's (16 cardinalities, 59 definitions); text written by hand and
+   the bindings stay.
+3. Afterwards 101 of the 107 distinct paths name a 1.0.0 element and every
+   annotated cardinality is the model's. The other 6 are the paths without
+   a successor (finding 3 above), left as they are: dropping a mapping is
+   freshEHR's call.
+4. The patch leaves out the mapping CSVs (freshEHR generates them from the
+   templates' Web Template export) and the README's "0.2.1". freshEHR
+   edits the templates in a modelling tool, so the change belongs there;
+   the patch shows what to change.
+
+Nothing goes to freshEHR without the maintainer's approval; offering it is
+the open item of A2 in #1386.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
