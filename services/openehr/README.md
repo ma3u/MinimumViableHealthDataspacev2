@@ -731,6 +731,57 @@ Not yet: another CDR. FerroEHR, the Better sandbox, EHRServer and ArcEHR
 would run the same command; results are published only with the vendor's
 consent.
 
+## Do freshEHR's mappings fit Xt-EHR 1.0.0?
+
+[ADR-116](../../docs/ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md)
+takes the freshEHR/Nictiz templates and mappings
+([freshehr/EHDS](https://github.com/freshehr/EHDS), the
+[assessment](https://freshehr.notion.site/ehds-to-openehr) Nictiz
+commissioned) as the baseline. Their annotations name the Xt-EHR EHDS
+logical model element each openEHR node maps to, written for
+[0.2.1](https://www.xt-ehr.eu/fhir/models/0.2.1/) (preview, 2025-10-10).
+Xt-EHR released [1.0.0](https://www.xt-ehr.eu/fhir/models/1.0.0/) on
+2026-04-13, and the draft Art. 15 act names its models (Annex IV:
+EHDSPatientSummary).
+
+```bash
+python3 scripts/openehr/xtehr_drift.py
+```
+
+[`xtehr_drift.py`](../../scripts/openehr/xtehr_drift.py) checks every
+annotation against both releases, inputs pinned (freshEHR commit `1a38396e`,
+the sha256 of each Xt-EHR package); report in
+[`report/xtehr-drift.md`](../../scripts/openehr/report/xtehr-drift.md):
+
+1. Of 110 annotated paths, 76 are still valid, 27 moved and 6 are gone.
+   Two models were renamed: `EHDSDosaging` is `EHDSDosage` (its timing now
+   under `dosageDetails.repeat`), `EHDSMedicationStatement` is
+   `EHDSMedicationUse`.
+2. The clinical status of an allergy and of a condition moved into the
+   header: `header.status` (1..1) took over `status` and `problemStatus`.
+   A device's start and end date are one `periodOfUse`.
+3. Gone without a successor: an allergy's `typeOfPropensity`, a dosage's
+   coded `asNeededFor` and exact `timing.event`, a dispense's substitution
+   reason, a prescription's preparation instructions.
+4. One annotation never matched 0.2.1:
+   `identifyingCode.identifyingCodeCodeableConcept` names a FHIR slice,
+   not the model's `identifyingCode[x]`.
+5. 1.0.0 adds obligations (`*Obligations`, `SHALL:able-to-populate` for the
+   producer). No template maps a header element itself: eight of the
+   eleven models oblige `header.subject` and `header.status`, the
+   prescription, dispense and patient summary also the author and date, and
+   only the two statuses that moved there are covered. A device's `udi` and
+   `name`, three dosage details, a dispense's `relatedRequest` and a
+   prescription item's `status` are not mapped either; the patient
+   summary's alerts, immunisations and pregnancy sections are outside the
+   six concepts.
+
+The hub's own EPS template comes from openFHIR's test set, not freshEHR, so
+none of this breaks the round trip. It matters when the freshEHR templates
+become the baseline ADR-116 names: they need the 1.0.0 paths first. The
+successors are our reading of the 1.0.0 definitions; Xt-EHR publishes no
+element-level change log.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
