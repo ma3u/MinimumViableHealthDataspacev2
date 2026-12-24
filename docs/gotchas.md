@@ -3,6 +3,27 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-24: an SPE extract outgrew V8's longest string
+
+The next try of the same rollout, with 4 GB, failed one line later:
+`error: Invalid string length`, after the loader had read SPE-1's 210 of 421
+eligible patients, 283,938 nodes and 667,659 relationships. Memory was not the
+limit this time. V8 caps one string at 536,870,888 characters (about 512 MiB)
+whatever the heap, and `toJsonl()` joined the whole extract into one; the
+workspace's ingest did the same in reverse (`plaintext.toString("utf8")`). The
+2026-12-23 estimate had counted only the FHIR records; the OMOP rows and their
+relationships doubled it. Again nothing changed on Azure: the export failed
+before a key was made.
+
+Now the export gzips the JSON lines a chunk at a time (`gzipJsonl`) and seals
+the compressed bytes (`sealGzipped`), and the ingest reads the lines out of the
+Buffer one at a time (`parseJsonl` takes a Buffer). The envelope is the same,
+so an extract sealed before still opens. A synthetic extract of SPE-1's size
+(546 MiB of JSON) fails the old way and goes through the new one on Node 22
+with `--max-old-space-size=3072`: about 0.7 GB RSS to export and seal, 0.8 GB
+to open and parse. A Buffer's limit on 64-bit Node 22 is 2^53 - 1 bytes, so
+only the workspace's memory bounds the extract now.
+
 ## 2026-12-23: an SPE extract outgrew Node's 1 GB heap
 
 The ADR-121 rollout's `21-aci-confidential-spe.sh --extracts --rekey` failed in

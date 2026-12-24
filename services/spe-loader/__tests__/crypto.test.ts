@@ -22,8 +22,10 @@ import {
   open,
   readHeader,
   seal,
+  sealGzipped,
 } from "../src/crypto.js";
-import { sampleJsonl } from "./helpers.js";
+import { gzipJsonl, parseJsonl } from "../src/extract.js";
+import { sampleExtract, sampleJsonl } from "./helpers.js";
 
 const meta = {
   speId: "SPE-2",
@@ -34,6 +36,15 @@ const meta = {
 };
 
 describe("seal and open", () => {
+  it("opens an extract sealed from its gzipped lines, as the export seals it", async () => {
+    const key = newExtractKey();
+    const extract = sampleExtract("SPE-2");
+    const envelope = sealGzipped(await gzipJsonl(extract), key, meta);
+    const opened = open(envelope, key);
+    expect(parseJsonl(opened.plaintext)).toEqual(extract);
+    expect(opened.header.plaintextSha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+
   it("round-trips an extract under its own key", () => {
     const key = newExtractKey();
     const plaintext = sampleJsonl();

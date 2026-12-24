@@ -10,6 +10,7 @@
  */
 
 import {
+  createWriteStream,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -20,9 +21,15 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { gzipSync } from "node:zlib";
 import neo4j, { type Driver } from "neo4j-driver";
-import { newExtractKey, readHeader, seal } from "./crypto.js";
-import { parseJsonl, toJsonl, type ExtractHeader } from "./extract.js";
+import { newExtractKey, readHeader, seal, sealGzipped } from "./crypto.js";
+import {
+  gzipJsonl,
+  parseJsonl,
+  writeJsonl,
+  type ExtractHeader,
+} from "./extract.js";
 import { exportExtract, recordPermit } from "./hub.js";
 import {
   ATTESTATION_POLICY_ID,
@@ -220,7 +227,8 @@ async function withTrustee(
 }
 
 async function sealAndStore(
-  plaintext: Buffer,
+  /** The gzipped JSON lines (gzipJsonl): never the plaintext whole. */
+  gzipped: Buffer,
   header: ExtractHeader,
   n: 1 | 2,
   built?: BuiltStore,
@@ -234,7 +242,7 @@ async function sealAndStore(
       policyHash: header.policyHash,
       createdAt: header.createdAt,
     };
-    const envelope = seal(plaintext, key, meta);
+    const envelope = sealGzipped(gzipped, key, meta);
     // ADR-110: the same key, and the extract's digest in the store's header,
     // so a store is only ever opened beside the extract it was built from.
     const storeEnvelope = built
@@ -451,11 +459,13 @@ async function main(): Promise<number> {
             h.relationships
           } relationships`,
         );
-        const jsonl = Buffer.from(toJsonl(extract), "utf8");
         if (command === "export") {
-          if (values.out)
-            writeFileSync(values.out as string, jsonl, { mode: 0o600 });
-          else process.stdout.write(jsonl);
+          await writeJsonl(
+            extract,
+            values.out
+              ? createWriteStream(values.out as string, { mode: 0o600 })
+              : process.stdout,
+          );
           return 0;
         }
         if (!values.out) throw new Error("extract needs --out <file.enc>");
@@ -471,7 +481,7 @@ async function main(): Promise<number> {
             })
           : undefined;
         const { envelope, storeEnvelope } = await sealAndStore(
-          jsonl,
+          await gzipJsonl(extract),
           h,
           spe.n,
           built,
@@ -507,11 +517,11 @@ async function main(): Promise<number> {
       if (!values.in || !values.out)
         throw new Error("encrypt needs --in and --out");
       const plaintext = readFileSync(values.in as string);
-      const { header } = parseJsonl(plaintext.toString("utf8"));
+      const { header } = parseJsonl(plaintext);
       const n = speByNumber(header.speId).n;
       writeFileSync(
         values.out as string,
-        (await sealAndStore(plaintext, header, n)).envelope,
+        (await sealAndStore(gzipSync(plaintext), header, n)).envelope,
       );
       log(`sealed ${header.speId}'s extract to ${values.out}`);
       return 0;

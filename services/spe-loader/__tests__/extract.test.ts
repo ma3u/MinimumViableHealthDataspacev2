@@ -14,16 +14,22 @@
  * their Neo4j types through JSON, and an extract whose counts do not match
  * its header is refused.
  */
+import { PassThrough } from "node:stream";
+import { gunzipSync } from "node:zlib";
 import neo4j from "neo4j-driver";
 import { describe, expect, it } from "vitest";
 import { decodeValue, encodeValue } from "../src/codec.js";
 import {
+  gzipJsonl,
   ident,
+  jsonlLines,
   nodeKey,
   parseJsonl,
   primaryLabel,
+  readExtractHeader,
   splitStatements,
   toJsonl,
+  writeJsonl,
 } from "../src/extract.js";
 import { keyPath, selectHalf, speByNumber } from "../src/spes.js";
 import { sampleExtract } from "./helpers.js";
@@ -79,6 +85,63 @@ describe("JSON lines", () => {
     const extract = sampleExtract();
     extract.rels[0].type = "X]->() DELETE n //";
     expect(() => parseJsonl(toJsonl(extract))).toThrow(/refusing/);
+  });
+});
+
+// 2026-12-24: SPE-1's extract, 283,938 nodes and 667,659 relationships, was
+// longer than V8's longest string ("Invalid string length"). The extract is
+// now written and read a line at a time, and never held as one string.
+describe("JSON lines that never become one string", () => {
+  /** An extract a few MiB long, with characters of two and three bytes. */
+  function bigExtract() {
+    const extract = sampleExtract();
+    const template = extract.nodes[0];
+    for (let i = 0; i < 20_000; i++) {
+      extract.nodes.push({
+        ...template,
+        primary: "Observation",
+        labels: ["Observation"],
+        key: `obs-${i}`,
+        props: { display: `Blutzucker nüchtern ${i} – µmol/L 血糖` },
+      });
+    }
+    extract.header.nodes = extract.nodes.length;
+    return extract;
+  }
+
+  it("gzips the lines a chunk at a time to the same bytes toJsonl gives", async () => {
+    const extract = bigExtract();
+    const gz = await gzipJsonl(extract);
+    expect(gunzipSync(gz).toString("utf8")).toBe(toJsonl(extract));
+  });
+
+  it("reads an extract back from a Buffer, multibyte characters intact", () => {
+    const extract = bigExtract();
+    const buf = Buffer.from(toJsonl(extract), "utf8");
+    expect(parseJsonl(buf)).toEqual(extract);
+    expect(readExtractHeader(buf)).toEqual(extract.header);
+  });
+
+  it("skips blank lines in a Buffer as it does in a string", () => {
+    const extract = sampleExtract();
+    const buf = Buffer.from(`\n${[...jsonlLines(extract)].join("\n\n")}\n\n`);
+    expect(parseJsonl(buf)).toEqual(extract);
+  });
+
+  it("refuses an empty Buffer and a Buffer that is not an extract", () => {
+    expect(() => parseJsonl(Buffer.alloc(0))).toThrow(/empty extract/);
+    expect(() => readExtractHeader(Buffer.from('{"k":"node"}\n'))).toThrow(
+      /not an/,
+    );
+  });
+
+  it("writes the lines to a stream", async () => {
+    const extract = bigExtract();
+    const sink = new PassThrough();
+    const parts: Buffer[] = [];
+    sink.on("data", (c: Buffer) => parts.push(c));
+    await writeJsonl(extract, sink);
+    expect(Buffer.concat(parts).toString("utf8")).toBe(toJsonl(extract));
   });
 });
 

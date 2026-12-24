@@ -480,8 +480,8 @@ export async function ingest(
   await ws.recordAttestation(record);
   await ws.recordEvents(events);
 
-  const text = plaintext.toString("utf8");
-  const header = readExtractHeader(text);
+  // Never one string: an extract can be longer than V8's longest (extract.ts).
+  const header = readExtractHeader(plaintext);
   if (header.speId !== deps.spe.id || header.permitId !== outcome.permitId) {
     throw new Error("the extract's own header does not match its envelope");
   }
@@ -526,7 +526,7 @@ export async function ingest(
     if (keyed > 0) await ws.emptyWorkspace();
   }
 
-  const extract = parseJsonl(text);
+  const extract = parseJsonl(plaintext);
   const written = await ws.writeExtract(extract);
   await ws.applyFile(join(deps.cypherDir, "init-schema.cypher"));
   await ws.applyFile(
