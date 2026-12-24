@@ -508,8 +508,8 @@ dataset is one row however many transfers it has; the page shows that count as
 the run's request time instead of 12,411 s. Neo4j, which the old query held at
 100 % of its 2 vCPU from the third minute, used at most 438 mC. With nobody
 waiting on the catalogue, the same 50 users made 43 % more requests and agreed
-198 contracts instead of 84, at a connector median of 1.9 s (p95 4.7 s,
-against 1.5 s and 2.3 s). `/api/overview` (0.24 s and 1.08 s against 2.1 s and
+198 contracts instead of 84, at a connector median of 1.95 s (p95 4.74 s,
+against 1.55 s and 2.34 s). `/api/overview` (0.24 s and 1.08 s against 2.1 s and
 3.1 s) and `/api/analytics` (0.12 s and 0.67 s against 1.16 s and 1.84 s),
 which read Neo4j too, recovered with it. k6 crossed one threshold, the checks,
 at 98.31 % where 99 % must pass: 464 of 9,548 API calls took more than 1 s,
@@ -519,7 +519,7 @@ than 2 s.
 **One UI replica carries the run.** Pages, at a p95 of 379 ms the day before,
 took 1.46 s. The UI scaled out to four replicas, and six in the last minute,
 but each minute one replica served the requests: the first replica the 2,633
-before 10:09 UTC and after 10:20, a second one the 15,204 in between, at up to
+up to 10:09 UTC and from 10:20 on, a second one the 15,204 in between, at up to
 428 mC of its 500 mC, and the other replicas none (Azure Monitor's `Requests`
 by `podName`). `size-ui.sh` turns sticky sessions on, because an EUDI Wallet
 sign-in lives in one replica's memory
@@ -527,8 +527,8 @@ sign-in lives in one replica's memory
 and the ingress keeps an address, not a session, on one replica: on
 2026-12-24, with five replicas running, eight new connections from one address
 got the same `acaAffinity` cookie, also with eight different user agents. k6
-runs in one container, so to the ingress its 50 users are one client, and when
-the replicas changed, at 10:09 and 10:20, they moved together. `20261223-0804`
+runs in one container, so to the ingress its 50 users are one client, and they
+moved together, at 10:09 and at 10:20, as replicas were added. `20261223-0804`
 was no different: one replica served 12,304 of its requests, a second 229. A
 run from one runner measures one UI replica, however far the UI scales, and
 users behind one network address, a hospital's for example, would share one
