@@ -1757,17 +1757,17 @@
     "/docs/developer/quality-gates": "2026-12-22",
     "/docs/developer/api": "2026-12-23",
     "/docs/developer/reference": "2026-12-23",
-    "/docs/developer/[slug]": "2026-12-23",
+    "/docs/developer/[slug]": "2026-12-24",
     "/docs/architecture": "2026-12-23",
-    "/docs/security": "2026-12-23",
-    "/docs/security/[slug]": "2026-12-23",
-    "/docs/klarbefund": "2026-12-23",
-    "/docs/ehds": "2026-12-23",
+    "/docs/security": "2026-12-24",
+    "/docs/security/[slug]": "2026-12-24",
+    "/docs/klarbefund": "2026-12-24",
+    "/docs/ehds": "2026-12-24",
     "/docs/ehds/glossary": "2026-12-18",
-    "/docs/ehds/[slug]": "2026-12-23",
+    "/docs/ehds/[slug]": "2026-12-24",
     "/docs/roadmap": "2026-12-22",
-    "/docs/operations": "2026-12-23",
-    "/docs/operations/[slug]": "2026-12-23",
-    "/docs/klarbefund/[slug]": "2026-12-23"
+    "/docs/operations": "2026-12-24",
+    "/docs/operations/[slug]": "2026-12-24",
+    "/docs/klarbefund/[slug]": "2026-12-24"
   }
 }
