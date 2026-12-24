@@ -42,7 +42,8 @@ and every load test adds transfers
 The same `load` run then answered the catalogue request in a median of 46 ms
 instead of 32.7 s, made 43 % more requests with none failed, and kept Neo4j at
 most 22 % busy. The API p95 stayed under its 1 s target. What sets the page
-times now is the UI: one replica carried the run while the others idled
+times now is the UI: its sticky sessions kept the whole run on one replica
+while the others got no request
 ([the catalogue query, fixed](#the-catalogue-query-fixed)).
 
 ## What ran
@@ -517,14 +518,21 @@ than 2 s.
 
 **One UI replica carries the run.** Pages, at a p95 of 379 ms the day before,
 took 1.46 s. The UI scaled out to four replicas, and six in the last minute,
-but one replica at a time served nearly every request, at up to 428 mC of its
-500 mC, while the others stayed under 25 mC. The UI's ingress keeps a client on
-the replica that first answered it: `size-ui.sh` turns sticky sessions on
-because an EUDI Wallet sign-in lives in one replica's memory
-([gotchas, 2026-10-28](../gotchas.md#2026-10-28-the-wallet-sign-in-expired-at-once-on-six-ui-replicas)).
-k6's 50 users all arrived in the first two minutes, while the UI was still
-scaling out from one replica, so the replicas added later got almost nothing.
-One run, as before.
+but each minute one replica served the requests: the first replica the 2,633
+before 10:09 UTC and after 10:20, a second one the 15,204 in between, at up to
+428 mC of its 500 mC, and the other replicas none (Azure Monitor's `Requests`
+by `podName`). `size-ui.sh` turns sticky sessions on, because an EUDI Wallet
+sign-in lives in one replica's memory
+([gotchas, 2026-10-28](../gotchas.md#2026-10-28-the-wallet-sign-in-expired-at-once-on-six-ui-replicas)),
+and the ingress keeps an address, not a session, on one replica: on
+2026-12-24, with five replicas running, eight new connections from one address
+got the same `acaAffinity` cookie, also with eight different user agents. k6
+runs in one container, so to the ingress its 50 users are one client, and when
+the replicas changed, at 10:09 and 10:20, they moved together. `20261223-0804`
+was no different: one replica served 12,304 of its requests, a second 229. A
+run from one runner measures one UI replica, however far the UI scales, and
+users behind one network address, a hospital's for example, would share one
+replica the same way.
 
 ## What follows
 
@@ -573,14 +581,16 @@ One run, as before.
   22 % busy; a `stress` run would show where its ceiling is now.
   `size-neo4j.sh` can give Neo4j more, with the restart it needs.
 - **The UI.** With the catalogue fixed, the UI sets the page times: in `load`
-  on 2026-12-24 one replica served nearly every request at up to 86 % of its
-  0.5 vCPU, and pages took 1.46 s at the p95
-  ([above](#the-catalogue-query-fixed)). Two changes would help. A store the
-  replicas share for EUDI Wallet sign-ins lets sticky sessions go, so that the
-  replicas the UI scales out to get users. And the size: ADR-061 and `env.sh`
-  give the UI 1 vCPU, 2 GiB and a scale rule of its own; Azure runs 0.5 vCPU
-  and 1 GiB on the default rule ([what ran](#what-ran)). Either `size-ui.sh`
-  applies ADR-061 again, or a new ADR records the smaller size.
+  on 2026-12-24 one replica at a time served every request, at up to 86 % of
+  its 0.5 vCPU, and pages took 1.46 s at the p95
+  ([above](#the-catalogue-query-fixed)). The ingress keeps one address on one
+  replica, and k6 is one address. A store the replicas share for EUDI Wallet
+  sign-ins lets sticky sessions go, so that the replicas the UI scales out to
+  get users; until then a load test measures one replica. The size is the
+  second question: ADR-061 and `env.sh` give the UI 1 vCPU, 2 GiB and a scale
+  rule of its own; Azure runs 0.5 vCPU and 1 GiB on the default rule
+  ([what ran](#what-ran)). Either `size-ui.sh` applies ADR-061 again, or a new
+  ADR records the smaller size.
 - **The proxy's replicas.** `scripts/azure/offhours.sh` scales
   `mvhd-neo4j-proxy` to 1 to 2 replicas at every morning start, against
   [ADR-099](../ADRs/ADR-099-the-proxy-runs-one-replica-while-spe-inboxes-are-in-memory.md),
