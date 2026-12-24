@@ -46,23 +46,35 @@ times now is the UI: its sticky sessions kept the whole run on one replica
 while the others got no request
 ([the catalogue query, fixed](#the-catalogue-query-fixed)).
 
+**Since 2026-12-24 at 12:18 UTC** the UI runs at the size
+[ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md) gives it, 1 vCPU
+and 2 GiB per replica on a scale rule of its own. The same `load` run then
+passed every k6 threshold: pages took 86 ms at the p95 instead of 1.46 s, the
+API 717 ms instead of 984 ms, and the one replica that carried the run used at
+most 55 % of its core ([the UI on whole cores](#the-ui-on-whole-cores)).
+
 ## What ran
 
-| Part            | Version or size                                                                                                                                                                                          |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Control plane   | `mvhd-edc-controlplane:1.0.0-55e17c3070b7`, 0.5 vCPU and 1 GiB ([ADR-089](../ADRs/ADR-089-the-java-edc-apps-shrink-to-what-they-use.md)), one replica                                                    |
-| IdentityHub     | `1.0.0-55e17c3070b7`, 0.25 vCPU and 0.5 GiB                                                                                                                                                              |
-| IssuerService   | `1.0.0-55e17c3070b7`, 0.25 vCPU and 0.5 GiB                                                                                                                                                              |
-| Push data plane | `mvhd-edc-dataplane:1.0.0-7edeb8cae0bd` (kafka-clients 4.3.2, [#1454](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1454)); no run here streams                                            |
-| UI              | 0.5 vCPU and 1 GiB per replica, 1 to 6 replicas on Container Apps' default HTTP rule; not [ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md)'s size (below)                                  |
-| Neo4j           | 2 vCPU, 4 GiB ([ADR-056](../ADRs/ADR-056-neo4j-grows-to-2-vcpu-and-4-gib.md))                                                                                                                            |
-| Postgres        | Flexible Server `mvhd-pg-b53a0449`, Burstable B1ms ([ADR-041](../ADRs/ADR-041-managed-postgres-on-azure-containerised-locally.md))                                                                       |
-| Runner          | k6 2.3.0 as the job `mvhd-load-test` inside the environment, image `mvhd-k6:cebe70bd`; 2 vCPU and 4 GiB, 4 vCPU and 8 GiB for `stress`, `spike` and `contracts-stress`, so k6 is never what limits a run |
+| Part            | Version or size                                                                                                                                                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Control plane   | `mvhd-edc-controlplane:1.0.0-55e17c3070b7`, 0.5 vCPU and 1 GiB ([ADR-089](../ADRs/ADR-089-the-java-edc-apps-shrink-to-what-they-use.md)), one replica                                                                                                    |
+| IdentityHub     | `1.0.0-55e17c3070b7`, 0.25 vCPU and 0.5 GiB                                                                                                                                                                                                              |
+| IssuerService   | `1.0.0-55e17c3070b7`, 0.25 vCPU and 0.5 GiB                                                                                                                                                                                                              |
+| Push data plane | `mvhd-edc-dataplane:1.0.0-7edeb8cae0bd` (kafka-clients 4.3.2, [#1454](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1454)); no run here streams                                                                                            |
+| UI              | 0.5 vCPU and 1 GiB per replica, 1 to 6 replicas on Container Apps' default HTTP rule; since 2026-12-24 at 12:18 UTC [ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md)'s size, 1 vCPU and 2 GiB on the `http-concurrency` rule at 15 (below) |
+| Neo4j           | 2 vCPU, 4 GiB ([ADR-056](../ADRs/ADR-056-neo4j-grows-to-2-vcpu-and-4-gib.md))                                                                                                                                                                            |
+| Postgres        | Flexible Server `mvhd-pg-b53a0449`, Burstable B1ms ([ADR-041](../ADRs/ADR-041-managed-postgres-on-azure-containerised-locally.md))                                                                                                                       |
+| Runner          | k6 2.3.0 as the job `mvhd-load-test` inside the environment, image `mvhd-k6:cebe70bd`, `mvhd-k6:20bce334` from 2026-12-22 on; 2 vCPU and 4 GiB, 4 vCPU and 8 GiB for `stress`, `spike` and `contracts-stress`, so k6 is never what limits a run          |
 
 The UI row is what Azure ran, checked on 2026-12-23: ADR-061 and `env.sh`
 give the UI 1 vCPU, 2 GiB and a scale rule of its own, but every revision kept
-on Azure, back to 2026-12-10, has run 0.5 vCPU and 1 GiB with the default
-rule. All runs on this page had that size.
+on Azure, back to 2026-12-10, had run 0.5 vCPU and 1 GiB with the default
+rule. Every run on this page up to `20261224-1004` had that size.
+`size-ui.sh` applied ADR-061 on 2026-12-24 at 12:18 UTC (revision
+`mvhd-ui--0001381`), and the size stays: a deploy sets only the UI's image
+and environment ([`deploy-azure.yml`](../../.github/workflows/deploy-azure.yml)),
+and the off-hours stop and start only its replica range and offline flag
+([`offhours.sh`](../../scripts/azure/offhours.sh)).
 
 The dependency bumps merged the same day in
 [#1448](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1448)
@@ -534,6 +546,43 @@ run from one runner measures one UI replica, however far the UI scales, and
 users behind one network address, a hospital's for example, would share one
 replica the same way.
 
+### The UI on whole cores
+
+`size-ui.sh` gave `mvhd-ui` the size
+[ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md) gives it on
+2026-12-24 at 12:18 UTC: 1 vCPU and 2 GiB per replica, 1 to 6 replicas, added
+on the `http-concurrency` rule at 15 requests in flight. Sticky sessions stay
+on. `load` ran again at 12:26 UTC with the same k6 image, everything else as in
+the morning run, while deploys waited:
+
+| Run                                                                                                                                                                   | Requests        | Failed | API p95 | Page p95 | NLQ p95 | UI replica CPU, at most | Agreed, connector p50 / p95 | k6 thresholds |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ | ------- | -------- | ------- | ----------------------- | --------------------------- | ------------- |
+| [`20261224-1004-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261224-1004-load-aca&from=1798106640000&to=1798107720000) | 17,819 (19.6/s) | 0.00 % | 984 ms  | 1.46 s   | 818 ms  | 86 % of 0.5 vCPU        | 198 of 198, 1.95 / 4.74 s   | checks        |
+| [`20261224-1225-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261224-1225-load-aca&from=1798115100000&to=1798116180000) | 19,220 (21.2/s) | 0.00 % | 717 ms  | 86 ms    | 224 ms  | 55 % of 1 vCPU          | 214 of 214, 1.58 / 2.43 s   | none crossed  |
+
+**Pages are 17 times faster at the p95.** At 0.5 vCPU the replica that carried
+the run gave its one Node process half a core, and 132 pages took more than
+2 s. On a whole core none did: the page p95 fell from 1.46 s to 86 ms and the
+p99 from 2.25 s to 423 ms. The API p95 fell from 984 ms to 717 ms and the NLQ
+p95 from 818 ms to 224 ms; `/api/overview`, `/api/analytics` and
+`/api/catalog` answered at a p95 of 290 ms, 226 ms and 73 ms. The same 50
+users made 8 % more requests and agreed 214 contracts instead of 198. The
+connector's own times fell too, at the same control plane setting; this run
+does not show why. Neo4j used at most 17 % of its 2 vCPU.
+
+**`/api/tasks` is the one slow route left.** The checks passed at 99.25 %: 283
+of 10,300 API calls took more than 1 s, nearly all of them `/api/tasks` (about
+278 by Prometheus' histogram), at a median of 934 ms and a p95 of 2.07 s.
+
+**One replica still carries the run.** The new rule took the UI to five
+replicas and back to three by the end, but each minute one replica served k6's
+requests: one the 8,099 up to 12:30 UTC and from 12:38 on, another the 11,148
+in between, the others none. The busy replica used about 300 to 385 mC, about
+a third of its core, and up to 553 mC in a minute the load moved. The ingress keeps one
+address on one replica ([above](#the-catalogue-query-fixed)), so these numbers
+are what one replica of 1 vCPU does for 50 users. How far the UI scales out is
+still unmeasured.
+
 ## What follows
 
 - **The catalogue query.** Done in
@@ -574,23 +623,22 @@ replica the same way.
   which keeps each context's negotiations and transfers for 5 s: a p95 of
   2.2 s in `load` against 9.2 s. Since the catalogue fix it is the slowest API
   route: a median of 1.1 s on 2026-12-24, and about 350 of the 464 API calls
-  that took more than 1 s ([above](#the-catalogue-query-fixed)).
+  that took more than 1 s ([above](#the-catalogue-query-fixed)). With the UI
+  on whole cores it is nearly the only one: about 278 of 283, at a median of
+  934 ms ([above](#the-ui-on-whole-cores)).
 - **Neo4j.** 2 vCPU were the ceiling of the catalogue and NLQ from about 100
   users in `stress` on 2026-12-21, and on 2026-12-23 the catalogue query alone
   held them at 100 % with 50. With the query fixed, 50 users kept Neo4j at most
   22 % busy; a `stress` run would show where its ceiling is now.
   `size-neo4j.sh` can give Neo4j more, with the restart it needs.
-- **The UI.** With the catalogue fixed, the UI sets the page times: in `load`
-  on 2026-12-24 one replica at a time served every request, at up to 86 % of
-  its 0.5 vCPU, and pages took 1.46 s at the p95
-  ([above](#the-catalogue-query-fixed)). The ingress keeps one address on one
-  replica, and k6 is one address. A store the replicas share for EUDI Wallet
-  sign-ins lets sticky sessions go, so that the replicas the UI scales out to
-  get users; until then a load test measures one replica. The size is the
-  second question: ADR-061 and `env.sh` give the UI 1 vCPU, 2 GiB and a scale
-  rule of its own; Azure runs 0.5 vCPU and 1 GiB on the default rule
-  ([what ran](#what-ran)). Either `size-ui.sh` applies ADR-061 again, or a new
-  ADR records the smaller size.
+- **The UI.** It runs at ADR-061's size since 2026-12-24, 1 vCPU and 2 GiB
+  per replica: in `load` pages took 86 ms at the p95 instead of 1.46 s, with
+  the replica that served them about a third busy
+  ([above](#the-ui-on-whole-cores)). The ingress keeps one address on one
+  replica, and k6 is one address, so a load test still measures one replica.
+  A store the replicas share for EUDI Wallet sign-ins lets sticky sessions go,
+  so that the replicas the UI scales out to get users; then a `stress` run
+  shows how far the UI scales.
 - **The proxy's replicas.** `scripts/azure/offhours.sh` scales
   `mvhd-neo4j-proxy` to 1 to 2 replicas at every morning start, against
   [ADR-099](../ADRs/ADR-099-the-proxy-runs-one-replica-while-spe-inboxes-are-in-memory.md),
