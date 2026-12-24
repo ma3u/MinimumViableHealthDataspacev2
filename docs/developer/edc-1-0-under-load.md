@@ -37,6 +37,14 @@ median of 33 s. Its query multiplies each dataset's transfers by its patients,
 and every load test adds transfers
 ([ADR-120 on the live hub](#adr-120-on-the-live-hub)).
 
+**Since 2026-12-24** the catalogue query reads each list on its own
+([#1528](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1528)).
+The same `load` run then answered the catalogue request in a median of 46 ms
+instead of 32.7 s, made 43 % more requests with none failed, and kept Neo4j at
+most 22 % busy. The API p95 stayed under its 1 s target. What sets the page
+times now is the UI: one replica carried the run while the others idled
+([the catalogue query, fixed](#the-catalogue-query-fixed)).
+
 ## What ran
 
 | Part            | Version or size                                                                                                                                                                                          |
@@ -477,19 +485,54 @@ the Synthea dataset links every patient
 ([`register-fhir-dataset-hdcatap.cypher`](../../neo4j/register-fhir-dataset-hdcatap.cypher)).
 The list of variables in the same `RETURN` is built for each of those rows.
 Reading each list on its
-own (`COLLECT { … }`) keeps a dataset at one row; that is a change of its own,
-not part of this page.
+own (`COLLECT { … }`) keeps a dataset at one row;
+[#1528](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1528)
+made that change ([below](#the-catalogue-query-fixed)).
+
+### The catalogue query, fixed
+
+[#1528](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1528)
+reads a dataset's providers, consumers and transfers each on its own
+(`COLLECT { … }`) and counts the patients linked to it (`COUNT { … }`), so a
+dataset is one row however many transfers it has; the page shows that count as
+"FHIR Patients: n linked". It reached the hub on 2026-12-23 at 16:14 UTC, and
+`load` ran again the next morning at the same setting, while deploys waited:
+
+| Run                                                                                                                                                                   | Requests        | Failed | API p95 | Page p95 | `GET /api/catalog`, p50 / p95  | Agreed     | Neo4j CPU, of 2 vCPU | k6 thresholds   |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ | ------- | -------- | ------------------------------ | ---------- | -------------------- | --------------- |
+| [`20261223-0804-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261223-0804-load-aca&from=1798013040000&to=1798014120000) | 12,502 (13.7/s) | 0.00 % | 21.2 s  | 379 ms   | 32.7 s / 41.1 s, 412 requests  | 84 of 84   | 100 % from minute 3  | API p95, checks |
+| [`20261224-1004-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261224-1004-load-aca&from=1798106640000&to=1798107720000) | 17,819 (19.6/s) | 0.00 % | 984 ms  | 1.46 s   | 46 ms / 705 ms, 1,211 requests | 198 of 198 | at most 22 %         | checks          |
+
+**The catalogue request is 700 times faster at the median.** It took 193 s of
+the run's request time instead of 12,411 s. Neo4j, which the old query held at
+100 % of its 2 vCPU from the third minute, used at most 438 mC. With nobody
+waiting on the catalogue, the same 50 users made 43 % more requests and agreed
+198 contracts instead of 84, at a connector median of 1.9 s (p95 4.7 s,
+against 1.5 s and 2.3 s). `/api/overview` (0.24 s and 1.08 s against 2.1 s and
+3.1 s) and `/api/analytics` (0.12 s and 0.67 s against 1.16 s and 1.84 s),
+which read Neo4j too, recovered with it. k6 crossed one threshold, the checks,
+at 98.31 % where 99 % must pass: 464 of 9,548 API calls took more than 1 s,
+about 350 of them `/api/tasks` (median 1.1 s), and 132 of 7,288 pages more
+than 2 s.
+
+**One UI replica carries the run.** Pages, at a p95 of 379 ms the day before,
+took 1.46 s. The UI scaled out to four replicas, and six in the last minute,
+but one replica at a time served nearly every request, at up to 428 mC of its
+500 mC, while the others stayed under 25 mC. The UI's ingress keeps a client on
+the replica that first answered it: `size-ui.sh` turns sticky sessions on
+because an EUDI Wallet sign-in lives in one replica's memory
+([gotchas, 2026-10-28](../gotchas.md#2026-10-28-the-wallet-sign-in-expired-at-once-on-six-ui-replicas)).
+k6's 50 users all arrived in the first two minutes, while the UI was still
+scaling out from one replica, so the replicas added later got almost nothing.
+One run, as before.
 
 ## What follows
 
-- **The catalogue query.** Each dataset's transfers multiply its rows, and
-  every load test adds transfers, so the catalogue gets slower with each run:
-  a median of 32.7 s under `load` on 2026-12-23
-  ([above](#adr-120-on-the-live-hub)). Reading each list on its own
-  (`COLLECT { … }`), and counting a dataset's FHIR resources rather than
-  listing them, since the page shows only how many there are, bring it back
-  to one row per dataset; a short cache, as the catalogue request has, takes
-  the rest off Neo4j.
+- **The catalogue query.** Done in
+  [#1528](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1528),
+  which reads each list on its own and counts a dataset's linked patients:
+  under `load` the catalogue request took a median of 46 ms against 32.7 s,
+  and Neo4j stayed at most 22 % busy ([above](#the-catalogue-query-fixed)).
 - **Negotiation throughput.** 1 vCPU with two workers per subscriber is the
   hub's setting since 2026-12-23
   ([ADR-120](../ADRs/ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md)):
@@ -521,14 +564,23 @@ not part of this page.
 - **`/api/tasks`.** Done in
   [#1515](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1515),
   which keeps each context's negotiations and transfers for 5 s: a p95 of
-  2.2 s in `load` against 9.2 s.
-- **Neo4j.** 2 vCPU are the ceiling of the catalogue and NLQ from about 100
-  users, and on 2026-12-23 the catalogue query alone held them at 100 % with 50. The query comes first; `size-neo4j.sh` can give Neo4j more, with the
-  restart it needs.
-- **The UI's size.** ADR-061 and `env.sh` give the UI 1 vCPU, 2 GiB and a
-  scale rule of its own; Azure runs 0.5 vCPU and 1 GiB on the default rule
-  ([what ran](#what-ran)). Either `size-ui.sh` applies ADR-061 again, or a new
-  ADR records the smaller size.
+  2.2 s in `load` against 9.2 s. Since the catalogue fix it is the slowest API
+  route: a median of 1.1 s on 2026-12-24, and about 350 of the 464 API calls
+  that took more than 1 s ([above](#the-catalogue-query-fixed)).
+- **Neo4j.** 2 vCPU were the ceiling of the catalogue and NLQ from about 100
+  users in `stress` on 2026-12-21, and on 2026-12-23 the catalogue query alone
+  held them at 100 % with 50. With the query fixed, 50 users kept Neo4j at most
+  22 % busy; a `stress` run would show where its ceiling is now.
+  `size-neo4j.sh` can give Neo4j more, with the restart it needs.
+- **The UI.** With the catalogue fixed, the UI sets the page times: in `load`
+  on 2026-12-24 one replica served nearly every request at up to 86 % of its
+  0.5 vCPU, and pages took 1.46 s at the p95
+  ([above](#the-catalogue-query-fixed)). Two changes would help. A store the
+  replicas share for EUDI Wallet sign-ins lets sticky sessions go, so that the
+  replicas the UI scales out to get users. And the size: ADR-061 and `env.sh`
+  give the UI 1 vCPU, 2 GiB and a scale rule of its own; Azure runs 0.5 vCPU
+  and 1 GiB on the default rule ([what ran](#what-ran)). Either `size-ui.sh`
+  applies ADR-061 again, or a new ADR records the smaller size.
 - **The proxy's replicas.** `scripts/azure/offhours.sh` scales
   `mvhd-neo4j-proxy` to 1 to 2 replicas at every morning start, against
   [ADR-099](../ADRs/ADR-099-the-proxy-runs-one-replica-while-spe-inboxes-are-in-memory.md),
