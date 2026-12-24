@@ -73,7 +73,7 @@ rule. Every run on this page up to `20261224-1004` had that size.
 `size-ui.sh` applied ADR-061 on 2026-12-24 at 12:18 UTC (revision
 `mvhd-ui--0001381`), and the size stays: a deploy sets only the UI's image
 and environment ([`deploy-azure.yml`](../../.github/workflows/deploy-azure.yml)),
-and the morning start only its replica range
+and the off-hours stop and start only its replica range and offline flag
 ([`offhours.sh`](../../scripts/azure/offhours.sh)).
 
 The dependency bumps merged the same day in
