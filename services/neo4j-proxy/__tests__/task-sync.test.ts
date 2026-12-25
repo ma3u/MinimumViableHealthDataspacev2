@@ -41,6 +41,9 @@ let app: Express;
 
 beforeAll(async () => {
   process.env.TASK_DB_URL = "postgresql://u:p@db:5432/taskdb";
+  // A caller the UI names in X-Caller gets 4 requests a minute here; callers
+  // it does not name (every other test) keep a participant's 1,000.
+  process.env.RATE_LIMIT_MAX = "4";
   ({ app } = await import("../src/app.js"));
   await import("../src/routes/tasks.js");
   // Last, as in index.ts: it answers every error, a refused body too.
@@ -179,5 +182,36 @@ describe("POST /tasks/sync", () => {
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: "Failed to sync tasks" });
+  });
+});
+
+describe("the task store's routes and the general limit", () => {
+  // Counted twice, the third request would be refused; not limited, the fifth
+  // would pass.
+  it("counts each sync once against the caller's limit", async () => {
+    const own = { "X-Caller": "a1".repeat(8) };
+    for (let i = 1; i <= 4; i++) {
+      const res = await sync({ tasks: [task(uuid(i))] }).set(own);
+      expect(res.status, `sync ${i}`).toBe(200);
+    }
+
+    const fifth = await sync({ tasks: [task(uuid(5))] }).set(own);
+
+    expect(fifth.status).toBe(429);
+    expect(fifth.body.error).toMatch(/^Too many requests/);
+    expect(syncQueries()).toHaveLength(4);
+  });
+
+  it("counts each read of the store once against the caller's limit", async () => {
+    const own = { "X-Caller": "b2".repeat(8) };
+    for (let i = 1; i <= 4; i++) {
+      const res = await supertest(app).get("/tasks").set(own);
+      expect(res.status, `read ${i}`).toBe(200);
+    }
+
+    const fifth = await supertest(app).get("/tasks").set(own);
+
+    expect(fifth.status).toBe(429);
+    expect(fifth.body.error).toMatch(/^Too many requests/);
   });
 });

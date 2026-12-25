@@ -41,7 +41,7 @@ export interface TaskStoreRow {
 }
 
 /** How long a sync may take before the hub stops waiting for its answer. */
-export const TASK_SYNC_TIMEOUT_MS = 5_000;
+const TASK_SYNC_TIMEOUT_MS = 5_000;
 
 interface Sync {
   body: string;

@@ -10,7 +10,7 @@
 
 import { type Request, type Response } from "express";
 import pg from "pg";
-import { app } from "../app.js";
+import { app, generalLimiter } from "../app.js";
 import { logger } from "../logger.js";
 import { taskDbConfig } from "../task-db-config.js";
 
@@ -136,9 +136,11 @@ const SYNC_TASKS_SQL = `
  * a row twice.
  *
  * Answers { upserted, written }: the tasks it took, and how many of them it
- * inserted or changed.
+ * inserted or changed. Both task routes name the general limit themselves, so
+ * that it shows on the routes that reach PostgreSQL; app.ts does not count
+ * them a second time.
  */
-app.post("/tasks/sync", async (req: Request, res: Response) => {
+app.post("/tasks/sync", generalLimiter, async (req: Request, res: Response) => {
   const pool = getTaskPool();
   if (!pool) {
     res.status(503).json({ error: "Task store not configured" });
@@ -167,10 +169,10 @@ app.post("/tasks/sync", async (req: Request, res: Response) => {
 });
 
 /**
- * GET /tasks — Retrieve all persisted tasks from PostgreSQL.
+ * GET /tasks: every persisted task from PostgreSQL, newest first.
  * Query params: ?participantId=<ctx> (optional filter)
  */
-app.get("/tasks", async (req: Request, res: Response) => {
+app.get("/tasks", generalLimiter, async (req: Request, res: Response) => {
   const pool = getTaskPool();
   if (!pool) {
     res.status(503).json({

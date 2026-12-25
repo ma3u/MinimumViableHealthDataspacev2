@@ -156,14 +156,21 @@ export const PUSH_SOURCE_PATH = /^\/dataspace\/push-source(\/.*)?$/;
  */
 export const INBOX_TOKEN_PATH = /^\/spe\/[^/]+\/inbox(\/[^/]+\/started)?$/;
 
+/** The task store's two routes, which reach PostgreSQL (routes/tasks.ts). */
+const isTaskStoreRoute = (req: Request) =>
+  (req.method === "POST" && req.path === "/tasks/sync") ||
+  (req.method === "GET" && req.path === "/tasks");
+
 // The pull route applies the general limit itself, first in its chain, so that
 // it visibly guards the token check; it is not counted here as well. The push
-// source and the inbox routes that check a token are accounted the same way.
+// source, the inbox routes that check a token and the task store's routes are
+// accounted the same way.
 app.use((req: Request, res: Response, next: NextFunction) =>
   req.path === "/audit/dsp" ||
   PULL_PATH.test(req.path) ||
   PUSH_SOURCE_PATH.test(req.path) ||
-  (req.method === "POST" && INBOX_TOKEN_PATH.test(req.path))
+  (req.method === "POST" && INBOX_TOKEN_PATH.test(req.path)) ||
+  isTaskStoreRoute(req)
     ? next()
     : generalLimiter(req, res, next),
 );
