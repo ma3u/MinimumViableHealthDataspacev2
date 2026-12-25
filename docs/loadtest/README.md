@@ -14,18 +14,18 @@ opens the **Load and stress test** dashboard on the run's `testid` and time
 range; the raw k6 summaries are on the laptop that ran them
 (`load-tests/results/<testid>*`) and in the issues.
 
-| Scenario           | What it does                                                | Last run live     | Result                                                                                                                                                                                                                                                       |
-| ------------------ | ----------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `smoke`            | 1 user, 30 s, every endpoint once                           | 2026-12-21, 15:01 | passes (EDC 1.0.0)                                                                                                                                                                                                                                           |
-| `load`             | 50 users, 15 min, the persona mix                           | 2026-12-21, 16:28 | **fails on latency** on EDC 1.0.0, the first run with the EDC pages working: 0.08 % failed, API p95 3.98 s, 11 of 75 negotiations agreed in 60 s; at 1 vCPU for the control plane 0 failed and all 143 agreed ([report](../developer/edc-1-0-under-load.md)) |
-| `audited`          | 1 to 20 parallel NLQ queries through the audit chain        | 2026-10-05        | passes after [#534](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/534) and [#536](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/536) (per-user rate limit)                                                                       |
-| `contracts`        | up to 10 users negotiating and transferring through the EDC | 2026-12-21, 15:06 | **fails on latency** (API p95 1.06 s), 0 failed; agreements p50 / p95 3.3 / 11.4 s, half the November time ([report](../developer/edc-1-0-under-load.md))                                                                                                    |
-| `contracts-stress` | 5, 10, 20, 40 users negotiating, 3 min each                 | 2026-12-21, 16:02 | 0 failed; negotiation capped at 0.71 agreements per second, 0.96 at 1 vCPU ([report](../developer/edc-1-0-under-load.md))                                                                                                                                    |
-| `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-21, 15:37 | 400 users, 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane, then Neo4j ([report](../developer/edc-1-0-under-load.md))                                                                                                                   |
-| `spike`            | a sudden jump to many users and back                        | 2026-12-21, 16:23 | aborted after 2 min: 30 of 2,694 failed, `/api/catalog` timing out with Neo4j at 100 % ([report](../developer/edc-1-0-under-load.md))                                                                                                                        |
-| `soak`             | a steady load for two hours                                 | not yet           | after `spike`; measures the Postgres burst credits                                                                                                                                                                                                           |
-| `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | not yet live      | compose: 12 of 127 sign-ins over 3 s                                                                                                                                                                                                                         |
-| `proxy`            | the proxy alone, 5 to 25 users                              | not yet live      | needs a job inside the environment; compose passes                                                                                                                                                                                                           |
+| Scenario           | What it does                                                | Last run live     | Result                                                                                                                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `smoke`            | 1 user, 30 s, every endpoint once                           | 2026-12-21, 15:01 | passes (EDC 1.0.0)                                                                                                                                                                                                                                        |
+| `load`             | 50 users, 15 min, the persona mix                           | 2026-12-21, 16:28 | **fails on latency** on EDC 1.0.0, the first run with the EDC pages working: 0.08 % failed, API p95 3.98 s, 11 of 75 negotiations agreed in 60 s; at 1 vCPU for the control plane 0 failed and all 143 agreed ([report](2026-12-edc-1-0-measurements.md)) |
+| `audited`          | 1 to 20 parallel NLQ queries through the audit chain        | 2026-10-05        | passes after [#534](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/534) and [#536](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/536) (per-user rate limit)                                                                    |
+| `contracts`        | up to 10 users negotiating and transferring through the EDC | 2026-12-21, 15:06 | **fails on latency** (API p95 1.06 s), 0 failed; agreements p50 / p95 3.3 / 11.4 s, half the November time ([report](2026-12-edc-1-0-measurements.md))                                                                                                    |
+| `contracts-stress` | 5, 10, 20, 40 users negotiating, 3 min each                 | 2026-12-21, 16:02 | 0 failed; negotiation capped at 0.71 agreements per second, 0.96 at 1 vCPU ([report](2026-12-edc-1-0-measurements.md))                                                                                                                                    |
+| `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-21, 15:37 | 400 users, 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane, then Neo4j ([report](2026-12-edc-1-0-measurements.md))                                                                                                                   |
+| `spike`            | a sudden jump to many users and back                        | 2026-12-21, 16:23 | aborted after 2 min: 30 of 2,694 failed, `/api/catalog` timing out with Neo4j at 100 % ([report](2026-12-edc-1-0-measurements.md))                                                                                                                        |
+| `soak`             | a steady load for two hours                                 | not yet           | after `spike`; measures the Postgres burst credits                                                                                                                                                                                                        |
+| `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | not yet live      | compose: 12 of 127 sign-ins over 3 s                                                                                                                                                                                                                      |
+| `proxy`            | the proxy alone, 5 to 25 users                              | not yet live      | needs a job inside the environment; compose passes                                                                                                                                                                                                        |
 
 ## The live runs, newest first
 
@@ -33,8 +33,8 @@ range; the raw k6 summaries are on the laptop that ran them
 
 The first runs after the move to the final EDC release, and the first `load`
 and `stress` runs in which the EDC pages do real work, so they are not
-comparable one to one with October's. Full report with every run, the
-comparison and the bottlenecks: [EDC 1.0.0 under load](../developer/edc-1-0-under-load.md) ([#1451](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1451)).
+comparable one to one with October's. Every run, the
+comparison and the bottlenecks: [the measurements](2026-12-edc-1-0-measurements.md); in one page: [EDC 1.0.0 under load](../developer/edc-1-0-under-load.md) ([#1451](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1451)).
 
 - Contract negotiation does not scale with users: 0.71 agreements per second
   at the control plane's 0.5 vCPU, 0.96 at 1 vCPU. EDC's default NATS fetch
@@ -154,13 +154,13 @@ How to read a result, hypothesis by hypothesis, is in the
 
 1. ~~`stress` with whole-core UI replicas~~: done on 2026-12-21; the UI peaked
    at 49 %, the API SLO broke at 50 users on the control plane, not the UI
-   ([report](../developer/edc-1-0-under-load.md)).
+   ([report](2026-12-edc-1-0-measurements.md)).
 2. ~~`spike`~~ (done on 2026-12-21), then `soak` for two hours: the Postgres burst credits (hypothesis
    4 of the runbook) and the cost per 1,000 requests from [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over
    the soak window.
 3. `signin` live: whether sign-in is a singleton (hypothesis 6).
 4. ~~`load` once more with the EDC pages doing real work~~: done on
-   2026-12-21 ([report](../developer/edc-1-0-under-load.md)).
+   2026-12-21 ([report](2026-12-edc-1-0-measurements.md)).
 5. `contracts-stress` with the IdentityHub at 0.5 vCPU and a trace of the
    negotiation steps under load: the second serial step behind the ceiling of
    0.71 agreements per second.
