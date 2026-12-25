@@ -13,7 +13,7 @@
 #     extract keys live in trustee_data. http://localhost:8099.
 #   - trustee-policy: sets trustee/policies/resource-local.rego and
 #     trustee/reference-values-local.json, every `up` (idempotent).
-#   - spe-extract: exports each SPE's half of the hub's synthetic patients,
+#   - spe-extract: exports each SPE's share of the hub's synthetic patients,
 #     seals it under a new key per permit (AES-256-GCM), puts the key into
 #     Trustee and writes only ciphertext to the volume spe_extracts; records
 #     the permit's policy hash on the hub (HDABApproval).

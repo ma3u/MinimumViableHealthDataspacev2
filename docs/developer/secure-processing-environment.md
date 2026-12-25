@@ -205,7 +205,7 @@ Each group has three containers, built from
   the ccePolicy and the policy hash. A refused workspace has a throwaway key,
   so no coordinator completes a handshake with it.
 
-**The data.** Each workspace gets half of the hub's synthetic patients: the
+**The data.** Each workspace gets about half of the hub's synthetic patients, chosen by a hash of the patient's id ([ADR-125](../ADRs/ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md)): the
 FHIR records ([Patient](https://hl7.org/fhir/R4/patient.html), [Condition](https://hl7.org/fhir/R4/condition.html), [Observation](https://hl7.org/fhir/R4/observation.html) and the rest), the matching
 [OMOP CDM](https://ohdsi.github.io/CommonDataModel/cdm54.html#person) person with its records, and the concepts they are coded by. Sandbox
 patients and the Klarbefund app's patients are left out. A patient's

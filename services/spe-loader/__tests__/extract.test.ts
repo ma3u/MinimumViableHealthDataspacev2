@@ -14,6 +14,7 @@
  * their Neo4j types through JSON, and an extract whose counts do not match
  * its header is refused.
  */
+import { createHash } from "node:crypto";
 import { PassThrough } from "node:stream";
 import { gunzipSync } from "node:zlib";
 import neo4j from "neo4j-driver";
@@ -31,17 +32,35 @@ import {
   toJsonl,
   writeJsonl,
 } from "../src/extract.js";
-import { keyPath, selectHalf, speByNumber } from "../src/spes.js";
+import { keyPath, speByNumber, speOfPatient } from "../src/spes.js";
 import { sampleExtract } from "./helpers.js";
 
 describe("the split", () => {
-  it("gives SPE-1 the first half and SPE-2 the rest, never the same patient", () => {
-    const ids = ["a", "b", "c", "d", "e"];
-    const one = selectHalf(ids, speByNumber(1).half);
-    const two = selectHalf(ids, speByNumber("spe-2").half);
-    expect(one).toEqual(["a", "b"]);
-    expect(two).toEqual(["c", "d", "e"]);
-    expect(one.filter((x) => two.includes(x))).toEqual([]);
+  it("spreads each source's patients over both SPEs (ADR-125)", () => {
+    // The hub's two sources: Synthea's UUIDs all sort before the generator's
+    // patient-<n>, so halves of the sorted list gave SPE-2 the generated ones.
+    const generated = Array.from(
+      { length: 200 },
+      (_, i) => `patient-${2000 + i}`,
+    );
+    const synthea = Array.from({ length: 221 }, (_, i) => {
+      const h = createHash("sha256").update(`synthea ${i}`).digest("hex");
+      return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(
+        16,
+        20,
+      )}-${h.slice(20, 32)}`;
+    });
+    for (const ids of [generated, synthea]) {
+      const one = ids.filter((id) => speOfPatient(id) === 1).length;
+      expect(one / ids.length).toBeGreaterThan(0.4);
+      expect(one / ids.length).toBeLessThan(0.6);
+    }
+  });
+
+  it("pins the rule: a changed hash would move patients between workspaces", () => {
+    expect(
+      ["P1", "P2", "patient-2000", "patient-2001"].map(speOfPatient),
+    ).toEqual([2, 1, 1, 2]);
   });
 
   it("names the Trustee resource of the contract", () => {

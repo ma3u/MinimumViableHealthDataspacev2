@@ -24,7 +24,7 @@ import {
 } from "./extract.js";
 import {
   SPES,
-  selectHalf,
+  speOfPatient,
   type SpeDefinition,
   type SpeNumber,
 } from "./spes.js";
@@ -39,8 +39,8 @@ import {
 // and the transfer gate reads; a dataset's patients are the ones FROM_DATASET
 // it. A dataset goes to the SPE whose holder holds it: publishes it
 // (PUBLISHED_BY) or offers a data product it describes (OFFERS, DESCRIBED_BY).
-// A dataset both holders hold is split as ADR-069 split the hub: its patients
-// in the hub's order, the first half to SPE-1, the second to SPE-2. A patient
+// A dataset both holders hold is shared out by a hash of each patient's own
+// id (speOfPatient, ADR-125), about half to each. A patient
 // lands in one workspace at most (assignPatients). A permit that is missing,
 // not approved, revoked or expired, or that gives this SPE no patient, is
 // refused: no extract is made, so no key goes to Trustee.
@@ -210,8 +210,8 @@ const byKey = (a: PatientRow, b: PatientRow) =>
  * Shares the permit's patients out between the two SPEs, the same way in
  * both runs, so no patient lands in two workspaces. A patient that one
  * holder's own dataset reaches goes to that holder's SPE. A patient that only
- * datasets both holders hold reach is split: those patients in the hub's
- * order, the first half (floor) to SPE-1, the rest to SPE-2 (selectHalf). A
+ * datasets both holders hold reach goes to the SPE its own id hashes to
+ * (speOfPatient, ADR-125), so about half to each. A
  * patient that each holder's own dataset reaches goes to neither, since the
  * extract takes a patient's whole record and would give one holder the
  * other's. A dataset neither SPE's holder holds releases nothing.
@@ -237,16 +237,12 @@ export function assignPatients(
     patients.set(row.id, p);
   }
   const spe: Record<SpeNumber, PatientRow[]> = { 1: [], 2: [] };
-  const split: PatientRow[] = [];
   let withheld = 0;
   for (const p of patients.values()) {
     if (p.own.size === 2) withheld += 1;
     else if (p.own.size === 1) spe[[...p.own][0]].push(p.row);
-    else if (p.shared) split.push(p.row);
+    else if (p.shared) spe[speOfPatient(p.row.sortKey)].push(p.row);
   }
-  split.sort(byKey);
-  spe[1].push(...selectHalf(split, "first"));
-  spe[2].push(...selectHalf(split, "second"));
   return {
     spe: {
       1: spe[1].sort(byKey).map((r) => r.id),

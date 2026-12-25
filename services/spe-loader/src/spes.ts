@@ -14,11 +14,11 @@
 //
 // Each workspace is loaded with the patients of the permit's datasets that
 // its holder holds (ADR-121, assignPatients in hub.ts). A dataset both
-// holders hold is split as ADR-069 split the whole hub: its patients ordered
-// by coalesce(resourceId, id, elementId), SPE-1 (AlphaKlinik Berlin) takes
-// the first half, SPE-2 (Limburg Medical Centre) the second, the split that
-// scripts/seed-spe2.py made before (SPE-2 = ids[size / 2..] in Cypher,
-// integer division). The two never share a patient.
+// holders hold is shared out patient by patient: the SHA-256 of a patient's
+// own id says which SPE holds them (speOfPatient, ADR-125). The two never
+// share a patient.
+
+import { createHash } from "node:crypto";
 
 export type SpeNumber = 1 | 2;
 export type SpeId = "SPE-1" | "SPE-2";
@@ -28,7 +28,6 @@ export interface SpeDefinition {
   id: SpeId;
   holder: string;
   holderDid: string;
-  half: "first" | "second";
   /** HealthDCAT-AP registration applied to the workspace after the load. */
   registration: string;
 }
@@ -39,7 +38,6 @@ export const SPES: Record<SpeNumber, SpeDefinition> = {
     id: "SPE-1",
     holder: "AlphaKlinik Berlin",
     holderDid: "did:web:alpha-klinik.de:participant",
-    half: "first",
     registration: "neo4j/register-fhir-dataset-hdcatap-spe1.cypher",
   },
   2: {
@@ -47,7 +45,6 @@ export const SPES: Record<SpeNumber, SpeDefinition> = {
     id: "SPE-2",
     holder: "Limburg Medical Centre",
     holderDid: "did:web:lmc.nl:clinic",
-    half: "second",
     registration: "neo4j/register-fhir-dataset-hdcatap-spe2.cypher",
   },
 };
@@ -74,14 +71,12 @@ export function tlsKeyPath(n: SpeNumber): string {
 }
 
 /**
- * The half of a shared dataset's patients an SPE holds. `sorted` is already in
- * the hub's order; floor(n / 2) is Cypher's integer division, so an odd
- * count gives SPE-2 the extra patient, as seed-spe2.py did.
+ * The SPE that holds a patient of a dataset both holders hold (ADR-125): the
+ * lowest bit of the first byte of the SHA-256 of the patient's id. Half of any
+ * group of ids goes to each side, whatever the ids look like, and a patient's
+ * side depends on nobody else, so it stays the same when the dataset grows.
  */
-export function selectHalf<T>(
-  sorted: readonly T[],
-  half: "first" | "second",
-): T[] {
-  const cut = Math.floor(sorted.length / 2);
-  return half === "first" ? sorted.slice(0, cut) : sorted.slice(cut);
+export function speOfPatient(key: string): SpeNumber {
+  const [first] = createHash("sha256").update(key, "utf8").digest();
+  return first & 1 ? 2 : 1;
 }
