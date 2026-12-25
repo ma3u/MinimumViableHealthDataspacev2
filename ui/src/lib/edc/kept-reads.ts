@@ -20,7 +20,7 @@ import type { ListPage } from "@/lib/list-page";
  * of the control plane's management API than starting the negotiations: 655 s
  * and 414 s of request time against 194 s at 0.5 vCPU, 451 s and 264 s
  * against 192 s at 1 vCPU
- * (docs/developer/edc-1-0-under-load.md, "What follows"). Every call made the
+ * (docs/loadtest/2026-12-edc-1-0-measurements.md, "What follows"). Every call made the
  * control plane compact a page of JSON-LD rows, or run a whole DSP catalogue
  * request (a token from the IdentityHub, the presentation, the policy
  * evaluation), for an answer another caller had a second before. The task

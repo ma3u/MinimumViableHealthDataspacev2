@@ -116,9 +116,8 @@ DOCS = [
      "ADR-089 sizes: the k6 contracts run of 2026-11-11 with its latencies, each app's CPU and memory "
      "against its new size, the two runs before it that measured nothing and why, and the Grafana links."),
     ("developer", "edc-1-0-under-load", "docs/developer/edc-1-0-under-load.md",
-     "EDC 1.0.0 on Azure under the whole k6 suite, run from inside the cluster on 2026-12-21: each run's "
-     "numbers against October and November, where it stops scaling (negotiation at 0.71 agreements a "
-     "second, the control plane's CPU, Neo4j from about 100 users), and the control plane at 1 vCPU."),
+     "One page: how to find a bottleneck with a load test, Grafana and traces, the four bottlenecks "
+     "found in December 2026, the fix for each with its numbers, and what is still open."),
     ("developer", "post-quantum-cryptography", "docs/developer/post-quantum-cryptography.md",
      "What the warning of 2 December 2026 about today's cryptography means for the hub: which algorithms new "
      "code may use and which not, which versions have ML-KEM, how our own TLS proxy in front of the hub "
