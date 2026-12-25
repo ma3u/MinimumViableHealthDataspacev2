@@ -74,6 +74,7 @@ import {
 } from "@/lib/edc/kept-reads";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { __resetDemoRecordsForTests, recordDemo } from "@/lib/demo-records";
+import { __resetTaskStoreSyncForTests } from "@/lib/task-store-sync";
 
 const get = (path: string) => new NextRequest(`http://localhost:3000${path}`);
 const ids = async (res: Response) =>
@@ -100,6 +101,7 @@ beforeEach(() => {
   mockCheckPermit.mockResolvedValue(PERMITTED);
   __resetCacheForTests();
   __resetDemoRecordsForTests();
+  __resetTaskStoreSyncForTests();
 });
 
 afterEach(() => {
@@ -438,7 +440,7 @@ describe("GET /api/tasks, kept for a few seconds per participant", () => {
       }
       throw new Error(`unexpected management call ${path}`);
     });
-    // The route syncs what it read to the task store on every call.
+    // The route hands what it read to the task store (lib/task-store-sync.ts).
     fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response(null, { status: 204 }));

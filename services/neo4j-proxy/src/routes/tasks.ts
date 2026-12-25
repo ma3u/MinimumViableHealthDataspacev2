@@ -87,9 +87,56 @@ interface TaskRow {
   edr_available: boolean;
 }
 
+/** A task as GET /api/tasks sends it: a TaskRow, its timestamp a number. */
+type SyncTask = { id: string } & Record<string, unknown>;
+
+function isSyncTask(task: unknown): task is SyncTask {
+  const id = (task as { id?: unknown } | null)?.id;
+  return typeof id === "string" && id !== "";
+}
+
 /**
- * POST /tasks/sync — Upsert tasks from EDC-V into PostgreSQL.
- * Body: { tasks: Task[] }
+ * The whole list in one statement. A task whose state, timestamp, contract,
+ * transfer type and EDR flag are what the store holds is not written again.
+ * The rows go in in the order of their ids, so two syncs at once (two UI
+ * replicas) take their row locks in the same order and cannot deadlock.
+ */
+const SYNC_TASKS_SQL = `
+  INSERT INTO tasks AS cur (id, type, participant, participant_id, asset,
+    asset_id, state, counter_party, timestamp_ms, contract_id, transfer_type,
+    edr_available)
+  SELECT t.id, t.type, t.participant, t.participant_id, t.asset, t.asset_id,
+    t.state, t.counter_party, t.timestamp_ms, t.contract_id, t.transfer_type,
+    COALESCE(t.edr_available, FALSE)
+  FROM jsonb_to_recordset($1::jsonb) AS t(id TEXT, type TEXT, participant TEXT,
+    participant_id TEXT, asset TEXT, asset_id TEXT, state TEXT,
+    counter_party TEXT, timestamp_ms BIGINT, contract_id TEXT,
+    transfer_type TEXT, edr_available BOOLEAN)
+  ORDER BY t.id
+  ON CONFLICT (id) DO UPDATE SET
+    state = EXCLUDED.state,
+    timestamp_ms = EXCLUDED.timestamp_ms,
+    contract_id = EXCLUDED.contract_id,
+    transfer_type = EXCLUDED.transfer_type,
+    edr_available = EXCLUDED.edr_available,
+    updated_at = now()
+  WHERE (cur.state, cur.timestamp_ms, cur.contract_id, cur.transfer_type,
+      cur.edr_available)
+    IS DISTINCT FROM (EXCLUDED.state, EXCLUDED.timestamp_ms,
+      EXCLUDED.contract_id, EXCLUDED.transfer_type, EXCLUDED.edr_available)`;
+
+/**
+ * POST /tasks/sync: the task list GET /api/tasks read from the connector,
+ * written to PostgreSQL. Body: { tasks: Task[] }
+ *
+ * One statement for the list (SYNC_TASKS_SQL). It was one statement per task,
+ * each awaited before the next: up to 500 round trips to the Flexible Server,
+ * and the task list waited for them on every call (#1451). An id the list
+ * holds twice is written once, from its last entry: a statement cannot change
+ * a row twice.
+ *
+ * Answers { upserted, written }: the tasks it took, and how many of them it
+ * inserted or changed.
  */
 app.post("/tasks/sync", async (req: Request, res: Response) => {
   const pool = getTaskPool();
@@ -97,41 +144,22 @@ app.post("/tasks/sync", async (req: Request, res: Response) => {
     res.status(503).json({ error: "Task store not configured" });
     return;
   }
+  const tasks: unknown = req.body?.tasks ?? [];
+  if (!Array.isArray(tasks) || !tasks.every(isSyncTask)) {
+    res
+      .status(400)
+      .json({ error: "Body must be { tasks: [...] }, each with a string id" });
+    return;
+  }
+  const unique = [...new Map(tasks.map((t) => [t.id, t])).values()];
+  if (unique.length === 0) {
+    res.json({ upserted: 0, written: 0 });
+    return;
+  }
   try {
     await ensureTaskTable(pool);
-    const tasks: TaskRow[] = req.body?.tasks ?? [];
-
-    let upserted = 0;
-    for (const t of tasks) {
-      await pool.query(
-        `INSERT INTO tasks (id, type, participant, participant_id, asset, asset_id, state, counter_party, timestamp_ms, contract_id, transfer_type, edr_available)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-         ON CONFLICT (id) DO UPDATE SET
-           state = EXCLUDED.state,
-           timestamp_ms = EXCLUDED.timestamp_ms,
-           contract_id = EXCLUDED.contract_id,
-           transfer_type = EXCLUDED.transfer_type,
-           edr_available = EXCLUDED.edr_available,
-           updated_at = now()`,
-        [
-          t.id,
-          t.type,
-          t.participant,
-          t.participant_id,
-          t.asset,
-          t.asset_id,
-          t.state,
-          t.counter_party,
-          t.timestamp_ms,
-          t.contract_id,
-          t.transfer_type,
-          t.edr_available ?? false,
-        ],
-      );
-      upserted++;
-    }
-
-    res.json({ upserted });
+    const result = await pool.query(SYNC_TASKS_SQL, [JSON.stringify(unique)]);
+    res.json({ upserted: unique.length, written: result.rowCount ?? 0 });
   } catch (err) {
     logger.error({ err }, "tasks sync failed");
     res.status(500).json({ error: "Failed to sync tasks" });

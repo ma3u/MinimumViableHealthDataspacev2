@@ -28,9 +28,13 @@ app.set("trust proxy", 1);
 // First, so every handler runs inside the request's trace context (#418).
 app.use(requestLogging());
 // A transfer's FHIR bundle into an SPE (routes/spe-import.ts) is larger than
-// the default 100 kB; every other route keeps the default.
+// the default 100 kB, and so is the task list the UI hands its store
+// (routes/tasks.ts): at about 390 bytes a task, 100 kB held some 260 of the up
+// to 500 tasks, and a longer list was refused before it reached the store,
+// as a 500 from the error handler (#1451). Every other route keeps the default.
 const jsonDefault = express.json();
 const jsonImport = express.json({ limit: "20mb" });
+const jsonTaskSync = express.json({ limit: "1mb" });
 
 /**
  * A push's deliveries into an SPE inbox (ADR-095, routes/spe-inbox.ts). They
@@ -47,7 +51,9 @@ app.use((req: Request, res: Response, next: NextFunction) =>
     ? next()
     : /^\/spe\/[^/]+\/import$/.test(req.path)
       ? jsonImport(req, res, next)
-      : jsonDefault(req, res, next),
+      : req.path === "/tasks/sync"
+        ? jsonTaskSync(req, res, next)
+        : jsonDefault(req, res, next),
 );
 
 // ---------------------------------------------------------------------------
