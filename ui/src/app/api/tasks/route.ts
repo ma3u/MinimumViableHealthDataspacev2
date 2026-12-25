@@ -9,10 +9,11 @@
  */
 
 import { NextResponse } from "next/server";
-import { edcClient, EDC_CONTEXT } from "@/lib/edc";
+import { edcClient, newestFirstQuery } from "@/lib/edc";
 import { keptTaskList } from "@/lib/edc/kept-reads";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
+import { syncTaskStore } from "@/lib/task-store-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -79,11 +80,16 @@ const LIST_PATHS = {
   transfers: "transferprocesses",
 } as const;
 
+/** How many of a context's negotiations, and of its transfers, the list shows. */
+const TASK_LIST_ROWS = 50;
+
 /**
- * The context's negotiations or transfers as the control plane lists them
- * for an empty query, kept a few seconds per context (`keptTaskList()` in
- * lib/edc/kept-reads.ts). A failed read is not kept: it counts as an empty
- * list, as before, and the next call asks again.
+ * The context's newest negotiations or transfers, TASK_LIST_ROWS of each,
+ * kept a few seconds per context (`keptTaskList()` in lib/edc/kept-reads.ts).
+ * Asked without a sort, the control plane answered its default page of 50 in
+ * no set order, so a context with more could miss its newest, as the
+ * negotiation and transfer lists did before #1076. A failed read is not kept:
+ * it counts as an empty list, as before, and the next call asks again.
  */
 function listOf(
   ctxId: string,
@@ -93,11 +99,7 @@ function listOf(
     const rows = await edcClient.management<Record<string, unknown>[]>(
       `/v5/participants/${ctxId}/${LIST_PATHS[kind]}/request`,
       "POST",
-      {
-        "@context": [EDC_CONTEXT],
-        "@type": "QuerySpec",
-        filterExpression: [],
-      },
+      newestFirstQuery(TASK_LIST_ROWS),
     );
     return Array.isArray(rows) ? rows : [];
   }).catch(() => []);
@@ -128,6 +130,10 @@ function listOf(
  * negotiation, or starts or closes a transfer, for the context.
  * The participant contexts are read on every call, so a connector that
  * cannot be reached still sends the page to the store.
+ *
+ * The list goes to the store without the caller waiting for it
+ * (lib/task-store-sync.ts). Each call used to wait while the proxy wrote it,
+ * one statement per task (#1451).
  */
 export async function GET(request: Request) {
   const auth = await requireAuth();
@@ -244,36 +250,26 @@ export async function GET(request: Request) {
     // 3. Sort by timestamp descending (newest first)
     tasks.sort((a, b) => b.timestamp - a.timestamp);
 
-    // 4. Sync tasks to persistent storage (neo4j-proxy → PostgreSQL)
-    try {
-      await fetch(`${NEO4J_PROXY_URL}/tasks/sync`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...loadTestHeaders(request),
-          ...callerHeaders(auth.session),
-        },
-        body: JSON.stringify({
-          tasks: tasks.map((t) => ({
-            id: t.id,
-            type: t.type,
-            participant: t.participant,
-            participant_id: t.participantId,
-            asset: t.asset,
-            asset_id: t.assetId,
-            state: t.state,
-            counter_party: t.counterParty,
-            timestamp_ms: t.timestamp,
-            contract_id: t.contractId ?? null,
-            transfer_type: t.transferType ?? null,
-            edr_available: t.edrAvailable ?? false,
-          })),
-        }),
-        signal: AbortSignal.timeout(5000),
-      });
-    } catch {
-      // Sync best-effort — don't fail the request
-    }
+    // 4. Hand the list to the task store (neo4j-proxy → PostgreSQL), without
+    //    waiting for it: the route reads the store only when it cannot reach
+    //    the connector.
+    syncTaskStore(
+      tasks.map((t) => ({
+        id: t.id,
+        type: t.type,
+        participant: t.participant,
+        participant_id: t.participantId,
+        asset: t.asset,
+        asset_id: t.assetId,
+        state: t.state,
+        counter_party: t.counterParty,
+        timestamp_ms: t.timestamp,
+        contract_id: t.contractId ?? null,
+        transfer_type: t.transferType ?? null,
+        edr_available: t.edrAvailable ?? false,
+      })),
+      { ...loadTestHeaders(request), ...callerHeaders(auth.session) },
+    );
 
     // 5. Compute counts
     const active = tasks.filter(

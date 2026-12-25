@@ -15,11 +15,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock edcClient
 const mockManagement = vi.fn();
-vi.mock("@/lib/edc", () => ({
+vi.mock("@/lib/edc", async (importOriginal) => ({
   edcClient: {
     management: (...args: unknown[]) => mockManagement(...args),
   },
   EDC_CONTEXT: "https://w3id.org/edc/v0.0.1/ns/",
+  newestFirstQuery: (await importOriginal<typeof import("@/lib/edc")>())
+    .newestFirstQuery,
 }));
 
 // Mock fetch for the task store (proxy) and the sync
@@ -28,6 +30,7 @@ vi.stubGlobal("fetch", mockFetch);
 
 import { GET } from "@/app/api/tasks/route";
 import { __resetCacheForTests } from "@/lib/server-cache";
+import { __resetTaskStoreSyncForTests } from "@/lib/task-store-sync";
 
 /** A plain request: the route reads only the load test header from it. */
 const request = () => new Request("http://localhost/api/tasks");
@@ -39,6 +42,7 @@ describe("/api/tasks GET", () => {
     // Each context's lists are kept a few seconds (lib/edc/kept-reads.ts);
     // every test here starts from what the control plane answers it.
     __resetCacheForTests();
+    __resetTaskStoreSyncForTests();
   });
 
   it("returns empty tasks when no participants found", async () => {
@@ -308,5 +312,169 @@ describe("/api/tasks GET", () => {
     expect(data.counts.active).toBe(3); // REQUESTED + AGREED + STARTED
     expect(data.counts.negotiations).toBe(4);
     expect(data.counts.transfers).toBe(2);
+  });
+});
+
+/**
+ * The list the route read goes to the task store without the caller waiting
+ * (lib/task-store-sync.ts), and each context's lists are its newest rows
+ * (#1451).
+ */
+describe("/api/tasks, the newest rows and the task store (#1451)", () => {
+  type Row = Record<string, unknown>;
+  /** The negotiations the control plane holds for ctx-1. */
+  let held: Row[];
+
+  const syncCalls = () =>
+    mockFetch.mock.calls.filter(([url]) => String(url).endsWith("/tasks/sync"));
+  const synced = (call: number) =>
+    (
+      JSON.parse(syncCalls()[call][1].body as string) as {
+        tasks: { id: string; state: string }[];
+      }
+    ).tasks.map((t) => `${t.id} ${t.state}`);
+  /** Lets the syncs under way settle. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  /** A call that reads the lists afresh, as one TASK_LIST_KEPT_MS later. */
+  const readAfresh = () => {
+    __resetCacheForTests();
+    return GET(request());
+  };
+  const holdState = (state: string, stateTimestamp: number) => {
+    held = [{ "@id": "neg-1", state, assetId: "a", stateTimestamp }];
+  };
+
+  beforeEach(() => {
+    mockManagement.mockReset();
+    mockFetch.mockReset();
+    __resetCacheForTests();
+    __resetTaskStoreSyncForTests();
+    holdState("REQUESTED", 1);
+    mockManagement.mockImplementation(async (path: string) => {
+      if (path === "/v5/participants")
+        return [{ "@id": "ctx-1", participantId: "did:web:h:pharmaco" }];
+      if (path.endsWith("/contractnegotiations/request"))
+        return held.map((r) => ({ ...r }));
+      return [];
+    });
+    mockFetch.mockResolvedValue({ ok: true, status: 200 });
+  });
+
+  it("asks each context for its newest 50 negotiations and transfers (#1076)", async () => {
+    await GET(request());
+
+    const queries = mockManagement.mock.calls
+      .filter(([path]) => String(path).endsWith("/request"))
+      .map(([, , body]) => body);
+    expect(queries).toHaveLength(2);
+    for (const query of queries) {
+      expect(query).toMatchObject({
+        "@type": "QuerySpec",
+        sortField: "createdAt",
+        sortOrder: "DESC",
+        limit: 50,
+        offset: 0,
+      });
+    }
+  });
+
+  it("answers without waiting for the task store", async () => {
+    mockFetch.mockReturnValue(new Promise(() => {})); // the store never answers
+
+    const res = await GET(request());
+
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.source).toBe("edc");
+    expect(data.tasks.map((t: { id: string }) => t.id)).toEqual(["neg-1"]);
+    expect(syncCalls()).toHaveLength(1);
+  });
+
+  it("answers when the store cannot be reached at all", async () => {
+    mockFetch.mockRejectedValue(new Error("fetch failed"));
+
+    const res = await GET(request());
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).tasks).toHaveLength(1);
+  });
+
+  it("sends the store the caller's load test id and X-Caller (#519)", async () => {
+    await GET(
+      new Request("http://localhost/api/tasks", {
+        headers: { "X-Load-Test": "20261225-load-local" },
+      }),
+    );
+
+    const [, init] = syncCalls()[0];
+    expect(init.method).toBe("POST");
+    expect(init.headers["Content-Type"]).toBe("application/json");
+    expect(init.headers["X-Load-Test"]).toBe("20261225-load-local");
+    expect(init.headers["X-Caller"]).toMatch(/^[0-9a-f]{32}$/);
+    expect(synced(0)).toEqual(["neg-1 REQUESTED"]);
+  });
+
+  it("does not send a list the store holds already", async () => {
+    await GET(request());
+    await settle();
+    await readAfresh();
+    await settle();
+
+    expect(syncCalls()).toHaveLength(1);
+  });
+
+  it("sends the list again once it changed", async () => {
+    await GET(request());
+    await settle();
+    holdState("FINALIZED", 2);
+    await readAfresh();
+
+    expect(syncCalls()).toHaveLength(2);
+    expect(synced(1)).toEqual(["neg-1 FINALIZED"]);
+  });
+
+  it("keeps one sync under way; only the newest list waiting follows it", async () => {
+    let answer!: (res: unknown) => void;
+    mockFetch.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await GET(request());
+    holdState("AGREED", 2);
+    await readAfresh();
+    holdState("FINALIZED", 3);
+    await readAfresh();
+    expect(syncCalls()).toHaveLength(1);
+
+    answer({ ok: true, status: 200 });
+    await vi.waitFor(() => expect(syncCalls()).toHaveLength(2));
+    expect(synced(1)).toEqual(["neg-1 FINALIZED"]);
+    await settle();
+    expect(syncCalls()).toHaveLength(2);
+  });
+
+  it("sends the list again after a failed sync, and logs the failure once", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      mockFetch.mockResolvedValue({ ok: false, status: 413 });
+      await GET(request());
+      await settle();
+      await readAfresh();
+      await settle();
+      expect(syncCalls()).toHaveLength(2);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0].join(" ")).toContain("HTTP 413");
+
+      // Once the store takes the list, the same list is not sent again.
+      mockFetch.mockResolvedValue({ ok: true, status: 200 });
+      await readAfresh();
+      await settle();
+      await readAfresh();
+      await settle();
+      expect(syncCalls()).toHaveLength(3);
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

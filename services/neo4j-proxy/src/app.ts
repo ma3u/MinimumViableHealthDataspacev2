@@ -28,9 +28,13 @@ app.set("trust proxy", 1);
 // First, so every handler runs inside the request's trace context (#418).
 app.use(requestLogging());
 // A transfer's FHIR bundle into an SPE (routes/spe-import.ts) is larger than
-// the default 100 kB; every other route keeps the default.
+// the default 100 kB, and so is the task list the UI hands its store
+// (routes/tasks.ts): at about 390 bytes a task, 100 kB held some 260 of the up
+// to 500 tasks, and a longer list was refused before it reached the store,
+// as a 500 from the error handler (#1451). Every other route keeps the default.
 const jsonDefault = express.json();
 const jsonImport = express.json({ limit: "20mb" });
+const jsonTaskSync = express.json({ limit: "1mb" });
 
 /**
  * A push's deliveries into an SPE inbox (ADR-095, routes/spe-inbox.ts). They
@@ -47,7 +51,9 @@ app.use((req: Request, res: Response, next: NextFunction) =>
     ? next()
     : /^\/spe\/[^/]+\/import$/.test(req.path)
       ? jsonImport(req, res, next)
-      : jsonDefault(req, res, next),
+      : req.path === "/tasks/sync"
+        ? jsonTaskSync(req, res, next)
+        : jsonDefault(req, res, next),
 );
 
 // ---------------------------------------------------------------------------
@@ -150,14 +156,21 @@ export const PUSH_SOURCE_PATH = /^\/dataspace\/push-source(\/.*)?$/;
  */
 export const INBOX_TOKEN_PATH = /^\/spe\/[^/]+\/inbox(\/[^/]+\/started)?$/;
 
+/** The task store's two routes, which reach PostgreSQL (routes/tasks.ts). */
+const isTaskStoreRoute = (req: Request) =>
+  (req.method === "POST" && req.path === "/tasks/sync") ||
+  (req.method === "GET" && req.path === "/tasks");
+
 // The pull route applies the general limit itself, first in its chain, so that
 // it visibly guards the token check; it is not counted here as well. The push
-// source and the inbox routes that check a token are accounted the same way.
+// source, the inbox routes that check a token and the task store's routes are
+// accounted the same way.
 app.use((req: Request, res: Response, next: NextFunction) =>
   req.path === "/audit/dsp" ||
   PULL_PATH.test(req.path) ||
   PUSH_SOURCE_PATH.test(req.path) ||
-  (req.method === "POST" && INBOX_TOKEN_PATH.test(req.path))
+  (req.method === "POST" && INBOX_TOKEN_PATH.test(req.path)) ||
+  isTaskStoreRoute(req)
     ? next()
     : generalLimiter(req, res, next),
 );
