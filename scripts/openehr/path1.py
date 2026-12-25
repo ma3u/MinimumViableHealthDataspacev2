@@ -463,10 +463,18 @@ def register_dataset(session) -> None:
             session.run(statement).consume()
 
 
-def load(uri: str, user: str, password: str, before_read=None) -> list[dict]:
+def split_known(found: list[dict], known: set[str]) -> tuple[list[dict], dict[str, int]]:
+    """The compositions of people the graph holds, and how many each other person has."""
+    kept = [c for c in found if c["subject"] in known]
+    return kept, dict(Counter(c["subject"] for c in found if c["subject"] not in known))
+
+
+def load(uri: str, user: str, password: str, before_read=None, known_only: bool = False) -> list[dict]:
     """Path 1 for every composition. `before_read(composition)` runs before
     each composition is read from the CDR (access_log.py records the read on
-    the person's audit chain there); when it raises, nothing more is read."""
+    the person's audit chain there); when it raises, nothing more is read.
+    `known_only` leaves out the compositions of people the graph does not
+    hold, before they are read; without it the first of them stops the load."""
     import load_fhir_neo4j as loader
 
     results = []
@@ -474,7 +482,13 @@ def load(uri: str, user: str, password: str, before_read=None) -> list[dict]:
     try:
         with driver.session() as session:
             register_templates(session)
-            for composition in compositions():
+            found = compositions()
+            if known_only:
+                known = {rec["id"] for rec in session.run("MATCH (p:Patient) RETURN p.id AS id")}
+                found, left_out = split_known(found, known)
+                for subject, count in sorted(left_out.items()):
+                    print(f"left out: {count} composition(s) of {subject}, no such patient in the graph")
+            for composition in found:
                 if before_read:
                     before_read(composition)
                 results.append(import_composition(session, loader, composition))
@@ -757,6 +771,11 @@ def main() -> int:
         "--audit-proxy",
         help="neo4j-proxy URL: record each read on the person's audit chain first (Art. 9, access_log.py)",
     )
+    one.add_argument(
+        "--known-only",
+        action="store_true",
+        help="leave out compositions of people the graph does not hold, and name them, instead of stopping",
+    )
     many = sub.add_parser("compare", help="three scenarios on a throwaway Neo4j container")
     many.add_argument("--container", default="openehr-path1-neo4j")
     many.add_argument("--opted-out", default="patient-2000")
@@ -767,7 +786,7 @@ def main() -> int:
             import access_log
 
             before_read = access_log.recorder(args.audit_proxy)
-        for result in load(args.uri, args.user, args.password, before_read):
+        for result in load(args.uri, args.user, args.password, before_read, args.known_only):
             print(json.dumps(result))
         print("Next: neo4j/fhir-to-omop-transform.cypher takes the new records into L4.")
         return 0

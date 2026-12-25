@@ -451,6 +451,8 @@
   "Swagger UI failed to load": "No se pudo cargar Swagger UI",
   "Check your network connection or the browser console, or download the specification with the button above and open it in a local Swagger Editor.": "Compruebe su conexión de red o la consola del navegador, o descargue la especificación con el botón de arriba y ábrala en un Swagger Editor local.",
   "EDC 1.0 (RC6) on Azure, in CI and on the local stack; a second data space with Klarbefund bonus programmes; an interactive roadmap and site search": "EDC 1.0 (RC6) en Azure, en la CI y en la pila local; un segundo espacio de datos con los programas de bonificación de Klarbefund; una hoja de ruta interactiva y búsqueda en el sitio",
+  "The openEHR demo": "La demo de openEHR",
+  "A hospital's openEHR records in the hub, step by step with screenshots: how to run it, what the patient, the researcher and the data holder see, and where it stops.": "Los registros openEHR de un hospital en el hub, paso a paso con capturas de pantalla: cómo ejecutarla, qué ven el paciente, el investigador y el titular de datos, y dónde están sus límites.",
   "Post-quantum cryptography": "Criptografía poscuántica",
   "Which algorithms new code may use after the NSA and BSI warnings of December 2026, and how the hub's own TLS proxy with ML-KEM works.": "Qué algoritmos puede usar el código nuevo tras los avisos de la NSA y el BSI de diciembre de 2026, y cómo funciona el proxy TLS propio del hub con ML-KEM."
 }

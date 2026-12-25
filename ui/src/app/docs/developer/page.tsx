@@ -551,6 +551,13 @@ export default function DeveloperGuidePage() {
                 ),
               },
               {
+                href: "/docs/developer/openehr-demo",
+                title: t("The openEHR demo"),
+                desc: t(
+                  "A hospital's openEHR records in the hub, step by step with screenshots: how to run it, what the patient, the researcher and the data holder see, and where it stops.",
+                ),
+              },
+              {
                 href: "/docs/developer/secure-processing-environment",
                 title: t("The secure processing environment"),
                 desc: (

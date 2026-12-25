@@ -40,6 +40,17 @@ def problem(code):
     }
 
 
+class KnownOnly(unittest.TestCase):
+    def test_leaves_out_and_counts_people_the_graph_does_not_hold(self):
+        found = [{"subject": s, "uid": str(n)} for n, s in enumerate(["P1", "P1", "sandbox-demo", "sandbox-demo", "P2"])]
+        kept, left_out = path1.split_known(found, {"P1", "P2", "P3"})
+        self.assertEqual([c["uid"] for c in kept], ["0", "1", "4"])
+        self.assertEqual(left_out, {"sandbox-demo": 2})
+
+    def test_nothing_known_keeps_nothing(self):
+        self.assertEqual(path1.split_known([{"subject": "P1"}], set()), ([], {"P1": 1}))
+
+
 class Keys(unittest.TestCase):
     def test_base_uid_and_system(self):
         self.assertEqual(path1.base_uid(UID), "2c6e2a7e-c86f-4698-86ad-132d44d4e271")

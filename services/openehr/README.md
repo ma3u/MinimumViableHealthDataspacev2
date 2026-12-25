@@ -3,7 +3,8 @@
 The stack [ADR-116](../../docs/ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md)
 decided on, as a compose overlay that is off by default:
 [`docker-compose.openehr.yml`](../../docker-compose.openehr.yml). It stands
-alone; nothing else of the stack has to run.
+alone; nothing else of the stack has to run. To see what the hub shows of it,
+with screenshots, follow [the openEHR demo](../../docs/developer/openehr-demo.md).
 
 ```bash
 docker compose -f docker-compose.openehr.yml up -d --build --wait
@@ -104,6 +105,10 @@ python3 scripts/openehr/path1.py compare                               # about 3
 python3 scripts/openehr/path1.py load --uri bolt://localhost:7687      # one Neo4j, no wipe
 docker rm -f openehr-path1-neo4j
 ```
+
+`load` stops at the first composition of a person the graph does not hold.
+On a hub whose seeds lack some of the six people, add `--known-only`: it
+leaves those compositions out unread and names them.
 
 The opt-out black-box test (#1386 A5) uses the same throwaway Neo4j and a
 neo4j-proxy started against it, and writes

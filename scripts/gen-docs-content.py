@@ -128,6 +128,10 @@ DOCS = [
      "the two SPE workspaces on ACI with AMD SEV-SNP, the Trustee the access body runs, how a "
      "workspace earns its key, what a federated query goes through, how to run it on a laptop and "
      "what is not done yet."),
+    ("developer", "openehr-demo", "docs/developer/openehr-demo.md",
+     "A hospital's openEHR records in the hub, step by step with screenshots: start the EHRbase, "
+     "openFHIR and Eos overlay, read the records into the graph, see their origin in the patient's "
+     "overview, the catalogue and the EEHRxF validation, what was measured and where it stops."),
     ("security", "security-test-report", "docs/security/security-test-report-2026-10-15.md",
      "CodeQL, Semgrep, grype, npm audit, trivy, gitleaks, hadolint, shellcheck, the app's posture "
      "tests and the anonymous black-box checks of the live hub; findings F1 to F10 with their "
