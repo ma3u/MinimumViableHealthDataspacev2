@@ -625,18 +625,18 @@ agreed 223 contracts, pages took 105 ms at the p95, and the one replica that
 carried the run used at most 47 % of its core. `load` does not query the SPEs,
 which were rebuilt with more data the same afternoon.
 
-**The store keeps up.** The proxy's request log shows 341 writes during the
-run, each one statement, at a median of 12 ms and at most 117 ms, none
-refused. A list the store holds already is not sent again, so 651 calls made
-341 writes.
+**The writes were the wait.** The proxy's request log shows what each call
+waited for on 2026-12-24: 630 writes for 630 calls, all answered 200, one
+statement and commit per task, at a median of 679 ms and up to 1.57 s. They
+took 455 s of the 690 s the route took. In this run the proxy wrote 341 times,
+each one statement, at a median of 12 ms and at most 117 ms, 5.6 s in all,
+none refused, and no call waited for them. A list the store holds already is
+not sent again, so 651 calls made 341 writes.
 
-**What 2026-12-24 paid for.** The proxy also took at most 100 kB of JSON,
-about 260 tasks, and refused a longer list before it reached the store, as a
-500 the route did not read; #1538 lets the sync send up to 1 MB. Whether the
-store got the list on 2026-12-24 was open. Most likely it did, and each call
-waited for its rows: every call then took at least half a second, far longer
-than a refused list takes, which is turned away as soon as its length is
-known.
+**The size limit refused nothing.** Until #1538 the proxy took at most 100 kB
+of JSON, about 260 tasks, and would have answered a longer list with a 500 the
+route did not read. None of the 630 lists on 2026-12-24 was refused. #1538
+lets the sync send up to 1 MB.
 
 **What is left** are the 102 calls over 1 s. Every call still reads the
 participant contexts from the connector, so that a connector it cannot reach
