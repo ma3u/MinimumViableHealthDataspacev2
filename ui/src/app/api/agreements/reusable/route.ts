@@ -15,7 +15,7 @@ import { identityOfContext } from "@/lib/edc/context-lookup";
 import { listDemo } from "@/lib/demo-records";
 import { userToParticipantId } from "@/lib/odrl-engine";
 import { checkPermit, didFromCounterParty } from "@/lib/permit-gate";
-import { isPlainId } from "@/lib/transfer-data";
+import { isPlainId } from "@/lib/edc/path-id";
 import {
   candidateFromAgreement,
   judgeAgreement,
@@ -185,6 +185,9 @@ async function finalizedNegotiation(
   participantId: string,
   agreementId: string,
 ): Promise<{ id: string; address: string } | null> {
+  // The provider names the agreement in the negotiation (DSP), so its id is
+  // checked like a caller's before it goes into the management path.
+  if (!isPlainId(agreementId)) return null;
   try {
     const n = await edcClient.management<Record<string, unknown>>(
       `/v5/participants/${participantId}/contractagreements/${encodeURIComponent(
