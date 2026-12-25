@@ -53,6 +53,12 @@ passed every k6 threshold: pages took 86 ms at the p95 instead of 1.46 s, the
 API 717 ms instead of 984 ms, and the one replica that carried the run used at
 most 55 % of its core ([the UI on whole cores](#the-ui-on-whole-cores)).
 
+**Since 2026-12-25** the task list no longer waits for its store
+([#1538](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1538)).
+In the same `load` run `/api/tasks` took a median of 252 ms instead of 934 ms,
+the API p95 fell from 717 ms to 280 ms, and 111 API calls took more than 1 s
+instead of 283 ([the task list without its store](#the-task-list-without-its-store)).
+
 ## What ran
 
 | Part            | Version or size                                                                                                                                                                                                                                          |
@@ -583,6 +589,62 @@ address on one replica ([above](#the-catalogue-query-fixed)), so these numbers
 are what one replica of 1 vCPU does for 50 users. How far the UI scales out is
 still unmeasured.
 
+### The task list without its store
+
+`/api/tasks` handed the tasks it read from the connector to the task store and
+waited for it on every call, and the proxy wrote them one awaited statement and
+commit per task.
+[#1538](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1538) hands
+the list over without waiting, and only when it changed, and the proxy writes
+it in one statement. It reached Azure on 2026-12-25 at 14:00 UTC. `load` ran at
+14:49 UTC with the same k6 image and the same sizes as the run before, while
+deploys waited:
+
+| Run                                                                                                                                                                   | Requests        | Failed | API p95 | Page p95 | NLQ p95 | UI replica CPU, at most | Agreed, connector p50 / p95 | k6 thresholds |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ | ------- | -------- | ------- | ----------------------- | --------------------------- | ------------- |
+| [`20261224-1225-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261224-1225-load-aca&from=1798115100000&to=1798116180000) | 19,220 (21.2/s) | 0.00 % | 717 ms  | 86 ms    | 224 ms  | 55 % of 1 vCPU          | 214 of 214, 1.58 / 2.43 s   | none crossed  |
+| [`20261225-1448-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261225-1448-load-aca&from=1798210080000&to=1798211220000) | 19,375 (21.1/s) | 0.00 % | 280 ms  | 105 ms   | 177 ms  | 47 % of 1 vCPU          | 223 of 223, 1.75 / 2.94 s   | none crossed  |
+
+**`/api/tasks` no longer waits.** On 2026-12-24 no call took less than half a
+second; now about half of them take less than a quarter of one:
+
+| Run                      | Calls | Median | p95    | p99    | Over 1 s | Request time |
+| ------------------------ | ----- | ------ | ------ | ------ | -------- | ------------ |
+| `20261224-1225-load-aca` | 630   | 934 ms | 2.07 s | 2.44 s | 278      | 690 s        |
+| `20261225-1448-load-aca` | 651   | 252 ms | 1.55 s | 1.96 s | 102      | 292 s        |
+
+| Run                      | Under 0.1 s | 0.1 to 0.25 s | 0.25 to 0.5 s | 0.5 to 1 s | 1 to 2 s | Over 2 s |
+| ------------------------ | ----------- | ------------- | ------------- | ---------- | -------- | -------- |
+| `20261224-1225-load-aca` | 0           | 0             | 0             | 352        | 239      | 39       |
+| `20261225-1448-load-aca` | 201         | 123           | 118           | 107        | 97       | 5        |
+
+The API p95 fell from 717 ms to 280 ms, 111 API calls took more than 1 s
+instead of 283, and the checks passed at 99.71 % instead of 99.25 %. The rest
+of the run stayed where it was: the same 50 users made 19,375 requests and
+agreed 223 contracts, pages took 105 ms at the p95, and the one replica that
+carried the run used at most 47 % of its core. `load` does not query the SPEs,
+which were rebuilt with more data the same afternoon.
+
+**The store keeps up.** The proxy's request log shows 341 writes during the
+run, each one statement, at a median of 12 ms and at most 117 ms, none
+refused. A list the store holds already is not sent again, so 651 calls made
+341 writes.
+
+**What 2026-12-24 paid for.** The proxy also took at most 100 kB of JSON,
+about 260 tasks, and refused a longer list before it reached the store, as a
+500 the route did not read; #1538 lets the sync send up to 1 MB. Whether the
+store got the list on 2026-12-24 was open. Most likely it did, and each call
+waited for its rows: every call then took at least half a second, far longer
+than a refused list takes, which is turned away as soon as its length is
+known.
+
+**What is left** are the 102 calls over 1 s. Every call still reads the
+participant contexts from the connector, so that a connector it cannot reach
+still sends the page to the store
+([#1515](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1515)),
+and a call whose 5 s keep has run out reads each context's two lists again.
+Which of the two the slow calls wait for needs timings on the route.
+
 ## What follows
 
 - **The catalogue query.** Done in
@@ -620,12 +682,13 @@ still unmeasured.
   ([how the times were measured](#how-the-agreement-times-were-measured)).
 - **`/api/tasks`.** Done in
   [#1515](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1515),
-  which keeps each context's negotiations and transfers for 5 s: a p95 of
-  2.2 s in `load` against 9.2 s. Since the catalogue fix it is the slowest API
-  route: a median of 1.1 s on 2026-12-24, and about 350 of the 464 API calls
-  that took more than 1 s ([above](#the-catalogue-query-fixed)). With the UI
-  on whole cores it is nearly the only one: about 278 of 283, at a median of
-  934 ms ([above](#the-ui-on-whole-cores)).
+  which keeps each context's negotiations and transfers for 5 s (a p95 of
+  2.2 s in `load` against 9.2 s), and in
+  [#1538](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1538),
+  which stops it waiting for the task store: a median of 252 ms in `load`
+  against 934 ms ([above](#the-task-list-without-its-store)). It is still the
+  slowest API route, with 102 of the 111 API calls that took more than 1 s;
+  what is left are its reads from the connector.
 - **Neo4j.** 2 vCPU were the ceiling of the catalogue and NLQ from about 100
   users in `stress` on 2026-12-21, and on 2026-12-23 the catalogue query alone
   held them at 100 % with 50. With the query fixed, 50 users kept Neo4j at most
