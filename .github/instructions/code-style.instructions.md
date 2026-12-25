@@ -9,7 +9,7 @@ Mirror of `.claude/rules/code-style.md` — change both together.
 
 ## TypeScript / Next.js
 
-Source: `ui/tsconfig.json`, `ui/tsconfig.build.json`, `ui/.eslintrc.json`, `ui/src/`.
+Source: `ui/tsconfig.json`, `ui/tsconfig.build.json`, `ui/eslint.config.mjs`, `ui/src/`.
 
 - All UI source lives under `ui/src/`. Use the `@/*` alias (maps to `ui/src/*`) for
   every import.

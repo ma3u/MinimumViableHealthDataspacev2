@@ -48,10 +48,11 @@ updates:
       # Follows the Node runtime, which is 22 in the Dockerfiles and CI (#97).
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
-      # eslint 10 drops the eslintrc format (ui/.eslintrc.json), and the two
-      # refuse each other as peers: eslint-config-next 16 needs a newer eslint
-      # than 8, 15 refuses eslint 10. Each alone fails npm ci with ERESOLVE
-      # (#525, #526). They move together with a flat-config migration.
+      # The UI is on eslint 9 with a flat config (ui/eslint.config.mjs).
+      # eslint 10 cannot install beside Next 15: eslint-config-next 15 accepts
+      # eslint up to ^9 and eslint-plugin-react up to ^9.7, so npm ci fails
+      # with ERESOLVE (#525, #526, #1426). eslint 10 moves with
+      # eslint-config-next 16 and Next 16.
       - dependency-name: eslint
         update-types: [version-update:semver-major]
       - dependency-name: eslint-config-next
@@ -61,8 +62,8 @@ updates:
       # PR that reformats the repo in one commit, not as part of a group.
       - dependency-name: prettier
         update-types: [version-update:semver-major, version-update:semver-minor]
-      # Next 16 removed `next lint`, so the lint script needs the eslint CLI
-      # and the flat config above; it also changes the request APIs (#609).
+      # Next 16 removed `next lint`; the lint script already runs the eslint
+      # CLI on the flat config. Next 16 also changes the request APIs (#609).
       # It moves with eslint-config-next 16 in the same migration.
       - dependency-name: next
         update-types: [version-update:semver-major]

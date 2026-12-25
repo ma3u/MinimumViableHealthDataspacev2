@@ -68,7 +68,7 @@ repos:
         name: TypeScript (UI)
         language: system
         entry: bash -c 'cd ui && npx tsc --noEmit --project tsconfig.build.json'
-        files: ^ui/src/.*\.(ts|tsx)$
+        files: ^(ui/src/.*\.(ts|tsx)|ui/eslint\.config\.mjs)$
         pass_filenames: false
 
   # ESLint — catches type errors and code-quality issues pre-push
@@ -77,8 +77,8 @@ repos:
       - id: eslint-ui
         name: ESLint (UI)
         language: system
-        entry: bash -c 'cd ui && npx next lint --max-warnings 55'
-        files: ^ui/src/.*\.(ts|tsx)$
+        entry: bash -c 'cd ui && npx eslint src --max-warnings 55'
+        files: ^(ui/src/.*\.(ts|tsx)|ui/eslint\.config\.mjs)$
         pass_filenames: false
 
   # Unit tests — ensure tests pass before push
