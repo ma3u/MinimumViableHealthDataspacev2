@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DSP_PROTOCOL } from "@/lib/dsp-protocol";
 import { edcClient, EDC_CONTEXT, newestFirstQuery } from "@/lib/edc";
 import { requireAuth, isAuthError, type AuthSession } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import { recordDemo, listDemo, DemoRecord } from "@/lib/demo-records";
 import {
   auditCallbackAddresses,
@@ -93,6 +94,9 @@ export async function GET(req: NextRequest) {
       { status: 400 },
     );
   }
+  // The id goes into a management path the hub's service token opens.
+  const refused = refuseNonPlainIds({ participantId });
+  if (refused) return refused;
 
   const page = pageFrom(req.nextUrl.searchParams);
   if ("error" in page) {
@@ -317,6 +321,8 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    const refused = refuseNonPlainIds({ participantId });
+    if (refused) return refused;
 
     const asset = assetId || "";
     const resolvedType = transferType || "HttpData-PULL";

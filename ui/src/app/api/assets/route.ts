@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { edcClient, EDC_CONTEXT } from "@/lib/edc";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -72,6 +73,11 @@ export async function GET(req: NextRequest) {
   if (isAuthError(auth)) return auth;
 
   const participantId = req.nextUrl.searchParams.get("participantId");
+  // The id goes into a management path the hub's service token opens.
+  if (participantId) {
+    const refused = refuseNonPlainIds({ participantId });
+    if (refused) return refused;
+  }
 
   try {
     if (participantId) {
@@ -173,6 +179,8 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
+    const refused = refuseNonPlainIds({ participantId });
+    if (refused) return refused;
 
     const assetPayload = {
       "@context": [EDC_CONTEXT],

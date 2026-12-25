@@ -90,7 +90,9 @@ export async function POST(
     speId?: unknown;
     overwrite?: unknown;
   };
-  const participantId = String(body.participantId ?? "");
+  // A context id is a string; String() would make one of 42 or ["ctx"].
+  const participantId =
+    typeof body.participantId === "string" ? body.participantId : "";
   const requestedSpe = String(body.speId || DEFAULT_IMPORT_SPE);
   const speId = importSpeId(requestedSpe);
   if (!isPlainId(participantId) || !isPlainId(id)) {

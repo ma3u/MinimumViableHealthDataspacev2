@@ -3,6 +3,24 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-25: ACI cannot change a container group's memory, and deleting one drops its roles
+
+The rollout with more memory for `spe-ingest` (1 to 4 GB, the group 5 to 8 GB)
+stopped at `--workspaces`: `InvalidContainerGroupUpdate`. Azure Container
+Instances updates images and environment in place, not CPU or memory; the group
+has to be deleted and made again. The data is no loss, since the store is in
+memory and is loaded from the sealed extract at every start. The role
+assignments are: `id-mvhd-offhours` and `mvhd-ui` each had one on the group
+itself, and they went with it, so the hub could not have started the workspaces
+nor the off-hours job stopped them. Run `18-offhours-jobs.sh` after
+`--workspaces`, it grants both again; the order is in
+[the runbook](knowledge/runbooks/spe-attestation-azure.md#phase-21-in-order).
+
+The same rollout showed 210 patients with 283,938 nodes on SPE-1 and 211
+patients with 5,160 on SPE-2: halves of a list sorted by id put Synthea's UUIDs
+on one side and the generator's `patient-<n>` on the other
+([ADR-125](ADRs/ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md)).
+
 ## 2026-12-24: an SPE extract outgrew V8's longest string
 
 The next try of the same rollout, with 4 GB, failed one line later:
@@ -46,6 +64,44 @@ before a single write, and `spe-ingest` had 1 GB. Both now have 4 GB and
 `NODE_OPTIONS=--max-old-space-size=3072`. The admin job is the most a
 Consumption job gets; a workspace group is 2 vCPU and 8 GB. The next step, when
 the hub grows again, is an export and an ingest that stream, not more memory.
+
+## 2026-12-22: a participantId in a management path steered the hub's service token
+
+The routes that read a participant's transfers, negotiations, assets and
+policies built the management path as `/v5/participants/${participantId}/...`
+from the caller's query or body, and `ui/src/lib/edc/client.ts` sends
+`${baseUrl}${path}` with the hub's own service token, whose `role: admin`
+claim reaches every participant context. `fetch` parses that string as a URL:
+`../` climbs out of the participant's path, `?` and `#` end it, and `/` adds
+segments. On the compose stack a PATIENT session, forged as the Bruno runner
+forges one, read through `GET /api/transfers/[id]` and
+`GET /api/negotiations/[id]`, which return the connector's answer as it is:
+
+- `participantId=<context>%23`: the participant context, not a transfer.
+- `participantId=..%2Fparticipants%23`: every participant context.
+- the `[id]` segment `..%2Fconfig`: the context's config (STS client id,
+  token URL, the alias of its secret). Next.js hands the segment over
+  decoded, `%2F` included.
+- through `GET /api/transfers`, `participantId=<context>%2Fcontractnegotiations%2Frequest%3F`:
+  the context's negotiations as rows of the transfer list.
+
+`encodeURIComponent`, which two routes used, does not help: it leaves `.` and
+`..` as they are, and `fetch` reads `%2e%2e` as `..` too. The base URL's host
+and port cannot be steered, so the reach was the management API; writes were
+not tried.
+
+Every route now checks each id the caller names with `refuseNonPlainIds()`
+(`ui/src/lib/edc/path-id.ts`) before it calls a connector: 400 `{ error }`
+unless the id is a string and one segment of `[A-Za-z0-9._:@~-]`, and not
+`.` or `..`. `POST /api/credentials/actions` checks the holder context it
+takes from a credential in the graph the same way.
+`ui/__tests__/unit/api/connector-path-ids.test.ts` reads every route with
+the TypeScript compiler and fails on a handler that puts a value into a
+connector path, itself or through a helper, without checking it first, and
+`bruno/MVHDv2/09 Access control/49` and `/50` assert the 400 against a
+running hub.
+
+The check keeps each request inside the endpoint its route names.
 
 ## 2026-12-21: kafka-clients 4.4.0 cannot push to Azure Event Hubs
 

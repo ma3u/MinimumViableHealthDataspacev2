@@ -1658,6 +1658,12 @@
       "file": "ADR-124-app-accounts-stay-out-of-the-omop-layer.md",
       "title": "App accounts stay out of the OMOP layer",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-125",
+      "file": "ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md",
+      "title": "A shared dataset's patients are shared out by a hash of their id",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1753,12 +1759,12 @@
   "lastUpdated": {
     "/docs": "2026-12-18",
     "/docs/user-guide": "2026-12-22",
-    "/docs/developer": "2026-12-25",
+    "/docs/developer": "2026-12-22",
     "/docs/developer/quality-gates": "2026-12-22",
     "/docs/developer/api": "2026-12-23",
     "/docs/developer/reference": "2026-12-23",
     "/docs/developer/[slug]": "2026-12-25",
-    "/docs/architecture": "2026-12-23",
+    "/docs/architecture": "2026-12-25",
     "/docs/security": "2026-12-25",
     "/docs/security/[slug]": "2026-12-25",
     "/docs/klarbefund": "2026-12-25",

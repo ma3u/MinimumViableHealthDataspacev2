@@ -24,7 +24,7 @@ import {
   type PatientRow,
   type PermitScope,
 } from "../src/hub.js";
-import { SPES } from "../src/spes.js";
+import { SPES, speOfPatient } from "../src/spes.js";
 
 describe("recordPermit", () => {
   it("keeps the hash per workspace next to the last one recorded", async () => {
@@ -138,12 +138,31 @@ describe("assignPatients", () => {
     expect(a).toMatchObject({ eligible: 6, withheld: 0 });
   });
 
-  it("splits a dataset both hold in halves, in the hub's order", () => {
-    const rows = ["c", "a", "e", "b", "d"].map((id) => row(id, "dataset:s"));
-    const a = assignPatients(rows, [{ datasetId: "dataset:s", share: "both" }]);
-    // floor(5 / 2): SPE-2 takes the extra patient, as seed-spe2.py did.
-    expect(a.spe[1]).toEqual(["e-a", "e-b"]);
-    expect(a.spe[2]).toEqual(["e-c", "e-d", "e-e"]);
+  it("shares out a dataset both hold by each patient's own id (ADR-125)", () => {
+    const ids = Array.from({ length: 60 }, (_, i) => `patient-${2000 + i}`);
+    const shared = [{ datasetId: "dataset:s", share: "both" as const }];
+    const a = assignPatients(
+      [...ids].reverse().map((id) => row(id, "dataset:s")),
+      shared,
+    );
+    const on = (n: 1 | 2) =>
+      ids.filter((id) => speOfPatient(id) === n).map((id) => `e-${id}`);
+    expect(a.spe[1]).toEqual(on(1));
+    expect(a.spe[2]).toEqual(on(2));
+    expect(a.spe[1].length + a.spe[2].length).toBe(60);
+    expect(Math.min(a.spe[1].length, a.spe[2].length)).toBeGreaterThan(20);
+  });
+
+  it("keeps every patient where they are when the dataset grows", () => {
+    const shared = [{ datasetId: "dataset:s", share: "both" as const }];
+    const before = ["b", "d", "f", "h"].map((id) => row(id, "dataset:s"));
+    const a = assignPatients(before, shared);
+    const b = assignPatients(
+      [...["a", "c", "e"].map((id) => row(id, "dataset:s")), ...before],
+      shared,
+    );
+    expect(b.spe[1]).toEqual(expect.arrayContaining(a.spe[1]));
+    expect(b.spe[2]).toEqual(expect.arrayContaining(a.spe[2]));
   });
 
   it("sends a patient a holder's own dataset reaches there, not into the split", () => {
@@ -156,9 +175,11 @@ describe("assignPatients", () => {
       { datasetId: "dataset:shared", share: "both" },
       { datasetId: "dataset:lmc", share: 2 },
     ]);
-    // a and b are LMC's own; c and d are split.
-    expect(a.spe[1]).toEqual(["e-c"]);
-    expect(a.spe[2]).toEqual(["e-a", "e-b", "e-d"]);
+    // a and b are LMC's own, whatever their hash; c and d are shared out.
+    const shared = (n: 1 | 2) =>
+      ["c", "d"].filter((id) => speOfPatient(id) === n).map((id) => `e-${id}`);
+    expect(a.spe[1]).toEqual(shared(1));
+    expect(a.spe[2]).toEqual(["e-a", "e-b", ...shared(2)]);
     expect(a.eligible).toBe(4);
   });
 

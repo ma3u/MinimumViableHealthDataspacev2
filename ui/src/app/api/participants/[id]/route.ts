@@ -16,6 +16,7 @@ import {
   RemovalRefused,
 } from "@/lib/edc/remove-participant";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,9 @@ export async function PATCH(
 
   try {
     const { id } = await params;
+    // The id goes into the context's management path, `.` and `..` included.
+    const refused = refuseNonPlainIds({ id });
+    if (refused) return refused;
     const body = await req.json();
     const { properties } = body as { properties: Record<string, string> };
 
@@ -67,6 +71,8 @@ export async function DELETE(
   if (isAuthError(auth)) return auth;
 
   const { id } = await params;
+  const refused = refuseNonPlainIds({ id });
+  if (refused) return refused;
   try {
     const { contextId, did, steps } = await removeParticipant(id);
     const complete = steps.every((s) => s.ok);

@@ -293,6 +293,20 @@ describe("GET /api/agreements/reusable", () => {
     expect(body.declined).toBeNull();
   });
 
+  it("puts no agreement id that is not plain into a connector path", async () => {
+    // The provider names the agreement in the negotiation (DSP).
+    connector([agreement("..", 30), agreement("agr-old", 90)]);
+    const body = await (await get(QUERY)).json();
+    expect(body.reusable.agreementId).toBe("agr-old");
+    expect(
+      mockManagement.mock.calls
+        .map(([p]) => p)
+        .filter((p) => p.endsWith("/negotiation")),
+    ).toEqual([
+      "/v5/participants/ctx-pharmaco/contractagreements/agr-old/negotiation",
+    ]);
+  });
+
   it("asks the connector about three negotiations at most", async () => {
     const many = [1, 2, 3, 4, 5].map((n) => agreement(`agr-${n}`, 10 + n));
     connector(

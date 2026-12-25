@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { edcClient } from "@/lib/edc";
 import { getContext } from "@/lib/edc/participants";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 
 export const dynamic = "force-dynamic";
 
@@ -74,8 +75,12 @@ export async function GET(
   const auth = await requireAuth();
   if (isAuthError(auth)) return auth;
 
+  const { id } = await params;
+  // The id goes into a management and an IdentityHub path.
+  const refused = refuseNonPlainIds({ id });
+  if (refused) return refused;
+
   try {
-    const { id } = await params;
     const ctx = await getContext(id);
     const did = ctx.identity ? decodeURIComponent(ctx.identity) : undefined;
     const base = { profileId: id, participantContextId: id, did };

@@ -235,6 +235,37 @@ describe("POST /api/credentials/actions", () => {
     );
     expect(stored()?.r).toMatchObject({ status: "failed" });
   });
+
+  it("asks nobody for a holder whose DID names no plain context", async () => {
+    // The subject DID's last segment goes into an IdentityHub path the hub's
+    // service token opens, so it is checked like a caller's id.
+    credential(
+      "MembershipCredential",
+      "did:web:identityhub%3A7083:..%2Fparticipants%23",
+    );
+    const res = await act({
+      credentialId: "vc:membership:lmc",
+      action: "renew",
+      reason: "Runs out next week",
+    });
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toContain("no plain participant context");
+    expect(edc.issuer).not.toHaveBeenCalled();
+    expect(edc.identity).not.toHaveBeenCalled();
+    expect(stored()?.r).toMatchObject({ status: "failed" });
+  });
+
+  it("records a malformed subject DID as a failed renewal, not a 500", async () => {
+    credential("MembershipCredential", "did:web:identityhub%3A7083:lmc%E0%A4");
+    const res = await act({
+      credentialId: "vc:membership:lmc",
+      action: "renew",
+      reason: "Runs out next week",
+    });
+    expect(res.status).toBe(502);
+    expect(edc.identity).not.toHaveBeenCalled();
+    expect(stored()?.r).toMatchObject({ status: "failed" });
+  });
 });
 
 describe("GET /api/credentials/actions", () => {

@@ -875,6 +875,10 @@ policy() {
 }
 
 # ── --workspaces ────────────────────────────────────────────────────────────
+# ACI refuses a changed CPU or memory on an existing group
+# (InvalidContainerGroupUpdate, 2026-12-25). Delete the group first. The role
+# assignments made on it go with it; 18-offhours-jobs.sh grants them again.
+# Commands: docs/knowledge/runbooks/spe-attestation-azure.md, "Phase 21".
 workspaces() {
   local n
   log "Phase 21 --workspaces: mvhd-spe-1, mvhd-spe-2 (ACI, sku Confidential)"

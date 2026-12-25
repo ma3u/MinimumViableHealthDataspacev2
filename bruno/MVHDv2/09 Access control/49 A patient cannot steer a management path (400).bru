@@ -1,0 +1,37 @@
+meta {
+  name: 49 A patient cannot steer a management path (400)
+  type: http
+  seq: 49
+}
+
+get {
+  url: {{baseUrl}}/api/transfers/does-not-exist?participantId=..%2Fparticipants%23
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenPatient}}
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: isString
+}
+
+tests {
+  test("the refusal names the id it refused", function () {
+    expect(res.getBody().error).to.match(/^participantId must be a plain id/);
+  });
+  test("no management answer comes back", function () {
+    expect(res.getBody()).to.not.have.property("@type");
+    expect(res.getBody()).to.not.be.an("array");
+  });
+}
+
+docs {
+  The hub calls the management API with its own service token, which reaches every participant
+  context. Before lib/edc/path-id.ts this participantId made the hub's GET /v5/participants/../participants#...
+  read /v5/participants, and on the compose stack on 2026-12-22 a patient got the list of every
+  context back. An id goes into a connector path only when it is one plain segment.
+}
