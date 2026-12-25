@@ -72,13 +72,26 @@ function checkKey(key: Buffer): void {
   }
 }
 
-export function seal(
-  plaintext: Buffer,
+type SealMeta = Omit<
+  EnvelopeHeader,
+  "alg" | "compression" | "iv" | "plaintextSha256"
+>;
+
+export function seal(plaintext: Buffer, key: Buffer, meta: SealMeta): Buffer {
+  return sealGzipped(gzipSync(plaintext), key, meta);
+}
+
+/**
+ * Seals plaintext that is already gzipped (extract.ts's gzipJsonl), so an
+ * extract too large to hold as one plaintext Buffer never has to be. The
+ * envelope is the same as seal's: open() reads either.
+ */
+export function sealGzipped(
+  compressed: Buffer,
   key: Buffer,
-  meta: Omit<EnvelopeHeader, "alg" | "compression" | "iv" | "plaintextSha256">,
+  meta: SealMeta,
 ): Buffer {
   checkKey(key);
-  const compressed = gzipSync(plaintext);
   const iv = randomBytes(IV_BYTES);
   const header: EnvelopeHeader = {
     alg: "AES-256-GCM",

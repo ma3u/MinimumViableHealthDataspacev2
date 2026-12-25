@@ -8,6 +8,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
 import type { Encoded } from "./codec.js";
 import type { SpeId } from "./spes.js";
 
@@ -141,18 +144,91 @@ export function isAppContribution(props: Record<string, unknown>): boolean {
   return props.contributedBy === APP_CONTRIBUTION;
 }
 
-export function toJsonl(extract: Extract): string {
-  const lines = [JSON.stringify(extract.header)];
-  for (const n of extract.nodes) lines.push(JSON.stringify(n));
-  for (const r of extract.rels) lines.push(JSON.stringify(r));
-  return `${lines.join("\n")}\n`;
+// An extract of one SPE outgrows V8's longest string (about 512 MiB): half of
+// the hub's Synthea patients came to 283,938 nodes and 667,659 relationships
+// on 2026-12-24. So the JSON lines are never one string. They are written a
+// line at a time (jsonlLines, gzipJsonl, writeJsonl) and read a line at a
+// time, from a Buffer (parseJsonl), each line its own short string.
+
+/** The lines of an extract, header first, each without its newline. */
+export function* jsonlLines(extract: Extract): Generator<string> {
+  yield JSON.stringify(extract.header);
+  for (const n of extract.nodes) yield JSON.stringify(n);
+  for (const r of extract.rels) yield JSON.stringify(r);
 }
 
-/** The header line alone: a load from a prebuilt store reads nothing else. */
-export function readExtractHeader(text: string): ExtractHeader {
-  const end = text.indexOf("\n");
-  const first = (end === -1 ? text : text.slice(0, end)).trim();
-  if (first === "") throw new Error("empty extract");
+/** About 1 MiB of lines per chunk: a stream does not need one per line. */
+function* jsonlChunks(
+  extract: Extract,
+  chunkBytes = 1 << 20,
+): Generator<Buffer> {
+  let parts: string[] = [];
+  let size = 0;
+  for (const line of jsonlLines(extract)) {
+    parts.push(line, "\n");
+    size += line.length + 1;
+    if (size >= chunkBytes) {
+      yield Buffer.from(parts.join(""), "utf8");
+      parts = [];
+      size = 0;
+    }
+  }
+  if (parts.length > 0) yield Buffer.from(parts.join(""), "utf8");
+}
+
+/** The JSON lines, small extracts only (tests): the string has V8's limit. */
+export function toJsonl(extract: Extract): string {
+  return `${[...jsonlLines(extract)].join("\n")}\n`;
+}
+
+/**
+ * The gzipped JSON lines, what crypto.ts seals. Only the compressed bytes are
+ * ever held whole; the plaintext passes through a chunk at a time.
+ */
+export async function gzipJsonl(extract: Extract): Promise<Buffer> {
+  const out: Buffer[] = [];
+  // Read to the end of gzip's output: its "finish" comes before the last chunk.
+  await pipeline(
+    Readable.from(jsonlChunks(extract)),
+    createGzip(),
+    async (gzipped: AsyncIterable<Buffer>) => {
+      for await (const chunk of gzipped) out.push(chunk);
+    },
+  );
+  return Buffer.concat(out);
+}
+
+/** The JSON lines to a stream (the export command: a file or stdout). */
+export async function writeJsonl(
+  extract: Extract,
+  to: NodeJS.WritableStream,
+): Promise<void> {
+  // stdout stays open after the extract: the process may still log to it.
+  await pipeline(Readable.from(jsonlChunks(extract)), to, {
+    end: to !== process.stdout,
+  });
+}
+
+/** The lines of a JSON lines text or Buffer, blank ones left out. */
+function* lines(input: string | Buffer): Generator<string> {
+  if (typeof input === "string") {
+    for (const line of input.split("\n")) if (line.trim() !== "") yield line;
+    return;
+  }
+  // A newline byte is never part of a multibyte UTF-8 character, so a split
+  // on 0x0a never cuts one in half.
+  let start = 0;
+  while (start < input.length) {
+    let end = input.indexOf(0x0a, start);
+    if (end === -1) end = input.length;
+    const line = input.toString("utf8", start, end);
+    if (line.trim() !== "") yield line;
+    start = end + 1;
+  }
+}
+
+function parseHeader(first: string | undefined): ExtractHeader {
+  if (first === undefined) throw new Error("empty extract");
   const header = JSON.parse(first) as ExtractHeader;
   if (header.k !== "header" || header.format !== EXTRACT_FORMAT) {
     throw new Error(`not an ${EXTRACT_FORMAT} extract`);
@@ -160,17 +236,18 @@ export function readExtractHeader(text: string): ExtractHeader {
   return header;
 }
 
+/** The header line alone: a load from a prebuilt store reads nothing else. */
+export function readExtractHeader(input: string | Buffer): ExtractHeader {
+  return parseHeader(lines(input).next().value as string | undefined);
+}
+
 /** Reads an extract back, and refuses one whose counts do not add up. */
-export function parseJsonl(text: string): Extract {
-  const lines = text.split("\n").filter((l) => l.trim() !== "");
-  if (lines.length === 0) throw new Error("empty extract");
-  const header = JSON.parse(lines[0]) as ExtractHeader;
-  if (header.k !== "header" || header.format !== EXTRACT_FORMAT) {
-    throw new Error(`not an ${EXTRACT_FORMAT} extract`);
-  }
+export function parseJsonl(input: string | Buffer): Extract {
+  const it = lines(input);
+  const header = parseHeader(it.next().value as string | undefined);
   const nodes: ExtractNode[] = [];
   const rels: ExtractRel[] = [];
-  for (const line of lines.slice(1)) {
+  for (const line of it) {
     const rec = JSON.parse(line) as ExtractNode | ExtractRel;
     if (rec.k === "node") {
       ident(rec.primary);
