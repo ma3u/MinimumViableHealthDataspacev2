@@ -647,6 +647,12 @@ components:
         name: { type: string }
         description: { type: string }
         contentType: { type: string }
+        baseUrl:
+          type: string
+          format: uri
+          description: >-
+            Where the data is, http or https. Without a dataAddress it becomes
+            one of type HttpData.
         dataAddress:
           type: object
           properties:
@@ -3231,8 +3237,14 @@ paths:
             schema: { $ref: "#/components/schemas/Asset" }
       responses:
         "201": { description: Asset registered }
-        "400": { description: "participantId, assetId, name required" }
+        "400":
+          description: >-
+            participantId, assetId and name are required, and a baseUrl must
+            be an http or https URL
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          { description: The connector already holds an asset with this id }
+        "502": { description: The connector did not register the asset }
 
   /api/participants:
     get:

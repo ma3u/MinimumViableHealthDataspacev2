@@ -1,0 +1,170 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/**
+ * J1113–J1114: a data holder registers an asset on the share page.
+ *
+ * The page sent no asset id and POST /api/assets answers 400 without one, so
+ * the form failed on every stack with a connector. The static build hid it:
+ * fetchApi answers every mutation there with a 200. The page now makes the id
+ * from the name, shows it, and sends it with the data source as an HttpData
+ * address.
+ *
+ * No route deletes an asset, so J1114 registers nothing where a connector
+ * answers: it submits the name of an asset the connector already holds, once
+ * the page shows that asset's id, and expects the 409. Only where no connector
+ * answers, as in CI, does it send a new name, which nothing can register there.
+ *
+ *   E2E_FORGED_SESSIONS=1 NEXTAUTH_SECRET=... PLAYWRIGHT_BASE_URL=http://localhost:3000 \
+ *     npx playwright test __tests__/e2e/journeys/59-share-register-asset.spec.ts --project=chromium
+ */
+import { test, expect, type Page } from "@playwright/test";
+import { loginAs, skipIfKeycloakDown, T } from "./helpers";
+
+const SOURCE = "http://neo4j-proxy:9090/fhir/Patient";
+
+interface ListedAsset {
+  "@id"?: string;
+  "@type"?: string;
+  name?: string;
+  "edc:name"?: string;
+  properties?: { name?: string };
+}
+
+const nameOf = (a: ListedAsset) =>
+  a.name || a["edc:name"] || a.properties?.name || a["@id"] || "";
+
+/** The seed's ids are their names in lower case, joined by hyphens. */
+const plainSlug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/** Opens Register New and waits for a participant context to be selected. */
+async function openRegisterNew(page: Page): Promise<string> {
+  await page.goto("/data/share?lang=en");
+  await page.getByRole("button", { name: "Register New" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Register Data Asset" }),
+  ).toBeVisible({ timeout: T });
+  // The contexts arrive with the asset list, seconds later on a live stack.
+  const ctx = page.getByLabel("Participant Context");
+  await expect.poll(() => ctx.inputValue(), { timeout: 30_000 }).not.toBe("");
+  return ctx.inputValue();
+}
+
+test.describe("Data holder registers an asset on the share page", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipIfKeycloakDown();
+    await loginAs(page, "clinicuser", "clinicuser");
+  });
+
+  test("J1113 Register New shows the id it will register and none of My Assets", async ({
+    page,
+  }) => {
+    const res = await page.request.get("/api/assets");
+    expect(res.status()).toBe(200);
+    const groups = (await res.json()) as { assets?: ListedAsset[] }[];
+    const names = groups.flatMap((g) => g.assets ?? []).map(nameOf);
+    test.skip(names.length === 0, "no asset on this stack for My Assets");
+
+    // Every clinic is seeded with the same ids. The list was keyed by the id
+    // alone, and React left such cards behind in the Register New box.
+    await page.goto("/data/share?lang=en");
+    await expect(page.getByText(names[0], { exact: true }).first()).toBeVisible(
+      { timeout: 30_000 },
+    );
+    await page.getByRole("button", { name: "Register New" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Register Data Asset" }),
+    ).toBeVisible({ timeout: T });
+    await expect(page.getByText(names[0], { exact: true })).toHaveCount(0);
+
+    await page.getByLabel("Asset Name").fill("Kardiologie Kohorte Köln 2026");
+    const preview = page.getByTestId("asset-id-preview");
+    await expect(preview).toContainText(
+      "Asset ID: kardiologie-kohorte-koln-2026",
+    );
+    await expect(preview).toContainText(
+      "It cannot be changed after registering.",
+    );
+  });
+
+  test("J1114 the form sends the id with its data source and the connector answers for it", async ({
+    page,
+  }) => {
+    const ctx = await openRegisterNew(page);
+    const res = await page.request.get(
+      `/api/assets?participantId=${encodeURIComponent(ctx)}`,
+    );
+    expect(res.status()).toBe(200);
+    const body = (await res.json()) as (ListedAsset & { assets?: unknown })[];
+    // A connector answers with the assets it holds. Without one the route
+    // falls back to its demo groups, each with an assets array.
+    const connector =
+      Array.isArray(body) && !body.some((x) => Array.isArray(x?.assets));
+
+    let name: string;
+    let heldId: string | undefined;
+    if (connector) {
+      const twin = body.find(
+        (a) =>
+          a["@type"] === "Asset" &&
+          typeof a["@id"] === "string" &&
+          plainSlug(nameOf(a)) === a["@id"],
+      );
+      test.skip(
+        !twin,
+        "the connector holds no asset whose id is made from its name; a new " +
+          "name would register an asset, and no route deletes one",
+      );
+      name = nameOf(twin!);
+      heldId = twin!["@id"];
+    } else {
+      name = `Kardiologie Kohorte Köln ${Date.now()}`;
+    }
+
+    await page.getByLabel("Asset Name").fill(name);
+    const shown = page.getByTestId("asset-id-preview").locator("code");
+    await expect(shown).not.toBeEmpty();
+    const id = ((await shown.textContent()) ?? "").trim();
+    // Where a connector answers, submit only an id it already holds.
+    if (heldId) expect(id).toBe(heldId);
+    await page.getByLabel("Data Source URL").fill(SOURCE);
+
+    const [request] = await Promise.all([
+      page.waitForRequest(
+        (r) =>
+          r.method() === "POST" && new URL(r.url()).pathname === "/api/assets",
+      ),
+      page.getByRole("button", { name: "Register Asset" }).click(),
+    ]);
+    expect(request.postDataJSON()).toMatchObject({
+      participantId: ctx,
+      assetId: id,
+      name,
+      baseUrl: SOURCE,
+    });
+    const response = await request.response();
+    if (heldId) {
+      expect(response?.status()).toBe(409);
+      await expect(
+        page.getByText(`An asset with the id "${id}" already exists`),
+      ).toBeVisible({ timeout: T });
+    } else {
+      // No connector: the route reached for one and says so, not the 400.
+      expect(response?.status()).toBe(502);
+      await expect(page.getByText("Error: Failed to create asset")).toBeVisible(
+        { timeout: T },
+      );
+    }
+  });
+});

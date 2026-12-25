@@ -244,5 +244,7 @@
   "Reference example: {passed}/{tested} pass, not counted": "Referentievoorbeeld: {passed}/{tested} geslaagd, niet meegeteld",
   "A fictional reference example, validated but never counted in coverage": "Een fictief referentievoorbeeld, gevalideerd maar nooit meegeteld in de dekking",
   "From the optional openEHR overlay, validated but never counted in coverage": "Uit de optionele openEHR-overlay, gevalideerd maar nooit meegeteld in de dekking",
-  "not counted": "niet meegeteld"
+  "not counted": "niet meegeteld",
+  "Asset ID: <code>{id}</code>": "Asset-ID: <code>{id}</code>",
+  "Made from the name. It cannot be changed after registering.": "Afgeleid van de naam en na registratie niet meer te wijzigen."
 }
