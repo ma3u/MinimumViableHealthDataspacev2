@@ -235,6 +235,22 @@ patient route tests do this), or override it per test as the no-session block in
 `ui/__tests__/unit/api/patient-route.test.ts` does. The API collection's
 `09 Access control` folder is the check that runs against a real server.
 
+### An id goes into a connector path only when it is plain
+
+The hub calls the management API and IdentityHub with its own service token,
+which reaches every participant context. A handler that puts a caller's
+`participantId`, `[id]` or `policyId` into such a path calls
+`refuseNonPlainIds({ participantId, id })` from `@/lib/edc/path-id` first:
+400 `{ error }` unless each is one segment of `[A-Za-z0-9._:@~-]`, not `.` or
+`..`. `fetch` reads `../`, `?` and `#` in a path as URL syntax, and
+`encodeURIComponent` leaves `.` and `..` alone (`docs/gotchas.md`,
+2026-12-22). An id read from the graph is checked the same way
+(`POST /api/credentials/actions`). `ui/__tests__/unit/api/connector-path-ids.test.ts`
+reads the routes with the TypeScript compiler and fails on a handler that
+puts a value into such a path, itself or through a helper, without a check
+before it; values the server chose are listed there by handler and variable,
+with the reason. The check keeps each request on its route's endpoint.
+
 ## Data Models
 
 ### FHIR R4 node (Neo4j)

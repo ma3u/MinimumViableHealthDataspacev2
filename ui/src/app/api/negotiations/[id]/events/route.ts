@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { edcClient } from "@/lib/edc";
 import { isEdcNotFound } from "@/lib/edc/client";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import { NEO4J_PROXY_URL } from "@/lib/proxy";
 
 export const dynamic = "force-dynamic";
@@ -63,6 +64,9 @@ export async function GET(
       { status: 400 },
     );
   }
+  // encodeURIComponent below leaves `.` and `..` as they are: check first.
+  const refused = refuseNonPlainIds({ participantId, id });
+  if (refused) return refused;
 
   let negotiation: unknown;
   try {

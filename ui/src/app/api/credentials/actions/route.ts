@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
 import { edcClient } from "@/lib/edc";
+import { isPlainId } from "@/lib/edc/path-id";
 import {
   auditRole,
   auditUnavailableResponse,
@@ -169,8 +170,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (act === "renew") {
     // The holder asks the issuer again, as provisioning does (DCP): the
     // issuer delivers to the holder's IdentityHub asynchronously.
-    const context = holderContext(subjectDid ?? "");
     try {
+      // The context goes into an IdentityHub path the hub's service token
+      // opens. It comes from the graph, not the caller, and is checked all
+      // the same; a malformed DID fails here rather than as a 500.
+      const context = holderContext(subjectDid ?? "");
+      if (!isPlainId(context)) {
+        throw new Error(
+          "the credential's subject DID names no plain participant context",
+        );
+      }
       const defs = await edcClient.issuer<
         { id?: string; credentialType?: string; format?: string }[]
       >(

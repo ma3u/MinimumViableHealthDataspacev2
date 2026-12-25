@@ -47,6 +47,44 @@ before a single write, and `spe-ingest` had 1 GB. Both now have 4 GB and
 Consumption job gets; a workspace group is 2 vCPU and 8 GB. The next step, when
 the hub grows again, is an export and an ingest that stream, not more memory.
 
+## 2026-12-22: a participantId in a management path steered the hub's service token
+
+The routes that read a participant's transfers, negotiations, assets and
+policies built the management path as `/v5/participants/${participantId}/...`
+from the caller's query or body, and `ui/src/lib/edc/client.ts` sends
+`${baseUrl}${path}` with the hub's own service token, whose `role: admin`
+claim reaches every participant context. `fetch` parses that string as a URL:
+`../` climbs out of the participant's path, `?` and `#` end it, and `/` adds
+segments. On the compose stack a PATIENT session, forged as the Bruno runner
+forges one, read through `GET /api/transfers/[id]` and
+`GET /api/negotiations/[id]`, which return the connector's answer as it is:
+
+- `participantId=<context>%23`: the participant context, not a transfer.
+- `participantId=..%2Fparticipants%23`: every participant context.
+- the `[id]` segment `..%2Fconfig`: the context's config (STS client id,
+  token URL, the alias of its secret). Next.js hands the segment over
+  decoded, `%2F` included.
+- through `GET /api/transfers`, `participantId=<context>%2Fcontractnegotiations%2Frequest%3F`:
+  the context's negotiations as rows of the transfer list.
+
+`encodeURIComponent`, which two routes used, does not help: it leaves `.` and
+`..` as they are, and `fetch` reads `%2e%2e` as `..` too. The base URL's host
+and port cannot be steered, so the reach was the management API; writes were
+not tried.
+
+Every route now checks each id the caller names with `refuseNonPlainIds()`
+(`ui/src/lib/edc/path-id.ts`) before it calls a connector: 400 `{ error }`
+unless the id is a string and one segment of `[A-Za-z0-9._:@~-]`, and not
+`.` or `..`. `POST /api/credentials/actions` checks the holder context it
+takes from a credential in the graph the same way.
+`ui/__tests__/unit/api/connector-path-ids.test.ts` reads every route with
+the TypeScript compiler and fails on a handler that puts a value into a
+connector path, itself or through a helper, without checking it first, and
+`bruno/MVHDv2/09 Access control/49` and `/50` assert the 400 against a
+running hub.
+
+The check keeps each request inside the endpoint its route names.
+
 ## 2026-12-21: kafka-clients 4.4.0 cannot push to Azure Event Hubs
 
 Moving the push data plane to 1.0.0 on Azure, `23-dataplane.sh check-streaming`
