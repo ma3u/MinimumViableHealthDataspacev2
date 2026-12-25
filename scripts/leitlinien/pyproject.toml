@@ -18,4 +18,7 @@ dev = [
 # soupsieve below 4.0 carries CVE-2026-126190 (HIGH, found by Trivy on
 # 2026-11-23). It comes in through beautifulsoup4 (docling). soupsieve 4
 # needs Python 3.11.5 or later, hence the requires-python floor above.
-constraint-dependencies = ["soupsieve>=4.0.1"]
+# transformers below 5.25.0 carries GHSA-p9cj-vqc4-6qf6 (HIGH, Dependabot
+# alert 201, 2026-12-22). It comes in through docling-ibm-models and
+# docling-core; 5.25 needs huggingface-hub 2, which docling 2.159 accepts.
+constraint-dependencies = ["soupsieve>=4.0.1", "transformers>=5.25.0"]
