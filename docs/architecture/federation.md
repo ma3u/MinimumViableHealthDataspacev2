@@ -157,8 +157,9 @@ unlocked is explained in
 | Azure (ADR-069, phase 21)   | ACI confidential group `mvhd-spe-1`, Bolt with TLS    | ACI confidential group `mvhd-spe-2`, Bolt with TLS |
 | GitHub Pages                | fixtures                                              | none                                               |
 
-Each workspace holds its own half of the hub's synthetic patients (SPE-1 the
-first half, SPE-2 the second, ordered by their ids), with their FHIR
+Each workspace holds about half of the hub's synthetic patients (a hash of the
+patient's id says which workspace,
+[ADR-125](../ADRs/ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md)), with their FHIR
 records, OMOP rows and codes, the schema and its HealthDCAT-AP registration.
 It never holds a record the Klarbefund app or a PID created or connected to.
 `services/spe-loader` makes the extract from the hub graph, seals it with

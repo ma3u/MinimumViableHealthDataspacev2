@@ -3,6 +3,24 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-25: ACI cannot change a container group's memory, and deleting one drops its roles
+
+The rollout with more memory for `spe-ingest` (1 to 4 GB, the group 5 to 8 GB)
+stopped at `--workspaces`: `InvalidContainerGroupUpdate`. Azure Container
+Instances updates images and environment in place, not CPU or memory; the group
+has to be deleted and made again. The data is no loss, since the store is in
+memory and is loaded from the sealed extract at every start. The role
+assignments are: `id-mvhd-offhours` and `mvhd-ui` each had one on the group
+itself, and they went with it, so the hub could not have started the workspaces
+nor the off-hours job stopped them. Run `18-offhours-jobs.sh` after
+`--workspaces`, it grants both again; the order is in
+[the runbook](knowledge/runbooks/spe-attestation-azure.md#phase-21-in-order).
+
+The same rollout showed 210 patients with 283,938 nodes on SPE-1 and 211
+patients with 5,160 on SPE-2: halves of a list sorted by id put Synthea's UUIDs
+on one side and the generator's `patient-<n>` on the other
+([ADR-125](ADRs/ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md)).
+
 ## 2026-12-24: an SPE extract outgrew V8's longest string
 
 The next try of the same rollout, with 4 GB, failed one line later:

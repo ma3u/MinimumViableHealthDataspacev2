@@ -108,7 +108,7 @@ idempotent and can run again.
 | #   | Command                                                          | What it does                                                                                                                                                                                                            |
 | --- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | `--trustee`                                                      | identity, shares, images (the KBS imported by digest; kbs-client with the plain-report patch, tag `v0.22.0-<commit>`), `mvhd-trustee`, its admin job, the attestation policy. Deny-all until a permit is bound.         |
-| 2   | `--extracts` (`--rekey` on a re-run)                             | exports each SPE's patients of its permit (ADR-121; 423 eligible on 2026-12-23: 211, 212), seals it, puts the key into Trustee, bakes the ciphertext into `mvhd-spe-loader-spe<n>`.                                     |
+| 2   | `--extracts` (`--rekey` on a re-run)                             | exports each SPE's patients of its permit (ADR-121, ADR-125; 421 eligible on 2026-12-25: 210, 211 by the old split in halves), seals it, puts the key into Trustee, bakes the ciphertext into `mvhd-spe-loader-spe<n>`. |
 | 3   | `--tls-keys` (`--rekey-tls` for new keys)                        | the admin job makes each workspace's Bolt key and puts it into Trustee as `default/spe-<n>/tls-key`; only a signing request leaves it (share `spe-extracts`). The CA here signs it into `tls-<n>/public.crt` (ADR-105). |
 | 3a  | `--coordinator-cert <request.csr>`                               | the CA here signs the coordinator's client certificate for the gateways into `coordinator/client.crt` (CN `mvhd federation coordinator`, clientAuth only). No Azure call; the key stays where the request was made.     |
 | 4   | `--policy`                                                       | Neo4j passwords (written to Key Vault without a trailing newline), `az confcom acipolicygen` per group; prints each policy hash, records it on the permit, binds it in Trustee.                                         |
@@ -125,6 +125,24 @@ SPE-1 `sha256:0549ab01…bcb024`, SPE-2 `sha256:a7fc94f3…c914ca`. A new image,
 extract or template changes them: run `--tls-keys --policy --workspaces`
 after `--extracts`, and the permit records the new hash. `--tls-keys` keeps
 keys Trustee already holds.
+
+**When the CPU or memory of a container changes** (`InvalidContainerGroupUpdate`
+on `--workspaces`): ACI cannot change it on an existing group, so the group has
+to be deleted first. No data is lost: the store is in memory and is loaded from
+the sealed extract at every start. The role assignments made on the group are
+deleted with it: `id-mvhd-offhours` stops it at night, the identity of
+`mvhd-ui` starts it when it is needed (ADR-072). `18-offhours-jobs.sh` grants
+both again. Do all of it right after a fresh `az login`: conditional access ends
+the session after about four hours, and a deleted group cannot be made again
+without one.
+
+```bash
+az container delete -n mvhd-spe-1 -g rg-mvhd-dev --yes
+az container delete -n mvhd-spe-2 -g rg-mvhd-dev --yes
+scripts/azure/21-aci-confidential-spe.sh --workspaces
+scripts/azure/18-offhours-jobs.sh                      # the roles on the new groups
+scripts/azure/21-aci-confidential-spe.sh --check
+```
 
 **Rollout of ADR-105 (once).** The private key left the secret volume:
 [ADR-105](../../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md).
@@ -394,10 +412,10 @@ az container show  -n mvhd-spe-1 -g rg-mvhd-dev --query instanceView.state -o ts
 - A stopped group bills nothing and keeps no row-level data (the store is in
   memory). A start runs `spe-unlock` again, so it re-attests and reloads from
   the sealed extract; this is what you want after pinning, too.
-- **Costs:** each group requests 2 vCPU and 5 GB (Neo4j 1.5/4, `spe-ingest`
-  0.5/1); at EUR 0.051 per vCPU-hour and EUR 0.0056 per GB-hour (westeurope,
-  read 2026-10-31, `ui/src/lib/azure-pricing.ts`) that is about EUR 0.13 an hour
-  per group, EUR 0.26 for both, about EUR 37 a month if they ran all office
+- **Costs:** each group requests 2 vCPU and 8 GB (Neo4j 1.5/4, `spe-ingest`
+  0.5/4 since 2026-12-25); at EUR 0.051 per vCPU-hour and EUR 0.0056 per GB-hour
+  (westeurope, read 2026-10-31, `ui/src/lib/azure-pricing.ts`) that is about
+  EUR 0.15 an hour per group, EUR 0.29 for both, about EUR 42 a month if they ran all office
   hours; since ADR-072 they run only while someone uses them. The
   2026-11-01 overnight run (about 9 hours, both groups) cost roughly EUR 2.40.
   `mvhd-trustee` is a small ACA app and stops with the others.
