@@ -244,5 +244,7 @@
   "Reference example: {passed}/{tested} pass, not counted": "Exemple de référence : {passed}/{tested} réussis, non comptés",
   "A fictional reference example, validated but never counted in coverage": "Un exemple de référence fictif, validé mais jamais compté dans la couverture",
   "From the optional openEHR overlay, validated but never counted in coverage": "Issu de l'overlay openEHR optionnel, validé mais jamais compté dans la couverture",
-  "not counted": "non compté"
+  "not counted": "non compté",
+  "Asset ID: <code>{id}</code>": "ID de l’actif : <code>{id}</code>",
+  "Made from the name. It cannot be changed after registering.": "Formé à partir du nom, non modifiable après l’enregistrement."
 }

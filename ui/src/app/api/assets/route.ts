@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { edcClient, EDC_CONTEXT } from "@/lib/edc";
+import { EdcApiError } from "@/lib/edc/client";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import { promises as fs } from "fs";
@@ -61,11 +62,33 @@ async function loadMockAssets(): Promise<ParticipantAssets[]> {
 }
 
 /**
+ * The data address of an asset registered by its web address: EDC's HttpData,
+ * the type every seeded asset has (jad/seed-data-assets.sh). The share page
+ * sends the address as `baseUrl`, which this route used to ignore, so an asset
+ * registered from the form would have pointed at the proxy's root. Only http
+ * and https: a data address is what a data plane fetches on the holder's
+ * behalf. Returns null for anything else.
+ */
+function httpDataAddress(baseUrl: string) {
+  let url: URL;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  return { "@type": "DataAddress", type: "HttpData", baseUrl };
+}
+
+/**
  * GET /api/assets — List data assets for a participant context.
  * Query param: ?participantId=<ctx_id>
  *
  * POST /api/assets — Create a new data asset.
- * Body: { participantId, assetId, name, description, contentType, dataAddress }
+ * Body: { participantId, assetId, name, description, contentType, baseUrl }
+ * or, in place of `baseUrl`, a whole `dataAddress`. The caller names the
+ * asset: a body without `assetId` is a 400 (the share page makes it from the
+ * name, lib/asset-id.ts). An id the connector already holds is a 409.
  */
 
 export async function GET(req: NextRequest) {
@@ -162,43 +185,61 @@ export async function POST(req: NextRequest) {
   const auth = await requireAuth();
   if (isAuthError(auth)) return auth;
 
+  let body;
   try {
-    const body = await req.json();
-    const {
-      participantId,
-      assetId,
-      name,
-      description,
-      contentType,
-      dataAddress,
-    } = body;
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const {
+    participantId,
+    assetId,
+    name,
+    description,
+    contentType,
+    baseUrl,
+    dataAddress,
+  } = body ?? {};
 
-    if (!participantId || !assetId || !name) {
+  if (!participantId || !assetId || !name) {
+    return NextResponse.json(
+      { error: "participantId, assetId, and name are required" },
+      { status: 400 },
+    );
+  }
+  const refused = refuseNonPlainIds({ participantId });
+  if (refused) return refused;
+
+  // A whole dataAddress wins; a baseUrl is the form's shorthand for one.
+  let address = dataAddress;
+  if (!address && typeof baseUrl === "string" && baseUrl.trim()) {
+    address = httpDataAddress(baseUrl.trim());
+    if (!address) {
       return NextResponse.json(
-        { error: "participantId, assetId, and name are required" },
+        { error: "baseUrl must be an http or https URL" },
         { status: 400 },
       );
     }
-    const refused = refuseNonPlainIds({ participantId });
-    if (refused) return refused;
+  }
 
-    const assetPayload = {
-      "@context": [EDC_CONTEXT],
-      "@type": "Asset",
-      "@id": assetId,
-      properties: {
-        name,
-        description: description || "",
-        contenttype: contentType || "application/json",
-        version: "1.0.0",
-      },
-      dataAddress: dataAddress || {
-        "@type": "DataAddress",
-        type: "HttpData",
-        baseUrl: "http://neo4j-proxy:9090",
-      },
-    };
+  const assetPayload = {
+    "@context": [EDC_CONTEXT],
+    "@type": "Asset",
+    "@id": assetId,
+    properties: {
+      name,
+      description: description || "",
+      contenttype: contentType || "application/json",
+      version: "1.0.0",
+    },
+    dataAddress: address || {
+      "@type": "DataAddress",
+      type: "HttpData",
+      baseUrl: "http://neo4j-proxy:9090",
+    },
+  };
 
+  try {
     const result = await edcClient.management(
       `/v5/participants/${participantId}/assets`,
       "POST",
@@ -207,6 +248,14 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
+    // A name the holder registered before makes the same id again: say so,
+    // rather than report the connector as unreachable.
+    if (err instanceof EdcApiError && err.status === 409) {
+      return NextResponse.json(
+        { error: `An asset with the id "${assetId}" already exists` },
+        { status: 409 },
+      );
+    }
     console.error("Failed to create asset:", err);
     return NextResponse.json(
       { error: "Failed to create asset" },

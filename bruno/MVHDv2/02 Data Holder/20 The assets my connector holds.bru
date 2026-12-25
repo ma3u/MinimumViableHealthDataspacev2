@@ -1,0 +1,35 @@
+meta {
+  name: 20 The assets my connector holds
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/assets?participantId={{uiParticipantId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  // Only what my connector holds. The list in 06 also carries the demo
+  // assets, merged in for the discover page with the same fields: a demo id
+  // would not answer 409 in 21, it would be registered.
+  test("captures an asset id my connector holds", function () {
+    const held = res
+      .getBody()
+      .find((a) => a && a["@type"] === "Asset" && typeof a["@id"] === "string");
+    if (held) bru.setVar("heldAssetId", held["@id"]);
+  });
+  test("the answer is not empty", function () {
+    expect(res.getBody()).to.not.be.empty;
+  });
+}

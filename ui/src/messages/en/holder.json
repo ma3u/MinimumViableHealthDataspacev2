@@ -244,5 +244,7 @@
   "Reference example: {passed}/{tested} pass, not counted": "Reference example: {passed}/{tested} pass, not counted",
   "A fictional reference example, validated but never counted in coverage": "A fictional reference example, validated but never counted in coverage",
   "From the optional openEHR overlay, validated but never counted in coverage": "From the optional openEHR overlay, validated but never counted in coverage",
-  "not counted": "not counted"
+  "not counted": "not counted",
+  "Asset ID: <code>{id}</code>": "Asset ID: <code>{id}</code>",
+  "Made from the name. It cannot be changed after registering.": "Made from the name. It cannot be changed after registering."
 }

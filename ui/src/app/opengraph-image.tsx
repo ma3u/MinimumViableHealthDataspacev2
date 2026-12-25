@@ -16,7 +16,7 @@ export const runtime = "edge";
 // pre-render at build time and never revalidate.
 export const dynamic = "force-static";
 export const alt =
-  "European Health Data Space demo — DSP 2025-1, FHIR R4, OMOP CDM, HealthDCAT-AP";
+  "European Health Data Space demo: DSP 2025-1, FHIR R4, OMOP CDM, HealthDCAT-AP";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

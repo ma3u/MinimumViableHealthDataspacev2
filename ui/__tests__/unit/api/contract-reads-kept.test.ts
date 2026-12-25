@@ -11,7 +11,7 @@
 /**
  * The transfer list and the catalogue request are kept for a short while
  * (lib/edc/kept-reads.ts), so the control plane's CPU goes to negotiations
- * (#1451, docs/developer/edc-1-0-under-load.md, "What follows"):
+ * (#1451, docs/loadtest/2026-12-edc-1-0-measurements.md, "What follows"):
  *
  * - GET /api/transfers keeps the control plane's page for a few seconds per
  *   participant and page; a transfer started for the participant drops it,

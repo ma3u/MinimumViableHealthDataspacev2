@@ -28,7 +28,8 @@ import {
 } from "lucide-react";
 import PageIntro from "@/components/PageIntro";
 import FhirResourceViewer from "@/components/FhirResourceViewer";
-import { useT } from "@/lib/i18n/translate";
+import { T, useT } from "@/lib/i18n/translate";
+import { assetIdFromName } from "@/lib/asset-id";
 
 interface ParticipantCtx {
   "@id": string;
@@ -401,10 +402,46 @@ function AssetDetailPanel({ asset }: { asset: Asset }) {
   );
 }
 
-type CreateResult = { ok: true } | { ok: false; detail: string };
+type CreateResult = { ok: true; id: string } | { ok: false; detail: string };
 
 const assetLabel = (a: Asset) =>
   String(a.name || a["edc:name"] || a.properties?.name || a["@id"]);
+
+/** An asset and its list key, which names the holder too. */
+interface HeldAsset {
+  key: string;
+  asset: Asset;
+}
+
+/** One participant context's assets, as /api/assets lists them. */
+interface AssetGroup {
+  participantId?: string;
+  assets?: Asset[];
+}
+
+/**
+ * Every participant's assets, flattened. /api/assets answers a list of
+ * { participantId, identity, assets[] }, or { participants: [...] }.
+ * Every clinic is seeded with the same ids (fhir-patient-search), so a list
+ * keyed by the id alone left cards behind in the Register New box and
+ * opened two panels for one click.
+ */
+async function loadAssets(): Promise<HeldAsset[]> {
+  const res = await fetchApi("/api/assets");
+  const data = res.ok ? await res.json() : [];
+  const groups: AssetGroup[] = Array.isArray(data)
+    ? data
+    : data.participants || [];
+  const all: HeldAsset[] = [];
+  groups.forEach((p, g) => {
+    if (!Array.isArray(p.assets)) return;
+    p.assets.forEach((asset, i) => {
+      const holder = p.participantId ?? `holder-${g}`;
+      all.push({ key: `${holder}/${asset["@id"] ?? i}`, asset });
+    });
+  });
+  return all;
+}
 
 export default function DataSharePage() {
   const t = useT("holder");
@@ -412,7 +449,7 @@ export default function DataSharePage() {
   const th = useT("home");
   const [tab, setTab] = useState<Tab>("existing");
   const [participants, setParticipants] = useState<ParticipantCtx[]>([]);
-  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assets, setAssets] = useState<HeldAsset[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -424,30 +461,21 @@ export default function DataSharePage() {
   const [baseUrl, setBaseUrl] = useState("");
   const [creating, setCreating] = useState(false);
   const [createResult, setCreateResult] = useState<CreateResult | null>(null);
+  // The id the asset will have; the connector keeps it for good.
+  const assetId = assetIdFromName(assetName);
 
   useEffect(() => {
     Promise.all([
       fetchApi("/api/participants").then((r) => (r.ok ? r.json() : [])),
-      fetchApi("/api/assets").then((r) => (r.ok ? r.json() : [])),
+      loadAssets(),
     ])
-      .then(([ctx, assetData]) => {
+      .then(([ctx, allAssets]) => {
         // /api/participants returns flat array or { participants: [...] }
         const list: ParticipantCtx[] = Array.isArray(ctx)
           ? ctx
           : ctx.participants || [];
         setParticipants(list);
         if (list.length > 0) setSelectedCtx(list[0]["@id"]);
-
-        // /api/assets returns flat array of {participantId, identity, assets[]} or { participants: [...] }
-        const groups = Array.isArray(assetData)
-          ? assetData
-          : assetData.participants || [];
-        const allAssets: Asset[] = [];
-        for (const p of groups) {
-          if (Array.isArray(p.assets)) {
-            allAssets.push(...p.assets);
-          }
-        }
         setAssets(allAssets);
         setLoading(false);
       })
@@ -465,24 +493,28 @@ export default function DataSharePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           participantId: selectedCtx,
-          name: assetName,
+          assetId,
+          name: assetName.trim(),
           description: assetDesc,
           contentType,
-          baseUrl,
+          baseUrl: baseUrl.trim() || undefined,
         }),
       });
 
       if (res.ok) {
-        setCreateResult({ ok: true });
+        setCreateResult({ ok: true, id: assetId });
         setAssetName("");
         setAssetDesc("");
         setBaseUrl("");
-        // Refresh asset list
-        const updated = await fetchApi(
-          `/api/assets?participantId=${selectedCtx}`,
-        );
-        const data = await updated.json();
-        setAssets(Array.isArray(data.assets) ? data.assets : []);
+        // The same list the page opened with, so My Assets shows the new
+        // one. It used to read `assets` off the one-participant answer,
+        // which is a plain array, and emptied the list instead. A refresh
+        // that fails leaves the list as it was: the asset is registered.
+        try {
+          setAssets(await loadAssets());
+        } catch {
+          /* keep the list */
+        }
       } else {
         const err = await res.json();
         // The API's error stays as it is; only the fallback is ours.
@@ -556,12 +588,11 @@ export default function DataSharePage() {
             </div>
           ) : (
             <div className="grid gap-3">
-              {assets.map((a) => {
-                const id = a["@id"] || String(Math.random());
-                const isOpen = expanded === id;
+              {assets.map(({ key, asset: a }) => {
+                const isOpen = expanded === key;
                 return (
                   <div
-                    key={id}
+                    key={key}
                     className={`border rounded-xl transition-colors ${
                       isOpen
                         ? "border-layer2 bg-(--surface)/60"
@@ -571,7 +602,7 @@ export default function DataSharePage() {
                     <button
                       className="w-full text-left p-4"
                       aria-expanded={isOpen}
-                      onClick={() => setExpanded(isOpen ? null : id)}
+                      onClick={() => setExpanded(isOpen ? null : key)}
                     >
                       <div className="flex items-center justify-between">
                         <div>
@@ -644,11 +675,14 @@ export default function DataSharePage() {
                 }`}
               >
                 {createResult.ok ? (
-                  <CheckCircle2 size={14} className="inline mr-1" />
-                ) : null}
-                {createResult.ok
-                  ? t("Asset created successfully!")
-                  : t("Error: {detail}", { detail: createResult.detail })}
+                  <>
+                    <CheckCircle2 size={14} className="inline mr-1" />
+                    {t("Asset created successfully!")}{" "}
+                    <code className="font-mono">{createResult.id}</code>
+                  </>
+                ) : (
+                  t("Error: {detail}", { detail: createResult.detail })
+                )}
               </div>
             )}
 
@@ -689,6 +723,23 @@ export default function DataSharePage() {
                     })}
                     className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm outline-hidden focus:border-layer2"
                   />
+                  {assetId && (
+                    <p
+                      data-testid="asset-id-preview"
+                      className="mt-1 text-xs text-(--text-secondary)"
+                    >
+                      <T
+                        area="holder"
+                        tags={{ code: <code className="font-mono" /> }}
+                        vars={{ id: assetId }}
+                      >
+                        {"Asset ID: <code>{id}</code>"}
+                      </T>{" "}
+                      {t(
+                        "Made from the name. It cannot be changed after registering.",
+                      )}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs text-(--text-secondary) mb-1 block">
@@ -739,7 +790,9 @@ export default function DataSharePage() {
 
               <button
                 type="submit"
-                disabled={creating}
+                // The contexts can arrive seconds after the form opens; a
+                // submit before that sends no participantId and gets a 400.
+                disabled={creating || !selectedCtx}
                 className="flex items-center gap-2 px-5 py-2.5 bg-(--accent) text-white dark:text-gray-900 rounded-lg text-sm font-medium hover:bg-(--accent-hover) disabled:opacity-50"
               >
                 {creating ? (

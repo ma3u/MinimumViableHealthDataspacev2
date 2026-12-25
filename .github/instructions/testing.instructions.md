@@ -107,7 +107,7 @@ Configured in `.pre-commit-config.yaml`. Install once:
 | hadolint-docker                                                        | Dockerfile lint                                  |
 | prettier                                                               | Format MD, YAML, JSON, TS, TSX                   |
 | tsc-ui                                                                 | `npx tsc --noEmit --project tsconfig.build.json` |
-| eslint-ui                                                              | `npx next lint --max-warnings 55`                |
+| eslint-ui                                                              | `npx eslint src --max-warnings 55`               |
 | check-broken-links-md                                                  | lychee or markdown-link-check, offline           |
 | check-no-screenshot-imports                                            | Doc pages must not reference screenshot images   |
 

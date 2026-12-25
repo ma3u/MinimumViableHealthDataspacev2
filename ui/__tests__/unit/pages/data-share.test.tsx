@@ -159,7 +159,16 @@ function setupDefaultMocks(overrides?: {
       );
     }
     if (url === "/api/assets" && options?.method === "POST") {
-      return mockResponse({ "@id": "asset-new", state: "CREATED" });
+      // As POST /api/assets answers: no id, no asset. This mock used to
+      // accept any body, so the page's missing assetId went unnoticed.
+      const body = JSON.parse(String(options.body));
+      if (!body.participantId || !body.assetId || !body.name) {
+        return mockResponse(
+          { error: "participantId, assetId, and name are required" },
+          false,
+        );
+      }
+      return mockResponse({ "@id": body.assetId });
     }
     if (url.startsWith("/api/assets")) {
       return mockResponse(
@@ -469,6 +478,56 @@ describe("DataSharePage", () => {
     expect(screen.getByText("Register Asset")).toBeInTheDocument();
   });
 
+  /* Every clinic is seeded with the same asset ids (fhir-patient-search),
+     and the list was keyed by the id alone. React could not tell the cards
+     apart: they stayed inside the Register New box, and opening one opened
+     its twin. */
+  const TWO_HOLDERS_ONE_ID = [
+    ASSETS_RESPONSE[0],
+    {
+      participantId: "ctx-lmc",
+      identity: "did:web:lmc.nl:clinic",
+      assets: [ASSETS_RESPONSE[0].assets[0]],
+    },
+  ];
+
+  it("leaves no asset card in the form when two holders share an id", async () => {
+    setupDefaultMocks({ assets: TWO_HOLDERS_ONE_ID });
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText("FHIR Patient Bundle")).toHaveLength(2);
+    });
+    await user.click(screen.getByText("Register New"));
+
+    await waitFor(() => {
+      expect(screen.getByText("Register Data Asset")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("FHIR Patient Bundle")).not.toBeInTheDocument();
+    expect(screen.queryByText("OMOP Cohort Data")).not.toBeInTheDocument();
+  });
+
+  it("opens only the card clicked when two holders share an id", async () => {
+    setupDefaultMocks({ assets: TWO_HOLDERS_ONE_ID });
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText("FHIR Patient Bundle")).toHaveLength(2);
+    });
+    await user.click(screen.getAllByText("FHIR Patient Bundle")[1]);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Asset Details: FHIR Patient Bundle/),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getAllByText(/Asset Details: FHIR Patient Bundle/),
+    ).toHaveLength(1);
+  });
+
   it("shows content type dropdown with FHIR, JSON, CSV, NDJSON options", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();
@@ -542,10 +601,81 @@ describe("DataSharePage", () => {
     );
     expect(postCall).toBeDefined();
     const body = JSON.parse((postCall![1] as RequestInit).body as string);
+    expect(body.assetId).toBe("test-cohort-asset");
     expect(body.name).toBe("test-cohort-asset");
     expect(body.description).toBe("Test description for cohort");
     expect(body.baseUrl).toBe("https://example.com/fhir/Patient");
     expect(body.participantId).toBe("ctx-alpha");
+  });
+
+  it("shows the id it will register, made from the name, and sends it", async () => {
+    setupDefaultMocks();
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Register New")).toBeInTheDocument();
+    });
+    await user.click(screen.getByText("Register New"));
+    const nameInput = await screen.findByLabelText("Asset Name");
+
+    // No name, no id to show.
+    expect(screen.queryByTestId("asset-id-preview")).not.toBeInTheDocument();
+
+    await user.type(nameInput, "Kardiologie Kohorte Köln 2026");
+    expect(screen.getByTestId("asset-id-preview")).toHaveTextContent(
+      "Asset ID: kardiologie-kohorte-koln-2026",
+    );
+    expect(screen.getByTestId("asset-id-preview")).toHaveTextContent(
+      "It cannot be changed after registering.",
+    );
+
+    await user.click(screen.getByText("Register Asset"));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Asset created successfully!"),
+      ).toBeInTheDocument();
+    });
+    // The success line names what was registered.
+    expect(
+      screen.getByText("kardiologie-kohorte-koln-2026"),
+    ).toBeInTheDocument();
+    const postCall = mockFetchApi.mock.calls.find(
+      (c: unknown[]) =>
+        c[0] === "/api/assets" && (c[1] as RequestInit)?.method === "POST",
+    );
+    const body = JSON.parse((postCall![1] as RequestInit).body as string);
+    expect(body.assetId).toBe("kardiologie-kohorte-koln-2026");
+    expect(body.name).toBe("Kardiologie Kohorte Köln 2026");
+    // No URL typed: the route keeps its default data address.
+    expect(body).not.toHaveProperty("baseUrl");
+  });
+
+  it("keeps every participant's assets listed after registering one", async () => {
+    setupDefaultMocks();
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("FHIR Patient Bundle")).toBeInTheDocument();
+    });
+    await user.click(screen.getByText("Register New"));
+    await user.type(await screen.findByLabelText("Asset Name"), "New cohort");
+    await user.click(screen.getByText("Register Asset"));
+    await waitFor(() => {
+      expect(
+        screen.getByText("Asset created successfully!"),
+      ).toBeInTheDocument();
+    });
+
+    // The refresh read `assets` off a plain array and emptied the list.
+    await user.click(screen.getByText("My Assets"));
+    expect(screen.getByText("FHIR Patient Bundle")).toBeInTheDocument();
+    expect(screen.getByText("OMOP Cohort Data")).toBeInTheDocument();
+    expect(
+      screen.queryByText("No data assets registered yet"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows error message when asset creation fails", async () => {
@@ -663,6 +793,24 @@ describe("DataSharePage", () => {
     await waitFor(() => {
       expect(screen.queryByText(/Loading assets/)).not.toBeInTheDocument();
     });
+  });
+
+  it("keeps Register Asset disabled while there is no participant context", async () => {
+    // On a live stack the contexts arrive seconds after the form opens; a
+    // submit before that sent no participantId and got the 400 back.
+    setupDefaultMocks({ participants: [] });
+    const user = userEvent.setup();
+    render(<SharePage />);
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading assets/)).not.toBeInTheDocument();
+    });
+
+    await user.click(screen.getByText("Register New"));
+    await user.type(screen.getByLabelText("Asset Name"), "Kardiologie");
+
+    expect(
+      screen.getByRole("button", { name: /Register Asset/ }),
+    ).toBeDisabled();
   });
 
   it("handles assets API failure gracefully", async () => {
