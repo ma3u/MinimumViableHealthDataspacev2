@@ -74,11 +74,16 @@ not tried.
 
 Every route now checks each id the caller names with `refuseNonPlainIds()`
 (`ui/src/lib/edc/path-id.ts`) before it calls a connector: 400 `{ error }`
-unless the id is one segment of `[A-Za-z0-9._:@~-]`, and not `.` or `..`.
-`ui/__tests__/unit/api/connector-path-ids.test.ts` fails on a handler that
-builds a connector path from an id and checks none, and
+unless the id is a string and one segment of `[A-Za-z0-9._:@~-]`, and not
+`.` or `..`. `POST /api/credentials/actions` checks the holder context it
+takes from a credential in the graph the same way.
+`ui/__tests__/unit/api/connector-path-ids.test.ts` reads every route with
+the TypeScript compiler and fails on a handler that puts a value into a
+connector path, itself or through a helper, without checking it first, and
 `bruno/MVHDv2/09 Access control/49` and `/50` assert the 400 against a
 running hub.
+
+The check keeps each request inside the endpoint its route names.
 
 ## 2026-12-21: kafka-clients 4.4.0 cannot push to Azure Event Hubs
 

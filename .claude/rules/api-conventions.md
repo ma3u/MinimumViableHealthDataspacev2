@@ -244,9 +244,12 @@ which reaches every participant context. A handler that puts a caller's
 400 `{ error }` unless each is one segment of `[A-Za-z0-9._:@~-]`, not `.` or
 `..`. `fetch` reads `../`, `?` and `#` in a path as URL syntax, and
 `encodeURIComponent` leaves `.` and `..` alone (`docs/gotchas.md`,
-2026-12-22). `ui/__tests__/unit/api/connector-path-ids.test.ts` fails on a
-handler that builds such a path and checks none; ids the server chose itself
-are listed there with the reason.
+2026-12-22). An id read from the graph is checked the same way
+(`POST /api/credentials/actions`). `ui/__tests__/unit/api/connector-path-ids.test.ts`
+reads the routes with the TypeScript compiler and fails on a handler that
+puts a value into such a path, itself or through a helper, without a check
+before it; values the server chose are listed there by handler and variable,
+with the reason. The check keeps each request on its route's endpoint.
 
 ## Data Models
 
