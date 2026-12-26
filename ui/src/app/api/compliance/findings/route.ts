@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 import { userToParticipantId } from "@/lib/odrl-engine";
 import {
   RESPONSE_WEEKS,
@@ -147,8 +148,9 @@ export async function GET() {
     session.user.email ?? session.user.name ?? session.user.id,
     session.roles,
   );
-  const rows = await runQuery<Finding>(
-    `MATCH (f:NonComplianceFinding)
+  try {
+    const rows = await runQuery<Finding>(
+      `MATCH (f:NonComplianceFinding)
      WHERE $all OR f.partyId = $callerDid
      OPTIONAL MATCH (f)-[:AGAINST]->(party:Participant)
      OPTIONAL MATCH (hdab:Participant)-[:FOUND]->(f)
@@ -173,16 +175,19 @@ export async function GET() {
             f.foundBy                       AS foundBy,
             hdab.name                       AS accessBody
      ORDER BY f.notifiedAt DESC`,
-    { all: isBody, callerDid },
-  );
-  const now = Date.now();
-  return NextResponse.json({
-    findings: rows.map((f) => ({
-      ...f,
-      daysToRespond: f.status === "OPEN" ? daysLeft(f.respondBy, now) : null,
-    })),
-    scope: isBody ? "all" : "own",
-    article:
-      "Regulation (EU) 2025/327, Art. 63: findings, four weeks to state views (63(2)), measures (63(3))",
-  });
+      { all: isBody, callerDid },
+    );
+    const now = Date.now();
+    return NextResponse.json({
+      findings: rows.map((f) => ({
+        ...f,
+        daysToRespond: f.status === "OPEN" ? daysLeft(f.respondBy, now) : null,
+      })),
+      scope: isBody ? "all" : "own",
+      article:
+        "Regulation (EU) 2025/327, Art. 63: findings, four weeks to state views (63(2)), measures (63(3))",
+    });
+  } catch (err) {
+    return graphUnavailable(err);
+  }
 }

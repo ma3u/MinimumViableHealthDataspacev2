@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 import { userToParticipantId } from "@/lib/odrl-engine";
 import {
   APPLICANT_CATEGORIES,
@@ -240,8 +241,9 @@ export async function GET() {
     session.roles,
   );
 
-  const rows = await runQuery<InboxRow>(
-    `MATCH (app:AccessApplication)
+  try {
+    const rows = await runQuery<InboxRow>(
+      `MATCH (app:AccessApplication)
      OPTIONAL MATCH (p:Participant)-[:SUBMITTED]->(app)
      WITH app, p
      WHERE $all OR coalesce(app.applicantId, p.participantId, p.id) = $callerDid
@@ -271,30 +273,33 @@ export async function GET() {
             permit.justification                                AS decisionJustification,
             permit.statisticalAlternativeOffered                AS statisticalAlternativeOffered
      ORDER BY app.submittedAt ASC`,
-    { all: isBody, callerDid },
-  );
+      { all: isBody, callerDid },
+    );
 
-  const now = Date.now();
-  const applications = rows.map((r) => {
-    const undecided =
-      !r.permitId &&
-      !["APPROVED", "REJECTED", "REVOKED"].includes(r.status ?? "");
-    return {
-      ...r,
-      ...applicationClock(r, undecided, now),
-      completeness: applicationCompleteness(r),
-      undecided,
-    };
-  });
-  applications.sort((a, b) => {
-    if (a.undecided !== b.undecided) return a.undecided ? -1 : 1;
-    return (a.decisionDue ?? "").localeCompare(b.decisionDue ?? "");
-  });
+    const now = Date.now();
+    const applications = rows.map((r) => {
+      const undecided =
+        !r.permitId &&
+        !["APPROVED", "REJECTED", "REVOKED"].includes(r.status ?? "");
+      return {
+        ...r,
+        ...applicationClock(r, undecided, now),
+        completeness: applicationCompleteness(r),
+        undecided,
+      };
+    });
+    applications.sort((a, b) => {
+      if (a.undecided !== b.undecided) return a.undecided ? -1 : 1;
+      return (a.decisionDue ?? "").localeCompare(b.decisionDue ?? "");
+    });
 
-  return NextResponse.json({
-    applications,
-    scope: isBody ? "all" : "own",
-    article:
-      "Regulation (EU) 2025/327, Art. 57(1)(e) register; Art. 67(2) eleven items; Art. 68(4) three months to decide from a complete application",
-  });
+    return NextResponse.json({
+      applications,
+      scope: isBody ? "all" : "own",
+      article:
+        "Regulation (EU) 2025/327, Art. 57(1)(e) register; Art. 67(2) eleven items; Art. 68(4) three months to decide from a complete application",
+    });
+  } catch (err) {
+    return graphUnavailable(err);
+  }
 }

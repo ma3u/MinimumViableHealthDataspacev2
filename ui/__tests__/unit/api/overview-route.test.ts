@@ -417,6 +417,48 @@ describe("GET /api/overview", () => {
     expect(holder.me.id).toBe(ALPHA);
   });
 
+  it.each([
+    ["DATA_USER", "researcher", ALPHA],
+    ["DATA_HOLDER", "hospital", PHARMACO],
+    ["HDAB_AUTHORITY", "hdab", "did:web:irs.fr:hdab"],
+    ["TRUST_CENTER_OPERATOR", "hdab", "did:web:irs.fr:hdab"],
+  ])(
+    "refuses a %s (%s view) naming another participant in me (#1074)",
+    async (role, persona, other) => {
+      vi.mocked(getServerSession).mockResolvedValue(session([role]));
+      const res = await GET(
+        makeReq(`?persona=${persona}&me=${encodeURIComponent(other)}`),
+      );
+      expect(res.status).toBe(403);
+      expect((await res.json()).reason).toContain("EDC_ADMIN");
+      expect(mockRunQuery).not.toHaveBeenCalled();
+    },
+  );
+
+  it("takes me from its own participant and from an EDC_ADMIN", async () => {
+    graphAnswers();
+    vi.mocked(getServerSession).mockResolvedValue(session(["DATA_USER"]));
+    const own = await GET(makeReq(`?me=${encodeURIComponent(PHARMACO)}`));
+    expect(own.status).toBe(200);
+    vi.mocked(getServerSession).mockResolvedValue(session(["EDC_ADMIN"]));
+    const lmc = "did:web:lmc.nl:clinic";
+    const admin = await GET(
+      makeReq(`?persona=hospital&me=${encodeURIComponent(lmc)}`),
+    );
+    expect(admin.status).toBe(200);
+    expect((await admin.json()).me.id).toBe(lmc);
+  });
+
+  it.each(["yesterday", "2026-13-01", "2026-02-30", "2026-9-1", ""])(
+    "answers 400 for asOf=%s (#1074)",
+    async (asOf) => {
+      vi.mocked(getServerSession).mockResolvedValue(session(["EDC_ADMIN"]));
+      const res = await GET(makeReq(`?persona=hdab&asOf=${asOf}`));
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toContain("asOf");
+    },
+  );
+
   it("returns 502 when the graph is down", async () => {
     mockRunQuery.mockRejectedValue(new Error("ECONNREFUSED"));
     const res = await GET(makeReq("?persona=patient"));

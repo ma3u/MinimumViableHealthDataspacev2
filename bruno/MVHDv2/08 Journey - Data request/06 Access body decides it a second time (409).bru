@@ -1,0 +1,33 @@
+meta {
+  name: 06 Access body decides it a second time (409)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/compliance/requests/decide
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenRegulator}}
+}
+
+body:json {
+  {
+    "requestId": "{{dataRequestId}}",
+    "decision": "REJECTED",
+    "justification": "A second decision"
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.error: contains already decided
+}
+
+docs {
+  The decision from request 04 stands (#1074).
+}

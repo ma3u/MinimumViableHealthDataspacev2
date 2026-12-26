@@ -1,0 +1,32 @@
+meta {
+  name: 17 The party answers a second time (409)
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/api/compliance/information-requests/answer
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+body:json {
+  {
+    "requestId": "{{infoRequestId}}",
+    "answer": "A different answer"
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.error: contains answered
+}
+
+docs {
+  The answer from request 11 is on record; a second one must not replace it (#1074).
+}

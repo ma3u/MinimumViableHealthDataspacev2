@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 import { userToParticipantId } from "@/lib/odrl-engine";
 import {
   DECISION_MONTHS,
@@ -206,19 +207,22 @@ export async function GET() {
     session.roles,
   );
 
-  // Art. 72: a trusted data holder also sees, and decides, the requests on
-  // the datasets it offers.
-  const holder = await runQuery<{ trusted: boolean }>(
-    `OPTIONAL MATCH (h:Participant)
+  try {
+    // Art. 72: a trusted data holder also sees, and decides, the requests on
+    // the datasets it offers.
+    const holder = await runQuery<{ trusted: boolean }>(
+      `OPTIONAL MATCH (h:Participant)
        WHERE coalesce(h.participantId, h.id) = $callerDid
      RETURN coalesce(h.trustedHolder, false) AS trusted`,
-    { callerDid },
-  );
-  const trustedHolder =
-    session.roles.includes("DATA_HOLDER") && holder[0]?.trusted === true;
+      { callerDid },
+    );
+    const trustedHolder =
+      session.roles.includes("DATA_HOLDER") && holder[0]?.trusted === true;
 
-  const rows = await runQuery<HealthDataRequestRow & { holder: string | null }>(
-    `MATCH (r:HealthDataRequest)
+    const rows = await runQuery<
+      HealthDataRequestRow & { holder: string | null }
+    >(
+      `MATCH (r:HealthDataRequest)
      OPTIONAL MATCH (p:Participant)-[:SUBMITTED]->(r)
      OPTIONAL MATCH (ds:HealthDataset)
        WHERE coalesce(ds.datasetId, ds.id) = r.datasetId
@@ -249,44 +253,47 @@ export async function GET() {
             toString(r.answeredAt)          AS answeredAt,
             r.suppressedCells               AS suppressedCells
      ORDER BY r.submittedAt DESC`,
-    { all: isBody, callerDid, trustedHolder },
-  );
+      { all: isBody, callerDid, trustedHolder },
+    );
 
-  const now = Date.now();
-  const requests = rows.map((r) => {
-    const undecided = r.status === "PENDING";
-    let answer: unknown = null;
-    if (r.answer) {
-      try {
-        answer = JSON.parse(r.answer);
-      } catch {
-        answer = null;
+    const now = Date.now();
+    const requests = rows.map((r) => {
+      const undecided = r.status === "PENDING";
+      let answer: unknown = null;
+      if (r.answer) {
+        try {
+          answer = JSON.parse(r.answer);
+        } catch {
+          answer = null;
+        }
       }
-    }
-    return {
-      ...r,
-      answer,
-      ...decisionClock(r.submittedAt, undecided, now),
-      undecided,
-    };
-  });
-  requests.sort((a, b) => {
-    if (a.undecided !== b.undecided) return a.undecided ? -1 : 1;
-    return (b.submittedAt ?? "").localeCompare(a.submittedAt ?? "");
-  });
+      return {
+        ...r,
+        answer,
+        ...decisionClock(r.submittedAt, undecided, now),
+        undecided,
+      };
+    });
+    requests.sort((a, b) => {
+      if (a.undecided !== b.undecided) return a.undecided ? -1 : 1;
+      return (b.submittedAt ?? "").localeCompare(a.submittedAt ?? "");
+    });
 
-  return NextResponse.json({
-    requests: requests.map((r) => ({
-      ...r,
-      // whether this caller may decide it: the body always, a trusted holder
-      // for its own datasets (Art. 72)
-      canDecide:
-        session.roles.includes("HDAB_AUTHORITY") ||
-        (trustedHolder && r.holder === callerDid),
-    })),
-    scope: isBody ? "all" : trustedHolder ? "holder" : "own",
-    trustedHolder,
-    article:
-      "Regulation (EU) 2025/327, Art. 69: statistical answers only; Art. 69(4): three months to decide; Art. 72: trusted holders answer for their own datasets",
-  });
+    return NextResponse.json({
+      requests: requests.map((r) => ({
+        ...r,
+        // whether this caller may decide it: the body always, a trusted holder
+        // for its own datasets (Art. 72)
+        canDecide:
+          session.roles.includes("HDAB_AUTHORITY") ||
+          (trustedHolder && r.holder === callerDid),
+      })),
+      scope: isBody ? "all" : trustedHolder ? "holder" : "own",
+      trustedHolder,
+      article:
+        "Regulation (EU) 2025/327, Art. 69: statistical answers only; Art. 69(4): three months to decide; Art. 72: trusted holders answer for their own datasets",
+    });
+  } catch (err) {
+    return graphUnavailable(err);
+  }
 }

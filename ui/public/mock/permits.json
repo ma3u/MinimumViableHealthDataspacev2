@@ -173,13 +173,29 @@
       "kind": "application"
     }
   ],
+  "measures": [
+    {
+      "findingId": "finding-pharmaco-20260918-demo",
+      "party": "PharmaCo Research AG",
+      "partyDid": "did:web:pharmaco.de:research",
+      "permitId": "permit-app-pharmaco-20260917-ozwg",
+      "measure": "REVOCATION",
+      "note": "Direct identifiers left the environment; the permit is revoked (Art. 63(3)).",
+      "exclusionMonths": null,
+      "fineEur": null,
+      "notifiedAt": "2026-09-18T09:00:00Z",
+      "closedAt": "2026-09-20T10:00:00Z",
+      "accessBody": "MedReg DE"
+    }
+  ],
   "articles": {
     "applications": "Art. 57(1)(j)(ii)",
     "decisions": "Art. 57(1)(j)(iii), within 30 working days",
     "revocations": "Art. 57(1)(j)(iv), Art. 63(3)",
     "naturalPersons": "Art. 58(1)(f)",
     "requests": "Art. 69, published under Art. 57(1)(j)(ii) and (iii)",
-    "results": "Art. 57(1)(j)(v), Art. 61(4), within 18 months of the end of processing"
+    "results": "Art. 57(1)(j)(v), Art. 61(4), within 18 months of the end of processing",
+    "measures": "Art. 57(1)(j)(iv), Art. 63(3), Art. 64"
   },
   "results": [
     {

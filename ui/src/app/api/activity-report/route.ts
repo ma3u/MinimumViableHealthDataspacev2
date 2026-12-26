@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
+import { IS_ACCESS_BODY } from "@/lib/access-bodies";
 import {
   buildActivityReport,
   reportPeriod,
@@ -86,7 +87,7 @@ export async function GET(request: NextRequest) {
     ] = await Promise.all([
       runQuery<BodyRow>(
         `MATCH (h:Participant)
-           WHERE toUpper(coalesce(h.participantType, '')) = 'HDAB'
+           WHERE ${IS_ACCESS_BODY}
            RETURN h.name AS name,
                   coalesce(h.participantId, h.id) AS did,
                   h.country AS country

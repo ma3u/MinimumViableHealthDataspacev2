@@ -78,17 +78,23 @@ export async function POST(req: NextRequest) {
 
   const isBody = session.roles.includes("HDAB_AUTHORITY");
   let decidedUnder = "Art. 69(3)";
+  let status: string | null = null;
   if (!isBody) {
     // Art. 72: a trusted data holder answers requests on the datasets it
     // offers; anything else stays with the access body.
-    const trusted = await runQuery<{ trusted: boolean; own: boolean }>(
+    const trusted = await runQuery<{
+      trusted: boolean;
+      own: boolean;
+      status: string | null;
+    }>(
       `MATCH (r:HealthDataRequest {requestId: $requestId})
        OPTIONAL MATCH (holder:Participant)
          WHERE coalesce(holder.participantId, holder.id) = $decidedBy
        OPTIONAL MATCH (holder)-[:OFFERS]->(:DataProduct)-[:DESCRIBED_BY]->(ds:HealthDataset)
          WHERE coalesce(ds.datasetId, ds.id) = r.datasetId
        RETURN coalesce(holder.trustedHolder, false) AS trusted,
-              count(ds) > 0 AS own
+              count(ds) > 0 AS own,
+              r.status AS status
        LIMIT 1`,
       { requestId, decidedBy },
     );
@@ -109,6 +115,7 @@ export async function POST(req: NextRequest) {
       );
     }
     decidedUnder = "Art. 72";
+    status = trusted[0].status;
   }
 
   const actor = {
@@ -119,12 +126,18 @@ export async function POST(req: NextRequest) {
   // Only a decision that can take effect is recorded as one. For a trusted
   // holder the Art. 72 lookup above has found the request already.
   if (isBody) {
-    const exists = await runQuery<{ requestId: string }>(
+    const exists = await runQuery<{ requestId: string; status: string | null }>(
       `MATCH (r:HealthDataRequest {requestId: $requestId})
-       RETURN r.requestId AS requestId LIMIT 1`,
+       RETURN r.requestId AS requestId, r.status AS status LIMIT 1`,
       { requestId },
     );
     if (exists.length === 0) return requestNotFound(requestId, actor);
+    status = exists[0].status;
+  }
+  // One decision per request: a second one would replace the first and, on
+  // approval, run the question again (#1074).
+  if ((status || "PENDING").toUpperCase() !== "PENDING") {
+    return alreadyDecided(requestId, actor);
   }
 
   // On the admin audit chain before it takes effect (#1236, draft Art. 16(3)(f)).
@@ -148,7 +161,13 @@ export async function POST(req: NextRequest) {
     purpose: string | null;
     datasetId: string | null;
   }>(
+    // Writing any property takes the lock, so the status is read after it: of
+    // two decisions sent at once only the first takes effect. Not on r.status
+    // itself, which would be read before the lock.
     `MATCH (r:HealthDataRequest {requestId: $requestId})
+     SET r.lock = true
+     REMOVE r.lock
+     WITH r WHERE toUpper(coalesce(r.status, 'PENDING')) IN ['PENDING', '']
      SET r.status        = $decision,
          r.decidedAt     = datetime($decidedAt),
          r.decidedBy     = $decidedBy,
@@ -178,7 +197,7 @@ export async function POST(req: NextRequest) {
       publishBy,
     },
   );
-  if (found.length === 0) return requestNotFound(requestId, actor);
+  if (found.length === 0) return alreadyDecided(requestId, actor);
   const request = found[0];
 
   if (decision === "REJECTED") {
@@ -283,6 +302,24 @@ export async function POST(req: NextRequest) {
         }`
       : "Regulation (EU) 2025/327, Art. 69(1): approved, but the question yields no statistical answer",
   });
+}
+
+/** The request has its decision: recorded as a failure, answered 409. */
+async function alreadyDecided(
+  requestId: string,
+  actor: { actorId: string; actorRole: string },
+): Promise<NextResponse> {
+  await recordAdminEventAfter({
+    event: "request-decision",
+    outcome: "failure",
+    target: requestId,
+    reason: "the request is already decided",
+    ...actor,
+  });
+  return NextResponse.json(
+    { error: `Health data request ${requestId} is already decided` },
+    { status: 409 },
+  );
 }
 
 /** The request is not in the graph: recorded as a failure, answered 404. */

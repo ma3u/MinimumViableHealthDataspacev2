@@ -3,6 +3,19 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-26: a Cypher lock on the property you then read locks nothing
+
+Three decisions of the access body could be taken twice (#1074). The first fix
+took the write lock with `SET f.status = f.status` and then checked
+`f.status`. Asked one after the other, the second call got its 409. Six calls
+at once all got 200: the right-hand side reads the status before the lock is
+held, and Cypher reuses that value for the check after it.
+
+Write another property instead, so the first read of the status comes after
+the lock: `SET f.lock = true REMOVE f.lock WITH f WHERE f.status <> 'CLOSED'`.
+Then one of the six wins and five get 409. A unit test with a mocked
+`runQuery` sees neither, so send the calls at once to a running hub.
+
 ## 2026-12-25: ACI cannot change a container group's memory, and deleting one drops its roles
 
 The rollout with more memory for `spe-ingest` (1 to 4 GB, the group 5 to 8 GB)

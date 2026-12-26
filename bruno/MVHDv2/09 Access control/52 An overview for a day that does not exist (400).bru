@@ -1,0 +1,24 @@
+meta {
+  name: 52 An overview for a day that does not exist (400)
+  type: http
+  seq: 52
+}
+
+get {
+  url: {{baseUrl}}/api/overview?asOf=2026-02-30
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenRegulator}}
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: contains asOf
+}
+
+docs {
+  A day the calendar lacks is the caller's mistake, a 400 and not a 500 (#1074).
+}

@@ -4282,7 +4282,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [generatedAt, entries, articles]
+                required: [generatedAt, entries, measures, articles]
                 properties:
                   generatedAt: { type: string, format: date-time }
                   entries:
@@ -4800,6 +4800,11 @@ paths:
                   scope: { type: string, enum: [all, own] }
                   article: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "502":
+          description: The graph is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
       summary: Submit a health data access application
@@ -5165,7 +5170,7 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [requests, scope, article]
+                required: [requests, scope, trustedHolder, article]
                 properties:
                   requests:
                     type: array
@@ -5227,6 +5232,11 @@ paths:
                     }
                   article: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "502":
+          description: The graph is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
       summary: Submit a health data request
@@ -5385,6 +5395,11 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
         "404":
           description: The health data request is not in the graph
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: The request is already decided; the decision stands and nothing is run
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -5653,6 +5668,11 @@ paths:
                   scope: { type: string, enum: [all, own] }
                   article: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "502":
+          description: The graph is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
       summary: Record a non-compliance finding
@@ -5847,6 +5867,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: The finding is closed; its measure stands and nothing is written
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /api/compliance/information-requests:
     get:
@@ -5902,6 +5927,11 @@ paths:
                   scope: { type: string, enum: [all, own] }
                   article: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "502":
+          description: The graph is unavailable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
       summary: Ask a party for information
@@ -6006,6 +6036,11 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
         "404":
           description: The information request is not in the graph
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: The request is answered; the answer on record stands
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -7060,12 +7095,12 @@ paths:
           in: query
           required: false
           schema: { type: string, format: date }
-          description: "The day the view is computed for; default is today"
+          description: "The day the view is computed for, YYYY-MM-DD; default is today. Anything else is a 400"
         - name: me
           in: query
           required: false
           schema: { type: string }
-          description: "Researcher, hdab and hospital views: DID of the participant whose view to compute; default is the session's organisation"
+          description: "Researcher, hdab and hospital views: DID of the participant whose view to compute; default is the session's organisation. Naming another participant needs EDC_ADMIN, 403 otherwise"
       responses:
         "200":
           description: The view

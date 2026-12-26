@@ -249,3 +249,13 @@ describe("GET /api/compliance/applications", () => {
     expect(body.applications[0].undecided).toBe(true);
   });
 });
+
+describe("GET /api/compliance/applications without the graph (#1074)", () => {
+  it("answers 502 with the error shape", async () => {
+    vi.mocked(runQuery).mockReset();
+    vi.mocked(runQuery).mockRejectedValueOnce(new Error("connection refused"));
+    const res = await GET();
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toBe("Neo4j unavailable");
+  });
+});

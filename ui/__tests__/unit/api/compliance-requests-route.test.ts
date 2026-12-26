@@ -315,3 +315,51 @@ describe("POST /api/compliance/requests/decide", () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe("a data request is decided once (#1074)", () => {
+  const approve = () =>
+    DECIDE(
+      post("/api/compliance/requests/decide", {
+        requestId: "req-1",
+        decision: "APPROVED",
+      }),
+    );
+  beforeEach(() => {
+    mockRunQuery.mockReset();
+    mockFetch.mockReset();
+    adminAudit.recordAdminEvent.mockClear();
+    adminAudit.recordAdminEventAfter.mockClear();
+    mockRequireAuth.mockResolvedValue(HDAB as never);
+  });
+
+  it.each(["APPROVED", "ANSWERED", "REJECTED"])(
+    "409s a request that is %s: no write, no query run",
+    async (status) => {
+      mockRunQuery.mockResolvedValueOnce([{ requestId: "req-1", status }]);
+      const res = await approve();
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toContain("already decided");
+      expect(mockRunQuery).toHaveBeenCalledTimes(1);
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(adminAudit.recordAdminEvent).not.toHaveBeenCalled();
+      expect(adminAudit.recordAdminEventAfter).toHaveBeenCalledWith(
+        expect.objectContaining({ outcome: "failure", target: "req-1" }),
+      );
+    },
+  );
+
+  it("409s when another decision got there first", async () => {
+    mockRunQuery
+      .mockResolvedValueOnce([{ requestId: "req-1", status: "PENDING" }])
+      .mockResolvedValueOnce([]);
+    expect((await approve()).status).toBe(409);
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("502s the list when the graph is down", async () => {
+    mockRunQuery.mockRejectedValueOnce(new Error("connection refused"));
+    const res = await GET();
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toBe("Neo4j unavailable");
+  });
+});

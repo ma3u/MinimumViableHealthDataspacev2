@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
+import { IS_ACCESS_BODY } from "@/lib/access-bodies";
 import {
   BODY_FEES,
   CATEGORY_REDUCTION,
@@ -45,8 +46,7 @@ export async function GET() {
         contactEmail: string | null;
       }>(
         `MATCH (h:Participant)
-         WHERE toUpper(coalesce(h.participantType, '')) = 'HDAB'
-            OR coalesce(h.participantId, h.id) ENDS WITH ':hdab'
+         WHERE ${IS_ACCESS_BODY}
          RETURN h.name AS name,
                 coalesce(h.participantId, h.id) AS did,
                 h.country AS country,

@@ -291,3 +291,41 @@ describe("POST /api/compliance/findings/close", () => {
     expect((await res.json()).exclusionMonths).toBe(60);
   });
 });
+
+describe("a finding is closed once (#1074)", () => {
+  it("409s a closed finding, and the query writes only to an open one", async () => {
+    mockRunQuery.mockReset();
+    mockRequireAuth.mockResolvedValue(HDAB as never);
+    mockRunQuery.mockResolvedValueOnce([
+      {
+        findingId: "f1",
+        permitId: "permit-app-1",
+        permitStatus: "APPROVED",
+        partyName: "PharmaCo Research AG",
+        wasOpen: false,
+      },
+    ]);
+    const res = await close(
+      post("/api/compliance/findings/close", {
+        findingId: "f1",
+        measure: "REVOCATION",
+        note: "A second thought",
+      }),
+    );
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("closed");
+    const cypher = mockRunQuery.mock.calls[0][0];
+    // Every write besides the lock sits behind wasOpen.
+    const writes = cypher.match(/FOREACH \(_ IN CASE WHEN (\w+)/g) ?? [];
+    expect(writes).toHaveLength(3);
+    for (const w of writes) expect(w).toMatch(/WHEN wasOpen$/);
+  });
+
+  it("502s the list when the graph is down", async () => {
+    mockRunQuery.mockReset();
+    mockRunQuery.mockRejectedValueOnce(new Error("connection refused"));
+    const res = await GET();
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toBe("Neo4j unavailable");
+  });
+});

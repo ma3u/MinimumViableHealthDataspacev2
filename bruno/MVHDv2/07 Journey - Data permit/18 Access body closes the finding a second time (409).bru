@@ -1,0 +1,34 @@
+meta {
+  name: 18 Access body closes the finding a second time (409)
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/compliance/findings/close
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenRegulator}}
+}
+
+body:json {
+  {
+    "findingId": "{{findingId}}",
+    "measure": "FINE",
+    "fineEur": 1000,
+    "note": "A second measure on a closed finding"
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.error: contains closed
+}
+
+docs {
+  The measure from request 12 is published (Art. 57(1)(j)(iv)); closing again must not replace it (#1074).
+}
