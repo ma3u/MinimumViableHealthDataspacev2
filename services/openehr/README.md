@@ -99,7 +99,7 @@ It needs the `neo4j` driver and Python 3.10 or later, like the loader:
 
 ```bash
 docker run -d --name openehr-path1-neo4j -p 127.0.0.1::7687 -e NEO4J_AUTH=none \
-  -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.34-community
+  -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.35-community
 python3 scripts/openehr/path1.py compare                               # about 30 s
 python3 scripts/openehr/path1.py load --uri bolt://localhost:7687      # one Neo4j, no wipe
 docker rm -f openehr-path1-neo4j
