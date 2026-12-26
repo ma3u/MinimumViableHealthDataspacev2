@@ -104,6 +104,11 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 
+echo "[e2e] building the SPE loader (J1135)"
+cd "$ROOT/services/spe-loader"
+[ -d node_modules ] || npm ci --no-audit --no-fund > /dev/null
+npm run build > /dev/null
+
 cd "$ROOT/ui"
 export NEXT_PUBLIC_STATIC_EXPORT=false
 # Specs that clean up after themselves (17-patient-portal) delete through this.

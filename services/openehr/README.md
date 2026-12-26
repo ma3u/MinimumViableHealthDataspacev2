@@ -695,6 +695,14 @@ round trip
 ([ADR-127](../../docs/ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md),
 accepted 2026-12-26).
 
+The journey
+[`60-openehr-to-spe.spec.ts`](../../ui/__tests__/e2e/journeys/60-openehr-to-spe.spec.ts)
+(J1130 to J1136) walks that seed in CI: the diagnosis with its source, the
+validator's findings, the dataset in the catalogue, refused without a data
+permit, released under one by the SPE loader's `export` to AlphaKlinik's
+workspace only, refused again once revoked. Run it with
+`scripts/run-e2e-local.sh 60-openehr`.
+
 ## Is a CDR ready for the hub? (A10)
 
 [`run-cdr-conformance.sh`](../../scripts/openehr/run-cdr-conformance.sh)
