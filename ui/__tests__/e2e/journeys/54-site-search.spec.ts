@@ -22,9 +22,13 @@ const IS_STATIC = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 const BP = IS_STATIC ? "/MinimumViableHealthDataspacev2" : "";
 
 async function search(page: Page, query: string) {
-  await page.keyboard.press("Control+k");
   const dialog = page.getByTestId("site-search");
-  await expect(dialog).toBeVisible();
+  // The shortcut listens only once the page is hydrated, and a press before
+  // that is lost: press until it opens. Ctrl+K never closes the dialog.
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(dialog).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await dialog.getByRole("combobox").fill(query);
   return dialog;
 }
