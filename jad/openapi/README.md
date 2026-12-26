@@ -8,8 +8,8 @@ hub's own API is [`ui/public/openapi.yaml`](../../ui/public/openapi.yaml).
 | EDC control plane     | `http://localhost:11003/api/mgmt`     | `/v5`           | [Management API 4.4.0](https://eclipse-edc.github.io/Connector/openapi/management-api/4.4.0/management-api.yaml), which holds `/v4` and `/v5`          |
 | EDC IdentityHub       | `http://localhost:11005/api/identity` | `/v1`           | [Identity API 1.2.0](https://eclipse-edc.github.io/IdentityHub/openapi/identity-api/1.2.0/identity-api.yaml)                                           |
 | EDC IssuerService     | `http://localhost:10013/api/admin`    | `/v1`           | [Issuer Admin API 1.3.0](https://eclipse-edc.github.io/IdentityHub/openapi/issuer-admin-api/1.3.0/issuer-admin-api.yaml)                               |
-| CFM Provision Manager | `http://localhost:11007`              | `/api/v1alpha1` | [cfm v0.1.0](https://github.com/eclipse-cfm/cfm/blob/v0.1.0/pmanager/docs/openapi.json)                                                                |
-| CFM Tenant Manager    | `http://localhost:11006`              | `/api/v1alpha1` | [`tenant-manager.yaml`](tenant-manager.yaml), taken from the JAD repository on 2026-03-09 and not compared with the running service; none is published |
+| CFM Provision Manager | `http://localhost:18182`              | `/api/v1alpha1` | [cfm v0.1.0](https://github.com/eclipse-cfm/cfm/blob/v0.1.0/pmanager/docs/openapi.json)                                                                |
+| CFM Tenant Manager    | `http://localhost:18181`              | `/api/v1alpha1` | [`tenant-manager.yaml`](tenant-manager.yaml), taken from the JAD repository on 2026-03-09 and not compared with the running service; none is published |
 
 The EDC versions are the ones EDC 1.0.0 names for itself, in
 [`management-api-version.json`](https://github.com/eclipse-edc/Connector/blob/v1.0.0/extensions/common/api/management-api-configuration/src/main/resources/management-api-version.json),

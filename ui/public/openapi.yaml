@@ -2238,12 +2238,11 @@ paths:
                         entry: { type: string }
                         resourceType: { type: string }
                         reason: { type: string }
-        "400": { description: patientId is required, or the body is not JSON }
+        "400": { description: "patientId is required, or the body is not JSON" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           {
-            description: Not the patient's own record,
-            or not a patient the holder treats,
+            description: "Not the patient's own record, or not a patient the holder treats",
           }
         "404": { description: Patient not found }
         "409":
@@ -2253,19 +2252,16 @@ paths:
         "413": { description: Larger than 5 MB }
         "415":
           {
-            description: Not a document Bundle,
-            or neither a lab report nor a Patient Summary,
+            description: "Not a document Bundle, or neither a lab report nor a Patient Summary",
           }
         "422":
           {
-            description: The document's shape is wrong,
-            or the validator refuses it (with its issues),
+            description: "The document's shape is wrong, or the validator refuses it (with its issues)",
           }
         "502": { description: Neo4j unavailable }
         "503":
           {
-            description: No FHIR validator,
-            or the audit trail could not record the import,
+            description: "No FHIR validator, or the audit trail could not record the import",
           }
   /api/patient/documents/patient-summary:
     get:
@@ -3376,8 +3372,7 @@ paths:
         "502": { description: The issuer could not renew it }
         "503":
           {
-            description: The audit trail could not record it,
-            so nothing happened,
+            description: "The audit trail could not record it, so nothing happened",
           }
 
   /api/credentials/actions/close:
@@ -3413,8 +3408,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "503":
           {
-            description: The audit trail could not record it,
-            so nothing happened,
+            description: "The audit trail could not record it, so nothing happened",
           }
 
   /api/credentials/definitions:
@@ -3936,9 +3930,7 @@ paths:
                   relationships: { type: integer }
         "400":
           {
-            description: Unknown SPE,
-            import id or decision,
-            or a refusal without reason,
+            description: "Unknown SPE, import id or decision, or a refusal without reason",
           }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/Forbidden" }
@@ -3946,8 +3938,7 @@ paths:
         "409": { description: The workspace holds this transfer already }
         "503":
           {
-            description: The review could not be audited,
-            or the workspace does not answer,
+            description: "The review could not be audited, or the workspace does not answer",
           }
   /api/agreements/reusable:
     get:
@@ -6647,8 +6638,7 @@ paths:
                   status:
                     {
                       type: string,
-                      description: Only for NO_RESPONSE,
-                      INCOMPLETE,
+                      description: "Only for NO_RESPONSE: INCOMPLETE",
                     }
                   assessmentFeeEur: { type: number, description: Only for FEE }
                   assessmentFeeAnnouncedAt:
