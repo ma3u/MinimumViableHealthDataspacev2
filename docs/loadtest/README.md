@@ -3,8 +3,8 @@
 What the live hub at <https://ehds.mabu.red> does under load, measured with the
 [k6](https://github.com/grafana/k6/releases/tag/v2.3.0) suite in [`load-tests/`](../../load-tests/) and recorded on the platform's
 Grafana. This page is the index: every run, what it found, what changed
-because of it, and the runs still to do. The detailed reports are linked, and
-every live run has its dashboard link.
+because of it, and the runs still to do. The detailed reports are linked; the
+dashboard link of a run is in the tables here or in its report. Times are UTC.
 
 The dashboards need a sign-in on <https://grafana.ehds.mabu.red> and show
 data only while the stack is up (it stops off hours, [ADR-053](../ADRs/ADR-053-everything-stops-off-hours.md)). Prometheus keeps the
@@ -14,20 +14,56 @@ opens the **Load and stress test** dashboard on the run's `testid` and time
 range; the raw k6 summaries are on the laptop that ran them
 (`load-tests/results/<testid>*`) and in the issues.
 
-| Scenario           | What it does                                                | Last run live     | Result                                                                                                                                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `smoke`            | 1 user, 30 s, every endpoint once                           | 2026-12-21, 15:01 | passes (EDC 1.0.0)                                                                                                                                                                                                                                        |
-| `load`             | 50 users, 15 min, the persona mix                           | 2026-12-21, 16:28 | **fails on latency** on EDC 1.0.0, the first run with the EDC pages working: 0.08 % failed, API p95 3.98 s, 11 of 75 negotiations agreed in 60 s; at 1 vCPU for the control plane 0 failed and all 143 agreed ([report](2026-12-edc-1-0-measurements.md)) |
-| `audited`          | 1 to 20 parallel NLQ queries through the audit chain        | 2026-10-05        | passes after [#534](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/534) and [#536](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/536) (per-user rate limit)                                                                    |
-| `contracts`        | up to 10 users negotiating and transferring through the EDC | 2026-12-21, 15:06 | **fails on latency** (API p95 1.06 s), 0 failed; agreements p50 / p95 3.3 / 11.4 s, half the November time ([report](2026-12-edc-1-0-measurements.md))                                                                                                    |
-| `contracts-stress` | 5, 10, 20, 40 users negotiating, 3 min each                 | 2026-12-21, 16:02 | 0 failed; negotiation capped at 0.71 agreements per second, 0.96 at 1 vCPU ([report](2026-12-edc-1-0-measurements.md))                                                                                                                                    |
-| `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-21, 15:37 | 400 users, 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane, then Neo4j ([report](2026-12-edc-1-0-measurements.md))                                                                                                                   |
-| `spike`            | a sudden jump to many users and back                        | 2026-12-21, 16:23 | aborted after 2 min: 30 of 2,694 failed, `/api/catalog` timing out with Neo4j at 100 % ([report](2026-12-edc-1-0-measurements.md))                                                                                                                        |
-| `soak`             | a steady load for two hours                                 | not yet           | after `spike`; measures the Postgres burst credits                                                                                                                                                                                                        |
-| `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | not yet live      | compose: 12 of 127 sign-ins over 3 s                                                                                                                                                                                                                      |
-| `proxy`            | the proxy alone, 5 to 25 users                              | not yet live      | needs a job inside the environment; compose passes                                                                                                                                                                                                        |
+| Scenario           | What it does                                                | Last run live     | Result                                                                                                                                                                                                           |
+| ------------------ | ----------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `smoke`            | 1 user, 30 s, every endpoint once                           | 2026-12-21, 15:01 | passes (EDC 1.0.0)                                                                                                                                                                                               |
+| `load`             | 50 users, 15 min, the persona mix                           | 2026-12-25, 14:49 | **passes every threshold**: 19,375 requests, 0 failed, API p95 280 ms, pages 105 ms, NLQ 177 ms, all 223 negotiations agreed ([report](2026-12-edc-1-0-measurements.md#the-task-list-without-its-store))         |
+| `audited`          | 1 to 20 parallel NLQ queries through the audit chain        | 2026-10-05        | passes after [#534](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/534) and [#536](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/536) (per-user rate limit)                           |
+| `contracts`        | up to 10 users negotiating and transferring through the EDC | 2026-12-23, 07:44 | passes: 560 requests, 0 failed, API p95 475 ms, all 87 negotiations agreed, p50 / p95 2.1 / 3.2 s ([report](2026-12-edc-1-0-measurements.md#adr-120-on-the-live-hub))                                            |
+| `contracts-stress` | 5, 10, 20, 40 users negotiating, 3 min each                 | 2026-12-23, 07:51 | 0 failed, API p95 468 ms; all 655 negotiations agreed, p50 / p95 5.4 / 16.9 s, against 367 with the control plane at 0.5 vCPU and one worker ([report](2026-12-edc-1-0-measurements.md#adr-120-on-the-live-hub)) |
+| `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-21, 15:37 | **before the fixes of 23 to 25 December**: 400 users, 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane, then Neo4j ([report](2026-12-edc-1-0-measurements.md#stress-step-by-step))           |
+| `spike`            | a sudden jump to many users and back                        | 2026-12-21, 16:23 | **before the fixes of 23 to 25 December**: aborted after 2 min, 30 of 2,694 failed, `/api/catalog` timing out with Neo4j at 100 % ([report](2026-12-edc-1-0-measurements.md#the-runs))                           |
+| `soak`             | a steady load for two hours                                 | not yet           | after `spike`; measures the Postgres burst credits                                                                                                                                                               |
+| `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | not yet live      | compose: 12 of 127 sign-ins over 3 s                                                                                                                                                                             |
+| `proxy`            | the proxy alone, 5 to 25 users                              | not yet live      | needs a job inside the environment; compose passes                                                                                                                                                               |
 
 ## The live runs, newest first
+
+### 2026-12-23 to 2026-12-25: four fixes, and a run after each
+
+The control plane moved to 1 vCPU and two workers for good
+([ADR-120](../ADRs/ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md)).
+The `load` run after it showed the catalogue query holding Neo4j at 100 %;
+each fix after that was followed by the same `load`, 50 users for 15 minutes:
+
+| Run                                                                                                                                                                   | What was new                                                                                                                                                                       | Requests        | Failed     | API p95 | Page p95 | Agreed     | Thresholds                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------- | ------- | -------- | ---------- | ------------------------- |
+| [`20261225-1448-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261225-1448-load-aca&from=1798210080000&to=1798211220000) | the task list no longer waits for its store ([#1538](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1538))                                                            | 19,375 (21.1/s) | **0.00 %** | 280 ms  | 105 ms   | 223 of 223 | all held                  |
+| [`20261224-1225-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261224-1225-load-aca&from=1798115100000&to=1798116180000) | the UI on a whole core per replica ([ADR-061](../ADRs/ADR-061-the-ui-scales-out-on-whole-cores.md))                                                                                | 19,220 (21.2/s) | **0.00 %** | 717 ms  | 86 ms    | 214 of 214 | all held                  |
+| [`20261224-1004-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261224-1004-load-aca&from=1798106640000&to=1798107720000) | the catalogue query reads each list on its own ([#1528](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1528))                                                         | 17,819 (19.6/s) | **0.00 %** | 984 ms  | 1.46 s   | 198 of 198 | checks missed             |
+| [`20261223-0804-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261223-0804-load-aca&from=1798013040000&to=1798014120000) | ADR-120, and the caches of [#1506](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1506) and [#1515](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1515) | 12,502 (13.7/s) | **0.00 %** | 21.2 s  | 379 ms   | 84 of 84   | API p95 and checks missed |
+
+Before that `load`, on the same morning,
+[`20261223-0744-contracts-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261223-0744-contracts-aca&from=1798011840000&to=1798012200000)
+and
+[`20261223-0750-contracts-stress-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261223-0750-contracts-stress-aca&from=1798012200000&to=1798013040000)
+agreed every negotiation, 87 and 655. The slowest API route left is
+`/api/tasks`. k6 is one address and the ingress keeps an address on one UI
+replica, so these runs measure one replica. In one page:
+[EDC 1.0.0 under load](../developer/edc-1-0-under-load.md); in full:
+[the measurements](2026-12-edc-1-0-measurements.md#adr-120-on-the-live-hub).
+
+### 2026-12-22: why negotiation stopped at 0.71 a second
+
+`contracts-stress` ran with tracing on and the IdentityHub at 0.5 vCPU, then
+six times with 1, 2 and 4 workers on the control plane.
+
+- The time goes to waiting between the steps of a negotiation, not to the
+  steps: EDC handles them on one worker by default. The IdentityHub is not a
+  limit ([the trace](2026-12-edc-1-0-measurements.md#the-trace-one-worker-for-every-negotiation-step)).
+- 1 vCPU with two workers agreed 539 negotiations, against 367 at 0.5 vCPU
+  with one. Four workers stalled the hub at 10 users
+  ([the six runs](2026-12-edc-1-0-measurements.md#more-workers-on-azure)).
 
 ### 2026-12-21: EDC 1.0.0, the whole suite and two scalability changes
 
@@ -42,7 +78,8 @@ comparison and the bottlenecks: [the measurements](2026-12-edc-1-0-measurements.
 - In the mixed runs the control plane is at 100 % from 50 users, Neo4j at
   100 % of 2 vCPU from about 100. The UI (49 % of six replicas in `stress`)
   and Postgres (41 % at most) are no longer limits.
-- Both changes were put back the same evening.
+- Both changes were put back the same evening. 1 vCPU came back on 2026-12-23,
+  with ADR-120.
 
 ### 2026-11-11 evening: contracts with transfers
 
@@ -152,18 +189,16 @@ How to read a result, hypothesis by hypothesis, is in the
 
 ## The runs still to do
 
-1. ~~`stress` with whole-core UI replicas~~: done on 2026-12-21; the UI peaked
-   at 49 %, the API SLO broke at 50 users on the control plane, not the UI
-   ([report](2026-12-edc-1-0-measurements.md)).
-2. ~~`spike`~~ (done on 2026-12-21), then `soak` for two hours: the Postgres burst credits (hypothesis
+1. `spike` again: the run of 2026-12-21 ended on catalogue timeouts, and the
+   catalogue query has been fixed since
+   ([#1528](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1528)).
+2. `stress` again: where the ceiling is after the fixes. On 2026-12-21 it was
+   the control plane from 50 users and Neo4j from about 100
+   ([report](2026-12-edc-1-0-measurements.md#bottlenecks-in-the-order-they-bind)).
+3. `soak` for two hours: the Postgres burst credits (hypothesis
    4 of the runbook) and the cost per 1,000 requests from [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over
    the soak window.
-3. `signin` live: whether sign-in is a singleton (hypothesis 6).
-4. ~~`load` once more with the EDC pages doing real work~~: done on
-   2026-12-21 ([report](2026-12-edc-1-0-measurements.md)).
-5. `contracts-stress` with the IdentityHub at 0.5 vCPU and a trace of the
-   negotiation steps under load: the second serial step behind the ceiling of
-   0.71 agreements per second.
+4. `signin` live: whether sign-in is a singleton (hypothesis 6).
 
 Each inside office hours, announced, one at a time; a deploy waits while a run
 is on. The procedure is the [runbook](../knowledge/runbooks/load-and-stress-test.md);
