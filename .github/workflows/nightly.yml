@@ -160,6 +160,13 @@ jobs:
             sleep 1
           done
 
+      # J1135 asks the SPE loader what a permit releases (#1386 A8).
+      - name: Build the SPE loader
+        working-directory: services/spe-loader
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
       # npm run build: its prebuild writes the site search index (ADR-082).
       - name: Build for E2E tests
         run: npm run build

@@ -20,7 +20,7 @@ set -euo pipefail
 #                        neo4j-proxy or the seed graph): every spec
 #   <spec> <spec> ...    paths relative to ui/, the specs that changed and
 #                        the specs that visit a route whose page or API
-#                        changed
+#                        changed, or run the SPE loader when that changed
 #
 # A route is the first segment under ui/src/app: a change in
 # ui/src/app/negotiate/** selects every spec that mentions "/negotiate",
@@ -39,6 +39,12 @@ all=false
 pick_mentioning() {
   local found
   found="$(grep -rlF --include='*.spec.ts' -- "\"$1" ui/__tests__/e2e || true)"
+  picked="$picked"$'\n'"$found"
+}
+
+pick_mentioning_loader() {
+  local found
+  found="$(grep -rlF --include='*.spec.ts' -- 'services/spe-loader/dist' ui/__tests__/e2e || true)"
   picked="$picked"$'\n'"$found"
 }
 
@@ -65,9 +71,12 @@ while IFS= read -r f; do
       services/neo4j-proxy/package*.json | neo4j/*.cypher | neo4j/seed.sh)
       all=true
       ;;
+    services/spe-loader/src/* | services/spe-loader/package*.json)
+      pick_mentioning_loader
+      ;;
     *) ;; # unit tests, docs and scripts under ui/ reach no page
   esac
-done < <(git diff --name-only "$base"..."$head" -- ui/ services/neo4j-proxy/ neo4j/)
+done < <(git diff --name-only "$base"..."$head" -- ui/ services/neo4j-proxy/ services/spe-loader/ neo4j/)
 
 specs="$(printf '%s\n' "$picked" | sed -n 's#^ui/##p' | sort -u | tr '\n' ' ')"
 specs="${specs% }"
