@@ -567,6 +567,34 @@ describe("CatalogPage", () => {
     expect(screen.getByText("HealthDCAT-AP Spec")).toBeInTheDocument();
   });
 
+  it.each([
+    ["openEHR", true],
+    ["http://hl7.org/fhir/R4", false],
+  ])(
+    "a dataset that conforms to %s explains how openEHR connects: %s",
+    async (conformsTo, shown) => {
+      mockFetchApi.mockReturnValue(
+        mockResponse([{ ...sampleDataset, conformsTo }]),
+      );
+      const user = userEvent.setup();
+      render(<CatalogPage />);
+      await user.click(
+        await screen.findByRole("button", { name: "View dataset details" }),
+      );
+      const link = screen.queryByRole("link", {
+        name: "How an openEHR system connects",
+      });
+      if (shown) {
+        expect(link).toHaveAttribute(
+          "href",
+          "/docs/developer/openehr-demo#connect-your-own-openehr-system",
+        );
+      } else {
+        expect(link).toBeNull();
+      }
+    },
+  );
+
   it("shows search input with correct placeholder", async () => {
     mockFetchApi.mockReturnValue(mockResponse([sampleDataset]));
     render(<CatalogPage />);

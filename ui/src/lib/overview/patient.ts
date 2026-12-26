@@ -39,7 +39,7 @@ import type {
   OverviewView,
 } from "./types";
 import { sandboxPatientId } from "@/lib/sandbox-account";
-import type { RecordSource } from "@/lib/record-source";
+import { CONNECT_OPENEHR, type RecordSource } from "@/lib/record-source";
 
 export interface ProfileShape {
   patient: {
@@ -368,6 +368,7 @@ export function buildPatientView(input: PatientViewInput): OverviewView {
       sub: `since ${fmtDate(c.onsetDate)}`,
       facts: [["code", c.code], ...sourceFacts(c.source)],
       article: "FHIR R4 Condition, SNOMED CT or ICD-10 coded",
+      ...(c.source ? { links: [CONNECT_OPENEHR] } : {}),
     });
     link("me", id, { kind: "diagnosis", color: "#4ade80", distance: 55 });
     condByWord.set(c.display.toLowerCase(), id);
