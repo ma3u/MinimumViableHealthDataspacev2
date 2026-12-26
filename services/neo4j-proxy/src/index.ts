@@ -75,6 +75,7 @@ import "./routes/dsp-audit.js";
 import "./routes/spe.js";
 import "./routes/dataspace.js";
 import "./routes/programmes.js";
+import "./routes/dataset-records.js";
 import "./routes/spe-import.js";
 import "./routes/spe-inbox.js";
 import "./error-handler.js";

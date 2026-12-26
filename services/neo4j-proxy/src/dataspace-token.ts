@@ -34,7 +34,8 @@ export const SIGLET_ISSUER = process.env.SIGLET_ISSUER ?? "siglet-issuer";
  * `query` fixes parameters of the route for this dataset: the hand-on adds
  * them when the caller's query does not set them, and refuses (400) a
  * caller that sets one to another value, so a token for a shorter dataset
- * cannot read a longer one.
+ * cannot read a longer one. `pseudonymise` makes a pull leave pseudonymised by
+ * the holder; without it the UI does that by role (a push always is).
  */
 export const DATASET_ROUTES: Record<
   string,
@@ -42,6 +43,7 @@ export const DATASET_ROUTES: Record<
     method: "GET" | "POST";
     path: string;
     query?: Readonly<Record<string, string>>;
+    pseudonymise?: boolean;
   }
 > = {
   "fhir-patient-search": { method: "GET", path: "/fhir/Patient" },
@@ -73,6 +75,13 @@ export const DATASET_ROUTES: Record<
     method: "GET",
     path: "/synthetic/ecg-holter",
     query: { durationSeconds: "3600", seconds: "600" },
+  },
+  // AlphaKlinik Berlin's openEHR records, under a data permit (#1386 A7,
+  // ADR-128). The id is OPENEHR_DATASET in dataset-records.ts.
+  "dataset:alphaklinik-openehr-cdr": {
+    method: "GET",
+    path: "/openehr/records",
+    pseudonymise: true,
   },
 };
 

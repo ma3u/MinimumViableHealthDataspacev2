@@ -309,6 +309,17 @@ create_asset "$ALPHA_KLINIK_CTX" "ecg-holter-stream" \
   "application/fhir+json" \
   "{\"@type\":\"DataAddress\",\"type\":\"HttpData\",\"baseUrl\":\"$NEO4J_PROXY_URL/synthetic/ecg-holter\",\"proxyPath\":\"true\",\"proxyQueryParams\":\"true\"}"
 
+# The records AlphaKlinik keeps in openEHR (#1386 A7, ADR-128). Optional: the
+# records come with neo4j/seed.sh, and nothing else needs this offer. The asset
+# has the dataset's own id, the one a data permit names; the proxy serves it
+# only while the consumer holds that permit (routes/dataset-records.ts).
+OPENEHR_DATASET="dataset:alphaklinik-openehr-cdr"
+create_asset "$ALPHA_KLINIK_CTX" "$OPENEHR_DATASET" \
+  "AlphaKlinik Berlin openEHR records (synthetic)" \
+  "Diagnoses, laboratory results and procedures from an openEHR clinical data repository as FHIR R4, pseudonymised. Needs a data permit for this dataset (EHDS Art. 68)." \
+  "application/fhir+json" \
+  "{\"@type\":\"DataAddress\",\"type\":\"HttpData\",\"baseUrl\":\"$NEO4J_PROXY_URL/openehr/records\"}"
+
 AK_POLICY='{
   "@type": "Set",
   "permission": [{
@@ -327,6 +338,9 @@ create_contract_def "$ALPHA_KLINIK_CTX" "cd-fhir-patient" "open-fhir-access-poli
 
 TC_OBS_SELECTOR="[{\"@type\":\"Criterion\",\"operandLeft\":\"$EDC_ID\",\"operator\":\"=\",\"operandRight\":\"fhir-observation-bundle\"}]"
 create_contract_def "$ALPHA_KLINIK_CTX" "cd-fhir-observation" "open-fhir-access-policy" "mvhd-ehds-permit-spe" "$TC_OBS_SELECTOR"
+
+OPENEHR_SELECTOR="[{\"@type\":\"Criterion\",\"operandLeft\":\"$EDC_ID\",\"operator\":\"=\",\"operandRight\":\"$OPENEHR_DATASET\"}]"
+create_contract_def "$ALPHA_KLINIK_CTX" "cd-openehr-records" "open-fhir-access-policy" "mvhd-ehds-permit-spe" "$OPENEHR_SELECTOR"
 
 for ecg in ecg-holter-hour ecg-holter-stream; do
   ECG_SELECTOR="[{\"@type\":\"Criterion\",\"operandLeft\":\"$EDC_ID\",\"operator\":\"=\",\"operandRight\":\"$ecg\"}]"
@@ -636,9 +650,9 @@ echo "Data Asset Registration Summary"
 echo "════════════════════════════════════════════════"
 echo ""
 echo "AlphaKlinik Berlin ($ALPHA_KLINIK_CTX):"
-echo "  Assets:    fhir-patient-search, fhir-observation-bundle, ecg-holter-hour, ecg-holter-stream"
+echo "  Assets:    fhir-patient-search, fhir-observation-bundle, ecg-holter-hour, ecg-holter-stream, $OPENEHR_DATASET"
 echo "  Policies:  open-fhir-access-policy"
-echo "  Contracts: cd-fhir-patient, cd-fhir-observation, cd-ecg-holter-hour, cd-ecg-holter-stream"
+echo "  Contracts: cd-fhir-patient, cd-fhir-observation, cd-ecg-holter-hour, cd-ecg-holter-stream, cd-openehr-records"
 echo ""
 echo "Limburg MC ($LMC_CTX):"
 echo "  Assets:    fhir-patient-everything, fhir-cohort-bundle, omop-cohort-statistics, healthdcatap-catalog"
