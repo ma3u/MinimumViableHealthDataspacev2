@@ -2735,6 +2735,12 @@ paths:
       summary: List data plane transfers
       parameters:
         - $ref: "#/components/parameters/ParticipantIdRequired"
+        - name: fresh
+          in: query
+          description: >-
+            `1` reads the list anew instead of one kept for up to 5 seconds, for
+            a page that has just started a transfer
+          schema: { type: string, enum: ["1"] }
       responses:
         "200":
           description: Transfer list

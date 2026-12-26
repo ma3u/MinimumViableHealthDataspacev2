@@ -38,7 +38,7 @@ vi.mock("fs", () => ({
 }));
 
 import { edcClient } from "@/lib/edc";
-import { __resetDemoRecordsForTests } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { GET, POST } from "@/app/api/participants/route";
 import { GET as ME_GET } from "@/app/api/participants/me/route";
 
@@ -49,7 +49,7 @@ const mockIssuer = vi.mocked(edcClient.issuer);
 describe("/api/participants", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    __resetDemoRecordsForTests();
+    __resetSharedStateForTests();
   });
 
   describe("GET", () => {

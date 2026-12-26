@@ -61,7 +61,7 @@ vi.mock("@/lib/permit-gate", () => ({
 }));
 
 import { edcClient } from "@/lib/edc";
-import { __resetDemoRecordsForTests } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { GET, POST } from "@/app/api/transfers/route";
 
@@ -116,7 +116,7 @@ describe("/api/transfers demo agreements", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     __resetCacheForTests();
-    __resetDemoRecordsForTests();
+    __resetSharedStateForTests();
     fixtures();
   });
 

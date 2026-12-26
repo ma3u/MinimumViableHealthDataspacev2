@@ -9,8 +9,8 @@
  */
 
 /**
- * Short-TTL, in-memory store for in-flight EUDI Wallet OpenID4VP login
- * transactions, keyed by an opaque server-issued session id (`sid`).
+ * In-flight EUDI Wallet OpenID4VP login transactions, kept for five minutes
+ * and keyed by an opaque server-issued session id (`sid`).
  *
  * The `sid` is the only handle the browser ever sees — the verifier-side
  * transaction id, the nonce, and (once verified) the resolved patient identity
@@ -18,16 +18,14 @@
  * and, on completion, calls `signIn("eudi-wallet", { sid })`; the Credentials
  * provider re-reads the pinned, server-verified result for that `sid`.
  *
- * Persistence: an in-memory Map, one per replica. The Azure UI runs up to six
- * replicas (ADR-061), so its ingress has sticky sessions on
- * (scripts/azure/size-ui.sh) and every poll from a browser reaches the replica
- * that started its sign-in; without them the first poll answered 404 (#708).
- * It does NOT survive a revision rollover/restart — in-flight logins would
- * drop. A durable store (Neo4j / Vault / Postgres) is the production path.
- * Flagged in ADR-028.
+ * Every replica sees every transaction (lib/shared-state.ts, ADR-126), so the
+ * start, each poll and the sign-in may reach different ones. Until then the
+ * transactions were in one replica's memory, and the ingress needed sticky
+ * sessions to find it again (#708).
  */
 import { randomUUID, randomBytes } from "crypto";
 import type { AssuranceLevel } from "@/lib/assurance";
+import { changeState, readState } from "@/lib/shared-state";
 
 export type EudiTxStatus = "pending" | "completed" | "error";
 
@@ -77,23 +75,9 @@ export interface EudiTransaction {
 }
 
 const TTL_MS = 5 * 60 * 1000;
-// One Map per process, not per route bundle: Next.js compiles each route on its
-// own (and recompiles on the fly in dev), so a module-level Map would give the
-// start route, the status route and the NextAuth callback three different
-// stores. The usual globalThis anchor keeps it one.
-const g = globalThis as unknown as {
-  __eudiTxStore?: Map<string, EudiTransaction>;
-};
-const store: Map<string, EudiTransaction> =
-  g.__eudiTxStore ?? (g.__eudiTxStore = new Map());
+const KIND = "eudi";
 
-/** Remove expired transactions so the Map can't grow unbounded. */
-function sweep(): void {
-  const cutoff = Date.now() - TTL_MS;
-  for (const [sid, tx] of store) {
-    if (tx.createdAt < cutoff) store.delete(sid);
-  }
-}
+const expired = (tx: EudiTransaction) => tx.createdAt < Date.now() - TTL_MS;
 
 /** Opaque browser-facing id. */
 export function newSid(): string {
@@ -105,37 +89,39 @@ export function newNonce(): string {
   return randomBytes(24).toString("base64url");
 }
 
-export function putTransaction(
+export async function putTransaction(
   tx: Omit<EudiTransaction, "status" | "createdAt" | "purpose"> &
     Partial<Pick<EudiTransaction, "status" | "createdAt" | "purpose">>,
-): EudiTransaction {
-  sweep();
+): Promise<EudiTransaction> {
   const full: EudiTransaction = {
     status: "pending",
     createdAt: Date.now(),
     purpose: "signin",
     ...tx,
   };
-  store.set(full.sid, full);
+  await changeState<EudiTransaction>(KIND, full.sid, () => full, TTL_MS);
   return full;
 }
 
-export function getTransaction(sid: string): EudiTransaction | undefined {
-  sweep();
-  return store.get(sid);
+export async function getTransaction(
+  sid: string,
+): Promise<EudiTransaction | undefined> {
+  const tx = await readState<EudiTransaction>(KIND, sid);
+  return tx && !expired(tx) ? tx : undefined;
 }
 
-export function updateTransaction(
+/**
+ * Applies the patch, if `when` holds for the transaction as it is at the
+ * moment of the write: of two requests that each want to be the one, on
+ * whichever replica, only one is. Undefined when it does not hold, or when
+ * there is no such transaction.
+ */
+export async function updateTransaction(
   sid: string,
   patch: Partial<EudiTransaction>,
-): EudiTransaction | undefined {
-  const tx = store.get(sid);
-  if (!tx) return undefined;
-  const next = { ...tx, ...patch };
-  store.set(sid, next);
-  return next;
-}
-
-export function deleteTransaction(sid: string): void {
-  store.delete(sid);
+  when: (tx: EudiTransaction) => boolean = () => true,
+): Promise<EudiTransaction | undefined> {
+  return changeState<EudiTransaction>(KIND, sid, (tx) =>
+    tx && !expired(tx) && when(tx) ? { ...tx, ...patch } : undefined,
+  );
 }

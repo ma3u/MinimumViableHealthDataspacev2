@@ -123,6 +123,12 @@ scripts/azure/size-ui.sh             # apply; a rolling revision, no outage, not
 ABORT_ON=failures scripts/azure/run-load-test.sh stress   # then measure again
 ```
 
+`size-ui.sh` also turns sticky sessions off, so that every replica gets
+requests
+([ADR-126](../../ADRs/ADR-126-the-uis-replicas-share-sign-in-state-through-the-proxys-postgres.md)).
+It refuses while the app has no `UI_STATE_STORE=proxy`. After a run, check that
+the replicas shared the load: Azure Monitor's `Requests` split by `podName`.
+
 `offhours.sh` restores the replica range on the morning start, so a change
 to the range is a change to env.sh and the same number in offhours.sh.
 

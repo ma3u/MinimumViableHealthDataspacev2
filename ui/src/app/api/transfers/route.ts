@@ -98,6 +98,12 @@ export async function GET(req: NextRequest) {
   const refused = refuseNonPlainIds({ participantId });
   if (refused) return refused;
 
+  // The page that has just started a transfer asks for a list that shows it.
+  // The replica that answers may keep an older one from before (ADR-126).
+  if (req.nextUrl.searchParams.get("fresh") === "1") {
+    forgetTransferPages(participantId);
+  }
+
   const page = pageFrom(req.nextUrl.searchParams);
   if ("error" in page) {
     return NextResponse.json({ error: page.error }, { status: 400 });
@@ -120,13 +126,15 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // Transfers this process recorded because the connector could not take them
+  // Transfers the hub recorded because the connector could not take them
   // (see lib/demo-records.ts). They come first: the page refetches this list
   // right after starting a transfer, and a row that vanishes on the refetch
   // looks like a failure.
   // Only the first page carries them, so a later page does not repeat them.
   const firstPage = page.offset === 0;
-  const demoTransfers = firstPage ? listDemo("transfer", participantId) : [];
+  const demoTransfers = firstPage
+    ? await listDemo("transfer", participantId)
+    : [];
 
   // Merge with demo transfers so the FHIR viewer is always demonstrable
   const mockTransfers = firstPage ? await loadMockTransfers() : [];
@@ -234,7 +242,7 @@ async function consumerForTransfer(
     : null;
   if (roles.includes("DATA_USER") && callerDid) return callerDid;
 
-  const recorded = listDemo("negotiation", participantId).find(
+  const recorded = (await listDemo("negotiation", participantId)).find(
     (n) => n.contractAgreementId === contractId,
   );
   const fixture = (await loadMockNegotiations()).find((n) => {
@@ -447,7 +455,7 @@ export async function POST(req: NextRequest) {
         ),
         ...permitStamp,
       };
-      recordDemo("transfer", participantId, demo);
+      await recordDemo("transfer", participantId, demo);
       audit(demo["@id"], true);
       await recordDspEventAfter({
         ...audited,
@@ -535,7 +543,7 @@ export async function POST(req: NextRequest) {
         ),
         ...permitStamp,
       };
-      recordDemo("transfer", participantId, demo);
+      await recordDemo("transfer", participantId, demo);
       audit(demo["@id"], true);
       await recordDspEventAfter({
         ...audited,

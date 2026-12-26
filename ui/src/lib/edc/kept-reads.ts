@@ -30,9 +30,10 @@ import type { ListPage } from "@/lib/list-page";
  * All of them keep only what the control plane answered, never a failure, so
  * the routes' fallbacks (the demo rows, the demo catalogue, the empty list of
  * a context the task list could not read) are as they were.
- * Kept per UI process: on Azure sticky sessions keep a browser on one
- * replica (scripts/azure/05-ui.sh), so a person's own transfer drops what
- * that replica keeps, and another replica's copy is gone within its lifetime.
+ * Kept per UI process, and any replica may answer the next request (ADR-126).
+ * A person's own transfer drops what the replica that started it keeps, and
+ * the transfer page asks for its list with `fresh=1`, which drops what the
+ * replica that answers keeps. Any other copy is gone within its lifetime.
  */
 
 /** How long a page of a participant's transfers is kept. */

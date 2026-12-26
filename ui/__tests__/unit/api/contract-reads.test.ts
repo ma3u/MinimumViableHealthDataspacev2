@@ -41,7 +41,7 @@ vi.mock("fs", () => ({
 import { GET as negotiations } from "@/app/api/negotiations/route";
 import { GET as transfers } from "@/app/api/transfers/route";
 import { __resetCacheForTests } from "@/lib/server-cache";
-import { __resetDemoRecordsForTests } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 
 const get = (path: string) => new NextRequest(`http://localhost:3000${path}`);
 
@@ -57,7 +57,7 @@ beforeEach(() => {
   mockReadFile.mockReset();
   mockReadFile.mockResolvedValue(JSON.stringify(MOCK_ROWS));
   __resetCacheForTests();
-  __resetDemoRecordsForTests();
+  __resetSharedStateForTests();
 });
 
 describe.each([

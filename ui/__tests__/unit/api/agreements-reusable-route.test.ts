@@ -34,7 +34,8 @@ import { edcClient } from "@/lib/edc";
 import { identityOfContext } from "@/lib/edc/context-lookup";
 import { requireAuth } from "@/lib/auth-guard";
 import { checkPermit, type PermitCheck } from "@/lib/permit-gate";
-import { recordDemo, __resetDemoRecordsForTests } from "@/lib/demo-records";
+import { recordDemo } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { termsFingerprint } from "@/lib/agreement-reuse";
 import { GET } from "@/app/api/agreements/reusable/route";
 
@@ -147,7 +148,7 @@ describe("GET /api/agreements/reusable", () => {
     mockManagement.mockReset();
     mockIdentity.mockReset();
     mockCheckPermit.mockReset();
-    __resetDemoRecordsForTests();
+    __resetSharedStateForTests();
     mockIdentity.mockResolvedValue(CONSUMER);
     mockCheckPermit.mockResolvedValue(permit(300));
   });
@@ -357,7 +358,7 @@ describe("GET /api/agreements/reusable", () => {
   it("offers a demo agreement when the connector cannot be asked", async () => {
     mockRequireAuth.mockResolvedValueOnce(RESEARCHER);
     mockManagement.mockRejectedValue(new Error("connect ECONNREFUSED"));
-    recordDemo("negotiation", "ctx-pharmaco", {
+    await recordDemo("negotiation", "ctx-pharmaco", {
       "@id": "demo-negotiation:fhir-patient-search",
       state: "FINALIZED",
       contractAgreementId: "demo-agreement:fhir-patient-search",
@@ -383,7 +384,7 @@ describe("GET /api/agreements/reusable", () => {
 
   it("does not offer another provider's demo agreement", async () => {
     mockManagement.mockResolvedValue([]);
-    recordDemo("negotiation", "ctx-pharmaco", {
+    await recordDemo("negotiation", "ctx-pharmaco", {
       "@id": "demo-negotiation:fhir-patient-search",
       state: "FINALIZED",
       contractAgreementId: "demo-agreement:fhir-patient-search",

@@ -13,6 +13,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { hasRole, Roles, authOptions } from "@/lib/auth";
+import { eudiWalletProvider } from "@/lib/eudi-sign-in";
 import { newSid, putTransaction, updateTransaction } from "@/lib/eudi-store";
 
 describe("lib/auth", () => {
@@ -45,16 +46,13 @@ describe("lib/auth", () => {
   });
 
   describe("authOptions", () => {
-    it("should have keycloak and eudi-wallet providers configured", () => {
-      expect(authOptions.providers).toHaveLength(2);
-      // CredentialsProvider stores its configured id under `.options`; NextAuth
-      // merges it at runtime, so read the effective id from either place.
-      const ids = authOptions.providers.map((p) => {
+    it("holds keycloak only; the NextAuth route adds the wallet", () => {
+      const id = (p: unknown) => {
         const cfg = p as { id?: string; options?: { id?: string } };
         return cfg.options?.id ?? cfg.id;
-      });
-      expect(ids).toContain("keycloak");
-      expect(ids).toContain("eudi-wallet");
+      };
+      expect(authOptions.providers.map(id)).toEqual(["keycloak"]);
+      expect(id(eudiWalletProvider)).toBe("eudi-wallet");
     });
 
     it("should use JWT session strategy", () => {
@@ -67,8 +65,8 @@ describe("lib/auth", () => {
 
     it("eudi-wallet authorize mints a patient from a completed sid (single-use)", async () => {
       const sid = newSid();
-      putTransaction({ sid, transactionId: "t", nonce: "n" });
-      updateTransaction(sid, {
+      await putTransaction({ sid, transactionId: "t", nonce: "n" });
+      await updateTransaction(sid, {
         status: "completed",
         verifiedPatient: {
           username: "patient1",
@@ -77,10 +75,9 @@ describe("lib/auth", () => {
           assurance: "high",
         },
       });
-      const provider = authOptions.providers.find(
-        (p) =>
-          (p as { options?: { id?: string } }).options?.id === "eudi-wallet",
-      ) as { options: { authorize: (c: unknown) => Promise<unknown> } };
+      const provider = eudiWalletProvider as unknown as {
+        options: { authorize: (c: unknown) => Promise<unknown> };
+      };
       const authorize = provider.options.authorize;
       const user = (await authorize({ sid })) as {
         preferredUsername: string;
@@ -97,14 +94,14 @@ describe("lib/auth", () => {
 
     it("eudi-wallet authorize never signs in from a link presentation (ADR-067)", async () => {
       const sid = newSid();
-      putTransaction({
+      await putTransaction({
         sid,
         transactionId: "t-link",
         nonce: "n",
         purpose: "link",
         linkUsername: "kb-ab3dk7mn",
       });
-      updateTransaction(sid, {
+      await updateTransaction(sid, {
         status: "completed",
         verifiedPatient: {
           username: "kb-ab3dk7mn",
@@ -113,10 +110,9 @@ describe("lib/auth", () => {
           assurance: "high",
         },
       });
-      const provider = authOptions.providers.find(
-        (p) =>
-          (p as { options?: { id?: string } }).options?.id === "eudi-wallet",
-      ) as { options: { authorize: (c: unknown) => Promise<unknown> } };
+      const provider = eudiWalletProvider as unknown as {
+        options: { authorize: (c: unknown) => Promise<unknown> };
+      };
       expect(await provider.options.authorize({ sid })).toBeNull();
     });
 

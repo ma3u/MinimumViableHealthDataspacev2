@@ -68,6 +68,7 @@ import "./routes/catalog.js";
 import "./routes/federated.js";
 import "./routes/nlq.js";
 import "./routes/tasks.js";
+import "./routes/ui-state.js";
 import "./routes/tck.js";
 import "./routes/trust-center.js";
 import "./routes/dsp-audit.js";

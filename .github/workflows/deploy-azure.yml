@@ -127,7 +127,7 @@ jobs:
         run: |
           tag=$(git rev-parse --short=12 HEAD:services/matchbox)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if az acr repository show-tags --name ${{ env.ACR_NAME }} --repository mvhd-matchbox -o tsv 2>/dev/null | grep -qx "$tag"; then
+          if grep -qx "$tag" < <(az acr repository show-tags --name ${{ env.ACR_NAME }} --repository mvhd-matchbox -o tsv 2>/dev/null); then
             echo "mvhd-matchbox:$tag is already in ACR"
             exit 0
           fi
@@ -192,6 +192,7 @@ jobs:
               "EUDI_REQUEST_URI_METHOD=get" \
               "EUDI_RESPONSE_MODE=direct_post.jwt" \
               "EUDI_DEMO_WALLET=true" \
+              "UI_STATE_STORE=proxy" \
               "AUDIT_CALLBACK_URL=http://mvhd-neo4j-proxy/audit/dsp" \
               "CFM_DID_BASE=did:web:mvhd-identityhub%3A7083" \
               "EDC_MANAGEMENT_URL=http://mvhd-controlplane:8081/api/mgmt" \
@@ -307,7 +308,7 @@ jobs:
           if [ "$rc" = "4" ]; then
             body=$(curl -s --max-time 60 "$DEMO_URL/api/graph" -w '\n%{http_code}' || true)
             code=$(echo "$body" | tail -n1)
-            if [ "$code" = "503" ] && echo "$body" | grep -q '"staticSite"'; then
+            if [ "$code" = "503" ] && grep -q '"staticSite"' <<<"$body"; then
               echo "live=false" >> "$GITHUB_OUTPUT"
               echo "::notice::The stack is stopped outside office hours (ADR-053); the deploy is in place, auth and E2E not checked"
               echo "**Auth not checked:** the stack is stopped outside office hours (ADR-053)." >> "$GITHUB_STEP_SUMMARY"

@@ -32,7 +32,7 @@ export async function GET() {
   const auth = await requireAuth();
   if (isAuthError(auth)) return auth;
 
-  const demoTenants = listDemo("participant", DEMO_ONBOARDING_SCOPE);
+  const demoTenants = await listDemo("participant", DEMO_ONBOARDING_SCOPE);
 
   try {
     // Newest registration first: the page reloads this list right after
