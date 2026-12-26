@@ -2,7 +2,7 @@
 
 Date: 2026-12-25
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-25, by the maintainer: "Accept and merge"); proposed 2026-12-25
 **Amends:** [ADR-121](ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md) decision 4 (how a dataset both holders hold is split). Everything else in ADR-121 stays. ADR-121 is not edited.
 **Relates to:** [ADR-069](ADR-069-two-spe-workspaces-as-aci-confidential-containers.md) (the two workspaces), [ADR-110](ADR-110-a-workspace-starts-on-a-sealed-prebuilt-store.md) (the store is built from the extract)
 

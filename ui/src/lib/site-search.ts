@@ -102,6 +102,33 @@ export function toHit(d: PagefindData): SearchHit {
   };
 }
 
+/** The words of a text, lower case, without markup, entities or punctuation. */
+function wordsOf(text: string): string[] {
+  return (
+    text
+      .replace(/&[a-z0-9#]+;/gi, " ")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  );
+}
+
+/**
+ * Whether a result has to do with the query. Pagefind shortens a word it does
+ * not know until something matches, down to one letter: "qqqxyzzy" found the
+ * page whose example holds a lone "q". A result that matches single letters
+ * only is dropped, unless the query itself holds one ("k-anonymity").
+ */
+export function isRelevant(query: string, excerpt: string): boolean {
+  const matched = [...excerpt.matchAll(/<mark>([^<]*)<\/mark>/g)].flatMap((m) =>
+    wordsOf(m[1]),
+  );
+  return (
+    matched.length === 0 ||
+    matched.some((w) => w.length > 1) ||
+    wordsOf(query).some((w) => w.length === 1)
+  );
+}
+
 /**
  * Search the index of one language. Resolves to null when a later keystroke
  * replaced this search before it ran.
@@ -117,5 +144,5 @@ export async function searchSite(
   const data = await Promise.all(
     res.results.slice(0, limit).map((r) => r.data()),
   );
-  return data.map(toHit);
+  return data.filter((d) => isRelevant(query, d.excerpt)).map(toHit);
 }

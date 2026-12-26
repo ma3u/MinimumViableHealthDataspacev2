@@ -46,6 +46,11 @@ To preview either without opening PowerPoint:
 soffice --headless --convert-to pdf --outdir /tmp docs/demos/spain-ehds-5-slides.pptx
 ```
 
+## Hands-on demo
+
+[The openEHR demo](../developer/openehr-demo.md): a hospital's openEHR records in
+the hub, step by step with screenshots. It runs on a laptop, not on the live hub.
+
 ## Narrated web presentation
 
 [`ui/public/presentations/euskadi-ejie-2026/`](../../ui/public/presentations/euskadi-ejie-2026/index.html),

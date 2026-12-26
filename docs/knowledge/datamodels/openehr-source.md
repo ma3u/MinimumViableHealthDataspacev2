@@ -72,4 +72,5 @@ L4  path 1: (record)-[:MAPPED_TO]->(:OMOPConditionOccurrence ...)   as any FHIR 
 
 Not on the hub yet: nothing on Azure runs path 1 (#1386 A9), so these
 nodes exist where `path1.py load` is run, on a local stack or a throwaway
-graph.
+graph. [The openEHR demo](../../developer/openehr-demo.md) shows how, with
+screenshots.

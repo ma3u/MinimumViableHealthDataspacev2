@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { indexUrl, toHit } from "@/lib/site-search";
+import { indexUrl, isRelevant, toHit } from "@/lib/site-search";
 
 describe("site search results", () => {
   it("finds a language's index under public/pagefind/<lang>/", () => {
@@ -48,5 +48,20 @@ describe("site search results", () => {
       "/docs/x#b",
       "/docs/x#c",
     ]);
+  });
+
+  it("drops a result that only matches a letter of a word nobody wrote", () => {
+    const aql = "-d @- <mark>{&quot;q&quot;:</mark> SELECT diagnosis";
+    expect(isRelevant("qqqxyzzy", aql)).toBe(false);
+    expect(isRelevant("kkkqqq", "a <mark>&lt;k,</mark> b <mark>k</mark>")).toBe(
+      false,
+    );
+  });
+
+  it("keeps a word's beginning, and a letter that was asked for", () => {
+    expect(isRelevant("diabetis", "<mark>“diabetes”</mark>")).toBe(true);
+    expect(isRelevant("SPE", "<mark>spec</mark>")).toBe(true);
+    expect(isRelevant("k-anonymity", "<mark>k</mark>")).toBe(true);
+    expect(isRelevant("permit", "no mark at all")).toBe(true);
   });
 });
