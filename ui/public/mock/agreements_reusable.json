@@ -6,19 +6,19 @@
     "providerId": "did:web:identityhub%3A7083:alpha-klinik",
     "consumerId": "did:web:identityhub%3A7083:pharmaco",
     "counterPartyAddress": "https://alpha-klinik.de/dsp/2025-1",
-    "signedAt": "2026-03-20T15:03:43.635Z",
+    "signedAt": "2026-12-26T15:03:43.635Z",
     "validUntil": "",
     "policy": {
       "@type": "Agreement",
       "permission": [{ "action": "use" }]
     },
     "permit": {
-      "permitId": "hdab-medreg-pharmaco-2026-001",
+      "permitId": "hdab-medreg-pharmaco-2026-002",
       "purpose": "SCIENTIFIC_RESEARCH",
-      "validUntil": "2028-12-31T23:59:59Z",
-      "issuedAt": "2026-02-01T10:00:00Z",
-      "datasetId": "dataset:omop-cdm-v54-analytics",
-      "datasetMatched": false
+      "validUntil": "2028-06-30T23:59:59Z",
+      "issuedAt": "2026-12-26T08:00:00Z",
+      "datasetId": "dataset:synthea-fhir-r4-mvd",
+      "datasetMatched": true
     },
     "source": "mock"
   },

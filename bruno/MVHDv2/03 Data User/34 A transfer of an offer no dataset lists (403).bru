@@ -1,0 +1,40 @@
+meta {
+  name: 34 A transfer of an offer no dataset lists (403)
+  type: http
+  seq: 34
+}
+
+post {
+  url: {{baseUrl}}/api/transfers
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+body:json {
+  {
+    "participantId": "pharmaco-ctx",
+    "contractId": "demo-agreement:bruno-asset-in-no-dataset",
+    "assetId": "bruno-asset-in-no-dataset",
+    "datasetId": "dataset:omop-cdm-v54-analytics",
+    "counterPartyAddress": "https://alpha-klinik.de/dsp/2025-1"
+  }
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq No data permit covers this transfer
+  res.body.reason: contains not linked to a dataset
+}
+
+docs {
+  A data permit covers a dataset (Regulation (EU) 2025/327, Art. 68), a contract
+  names an asset. The catalogue links the two: a dataset's distribution lists the
+  assets that release it (ADR-129). PharmaCo holds a valid permit for the dataset
+  this request names, and is refused all the same, because the asset belongs to
+  no dataset. Until ADR-129 any valid permit let it through.
+}

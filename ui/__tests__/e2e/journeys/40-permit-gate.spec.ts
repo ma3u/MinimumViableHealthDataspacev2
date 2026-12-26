@@ -37,8 +37,10 @@ test.describe.configure({ mode: "serial" });
 const DATASET = `dataset:journey40-${Date.now().toString(36)}`;
 const TRANSFER = {
   participantId: "pharmaco-ctx",
-  contractId: "demo-agreement:fhir-cohort-bundle",
-  assetId: "fhir-cohort-bundle",
+  contractId: `demo-agreement:${DATASET}`,
+  // The dataset offered under its own id: the gate checks the asset's dataset,
+  // not one the caller names beside it (ADR-128, ADR-129).
+  assetId: DATASET,
   counterPartyAddress: "https://alpha-klinik.de/dsp/2025-1",
   datasetId: DATASET,
 };
@@ -177,6 +179,37 @@ test.describe("Issue #206 · the data permit gates the transfer", () => {
     const answered = await query.json();
     expect(answered.error).toBeUndefined();
     expect(answered.totalRows).toBeGreaterThan(0);
+    await researcher.context().close();
+  });
+
+  test("J1137 an offer needs the permit for its own dataset, whatever the caller names (ADR-129)", async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const researcher = await signedInAs(browser, "researcher");
+    const transfer = (assetId: string) =>
+      researcher.request.post("/api/transfers", {
+        data: {
+          ...TRANSFER,
+          contractId: `demo-agreement:${assetId}`,
+          assetId,
+        },
+      });
+
+    // The seeded permit for the FHIR cohort (register-dataspace-assets.cypher),
+    // not the one J922 issued for the dataset this request names.
+    const cohort = await transfer("fhir-cohort-bundle");
+    expect(cohort.status(), await cohort.text()).toBe(201);
+    expect(await cohort.json()).toMatchObject({
+      permitId: "hdab-medreg-pharmaco-2026-002",
+      permitDataset: "dataset:synthea-fhir-r4-mvd",
+      permitDatasetMatched: true,
+    });
+
+    // An asset no dataset lists is refused, although PharmaCo holds permits.
+    const unlinked = await transfer("journey40-asset-in-no-dataset");
+    expect(unlinked.status(), await unlinked.text()).toBe(403);
+    expect((await unlinked.json()).reason).toContain("not linked to a dataset");
     await researcher.context().close();
   });
 

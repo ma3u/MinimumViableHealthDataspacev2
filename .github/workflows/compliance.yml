@@ -827,6 +827,10 @@ jobs:
           # made by the HL7 FHIR to OMOP IG's maps (#1432). Without it
           # `03 Data User/32` got a 404, and the baseline reported a
           # regression on every run since 2026-12-20.
+          # register-dataspace-assets.cypher links the connector's assets to
+          # their datasets and gives PharmaCo its permit for the FHIR cohort:
+          # without it the permit gate refuses the transfers of
+          # `03 Data User/19` and `05 Dataspace Operator/31` (ADR-129).
           for f in neo4j/insert-synthetic-schema-data.cypher \
                    neo4j/register-eehrxf-profiles.cypher \
                    neo4j/register-national-profiles.cypher \
@@ -835,6 +839,7 @@ jobs:
                    neo4j/seed-persona-overview.cypher \
                    neo4j/seed-study-results.cypher \
                    neo4j/register-omop-ig-catalogue.cypher \
+                   neo4j/register-dataspace-assets.cypher \
                    neo4j/seed-catalog-translations.cypher; do
             echo "== $f"
             docker exec -i health-dataspace-neo4j \
