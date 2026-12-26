@@ -6,10 +6,58 @@ such a hospital: it reads the repository through its own API, turns the records
 into FHIR and OMOP, and shows every record's origin to the patient, the researcher
 and the data holder. The hospital changes nothing.
 
-All people and organisations here are fictional. The demo runs on a laptop. **Nothing
-of it runs on the live hub**, which has no openEHR records
+All people and organisations here are fictional. The demo runs on a laptop: **no
+openEHR software runs on the live hub**
 ([ADR-116](../ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md)
-keeps it an option that is off by default).
+keeps it an option that is off by default). A seed can bring the result there: the
+same records with their openEHR source, and the catalogue entry
+([ADR-127](../ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md),
+accepted 2026-12-26). Steps 2 and 3 below work on a hub that has it. Step 4 works on every hub,
+since the validation results come with the UI. Step 1 needs the CDR itself.
+
+## Connect your own openEHR system
+
+Your system stays as it is. The hub reads it through the openEHR REST API and AQL,
+and never writes to it once it is connected.
+
+```mermaid
+flowchart LR
+  subgraph H["Your hospital"]
+    CDR["openEHR CDR<br/>REST API and AQL"]
+    MAP["Templates and<br/>FHIRconnect mappings"]
+  end
+  subgraph I["Integration Hub"]
+    OF["openFHIR<br/>openEHR to FHIR R4"]
+    G["Graph: records<br/>with their origin"]
+    OUT["Opt-out filter<br/>(Art. 71)"]
+    CAT["Catalogue entry<br/>HealthDCAT-AP"]
+  end
+  SPE["Secure processing<br/>environment"]
+  CDR -->|"read only"| OF --> G --> OUT -->|"data permit"| SPE
+  MAP --> OF
+  G --> CAT
+```
+
+| Step                | You provide                                        | The hub does                                                                                                                         | Today                                                                                 |
+| ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| 1. Check the system | A **test** system with a login that may write      | Runs [four checks](../../services/openehr/README.md#is-a-cdr-ready-for-the-hub-a10) over the API. They write and delete test records | Local. Only EHRbase is tested                                                         |
+| 2. Map the records  | Your templates and their FHIRconnect mappings      | Turns each record into FHIR R4 [with openFHIR](../../services/openehr/fhirconnect/README.md)                                         | Local. Two templates: Patient Summary and German lab report                           |
+| 3. Import           | A read login, and patient IDs the hub knows        | [Reads the records](../../scripts/openehr/path1.py) and notes the source of each one                                                 | Local, started by hand. The live hub can only show a seed copy                        |
+| 4. Respect opt-outs | Nothing                                            | Keeps opted-out people [out of research](../ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md)                              | Live, for every source                                                                |
+| 5. Describe         | Title, contact and access body                     | Publishes a [HealthDCAT-AP entry](../../scripts/openehr/report/dataset.md)                                                           | Written by hand for the demo hospital                                                 |
+| 6. Release          | A secure processing environment, and a data permit | Releases only [what the permit names](../ADRs/ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md)                          | Live for the hub's own data, [local](../../scripts/openehr/report/spe.md) for openEHR |
+
+**Not built yet**, and needed before a real hospital could connect:
+
+- A connection that runs by itself. The import is a script written for the demo
+  hospital, and it signs in with a username and password only. There is no sign-up or
+  admin screen.
+- Matching people. The import finds a patient by ID only.
+- Offering the dataset over the dataspace protocol (DSP), step A7 of
+  [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386).
+
+One known gap: what openFHIR returns [does not pass the European profiles](#4-the-data-holder-sees-what-the-validator-says)
+yet. The Patient Summary the hub builds from the same records does.
 
 ## What runs
 

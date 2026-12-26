@@ -28,6 +28,12 @@ export interface RecordSource {
   templateId?: string;
 }
 
+/** Where a reader learns how an openEHR system joins the hub (#1386). */
+export const CONNECT_OPENEHR = {
+  href: "/docs/developer/openehr-demo#connect-your-own-openehr-system",
+  text: "How an openEHR system connects",
+} as const;
+
 export function recordSource(
   props: Record<string, unknown>,
 ): RecordSource | null {

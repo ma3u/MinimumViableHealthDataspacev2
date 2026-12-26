@@ -65,7 +65,7 @@
         "@language": "en"
       },
       "dct:description": {
-        "@value": "Synthetic patient records that AlphaKlinik Berlin (fictional) keeps in an openEHR clinical data repository (EHRbase 2.40.0): European Patient Summaries and laboratory reports, in the openEHR templates named on the distribution. The hub reads them only through the openEHR REST API and AQL, maps them with openFHIR 3.0.8 to FHIR R4 and loads them into its graph, then transforms them into OMOP CDM 5.4.",
+        "@value": "Synthetic patient records that AlphaKlinik Berlin (fictional) keeps in an openEHR clinical data repository (EHRbase 2.40.0): European Patient Summaries and laboratory reports, in the openEHR templates named on the distribution. They were read only through the openEHR REST API and AQL, mapped with openFHIR 3.0.8 to FHIR R4 and loaded into the hub's graph, then transformed into OMOP CDM 5.4.",
         "@language": "en"
       },
       "dct:accessRights": {

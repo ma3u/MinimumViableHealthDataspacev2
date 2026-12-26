@@ -16,6 +16,7 @@ import { minimalDescription } from "@/lib/healthdcat-ap";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  BookOpen,
   Database,
   Network,
   Loader2,
@@ -43,6 +44,7 @@ import { useLanguage } from "@/lib/use-language";
 import { T, useT } from "@/lib/i18n/translate";
 import type { GeneratedBy, TableQuality } from "@/lib/catalog-generation";
 import { standardOf } from "@/lib/catalog-standard";
+import { CONNECT_OPENEHR } from "@/lib/record-source";
 import { matchesVariable, variableChoices } from "@/lib/catalog-variables";
 import VariableFilter from "@/components/VariableFilter";
 import {
@@ -1113,6 +1115,15 @@ function CatalogContent() {
                   <Network size={12} />
                   {t("View in Graph")}
                 </Link>
+                {/openehr/i.test(detailDataset.conformsTo ?? "") && (
+                  <Link
+                    href={CONNECT_OPENEHR.href}
+                    className="inline-flex items-center gap-1.5 text-xs text-(--accent) hover:underline font-medium"
+                  >
+                    <BookOpen size={12} />
+                    {t(CONNECT_OPENEHR.text)}
+                  </Link>
+                )}
                 <a
                   href="https://ehds.healthdataportal.eu/editor2/"
                   target="_blank"

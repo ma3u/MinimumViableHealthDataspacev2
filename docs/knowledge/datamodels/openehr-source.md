@@ -70,7 +70,13 @@ L4  path 1: (record)-[:MAPPED_TO]->(:OMOPConditionOccurrence ...)   as any FHIR 
   adds EHRbase's commit history as `cdr-commit` events. No health data
   reaches the chain.
 
-Not on the hub yet: nothing on Azure runs path 1 (#1386 A9), so these
-nodes exist where `path1.py load` is run, on a local stack or a throwaway
-graph. [The openEHR demo](../../developer/openehr-demo.md) shows how, with
+Nothing on Azure runs path 1 (#1386 A9). A hub without the openEHR stack gets
+path 1's result as a seed instead:
+[`seed-openehr-records.cypher`](../../../neo4j/seed-openehr-records.cypher),
+which [`hub_seed.py`](../../../scripts/openehr/hub_seed.py) writes from the
+committed round trip and `neo4j/seed.sh` runs
+([ADR-127](../../ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md),
+accepted 2026-12-26). Its `Provenance` nodes carry `seededFrom`, and their composition ids
+name nothing in a running CDR.
+[The openEHR demo](../../developer/openehr-demo.md) shows the import itself, with
 screenshots.

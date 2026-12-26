@@ -9,7 +9,13 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { recordOrImportSource, recordSource } from "@/lib/record-source";
+import { docSegments } from "@/lib/docs/markdown";
+import {
+  CONNECT_OPENEHR,
+  recordOrImportSource,
+  recordSource,
+} from "@/lib/record-source";
+import published from "@/content/published-docs.json";
 
 describe("recordSource (#1386 A8)", () => {
   const record = {
@@ -93,5 +99,16 @@ describe("recordOrImportSource (#1386 A8, ADR-104)", () => {
         { compositionUid: null, templateId: "EPS Patient Summary" },
       ),
     ).toBeNull();
+  });
+});
+
+describe("the page about connecting an openEHR system", () => {
+  it("has the section the UI links to", () => {
+    const [page, anchor] = CONNECT_OPENEHR.href.split("#");
+    const doc = published.docs.find((d) => page.endsWith(`/${d.slug}`));
+    const html = docSegments(doc!.markdown)
+      .map((s) => (s.kind === "mermaid" ? "" : s.html))
+      .join("");
+    expect(html).toContain(`id="${anchor}"`);
   });
 });

@@ -23,20 +23,22 @@
 //   - Its distribution conformsTo the openEHR templates the CDR holds
 //     (CONFORMS_TO an OpenEhrTemplate, whose canonical is the .opt file the
 //     hub publishes).
-//   - Its people are the patients with a record from openEHR (FROM_DATASET),
+//   - Its people are the patients with a record from openEHR, written or
+//     confirmed by the import (FROM_DATASET),
 //     so register-healthdcat-ap-r9.cypher derives the population, ages,
 //     period and codes from them, without anyone who opted out (Art. 71,
 //     ADR-062), and adds what Release 9 makes mandatory.
 //
 // path1.py load runs this file and then register-healthdcat-ap-r9.cypher
-// after an import. Idempotent. The holder is fictional (AlphaKlinik Berlin);
+// after an import; neo4j/seed.sh runs both after seed-openehr-records.cypher,
+// on a hub without the openEHR stack (ADR-127). Idempotent. The holder is fictional (AlphaKlinik Berlin);
 // a graph without that Participant gets the dataset without a publisher.
 // =============================================================================
 
 MERGE (d:HealthDataset {datasetId: 'dataset:alphaklinik-openehr-cdr'})
   ON CREATE SET d.createdAt = datetime(), d.issued = date('2026-12-22')
 SET d.title = 'AlphaKlinik Berlin openEHR records (synthetic)',
-    d.description = 'Synthetic patient records that AlphaKlinik Berlin (fictional) keeps in an openEHR clinical data repository (EHRbase 2.40.0): European Patient Summaries and laboratory reports, in the openEHR templates named on the distribution. The hub reads them only through the openEHR REST API and AQL, maps them with openFHIR 3.0.8 to FHIR R4 and loads them into its graph, then transforms them into OMOP CDM 5.4.',
+    d.description = 'Synthetic patient records that AlphaKlinik Berlin (fictional) keeps in an openEHR clinical data repository (EHRbase 2.40.0): European Patient Summaries and laboratory reports, in the openEHR templates named on the distribution. They were read only through the openEHR REST API and AQL, mapped with openFHIR 3.0.8 to FHIR R4 and loaded into the hub\'s graph, then transformed into OMOP CDM 5.4.',
     d.conformsTo = 'openEHR',
     d.conformsToStandards = ['openEHR', 'FHIR R4', 'OMOP CDM 5.4'],
     // Art. 51(1)(a): electronic health data from EHR systems, lab results included.
@@ -72,8 +74,14 @@ WITH t
 MATCH (x:Distribution {distributionId: 'dist:alphaklinik-openehr-cdr:openehr'})
 MERGE (x)-[:CONFORMS_TO]->(t);
 
-// Its people: every patient with a record path 1 imported from openEHR.
+// Its people: every patient with a record path 1 imported from openEHR, or
+// confirmed (the hub had it already; the import's Provenance points at it).
 MATCH (d:HealthDataset {datasetId: 'dataset:alphaklinik-openehr-cdr'})
 MATCH (p:Patient)
 WHERE EXISTS { MATCH (p)--(n) WHERE n.sourceSystem = 'openEHR' }
+MERGE (p)-[:FROM_DATASET]->(d);
+
+MATCH (d:HealthDataset {datasetId: 'dataset:alphaklinik-openehr-cdr'})
+MATCH (:Provenance {activity: 'openehr-import'})-[:TARGET]->(n)
+MATCH (p:Patient)-[:HAS_CONDITION|HAS_OBSERVATION|HAS_MEDICATION|HAS_MEDICATION_REQUEST|HAS_PROCEDURE|HAS_ENCOUNTER]->(n)
 MERGE (p)-[:FROM_DATASET]->(d);

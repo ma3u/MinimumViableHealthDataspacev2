@@ -1670,6 +1670,12 @@
       "file": "ADR-126-the-uis-replicas-share-sign-in-state-through-the-proxys-postgres.md",
       "title": "The UI's replicas share sign-in state through the proxy's Postgres",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-127",
+      "file": "ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md",
+      "title": "The live hub gets its openEHR records as a seed",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

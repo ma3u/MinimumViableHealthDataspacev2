@@ -16,6 +16,7 @@
  * the risks and their factors, the record, what to do next, and who uses
  * the data. Nothing from another patient, no Neo4j label in the output.
  */
+import { CONNECT_OPENEHR } from "@/lib/record-source";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -99,6 +100,11 @@ describe("buildPatientView", () => {
     ]);
     // A diagnosis the hub took in as FHIR keeps only its code.
     expect(facts(rest[0].code)).toEqual([["code", rest[0].code]]);
+    // Only the openEHR diagnosis explains how such a system connects.
+    const links = (code: string) =>
+      view.nodes.find((n) => n.id === `cond:${code}`)?.links;
+    expect(links(first.code)).toEqual([CONNECT_OPENEHR]);
+    expect(links(rest[0].code)).toBeUndefined();
   });
 
   it("answers the patient's question with the adopted articles", () => {
