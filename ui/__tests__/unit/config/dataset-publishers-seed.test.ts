@@ -81,7 +81,8 @@ describe("dataset publishers (#514)", () => {
       "NOT EXISTS { MATCH (d)-[:PUBLISHED_BY]->(:Participant) }",
     );
     // once per phase, after the terminology check and before finish
-    expect(seedSh.match(/^\s*check_dataset_publishers$/gm)).toHaveLength(2);
+    // (demo-only, openehr-only and full)
+    expect(seedSh.match(/^\s*check_dataset_publishers$/gm)).toHaveLength(3);
   });
 
   it("no seed points a dataset's PUBLISHED_BY at an Organization", () => {

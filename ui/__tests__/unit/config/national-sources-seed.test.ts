@@ -107,9 +107,11 @@ describe("seed-national-sources.cypher", () => {
         ...seedSh.matchAll(/run_file "\$SEED_DIR"\/register-healthdcat-ap-r9/g),
       ].map((m) => m.index ?? 0);
       expect(at).toHaveLength(2);
-      expect(r8).toHaveLength(2);
+      // demo-only, openehr-only (which loads no national sources), full
+      expect(r8).toHaveLength(3);
       expect(at[0]).toBeLessThan(r8[0]);
-      expect(at[1]).toBeLessThan(r8[1]);
+      expect(at[1]).toBeGreaterThan(r8[1]);
+      expect(at[1]).toBeLessThan(r8[2]);
     }
   });
 });

@@ -328,7 +328,7 @@ fi
 # OMOP with the next full or omop-only run.
 if [ "${SEED_PHASE:-}" = "openehr-only" ]; then
   echo ""
-  echo "=== SEED_PHASE=openehr-only — running the openEHR seeds ==="
+  echo "=== SEED_PHASE=openehr-only: running the openEHR seeds ==="
   run_file "$SEED_DIR"/init-schema.cypher "schema (idempotent)"
   run_file "$SEED_DIR"/register-eehrxf-profiles.cypher "EEHRxF categories, profiles and validation results (#1144)"
   run_openehr_seed

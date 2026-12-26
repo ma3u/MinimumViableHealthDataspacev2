@@ -166,7 +166,8 @@ describe("seed.sh runs the migration and checks it (#1222)", () => {
 
   it("fails a run that leaves a node without its key", () => {
     expect(seedSh).toContain("check_clinical_keys() {");
-    expect(seedSh.match(/^\s*check_clinical_keys$/gm)).toHaveLength(2);
+    // The full, demo-only and openehr-only phases.
+    expect(seedSh.match(/^\s*check_clinical_keys$/gm)).toHaveLength(3);
   });
 });
 
