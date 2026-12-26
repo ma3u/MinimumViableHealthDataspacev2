@@ -692,7 +692,7 @@ nothing on Azure runs it (A9). A hub without the stack gets the same records
 from `neo4j/seed-openehr-records.cypher`, which
 [`hub_seed.py`](../../scripts/openehr/hub_seed.py) writes from the committed
 round trip
-([ADR-126](../../docs/ADRs/ADR-126-the-live-hub-gets-its-openehr-records-as-a-seed.md),
+([ADR-127](../../docs/ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md),
 proposed).
 
 ## Is a CDR ready for the hub? (A10)
@@ -837,6 +837,6 @@ the open item of A2 in #1386.
   it stays on the comparison graph until a later ADR says which path the
   hub's L4 keeps for an openEHR holder.
 - The openEHR stack on Azure (A9); its records can reach the hub as a seed
-  (ADR-126, proposed). CI runs the round trip and the conformance suite only
+  (ADR-127, proposed). CI runs the round trip and the conformance suite only
   ([`openehr-roundtrip.yml`](../../.github/workflows/openehr-roundtrip.yml));
   paths 1 and 2, Eos and the SPE check still run on a laptop.

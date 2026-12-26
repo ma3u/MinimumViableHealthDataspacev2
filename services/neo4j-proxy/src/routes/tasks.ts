@@ -9,33 +9,14 @@
  */
 
 import { type Request, type Response } from "express";
-import pg from "pg";
+import type pg from "pg";
 import { app, generalLimiter } from "../app.js";
 import { logger } from "../logger.js";
-import { taskDbConfig } from "../task-db-config.js";
+import { getTaskPool } from "../task-db.js";
 
 // ---- Persistent Task Management (Phase 13) ---------------------------------
 
-let taskPool: pg.Pool | null = null;
 let tableReady: Promise<void> | null = null;
-let warnedUnconfigured = false;
-
-/** The pool, or null when the task store is not configured (logged once). */
-function getTaskPool(): pg.Pool | null {
-  if (taskPool) return taskPool;
-  const config = taskDbConfig();
-  if (!config) {
-    if (!warnedUnconfigured) {
-      warnedUnconfigured = true;
-      logger.error(
-        "task store not configured: set TASK_DB_URL or TASK_DB_HOST (#566)",
-      );
-    }
-    return null;
-  }
-  taskPool = new pg.Pool(config);
-  return taskPool;
-}
 
 /** Ensure the tasks table exists, once per process (was twice per request). */
 function ensureTaskTable(pool: pg.Pool): Promise<void> {

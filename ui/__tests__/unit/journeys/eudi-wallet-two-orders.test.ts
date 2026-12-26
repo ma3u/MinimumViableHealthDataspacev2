@@ -82,6 +82,7 @@ import { getServerSession } from "next-auth/next";
 import type { Session } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 import { authOptions } from "@/lib/auth";
+import { eudiWalletProvider } from "@/lib/eudi-sign-in";
 import { POST as challengeRoute } from "@/app/api/app-accounts/challenge/route";
 import { POST as createAppAccount } from "@/app/api/app-accounts/route";
 import { POST as startRoute } from "@/app/api/auth/eudi/start/route";
@@ -337,9 +338,9 @@ async function signInWithKeycloak(username: string, password: string) {
 
 /** The EUDI wallet provider's authorize(), as the page's signIn() calls it. */
 async function eudiAuthorize(sid: string) {
-  const provider = authOptions.providers.find(
-    (p) => (p as { options?: { id?: string } }).options?.id === "eudi-wallet",
-  ) as { options: { authorize: (c: unknown) => Promise<unknown> } };
+  const provider = eudiWalletProvider as unknown as {
+    options: { authorize: (c: unknown) => Promise<unknown> };
+  };
   return (await provider.options.authorize({ sid })) as {
     preferredUsername: string;
     roles: string[];
@@ -712,7 +713,9 @@ describe("the wallet first, Klarbefund later (user guide, runbook)", () => {
     // this carries it, and the offer cannot be taken twice.
     const again = await poll(offered.sid);
     expect(again.body).toEqual({ status: "completed" });
-    expect(JSON.stringify(getTransaction(offered.sid))).not.toContain(password);
+    expect(JSON.stringify(await getTransaction(offered.sid))).not.toContain(
+      password,
+    );
     const twice = await createAccountWithThisPid(offered.sid);
     expect(twice.status).toBe(403);
     expect(JSON.stringify(twice.body)).not.toContain(password);
@@ -748,7 +751,9 @@ describe("the wallet first, Klarbefund later (user guide, runbook)", () => {
     signedOut();
     const later = await walletSignIn();
     expect(later.body).toEqual({ status: "completed" });
-    expect(getTransaction(later.sid)?.verifiedPatient?.username).toBe(username);
+    expect((await getTransaction(later.sid))?.verifiedPatient?.username).toBe(
+      username,
+    );
   });
 });
 
@@ -762,7 +767,7 @@ describe("one PID, one account (ADR-067)", () => {
     expect(refused.status).toBe(403);
     expect(refused.body.error).toMatch(/cannot create an account/);
     expect(kc.users.size).toBe(1);
-    expect(getTransaction(wallet.sid)?.verifiedPatient?.username).toBe(
+    expect((await getTransaction(wallet.sid))?.verifiedPatient?.username).toBe(
       first.username,
     );
 
@@ -795,7 +800,7 @@ describe("one PID, one account (ADR-067)", () => {
     signedOut();
     const wallet = await walletSignIn();
     expect(wallet.body).toEqual({ status: "completed" });
-    expect(getTransaction(wallet.sid)?.verifiedPatient?.username).toBe(
+    expect((await getTransaction(wallet.sid))?.verifiedPatient?.username).toBe(
       fromWallet.username,
     );
     expect((await createAccountWithThisPid(wallet.sid)).status).toBe(403);

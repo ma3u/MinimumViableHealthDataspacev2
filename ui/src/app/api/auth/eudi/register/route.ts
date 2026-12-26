@@ -9,7 +9,11 @@
  */
 
 import { NextResponse } from "next/server";
-import { getTransaction, updateTransaction } from "@/lib/eudi-store";
+import {
+  getTransaction,
+  updateTransaction,
+  type EudiTransaction,
+} from "@/lib/eudi-store";
 import {
   AccountError,
   createKeycloakUser,
@@ -30,13 +34,28 @@ export const dynamic = "force-dynamic";
 /**
  * Fingerprints an account is being made for right now, on this replica. A
  * person who scans twice gets two sids for one PID; the second waits for no
- * one and is refused, so a PID never makes two accounts.
+ * one and is refused. Two such requests on two replicas both go ahead, and
+ * the lookup after the account is made takes both back, so a PID never makes
+ * two accounts.
  */
 const g = globalThis as unknown as { __pidRegistering?: Set<string> };
 const registering: Set<string> =
   g.__pidRegistering ?? (g.__pidRegistering = new Set());
 
 const NOT_OFFERED = "This wallet sign-in cannot create an account.";
+
+/** Whether this sign-in was refused with the offer of an account. */
+const offered = (tx: EudiTransaction) =>
+  tx.purpose === "signin" &&
+  tx.status === "error" &&
+  Boolean(tx.canRegister && tx.fingerprint) &&
+  !tx.consumed;
+
+const storeDown = () =>
+  NextResponse.json(
+    { error: "The hub could not look up this sign-in. Try again." },
+    { status: 503 },
+  );
 
 /**
  * POST /api/auth/eudi/register
@@ -63,7 +82,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch {
     return NextResponse.json({ error: "Body must be JSON" }, { status: 400 });
   }
-  const tx = sid ? getTransaction(sid) : undefined;
+  let tx: EudiTransaction | undefined;
+  try {
+    tx = sid ? await getTransaction(sid) : undefined;
+  } catch {
+    return storeDown();
+  }
   if (!tx) {
     return NextResponse.json(
       { error: "unknown or expired session" },
@@ -71,13 +95,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
   const fingerprint = tx.fingerprint;
-  if (
-    tx.purpose !== "signin" ||
-    tx.status !== "error" ||
-    !tx.canRegister ||
-    !fingerprint ||
-    tx.consumed
-  ) {
+  if (!fingerprint || !offered(tx)) {
     return NextResponse.json({ error: NOT_OFFERED }, { status: 403 });
   }
   if (registering.has(fingerprint)) {
@@ -93,15 +111,23 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  // Claimed before the first await, so a second request for this sid or this
-  // PID on this replica is refused above.
+  // The PID is claimed on this replica before the next await, the sid on all
+  // of them: a second request for either is refused.
   registering.add(fingerprint);
-  updateTransaction(sid, { canRegister: false });
+  try {
+    if (!(await updateTransaction(sid, { canRegister: false }, offered))) {
+      registering.delete(fingerprint);
+      return NextResponse.json({ error: NOT_OFFERED }, { status: 403 });
+    }
+  } catch {
+    registering.delete(fingerprint);
+    return storeDown();
+  }
   const credentials = newCredentials();
   let created = false;
   try {
     if (await findUsernameByFingerprint(fingerprint)) {
-      updateTransaction(sid, { fingerprint: undefined });
+      await updateTransaction(sid, { fingerprint: undefined });
       return NextResponse.json(
         { error: "This PID already has an account on this hub" },
         { status: 409 },
@@ -126,7 +152,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
     await deleteSandboxRecord(credentials.username).catch(() => undefined);
     const status = err instanceof AccountError ? err.status : 502;
-    if (status !== 409) updateTransaction(sid, { canRegister: true });
+    if (status !== 409) {
+      await updateTransaction(sid, { canRegister: true }).catch(
+        () => undefined,
+      );
+    }
     console.error(
       "POST /api/auth/eudi/register:",
       err instanceof Error ? err.message : "unknown",
@@ -145,13 +175,20 @@ export async function POST(request: Request): Promise<NextResponse> {
     registering.delete(fingerprint);
   }
 
-  // The sid now signs in to the new account, once, and forgets the hash.
-  updateTransaction(sid, {
+  // The sid now signs in to the new account, once, and forgets the hash. If
+  // the store fails here the account still exists, so its password, which is
+  // nowhere else, goes out all the same and signs the person in.
+  await updateTransaction(sid, {
     status: "completed",
     error: undefined,
     fingerprint: undefined,
     verifiedPatient: sandboxPatient(credentials.username),
-  });
+  }).catch((err: unknown) =>
+    console.error(
+      "POST /api/auth/eudi/register:",
+      err instanceof Error ? err.message : "unknown",
+    ),
+  );
   return NextResponse.json(
     {
       status: "completed",

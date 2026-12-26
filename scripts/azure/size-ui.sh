@@ -22,10 +22,14 @@
 # default rule of 10. A new revision rolls in without an outage: the UI holds
 # no lock, unlike Neo4j (size-neo4j.sh). Not during a k6 run.
 #
-# Sticky sessions stay on with more than one replica: an EUDI Wallet sign-in
-# lives in the memory of the replica that started it (ui/src/lib/eudi-store.ts),
-# so a status poll that reaches another replica answers 404 and the page says
-# the request expired before a QR code shows (#708, docs/gotchas.md).
+# Sticky sessions go off (ADR-126): with them the ingress kept one network
+# address on one replica, so the others got no request from it (#1451). They
+# were on because a wallet sign-in lived in one replica's memory (#708). It is
+# in Postgres now, once deploy-azure.yml has set UI_STATE_STORE=proxy; this
+# script refuses to turn them off before that.
+#
+# Back to sticky sessions, should a sign-in fail across replicas:
+#   az containerapp ingress sticky-sessions set -n mvhd-ui -g rg-mvhd-dev --affinity sticky
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=env.sh
@@ -39,6 +43,7 @@ show() {
       maxReplicas: properties.template.scale.maxReplicas,
       rules: properties.template.scale.rules,
       affinity: properties.configuration.ingress.stickySessions.affinity,
+      stateStore: properties.template.containers[0].env[?name=='UI_STATE_STORE'].value | [0],
       latestRevision: properties.latestRevisionName}" -o json
   az containerapp revision list --name "$UI_APP" --resource-group "$RG" \
     --query "[?properties.active].{revision: name, health: properties.healthState, running: properties.runningState, replicas: properties.replicas}" -o table
@@ -49,6 +54,9 @@ if [[ "${1:-}" == "--check" ]]; then
   exit 0
 fi
 
+# Before anything changes: a refusal here leaves the app as it was.
+require_ui_state_store
+
 log "Sizing $UI_APP: ${UI_CPU} vCPU, ${UI_MEMORY}, ${UI_MIN_REPLICAS} to ${UI_MAX_REPLICAS} replicas, ${UI_SCALE_CONCURRENCY} concurrent requests per replica"
 az containerapp update --name "$UI_APP" --resource-group "$RG" \
   --cpu "$UI_CPU" --memory "$UI_MEMORY" \
@@ -56,8 +64,6 @@ az containerapp update --name "$UI_APP" --resource-group "$RG" \
   --scale-rule-name http-concurrency --scale-rule-type http \
   --scale-rule-http-concurrency "$UI_SCALE_CONCURRENCY" \
   -o none
-az containerapp ingress sticky-sessions set --name "$UI_APP" --resource-group "$RG" \
-  --affinity sticky -o none
 
 LATEST="$(az containerapp show --name "$UI_APP" --resource-group "$RG" \
   --query properties.latestRevisionName -o tsv)"
@@ -73,4 +79,7 @@ if [[ "$health" != Healthy ]]; then
   exit 1
 fi
 ok "$LATEST healthy"
+az containerapp ingress sticky-sessions set --name "$UI_APP" --resource-group "$RG" \
+  --affinity none -o none
+ok "sticky sessions off: every replica gets requests"
 show

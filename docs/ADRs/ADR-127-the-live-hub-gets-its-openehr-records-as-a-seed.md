@@ -1,4 +1,4 @@
-# ADR-126: The live hub gets its openEHR records as a seed
+# ADR-127: The live hub gets its openEHR records as a seed
 
 Date: 2026-12-26
 

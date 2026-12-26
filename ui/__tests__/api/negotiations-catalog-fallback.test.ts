@@ -41,7 +41,7 @@ vi.mock("@/lib/auth-guard", () => ({
 }));
 
 import { edcClient } from "@/lib/edc";
-import { __resetDemoRecordsForTests } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { GET, POST } from "@/app/api/negotiations/route";
 
@@ -162,7 +162,7 @@ describe("/api/negotiations demo offers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     __resetCacheForTests();
-    __resetDemoRecordsForTests();
+    __resetSharedStateForTests();
     readFile.mockResolvedValue(ASSETS);
   });
 

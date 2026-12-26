@@ -6,7 +6,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""The openEHR records as a seed for the live hub (scripts/openehr/hub_seed.py, ADR-126)."""
+"""The openEHR records as a seed for the live hub (scripts/openehr/hub_seed.py, ADR-127)."""
 
 from __future__ import annotations
 

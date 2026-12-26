@@ -31,7 +31,7 @@
 //
 // path1.py load runs this file and then register-healthdcat-ap-r9.cypher
 // after an import; neo4j/seed.sh runs both after seed-openehr-records.cypher,
-// on a hub without the openEHR stack (ADR-126). Idempotent. The holder is fictional (AlphaKlinik Berlin);
+// on a hub without the openEHR stack (ADR-127). Idempotent. The holder is fictional (AlphaKlinik Berlin);
 // a graph without that Participant gets the dataset without a publisher.
 // =============================================================================
 

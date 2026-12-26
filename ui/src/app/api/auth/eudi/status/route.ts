@@ -63,26 +63,31 @@ const LINK_FAILED = "The hub could not connect the wallet. Try again.";
 export async function GET(req: Request): Promise<NextResponse> {
   const { searchParams } = new URL(req.url);
   const sid = searchParams.get("sid") ?? "";
-  const tx = getTransaction(sid);
+  let tx: EudiTransaction | undefined;
+  try {
+    tx = await getTransaction(sid);
+  } catch (err) {
+    // The store did not answer, which says nothing about the sign-in.
+    console.error(
+      "GET /api/auth/eudi/status error:",
+      err instanceof Error ? err.message : "unknown",
+    );
+    return NextResponse.json({ status: "pending" });
+  }
   if (!tx) {
     return NextResponse.json(
       { status: "error", error: "unknown or expired session" },
       { status: 404 },
     );
   }
-  if (tx.status === "completed") {
-    return NextResponse.json({
-      status: tx.purpose === "link" ? "linked" : "completed",
-    });
-  }
-  if (tx.status === "error") return refusedAgain(tx);
+  if (tx.status !== "pending") return settled(tx);
   try {
     const result = await getPresentationResult(tx.transactionId);
     if (result.status === "pending") {
       // Whether the wallet has opened the request, so the page can tell a
       // wallet that has not scanned yet from one that scanned and went quiet.
       if (!tx.walletOpenedAt && (await walletOpened(tx.transactionId))) {
-        updateTransaction(sid, { walletOpenedAt: Date.now() });
+        await updateTransaction(sid, { walletOpenedAt: Date.now() });
         return NextResponse.json({ status: "pending", walletOpened: true });
       }
       return NextResponse.json({
@@ -92,7 +97,7 @@ export async function GET(req: Request): Promise<NextResponse> {
     }
     if (result.status === "failed") {
       console.warn("EUDI presentation not usable:", result.reason);
-      return refuse(sid, DECLINED);
+      return await refuse(sid, DECLINED);
     }
     return tx.purpose === "link"
       ? await link(tx, result.pid)
@@ -115,26 +120,20 @@ async function signIn(
   // The demo personas keep their name match (ADR-067 decision 6).
   const persona = mapPidToPatient(pid);
   if (persona) {
-    updateTransaction(tx.sid, {
-      status: "completed",
-      verifiedPatient: persona,
-    });
-    return NextResponse.json({ status: "completed" });
+    return settle(tx.sid, { status: "completed", verifiedPatient: persona });
   }
   const fingerprint = pidAccountsAvailable() ? pidFingerprint(pid) : null;
   if (!fingerprint) return refuse(tx.sid, NO_RECORD);
   const username = await findUsernameByFingerprint(fingerprint);
   if (username && isSandboxUsername(username)) {
-    updateTransaction(tx.sid, {
+    return settle(tx.sid, {
       status: "completed",
       verifiedPatient: sandboxPatient(username),
     });
-    return NextResponse.json({ status: "completed" });
   }
   if (username) return refuse(tx.sid, NO_RECORD);
   // On no account: this PID may create one (ADR-067 decision 5).
-  updateTransaction(tx.sid, { fingerprint, canRegister: true });
-  return refuse(tx.sid, NO_RECORD);
+  return refuse(tx.sid, NO_RECORD, { fingerprint, canRegister: true });
 }
 
 async function link(
@@ -148,13 +147,12 @@ async function link(
   if (!fingerprint) return refuse(tx.sid, NOT_LINKABLE);
   const holder = await findUsernameByFingerprint(fingerprint);
   if (holder && holder !== tx.linkUsername) {
-    return refuse(tx.sid, TAKEN, 409);
+    return refuse(tx.sid, TAKEN);
   }
   if (!holder && !(await setFingerprint(tx.linkUsername, fingerprint))) {
     return refuse(tx.sid, LINK_FAILED);
   }
-  updateTransaction(tx.sid, { status: "completed" });
-  return NextResponse.json({ status: "linked" });
+  return settle(tx.sid, { status: "completed" });
 }
 
 async function walletOpened(transactionId: string): Promise<boolean> {
@@ -165,27 +163,48 @@ async function walletOpened(transactionId: string): Promise<boolean> {
   }
 }
 
+/**
+ * Decides a pending transaction, once: two polls that read the same answer
+ * from the verifier may be on two replicas, and the slower one must not undo
+ * what followed the faster one, a sign-in or a new account.
+ */
+async function settle(
+  sid: string,
+  outcome: Partial<EudiTransaction>,
+): Promise<NextResponse> {
+  const tx =
+    (await updateTransaction(sid, outcome, (t) => t.status === "pending")) ??
+    (await getTransaction(sid));
+  return tx
+    ? settled(tx)
+    : NextResponse.json(
+        { status: "error", error: "unknown or expired session" },
+        { status: 404 },
+      );
+}
+
 /** Marks the transaction refused, so it never signs in, and answers why. */
-function refuse(sid: string, error: string, status = 403): NextResponse {
-  const tx = updateTransaction(sid, { status: "error", error });
-  return refused(tx ?? { error, canRegister: false }, status);
+function refuse(
+  sid: string,
+  error: string,
+  more: Partial<EudiTransaction> = {},
+): Promise<NextResponse> {
+  return settle(sid, { status: "error", error, ...more });
 }
 
-/** A transaction refused before: the same answer, without asking again. */
-function refusedAgain(tx: EudiTransaction): NextResponse {
-  return refused(tx, tx.error === TAKEN ? 409 : 403);
-}
-
-function refused(
-  tx: Pick<EudiTransaction, "error" | "canRegister">,
-  status: number,
-): NextResponse {
+/** The answer for a transaction decided now or before. */
+function settled(tx: EudiTransaction): NextResponse {
+  if (tx.status === "completed") {
+    return NextResponse.json({
+      status: tx.purpose === "link" ? "linked" : "completed",
+    });
+  }
   return NextResponse.json(
     {
       status: "refused",
       error: tx.error ?? DECLINED,
       ...(tx.canRegister ? { canRegister: true } : {}),
     },
-    { status },
+    { status: tx.error === TAKEN ? 409 : 403 },
   );
 }

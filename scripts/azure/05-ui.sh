@@ -87,6 +87,7 @@ else
       "NEXT_PUBLIC_KEYCLOAK_URL=${KEYCLOAK_PUBLIC_URL}" \
       "NEXT_PUBLIC_KEYCLOAK_REALM=edcv" \
       "NEO4J_PROXY_URL=http://${NEO4J_PROXY_APP}" \
+      "UI_STATE_STORE=proxy" \
       "AUDIT_CALLBACK_URL=http://${NEO4J_PROXY_APP}/audit/dsp" \
       "NEO4J_URI=${NEO4J_BOLT_URI}" \
       "NEO4J_ENCRYPTED=false" \
@@ -107,9 +108,11 @@ fi
 # The graph password as an ACA secret, never a plain value (#359).
 wire_neo4j_password app "$UI_APP"
 
-# An EUDI sign-in lives in one replica's memory; see size-ui.sh (#708).
+# The replicas share a wallet sign-in through the proxy's Postgres, so any of
+# them may answer (ADR-126); see size-ui.sh.
+require_ui_state_store
 az containerapp ingress sticky-sessions set --name "$UI_APP" --resource-group "$RG" \
-  --affinity sticky -o none
+  --affinity none -o none
 
 # /api/admin/components reads the apps' metrics through ARM with the app's own
 # system-assigned identity: Reader and Monitoring Reader on the resource group.
@@ -120,7 +123,7 @@ for role in "Reader" "Monitoring Reader"; do
   az role assignment create --assignee-object-id "$UI_PRINCIPAL_ID" \
     --assignee-principal-type ServicePrincipal --role "$role" --scope "$RG_SCOPE" -o none
 done
-ok "${UI_APP}: sticky sessions, Reader and Monitoring Reader on ${RG}"
+ok "${UI_APP}: sticky sessions off, Reader and Monitoring Reader on ${RG}"
 
 log "UI complete"
 echo "  UI:        ${PUBLIC_URL}"

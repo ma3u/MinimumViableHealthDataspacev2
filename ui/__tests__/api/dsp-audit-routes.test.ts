@@ -38,7 +38,7 @@ vi.mock("@/lib/permit-gate", () => ({
 import { edcClient } from "@/lib/edc";
 import { checkPermit } from "@/lib/permit-gate";
 import { recordDspEvent, recordDspEventAfter } from "@/lib/dsp-audit";
-import { __resetDemoRecordsForTests } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { POST as negotiate } from "@/app/api/negotiations/route";
 import { POST as transfer } from "@/app/api/transfers/route";
@@ -94,7 +94,7 @@ const TRANSFER = {
 };
 
 beforeEach(() => {
-  __resetDemoRecordsForTests();
+  __resetSharedStateForTests();
   __resetCacheForTests();
   mockManagement.mockReset();
   mockCheckPermit.mockReset();

@@ -82,7 +82,7 @@ async function start(
     const nonce = newNonce();
     const started = await startPresentation(nonce);
     const sid = newSid();
-    putTransaction({
+    await putTransaction({
       sid,
       transactionId: started.transactionId,
       nonce,
@@ -119,7 +119,7 @@ async function readBody(
   }
 }
 
-function startDemo(): NextResponse {
+async function startDemo(): Promise<NextResponse> {
   if (process.env.EUDI_DEMO_WALLET !== "true") {
     return NextResponse.json(
       { error: "The simulated wallet cannot sign in on this deployment" },
@@ -127,12 +127,20 @@ function startDemo(): NextResponse {
     );
   }
   const sid = newSid();
-  putTransaction({
-    sid,
-    transactionId: `demo:${sid}`,
-    nonce: newNonce(),
-    status: "completed",
-    verifiedPatient: demoPatient(),
-  });
+  try {
+    await putTransaction({
+      sid,
+      transactionId: `demo:${sid}`,
+      nonce: newNonce(),
+      status: "completed",
+      verifiedPatient: demoPatient(),
+    });
+  } catch (err) {
+    console.error("POST /api/auth/eudi/start error:", err);
+    return NextResponse.json(
+      { error: "Could not start EUDI Wallet sign-in" },
+      { status: 502 },
+    );
+  }
   return NextResponse.json({ sid, demo: true });
 }

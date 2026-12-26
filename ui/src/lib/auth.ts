@@ -15,9 +15,7 @@ import {
   type User,
 } from "next-auth";
 import type { OAuthConfig } from "next-auth/providers/oauth";
-import CredentialsProvider from "next-auth/providers/credentials";
 import type { AssuranceLevel } from "@/lib/assurance";
-import { getTransaction, updateTransaction } from "@/lib/eudi-store";
 import { patientPseudonym } from "@/lib/patient-identity";
 import { ownPatientId } from "@/lib/overview/patient";
 
@@ -66,46 +64,6 @@ const keycloakProvider: OAuthConfig<Record<string, unknown>> = {
     };
   },
 };
-
-/**
- * EUDI Wallet (OpenID4VP) sign-in provider.
- *
- * The browser only ever holds an opaque `sid`. The QR-login routes verify the
- * wallet presentation server-side (delegating cryptographic verification to the
- * verifier backend) and pin the resolved demo patient to that `sid` in
- * eudi-store. authorize() re-reads that pinned, server-verified result and
- * mints a PATIENT session. Single-use: the sid is consumed so a captured value
- * cannot be replayed. Requires session.strategy="jwt" (already set below).
- */
-const eudiWalletProvider = CredentialsProvider({
-  id: "eudi-wallet",
-  name: "EUDI Wallet",
-  credentials: { sid: { label: "sid", type: "text" } },
-  async authorize(credentials) {
-    const sid = credentials?.sid;
-    if (!sid) return null;
-    const tx = getTransaction(sid);
-    // A link presentation (ADR-067) changes an account; it never signs in.
-    if (
-      !tx ||
-      tx.status !== "completed" ||
-      tx.purpose === "link" ||
-      tx.consumed ||
-      !tx.verifiedPatient
-    ) {
-      return null;
-    }
-    updateTransaction(sid, { consumed: true });
-    const p = tx.verifiedPatient;
-    return {
-      id: `eudi:${p.username}`,
-      name: p.displayName,
-      roles: p.roles,
-      preferredUsername: p.username,
-      assurance: p.assurance,
-    } as unknown as User;
-  },
-});
 
 /**
  * Decodes a JWT payload without verifying the signature.
@@ -184,7 +142,9 @@ export function rolesAtSignIn({
 }
 
 export const authOptions: NextAuthOptions = {
-  providers: [keycloakProvider, eudiWalletProvider],
+  // The wallet sign-in (lib/eudi-sign-in.ts) is added in the NextAuth route:
+  // client components import this file, and its store needs node:crypto.
+  providers: [keycloakProvider],
   callbacks: {
     async jwt({ token, account, profile, user }) {
       // EUDI Wallet (Credentials) path — `user` is set only on initial sign-in.

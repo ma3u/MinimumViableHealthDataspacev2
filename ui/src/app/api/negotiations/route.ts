@@ -233,13 +233,13 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // Negotiations this process recorded because the connector could not take
+  // Negotiations the hub recorded because the connector could not take
   // them (see lib/demo-records.ts). They come first: the newest is the one the
   // user just made, and the transfer page reads its agreements from this list.
   // Only the first page carries them, so a later page does not repeat them.
   const firstPage = page.offset === 0;
   const demoNegotiations = firstPage
-    ? listDemo("negotiation", participantId)
+    ? await listDemo("negotiation", participantId)
     : [];
 
   // Merge with demo negotiations so the full workflow is always demonstrable
@@ -435,9 +435,9 @@ export async function POST(req: NextRequest) {
         upstreamError: msg,
       };
 
-      // Nothing was written to the connector, so this process is the only place
-      // the record can live until the next read (lib/demo-records.ts).
-      recordDemo("negotiation", participantId, negotiation);
+      // Nothing was written to the connector, so the hub itself keeps the
+      // record for the next read (lib/demo-records.ts).
+      await recordDemo("negotiation", participantId, negotiation);
       await recordDspEventAfter({
         ...audited,
         event: "finalized",

@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       phase:
-        description: "full: every seed file. demo-only: governance and audit seeds, under a minute. phase26-only: the Phase 26 fast path. omop-only: the FHIR to OMOP transform. openehr-only: the openEHR records and their catalogue entry (ADR-126). api-cleanup: remove what the API collection's journeys added."
+        description: "full: every seed file. demo-only: governance and audit seeds, under a minute. phase26-only: the Phase 26 fast path. omop-only: the FHIR to OMOP transform. openehr-only: the openEHR records and their catalogue entry (ADR-127). api-cleanup: remove what the API collection's journeys added."
         type: choice
         default: full
         options:

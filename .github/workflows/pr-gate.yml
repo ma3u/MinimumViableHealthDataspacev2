@@ -58,8 +58,15 @@ jobs:
           gl=8.29.0
           curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 "https://github.com/gitleaks/gitleaks/releases/download/v${gl}/gitleaks_${gl}_linux_x64.tar.gz" \
             | sudo tar -xz -C /usr/local/bin gitleaks
-          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) >/dev/null
-          sudo mv ./actionlint /usr/local/bin/
+          # Pinned, checked and retried: this used to run the install script from
+          # actionlint's main branch, and one 503 failed the gate (2026-12-25).
+          # On an update, take the SHA-256 from the release's checksums file.
+          al=1.7.12
+          al_sha256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+          al_tar="${RUNNER_TEMP}/actionlint.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 -o "$al_tar" "https://github.com/rhysd/actionlint/releases/download/v${al}/actionlint_${al}_linux_amd64.tar.gz"
+          echo "${al_sha256}  ${al_tar}" | sha256sum -c -
+          sudo tar -xzf "$al_tar" -C /usr/local/bin actionlint
 
       # The diff, not --all-files: the same scope the local hook sees, so CI
       # and the laptop agree on what a change is responsible for.

@@ -49,8 +49,11 @@ because the workers held all eight database connections.
 ## What is still open
 
 - **More than one web replica.** Sticky sessions send one address to one
-  replica, so our tests only ever measured one. Wallet sign-ins need a shared
-  store before sticky sessions can go.
+  replica, so our tests only ever measured one. They were needed because a
+  wallet sign-in lived in one replica's memory.
+  [ADR-126](../ADRs/ADR-126-the-uis-replicas-share-sign-in-state-through-the-proxys-postgres.md)
+  gives the replicas a shared store. Still to do: turn sticky sessions off on
+  Azure (`size-ui.sh`) and measure `load` on two or more replicas.
 - **Negotiation at 40 users.** The two workers look like the next limit. More
   of them need a larger database.
 - **More than 50 mixed users.** `stress` (up to 400 users) and `spike` last ran

@@ -145,6 +145,22 @@ export const auditLimiter = rateLimit({
   message: { error: "Audit rate limit exceeded." },
 });
 
+/**
+ * The UI's shared state (routes/ui-state.ts, ADR-126) has its own limit. Its
+ * callers are the UI's replicas, one address each, and they ask on every poll
+ * of a wallet sign-in and every contract list: under load that would use up
+ * the general budget of the replica's address, which its unnamed calls share.
+ */
+export const uiStateLimiter = rateLimit({
+  windowMs: RATE_LIMIT_WINDOW_MS,
+  max: parseInt(process.env.RATE_LIMIT_UI_STATE_MAX ?? "6000", 10),
+  keyGenerator: rateLimitKey,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "State store rate limit exceeded." },
+});
+const UI_STATE_PATH = /^\/ui-state\/[^/]+$/;
+
 /** Pull transfers on EDC 1.0 (routes/dataspace.ts). */
 export const PULL_PATH = /^\/dataspace\/data(\/.*)?$/;
 /** The dataset a push carries, read by the push data plane (ADR-095). */
@@ -170,7 +186,8 @@ app.use((req: Request, res: Response, next: NextFunction) =>
   PULL_PATH.test(req.path) ||
   PUSH_SOURCE_PATH.test(req.path) ||
   (req.method === "POST" && INBOX_TOKEN_PATH.test(req.path)) ||
-  isTaskStoreRoute(req)
+  isTaskStoreRoute(req) ||
+  UI_STATE_PATH.test(req.path)
     ? next()
     : generalLimiter(req, res, next),
 );

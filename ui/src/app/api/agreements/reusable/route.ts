@@ -146,12 +146,12 @@ async function connectorCandidates(
 }
 
 /** The negotiations this demonstrator recorded without a connector. */
-function demoCandidates(
+async function demoCandidates(
   participantId: string,
   assetId: string,
   providers: string[],
-): ReuseCandidate[] {
-  return listDemo("negotiation", participantId)
+): Promise<ReuseCandidate[]> {
+  return (await listDemo("negotiation", participantId))
     .filter(
       (n) =>
         n.state === "FINALIZED" &&
@@ -247,7 +247,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     upstreamError = message(err);
   }
   candidates = candidates.concat(
-    demoCandidates(
+    await demoCandidates(
       participantId,
       assetId,
       [providerDid, providerId].filter(Boolean),

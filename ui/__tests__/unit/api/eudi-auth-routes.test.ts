@@ -69,7 +69,7 @@ describe("POST /api/auth/eudi/start", () => {
     expect(json.sid).toBeTruthy();
     expect(json.qrDataUri).toContain("data:image/png");
     expect(json.walletLink).toBe("openid4vp://?x");
-    expect(getTransaction(json.sid)?.transactionId).toBe("tx");
+    expect((await getTransaction(json.sid))?.transactionId).toBe("tx");
   });
 
   it("returns 502 when the verifier fails", async () => {
@@ -102,7 +102,7 @@ describe("POST /api/auth/eudi/start with { demo: true }", () => {
     const json = await res.json();
     expect(json.demo).toBe(true);
     expect(json.qrDataUri).toBeUndefined();
-    const tx = getTransaction(json.sid);
+    const tx = await getTransaction(json.sid);
     expect(tx?.status).toBe("completed");
     expect(tx?.verifiedPatient).toEqual({
       username: "patient1",
@@ -186,7 +186,7 @@ describe("GET /api/auth/eudi/status", () => {
       new Request(`http://x/api/auth/eudi/status?sid=${sid}`),
     );
     expect((await res.json()).status).toBe("completed");
-    expect(getTransaction(sid)?.verifiedPatient).toMatchObject({
+    expect((await getTransaction(sid))?.verifiedPatient).toMatchObject({
       username: "patient2",
       assurance: "high",
     });
@@ -205,7 +205,7 @@ describe("GET /api/auth/eudi/status", () => {
       status: "refused",
       error: expect.stringMatching(/no record/i),
     });
-    expect(getTransaction(sid)?.verifiedPatient).toBeUndefined();
+    expect((await getTransaction(sid))?.verifiedPatient).toBeUndefined();
     // the sid stays refused; nothing asks the verifier again
     vi.mocked(getPresentationResult).mockClear();
     expect((await GET(new Request(url))).status).toBe(403);
