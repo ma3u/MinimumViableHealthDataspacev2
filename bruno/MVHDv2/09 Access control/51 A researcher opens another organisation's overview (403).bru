@@ -1,0 +1,24 @@
+meta {
+  name: 51 A researcher opens another organisation's overview (403)
+  type: http
+  seq: 51
+}
+
+get {
+  url: {{baseUrl}}/api/overview?persona=researcher&me=did:web:lmc.nl:clinic
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+assert {
+  res.status: eq 403
+  res.body.reason: contains EDC_ADMIN
+}
+
+docs {
+  Only EDC_ADMIN names another participant in `me` (#1074).
+}

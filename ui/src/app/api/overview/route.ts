@@ -95,6 +95,35 @@ async function call<T>(
   return body as T;
 }
 
+/** A real day written YYYY-MM-DD; 2026-02-30 is not one. */
+function isCalendarDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !isNaN(day.getTime()) && day.toISOString().startsWith(value);
+}
+
+/**
+ * The participant whose view opens: the caller's own, or, for EDC_ADMIN, the
+ * one `me` names. Anyone else naming another participant is refused, so an
+ * organisation cannot read another's accesses and duties.
+ */
+function participantInView(
+  url: URL,
+  roles: string[],
+  ownDid: string,
+): string | NextResponse {
+  const requested = url.searchParams.get("me");
+  if (!requested || requested === ownDid) return ownDid;
+  if (roles.includes("EDC_ADMIN")) return requested;
+  return NextResponse.json(
+    {
+      error: "Forbidden",
+      reason: "Only an EDC_ADMIN opens another participant's overview",
+    },
+    { status: 403 },
+  );
+}
+
 /**
  * GET /api/overview?persona=patient|researcher|hdab|hospital[&patientId=][&asOf=]
  *
@@ -102,7 +131,8 @@ async function call<T>(
  * nodes with status and series, links, and the signals sorted worst first.
  * Derived state (trend, chain of trust, clocks) is computed here from the
  * graph and never persisted. The persona defaults to the session's role;
- * a role may only open its own persona, EDC_ADMIN any.
+ * a role may only open its own persona, EDC_ADMIN any. The same holds for
+ * `me`: only EDC_ADMIN may name another participant (#1074).
  *
  * M1 the patient, M2 the access body, M3 the holder, M4 the researcher.
  */
@@ -148,6 +178,12 @@ export async function GET(req: Request): Promise<Response> {
   }
   const asOf =
     url.searchParams.get("asOf") ?? new Date().toISOString().slice(0, 10);
+  if (!isCalendarDay(asOf)) {
+    return NextResponse.json(
+      { error: "asOf must be a calendar day, YYYY-MM-DD" },
+      { status: 400 },
+    );
+  }
   if (persona === "hdab") {
     return hdabView(url, roles, username, asOf);
   }
@@ -334,10 +370,13 @@ async function hdabView(
   username: string | null,
   asOf: string,
 ): Promise<Response> {
-  const requestedMe = url.searchParams.get("me");
   const fromUser = username ? userToParticipantId(username, roles) : "";
-  const meDid =
-    requestedMe ?? (fromUser.endsWith(":hdab") ? fromUser : DEFAULT_HDAB.did);
+  const meDid = participantInView(
+    url,
+    roles,
+    fromUser.endsWith(":hdab") ? fromUser : DEFAULT_HDAB.did,
+  );
+  if (meDid instanceof NextResponse) return meDid;
   const { since, until } = eventWindow(asOf);
   try {
     const origin = url.origin;
@@ -436,18 +475,20 @@ async function hospitalView(
   username: string | null,
   asOf: string,
 ): Promise<Response> {
-  const requestedMe = url.searchParams.get("me");
   const fromUser = username ? userToParticipantId(username, roles) : "";
-  const meDid =
-    requestedMe ??
-    (fromUser &&
-    !fromUser.startsWith("did:web:unknown") &&
-    // A forged test session has no organisation of its own: like an
-    // unknown login it sees the demo participant's view.
-    !isTestIdentity(fromUser) &&
-    !fromUser.endsWith(":hdab")
+  const meDid = participantInView(
+    url,
+    roles,
+    fromUser &&
+      !fromUser.startsWith("did:web:unknown") &&
+      // A forged test session has no organisation of its own: like an
+      // unknown login it sees the demo participant's view.
+      !isTestIdentity(fromUser) &&
+      !fromUser.endsWith(":hdab")
       ? fromUser
-      : DEFAULT_HOLDER.did);
+      : DEFAULT_HOLDER.did,
+  );
+  if (meDid instanceof NextResponse) return meDid;
   const { since, until } = eventWindow(asOf);
   try {
     const origin = url.origin;
@@ -568,18 +609,20 @@ async function researcherView(
   username: string | null,
   asOf: string,
 ): Promise<Response> {
-  const requestedMe = url.searchParams.get("me");
   const fromUser = username ? userToParticipantId(username, roles) : "";
-  const meDid =
-    requestedMe ??
-    (fromUser &&
-    !fromUser.startsWith("did:web:unknown") &&
-    // A forged test session has no organisation of its own: like an
-    // unknown login it sees the demo participant's view.
-    !isTestIdentity(fromUser) &&
-    !fromUser.endsWith(":hdab")
+  const meDid = participantInView(
+    url,
+    roles,
+    fromUser &&
+      !fromUser.startsWith("did:web:unknown") &&
+      // A forged test session has no organisation of its own: like an
+      // unknown login it sees the demo participant's view.
+      !isTestIdentity(fromUser) &&
+      !fromUser.endsWith(":hdab")
       ? fromUser
-      : DEFAULT_USER.did);
+      : DEFAULT_USER.did,
+  );
+  if (meDid instanceof NextResponse) return meDid;
   const { since, until } = eventWindow(asOf);
   try {
     const origin = url.origin;

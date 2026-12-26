@@ -154,6 +154,17 @@ describe("Art. 72 trusted data holder", () => {
     expect(params.feeEur).toBe(300);
   });
 
+  it("a trusted holder cannot decide a request twice (#1074)", async () => {
+    mockRunQuery.mockResolvedValueOnce([
+      { trusted: true, own: true, status: "REJECTED" },
+    ]);
+    const res = await decide(
+      post({ requestId: "req-1", decision: "APPROVED" }),
+    );
+    expect(res.status).toBe(409);
+    expect(mockRunQuery).toHaveBeenCalledTimes(1);
+  });
+
   it("the access body still decides under Art. 69(3)", async () => {
     mockRequireAuth.mockResolvedValue({
       session: {

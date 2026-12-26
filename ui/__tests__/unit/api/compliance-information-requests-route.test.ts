@@ -111,7 +111,7 @@ describe("/api/compliance/information-requests", () => {
       .mockResolvedValueOnce([
         { partyId: "did:web:alpha-klinik.de:participant", status: "OPEN" },
       ])
-      .mockResolvedValueOnce([]);
+      .mockResolvedValueOnce([{ requestId: "info-1" }]);
     let res = await answer(
       post("/api/compliance/information-requests/answer", {
         requestId: "info-1",
@@ -131,5 +131,42 @@ describe("/api/compliance/information-requests", () => {
       }),
     );
     expect(res.status).toBe(403);
+  });
+});
+
+describe("an answer is given once (#1074)", () => {
+  const send = () =>
+    answer(
+      post("/api/compliance/information-requests/answer", {
+        requestId: "info-1",
+        answer: "Another answer.",
+      }),
+    );
+  const asked = (status: string) => [
+    { partyId: "did:web:alpha-klinik.de:participant", status },
+  ];
+  beforeEach(() => {
+    mockRunQuery.mockReset();
+    mockRequireAuth.mockResolvedValue(HOLDER as never);
+  });
+
+  it("409s a request that is answered, and writes nothing", async () => {
+    mockRunQuery.mockResolvedValueOnce(asked("ANSWERED"));
+    const res = await send();
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("answered");
+    expect(mockRunQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it("409s when another answer got there first", async () => {
+    mockRunQuery.mockResolvedValueOnce(asked("OPEN")).mockResolvedValueOnce([]);
+    expect((await send()).status).toBe(409);
+  });
+
+  it("502s the list when the graph is down", async () => {
+    mockRunQuery.mockRejectedValueOnce(new Error("connection refused"));
+    const res = await GET();
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toBe("Neo4j unavailable");
   });
 });

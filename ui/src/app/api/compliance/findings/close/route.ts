@@ -23,7 +23,8 @@ export const dynamic = "force-dynamic";
  * access for a period, or an administrative fine (Art. 64). A revocation
  * takes effect here, on the permit, exactly as /permits/revoke does, so the
  * next transfer and query fail at once. The measure is published under
- * Art. 57(1)(j)(iv). Issue #206, M4.
+ * Art. 57(1)(j)(iv). A closed finding keeps its measure: closing it again
+ * is a 409 and writes nothing. Issues #206, M4, and #1074.
  */
 export async function POST(req: NextRequest) {
   const auth = await requireAuth(["HDAB_AUTHORITY"]);
@@ -84,19 +85,25 @@ export async function POST(req: NextRequest) {
     wasOpen: boolean;
   }>(
     `MATCH (f:NonComplianceFinding {findingId: $findingId})
+     // Writing any property takes the lock, so the status is read after it:
+     // of two officers closing at once only the first one's measure is
+     // recorded. Not on f.status itself, which would be read before the lock.
+     SET f.lock = true
+     REMOVE f.lock
+     WITH f, toUpper(coalesce(f.status, '')) <> 'CLOSED' AS wasOpen
      OPTIONAL MATCH (f)-[:AGAINST]->(party:Participant)
      OPTIONAL MATCH (permit:HDABApproval {approvalId: f.permitId})
-     WITH f, party, permit, toUpper(coalesce(f.status, '')) <> 'CLOSED' AS wasOpen
-     SET f.status          = 'CLOSED',
-         f.measure         = $measure,
-         f.measureNote     = $note,
-         f.exclusionMonths = $exclusionMonths,
-         f.fineEur         = $fineEur,
-         f.closedAt        = datetime($closedAt),
-         f.closedBy        = $officerDid,
-         f.measureArticle  = CASE $measure WHEN 'FINE' THEN 'Art. 64' WHEN 'NONE' THEN null ELSE 'Art. 63(3)' END
+     FOREACH (_ IN CASE WHEN wasOpen THEN [1] ELSE [] END |
+       SET f.status          = 'CLOSED',
+           f.measure         = $measure,
+           f.measureNote     = $note,
+           f.exclusionMonths = $exclusionMonths,
+           f.fineEur         = $fineEur,
+           f.closedAt        = datetime($closedAt),
+           f.closedBy        = $officerDid,
+           f.measureArticle  = CASE $measure WHEN 'FINE' THEN 'Art. 64' WHEN 'NONE' THEN null ELSE 'Art. 63(3)' END)
      WITH f, party, permit, wasOpen
-     FOREACH (_ IN CASE WHEN $measure = 'REVOCATION' AND permit IS NOT NULL
+     FOREACH (_ IN CASE WHEN wasOpen AND $measure = 'REVOCATION' AND permit IS NOT NULL
                           AND toUpper(coalesce(permit.status, '')) = 'APPROVED' THEN [1] ELSE [] END |
        SET permit.status            = 'REVOKED',
            permit.revokedAt         = datetime($closedAt),
@@ -108,7 +115,7 @@ export async function POST(req: NextRequest) {
        MERGE (f)-[:LED_TO]->(permit))
      WITH f, party, permit, wasOpen
      OPTIONAL MATCH (permit)-[:APPROVES]->(app:AccessApplication)
-     FOREACH (_ IN CASE WHEN $measure = 'REVOCATION' AND app IS NOT NULL
+     FOREACH (_ IN CASE WHEN wasOpen AND $measure = 'REVOCATION' AND app IS NOT NULL
                           AND toUpper(coalesce(permit.status, '')) = 'REVOKED' THEN [1] ELSE [] END |
        SET app.status = 'REVOKED')
      RETURN f.findingId    AS findingId,
@@ -135,6 +142,12 @@ export async function POST(req: NextRequest) {
     );
   }
   const row = rows[0];
+  if (!row.wasOpen) {
+    return NextResponse.json(
+      { error: "The finding is closed; its measure stands" },
+      { status: 409 },
+    );
+  }
   return NextResponse.json({
     findingId,
     partyName: row.partyName,
