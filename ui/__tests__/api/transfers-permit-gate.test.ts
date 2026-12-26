@@ -213,6 +213,9 @@ describe("POST /api/transfers: the data permit gate", () => {
           },
         ];
       }
+      if (path.includes("/contractagreements/")) {
+        return { assetId: "fhir-patient-search" };
+      }
       return { "@id": "tp-live", state: "STARTED" };
     });
 
@@ -228,6 +231,46 @@ describe("POST /api/transfers: the data permit gate", () => {
     expect(mockCheckPermit.mock.calls[0][0].consumerDid).toBe(
       "did:web:pharmaco.de:research",
     );
+  });
+
+  it("checks the asset the agreement releases, not the one the caller names (ADR-130)", async () => {
+    mockCheckPermit.mockResolvedValue(REFUSED);
+    mockManagement.mockResolvedValue({ assetId: "fhir-cohort-bundle" });
+    const res = await POST(
+      postTransfer({
+        contractId: "3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28",
+        // Catalogue metadata passes under any permit; the agreement is for more.
+        assetId: "healthdcatap-catalog",
+      }),
+    );
+    expect(res.status).toBe(403);
+    expect(mockCheckPermit.mock.calls[0][0].assetId).toBe("fhir-cohort-bundle");
+    expect(mockManagement.mock.calls.map((c) => c[0])).toEqual([
+      "/v5/participants/pharmaco-ctx/contractagreements/3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28",
+    ]);
+  });
+
+  it("starts no transfer under an agreement it cannot read", async () => {
+    mockCheckPermit.mockResolvedValue(ALLOWED);
+    for (const answer of [
+      () => Promise.reject(new Error("503 Service Unavailable")),
+      () => Promise.resolve({ "@id": "agreement-without-asset" }),
+    ]) {
+      mockManagement.mockReset();
+      mockManagement.mockImplementation(answer as never);
+      const res = await POST(
+        postTransfer({ contractId: "3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28" }),
+      );
+      expect(res.status).toBe(502);
+      expect(mockCheckPermit).not.toHaveBeenCalled();
+      expect(mockManagement).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("refuses a contract id that is not one path segment", async () => {
+    const res = await POST(postTransfer({ contractId: "../../ctx/assets" }));
+    expect(res.status).toBe(400);
+    expect(mockManagement).not.toHaveBeenCalled();
   });
 
   it("answers 503 when the permit register cannot be reached", async () => {

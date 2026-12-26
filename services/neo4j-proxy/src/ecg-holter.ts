@@ -43,9 +43,8 @@
 export const ECG_DATASET_PATH = "/synthetic/ecg-holter";
 export const ECG_PATIENT_ID = "holter-demo-1";
 /**
- * A strip's id is its own, never derived from the Patient's: an Observation
- * id that carries the Patient's id would carry it past the pseudonymisation
- * of a push, which rewrites the Patient's id and references to it only.
+ * A strip's id is its own, never derived from the Patient's. A push replaces
+ * it with a pseudonym as it does every record's id (pseudonymise.ts).
  */
 export const STRIP_ID_PREFIX = "holter-strip-";
 /** The recording starts here; a strip's period is this plus its offset. */

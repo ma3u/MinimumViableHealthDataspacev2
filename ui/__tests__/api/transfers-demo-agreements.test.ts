@@ -152,7 +152,10 @@ describe("/api/transfers demo agreements", () => {
     const body = await res.json();
     // Tried, refused, then recorded, in that order, so a connector that does
     // hold the agreement keeps it.
-    expect(mockManagement).toHaveBeenCalledTimes(1);
+    expect(mockManagement.mock.calls.map((c) => c[0])).toEqual([
+      `/v5/participants/${PARTICIPANT}/contractagreements/d8aba283-5386-4bd7-994f-f9527785f37e`,
+      `/v5/participants/${PARTICIPANT}/transferprocesses`,
+    ]);
     expect(body.demo).toBe(true);
     expect(body.upstreamError).toContain("404");
   });

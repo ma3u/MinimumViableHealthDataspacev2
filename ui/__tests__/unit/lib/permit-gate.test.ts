@@ -47,6 +47,19 @@ function permit(over: Partial<PermitRow> = {}): PermitRow {
   };
 }
 
+/** The graph: these permits, and these datasets for each asset (ADR-130). */
+function graph(permits: PermitRow[], links: Record<string, string[]> = {}) {
+  mockRunQuery.mockImplementation((async (
+    cypher: string,
+    params?: Record<string, unknown>,
+  ) =>
+    cypher.includes("assetIds")
+      ? (links[String(params?.assetId)] ?? []).map((datasetId) => ({
+          datasetId,
+        }))
+      : permits) as never);
+}
+
 // Braces matter in these hooks: mockReset() returns the mock, and vitest 4
 // runs a function a hook returns as the test's teardown. A bare arrow hook
 // therefore called runQuery() after every test, which is harmless until a
@@ -150,16 +163,97 @@ describe("checkPermit", () => {
     expect(r.reason).toContain("none for dataset:omop-cdm-v54-analytics");
   });
 
-  it("allows any valid permit when only an unmapped asset id is known, and says so", async () => {
-    mockRunQuery.mockResolvedValue([permit()]);
+  const OMOP = "dataset:omop-cdm-v54-analytics";
+  const OMOP_PERMIT = permit({ permitId: "permit-omop", datasetId: OMOP });
+
+  it("refuses an asset whose dataset no permit covers, though another permit is valid (ADR-130)", async () => {
+    graph([OMOP_PERMIT], { "fhir-cohort-bundle": [SYNTHEA] });
+    // Naming a dataset the consumer does hold a permit for changes nothing.
+    for (const datasetId of [undefined, OMOP]) {
+      const r = await checkPermit({
+        consumerDid: PHARMACO,
+        assetId: "fhir-cohort-bundle",
+        datasetId,
+        now: NOW,
+      });
+      expect(r).toMatchObject({ allowed: false, datasetId: SYNTHEA });
+      expect(r.reason).toContain(`none for ${SYNTHEA}`);
+    }
+  });
+
+  it("chooses the permit for the asset's dataset", async () => {
+    graph([OMOP_PERMIT, permit({ permitId: "permit-synthea" })], {
+      "fhir-cohort-bundle": [SYNTHEA],
+    });
     const r = await checkPermit({
       consumerDid: PHARMACO,
       assetId: "fhir-cohort-bundle",
       now: NOW,
     });
-    expect(r.allowed).toBe(true);
-    expect(r.datasetMatched).toBe(false);
-    expect(r.reason).toContain("not mapped to a dataset");
+    expect(r).toMatchObject({
+      allowed: true,
+      permitId: "permit-synthea",
+      datasetId: SYNTHEA,
+      datasetMatched: true,
+    });
+  });
+
+  it("names the revoked permit for the asset's dataset", async () => {
+    graph(
+      [
+        OMOP_PERMIT,
+        permit({
+          permitId: "permit-synthea",
+          status: "REVOKED",
+          revokedAt: "2026-09-16T08:00:00Z",
+        }),
+      ],
+      { "fhir-cohort-bundle": [SYNTHEA] },
+    );
+    const r = await checkPermit({
+      consumerDid: PHARMACO,
+      assetId: "fhir-cohort-bundle",
+      now: NOW,
+    });
+    expect(r).toMatchObject({ allowed: false, permitId: "permit-synthea" });
+    expect(r.reason).toContain("revoked on 2026-09-16 (Art. 63(3))");
+  });
+
+  it("refuses an asset linked to no dataset, to several, or not named", async () => {
+    graph([permit()], { "two-datasets": [SYNTHEA, OMOP] });
+    for (const [assetId, why] of [
+      ["synthea-fhir-r4", "not linked to a dataset"],
+      ["two-datasets", "linked to several datasets"],
+      ["", "names no asset"],
+    ]) {
+      const r = await checkPermit({
+        consumerDid: PHARMACO,
+        assetId,
+        datasetId: SYNTHEA,
+        now: NOW,
+      });
+      expect(r.allowed, assetId).toBe(false);
+      expect(r.reason).toContain(why);
+    }
+  });
+
+  it("lets the catalogue's metadata pass under any valid permit, and says so", async () => {
+    graph([permit()]);
+    for (const assetId of [
+      "healthdcatap-catalog",
+      "federated-healthdcatap-catalog",
+    ]) {
+      const r = await checkPermit({ consumerDid: PHARMACO, assetId, now: NOW });
+      expect(r).toMatchObject({ allowed: true, datasetMatched: false });
+      expect(r.reason).toContain("metadata");
+    }
+    graph([]);
+    const r = await checkPermit({
+      consumerDid: PHARMACO,
+      assetId: "healthdcatap-catalog",
+      now: NOW,
+    });
+    expect(r.allowed).toBe(false);
   });
 
   it("holds an asset that has a dataset's id to a permit for that dataset (ADR-128)", async () => {
@@ -179,25 +273,6 @@ describe("checkPermit", () => {
     mockRunQuery.mockResolvedValue([permit({ datasetId: assetId })]);
     const r = await checkPermit({ consumerDid: PHARMACO, assetId, now: NOW });
     expect(r).toMatchObject({ allowed: true, datasetMatched: true });
-  });
-
-  it("prefers the permit whose dataset matches the asset", async () => {
-    mockRunQuery.mockResolvedValue([
-      permit({
-        permitId: "permit-omop",
-        datasetId: "dataset:omop-cdm-v54-analytics",
-        datasetTitle: "OMOP CDM v5.4 analytics",
-      }),
-      permit({ permitId: "permit-synthea" }),
-    ]);
-    const r = await checkPermit({
-      consumerDid: PHARMACO,
-      assetId: "synthea-fhir-r4",
-      now: NOW,
-    });
-    expect(r.allowed).toBe(true);
-    expect(r.permitId).toBe("permit-synthea");
-    expect(r.datasetMatched).toBe(true);
   });
 
   it("reads Neo4j's nine fractional digits", async () => {

@@ -183,14 +183,43 @@ function isInventedContractId(contractId: string): boolean {
  * the transfer, so a genuinely live agreement is never diverted.
  */
 async function isFixtureAgreement(contractId: string): Promise<boolean> {
-  const negotiations = await loadMockNegotiations();
-  return negotiations.some((n) => {
-    const r = n as Record<string, unknown>;
-    return (
+  return Boolean(await fixtureNegotiation(contractId));
+}
+
+/** The bundled demo negotiation that ended in this agreement, if one did. */
+async function fixtureNegotiation(
+  contractId: string,
+): Promise<Record<string, unknown> | undefined> {
+  return ((await loadMockNegotiations()) as Record<string, unknown>[]).find(
+    (r) =>
       r.contractAgreementId === contractId ||
-      r["edc:contractAgreementId"] === contractId
+      r["edc:contractAgreementId"] === contractId,
+  );
+}
+
+/**
+ * The asset a connector agreement releases, which decides the data permit the
+ * transfer needs (ADR-130). The connector transfers what the agreement names,
+ * whatever asset the request does, so the caller's word is not taken for it.
+ * For an agreement only the fixtures know, the asset they name. Throws when
+ * neither knows it: a transfer whose data is unknown is not started.
+ */
+async function assetOfAgreement(
+  participantId: string,
+  contractId: string,
+): Promise<string> {
+  try {
+    const agreement = await edcClient.management<Record<string, unknown>>(
+      `/v5/participants/${participantId}/contractagreements/${contractId}`,
     );
-  });
+    const asset = agreement?.assetId ?? agreement?.["edc:assetId"];
+    if (typeof asset === "string" && asset) return asset;
+    throw new Error("The contract agreement names no asset");
+  } catch (err) {
+    const asset = (await fixtureNegotiation(contractId))?.assetId;
+    if (typeof asset === "string" && asset) return asset;
+    throw err;
+  }
 }
 
 /**
@@ -245,14 +274,7 @@ async function consumerForTransfer(
   const recorded = (await listDemo("negotiation", participantId)).find(
     (n) => n.contractAgreementId === contractId,
   );
-  const fixture = (await loadMockNegotiations()).find((n) => {
-    const r = n as Record<string, unknown>;
-    return (
-      r.contractAgreementId === contractId ||
-      r["edc:contractAgreementId"] === contractId
-    );
-  }) as Record<string, unknown> | undefined;
-  const agreement = recorded ?? fixture;
+  const agreement = recorded ?? (await fixtureNegotiation(contractId));
   if (agreement) {
     // A negotiation the caller ran as consumer, or one this demonstrator
     // recorded for the caller (always the consumer side), names the caller.
@@ -332,8 +354,32 @@ export async function POST(req: NextRequest) {
     const refused = refuseNonPlainIds({ participantId });
     if (refused) return refused;
 
-    const asset = assetId || "";
     const resolvedType = transferType || "HttpData-PULL";
+
+    // What the transfer releases. A contract the demonstrator minted is in no
+    // connector, and its transfer serves the asset named here.
+    let asset = typeof assetId === "string" ? assetId : "";
+    if (!isInventedContractId(contractId)) {
+      const notPlain = refuseNonPlainIds({ contractId });
+      if (notPlain) return notPlain;
+      try {
+        asset = await assetOfAgreement(participantId, contractId);
+      } catch (err) {
+        await recordDspEventAfter({
+          process: "transfer-process",
+          event: "failed",
+          outcome: "failure",
+          loadTest: loadTestId(req),
+          agreementId: contractId,
+          assetId: asset || undefined,
+          participantContext: participantId,
+          reason: `contract agreement not readable: ${
+            err instanceof Error ? err.message : String(err)
+          }`,
+        });
+        throw err;
+      }
+    }
 
     // The data permit gate (Regulation (EU) 2025/327, Art. 61(1)): a data user
     // may access data for secondary use only under a permit the access body

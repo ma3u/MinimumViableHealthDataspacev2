@@ -1682,6 +1682,12 @@
       "file": "ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md",
       "title": "The openEHR offer checks its permit at every read",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-130",
+      "file": "ADR-130-a-dataspace-offer-is-held-to-the-permit-for-its-own-dataset.md",
+      "title": "A dataspace offer is held to the permit for its own dataset",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {

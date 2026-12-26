@@ -3603,6 +3603,11 @@ paths:
       tags: [Transfers]
       operationId: startTransfer
       summary: Initiate data transfer
+      description: >-
+        Needs a data permit (Regulation (EU) 2025/327, Art. 61(1) and 68) for
+        the dataset the contract's asset releases. The asset is read from the
+        connector's agreement, its dataset from the catalogue; an asset linked
+        to no dataset is refused (ADR-130).
       requestBody:
         required: true
         content:
@@ -3614,8 +3619,15 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/TransferProcess" }
-        "400": { description: Required fields missing }
+        "400":
+          description: Required fields missing, or an id that is not plain
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: No data permit covers the dataset of the contract's asset
+        "502":
+          description: The connector did not answer, or knows no such agreement
+        "503":
+          description: The permit register or the audit trail did not answer
 
   /api/transfers/{id}:
     get:
@@ -4010,7 +4022,11 @@ paths:
                           validUntil: { type: [string, "null"] }
                           issuedAt: { type: [string, "null"] }
                           datasetId: { type: [string, "null"] }
-                          datasetMatched: { type: boolean }
+                          datasetMatched:
+                            type: boolean
+                            description: >-
+                              False only for the catalogue's own assets, which
+                              release metadata and no dataset (ADR-130)
                       source: { type: string, enum: [controlplane, demo, mock] }
                   declined:
                     type: [object, "null"]

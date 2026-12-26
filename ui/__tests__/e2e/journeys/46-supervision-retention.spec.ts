@@ -34,8 +34,10 @@ test.describe.configure({ mode: "serial" });
 const DATASET = `dataset:journey46-${Date.now().toString(36)}`;
 const TRANSFER = {
   participantId: "pharmaco-ctx",
-  contractId: "demo-agreement:fhir-cohort-bundle",
-  assetId: "fhir-cohort-bundle",
+  contractId: `demo-agreement:${DATASET}`,
+  // The dataset offered under its own id: the gate checks the asset's dataset,
+  // not one the caller names beside it (ADR-128, ADR-130).
+  assetId: DATASET,
   counterPartyAddress: "https://alpha-klinik.de/dsp/2025-1",
   datasetId: DATASET,
 };
