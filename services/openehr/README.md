@@ -693,7 +693,7 @@ from `neo4j/seed-openehr-records.cypher`, which
 [`hub_seed.py`](../../scripts/openehr/hub_seed.py) writes from the committed
 round trip
 ([ADR-127](../../docs/ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md),
-proposed).
+accepted 2026-12-26).
 
 ## Is a CDR ready for the hub? (A10)
 

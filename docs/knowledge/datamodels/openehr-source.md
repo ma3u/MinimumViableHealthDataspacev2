@@ -76,7 +76,7 @@ path 1's result as a seed instead:
 which [`hub_seed.py`](../../../scripts/openehr/hub_seed.py) writes from the
 committed round trip and `neo4j/seed.sh` runs
 ([ADR-127](../../ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md),
-proposed). Its `Provenance` nodes carry `seededFrom`, and their composition ids
+accepted 2026-12-26). Its `Provenance` nodes carry `seededFrom`, and their composition ids
 name nothing in a running CDR.
 [The openEHR demo](../../developer/openehr-demo.md) shows the import itself, with
 screenshots.

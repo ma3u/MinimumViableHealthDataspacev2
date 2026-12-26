@@ -12,7 +12,7 @@ openEHR software runs on the live hub**
 keeps it an option that is off by default). A seed can bring the result there: the
 same records with their openEHR source, and the catalogue entry
 ([ADR-127](../ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md),
-proposed). Steps 2 and 3 below work on a hub that has it. Step 4 works on every hub,
+accepted 2026-12-26). Steps 2 and 3 below work on a hub that has it. Step 4 works on every hub,
 since the validation results come with the UI. Step 1 needs the CDR itself.
 
 ## Connect your own openEHR system
