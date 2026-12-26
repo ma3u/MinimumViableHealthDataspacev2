@@ -50,7 +50,7 @@ Everything below ran on OrbStack on 2026-12-19. Commands from the repository roo
    synthetic sample only, so the drivers' password is ignored:
 
    ```bash
-   docker run -d --name fhir-omop-neo4j -p 127.0.0.1::7687 -e NEO4J_AUTH=none -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.34-community
+   docker run -d --name fhir-omop-neo4j -p 127.0.0.1::7687 -e NEO4J_AUTH=none -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.35-community
    ```
 
    ```bash

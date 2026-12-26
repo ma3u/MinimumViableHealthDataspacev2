@@ -18,7 +18,7 @@
 #   docker build -f services/spe-loader/store-builder.Dockerfile \
 #     --build-arg LOADER_IMAGE=<spe-loader image> \
 #     --build-arg NEO4J_IMAGE=<the workspaces' Neo4j image> services/spe-loader
-ARG NEO4J_IMAGE=neo4j:5.26.34-community
+ARG NEO4J_IMAGE=neo4j:5.26.35-community
 ARG LOADER_IMAGE=mvhd/spe-loader:local
 
 # hadolint ignore=DL3006
