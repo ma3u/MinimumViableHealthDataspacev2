@@ -22,7 +22,7 @@
  * refusal on /compliance really stops step 5 of the journey. Until issue #206
  * that page was read-only and the transfer route never looked at a permit.
  *
- * Which dataset (ADR-129): a permit covers a dataset, a connector agreement
+ * Which dataset (ADR-130): a permit covers a dataset, a connector agreement
  * names an asset, such as "fhir-cohort-bundle". The graph links the two: a
  * dataset's Distribution lists the assets that release it (`assetIds`,
  * neo4j/register-dataspace-assets.cypher). An asset is held to a permit for

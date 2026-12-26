@@ -199,7 +199,7 @@ async function fixtureNegotiation(
 
 /**
  * The asset a connector agreement releases, which decides the data permit the
- * transfer needs (ADR-129). The connector transfers what the agreement names,
+ * transfer needs (ADR-130). The connector transfers what the agreement names,
  * whatever asset the request does, so the caller's word is not taken for it.
  * For an agreement only the fixtures know, the asset they name. Throws when
  * neither knows it: a transfer whose data is unknown is not started.

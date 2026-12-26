@@ -47,7 +47,7 @@ function permit(over: Partial<PermitRow> = {}): PermitRow {
   };
 }
 
-/** The graph: these permits, and these datasets for each asset (ADR-129). */
+/** The graph: these permits, and these datasets for each asset (ADR-130). */
 function graph(permits: PermitRow[], links: Record<string, string[]> = {}) {
   mockRunQuery.mockImplementation((async (
     cypher: string,
@@ -166,7 +166,7 @@ describe("checkPermit", () => {
   const OMOP = "dataset:omop-cdm-v54-analytics";
   const OMOP_PERMIT = permit({ permitId: "permit-omop", datasetId: OMOP });
 
-  it("refuses an asset whose dataset no permit covers, though another permit is valid (ADR-129)", async () => {
+  it("refuses an asset whose dataset no permit covers, though another permit is valid (ADR-130)", async () => {
     graph([OMOP_PERMIT], { "fhir-cohort-bundle": [SYNTHEA] });
     // Naming a dataset the consumer does hold a permit for changes nothing.
     for (const datasetId of [undefined, OMOP]) {

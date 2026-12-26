@@ -1684,8 +1684,8 @@
       "status": "Accepted"
     },
     {
-      "id": "ADR-129",
-      "file": "ADR-129-a-dataspace-offer-is-held-to-the-permit-for-its-own-dataset.md",
+      "id": "ADR-130",
+      "file": "ADR-130-a-dataspace-offer-is-held-to-the-permit-for-its-own-dataset.md",
       "title": "A dataspace offer is held to the permit for its own dataset",
       "status": "Proposed"
     }

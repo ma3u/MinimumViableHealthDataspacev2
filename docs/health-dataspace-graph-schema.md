@@ -536,7 +536,7 @@ A specific representation/format of a dataset (`dcat:Distribution`).
 - `conformsTo: String` — Standard URI (`dct:conformsTo`, e.g., `http://hl7.org/fhir/R4`)
 - `description: String` — Distribution description (`dct:description`)
 - `assetIds: List<String>`: the connector assets that release the dataset over the
-  Dataspace Protocol; the permit gate reads it (ADR-129), the catalogue export does not
+  Dataspace Protocol; the permit gate reads it (ADR-130), the catalogue export does not
 - `createdAt: DateTime`
 
 **Indexes:**

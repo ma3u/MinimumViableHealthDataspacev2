@@ -3607,7 +3607,7 @@ paths:
         Needs a data permit (Regulation (EU) 2025/327, Art. 61(1) and 68) for
         the dataset the contract's asset releases. The asset is read from the
         connector's agreement, its dataset from the catalogue; an asset linked
-        to no dataset is refused (ADR-129).
+        to no dataset is refused (ADR-130).
       requestBody:
         required: true
         content:
@@ -4026,7 +4026,7 @@ paths:
                             type: boolean
                             description: >-
                               False only for the catalogue's own assets, which
-                              release metadata and no dataset (ADR-129)
+                              release metadata and no dataset (ADR-130)
                       source: { type: string, enum: [controlplane, demo, mock] }
                   declined:
                     type: [object, "null"]

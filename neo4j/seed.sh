@@ -135,7 +135,7 @@ check_dataset_publishers() {
   [ "$unpublished" = "0" ] || failed+=("datasets without a PUBLISHED_BY Participant: ${unpublished:-unknown} (#514)")
 }
 
-# ADR-129: the permit gate refuses a dataspace offer no dataset lists, so a
+# ADR-130: the permit gate refuses a dataspace offer no dataset lists, so a
 # dataset id that drifts (the seed MATCHes it) would stop every transfer of its
 # offers while the file still loads. Looks up one offer of each dataset, and
 # that PharmaCo's permit for the FHIR cohort is linked, whatever its status: the
@@ -147,7 +147,7 @@ check_dataspace_assets() {
     "MATCH (d:HealthDataset)-[:HAS_DISTRIBUTION]->(x:Distribution) WHERE (d.datasetId = 'dataset:synthea-fhir-r4-mvd' AND 'fhir-patient-search' IN x.assetIds AND EXISTS { MATCH (d)<-[:GRANTS_ACCESS_TO]-(:HDABApproval {approvalId: 'hdab-medreg-pharmaco-2026-002'})-[:APPROVES]->(:AccessApplication)<-[:SUBMITTED]-(:Participant {participantId: 'did:web:pharmaco.de:research'}) }) OR (d.datasetId = 'dataset:omop-cdm-v54-analytics' AND 'omop-cohort-statistics' IN x.assetIds) RETURN count(DISTINCT d) AS linked;" \
     2>/dev/null | tail -1)
   echo "datasets linked to their dataspace offers: ${linked:-unknown}"
-  [ "$linked" = "2" ] || failed+=("datasets linked to their dataspace offers: ${linked:-unknown}, not 2 (ADR-129)")
+  [ "$linked" = "2" ] || failed+=("datasets linked to their dataspace offers: ${linked:-unknown}, not 2 (ADR-130)")
 }
 
 # Issue #1167: seed-nedrex.cypher links SnomedConcept nodes by conceptId with
@@ -313,7 +313,7 @@ if [ "${SEED_PHASE:-}" = "demo-only" ]; then
   run_file "$SEED_DIR"/migrate-clinical-keys.cypher "clinical nodes keyed by resourceId, lab values with a unit (#1222)"
   run_file "$SEED_DIR"/migrate-observation-values.cypher "Observation values as numbers (#1218)"
   run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
-  run_file "$SEED_DIR"/register-dataspace-assets.cypher "the dataset behind each dataspace offer, and PharmaCo's permit for the FHIR cohort (ADR-129)"
+  run_file "$SEED_DIR"/register-dataspace-assets.cypher "the dataset behind each dataspace offer, and PharmaCo's permit for the FHIR cohort (ADR-130)"
   run_file "$SEED_DIR"/seed-catalog-translations.cypher "dataset descriptions in German, French and Dutch (#782)"
   run_file "$SEED_DIR"/seed-jurisdictions.cypher "national EHDS implementation profiles (#782)"
   echo ""
@@ -424,7 +424,7 @@ run_file "$SEED_DIR"/migrate-dataset-publishers.cypher "every dataset names its 
 run_file "$SEED_DIR"/migrate-clinical-keys.cypher "clinical nodes keyed by resourceId, lab values with a unit (#1222)"
 run_file "$SEED_DIR"/migrate-observation-values.cypher "Observation values as numbers (#1218)"
 run_file "$SEED_DIR"/seed-spe-permit.cypher "the SPE workspaces' permit covers the Synthea cohort (ADR-121)"
-run_file "$SEED_DIR"/register-dataspace-assets.cypher "the dataset behind each dataspace offer, and PharmaCo's permit for the FHIR cohort (ADR-129)"
+run_file "$SEED_DIR"/register-dataspace-assets.cypher "the dataset behind each dataspace offer, and PharmaCo's permit for the FHIR cohort (ADR-130)"
 run_file "$SEED_DIR"/seed-catalog-translations.cypher "dataset descriptions in German, French and Dutch (#782)"
 
 # Phase 26a: bootstrap :Participant source labels + dspCatalogUrl so the

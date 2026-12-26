@@ -233,7 +233,7 @@ describe("POST /api/transfers: the data permit gate", () => {
     );
   });
 
-  it("checks the asset the agreement releases, not the one the caller names (ADR-129)", async () => {
+  it("checks the asset the agreement releases, not the one the caller names (ADR-130)", async () => {
     mockCheckPermit.mockResolvedValue(REFUSED);
     mockManagement.mockResolvedValue({ assetId: "fhir-cohort-bundle" });
     const res = await POST(

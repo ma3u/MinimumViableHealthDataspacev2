@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // ==============================================================================
-// Which dataset each offer on the dataspace connector releases (ADR-129)
+// Which dataset each offer on the dataspace connector releases (ADR-130)
 //
 // A data permit covers a dataset (Regulation (EU) 2025/327, Art. 68); a
 // connector agreement names an asset, such as fhir-cohort-bundle. A dataset's

@@ -39,7 +39,7 @@ const TRANSFER = {
   participantId: "pharmaco-ctx",
   contractId: `demo-agreement:${DATASET}`,
   // The dataset offered under its own id: the gate checks the asset's dataset,
-  // not one the caller names beside it (ADR-128, ADR-129).
+  // not one the caller names beside it (ADR-128, ADR-130).
   assetId: DATASET,
   counterPartyAddress: "https://alpha-klinik.de/dsp/2025-1",
   datasetId: DATASET,
@@ -182,7 +182,7 @@ test.describe("Issue #206 · the data permit gates the transfer", () => {
     await researcher.context().close();
   });
 
-  test("J1137 an offer needs the permit for its own dataset, whatever the caller names (ADR-129)", async ({
+  test("J1137 an offer needs the permit for its own dataset, whatever the caller names (ADR-130)", async ({
     browser,
   }) => {
     test.setTimeout(90_000);

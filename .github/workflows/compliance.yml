@@ -830,7 +830,7 @@ jobs:
           # register-dataspace-assets.cypher links the connector's assets to
           # their datasets and gives PharmaCo its permit for the FHIR cohort:
           # without it the permit gate refuses the transfers of
-          # `03 Data User/19` and `05 Dataspace Operator/31` (ADR-129).
+          # `03 Data User/19` and `05 Dataspace Operator/31` (ADR-130).
           for f in neo4j/insert-synthetic-schema-data.cypher \
                    neo4j/register-eehrxf-profiles.cypher \
                    neo4j/register-national-profiles.cypher \

@@ -1,4 +1,4 @@
-# ADR-129: A dataspace offer is held to the permit for its own dataset
+# ADR-130: A dataspace offer is held to the permit for its own dataset
 
 Date: 2026-12-26
 

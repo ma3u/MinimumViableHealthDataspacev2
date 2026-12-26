@@ -47,7 +47,7 @@ const mockManagement = vi.mocked(edcClient.management);
 
 // The transfer route reads the participant contexts to learn whose permit to
 // check (an operator acting as PharmaCo), and the agreement to learn which
-// asset it releases (ADR-129). Those reads send nothing; what must wait for
+// asset it releases (ADR-130). Those reads send nothing; what must wait for
 // the gate and the audit record is the transfer request itself.
 const PARTICIPANTS = "/v5/participants";
 const AGREEMENT = "/v5/participants/pharmaco-ctx/contractagreements/agr-456";
