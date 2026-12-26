@@ -2,7 +2,7 @@
 
 Date: 2026-12-26
 
-**Status:** Proposed (2026-12-26)
+**Status:** Accepted (2026-12-26, by the maintainer: "Accept ADR-128"); proposed 2026-12-26
 **Tracks:** [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386) step A7
 **Relates to:** [ADR-116](ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md) decision 7 (DSP and DCP stay optional), [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md) (Art. 71), [ADR-077](ADR-077-a-minimal-set-of-standard-data-sharing-policies.md) (standard policies), [ADR-095](ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md) (push), [ADR-121](ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md) (the permit chooses)
 

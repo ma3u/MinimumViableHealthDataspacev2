@@ -63,7 +63,7 @@ L4  path 1: (record)-[:MAPPED_TO]->(:OMOPConditionOccurrence ...)   as any FHIR 
   the proxy's `/openehr/records` releases the records an `openehr-import`
   `Provenance` targets, pseudonymised, while the consumer holds a data permit
   ([ADR-128](../../ADRs/ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md),
-  proposed).
+  accepted 2026-12-26).
 - **Surfaces.** `/eehrxf` lists the CDR as its own validated source, never
   counted in coverage; a diagnosis in the patient's `/overview` names its
   source, template and composition

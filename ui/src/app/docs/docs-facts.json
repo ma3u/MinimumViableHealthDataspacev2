@@ -1681,7 +1681,7 @@
       "id": "ADR-128",
       "file": "ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md",
       "title": "The openEHR offer checks its permit at every read",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
