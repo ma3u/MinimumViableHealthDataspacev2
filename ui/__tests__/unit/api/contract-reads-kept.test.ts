@@ -73,7 +73,8 @@ import {
   TRANSFER_PAGE_KEPT_MS,
 } from "@/lib/edc/kept-reads";
 import { __resetCacheForTests } from "@/lib/server-cache";
-import { __resetDemoRecordsForTests, recordDemo } from "@/lib/demo-records";
+import { recordDemo } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { __resetTaskStoreSyncForTests } from "@/lib/task-store-sync";
 
 const get = (path: string) => new NextRequest(`http://localhost:3000${path}`);
@@ -100,7 +101,7 @@ beforeEach(() => {
   mockCheckPermit.mockReset();
   mockCheckPermit.mockResolvedValue(PERMITTED);
   __resetCacheForTests();
-  __resetDemoRecordsForTests();
+  __resetSharedStateForTests();
   __resetTaskStoreSyncForTests();
 });
 
@@ -186,7 +187,7 @@ describe("GET /api/transfers, kept for a few seconds", () => {
 
   it("still reads the demo rows on every call: only the control plane's page is kept", async () => {
     await list();
-    recordDemo("transfer", "ctx-1", {
+    await recordDemo("transfer", "ctx-1", {
       "@id": "demo-transfer:agreement-fhir-cohort-001",
       state: "STARTED",
       demo: true,
@@ -196,6 +197,19 @@ describe("GET /api/transfers, kept for a few seconds", () => {
       "tp-1",
     ]);
     expect(listCalls()).toHaveLength(1);
+  });
+
+  it("lists afresh for a page that asks: the transfer was started on another replica (ADR-126)", async () => {
+    await list();
+    held["ctx-1"] = [{ "@id": "tp-new" }, { "@id": "tp-1" }];
+    expect(await ids(await list())).toEqual(["tp-1"]);
+    expect(await ids(await list("ctx-1", "&fresh=1"))).toEqual([
+      "tp-new",
+      "tp-1",
+    ]);
+    // What it read is kept for the next caller.
+    expect(await ids(await list())).toEqual(["tp-new", "tp-1"]);
+    expect(listCalls()).toHaveLength(2);
   });
 
   it("drops the participant's kept pages once a transfer is started, and only theirs", async () => {

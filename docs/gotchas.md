@@ -974,6 +974,11 @@ Fix: sticky sessions on the `mvhd-ui` ingress, set by `size-ui.sh` and by
 wallet never calls the UI (it posts to the verifier), so the browser's cookie is
 the only affinity needed. A store shared by the replicas is still the lasting fix.
 
+2026-12-26: that store is
+[ADR-126](ADRs/ADR-126-the-uis-replicas-share-sign-in-state-through-the-proxys-postgres.md).
+Once `mvhd-ui` runs with `UI_STATE_STORE=proxy`, `size-ui.sh` turns sticky
+sessions off.
+
 ## 2026-10-28: a participant context without its config cannot send DSP, and CI never had one
 
 CI never had a DSP path: CAT-1.1 failed for every participant, Bruno's

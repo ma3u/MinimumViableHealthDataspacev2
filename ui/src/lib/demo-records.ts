@@ -9,7 +9,7 @@
  */
 
 /**
- * In-memory store for the DSP records the demonstrator has to invent because the
+ * Store for the DSP records the demonstrator has to invent because the
  * connector cannot hold them.
  *
  * Why it exists: the Azure EDC stack has no ACTIVATED participant context
@@ -26,12 +26,14 @@
  * another's list. Onboarding has no participant context to key on (that is the
  * thing it failed to create), so it uses one shared bucket.
  *
- * Persistence: in-memory is acceptable because the ACA UI runs a single replica
- * (min=max=1). It does NOT survive a revision
- * rollover, which is the right lifetime for a record that was never real: the
- * lists fall back to the bundled fixtures. The durable path is a seeded
+ * Every replica sees them (lib/shared-state.ts, ADR-126): the page that shows a
+ * record is rarely served by the replica that wrote it. They last a day after
+ * the last one, which is the right lifetime for a record that was never real:
+ * the lists fall back to the bundled fixtures. The durable path is a seeded
  * controlplane, not a better store.
  */
+
+import { changeState, readState } from "@/lib/shared-state";
 
 export type DemoRecordKind = "negotiation" | "transfer" | "participant";
 
@@ -40,7 +42,8 @@ export type DemoRecord = Record<string, unknown> & { "@id": string };
 /** Per participant and kind. Oldest records are dropped beyond this. */
 const LIMIT = 20;
 
-const store = new Map<string, DemoRecord[]>();
+const KIND = "demo";
+const TTL_MS = 24 * 60 * 60 * 1000;
 
 function key(kind: DemoRecordKind, scope: string): string {
   return `${kind}:${scope}`;
@@ -52,27 +55,47 @@ function key(kind: DemoRecordKind, scope: string): string {
  * replaces the earlier copy rather than duplicating it: a demo negotiation id is
  * derived from the asset, so negotiating the same offer twice is expected.
  */
-export function recordDemo(
+export async function recordDemo(
   kind: DemoRecordKind,
   scope: string,
   record: DemoRecord,
-): void {
-  const k = key(kind, scope);
-  const existing = store.get(k) ?? [];
-  const next = existing.filter((r) => r["@id"] !== record["@id"]);
-  next.unshift(record);
-  store.set(k, next.slice(0, LIMIT));
+): Promise<void> {
+  try {
+    await changeState<DemoRecord[]>(
+      KIND,
+      key(kind, scope),
+      (existing = []) =>
+        [record, ...existing.filter((r) => r["@id"] !== record["@id"])].slice(
+          0,
+          LIMIT,
+        ),
+      TTL_MS,
+    );
+  } catch (err) {
+    unavailable(err);
+  }
 }
 
 /** Demo records of one kind for one scope, most recent first. */
-export function listDemo(kind: DemoRecordKind, scope: string): DemoRecord[] {
-  return [...(store.get(key(kind, scope)) ?? [])];
+export async function listDemo(
+  kind: DemoRecordKind,
+  scope: string,
+): Promise<DemoRecord[]> {
+  try {
+    return (await readState<DemoRecord[]>(KIND, key(kind, scope))) ?? [];
+  } catch (err) {
+    unavailable(err);
+    return [];
+  }
+}
+
+/** A list without its demo records is still right about the connector. */
+function unavailable(err: unknown): void {
+  console.warn(
+    "Demo records unavailable:",
+    err instanceof Error ? err.message : String(err),
+  );
 }
 
 /** The single bucket for records that have no participant context to key on. */
 export const DEMO_ONBOARDING_SCOPE = "onboarding";
-
-/** Test-only helper to clear the store between specs. */
-export function __resetDemoRecordsForTests(): void {
-  store.clear();
-}

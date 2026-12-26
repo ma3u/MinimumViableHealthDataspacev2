@@ -43,7 +43,7 @@ import {
   GET as linkState,
   DELETE as unlink,
 } from "@/app/api/patient/wallet-link/route";
-import { authOptions } from "@/lib/auth";
+import { eudiWalletProvider } from "@/lib/eudi-sign-in";
 import { startPresentation, getPresentationResult } from "@/lib/eudi-verifier";
 import { getTransaction, updateTransaction } from "@/lib/eudi-store";
 import { pidFingerprint } from "@/lib/pid-fingerprint";
@@ -139,9 +139,9 @@ function registerRequest(sid: unknown, address = "203.0.113.7"): Request {
 }
 
 async function authorize(sid: string) {
-  const provider = authOptions.providers.find(
-    (p) => (p as { options?: { id?: string } }).options?.id === "eudi-wallet",
-  ) as { options: { authorize: (c: unknown) => Promise<unknown> } };
+  const provider = eudiWalletProvider as unknown as {
+    options: { authorize: (c: unknown) => Promise<unknown> };
+  };
   return (await provider.options.authorize({ sid })) as {
     preferredUsername: string;
     roles: string[];
@@ -181,7 +181,7 @@ describe("sign in by the secure hash (ADR-067)", () => {
     const { res, body } = await present(sid);
     expect(res.status).toBe(200);
     expect(body).toEqual({ status: "completed" });
-    expect(getTransaction(sid)?.verifiedPatient).toEqual({
+    expect((await getTransaction(sid))?.verifiedPatient).toEqual({
       username: "kb-ab3dk7mn",
       displayName: patientPseudonym("KB-AB3DK7MN"),
       roles: ["PATIENT"],
@@ -204,7 +204,9 @@ describe("sign in by the secure hash (ADR-067)", () => {
       birthDate: "1980-01-01",
     });
     expect(body.status).toBe("completed");
-    expect(getTransaction(sid)?.verifiedPatient?.username).toBe("patient1");
+    expect((await getTransaction(sid))?.verifiedPatient?.username).toBe(
+      "patient1",
+    );
     expect(kc.calls).toEqual([]);
   });
 
@@ -218,7 +220,7 @@ describe("sign in by the secure hash (ADR-067)", () => {
       error: expect.stringMatching(/no record/i),
       canRegister: true,
     });
-    const tx = getTransaction(sid)!;
+    const tx = (await getTransaction(sid))!;
     expect(tx.fingerprint).toBe(fingerprintOf());
     expect(tx.verifiedPatient).toBeUndefined();
     expect(JSON.stringify(tx)).not.toMatch(CLEAR_TEXT);
@@ -244,7 +246,7 @@ describe("sign in by the secure hash (ADR-067)", () => {
     });
     expect(res.status).toBe(403);
     expect(body.canRegister).toBeUndefined();
-    expect(getTransaction(sid)?.fingerprint).toBeUndefined();
+    expect((await getTransaction(sid))?.fingerprint).toBeUndefined();
   });
 
   it("refuses without an offer when the hub has no hash key", async () => {
@@ -265,7 +267,7 @@ describe("sign in by the secure hash (ADR-067)", () => {
     const sid = await startSid();
     const { body } = await present(sid);
     expect(body).toEqual({ status: "pending" });
-    expect(getTransaction(sid)?.status).toBe("pending");
+    expect((await getTransaction(sid))?.status).toBe("pending");
   });
 });
 
@@ -294,7 +296,7 @@ describe("link a PID to the signed-in account (ADR-067)", () => {
     const kc = fakeKeycloak([sandboxUser("kb-ab3dk7mn", "u-1")]);
     session("kb-ab3dk7mn");
     const sid = await startSid({ purpose: "link" });
-    expect(getTransaction(sid)).toMatchObject({
+    expect(await getTransaction(sid)).toMatchObject({
       purpose: "link",
       linkUsername: "kb-ab3dk7mn",
     });
@@ -306,7 +308,7 @@ describe("link a PID to the signed-in account (ADR-067)", () => {
     });
     // nothing of the PID went to Keycloak but the hash
     for (const c of kc.calls) expect(c.body ?? "").not.toMatch(CLEAR_TEXT);
-    expect(JSON.stringify(getTransaction(sid))).not.toMatch(CLEAR_TEXT);
+    expect(JSON.stringify(await getTransaction(sid))).not.toMatch(CLEAR_TEXT);
     // a link never signs in
     expect(await authorize(sid)).toBeNull();
     const again = await status(
@@ -413,7 +415,7 @@ describe("POST /api/auth/eudi/register (ADR-067)", () => {
       username: body.username,
     });
     // the sid signs in once, at level high, and forgot the hash
-    const tx = getTransaction(sid)!;
+    const tx = (await getTransaction(sid))!;
     expect(tx.fingerprint).toBeUndefined();
     expect(tx.status).toBe("completed");
     const user = await authorize(sid);
@@ -425,7 +427,9 @@ describe("POST /api/auth/eudi/register (ADR-067)", () => {
     // and the next sign-in with this PID opens the new account
     const next = await startSid();
     expect((await present(next)).body.status).toBe("completed");
-    expect(getTransaction(next)?.verifiedPatient?.username).toBe(body.username);
+    expect((await getTransaction(next))?.verifiedPatient?.username).toBe(
+      body.username,
+    );
   });
 
   it("creates one account per PID, never two", async () => {
@@ -449,7 +453,8 @@ describe("POST /api/auth/eudi/register (ADR-067)", () => {
       register(registerRequest(sid)),
       register(registerRequest(sid)),
     ]);
-    expect([a.status, b.status].sort()).toEqual([201, 403]);
+    // On one replica the PID is claimed first, so the second hears of that.
+    expect([a.status, b.status].sort()).toEqual([201, 409]);
     expect(kc.users.size).toBe(1);
   });
 
@@ -467,13 +472,13 @@ describe("POST /api/auth/eudi/register (ADR-067)", () => {
     // a sid refused with the offer, then consumed
     vi.stubEnv("PID_FINGERPRINT_KEY", Buffer.alloc(32, 9).toString("base64"));
     const refused = await refusedSid();
-    updateTransaction(refused, { consumed: true });
+    await updateTransaction(refused, { consumed: true });
     expect((await register(registerRequest(refused))).status).toBe(403);
     // a link presentation never registers
     const kc2 = fakeKeycloak([sandboxUser("kb-pq7rs2tv", "u-2")]);
     session("kb-pq7rs2tv");
     const link = await startSid({ purpose: "link" });
-    updateTransaction(link, {
+    await updateTransaction(link, {
       status: "error",
       canRegister: true,
       fingerprint: fingerprintOf(),
@@ -495,7 +500,7 @@ describe("POST /api/auth/eudi/register (ADR-067)", () => {
   it("refuses an expired sid", async () => {
     fakeKeycloak([]);
     const sid = await refusedSid();
-    updateTransaction(sid, { createdAt: Date.now() - 6 * 60 * 1000 });
+    await updateTransaction(sid, { createdAt: Date.now() - 6 * 60 * 1000 });
     expect((await register(registerRequest(sid))).status).toBe(404);
   });
 
@@ -521,7 +526,7 @@ describe("POST /api/auth/eudi/register (ADR-067)", () => {
       "DETACH DELETE",
     );
     expect(kc.users.size).toBe(0);
-    expect(getTransaction(sid)?.canRegister).toBe(true);
+    expect((await getTransaction(sid))?.canRegister).toBe(true);
     kc.fail.create = undefined;
     expect((await register(registerRequest(sid))).status).toBe(201);
   });

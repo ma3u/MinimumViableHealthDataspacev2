@@ -1034,7 +1034,7 @@ function DataTransferContent() {
     setRefreshing(true);
     try {
       const res = await fetchApi(
-        `/api/transfers?participantId=${selectedCtx}&limit=${DEFAULT_PAGE_SIZE}`,
+        `/api/transfers?participantId=${selectedCtx}&limit=${DEFAULT_PAGE_SIZE}&fresh=1`,
       );
       const d = await res.json();
       setTransfers(Array.isArray(d) ? d : d.transfers || []);

@@ -10,6 +10,7 @@
 
 import NextAuth from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { eudiWalletProvider } from "@/lib/eudi-sign-in";
 import { speSignInEvents } from "@/lib/spe-sign-in";
 
 /**
@@ -24,10 +25,12 @@ import { speSignInEvents } from "@/lib/spe-sign-in";
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
-// The sign-in starts the SPE workspaces (ADR-108). Added here, on the server
-// only: lib/auth.ts is imported by client components too.
+// The wallet sign-in (ADR-126) and the event that starts the SPE workspaces
+// (ADR-108). Added here, on the server only: lib/auth.ts is imported by client
+// components too.
 const handler = NextAuth({
   ...authOptions,
+  providers: [...authOptions.providers, eudiWalletProvider],
   events: { ...authOptions.events, ...speSignInEvents },
 });
 

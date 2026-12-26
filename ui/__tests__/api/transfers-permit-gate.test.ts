@@ -37,7 +37,7 @@ vi.mock("@/lib/permit-gate", () => ({
 import { edcClient } from "@/lib/edc";
 import { requireAuth } from "@/lib/auth-guard";
 import { checkPermit, recordPermittedTransfer } from "@/lib/permit-gate";
-import { __resetDemoRecordsForTests } from "@/lib/demo-records";
+import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { GET, POST } from "@/app/api/transfers/route";
 
@@ -100,7 +100,7 @@ function postTransfer(body: Record<string, unknown>) {
 
 describe("POST /api/transfers: the data permit gate", () => {
   beforeEach(() => {
-    __resetDemoRecordsForTests();
+    __resetSharedStateForTests();
     __resetCacheForTests();
     mockManagement.mockReset();
     mockCheckPermit.mockReset();

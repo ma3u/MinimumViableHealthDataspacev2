@@ -521,6 +521,20 @@ ok()   { printf '\033[1;32m ✓\033[0m  %s\n' "$*"; }
 err()  { printf '\033[1;31m ✗\033[0m  %s\n' "$*" >&2; }
 warn() { printf '\033[1;33m ⚠\033[0m  %s\n' "$*"; }
 
+# ADR-126: without sticky sessions a wallet sign-in started on one UI replica
+# is polled on another, so the UI must keep it where all of them can read it.
+# deploy-azure.yml sets this together with the image that has the code.
+require_ui_state_store() {
+  local store
+  store=$(az containerapp show --name "$UI_APP" --resource-group "$RG" \
+    --query "properties.template.containers[0].env[?name=='UI_STATE_STORE'].value | [0]" -o tsv)
+  if [[ "$store" != proxy ]]; then
+    err "${UI_APP} has no UI_STATE_STORE=proxy: its replicas do not share wallet sign-ins."
+    err "Sticky sessions must stay on until deploy-azure.yml has deployed ADR-126."
+    return 1
+  fi
+}
+
 wait_for_app() {
   local name="$1" max="${2:-60}" i=0
   log "Waiting for ${name} to be running..."
