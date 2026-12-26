@@ -144,12 +144,13 @@ python3 scripts/openehr/export.py check                                # about 1
 The templates and their term bindings (#1386 A4) are generated from the
 `.opt` files and the FHIRconnect context mappings into
 `neo4j/register-openehr-templates.cypher`; path 1 loads that file before its
-first import, `seed.sh` does not (openEHR is off by default, ADR-116
-decision 6):
+first import, and `seed.sh` before the seeded records (below):
 
 ```bash
 python3 scripts/openehr/templates.py            # after a template or mapping changes
 python3 scripts/openehr/templates.py --check    # exit 1 if the Cypher is stale
+python3 scripts/openehr/hub_seed.py             # after a new round trip
+python3 scripts/openehr/hub_seed.py --check     # exit 1 if the Cypher is stale
 ```
 
 ## Folders
@@ -686,9 +687,13 @@ none, and before this change none of them showed a source. P2's summary was
 refused (84114007 twice on the hub, once in the composition), so P2's
 diagnoses still show none.
 
-On the hub's own graph no openEHR records exist yet: path 1 writes them only
-where it is run (`path1.py load --uri ...`), and nothing on Azure runs it
-(A9).
+Path 1 writes records only where it is run (`path1.py load --uri ...`), and
+nothing on Azure runs it (A9). A hub without the stack gets the same records
+from `neo4j/seed-openehr-records.cypher`, which
+[`hub_seed.py`](../../scripts/openehr/hub_seed.py) writes from the committed
+round trip
+([ADR-126](../../docs/ADRs/ADR-126-the-live-hub-gets-its-openehr-records-as-a-seed.md),
+proposed).
 
 ## Is a CDR ready for the hub? (A10)
 
@@ -831,6 +836,7 @@ the open item of A2 in #1386.
   [ADR-119](../../docs/ADRs/ADR-119-path-2-lives-in-l4-only-on-the-comparison-graph.md)
   it stays on the comparison graph until a later ADR says which path the
   hub's L4 keeps for an openEHR holder.
-- Anything on Azure (A9). CI runs the round trip and the conformance suite only
+- The openEHR stack on Azure (A9); its records can reach the hub as a seed
+  (ADR-126, proposed). CI runs the round trip and the conformance suite only
   ([`openehr-roundtrip.yml`](../../.github/workflows/openehr-roundtrip.yml));
   paths 1 and 2, Eos and the SPE check still run on a laptop.

@@ -6,10 +6,14 @@ such a hospital: it reads the repository through its own API, turns the records
 into FHIR and OMOP, and shows every record's origin to the patient, the researcher
 and the data holder. The hospital changes nothing.
 
-All people and organisations here are fictional. The demo runs on a laptop. **Nothing
-of it runs on the live hub**, which has no openEHR records
+All people and organisations here are fictional. The demo runs on a laptop: **no
+openEHR software runs on the live hub**
 ([ADR-116](../ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md)
-keeps it an option that is off by default).
+keeps it an option that is off by default). A seed can bring the result there: the
+same records with their openEHR source, and the catalogue entry
+([ADR-126](../ADRs/ADR-126-the-live-hub-gets-its-openehr-records-as-a-seed.md),
+proposed). Steps 2 and 3 below work on a hub that has it. Step 4 works on every hub,
+since the validation results come with the UI. Step 1 needs the CDR itself.
 
 ## What runs
 

@@ -1664,6 +1664,12 @@
       "file": "ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md",
       "title": "A shared dataset's patients are shared out by a hash of their id",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-126",
+      "file": "ADR-126-the-live-hub-gets-its-openehr-records-as-a-seed.md",
+      "title": "The live hub gets its openEHR records as a seed",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {
