@@ -16,7 +16,7 @@ Groom with `/plan`. Token budget per ADR-026: keep this index small.
 - [issue-20-leitlinien-ingestion](current/issue-20-leitlinien-ingestion.md) — AWMF Leitlinien Layer-6 ingestion (Docling)
 - [Issue #5 — completing the pentest checklist](current/issue-5-pentest-completion.md) — the five items that need a harness, not a probe
 - [issue-571-after-the-load-tests](current/issue-571-after-the-load-tests.md): the UI's size (ADR-061), the live runs left (`stress`, `spike`, `soak`, `signin`) and the decision on the trust centre register
-- [issue-1386-openehr-source](current/issue-1386-openehr-source.md): openEHR as an EHDS source (ADR-116); A0 to A6, A8 and A10 done apart from the points the file lists, the records reach the hub as a seed (ADR-127); A7 (DSP offer) not started
+- [issue-1386-openehr-source](current/issue-1386-openehr-source.md): openEHR as an EHDS source (ADR-116); A0 to A6, A8 and A10 done apart from the points the file lists, the records reach the hub as a seed (ADR-127); A7 (DSP offer, optional) built, ADR-128 proposed
 - [eehrxf-epics-2026-11](current/eehrxf-epics-2026-11.md): seven EHRxF epics from the xShare procurement guidance; E1 (#1144) in progress, E7 is #1145, the rest wait on discussion [#1143](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1143)
 
 ## future/

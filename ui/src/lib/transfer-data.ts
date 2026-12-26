@@ -249,7 +249,14 @@ export function pseudonymiseFhir(data: unknown): unknown {
     const r = node as Record<string, unknown>;
     const own = idOf(r);
     if (r.resourceType === "Patient" && own) {
-      ids.set(own, patientPseudonym(own).replace("Patient ", "p-"));
+      // A holder that pseudonymised already (ADR-128) used the same key: its
+      // pseudonym stays, or the same person would have two.
+      ids.set(
+        own,
+        /^p-[0-9a-f]{8}$/.test(own)
+          ? own
+          : patientPseudonym(own).replace("Patient ", "p-"),
+      );
     }
     Object.values(r).forEach(collect);
   };

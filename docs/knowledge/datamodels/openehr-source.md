@@ -59,6 +59,11 @@ L4  path 1: (record)-[:MAPPED_TO]->(:OMOPConditionOccurrence ...)   as any FHIR 
 - **Secure processing.** The SPE loader carries the records with these
   fields and the `OptedOut` label into one workspace each; the `Provenance`
   nodes stay on the hub (`scripts/openehr/report/spe.md`).
+- **Dataspace offer (optional).** The dataset is an EDC asset under its own id;
+  the proxy's `/openehr/records` releases the records an `openehr-import`
+  `Provenance` targets, pseudonymised, while the consumer holds a data permit
+  ([ADR-128](../../ADRs/ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md),
+  proposed).
 - **Surfaces.** `/eehrxf` lists the CDR as its own validated source, never
   counted in coverage; a diagnosis in the patient's `/overview` names its
   source, template and composition

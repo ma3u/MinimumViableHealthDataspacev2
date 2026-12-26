@@ -136,20 +136,13 @@ function handOn(prefix: string) {
   };
 }
 
-app.all(
-  PULL_PATH,
-  generalLimiter,
-  authorise((token) => verifyDataspaceToken(token)),
-  heavyLimiter,
-  handOn("/dataspace/data"),
-);
-
 // Unset DATAPLANE_JWKS_URL answers 503 before any token is read
 // (requireDataplane). A push is secondary use into an SPE whoever the
 // consumer is, so what push-source answers is always pseudonymised here, on
 // the holder's side (pseudonymise.ts, the UI's rule ported); the SPE inbox's
-// identity refusal (spe-inbox.ts) stays as the second line. The pull above
-// is not touched: the UI pseudonymises it by role.
+// identity refusal (spe-inbox.ts) stays as the second line. A pull is
+// pseudonymised here only for a dataset that says so (DATASET_ROUTES), and by
+// the UI, by role, otherwise.
 
 /** In production without PATIENT_PSEUDONYM_KEY nothing is served (fail closed). */
 function requirePseudonymKey(_req: Request, res: Response, next: NextFunction) {
@@ -178,6 +171,26 @@ function pseudonymiseAnswer(_req: Request, res: Response, next: NextFunction) {
     )) as typeof res.json;
   next();
 }
+
+/** The two steps above, for a pull of a dataset whose route asks for them. */
+function whenPseudonymised(
+  step: (req: Request, res: Response, next: NextFunction) => void,
+) {
+  return (req: Request, res: Response, next: NextFunction) =>
+    (res.locals.datasetRoute as DatasetRoute).pseudonymise
+      ? step(req, res, next)
+      : next();
+}
+
+app.all(
+  PULL_PATH,
+  generalLimiter,
+  authorise((token) => verifyDataspaceToken(token)),
+  heavyLimiter,
+  whenPseudonymised(requirePseudonymKey),
+  whenPseudonymised(pseudonymiseAnswer),
+  handOn("/dataspace/data"),
+);
 
 app.all(
   PUSH_SOURCE_PATH,

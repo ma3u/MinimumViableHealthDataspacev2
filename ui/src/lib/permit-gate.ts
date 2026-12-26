@@ -23,10 +23,11 @@
  * that page was read-only and the transfer route never looked at a permit.
  *
  * Dataset matching: the graph keys datasets as "dataset:synthea-fhir-r4-mvd";
- * EDC agreements carry asset ids like "fhir-cohort-bundle", and nothing links
- * the two yet. A caller that names the dataset (datasetId) gets a strict
- * check. A caller with only an asset id gets a best-effort match and, failing
- * that, any valid permit of the consumer; the result says which happened.
+ * most EDC agreements carry asset ids like "fhir-cohort-bundle", and nothing
+ * links the two. A caller that names the dataset (datasetId), or an asset that
+ * has a dataset's id (ADR-128), gets a strict check. A caller with any other
+ * asset id gets a best-effort match and, failing that, any valid permit of the
+ * consumer; the result says which happened.
  */
 import { runQuery } from "@/lib/neo4j";
 import { retentionCypher } from "@/lib/retention";
@@ -186,7 +187,11 @@ export async function checkPermit(input: {
     };
   }
 
-  const wanted = norm(input.datasetId);
+  // An asset with a dataset's id is that dataset, whatever else the caller says.
+  const datasetId = input.assetId?.startsWith("dataset:")
+    ? input.assetId
+    : input.datasetId;
+  const wanted = norm(datasetId);
   if (wanted) {
     const hit = valid.find((r) => norm(r.datasetId) === wanted);
     if (!hit) {
@@ -200,13 +205,12 @@ export async function checkPermit(input: {
           ...base,
           allowed: false,
           permitId: revokedHere.permitId,
-          datasetId: input.datasetId ?? null,
-          reason: `Data permit ${revokedHere.permitId} for ${
-            input.datasetId
-          } was revoked on ${(revokedHere.revokedAt ?? "").slice(
-            0,
-            10,
-          )} (Art. 63(3))${
+          datasetId: datasetId ?? null,
+          reason: `Data permit ${
+            revokedHere.permitId
+          } for ${datasetId} was revoked on ${(
+            revokedHere.revokedAt ?? ""
+          ).slice(0, 10)} (Art. 63(3))${
             revokedHere.revocationReason
               ? `: ${revokedHere.revocationReason}`
               : ""
@@ -216,12 +220,12 @@ export async function checkPermit(input: {
       return {
         ...base,
         allowed: false,
-        datasetId: input.datasetId ?? null,
+        datasetId: datasetId ?? null,
         reason: `${input.consumerDid} holds ${
           valid.length === 1 ? "a data permit" : "data permits"
         } for ${valid
           .map((r) => r.datasetId ?? "an unnamed dataset")
-          .join(", ")}, none for ${input.datasetId}.`,
+          .join(", ")}, none for ${datasetId}.`,
       };
     }
     return {

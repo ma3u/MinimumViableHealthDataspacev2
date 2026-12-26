@@ -60,6 +60,18 @@ export function patientPseudonym(recordKey: string): string {
   return `Patient ${tag}`;
 }
 
+/**
+ * A stable label for one record. The hub's seeds put the patient's id into the
+ * record's (cond-p1-38341003), so a record id is as telling as the patient's.
+ */
+export function recordPseudonym(recordId: string): string {
+  const tag = createHmac("sha256", requireKey())
+    .update(`record-id:${recordId}`)
+    .digest("hex")
+    .slice(0, 16);
+  return `r-${tag}`;
+}
+
 /** `1965-04-12` to `1965`; anything else to null. */
 export function birthYear(birthDate: unknown): string | null {
   const text =

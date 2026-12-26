@@ -162,6 +162,25 @@ describe("checkPermit", () => {
     expect(r.reason).toContain("not mapped to a dataset");
   });
 
+  it("holds an asset that has a dataset's id to a permit for that dataset (ADR-128)", async () => {
+    const assetId = "dataset:alphaklinik-openehr-cdr";
+    mockRunQuery.mockResolvedValue([permit()]);
+    // Naming a dataset the consumer does hold a permit for changes nothing.
+    for (const datasetId of [undefined, SYNTHEA]) {
+      const r = await checkPermit({
+        consumerDid: PHARMACO,
+        assetId,
+        datasetId,
+        now: NOW,
+      });
+      expect(r.allowed).toBe(false);
+      expect(r.reason).toContain(`none for ${assetId}`);
+    }
+    mockRunQuery.mockResolvedValue([permit({ datasetId: assetId })]);
+    const r = await checkPermit({ consumerDid: PHARMACO, assetId, now: NOW });
+    expect(r).toMatchObject({ allowed: true, datasetMatched: true });
+  });
+
   it("prefers the permit whose dataset matches the asset", async () => {
     mockRunQuery.mockResolvedValue([
       permit({

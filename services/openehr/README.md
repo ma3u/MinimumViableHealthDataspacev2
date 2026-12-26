@@ -831,6 +831,36 @@ which `git apply` takes in a checkout of commit `1a38396e`, and
 Nothing goes to freshEHR without the maintainer's approval; offering it is
 the open item of A2 in #1386.
 
+## Offering the dataset over DSP (A7, optional)
+
+Primary use (Level 1) and secondary use in an SPE (Level 2) work without a
+connector. Level 3 adds the offer over the Dataspace Protocol
+([ADR-128](../../docs/ADRs/ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md)):
+
+1. On the full JAD stack, with the graph seeded, `./jad/seed-data-assets.sh`
+   registers the asset `dataset:alphaklinik-openehr-cdr` at AlphaKlinik Berlin
+   under the policy `mvhd-ehds-permit-spe`.
+2. `./jad/seed-contract-negotiation.sh` negotiates it as PharmaCo Research AG and
+   starts an `HttpData-PULL` transfer, as for every other offer.
+3. The pull answers 403 until the access body grants PharmaCo a permit for this
+   dataset (`/compliance`), and again once the permit is revoked or expired.
+
+AlphaKlinik needs no new credential: the connectors present the DCP 1.0
+credentials they already hold.
+
+### What A7 found
+
+Run on the local stack (EDC 1.0) on 2026-12-26:
+
+1. Negotiation FINALIZED, transfer STARTED, with no change to EDC or siglet.
+2. One running transfer gave 403 without a permit for the dataset (PharmaCo
+   held one for another), 3 patients and 18 records with it, and 403 again after
+   it was revoked or had expired. Each read and refusal is a `TransferEvent`.
+3. The first pull still carried the patients' ids inside the record ids
+   (`cond-p1-38341003`). Record ids are pseudonyms now.
+
+A push into an SPE uses the same route and was not run.
+
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes

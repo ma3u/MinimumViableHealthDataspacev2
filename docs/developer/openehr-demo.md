@@ -53,8 +53,9 @@ flowchart LR
   hospital, and it signs in with a username and password only. There is no sign-up or
   admin screen.
 - Matching people. The import finds a patient by ID only.
-- Offering the dataset over the dataspace protocol (DSP), step A7 of
-  [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386).
+
+Optional: the dataset can also be [offered over the Dataspace Protocol](../../services/openehr/README.md#offering-the-dataset-over-dsp-a7-optional)
+(DSP). The steps above work without it.
 
 One known gap: what openFHIR returns [does not pass the European profiles](#4-the-data-holder-sees-what-the-validator-says)
 yet. The Patient Summary the hub builds from the same records does.

@@ -317,6 +317,16 @@ describe("pseudonymiseFhir", () => {
     expect(pseudonymiseFhir(obs)).toEqual(obs);
   });
 
+  it("keeps the pseudonym a holder already gave (ADR-128)", () => {
+    const bundle = {
+      entry: [
+        { resource: { resourceType: "Patient", id: "p-0123abcd" } },
+        { resource: { subject: { reference: "Patient/p-0123abcd" } } },
+      ],
+    };
+    expect(pseudonymiseFhir(bundle)).toEqual(bundle);
+  });
+
   it("pseudonymises a patient the proxy knows only by its resourceId", () => {
     const out = pseudonymiseFhir({
       resourceType: "Bundle",
