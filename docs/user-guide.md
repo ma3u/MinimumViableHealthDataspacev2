@@ -178,7 +178,8 @@ default (`docker-compose.openehr.yml`).
 
 A patient who opted out (Art. 71) is left out before anything is converted
 for research, and their records reach a secure processing environment only
-with the opt-out label. What each step found:
+with the opt-out label. To see it with screenshots and run it yourself:
+[the openEHR demo](developer/openehr-demo.md). What each step found:
 [services/openehr/README.md](../services/openehr/README.md); the data model:
 [openehr-source](knowledge/datamodels/openehr-source.md).
 
