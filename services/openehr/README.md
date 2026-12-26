@@ -837,6 +837,6 @@ the open item of A2 in #1386.
   it stays on the comparison graph until a later ADR says which path the
   hub's L4 keeps for an openEHR holder.
 - The openEHR stack on Azure (A9); its records can reach the hub as a seed
-  (ADR-127, proposed). CI runs the round trip and the conformance suite only
+  (ADR-127). CI runs the round trip and the conformance suite only
   ([`openehr-roundtrip.yml`](../../.github/workflows/openehr-roundtrip.yml));
   paths 1 and 2, Eos and the SPE check still run on a laptop.

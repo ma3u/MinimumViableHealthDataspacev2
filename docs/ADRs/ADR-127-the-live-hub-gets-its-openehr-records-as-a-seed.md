@@ -2,7 +2,7 @@
 
 Date: 2026-12-26
 
-**Status:** Proposed (2026-12-26)
+**Status:** Accepted (2026-12-26, by the maintainer: "Accept ADR-127"); proposed 2026-12-26
 **Tracks:** [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386) step A9
 **Amends:** [ADR-116](ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md) decision 6 (openEHR is off by default). The stack stays off by default and off Azure; its synthetic records come with the seeds. ADR-116 is not edited.
 **Relates to:** [ADR-053](ADR-053-everything-stops-off-hours.md) (off hours), [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md) (Art. 71), [ADR-104](ADR-104-who-produced-a-record-is-a-node-in-l3.md) (provenance), [ADR-121](ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md) and [ADR-125](ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md) (what an SPE receives), [ADR-124](ADR-124-app-accounts-stay-out-of-the-omop-layer.md) (app accounts)
