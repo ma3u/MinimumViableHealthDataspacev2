@@ -30,6 +30,12 @@ fails:
      to a role and the spec did not say which. An operation any signed-in
      participant may call carries no `x-required-roles`, and neither does one
      the spec declares anonymous (`security: []`).
+  5. A documented operation without an `operationId`, or with one another
+     operation has. A generated client names its functions after it; without
+     it they are made from the path and change when the path does.
+  6. A text cut in two by an unquoted comma. In `{ description: no id, or no
+     body }` YAML reads "or no body" as a second, empty key, so the reader
+     gets half the sentence and the document is not valid OpenAPI.
 
 Usage:
     python3 scripts/check-api-spec-drift.py           # check, exit 1 on drift
@@ -165,6 +171,40 @@ def role_drift(spec):
     return sorted(wrong)
 
 
+def operation_id_problems(spec):
+    """Operations with no operationId, a malformed one, or a shared one."""
+    seen, wrong = {}, []
+    for path, item in (spec.get("paths") or {}).items():
+        for method, op in item.items():
+            if method not in METHODS:
+                continue
+            here = f"{method.upper()} {path}"
+            name = op.get("operationId")
+            if not name:
+                wrong.append(f"{here}: no operationId")
+            elif not re.fullmatch(r"[a-z][A-Za-z0-9]*", name):
+                wrong.append(f"{here}: '{name}' is not camelCase")
+            elif name in seen:
+                wrong.append(f"{here}: '{name}' is already {seen[name]}")
+            else:
+                seen[name] = here
+    return sorted(wrong)
+
+
+def split_texts(node, where=""):
+    """Empty keys, which is what an unquoted comma in a flow map leaves."""
+    found = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if value is None and key not in ("default", "example"):
+                found.append(f"{where.lstrip('/')}: '{key}'")
+            found += split_texts(value, f"{where}/{key}")
+    elif isinstance(node, list):
+        for i, value in enumerate(node):
+            found += split_texts(value, f"{where}/{i}")
+    return found
+
+
 def load_allowlist():
     if not os.path.exists(ALLOWLIST):
         return set()
@@ -254,8 +294,24 @@ def main():
         for line in wrong_roles:
             print(f"  ~ {line}")
 
+    wrong_ids = operation_id_problems(spec)
+    if wrong_ids:
+        failed = True
+        print(f"\nFAIL: {len(wrong_ids)} operationId problem(s). Give each operation a")
+        print("      unique camelCase name, a verb first: listFindings, closeFinding.")
+        for line in wrong_ids:
+            print(f"  ~ {line}")
+
+    split = split_texts(spec.get("paths") or {})
+    if split:
+        failed = True
+        print(f"\nFAIL: {len(split)} key(s) without a value, usually the rest of a text")
+        print("      after an unquoted comma. Put the text in double quotes.")
+        for line in split:
+            print(f"  ~ {line}")
+
     if not failed:
-        print("\nOK: no new spec drift, and the spec names each operation's roles.")
+        print("\nOK: no new spec drift; the spec names each operation and its roles.")
     return 1 if failed else 0
 
 

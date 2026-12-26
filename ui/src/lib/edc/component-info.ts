@@ -128,7 +128,7 @@ export const COMPONENT_INFO: Record<string, ComponentMeta> = {
   },
   UI: {
     description:
-      "Next.js 14 admin portal — the Graph Explorer UI you are currently using. Provides participant onboarding, data sharing, operator dashboard, and compliance views.",
+      "Next.js 15 admin portal — the Graph Explorer UI you are currently using. Provides participant onboarding, data sharing, operator dashboard, and compliance views.",
     protocol: "HTTP (Next.js SSR)",
     ports: "3000 (HTTP)",
     dependsOn: ["Keycloak", "Control Plane"],
