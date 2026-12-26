@@ -875,7 +875,7 @@ resource controlplane 'Microsoft.App/containerApps@2024-03-01' = {
 
 | Endpoint         | URL                                                                         | Purpose                                   |
 | ---------------- | --------------------------------------------------------------------------- | ----------------------------------------- |
-| **UI**           | https://ehds.mabu.red                                                       | Next.js 14 application — main entry point |
+| **UI**           | https://ehds.mabu.red                                                       | Next.js 15 application — main entry point |
 | **Keycloak**     | https://mvhd-keycloak.blackforest-0a04f26e.westeurope.azurecontainerapps.io | OIDC provider (realm: `edcv`)             |
 | **GitHub Pages** | https://ma3u.github.io/MinimumViableHealthDataspacev2/                      | Static export (demo/docs)                 |
 

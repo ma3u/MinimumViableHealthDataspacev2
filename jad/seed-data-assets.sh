@@ -613,8 +613,7 @@ register_dataplane() {
   token=$(get_token)
   local http_code
   # v5beta moved data plane registration under the participant and made it a
-  # PUT; POST /dataplanes/<ctx> is a 404 there. The vendored management-api.yaml
-  # (v5alpha) documents no dataplane path at all (#345).
+  # PUT; POST /dataplanes/<ctx> is a 404 there. See #345.
   http_code=$(curl -s -o /dev/null -w '%{http_code}' -X PUT \
     "$CP_MGMT/${MGMT_V}/participants/$ctx_id/dataplanes" \
     -H "Authorization: Bearer $token" \

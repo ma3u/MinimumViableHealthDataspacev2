@@ -30,6 +30,9 @@ fails:
      to a role and the spec did not say which. An operation any signed-in
      participant may call carries no `x-required-roles`, and neither does one
      the spec declares anonymous (`security: []`).
+  5. A documented operation without an `operationId`, or with one another
+     operation has. A generated client names its functions after it; without
+     it they are made from the path and change when the path does.
 
 Usage:
     python3 scripts/check-api-spec-drift.py           # check, exit 1 on drift
@@ -165,6 +168,26 @@ def role_drift(spec):
     return sorted(wrong)
 
 
+def operation_id_problems(spec):
+    """Operations with no operationId, a malformed one, or a shared one."""
+    seen, wrong = {}, []
+    for path, item in (spec.get("paths") or {}).items():
+        for method, op in item.items():
+            if method not in METHODS:
+                continue
+            here = f"{method.upper()} {path}"
+            name = op.get("operationId")
+            if not name:
+                wrong.append(f"{here}: no operationId")
+            elif not re.fullmatch(r"[a-z][A-Za-z0-9]*", name):
+                wrong.append(f"{here}: '{name}' is not camelCase")
+            elif name in seen:
+                wrong.append(f"{here}: '{name}' is already {seen[name]}")
+            else:
+                seen[name] = here
+    return sorted(wrong)
+
+
 def load_allowlist():
     if not os.path.exists(ALLOWLIST):
         return set()
@@ -254,8 +277,16 @@ def main():
         for line in wrong_roles:
             print(f"  ~ {line}")
 
+    wrong_ids = operation_id_problems(spec)
+    if wrong_ids:
+        failed = True
+        print(f"\nFAIL: {len(wrong_ids)} operationId problem(s). Give each operation a")
+        print("      unique camelCase name, a verb first: listFindings, closeFinding.")
+        for line in wrong_ids:
+            print(f"  ~ {line}")
+
     if not failed:
-        print("\nOK: no new spec drift, and the spec names each operation's roles.")
+        print("\nOK: no new spec drift; the spec names each operation and its roles.")
     return 1 if failed else 0
 
 

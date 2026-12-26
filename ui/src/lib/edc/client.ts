@@ -11,9 +11,8 @@
 /**
  * EDC-V / CFM API Client
  *
- * Type-safe client for all JAD Management, Identity, Issuer, Tenant, and
- * Provision Manager APIs. Uses openapi-typescript generated types with
- * a lightweight fetch wrapper.
+ * Client for the Management, Identity, Issuer, Tenant and Provision Manager
+ * APIs: a lightweight fetch wrapper.
  *
  * Usage:
  *   import { edcClient } from '@/lib/edc/client';
@@ -27,8 +26,7 @@
  *   // List tenants
  *   const tenants = await edcClient.tenant('/v1alpha1/tenants');
  *
- * Types are generated from JAD OpenAPI specs via:
- *   npm run generate:api
+ * The OpenAPI files of these services: jad/openapi/README.md
  *
  * @see {@link https://github.com/Metaform/jad} JAD repository
  */

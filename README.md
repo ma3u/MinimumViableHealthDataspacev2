@@ -2,7 +2,7 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white)](https://github.com/ma3u/MinimumViableHealthDataspacev2) [![CI Tests](https://github.com/ma3u/MinimumViableHealthDataspacev2/actions/workflows/test.yml/badge.svg)](https://github.com/ma3u/MinimumViableHealthDataspacev2/actions/workflows/test.yml) [![Coverage 82%](https://img.shields.io/badge/coverage-82%25-yellowgreen)](docs/test-coverage-report.md) [![2835 unit tests passed](https://img.shields.io/badge/unit%20tests-2835%20passed-brightgreen)](docs/test-coverage-report.md) [![Playwright 1145 E2E tests](https://img.shields.io/badge/E2E-1145%20tests-brightgreen)](docs/e2e-test-report.md) [![Azure](https://img.shields.io/badge/Azure-Deployed-0078D4?logo=microsoftazure&logoColor=white)](docs/azure-deployment-guide.md)
 
-[![EHDS Compliant](https://img.shields.io/badge/EHDS-Compliant-0ea5e9)](https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space_en) [![FHIR R4](https://img.shields.io/badge/FHIR-R4-orange)](https://hl7.org/fhir/R4/) [![OMOP CDM](https://img.shields.io/badge/OMOP-CDM%20v5.4-yellow)](https://ohdsi.github.io/CommonDataModel/) [![EEHRxF](https://img.shields.io/badge/EEHRxF-HL7%20Europe-148F77)](https://hl7.eu/fhir/) [![Neo4j 5](https://img.shields.io/badge/Neo4j-5%20Community-008CC1?logo=neo4j&logoColor=white)](https://neo4j.com/) [![Next.js 14](https://img.shields.io/badge/Next.js-14-black?logo=next.js&logoColor=white)](https://nextjs.org/) [![Eclipse EDC](https://img.shields.io/badge/Eclipse-EDC--V-blue)](https://eclipse-edc.github.io/docs/) [![DSP Dataspace Protocol 2025-1](https://img.shields.io/badge/DSP-Dataspace%20Protocol%202025--1-6366f1)](https://docs.internationaldataspaces.org/ids-knowledgebase/v/dataspace-protocol) [![DCP Decentralized Claims Protocol v1.0](https://img.shields.io/badge/DCP-Decentralized%20Claims%20Protocol%20v1.0-7c3aed)](https://projects.eclipse.org/projects/technology.dataspace-dcp/releases/1.0.0) [![DPS](https://img.shields.io/badge/DPS-Data%20Plane%20Signaling-0891b2)](https://projects.eclipse.org/proposals/eclipse-data-plane-core) [![SIMPL](https://img.shields.io/badge/SIMPL-EU%20Cloud%20Federation-e11d48)](https://simpl-programme.eu/) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![EHDS Compliant](https://img.shields.io/badge/EHDS-Compliant-0ea5e9)](https://health.ec.europa.eu/ehealth-digital-health-and-care/european-health-data-space_en) [![FHIR R4](https://img.shields.io/badge/FHIR-R4-orange)](https://hl7.org/fhir/R4/) [![OMOP CDM](https://img.shields.io/badge/OMOP-CDM%20v5.4-yellow)](https://ohdsi.github.io/CommonDataModel/) [![EEHRxF](https://img.shields.io/badge/EEHRxF-HL7%20Europe-148F77)](https://hl7.eu/fhir/) [![Neo4j 5](https://img.shields.io/badge/Neo4j-5%20Community-008CC1?logo=neo4j&logoColor=white)](https://neo4j.com/) [![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)](https://nextjs.org/) [![Eclipse EDC](https://img.shields.io/badge/Eclipse-EDC--V-blue)](https://eclipse-edc.github.io/docs/) [![DSP Dataspace Protocol 2025-1](https://img.shields.io/badge/DSP-Dataspace%20Protocol%202025--1-6366f1)](https://docs.internationaldataspaces.org/ids-knowledgebase/v/dataspace-protocol) [![DCP Decentralized Claims Protocol v1.0](https://img.shields.io/badge/DCP-Decentralized%20Claims%20Protocol%20v1.0-7c3aed)](https://projects.eclipse.org/projects/technology.dataspace-dcp/releases/1.0.0) [![DPS](https://img.shields.io/badge/DPS-Data%20Plane%20Signaling-0891b2)](https://projects.eclipse.org/proposals/eclipse-data-plane-core) [![SIMPL](https://img.shields.io/badge/SIMPL-EU%20Cloud%20Federation-e11d48)](https://simpl-programme.eu/) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ## Table of Contents
 
@@ -83,7 +83,7 @@ The demo models a concrete EHDS secondary-use scenario: a **clinical research or
 
 On top of these five layers, **EEHRxF Profile Alignment** nodes map the six EHDS priority categories (Patient Summary, ePrescription, Laboratory Results, Hospital Discharge, Medical Imaging, Rare Disease) to HL7 Europe FHIR Implementation Guides, with dynamic coverage scores computed against the loaded data.
 
-A **Next.js 14 application** provides six purpose-built views to explore all of this: an interactive graph explorer, a HealthDCAT-AP dataset catalogue, a DSP compliance chain inspector, a patient journey timeline, an OMOP research analytics dashboard, and an EEHRxF profile gap analysis view.
+A **Next.js 15 application** provides six purpose-built views to explore all of this: an interactive graph explorer, a HealthDCAT-AP dataset catalogue, a DSP compliance chain inspector, a patient journey timeline, an OMOP research analytics dashboard, and an EEHRxF profile gap analysis view.
 
 ---
 
@@ -111,7 +111,7 @@ filtered to the core labels of the five layers (the full schema holds about 50 l
 
 ## UI Views
 
-The Next.js 14 app is served at <http://localhost:3000> and provides six purpose-built views,
+The Next.js 15 app is served at <http://localhost:3000> and provides six purpose-built views,
 each backed by a dedicated API route that queries Neo4j directly over Bolt.
 
 | View             | Route         | Description                                                                                                     |
@@ -281,7 +281,7 @@ MinimumViableHealthDataspacev2/
 ├── scripts/                      # Utility and data-prep scripts
 │   ├── bootstrap-jad.sh          # Start JAD stack with health checks
 │   └── generate-synthea.sh       # Generate synthetic FHIR data
-└── ui/                           # Next.js 14 application
+└── ui/                           # Next.js 15 application
     └── src/app/
         ├── graph/                # Graph Explorer
         ├── catalog/              # HealthDCAT-AP Catalogue
@@ -386,7 +386,7 @@ cat neo4j/register-eehrxf-profiles.cypher | \
 
 ### Step 8 — Install UI Dependencies
 
-The UI is a standard Next.js 14 application in the `ui/` directory. It connects to Neo4j over
+The UI is a standard Next.js 15 application in the `ui/` directory. It connects to Neo4j over
 Bolt using the credentials from `.env.local` (matching the local container defaults). Install
 npm packages once:
 
@@ -735,7 +735,7 @@ Service endpoints after startup:
 | Issuer Service    | http://issuer.localhost   | OAuth2 (Keycloak) |
 | NATS Monitor      | http://localhost:8222     | —                 |
 
-Configuration files are in the `jad/` directory. OpenAPI specs are in `jad/openapi/`. EDC-V asset registration payloads (Phase 4a) are in `jad/edcv-assets/`.
+Configuration files are in the `jad/` directory. Links to the OpenAPI files of the services are in `jad/openapi/`. EDC-V asset registration payloads (Phase 4a) are in `jad/edcv-assets/`.
 
 ### All Docker Service Endpoints
 
@@ -744,8 +744,8 @@ Complete list of all services and their direct `localhost` port mappings when th
 
 | Service                 | Port(s)                       | URL / Endpoint         | Description                                               |
 | ----------------------- | ----------------------------- | ---------------------- | --------------------------------------------------------- |
-| **Graph Explorer UI**   | 3000                          | http://localhost:3000  | Next.js 14 app — mock/static mode (base compose only)     |
-| **Graph Explorer Live** | 3003                          | http://localhost:3003  | Next.js 14 app — live mode with JAD cluster data          |
+| **Graph Explorer UI**   | 3000                          | http://localhost:3000  | Next.js 15 app — mock/static mode (base compose only)     |
+| **Graph Explorer Live** | 3003                          | http://localhost:3003  | Next.js 15 app — live mode with JAD cluster data          |
 | **Neo4j Browser**       | 7474                          | http://localhost:7474  | Neo4j Browser (primary instance, `neo4j/healthdataspace`) |
 | **Neo4j Bolt**          | 7687                          | bolt://localhost:7687  | Bolt driver endpoint (primary instance)                   |
 | **Neo4j SPE-2 Browser** | 7475                          | http://localhost:7475  | Neo4j Browser (second participant)                        |
@@ -832,7 +832,7 @@ available online at **[ma3u.github.io/MinimumViableHealthDataspacev2/docs](https
 | [Software Development Life Cycle (SDLC)](docs/SDLC.md)                                  | How the project plans, gates, tests, releases & deploys — with a next-steps outlook. **[Plain-language version](docs/SDLC-explained.md).**         |
 | [Agentic AI Development with Claude Code](docs/AGENTIC-DEVELOPMENT-WITH-CLAUDE-CODE.md) | How AI-assisted development is kept deterministic, reviewable & safe. **[Plain-language version](docs/AGENTIC-AI-explained.md).**                  |
 | [Full User Journey](docs/FULL_USER_JOURNEY.md)                                          | EHDS 8-step journey from onboarding to analytics with sequence diagram.                                                                            |
-| [OpenAPI Specs](jad/openapi/)                                                           | OpenAPI specs for all JAD services (Management, Identity, Issuer APIs).                                                                            |
+| [OpenAPI Specs](jad/openapi/)                                                           | Where the OpenAPI files of the EDC and CFM services are published.                                                                                 |
 | [Bruno API Collection](bruno/MVHDv2/)                                                   | 151 requests organised by EHDS persona: one folder per role, two for the Chapter IV procedures, 100% of the API routes (ADR-032).                  |
 | [Interactive API Reference](ui/public/openapi.yaml)                                     | OpenAPI 3.1 spec rendered as Swagger UI at `/docs/developer/api`.                                                                                  |
 | [Security and data protection](#security-and-data-protection)                           | Security test report with the findings' status, threat models, the Klarbefund self-assessment and evidence, the report for health insurers, SBOMs. |
@@ -907,7 +907,7 @@ Tier 0 ──► Tier 1 ──► Tier 2 ──► Tier 3
 | #   | Service          | Container Name                  | Compose File             | Port(s)      | Dependencies | Description                                                                                                                                                        |
 | --- | ---------------- | ------------------------------- | ------------------------ | ------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 7   | `keycloak`       | `health-dataspace-keycloak`     | `docker-compose.jad.yml` | 8080, 9000   | `postgres`   | Keycloak — OAuth2/OIDC identity provider. Hosts `edcv` realm with 3 demo users, PKCE client, and role mappings.                                                    |
-| 8   | `graph-explorer` | `health-dataspace-ui`           | `docker-compose.yml`     | 3000, 3003 ³ | `neo4j`      | Next.js 14 UI — Graph Explorer, Catalogue, Analytics, Portal views. Connects to Neo4j (Bolt) and Keycloak (OIDC). Port 3003 via `docker-compose.live.yml` overlay. |
+| 8   | `graph-explorer` | `health-dataspace-ui`           | `docker-compose.yml`     | 3000, 3003 ³ | `neo4j`      | Next.js 15 UI — Graph Explorer, Catalogue, Analytics, Portal views. Connects to Neo4j (Bolt) and Keycloak (OIDC). Port 3003 via `docker-compose.live.yml` overlay. |
 | 9   | `vault-unseal`   | `health-dataspace-vault-unseal` | `docker-compose.jad.yml` | —            | `vault`      | Sidecar — initialises Vault once and unseals it on every start (`scripts/vault-init-or-unseal.sh`).                                                                |
 | 10  | `siglet`         | `health-dataspace-siglet`       | `docker-compose.jad.yml` | -            | `vault`      | siglet (Eclipse Data Plane Core), the EDC 1.0 data plane: Data Plane Signaling and the access tokens of pull transfers.                                            |
 | 11  | `nats-streams`   | `health-dataspace-nats-streams` | `docker-compose.jad.yml` | -            | `nats`       | One-shot: creates the control plane's task streams `cn-stream` and `tp-stream` as file streams, so a NATS restart keeps them.                                      |

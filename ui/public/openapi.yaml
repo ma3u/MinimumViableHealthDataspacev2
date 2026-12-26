@@ -756,6 +756,7 @@ paths:
   /api/health:
     get:
       tags: [Health]
+      operationId: checkHealth
       summary: Liveness probe
       security: []
       responses:
@@ -768,6 +769,7 @@ paths:
   /api/catalog/jsonld:
     get:
       tags: [Catalog]
+      operationId: getCatalogJsonLd
       summary: A dataset, or the catalogue, in HealthDCAT-AP Release 9 JSON-LD
       description: >
         Passed through from the neo4j-proxy, whose output CI validates with the
@@ -851,6 +853,7 @@ paths:
   /api/catalog/quality:
     get:
       tags: [Catalog]
+      operationId: getCatalogQuality
       summary: The EU Dataset Catalogue's metadata quality score of each dataset
       description: >
         Computed by DG SANTE's hdeu-mqa-evaluator (HealthDCAT-AP MQA methodology
@@ -923,6 +926,7 @@ paths:
   /api/catalog:
     get:
       tags: [Catalog]
+      operationId: listDatasets
       summary: List HealthDCAT-AP datasets
       responses:
         "200":
@@ -935,6 +939,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Catalog]
+      operationId: createDataset
       summary: Create HealthDCAT-AP dataset
       x-required-roles: [DATA_HOLDER, EDC_ADMIN]
       description: Requires DATA_HOLDER or EDC_ADMIN role.
@@ -950,6 +955,7 @@ paths:
         "403": { description: "Needs DATA_HOLDER or EDC_ADMIN" }
     delete:
       tags: [Catalog]
+      operationId: deleteDataset
       summary: Delete dataset
       x-required-roles: [DATA_HOLDER, EDC_ADMIN]
       parameters:
@@ -966,6 +972,7 @@ paths:
   /api/jurisdictions:
     get:
       tags: [Catalog]
+      operationId: listJurisdictions
       summary: National implementation profiles of the EHDS
       description: >
         How DE, AT, BE, FR, NL and ES implement the secondary use of
@@ -1001,6 +1008,7 @@ paths:
   /api/graph:
     get:
       tags: [Graph]
+      operationId: getGraph
       summary: Load 5-layer knowledge graph
       parameters:
         - name: layer
@@ -1023,6 +1031,7 @@ paths:
   /api/graph/expand:
     get:
       tags: [Graph]
+      operationId: expandGraphNode
       summary: Expand neighborhood around a node
       parameters:
         - name: id
@@ -1043,6 +1052,7 @@ paths:
   /api/graph/node:
     get:
       tags: [Graph]
+      operationId: getGraphNode
       summary: Fetch single node with relationships
       parameters:
         - name: id
@@ -1061,14 +1071,154 @@ paths:
   /api/graph/validate:
     get:
       tags: [Graph]
+      operationId: validateGraph
       summary: Validate Neo4j schema constraints and counts
       responses:
-        "200": { description: Validation result }
+        "200":
+          description: What the graph holds against the schema the code expects
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - summary
+                  - nodeCounts
+                  - edgeCounts
+                  - orphans
+                  - missingProps
+                  - unknownLabels
+                  - unexpectedEdgeTypes
+                  - validEdgeRules
+                properties:
+                  summary:
+                    type: object
+                    required:
+                      - totalNodes
+                      - totalEdges
+                      - issueCount
+                    properties:
+                      totalNodes:
+                        type: integer
+                      totalEdges:
+                        type: integer
+                      issueCount:
+                        type: integer
+                  nodeCounts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - count
+                        - known
+                      properties:
+                        label:
+                          type: string
+                        count:
+                          type: integer
+                        known:
+                          type: boolean
+                  edgeCounts:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - type
+                        - count
+                        - defined
+                      properties:
+                        type:
+                          type: string
+                        count:
+                          type: integer
+                        defined:
+                          type: boolean
+                  orphans:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - name
+                        - id
+                      properties:
+                        label:
+                          type: string
+                        name:
+                          type:
+                            - string
+                            - "null"
+                        id:
+                          type:
+                            - string
+                            - "null"
+                  missingProps:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - requiredProps
+                        - count
+                        - sample
+                      properties:
+                        label:
+                          type: string
+                        requiredProps:
+                          type: array
+                          items:
+                            type: string
+                        count:
+                          type: integer
+                        sample:
+                          type: array
+                          items:
+                            type: object
+                  unknownLabels:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - count
+                      properties:
+                        label:
+                          type: string
+                        count:
+                          type: integer
+                  unexpectedEdgeTypes:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - type
+                        - count
+                      properties:
+                        type:
+                          type: string
+                        count:
+                          type: integer
+                  validEdgeRules:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - type
+                        - from
+                        - to
+                      properties:
+                        type:
+                          type: string
+                        from:
+                          type: string
+                        to:
+                          type: string
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/patient:
     get:
       tags: [Patient]
+      operationId: getPatientIndex
       summary: Patient index and cohort statistics
       responses:
         "200":
@@ -1081,6 +1231,7 @@ paths:
   /api/patient/profile:
     get:
       tags: [Patient]
+      operationId: getPatientProfile
       summary: Patient profile (encounters, conditions, observations, medications)
       x-required-roles: [EDC_ADMIN, PATIENT]
       parameters:
@@ -1103,6 +1254,7 @@ paths:
   /api/patient/profile/interests:
     put:
       tags: [Patient]
+      operationId: updateHealthInterests
       summary: Choose my health interests from the suggested list
       x-required-roles: [PATIENT]
       description: >
@@ -1155,18 +1307,132 @@ paths:
   /api/patient/insights:
     get:
       tags: [Patient]
+      operationId: getPatientInsights
       summary: Aggregated patient insights
       x-required-roles: [EDC_ADMIN, PATIENT]
       parameters:
         - $ref: "#/components/parameters/PatientId"
       responses:
-        "200": { description: Insight summary }
+        "200":
+          description: What research on donated data found, for this patient
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - patientId
+                  - activeDonations
+                  - activeStudies
+                  - donatedStudies
+                  - findings
+                  - recommendations
+                  - privacyNote
+                  - ehdsArticles
+                properties:
+                  patientId:
+                    type:
+                      - string
+                      - "null"
+                  activeDonations:
+                    type: integer
+                  activeStudies:
+                    type: integer
+                  donatedStudies:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - studyId
+                        - studyName
+                        - grantedAt
+                        - status
+                      properties:
+                        studyId:
+                          type: string
+                        studyName:
+                          type:
+                            - string
+                            - "null"
+                        grantedAt:
+                          type:
+                            - string
+                            - "null"
+                        status:
+                          type:
+                            - string
+                            - "null"
+                        institution:
+                          type:
+                            - string
+                            - "null"
+                  findings:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - insightId
+                        - studyId
+                        - finding
+                        - relevantConditions
+                        - recommendation
+                        - evidenceLevel
+                      properties:
+                        insightId:
+                          type: string
+                        studyId:
+                          type: string
+                        finding:
+                          type: string
+                        relevantConditions:
+                          type: array
+                          items:
+                            type: string
+                        recommendation:
+                          type: string
+                        evidenceLevel:
+                          type: string
+                  recommendations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - category
+                        - action
+                        - priority
+                        - basedOn
+                        - ehdsArticle
+                      properties:
+                        category:
+                          type: string
+                        action:
+                          type: string
+                        priority:
+                          type: string
+                        basedOn:
+                          type: string
+                        ehdsArticle:
+                          type: string
+                  privacyNote:
+                    type: string
+                  ehdsArticles:
+                    type: object
+                    required:
+                      - primaryAccess
+                      - speProtection
+                    properties:
+                      primaryAccess:
+                        type: string
+                      secondaryConsent:
+                        type: string
+                      speProtection:
+                        type: string
         "403": { description: "Needs EDC_ADMIN or PATIENT" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/patient/programmes:
     get:
       tags: [Patient]
+      operationId: listBonusProgrammes
       summary: List bonus programmes found in other data spaces (#934)
       x-required-roles: [EDC_ADMIN, PATIENT]
       parameters:
@@ -1219,6 +1485,7 @@ paths:
   /api/patient/programmes/consent:
     post:
       tags: [Patient]
+      operationId: joinBonusProgramme
       summary: Join a bonus programme (consent, GDPR Art. 9(2)(a)) (#934)
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >-
@@ -1263,6 +1530,7 @@ paths:
         "404": { description: No such programme or record }
     delete:
       tags: [Patient]
+      operationId: leaveBonusProgramme
       summary: Withdraw from a bonus programme (GDPR Art. 7(3))
       x-required-roles: [EDC_ADMIN, PATIENT]
       parameters:
@@ -1297,6 +1565,7 @@ paths:
   /api/patient/programmes/evaluation:
     get:
       tags: [Patient]
+      operationId: getBonusProgrammeResult
       summary: The member's own result for a bonus programme year, before anything is sent (#934)
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >-
@@ -1352,6 +1621,7 @@ paths:
   /api/patient/programmes/transfer:
     post:
       tags: [Patient]
+      operationId: sendBonusProgrammeAnswer
       summary: Send a programme the year's answer, on the person's instruction
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >-
@@ -1399,16 +1669,115 @@ paths:
   /api/patient/research:
     get:
       tags: [Patient]
+      operationId: listResearchProgrammes
       summary: List research programmes for patient
       x-required-roles: [EDC_ADMIN, PATIENT]
       parameters:
         - $ref: "#/components/parameters/PatientId"
       responses:
-        "200": { description: Programme list }
+        "200":
+          description: The research programmes and the consents given
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - programs
+                  - consents
+                  - ehdsArticle
+                properties:
+                  programs:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - studyId
+                        - studyName
+                        - institution
+                        - purpose
+                        - description
+                        - dataNeeded
+                        - status
+                      properties:
+                        studyId:
+                          type: string
+                        studyName:
+                          type: string
+                        institution:
+                          type:
+                            - string
+                            - "null"
+                        purpose:
+                          type:
+                            - string
+                            - "null"
+                        description:
+                          type:
+                            - string
+                            - "null"
+                        dataNeeded:
+                          type:
+                            - string
+                            - "null"
+                        status:
+                          type:
+                            - string
+                            - "null"
+                        participantCount:
+                          type: integer
+                        countries:
+                          type: array
+                          items:
+                            type: string
+                        ethicsApproval:
+                          type: string
+                  consents:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - consentId
+                        - studyId
+                        - grantedAt
+                        - revoked
+                        - purpose
+                        - dataScope
+                      properties:
+                        consentId:
+                          type: string
+                        studyId:
+                          type: string
+                        grantedAt:
+                          type:
+                            - string
+                            - "null"
+                        revoked:
+                          type: boolean
+                        revokedAt:
+                          type:
+                            - string
+                            - "null"
+                        purpose:
+                          type:
+                            - string
+                            - "null"
+                        dataScope:
+                          type:
+                            - string
+                            - "null"
+                        trustCenterDid:
+                          type:
+                            - string
+                            - "null"
+                  ehdsArticle:
+                    type: string
+                  gdprBasis:
+                    type: string
         "403": { description: "Needs EDC_ADMIN or PATIENT" }
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Patient]
+      operationId: grantResearchConsent
       summary: Grant research consent (GDPR Art. 7)
       x-required-roles: [EDC_ADMIN, PATIENT]
       requestBody:
@@ -1436,6 +1805,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
     delete:
       tags: [Patient]
+      operationId: revokeResearchConsent
       summary: Revoke research consent
       x-required-roles: [EDC_ADMIN, PATIENT]
       parameters:
@@ -1452,6 +1822,7 @@ paths:
   /api/patient/opt-out:
     get:
       tags: [Patient]
+      operationId: getOptOut
       summary: My opt-out from secondary use (EHDS Art. 71)
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >
@@ -1475,6 +1846,7 @@ paths:
         "403": { description: Another person's record }
     post:
       tags: [Patient]
+      operationId: optOut
       summary: Opt out of secondary use (EHDS Art. 71)
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >
@@ -1502,6 +1874,7 @@ paths:
         "404": { description: No record with this id }
     delete:
       tags: [Patient]
+      operationId: reverseOptOut
       summary: Reverse the opt-out
       x-required-roles: [EDC_ADMIN, PATIENT]
       parameters:
@@ -1527,6 +1900,7 @@ paths:
   /api/app-accounts/challenge:
     post:
       tags: [Patient]
+      operationId: createAppAccountChallenge
       summary: A challenge for the Klarbefund app to have Apple attest
       description: >
         Answers without a session: the app has no account yet. A signed,
@@ -1546,6 +1920,7 @@ paths:
   /api/app-accounts:
     post:
       tags: [Patient]
+      operationId: createAppAccount
       summary: Create a sandbox account for the Klarbefund app
       description: >
         Answers without a session, and only to a request whose Apple App
@@ -1591,6 +1966,7 @@ paths:
   /api/auth/eudi/register:
     post:
       tags: [Patient]
+      operationId: createAccountFromPid
       summary: Create a sandbox account from a verified PID (ADR-067)
       description: >
         Part of the EUDI Wallet sign-in, so it answers without a session.
@@ -1633,6 +2009,7 @@ paths:
   /api/patient/wallet-link:
     get:
       tags: [Patient]
+      operationId: getWalletLink
       summary: Whether the patient's account is linked to an EUDI Wallet PID
       x-required-roles: [PATIENT]
       description: >
@@ -1659,6 +2036,7 @@ paths:
         "502": { description: Keycloak failed }
     delete:
       tags: [Patient]
+      operationId: deleteWalletLink
       summary: Disconnect the EUDI Wallet (ADR-067)
       x-required-roles: [PATIENT]
       description: >
@@ -1681,6 +2059,7 @@ paths:
   /api/patient/observations:
     get:
       tags: [Patient]
+      operationId: getPatientObservations
       summary: The patient's own record as a FHIR R4 Bundle (EHDS Art. 3, Art. 14)
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >
@@ -1754,6 +2133,7 @@ paths:
   /api/patient/documents:
     get:
       tags: [Patient]
+      operationId: listPatientDocuments
       summary: The FHIR documents a record yields (EHDS Art. 7, Art. 14)
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >
@@ -1798,6 +2178,7 @@ paths:
         "502": { description: Neo4j unavailable }
     post:
       tags: [Patient]
+      operationId: importPatientDocument
       summary: Read a FHIR document into the record (EHDS Art. 15(4))
       x-required-roles: [DATA_HOLDER, EDC_ADMIN, PATIENT]
       description: >
@@ -1889,6 +2270,7 @@ paths:
   /api/patient/documents/patient-summary:
     get:
       tags: [Patient]
+      operationId: getPatientSummary
       summary: The record's Patient Summary as a FHIR document (EHDS Art. 14(1)(a))
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >
@@ -1918,6 +2300,7 @@ paths:
   /api/patient/documents/lab-report:
     get:
       tags: [Patient]
+      operationId: getLabReport
       summary: One laboratory report as a FHIR document (EHDS Art. 14(1)(e))
       x-required-roles: [EDC_ADMIN, PATIENT]
       description: >
@@ -1949,6 +2332,7 @@ paths:
   /api/patient/app/account:
     delete:
       tags: [Patient]
+      operationId: deleteAppAccount
       summary: Delete the account the Klarbefund app created
       description: >
         The Keycloak login, its record and its phones (ADR-054, App Store
@@ -1970,6 +2354,7 @@ paths:
   /api/patient/app-pairing:
     post:
       tags: [Patient]
+      operationId: startAppPairing
       summary: Start connecting the Klarbefund app (QR code, device grant)
       x-required-roles: [PATIENT]
       description: >
@@ -2013,6 +2398,7 @@ paths:
   /api/patient/app-pairing/{pairingId}:
     get:
       tags: [Patient]
+      operationId: getAppPairing
       summary: State of a pairing this patient started
       x-required-roles: [PATIENT]
       parameters:
@@ -2042,6 +2428,7 @@ paths:
   /api/patient/app-devices:
     get:
       tags: [Patient]
+      operationId: listAppDevices
       summary: The phones this patient connected
       x-required-roles: [PATIENT]
       responses:
@@ -2060,6 +2447,7 @@ paths:
         "403": { description: "Needs PATIENT" }
     post:
       tags: [Patient]
+      operationId: registerAppDevice
       summary: Register the phone under a pairing (called by the app)
       security:
         - klarbefundAppToken: []
@@ -2098,6 +2486,7 @@ paths:
   /api/patient/app-devices/{deviceId}:
     delete:
       tags: [Patient]
+      operationId: deleteAppDevice
       summary: Disconnect a phone
       x-required-roles: [PATIENT]
       description: >
@@ -2130,6 +2519,7 @@ paths:
   /api/patient/app/wearables:
     post:
       tags: [Patient]
+      operationId: addAppDeviceValues
       summary: The Klarbefund app adds the person's weekly device values to their own record
       description: >
         Body: a FHIR R4 Bundle of Observations, one per metric and week, read
@@ -2182,6 +2572,7 @@ paths:
   /api/patient/app/programmes:
     get:
       tags: [Patient]
+      operationId: listAppBonusProgrammes
       summary: The Klarbefund app lists bonus programmes and the person's own consents (#934)
       description: >-
         The app-token twin of /api/patient/programmes, from the same queries and
@@ -2213,6 +2604,7 @@ paths:
   /api/patient/app/programmes/consent:
     post:
       tags: [Patient]
+      operationId: joinBonusProgrammeFromApp
       summary: The Klarbefund app joins a bonus programme (GDPR Art. 9(2)(a)) (#934)
       description: >-
         The app-token twin of POST /api/patient/programmes/consent, recorded with
@@ -2257,6 +2649,7 @@ paths:
         "404": { description: "No such programme, or no record for this login" }
     delete:
       tags: [Patient]
+      operationId: leaveBonusProgrammeFromApp
       summary: The Klarbefund app withdraws from a bonus programme (GDPR Art. 7(3))
       security:
         - klarbefundAppToken: []
@@ -2293,6 +2686,7 @@ paths:
   /api/patient/app/programmes/evaluation:
     get:
       tags: [Patient]
+      operationId: getAppBonusProgrammeResult
       summary: The Klarbefund app shows the member's own result for a programme year (#934)
       description: >-
         The app-token twin of /api/patient/programmes/evaluation (ADR-049,
@@ -2343,6 +2737,7 @@ paths:
   /api/patient/app/programmes/transfer:
     post:
       tags: [Patient]
+      operationId: sendBonusProgrammeAnswerFromApp
       summary: The Klarbefund app asks the hub to send a programme the year's answer
       description: >-
         The app-token twin of POST /api/patient/programmes/transfer (ADR-080,
@@ -2397,6 +2792,7 @@ paths:
   /api/patient/app/record:
     post:
       tags: [Patient]
+      operationId: addAppRecordValues
       summary: The Klarbefund app adds one report's values to the patient's own record
       description: >
         Body: the FHIR R4 document the app writes for a report. Only
@@ -2440,6 +2836,7 @@ paths:
         "502": { description: Neo4j failed }
     get:
       tags: [Patient]
+      operationId: getAppRecord
       summary: The connected patient's own record, for the app (EHDS Art. 3)
       description: >
         Observations as a FHIR R4 searchset Bundle, each with the range the
@@ -2465,22 +2862,438 @@ paths:
   /api/compliance:
     get:
       tags: [Compliance]
+      operationId: getCompliance
       summary: EHDS / GDPR / DSP / DCP compliance summary
       responses:
-        "200": { description: Compliance status }
+        "200":
+          description: The compliance matrix, or the chain for one pair
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    required:
+                      - consumers
+                      - datasets
+                      - matrix
+                    properties:
+                      consumers:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                            - id
+                            - name
+                            - type
+                          properties:
+                            id:
+                              type: string
+                            name:
+                              type:
+                                - string
+                                - "null"
+                            type:
+                              type:
+                                - string
+                                - "null"
+                      datasets:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                            - id
+                            - title
+                          properties:
+                            id:
+                              type: string
+                            title:
+                              type:
+                                - string
+                                - "null"
+                      matrix:
+                        type: array
+                        items:
+                          type: object
+                          required:
+                            - consumerId
+                            - consumerName
+                            - hasApplication
+                            - hasApproval
+                            - hasContract
+                          properties:
+                            consumerId:
+                              type:
+                                - string
+                                - "null"
+                            consumerName:
+                              type:
+                                - string
+                                - "null"
+                            consumerType:
+                              type:
+                                - string
+                                - "null"
+                            applicationStatus:
+                              type:
+                                - string
+                                - "null"
+                            approvalStatus:
+                              type:
+                                - string
+                                - "null"
+                            datasetId:
+                              type:
+                                - string
+                                - "null"
+                            datasetTitle:
+                              type:
+                                - string
+                                - "null"
+                            ehdsArticle:
+                              type:
+                                - string
+                                - "null"
+                            applicationId:
+                              type:
+                                - string
+                                - "null"
+                            applicationName:
+                              type:
+                                - string
+                                - "null"
+                            submittedAt:
+                              type:
+                                - string
+                                - "null"
+                            requestedPurpose:
+                              type:
+                                - string
+                                - "null"
+                            requestedDatasetId:
+                              type:
+                                - string
+                                - "null"
+                            requestedDatasetTitle:
+                              type:
+                                - string
+                                - "null"
+                            justification:
+                              type:
+                                - string
+                                - "null"
+                            ethicsCommitteeRef:
+                              type:
+                                - string
+                                - "null"
+                            approvalId:
+                              type:
+                                - string
+                                - "null"
+                            decidedAt:
+                              type:
+                                - string
+                                - "null"
+                            validUntil:
+                              type:
+                                - string
+                                - "null"
+                            decisionJustification:
+                              type:
+                                - string
+                                - "null"
+                            revokedAt:
+                              type:
+                                - string
+                                - "null"
+                            revocationReason:
+                              type:
+                                - string
+                                - "null"
+                            namedPersons:
+                              type:
+                                - string
+                                - "null"
+                            intendedUse:
+                              type:
+                                - string
+                                - "null"
+                            requestedData:
+                              type:
+                                - string
+                                - "null"
+                            dataTimeRange:
+                              type:
+                                - string
+                                - "null"
+                            dataFormats:
+                              type:
+                                - string
+                                - "null"
+                            identifiability:
+                              type:
+                                - string
+                                - "null"
+                            pseudonymisationJustification:
+                              type:
+                                - string
+                                - "null"
+                            datasetsBroughtIn:
+                              type:
+                                - string
+                                - "null"
+                            safeguards:
+                              type:
+                                - string
+                                - "null"
+                            speTools:
+                              type:
+                                - string
+                                - "null"
+                            art71ExceptionJustification:
+                              type:
+                                - string
+                                - "null"
+                            applicantCategory:
+                              type:
+                                - string
+                                - "null"
+                            dataMinimisationStatement:
+                              type:
+                                - string
+                                - "null"
+                            completedAt:
+                              type:
+                                - string
+                                - "null"
+                            extendedAt:
+                              type:
+                                - string
+                                - "null"
+                            extensionReason:
+                              type:
+                                - string
+                                - "null"
+                            incompleteNoticeAt:
+                              type:
+                                - string
+                                - "null"
+                            incompleteReason:
+                              type:
+                                - string
+                                - "null"
+                            completeBy:
+                              type:
+                                - string
+                                - "null"
+                            decisionDue:
+                              type:
+                                - string
+                                - "null"
+                            clockState:
+                              type:
+                                - string
+                                - "null"
+                            hasApplication:
+                              type: boolean
+                            hasApproval:
+                              type: boolean
+                            hasContract:
+                              type: boolean
+                            statisticalAlternativeOffered:
+                              type:
+                                - boolean
+                                - "null"
+                            art71Exception:
+                              type:
+                                - boolean
+                                - "null"
+                            processingPeriodMonths:
+                              type:
+                                - integer
+                                - "null"
+                            daysToDecision:
+                              type:
+                                - integer
+                                - "null"
+                            daysToComplete:
+                              type:
+                                - integer
+                                - "null"
+                            extended:
+                              type: boolean
+                            completeness:
+                              type:
+                                - object
+                                - "null"
+                    description: "Without parameters: every pair of consumer and dataset"
+                  - type: object
+                    required:
+                      - compliant
+                      - chain
+                    properties:
+                      compliant:
+                        type: boolean
+                      chain:
+                        type: array
+                        items:
+                          type: object
+                    description: "With consumerId and datasetId: the chain of trust for that pair"
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/compliance/tck:
     get:
       tags: [Compliance]
+      operationId: getTckResults
       summary: DSP / DCP / EHDS test suite results
       responses:
-        "200": { description: TCK results }
+        "200":
+          description: The latest results per suite
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - timestamp
+                  - summary
+                  - suites
+                properties:
+                  timestamp:
+                    type: string
+                    format: date-time
+                  summary:
+                    type: object
+                    required:
+                      - total
+                      - passed
+                      - failed
+                      - skipped
+                    properties:
+                      total:
+                        type: integer
+                      passed:
+                        type: integer
+                      failed:
+                        type: integer
+                      skipped:
+                        type: integer
+                  suites:
+                    type: object
+                    required:
+                      - DSP
+                      - DCP
+                      - EHDS
+                    properties:
+                      DSP:
+                        type: object
+                        required:
+                          - results
+                          - passed
+                          - total
+                        properties:
+                          results:
+                            type: array
+                            items:
+                              type: object
+                              required:
+                                - id
+                                - category
+                                - suite
+                                - name
+                                - status
+                                - detail
+                              properties:
+                                id:
+                                  type: string
+                                category:
+                                  type: string
+                                suite:
+                                  type: string
+                                name:
+                                  type: string
+                                status:
+                                  type: string
+                                detail:
+                                  type: string
+                          passed:
+                            type: integer
+                          total:
+                            type: integer
+                      DCP:
+                        type: object
+                        required:
+                          - results
+                          - passed
+                          - total
+                        properties:
+                          results:
+                            type: array
+                            items:
+                              type: object
+                              required:
+                                - id
+                                - category
+                                - suite
+                                - name
+                                - status
+                                - detail
+                              properties:
+                                id:
+                                  type: string
+                                category:
+                                  type: string
+                                suite:
+                                  type: string
+                                name:
+                                  type: string
+                                status:
+                                  type: string
+                                detail:
+                                  type: string
+                          passed:
+                            type: integer
+                          total:
+                            type: integer
+                      EHDS:
+                        type: object
+                        required:
+                          - results
+                          - passed
+                          - total
+                        properties:
+                          results:
+                            type: array
+                            items:
+                              type: object
+                              required:
+                                - id
+                                - category
+                                - suite
+                                - name
+                                - status
+                                - detail
+                              properties:
+                                id:
+                                  type: string
+                                category:
+                                  type: string
+                                suite:
+                                  type: string
+                                name:
+                                  type: string
+                                status:
+                                  type: string
+                                detail:
+                                  type: string
+                          passed:
+                            type: integer
+                          total:
+                            type: integer
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/credentials:
     get:
       tags: [Credentials]
+      operationId: listCredentials
       summary: List W3C Verifiable Credentials held across the dataspace
       responses:
         "200":
@@ -2498,6 +3311,7 @@ paths:
   /api/credentials/actions:
     get:
       tags: [Admin]
+      operationId: listCredentialActions
       summary: What was done about expiring credentials
       description: >
         Every action on a credential, newest first (#1344): renewals and
@@ -2520,6 +3334,7 @@ paths:
         "502": { description: Neo4j unavailable }
     post:
       tags: [Admin]
+      operationId: createCredentialAction
       summary: Act on an expiring credential
       description: >
         Which actions fit depends on the credential's type: a data quality
@@ -2568,6 +3383,7 @@ paths:
   /api/credentials/actions/close:
     post:
       tags: [Access Body]
+      operationId: closeCredentialAction
       summary: Close a credential request the operator passed on
       x-required-roles: [HDAB_AUTHORITY]
       requestBody:
@@ -2604,14 +3420,46 @@ paths:
   /api/credentials/definitions:
     get:
       tags: [Credentials]
+      operationId: listCredentialDefinitions
       summary: List credential definitions registered with IssuerService
       responses:
-        "200": { description: Definitions list }
+        "200":
+          description: The credential definitions
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - definitions
+                properties:
+                  definitions:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - credentialType
+                        - attestations
+                        - validity
+                      properties:
+                        id:
+                          type: string
+                        credentialType:
+                          type: string
+                        format:
+                          type: string
+                        attestations:
+                          type: array
+                          items:
+                            type: string
+                        validity:
+                          type: integer
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/credentials/request:
     post:
       tags: [Credentials]
+      operationId: requestCredential
       summary: Request a credential issuance
       requestBody:
         required: true
@@ -2631,6 +3479,7 @@ paths:
   /api/credentials/{id}:
     delete:
       tags: [Credentials]
+      operationId: revokeCredential
       summary: Revoke a credential
       parameters:
         - name: id
@@ -2645,6 +3494,7 @@ paths:
   /api/negotiations:
     get:
       tags: [Negotiations]
+      operationId: listNegotiations
       summary: List DSP contract negotiations
       parameters:
         - $ref: "#/components/parameters/ParticipantIdRequired"
@@ -2660,6 +3510,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Negotiations]
+      operationId: startNegotiation
       summary: Initiate DSP contract negotiation
       requestBody:
         required: true
@@ -2678,6 +3529,7 @@ paths:
   /api/negotiations/{id}:
     get:
       tags: [Negotiations]
+      operationId: getNegotiation
       summary: Fetch single negotiation
       parameters:
         - name: id
@@ -2699,6 +3551,7 @@ paths:
   /api/negotiations/{id}/events:
     get:
       tags: [Negotiations]
+      operationId: followNegotiation
       summary: Follow a negotiation's state as server-sent events
       description: >-
         One `state` event each time the connector reports a state for this
@@ -2732,6 +3585,7 @@ paths:
   /api/transfers:
     get:
       tags: [Transfers]
+      operationId: listTransfers
       summary: List data plane transfers
       parameters:
         - $ref: "#/components/parameters/ParticipantIdRequired"
@@ -2753,6 +3607,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Transfers]
+      operationId: startTransfer
       summary: Initiate data transfer
       requestBody:
         required: true
@@ -2771,6 +3626,7 @@ paths:
   /api/transfers/{id}:
     get:
       tags: [Transfers]
+      operationId: getTransfer
       summary: Fetch single transfer
       parameters:
         - name: id
@@ -2792,6 +3648,7 @@ paths:
   /api/transfers/{id}/data:
     get:
       tags: [Transfers]
+      operationId: getTransferData
       summary: The data a STARTED pull transfer gives access to
       description: >-
         Asks the consumer's siglet for the flow's access token and the
@@ -2830,6 +3687,7 @@ paths:
   /api/transfers/{id}/import:
     post:
       tags: [Transfers]
+      operationId: importTransfer
       summary: Import a STARTED transfer's data into an SPE workspace
       description: >-
         Pulls the data as GET /api/transfers/{id}/data does, pseudonymised
@@ -2910,6 +3768,7 @@ paths:
   /api/spe-imports:
     get:
       tags: [Transfers]
+      operationId: listSpeImports
       summary: Which transfers the SPE workspaces hold already
       description: >-
         The duplicate check behind My data (#876): for each transfer id, the
@@ -2957,6 +3816,7 @@ paths:
   /api/spe-imports/{id}/graph:
     get:
       tags: [Transfers]
+      operationId: getSpeImportGraph
       summary: An imported transfer as the graph viewer draws it
       description: >-
         The dataset, the SPE workspace it was loaded into, its records and
@@ -2990,6 +3850,7 @@ paths:
   /api/spe-imports/staged:
     get:
       tags: [Transfers]
+      operationId: listStagedImports
       summary: Imports waiting for the access body's review
       x-required-roles: [HDAB_AUTHORITY, EDC_ADMIN]
       description: >-
@@ -3034,6 +3895,7 @@ paths:
   /api/spe-imports/staged/{importId}/review:
     post:
       tags: [Transfers]
+      operationId: reviewStagedImport
       summary: Approve or refuse a staged import
       x-required-roles: [HDAB_AUTHORITY, EDC_ADMIN]
       description: >-
@@ -3090,6 +3952,7 @@ paths:
   /api/agreements/reusable:
     get:
       tags: [Transfers]
+      operationId: findReusableAgreement
       summary: An agreement the consumer holds for an offer, to use instead of negotiating again
       description: >-
         Asked by the negotiate page before it starts a DSP negotiation
@@ -3194,6 +4057,7 @@ paths:
   /api/agreements/{id}:
     get:
       tags: [Transfers]
+      operationId: getAgreement
       summary: One contract agreement, with its signing date, period and policy
       description: >-
         The agreement as the consumer's connector holds it; `validUntil` is
@@ -3227,14 +4091,53 @@ paths:
   /api/assets:
     get:
       tags: [Assets]
+      operationId: listAssets
       summary: List EDC-V assets
       parameters:
         - $ref: "#/components/parameters/ParticipantId"
       responses:
-        "200": { description: Asset list }
+        "200":
+          description: The assets, grouped by participant
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - participantId
+                    - identity
+                    - assets
+                  properties:
+                    participantId:
+                      type: string
+                    identity:
+                      type: string
+                    assets:
+                      type: array
+                      items:
+                        type: object
+                        required:
+                          - "@id"
+                        properties:
+                          "@id":
+                            type: string
+                          "@type":
+                            type: string
+                          name:
+                            type: string
+                          description:
+                            type: string
+                          contenttype:
+                            type: string
+                          properties:
+                            type: object
+                          dataAddress:
+                            type: object
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Assets]
+      operationId: createAsset
       summary: Register an EDC-V asset
       requestBody:
         required: true
@@ -3255,6 +4158,7 @@ paths:
   /api/participants:
     get:
       tags: [Participants]
+      operationId: listParticipants
       summary: List dataspace participants
       responses:
         "200":
@@ -3267,6 +4171,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Participants]
+      operationId: createParticipant
       summary: Create a new participant
       requestBody:
         required: true
@@ -3305,6 +4210,7 @@ paths:
   /api/participants/{id}:
     patch:
       tags: [Participants]
+      operationId: updateParticipant
       summary: Update a participant
       parameters:
         - name: id
@@ -3325,6 +4231,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
     delete:
       tags: [Participants]
+      operationId: deleteParticipant
       summary: Remove a participant registered through /onboarding (EDC_ADMIN)
       x-required-roles: [EDC_ADMIN]
       description: >-
@@ -3367,6 +4274,7 @@ paths:
   /api/participants/me:
     get:
       tags: [Participants]
+      operationId: getMyParticipant
       summary: Current authenticated participant profile
       responses:
         "200":
@@ -3381,6 +4289,7 @@ paths:
   /api/participants/{id}/credentials:
     get:
       tags: [Participants]
+      operationId: listParticipantCredentials
       summary: List credentials for a participant
       parameters:
         - name: id
@@ -3400,6 +4309,7 @@ paths:
   /api/tasks:
     get:
       tags: [Tasks]
+      operationId: listTasks
       summary: Aggregated contract negotiation + transfer task list
       description: Scoped to the user's organisation; admins see all.
       responses:
@@ -3449,19 +4359,263 @@ paths:
   /api/trust-center:
     get:
       tags: [Trust Center]
+      operationId: getTrustCenter
       summary: Trust Center operator view
       x-required-roles: [EDC_ADMIN, TRUST_CENTER_OPERATOR]
       responses:
-        "200": { description: Trust state }
+        "200":
+          description: The trust centres and the SPE sessions they serve
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - trustCenters
+                  - speSessions
+                properties:
+                  trustCenters:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - operatedBy
+                        - country
+                        - status
+                        - protocol
+                        - did
+                        - hdabApprovalId
+                        - hdabApprovalStatus
+                        - datasetCount
+                        - recognisedCountries
+                        - activeRpsnCount
+                      properties:
+                        name:
+                          type: string
+                        operatedBy:
+                          type:
+                            - string
+                            - "null"
+                        country:
+                          type:
+                            - string
+                            - "null"
+                        status:
+                          type:
+                            - string
+                            - "null"
+                        protocol:
+                          type:
+                            - string
+                            - "null"
+                        did:
+                          type:
+                            - string
+                            - "null"
+                        hdabApprovalId:
+                          type:
+                            - string
+                            - "null"
+                        hdabApprovalStatus:
+                          type:
+                            - string
+                            - "null"
+                        datasetCount:
+                          type: integer
+                        recognisedCountries:
+                          type: array
+                          items:
+                            type: string
+                        activeRpsnCount:
+                          type: integer
+                  speSessions:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - sessionId
+                        - studyId
+                        - status
+                        - createdBy
+                        - createdAt
+                        - kAnonymityThreshold
+                        - outputPolicy
+                      properties:
+                        sessionId:
+                          type: string
+                        studyId:
+                          type:
+                            - string
+                            - "null"
+                        status:
+                          type:
+                            - string
+                            - "null"
+                        createdBy:
+                          type:
+                            - string
+                            - "null"
+                        createdAt:
+                          type:
+                            - string
+                            - "null"
+                        kAnonymityThreshold:
+                          type:
+                            - integer
+                            - "null"
+                        outputPolicy:
+                          type:
+                            - string
+                            - "null"
         "403": { description: "Needs EDC_ADMIN or TRUST_CENTER_OPERATOR" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/federated:
     get:
       tags: [Federated]
+      operationId: getFederatedCohort
       summary: Federated cross-site cohort query (k-anonymity)
       responses:
-        "200": { description: Cohort summary }
+        "200":
+          description: The cohort across the SPEs. A count below the k-anonymity threshold is the text "<5" instead of a number
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - federationQueryId
+                  - speCount
+                  - totals
+                  - aggregatedConditions
+                  - aggregatedGenders
+                  - perSpe
+                  - minKApplied
+                  - filtered
+                  - suppressionReason
+                properties:
+                  federationQueryId:
+                    type: string
+                  speCount:
+                    type: integer
+                  totals:
+                    type: object
+                    required:
+                      - patients
+                      - encounters
+                      - conditions
+                      - observations
+                    properties:
+                      patients:
+                        type:
+                          - integer
+                          - string
+                      encounters:
+                        type:
+                          - integer
+                          - string
+                      conditions:
+                        type:
+                          - integer
+                          - string
+                      observations:
+                        type:
+                          - integer
+                          - string
+                  aggregatedConditions:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - count
+                      properties:
+                        name:
+                          type: string
+                        count:
+                          type:
+                            - integer
+                            - string
+                  aggregatedGenders:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - gender
+                        - count
+                      properties:
+                        gender:
+                          type: string
+                        count:
+                          type:
+                            - integer
+                            - string
+                  perSpe:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - source
+                        - patients
+                        - encounters
+                        - conditions
+                        - observations
+                        - topConditions
+                        - genderBreakdown
+                      properties:
+                        source:
+                          type: string
+                        patients:
+                          type:
+                            - integer
+                            - string
+                        encounters:
+                          type:
+                            - integer
+                            - string
+                        conditions:
+                          type:
+                            - integer
+                            - string
+                        observations:
+                          type:
+                            - integer
+                            - string
+                        topConditions:
+                          type: array
+                          items:
+                            type: object
+                            required:
+                              - name
+                              - count
+                            properties:
+                              name:
+                                type: string
+                              count:
+                                type:
+                                  - integer
+                                  - string
+                        genderBreakdown:
+                          type: array
+                          items:
+                            type: object
+                            required:
+                              - gender
+                              - count
+                            properties:
+                              gender:
+                                type: string
+                              count:
+                                type:
+                                  - integer
+                                  - string
+                  minKApplied:
+                    type: integer
+                  filtered:
+                    type: integer
+                  suppressionReason:
+                    type:
+                      - string
+                      - "null"
         "401": { $ref: "#/components/responses/Unauthorized" }
         "503":
           description: >
@@ -3474,12 +4628,42 @@ paths:
   /api/nlq:
     get:
       tags: [NLQ]
+      operationId: listNlqTemplates
       summary: List NLQ templates
       responses:
-        "200": { description: Template list }
+        "200":
+          description: The question templates and whether a language model answers the rest
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - templates
+                  - llmAvailable
+                properties:
+                  templates:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - description
+                        - examplePatterns
+                      properties:
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        examplePatterns:
+                          type: array
+                          items:
+                            type: string
+                  llmAvailable:
+                    type: boolean
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [NLQ]
+      operationId: askQuestion
       summary: Run a Text2Cypher natural language query
       requestBody:
         required: true
@@ -3509,6 +4693,7 @@ paths:
   /api/eehrxf:
     get:
       tags: [EEHRxF]
+      operationId: getEehrxfProfiles
       summary: EEHRxF priority categories, HL7 Europe profiles and their validation results
       description: >
         The six priority categories of EHDS Art. 14(1), the HL7 Europe FHIR
@@ -3622,6 +4807,7 @@ paths:
   /api/eehrxf/national:
     get:
       tags: [EEHRxF]
+      operationId: getNationalProfiles
       summary: German FHIR profiles (MII Kerndatensatz) and their validation results
       description: >
         The German guides the hub validates the same FHIR resources against,
@@ -3702,32 +4888,326 @@ paths:
   /api/analytics:
     get:
       tags: [Analytics]
+      operationId: getAnalytics
       summary: OMOP-derived dashboard analytics
       responses:
-        "200": { description: Dashboard data }
+        "200":
+          description: The dashboard's numbers, and the permit they are shown under
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - summary
+                  - topConditions
+                  - topDrugs
+                  - topMeasurements
+                  - topProcedures
+                  - genderBreakdown
+                  - permit
+                properties:
+                  summary:
+                    type: object
+                    required:
+                      - persons
+                      - conditions
+                      - drugs
+                      - measurements
+                      - procedures
+                      - visits
+                    properties:
+                      persons:
+                        type: integer
+                      conditions:
+                        type: integer
+                      drugs:
+                        type: integer
+                      measurements:
+                        type: integer
+                      procedures:
+                        type: integer
+                      visits:
+                        type: integer
+                  topConditions:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - count
+                      properties:
+                        label:
+                          type: string
+                        count:
+                          type: integer
+                  topDrugs:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - count
+                      properties:
+                        label:
+                          type: string
+                        count:
+                          type: integer
+                  topMeasurements:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - count
+                      properties:
+                        label:
+                          type: string
+                        count:
+                          type: integer
+                  topProcedures:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - label
+                        - count
+                      properties:
+                        label:
+                          type: string
+                        count:
+                          type: integer
+                  genderBreakdown:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - gender
+                        - count
+                      properties:
+                        gender:
+                          type: string
+                        count:
+                          type: integer
+                  permit:
+                    type:
+                      - object
+                      - "null"
+                    required:
+                      - permitId
+                      - datasetId
+                      - purpose
+                      - validUntil
+                      - article
+                    properties:
+                      permitId:
+                        type: string
+                      datasetId:
+                        type:
+                          - string
+                          - "null"
+                      purpose:
+                        type:
+                          - string
+                          - "null"
+                      validUntil:
+                        type:
+                          - string
+                          - "null"
+                      article:
+                        type:
+                          - string
+                          - "null"
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/odrl/scope:
     get:
       tags: [ODRL]
+      operationId: getOdrlScope
       summary: Effective ODRL scope for current participant
       responses:
-        "200": { description: Scope }
+        "200":
+          description: What the participant's policies and permits allow
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - participantId
+                  - participantName
+                  - permissions
+                  - prohibitions
+                  - accessibleDatasets
+                  - temporalLimit
+                  - policyIds
+                  - hasActiveContract
+                  - hdabApproved
+                  - permits
+                properties:
+                  participantId:
+                    type: string
+                  participantName:
+                    type: string
+                  permissions:
+                    type: array
+                    items:
+                      type: string
+                  prohibitions:
+                    type: array
+                    items:
+                      type: string
+                  accessibleDatasets:
+                    type: array
+                    items:
+                      type: string
+                  temporalLimit:
+                    type:
+                      - string
+                      - "null"
+                  policyIds:
+                    type: array
+                    items:
+                      type: string
+                  hasActiveContract:
+                    type: boolean
+                  hdabApproved:
+                    type: boolean
+                  permits:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - permitId
+                        - datasetId
+                        - datasetTitle
+                        - purpose
+                        - validUntil
+                      properties:
+                        permitId:
+                          type: string
+                        datasetId:
+                          type:
+                            - string
+                            - "null"
+                        datasetTitle:
+                          type:
+                            - string
+                            - "null"
+                        purpose:
+                          type:
+                            - string
+                            - "null"
+                        validUntil:
+                          type:
+                            - string
+                            - "null"
+                  art71Exception:
+                    type: boolean
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/admin/tenants:
     get:
       tags: [Admin]
+      operationId: listTenants
       summary: List CFM tenants (admin only)
       x-required-roles: [EDC_ADMIN]
       responses:
-        "200": { description: Tenant list }
+        "200":
+          description: The tenants of the Tenant Manager and the control plane's participants
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - tenants
+                  - participants
+                  - summary
+                properties:
+                  source:
+                    type: string
+                  tenants:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - properties
+                        - participantProfiles
+                      properties:
+                        id:
+                          type: string
+                        version:
+                          type: integer
+                        properties:
+                          type: object
+                        participantProfiles:
+                          type: array
+                          items:
+                            type: object
+                        vpaSummary:
+                          type: object
+                          required:
+                            - total
+                            - pending
+                            - pendingTypes
+                            - oldestPendingSince
+                            - stalled
+                          properties:
+                            total:
+                              type: integer
+                            pending:
+                              type: integer
+                            pendingTypes:
+                              type: array
+                              items:
+                                type: string
+                            oldestPendingSince:
+                              type:
+                                - string
+                                - "null"
+                            stalled:
+                              type: boolean
+                        provisioningComplete:
+                          type: boolean
+                        provisioningFailed:
+                          type: boolean
+                        provisioningStalled:
+                          type: boolean
+                  participants:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - "@id"
+                        - identity
+                      properties:
+                        "@id":
+                          type: string
+                        identity:
+                          type: string
+                        state:
+                          type: string
+                  summary:
+                    type: object
+                    required:
+                      - totalTenants
+                      - totalParticipants
+                      - byRole
+                    properties:
+                      totalTenants:
+                        type: integer
+                      totalParticipants:
+                        type: integer
+                      byRole:
+                        type: object
+                        additionalProperties:
+                          type: integer
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: "Needs EDC_ADMIN" }
 
   /api/admin/audit:
     get:
       tags: [Admin]
+      operationId: getAuditLog
       summary: Admin audit log
       x-required-roles: [EDC_ADMIN, HDAB_AUTHORITY]
       parameters:
@@ -3830,6 +5310,7 @@ paths:
   /api/admin/spe:
     get:
       tags: [Admin]
+      operationId: getSpeWorkspaces
       summary: The confidential SPEs of ADR-068 (operator and access body)
       x-required-roles: [EDC_ADMIN, HDAB_AUTHORITY]
       description: >
@@ -3976,6 +5457,7 @@ paths:
   /api/admin/spe/power:
     post:
       tags: [Admin]
+      operationId: setSpePower
       summary: Start or stop the SPE workspaces (operator and access body)
       x-required-roles: [EDC_ADMIN, HDAB_AUTHORITY]
       description: >
@@ -4053,6 +5535,7 @@ paths:
   /api/admin/components:
     get:
       tags: [Admin]
+      operationId: listComponents
       summary: System component catalog
       x-required-roles: [EDC_ADMIN]
       responses:
@@ -4077,16 +5560,164 @@ paths:
   /api/admin/components/topology:
     get:
       tags: [Admin]
+      operationId: getComponentTopology
       summary: Service dependency topology graph
       x-required-roles: [EDC_ADMIN]
       responses:
-        "200": { description: Topology graph }
+        "200":
+          description: Every participant's components, the shared services and their load
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - timestamp
+                  - dockerAvailable
+                  - participants
+                  - infrastructure
+                  - summary
+                properties:
+                  timestamp:
+                    type: string
+                    format: date-time
+                  metricsSource:
+                    type: string
+                  deploymentTarget:
+                    type: string
+                  metricsShared:
+                    type: boolean
+                  dockerAvailable:
+                    type: boolean
+                  participants:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - displayName
+                        - health
+                        - components
+                      properties:
+                        id:
+                          type: string
+                        displayName:
+                          type: string
+                        organization:
+                          type: string
+                        role:
+                          type: string
+                        did:
+                          type: string
+                        state:
+                          type: string
+                        health:
+                          type: string
+                        components:
+                          type: array
+                          items:
+                            type: object
+                            required:
+                              - name
+                              - status
+                            properties:
+                              name:
+                                type: string
+                              container:
+                                type: string
+                              status:
+                                type: string
+                              severity:
+                                type: string
+                              cpu:
+                                type: number
+                              memMB:
+                                type: number
+                              uptime:
+                                type: string
+                  infrastructure:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - name
+                        - status
+                      properties:
+                        name:
+                          type: string
+                        container:
+                          type: string
+                        status:
+                          type: string
+                        severity:
+                          type: string
+                        cpu:
+                          type: number
+                        memMB:
+                          type: number
+                        uptime:
+                          type: string
+                        layer:
+                          type: string
+                  summary:
+                    type: object
+                    required:
+                      - totalParticipants
+                      - degradedParticipants
+                      - totalInfra
+                    properties:
+                      totalParticipants:
+                        type: integer
+                      degradedParticipants:
+                        type: integer
+                      totalInfra:
+                        type: integer
+                  clusterMetrics:
+                    type:
+                      - object
+                      - "null"
+                    required:
+                      - currentCpu
+                      - currentMemMB
+                      - last24h
+                      - prev24h
+                    properties:
+                      currentCpu:
+                        type: number
+                      currentMemMB:
+                        type: number
+                      last24h:
+                        type: object
+                        required:
+                          - peakCpu
+                          - peakMemMB
+                          - samples
+                        properties:
+                          peakCpu:
+                            type: number
+                          peakMemMB:
+                            type: number
+                          samples:
+                            type: integer
+                      prev24h:
+                        type: object
+                        required:
+                          - peakCpu
+                          - peakMemMB
+                          - samples
+                        properties:
+                          peakCpu:
+                            type: number
+                          peakMemMB:
+                            type: number
+                          samples:
+                            type: integer
         "403": { description: "Needs EDC_ADMIN" }
         "401": { $ref: "#/components/responses/Unauthorized" }
 
   /api/admin/components/managed:
     get:
       tags: [Admin]
+      operationId: listManagedServices
       summary: The managed Azure services beside the Container Apps
       description: >
         Every resource in the hub's resource group other than the Container
@@ -4179,6 +5810,7 @@ paths:
   /api/admin/policies:
     get:
       tags: [Admin]
+      operationId: listPolicies
       summary: List ODRL policies
       x-required-roles: [EDC_ADMIN, HDAB_AUTHORITY]
       parameters:
@@ -4207,6 +5839,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Admin]
+      operationId: createPolicy
       summary: Create an ODRL policy
       x-required-roles: [EDC_ADMIN]
       requestBody:
@@ -4226,6 +5859,7 @@ paths:
         "403": { description: "Needs EDC_ADMIN" }
     put:
       tags: [Admin]
+      operationId: updatePolicy
       summary: Update an ODRL policy
       x-required-roles: [EDC_ADMIN]
       requestBody:
@@ -4245,6 +5879,7 @@ paths:
         "403": { description: "Needs EDC_ADMIN" }
     delete:
       tags: [Admin]
+      operationId: deletePolicy
       summary: Delete an ODRL policy
       x-required-roles: [EDC_ADMIN]
       parameters:
@@ -4262,6 +5897,7 @@ paths:
   /api/permits:
     get:
       tags: [Access Body]
+      operationId: getPermitRegister
       summary: Public register of applications, decisions, measures and results
       description: >-
         The register of the health data access body, read from the graph
@@ -4420,6 +6056,7 @@ paths:
   /api/information:
     get:
       tags: [Access Body]
+      operationId: getPublicInformation
       summary: What the access body tells the public about secondary use
       description: >-
         The parts of the Art. 58(1) information (Regulation (EU) 2025/327) that
@@ -4547,6 +6184,7 @@ paths:
   /api/activity-report:
     get:
       tags: [Access Body]
+      operationId: getActivityReport
       summary: Activity report of the health data access body
       description: >-
         The report of Regulation (EU) 2025/327 Art. 59(1)(a) to (k), generated
@@ -4710,6 +6348,7 @@ paths:
   /api/compliance/applications:
     get:
       tags: [Access Body]
+      operationId: listAccessApplications
       summary: List health data access applications
       description: >-
         The access body's inbox (Regulation (EU) 2025/327, Art. 57(1)(e)):
@@ -4807,6 +6446,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
+      operationId: submitAccessApplication
       summary: Submit a health data access application
       x-required-roles: [DATA_USER, EDC_USER_PARTICIPANT, EDC_ADMIN]
       description: >-
@@ -4928,6 +6568,7 @@ paths:
   /api/compliance/applications/clock:
     post:
       tags: [Access Body]
+      operationId: actOnApplicationClock
       summary: Act on an open application, its clock and its assessment fee
       x-required-roles: [HDAB_AUTHORITY]
       description: >-
@@ -5051,6 +6692,7 @@ paths:
   /api/compliance/applications/complete:
     post:
       tags: [Access Body]
+      operationId: completeAccessApplication
       summary: Complete an application with the missing items
       x-required-roles: [DATA_USER, EDC_USER_PARTICIPANT, EDC_ADMIN]
       description: >-
@@ -5152,6 +6794,7 @@ paths:
   /api/compliance/requests:
     get:
       tags: [Access Body]
+      operationId: listDataRequests
       summary: List health data requests
       description: >-
         Health data requests under Regulation (EU) 2025/327 Art. 69, access to
@@ -5239,6 +6882,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
+      operationId: submitDataRequest
       summary: Submit a health data request
       x-required-roles: [DATA_USER, EDC_USER_PARTICIPANT, EDC_ADMIN]
       description: >-
@@ -5313,6 +6957,7 @@ paths:
   /api/compliance/requests/decide:
     post:
       tags: [Access Body]
+      operationId: decideDataRequest
       summary: Decide a health data request
       x-required-roles: [HDAB_AUTHORITY, DATA_HOLDER]
       description: >-
@@ -5407,6 +7052,7 @@ paths:
   /api/compliance/permits:
     post:
       tags: [Access Body]
+      operationId: decideAccessApplication
       summary: Decide an access application and issue or refuse the data permit
       x-required-roles: [HDAB_AUTHORITY]
       description: >-
@@ -5535,6 +7181,7 @@ paths:
   /api/compliance/permits/revoke:
     post:
       tags: [Access Body]
+      operationId: revokePermit
       summary: Revoke a data permit
       x-required-roles: [HDAB_AUTHORITY]
       description: >-
@@ -5597,6 +7244,7 @@ paths:
   /api/compliance/findings:
     get:
       tags: [Access Body]
+      operationId: listFindings
       summary: List non-compliance findings
       description: >-
         Findings under Regulation (EU) 2025/327 Art. 63, with the party's
@@ -5675,6 +7323,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
+      operationId: recordFinding
       summary: Record a non-compliance finding
       x-required-roles: [HDAB_AUTHORITY]
       description: >-
@@ -5738,6 +7387,7 @@ paths:
   /api/compliance/findings/respond:
     post:
       tags: [Access Body]
+      operationId: respondToFinding
       summary: State the party's views on a finding
       description: >-
         The party a finding is against states its views (Regulation (EU)
@@ -5791,6 +7441,7 @@ paths:
   /api/compliance/findings/close:
     post:
       tags: [Access Body]
+      operationId: closeFinding
       summary: Close a finding with a measure
       x-required-roles: [HDAB_AUTHORITY]
       description: >-
@@ -5876,6 +7527,7 @@ paths:
   /api/compliance/information-requests:
     get:
       tags: [Access Body]
+      operationId: listInformationRequests
       summary: List requests for information
       description: >-
         What the access body asked data users and holders about their use of
@@ -5934,6 +7586,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
+      operationId: requestInformation
       summary: Ask a party for information
       x-required-roles: [HDAB_AUTHORITY]
       description: >-
@@ -5995,6 +7648,7 @@ paths:
   /api/compliance/information-requests/answer:
     post:
       tags: [Access Body]
+      operationId: answerInformationRequest
       summary: Answer a request for information
       description: >-
         The party answers the access body's request for information
@@ -6048,6 +7702,7 @@ paths:
   /api/compliance/results:
     get:
       tags: [Access Body]
+      operationId: listResults
       summary: List results communicated by data users
       description: >-
         Every result a permit holder communicated (Regulation (EU) 2025/327,
@@ -6103,6 +7758,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Access Body]
+      operationId: communicateResult
       summary: Communicate a result of a data permit
       x-required-roles: [DATA_USER, EDC_USER_PARTICIPANT, EDC_ADMIN]
       description: >-
@@ -6182,6 +7838,7 @@ paths:
   /api/auth/eudi/start:
     post:
       tags: [Auth]
+      operationId: startWalletSignIn
       summary: Start an EUDI Wallet presentation
       description: >-
         Starts an OpenID4VP cross-device presentation at the verifier and
@@ -6271,6 +7928,7 @@ paths:
   /api/auth/eudi/status:
     get:
       tags: [Auth]
+      operationId: getWalletSignInStatus
       summary: Poll an EUDI Wallet presentation
       description: >-
         The coarse status of a presentation started with /api/auth/eudi/start,
@@ -6344,6 +8002,7 @@ paths:
   /api/keycloak-config:
     get:
       tags: [Auth]
+      operationId: getKeycloakConfig
       summary: Where Keycloak is, for the sign-in banner
       description: >-
         The public Keycloak realm URL and the UI's client id, read by client
@@ -6371,6 +8030,7 @@ paths:
   /api/admin/audit/retention:
     get:
       tags: [Admin]
+      operationId: getAuditRetention
       summary: Retention policy and state of the access logs
       x-required-roles: [HDAB_AUTHORITY, EDC_ADMIN]
       description: >-
@@ -6427,6 +8087,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Admin]
+      operationId: purgeAuditLogs
       summary: Delete the log records past their retention date
       x-required-roles: [HDAB_AUTHORITY, EDC_ADMIN]
       description: >-
@@ -6507,6 +8168,7 @@ paths:
   /api/admin/components/{name}/diagnosis:
     get:
       tags: [Admin]
+      operationId: getComponentDiagnosis
       summary: Known boot issue of a system component
       x-required-roles: [EDC_ADMIN]
       description: >-
@@ -6550,6 +8212,7 @@ paths:
   /api/admin/components/{name}/restart:
     post:
       tags: [Admin]
+      operationId: restartComponent
       summary: Restart a system component on Azure
       x-required-roles: [EDC_ADMIN]
       description: >-
@@ -6616,6 +8279,7 @@ paths:
   /api/admin/participants:
     get:
       tags: [Admin]
+      operationId: listDirectoryParticipants
       summary: List the participant directory
       x-required-roles: [EDC_ADMIN]
       description: >-
@@ -6674,6 +8338,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     post:
       tags: [Admin]
+      operationId: saveDirectoryParticipant
       summary: Add or update a participant in the directory
       x-required-roles: [EDC_ADMIN]
       description: >-
@@ -6744,6 +8409,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
     delete:
       tags: [Admin]
+      operationId: removeDirectoryParticipant
       summary: Remove a participant from the directory
       x-required-roles: [EDC_ADMIN]
       description: >-
@@ -6793,6 +8459,7 @@ paths:
   /api/debug/phase26:
     get:
       tags: [Admin]
+      operationId: getDiscoveryDiagnostics
       summary: Federated discovery diagnostics
       x-required-roles: [EDC_ADMIN]
       description: >-
@@ -6852,6 +8519,7 @@ paths:
   /api/mock-dsp/{participant}/catalog/request:
     get:
       tags: [Catalog]
+      operationId: getMockDspCatalog
       summary: Mock DSP catalog of one participant, for inspection
       description: >-
         The same catalog the POST answers, as a GET for a browser or curl; DSP
@@ -6916,6 +8584,7 @@ paths:
                   available: { type: array, items: { type: string } }
     post:
       tags: [Catalog]
+      operationId: requestMockDspCatalog
       summary: Mock DSP catalog request of one participant
       description: >-
         A stand-in for a participant's DSP 2025-1 `/catalog/request`: the
@@ -6986,6 +8655,7 @@ paths:
   /api/nlq/backend:
     get:
       tags: [NLQ]
+      operationId: getNlqBackend
       summary: Which NLP backend the query engine found
       description: >-
         The backend detection of the neo4j-proxy: which chat and embeddings
@@ -7026,6 +8696,7 @@ paths:
   /api/patient/ehr-sync:
     post:
       tags: [Patient]
+      operationId: recordEhrSync
       summary: Record that my EHR data was just transferred
       x-required-roles: [PATIENT]
       description: >-
@@ -7068,6 +8739,7 @@ paths:
   /api/overview:
     get:
       tags: [Graph]
+      operationId: getOverview
       summary: State-first overview for one persona
       description: >-
         One view per persona (#271): layers, nodes with status and series,

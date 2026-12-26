@@ -273,7 +273,7 @@ run_catalog_tests() {
 
   # 1.4 — Federated Catalog query
   # The connector build in docker-compose.jad.yml and on Azure has no Federated
-  # Catalog API: jad/openapi/management-api.yaml defines none, and every path
+  # Catalog API: the Management API file defines none, and every path
   # for it answers 404 (2026-10-28). The hub's federated discovery is its own
   # crawler, services/catalog-crawler (#8). So a 404 says the subject does not
   # exist on this stack and skips with that reason, rather than failing every
