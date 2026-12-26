@@ -101,6 +101,7 @@ vi.mock("../src/dataspace-token.js", async (importOriginal) => {
 });
 
 const { app } = await import("../src/index.js");
+const { recordPseudonym } = await import("../src/pseudonymise.js");
 const { setDriver } = await import("../src/db.js");
 const { resetInboxes, identifyingPatientField } = await import(
   "../src/spe-inbox.js"
@@ -1419,7 +1420,7 @@ describe("the Holter ECG through /dataspace/push-source", () => {
     expect(second.status).toBe(200);
     expect(
       second.body.entry.map((e: { resource: { id: string } }) => e.resource.id),
-    ).toEqual(["holter-strip-10"]);
+    ).toEqual([recordPseudonym("holter-strip-10")]);
     expect(second.body.entry[0].resource.subject).toEqual({
       reference: `Patient/${pseudonym}`,
     });
@@ -1506,7 +1507,9 @@ describe("the one hour Holter dataset (ecg-holter-hour)", () => {
     );
     const second = await get(next);
     expect(second.status).toBe(200);
-    expect(second.body.entry[0].resource.id).toBe("holter-strip-20");
+    expect(second.body.entry[0].resource.id).toBe(
+      recordPseudonym("holter-strip-20"),
+    );
 
     // The last window of the hour has no next.
     const last = await get("/dataspace/push-source?offsetSeconds=3000");
@@ -1588,6 +1591,10 @@ describe("push-source answers carry no original Patient id", () => {
     "Berlin",
     "1965-04-12",
     "1972-09-30",
+    "obs-1",
+    "obs-2",
+    "obs-9",
+    "cond-1",
   ];
 
   beforeEach(() => {
@@ -1769,6 +1776,8 @@ describe("pseudonymiseFhir everywhere: the shapes a Patient id takes", () => {
     expect(text.split(p).length - 1).toBe(9);
     // The rest of a link is left as it was.
     expect(text).toContain("&_count=1");
-    expect(text).toContain("/fhir/Observation/o1");
+    // The Observation's own id goes too, in its fullUrl as in the resource.
+    expect(text).not.toContain('o1"');
+    expect(text).toMatch(/\/fhir\/Observation\/r-[0-9a-f]{16}"/);
   });
 });
