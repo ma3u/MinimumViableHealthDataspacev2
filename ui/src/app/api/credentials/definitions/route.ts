@@ -27,7 +27,7 @@ const ISSUER_COLD_START_TIMEOUT_MS = 45_000;
  * registered under the "issuer" participant context. These define which
  * Verifiable Credential types can be issued.
  *
- * @see jad/openapi/issuer-admin-api.yaml — IssuerService Admin API spec
+ * @see https://eclipse-edc.github.io/IdentityHub/openapi/issuer-admin-api/1.3.0/issuer-admin-api.yaml
  */
 export async function GET() {
   const auth = await requireAuth();

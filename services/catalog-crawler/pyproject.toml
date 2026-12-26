@@ -8,7 +8,7 @@ dependencies = [
   "neo4j==6.4.1",
   "httpx==0.29.0",
   "pydantic==2.14.4",
-  "prometheus-client==0.26.0",
+  "prometheus-client==0.27.0",
 ]
 
 [project.optional-dependencies]
@@ -16,7 +16,7 @@ dev = [
   "pytest==9.2.0",
   "pytest-asyncio==1.5.0",
   "respx==0.23.1",
-  "ruff==0.17.6",
+  "ruff==0.17.8",
 ]
 
 [tool.ruff]

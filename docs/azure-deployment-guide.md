@@ -69,7 +69,7 @@ cd MinimumViableHealthDataspacev2
    ┌────────┼────────┐   ┌───────┼────────┐
    │ mvhd-ui (3000)  │   │ mvhd-keycloak  │
    │ [EXTERNAL]      │   │ (8080)         │
-   │ Next.js 14      │   │ [EXTERNAL]     │
+   │ Next.js 15      │   │ [EXTERNAL]     │
    └────────┬────────┘   └───────┬────────┘
             │                     │
    ┌────────┴─────────────────────┴──────────────────────┐

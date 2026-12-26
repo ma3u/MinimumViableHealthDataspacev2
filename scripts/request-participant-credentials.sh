@@ -50,7 +50,7 @@ CREDENTIAL_FORMAT="${CREDENTIAL_FORMAT:-}"
 # The issuer resolves a request by credential DEFINITION id, not by type. CI
 # run 36259831503 answered every request with 400 "A Credential definition ID
 # 'null' does not exist" because this script sent {type, format} only; the
-# vendored identity-api.yaml lists CredentialDescriptor.id as optional and the
+# IdentityHub's API file lists CredentialDescriptor.id as optional and the
 # issuer treats it as required. Resolved from the issuer by type, with a
 # fallback for when the admin API is not reachable from here.
 ISSUER_API="${EDC_ISSUER_URL:-http://localhost:10013/api/admin}"

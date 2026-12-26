@@ -16,11 +16,8 @@
 # been honoured. This mirrors the control plane's participants (same ids and
 # DIDs the IdentityHub seed uses) into that registry.
 #
-# POST /v1/participants/{ctx}/holders is NOT in
-# jad/openapi/issuer-admin-api.yaml. The operation exists and validates a
-# body: probed with {} and got 400 "Missing required creator property
-# 'holderId'". Second vendored-spec operation found missing today, after
-# POST /v1/participants on the Identity API.
+# POST /v1/participants/{ctx}/holders validates its body: probed with {} it
+# answered 400 "Missing required creator property 'holderId'".
 #
 # Idempotent: an existing holder answers 409 and is treated as success.
 # ---------------------------------------------------------------------------

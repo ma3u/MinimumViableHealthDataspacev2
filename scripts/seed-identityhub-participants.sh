@@ -16,9 +16,7 @@
 # on EDC 1.0 this script creates them everywhere (scripts/seed-identity-layer.sh).
 #
 # This talks to the IdentityHub Identity API instead, which needs no CFM.
-# Note that POST /v1/participants is NOT in jad/openapi/identity-api.yaml
-# even though ParticipantManifest is: the vendored spec is missing the
-# operation. Verified against the running service (#345).
+# POST /v1/participants was checked against the running service (#345).
 #
 # It MIRRORS THE CONTROL PLANE rather than inventing identifiers. On a stack
 # built by CFM the two stores agree exactly: alpha-klinik is context

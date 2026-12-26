@@ -5,7 +5,7 @@
 title JAD stack — local Docker Compose / Azure Container Apps (rg-mvhd-dev)
 
 node "UI tier" {
-  [Next.js 14 UI\nport 3000 / mvhd-ui] as UI
+  [Next.js 15 UI\nport 3000 / mvhd-ui] as UI
 }
 node "Identity" {
   [Keycloak (realm edcv)\nport 8080 / mvhd-keycloak] as KC

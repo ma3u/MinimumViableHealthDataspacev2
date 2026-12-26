@@ -31,7 +31,7 @@ compositions, a throwaway Neo4j named openehr-path1* (this test wipes it, as
 path1.py compare does), and the proxy listening on --proxy:
 
     docker run -d --name openehr-path1-neo4j -p 127.0.0.1::7687 -e NEO4J_AUTH=none \\
-      -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.34-community
+      -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.35-community
     (cd services/neo4j-proxy && npm ci && npm run build:rules && \\
       PORT=9190 NEO4J_URI=bolt://$(docker port openehr-path1-neo4j 7687) npx tsx src/index.ts) &
     python3 scripts/openehr/optout.py

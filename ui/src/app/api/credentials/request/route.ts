@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
  * exists, then confirms the request. Credential definitions are registered
  * under the "issuer" participant context.
  *
- * @see jad/openapi/issuer-admin-api.yaml — IssuerService Admin API spec
+ * @see https://eclipse-edc.github.io/IdentityHub/openapi/issuer-admin-api/1.3.0/issuer-admin-api.yaml
  */
 export async function POST(req: NextRequest) {
   const auth = await requireAuth();

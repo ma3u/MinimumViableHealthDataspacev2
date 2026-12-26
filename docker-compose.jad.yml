@@ -159,7 +159,7 @@ services:
   # Keycloak — OAuth2/OIDC identity provider
   # ---------------------------------------------------------------------------
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.3
+    image: quay.io/keycloak/keycloak:26.8.4-2
     container_name: health-dataspace-keycloak
     command:
       - "start-dev"
@@ -934,7 +934,7 @@ services:
   # identity, which scripts/run-simpl-issuer-interop.sh fetches into
   # jad/simpl-issuer/data. That script starts both services (profile simpl).
   simpl-vault:
-    image: python:3.15-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+    image: python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
     container_name: health-dataspace-simpl-vault
     profiles: ["simpl"]
     command: ["python", "-I", "/app/mini-vault.py"]
