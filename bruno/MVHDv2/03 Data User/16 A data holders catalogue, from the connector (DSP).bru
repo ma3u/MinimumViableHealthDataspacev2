@@ -24,10 +24,14 @@ tests {
   // The first dataset a researcher can be granted. An offer bound to an
   // attested purpose (ADR-090, the second data space's bonus-programme-answer)
   // needs a DataProcessingPurposeCredential PharmaCo does not hold, and the
-  // provider refuses that request as Unauthorized.
+  // provider refuses that request as Unauthorized. An asset with a dataset's own
+  // id is released only under a permit for that dataset (ADR-128), and PharmaCo
+  // holds none for the openEHR one. No fallback to another offer: requests 17 to
+  // 25 would then fail on a permit, which says nothing about the connector.
   const grantable = (d) =>
+    !String(d["@id"] || "").startsWith("dataset:") &&
     !JSON.stringify((d.hasPolicy || [])[0] || {}).includes("attestedPurpose");
-  const ds = (cat.dataset || []).find(grantable) || (cat.dataset || [])[0] || {};
+  const ds = (cat.dataset || []).find(grantable) || {};
   const offer = (ds.hasPolicy || [])[0] || {};
   bru.setVar("dspAssetId", ds["@id"] || "");
   bru.setVar("dspOfferId", offer["@id"] || "");
@@ -44,7 +48,7 @@ tests {
     test("the catalogue came from the connector, not the demo catalogue", function () {
       expect(cat.demo, `demo catalogue served: ${cat.upstreamError || ""}`).to.not.equal(true);
       expect(cat.dataset, "the provider offers nothing").to.not.be.empty;
-      expect(offer["@id"], "the first dataset carries no offer").to.be.a("string");
+      expect(offer["@id"], "no offer PharmaCo can be granted").to.be.a("string");
     });
   }
 }

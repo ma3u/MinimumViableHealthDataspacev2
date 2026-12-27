@@ -1700,19 +1700,19 @@
       "max_failed": 0
     },
     "ehds-compliance-results": {
-      "min_passed": 26,
+      "min_passed": 27,
       "max_failed": 0
     },
     "bruno-api-results": {
-      "min_passed": 240,
+      "min_passed": 260,
       "max_failed": 0
     },
     "bruno-api-azure-results": {
-      "min_passed": 166,
+      "min_passed": 217,
       "max_failed": 0
     },
     "dsp-azure-results": {
-      "min_passed": 26,
+      "min_passed": 30,
       "max_failed": 0
     },
     "dcp-azure-results": {
@@ -1720,7 +1720,7 @@
       "max_failed": 0
     },
     "ehds-azure-results": {
-      "min_passed": 28,
+      "min_passed": 30,
       "max_failed": 0
     }
   },
@@ -1784,9 +1784,9 @@
     "/docs": "2026-12-18",
     "/docs/user-guide": "2026-12-22",
     "/docs/developer": "2026-12-26",
-    "/docs/developer/quality-gates": "2026-12-22",
-    "/docs/developer/api": "2026-12-26",
-    "/docs/developer/reference": "2026-12-26",
+    "/docs/developer/quality-gates": "2026-12-27",
+    "/docs/developer/api": "2026-12-27",
+    "/docs/developer/reference": "2026-12-27",
     "/docs/developer/[slug]": "2026-12-27",
     "/docs/architecture": "2026-12-26",
     "/docs/security": "2026-12-27",
