@@ -13,6 +13,7 @@ import { edcClient } from "@/lib/edc";
 import { isEdcNotFound } from "@/lib/edc/client";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const { id } = await params;
@@ -38,6 +39,9 @@ export async function GET(
   // Both go into a management path the hub's service token opens.
   const refused = refuseNonPlainIds({ participantId, id });
   if (refused) return refused;
+  // The session's own context, or any for an operator (ADR-129).
+  const foreign = await refuseForeignContext(auth.session, participantId);
+  if (foreign) return foreign;
 
   try {
     const negotiation = await edcClient.management(

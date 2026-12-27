@@ -1,0 +1,33 @@
+meta {
+  name: 51 A patient cannot act as a participant context (403)
+  type: http
+  seq: 51
+}
+
+get {
+  url: {{baseUrl}}/api/negotiations?participantId=772f6576b2a6472cb2e373dabc928517
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenPatient}}
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+tests {
+  test("no negotiation comes back", function () {
+    expect(res.getBody()).to.not.be.an("array");
+    expect(res.getBody()).to.have.all.keys("error");
+  });
+}
+
+docs {
+  A patient is a citizen, not a participant of the data space: the negotiation, transfer, agreement,
+  asset and task routes gate on every role but PATIENT (ADR-129), before they read the participantId.
+  The id here is PharmaCo's context in the demo's bundled list; any id answers the same.
+}

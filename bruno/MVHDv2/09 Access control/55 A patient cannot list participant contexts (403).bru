@@ -1,0 +1,33 @@
+meta {
+  name: 55 A patient cannot list participant contexts (403)
+  type: http
+  seq: 55
+}
+
+get {
+  url: {{baseUrl}}/api/participants/me
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenPatient}}
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+tests {
+  test("no context comes back", function () {
+    expect(res.getBody()).to.not.be.an("array");
+    expect(res.getBody()).to.have.all.keys("error");
+  });
+}
+
+docs {
+  The list of the contexts a session may act as is a participant's, not a citizen's (ADR-129):
+  it gates on every role but PATIENT, as the exchange routes do. A participant sees its own
+  organisation's contexts there, and EDC_ADMIN every one.
+}

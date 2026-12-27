@@ -27,13 +27,14 @@
  *     npx playwright test __tests__/e2e/journeys/46-supervision-retention.spec.ts
  */
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { apiGet, loginAs, skipIfKeycloakDown } from "./helpers";
+import { apiGet, loginAs, ownContextId, skipIfKeycloakDown } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
 const DATASET = `dataset:journey46-${Date.now().toString(36)}`;
+// The participantId is PharmaCo's own context, looked up as the researcher:
+// a session acts only as its own organisation's (ADR-129).
 const TRANSFER = {
-  participantId: "pharmaco-ctx",
   contractId: "demo-agreement:fhir-cohort-bundle",
   assetId: "fhir-cohort-bundle",
   counterPartyAddress: "https://alpha-klinik.de/dsp/2025-1",
@@ -199,7 +200,10 @@ test.describe("Issue #206 · supervision (Art. 63) and retention (Art. 73(1)(e))
 
     const researcher = await signedInAs(browser, "researcher");
     const transfer = await researcher.request.post("/api/transfers", {
-      data: TRANSFER,
+      data: {
+        ...TRANSFER,
+        participantId: await ownContextId(researcher, "pharmaco"),
+      },
     });
     expect(transfer.status(), await transfer.text()).toBe(403);
     expect((await transfer.json()).article).toContain("Art. 61(1)");

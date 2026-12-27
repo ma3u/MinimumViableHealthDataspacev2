@@ -1682,6 +1682,12 @@
       "file": "ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md",
       "title": "The openEHR offer checks its permit at every read",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-129",
+      "file": "ADR-129-a-session-acts-only-as-its-own-participant-context.md",
+      "title": "A session acts only as its own participant context",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {

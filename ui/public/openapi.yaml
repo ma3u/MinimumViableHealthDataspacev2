@@ -526,6 +526,13 @@ components:
         state: { type: string }
         properties: { type: object }
         displayName: { type: string }
+        mayActAs:
+          type: boolean
+          description: >-
+            Whether the session may act as this context: its own
+            organisation's, or every one for EDC_ADMIN (ADR-129). The pages
+            offer only these as "your participant"; the others are the
+            counterparties.
         role:
           type: string
           enum:
@@ -715,8 +722,10 @@ components:
       in: query
       description: >
         A participant context id on the control plane, as GET
-        /api/participants lists them. Optional here: without it the route
-        answers for every context.
+        /api/participants lists them, one the session may act as (ADR-129).
+        Optional here: without it the route answers for every context, and
+        another organisation's assets come without their dataAddress and
+        privateProperties.
       schema: { type: string }
     ParticipantIdRequired:
       name: participantId
@@ -725,6 +734,8 @@ components:
       description: >
         The participant context id on the control plane whose negotiations
         or transfers are meant, as GET /api/participants lists them (`@id`).
+        One the session may act as (`mayActAs`): its own organisation's, or
+        any for EDC_ADMIN (ADR-129); another answers 403.
       schema: { type: string }
     PatientId:
       name: patientId
@@ -3490,6 +3501,15 @@ paths:
       tags: [Negotiations]
       operationId: listNegotiations
       summary: List DSP contract negotiations
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       parameters:
         - $ref: "#/components/parameters/ParticipantIdRequired"
       responses:
@@ -3502,10 +3522,23 @@ paths:
                 items: { $ref: "#/components/schemas/Negotiation" }
         "400": { description: participantId is missing }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
     post:
       tags: [Negotiations]
       operationId: startNegotiation
       summary: Initiate DSP contract negotiation
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       requestBody:
         required: true
         content:
@@ -3519,12 +3552,25 @@ paths:
               schema: { $ref: "#/components/schemas/Negotiation" }
         "400": { description: Required fields missing }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
 
   /api/negotiations/{id}:
     get:
       tags: [Negotiations]
       operationId: getNegotiation
       summary: Fetch single negotiation
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       parameters:
         - name: id
           in: path
@@ -3539,6 +3585,10 @@ paths:
               schema: { $ref: "#/components/schemas/Negotiation" }
         "400": { description: participantId is missing }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
         "404": { description: The connector has no such negotiation }
         "502": { description: The connector did not answer or refused }
 
@@ -3547,6 +3597,15 @@ paths:
       tags: [Negotiations]
       operationId: followNegotiation
       summary: Follow a negotiation's state as server-sent events
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       description: >-
         One `state` event each time the connector reports a state for this
         negotiation (#1430, ADR-111). The event carries the state only; read
@@ -3570,6 +3629,10 @@ paths:
               schema: { type: string }
         "400": { description: participantId is missing }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
         "404": { description: The connector has no such negotiation }
         "502":
           {
@@ -3581,6 +3644,15 @@ paths:
       tags: [Transfers]
       operationId: listTransfers
       summary: List data plane transfers
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       parameters:
         - $ref: "#/components/parameters/ParticipantIdRequired"
         - name: fresh
@@ -3599,10 +3671,23 @@ paths:
                 items: { $ref: "#/components/schemas/TransferProcess" }
         "400": { description: participantId is missing }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
     post:
       tags: [Transfers]
       operationId: startTransfer
       summary: Initiate data transfer
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       requestBody:
         required: true
         content:
@@ -3616,12 +3701,26 @@ paths:
               schema: { $ref: "#/components/schemas/TransferProcess" }
         "400": { description: Required fields missing }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, a participantId of a context that is not the
+            session's own organisation's (ADR-129), or no data permit of the
+            organisation the session acts for covers the transfer (Art. 61(1))
 
   /api/transfers/{id}:
     get:
       tags: [Transfers]
       operationId: getTransfer
       summary: Fetch single transfer
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       parameters:
         - name: id
           in: path
@@ -3636,6 +3735,10 @@ paths:
               schema: { $ref: "#/components/schemas/TransferProcess" }
         "400": { description: participantId is missing }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
         "404": { description: The connector has no such transfer }
         "502": { description: The connector did not answer or refused }
 
@@ -3644,6 +3747,15 @@ paths:
       tags: [Transfers]
       operationId: getTransferData
       summary: The data a STARTED pull transfer gives access to
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       description: >-
         Asks the consumer's siglet for the flow's access token and the
         provider's data plane for the data; the token stays on the server.
@@ -3673,6 +3785,10 @@ paths:
                   data: {}
         "400": { description: participantId and a transfer id are required }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: The transfer is not STARTED }
         "502":
@@ -3683,6 +3799,15 @@ paths:
       tags: [Transfers]
       operationId: importTransfer
       summary: Import a STARTED transfer's data into an SPE workspace
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       description: >-
         Pulls the data as GET /api/transfers/{id}/data does, pseudonymised
         for roles that do not see patient identity (#475), and has the
@@ -3744,6 +3869,10 @@ paths:
         "400":
           description: "participantId, a transfer id or a known SPE is missing"
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
         "404": { $ref: "#/components/responses/NotFound" }
         "409":
           description: >-
@@ -3945,6 +4074,15 @@ paths:
       tags: [Transfers]
       operationId: findReusableAgreement
       summary: An agreement the consumer holds for an offer, to use instead of negotiating again
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       description: >-
         Asked by the negotiate page before it starts a DSP negotiation
         (#1451). An agreement is offered when it is the consumer context's
@@ -4044,12 +4182,25 @@ paths:
             description: "participantId, assetId and providerDid are required, as plain ids and a DID",
           }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
 
   /api/agreements/{id}:
     get:
       tags: [Transfers]
       operationId: getAgreement
       summary: One contract agreement, with its signing date, period and policy
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       description: >-
         The agreement as the consumer's connector holds it; `validUntil` is
         the end of the period its policy allows, counted from the signing
@@ -4077,6 +4228,10 @@ paths:
                   policy: { type: object }
         "400": { description: participantId and an agreement id are required }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
         "404": { $ref: "#/components/responses/NotFound" }
 
   /api/assets:
@@ -4084,6 +4239,15 @@ paths:
       tags: [Assets]
       operationId: listAssets
       summary: List EDC-V assets
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       parameters:
         - $ref: "#/components/parameters/ParticipantId"
       responses:
@@ -4126,10 +4290,23 @@ paths:
                           dataAddress:
                             type: object
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
     post:
       tags: [Assets]
       operationId: createAsset
       summary: Register an EDC-V asset
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       requestBody:
         required: true
         content:
@@ -4142,6 +4319,10 @@ paths:
             participantId, assetId and name are required, and a baseUrl must
             be an http or https URL
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
         "409":
           { description: The connector already holds an asset with this id }
         "502": { description: The connector did not register the asset }
@@ -4151,6 +4332,15 @@ paths:
       tags: [Participants]
       operationId: listParticipants
       summary: List dataspace participants
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       responses:
         "200":
           description: Participant list
@@ -4160,6 +4350,7 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/Participant" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: "A PATIENT session (ADR-129)" }
     post:
       tags: [Participants]
       operationId: createParticipant
@@ -4203,6 +4394,15 @@ paths:
       tags: [Participants]
       operationId: updateParticipant
       summary: Update a participant
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       parameters:
         - name: id
           in: path
@@ -4220,6 +4420,10 @@ paths:
       responses:
         "200": { description: Updated }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a context that is not the session's own
+            organisation's (ADR-129)
     delete:
       tags: [Participants]
       operationId: deleteParticipant
@@ -4266,22 +4470,44 @@ paths:
     get:
       tags: [Participants]
       operationId: getMyParticipant
-      summary: Current authenticated participant profile
+      summary: The participant contexts this session may act as
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       responses:
         "200":
-          description: The CFM tenants this login administers
+          description: >-
+            The contexts of the session's own organisation, every context
+            for EDC_ADMIN (ADR-129), in the tenant shape
           content:
             application/json:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Tenant" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: A PATIENT session (ADR-129)
 
   /api/participants/{id}/credentials:
     get:
       tags: [Participants]
       operationId: listParticipantCredentials
       summary: List credentials for a participant
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       parameters:
         - name: id
           in: path
@@ -4296,12 +4522,25 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/Credential" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a context that is not the session's own
+            organisation's (ADR-129)
 
   /api/tasks:
     get:
       tags: [Tasks]
       operationId: listTasks
       summary: Aggregated contract negotiation + transfer task list
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       description: Scoped to the user's organisation; admins see all.
       responses:
         "200":
@@ -4331,6 +4570,7 @@ paths:
                       edc: { type: string }
                       store: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: "A PATIENT session (ADR-129)" }
         "502":
           description: Neither the connector nor the task store answered; both errors in `backend`.
           content:

@@ -56,7 +56,10 @@ test.describe("Negotiation state stream: refusals (#1430)", () => {
   });
 
   test("J1108 — a negotiation nobody started is an error at once, not an open stream", async () => {
-    const api = await signedInRequest();
+    // The operator, who may act as any context (ADR-129): a forged test
+    // login acts for no organisation, so it would be refused before the
+    // connector is asked.
+    const api = await signedInRequest(undefined, "edcadmin");
     test.skip(!api, NO_FORGED_SESSION);
     const started = Date.now();
     const res = await api!.get(

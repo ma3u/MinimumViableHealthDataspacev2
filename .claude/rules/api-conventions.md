@@ -251,6 +251,29 @@ puts a value into such a path, itself or through a helper, without a check
 before it; values the server chose are listed there by handler and variable,
 with the reason. The check keeps each request on its route's endpoint.
 
+### A session acts only as its own participant context (ADR-129)
+
+The same service token reaches every context, so the hub decides which one a
+session may act as: a context of its own organisation, or any for
+`EDC_ADMIN`. A handler that takes a context from the caller, a `participantId`
+in the query or body or the `[id]` of `api/participants/[id]`, gates with
+`requireAuth(EXCHANGE_ROLES)` (every role but `PATIENT`), checks the id with
+`refuseNonPlainIds()`, then calls `refuseForeignContext(auth.session,
+participantId)` from `@/lib/edc/own-context` before the id is used: 403
+`{ error, reason }`, without the id. The organisation comes from the login
+(`userToParticipantId()`) and from the context's identity; a login that maps
+to none, a forged `@ci.test` one included, acts as no context. Whose permit a
+transfer needs is `organisationActingAs()`, never a DID from the body.
+`GET /api/participants` marks the contexts a session may act as
+(`mayActAs`); a page offers only those, through `actableContexts()`.
+`GET /api/participants/me` returns only those. A handler that lists the
+control plane's contexts admits only `EDC_ADMIN` or asks `actsAs()` for each.
+`ui/__tests__/unit/api/every-context-is-the-callers.test.ts` reads every
+handler and fails on one that uses such an id without the check, unless it is
+listed there as operator-only with its reason, or that lists contexts without
+asking; `bruno/MVHDv2/09 Access control/51` to `/55` assert the 403 against a
+real server.
+
 ## Data Models
 
 ### FHIR R4 node (Neo4j)

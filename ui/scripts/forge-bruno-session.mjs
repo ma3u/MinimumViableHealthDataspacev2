@@ -47,6 +47,11 @@ import { encode } from "next-auth/jwt";
 // applicant must be a participant in the graph) and answers the finding the
 // access body opens against that DID ("07 Journey - Data permit", 08 to 11).
 // Its reads are logged as PharmaCo's.
+//
+// The clinic user is the second: a session acts only as a participant
+// context of its own organisation (ADR-129), and a test login names none, so
+// the Data Holder folder acts as AlphaKlinik Berlin with the realm's mail.
+// Its reads are logged as AlphaKlinik's.
 const PERSONAS = {
   edcadmin: {
     name: "EDC Administrator",
@@ -56,7 +61,7 @@ const PERSONAS = {
   },
   clinicuser: {
     name: "Dr. Sophie Richter",
-    email: "clinicuser@ci.test",
+    email: "clinic@health-dataspace.local",
     preferred_username: "clinicuser",
     roles: ["EDC_USER_PARTICIPANT", "DATA_HOLDER"],
   },

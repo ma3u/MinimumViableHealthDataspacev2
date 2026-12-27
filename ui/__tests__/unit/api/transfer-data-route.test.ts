@@ -22,6 +22,28 @@ vi.mock("@/lib/edc", () => ({
   edcClient: { management: (...a: unknown[]) => mockManagement(...a) },
 }));
 
+// The context belongs to the session's organisation (lib/edc/own-context.ts):
+// asRoles() signs in with a login of the organisation the role acts for.
+const contextIdentity = vi.fn();
+vi.mock("@/lib/edc/context-lookup", () => ({
+  identityOfContext: (...a: unknown[]) => contextIdentity(...a),
+  contextIdForDid: vi.fn(),
+  forgetContexts: vi.fn(),
+}));
+
+/** A login of the organisation a role acts for, and its context's identity. */
+function loginFor(roles: string[]): { email: string; identity: string } {
+  return roles.includes("DATA_USER")
+    ? {
+        email: "researcher@pharmaco.de",
+        identity: "did:web:identityhub%3A7083:pharmaco",
+      }
+    : {
+        email: "clinic@health-dataspace.local",
+        identity: "did:web:identityhub%3A7083:alpha-klinik",
+      };
+}
+
 import { requireAuth } from "@/lib/auth-guard";
 import { GET } from "@/app/api/transfers/[id]/data/route";
 import { pseudonymiseFhir } from "@/lib/transfer-data";
@@ -65,8 +87,10 @@ function get(id = TP, participantId = CTX) {
 }
 
 function asRoles(roles: string[]) {
+  const { email, identity } = loginFor(roles);
+  contextIdentity.mockResolvedValue(identity);
   vi.mocked(requireAuth).mockResolvedValueOnce({
-    session: { user: {}, roles, accessToken: "t" },
+    session: { user: { id: "u1", email }, roles, accessToken: "t" },
   } as never);
 }
 

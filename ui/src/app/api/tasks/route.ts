@@ -11,7 +11,13 @@
 import { NextResponse } from "next/server";
 import { edcClient, newestFirstQuery } from "@/lib/edc";
 import { keptTaskList } from "@/lib/edc/kept-reads";
-import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { requireAuth, isAuthError, type AuthSession } from "@/lib/auth-guard";
+import {
+  EXCHANGE_ROLES,
+  actsAs,
+  actsAsEveryContext,
+  identityOfContextId,
+} from "@/lib/edc/own-context";
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
 import { syncTaskStore } from "@/lib/task-store-sync";
 
@@ -105,9 +111,44 @@ function listOf(
   }).catch(() => []);
 }
 
+/** How many tasks there are, of each kind, and how many are still open. */
+function countsOf(tasks: Task[]) {
+  return {
+    total: tasks.length,
+    negotiations: tasks.filter((t) => t.type === "negotiation").length,
+    transfers: tasks.filter((t) => t.type === "transfer").length,
+    active: tasks.filter(
+      (t) =>
+        !["FINALIZED", "COMPLETED", "TERMINATED", "ERROR"].includes(
+          t.state?.toUpperCase() || "",
+        ),
+    ).length,
+  };
+}
+
 /**
- * GET /api/tasks — Aggregate all negotiations and transfers across
- * all participant contexts into a unified task list.
+ * The stored tasks of the contexts the session acts as (ADR-129): every one
+ * for an operator. A stored task names its context by id only, so each id
+ * is looked up once (lib/edc/own-context.ts).
+ */
+async function ownStoredTasks(
+  session: AuthSession,
+  tasks: Task[],
+): Promise<Task[]> {
+  if (actsAsEveryContext(session.roles)) return tasks;
+  const mine = new Set<string>();
+  await Promise.all(
+    [...new Set(tasks.map((t) => t.participantId))].map(async (id) => {
+      if (actsAs(session, await identityOfContextId(id))) mine.add(id);
+    }),
+  );
+  return tasks.filter((t) => mine.has(t.participantId));
+}
+
+/**
+ * GET /api/tasks: aggregate the negotiations and transfers of the
+ * participant contexts the session acts as into a unified task list: its
+ * own organisation's, or every context for an operator (ADR-129).
  *
  * Aligns with the EDC Data Plane Signaling (DPS) framework:
  * - Negotiations follow DSP: REQUESTED → OFFERED → ACCEPTED → AGREED → VERIFIED → FINALIZED
@@ -136,7 +177,7 @@ function listOf(
  * one statement per task (#1451).
  */
 export async function GET(request: Request) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   try {
@@ -155,10 +196,13 @@ export async function GET(request: Request) {
 
     const tasks: Task[] = [];
 
-    // 2. For each participant, fetch negotiations + transfers in parallel
-    //    (all participants included — HDABs can have negotiations too)
+    // 2. For each context the session acts as, fetch negotiations + transfers
+    //    in parallel (HDABs can have negotiations too)
+    const own = participants.filter((p) =>
+      actsAs(auth.session, p.identity ?? p.participantId),
+    );
     await Promise.all(
-      participants.map(async (p) => {
+      own.map(async (p) => {
         const ctxId = p["@id"];
         const did = (p.participantId || p.identity || ctxId) as string;
         const pName = didToName(did);
@@ -272,21 +316,9 @@ export async function GET(request: Request) {
     );
 
     // 5. Compute counts
-    const active = tasks.filter(
-      (t) =>
-        !["FINALIZED", "COMPLETED", "TERMINATED", "ERROR"].includes(
-          t.state?.toUpperCase() || "",
-        ),
-    ).length;
-
     return NextResponse.json({
       tasks,
-      counts: {
-        total: tasks.length,
-        negotiations: tasks.filter((t) => t.type === "negotiation").length,
-        transfers: tasks.filter((t) => t.type === "transfer").length,
-        active,
-      },
+      counts: countsOf(tasks),
       source: "edc",
     });
   } catch (err) {
@@ -309,9 +341,12 @@ export async function GET(request: Request) {
           tasks?: Task[];
           counts?: typeof EMPTY_COUNTS;
         };
+        const stored = data.tasks ?? [];
+        const tasks = await ownStoredTasks(auth.session, stored);
         return NextResponse.json({
-          tasks: data.tasks ?? [],
-          counts: data.counts ?? EMPTY_COUNTS,
+          tasks,
+          counts:
+            tasks === stored ? data.counts ?? EMPTY_COUNTS : countsOf(tasks),
           source: "store",
           backend: { edc: edcError },
         });

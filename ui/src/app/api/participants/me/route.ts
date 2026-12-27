@@ -12,32 +12,44 @@ import { NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { listDemo, DEMO_ONBOARDING_SCOPE } from "@/lib/demo-records";
 import { listTenantViews } from "@/lib/edc/participants";
+import {
+  EXCHANGE_ROLES,
+  actsAs,
+  actsAsEveryContext,
+} from "@/lib/edc/own-context";
 
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/participants/me — The participants, in the tenant shape the
- * onboarding page reads.
- *
- * In a production system this would look up the participant matching the
- * authenticated user's DID; in the demo it lists every control plane context
- * (ADR-078: a participant is its context, CFM's tenants are gone), each with
- * whether the issuer has delivered its MembershipCredential yet.
+ * GET /api/participants/me: the participant contexts the session may act as,
+ * in the tenant shape the onboarding and settings pages read (ADR-129): those
+ * of its own organisation, or every context for EDC_ADMIN. A participant is
+ * its control plane context (ADR-078, CFM's tenants are gone), each listed
+ * with whether the issuer has delivered its MembershipCredential yet.
  *
  * Registrations this process recorded without provisioning them come first,
  * and an unreachable control plane yields just those rather than a 502
  * (issue #203).
  */
 export async function GET() {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
-  const demoTenants = await listDemo("participant", DEMO_ONBOARDING_SCOPE);
+  // A registration recorded here has no context yet, so no organisation acts
+  // as it: only the operator sees it.
+  const demoTenants = actsAsEveryContext(auth.session.roles)
+    ? await listDemo("participant", DEMO_ONBOARDING_SCOPE)
+    : [];
 
   try {
+    // The session's own contexts, or every one for an operator (ADR-129).
     // Newest registration first: the page reloads this list right after
     // submitting, and the one just submitted is the one to show.
-    const views = (await listTenantViews()).sort((a, b) =>
+    const views = (
+      await listTenantViews((ctx) =>
+        actsAs(auth.session, ctx.identity ?? ctx.participantId),
+      )
+    ).sort((a, b) =>
       (b.properties.registeredAt ?? "").localeCompare(
         a.properties.registeredAt ?? "",
       ),

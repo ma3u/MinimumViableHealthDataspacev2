@@ -11,11 +11,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError, type AuthSession } from "@/lib/auth-guard";
 import { edcClient, EDC_CONTEXT } from "@/lib/edc";
-import { identityOfContext } from "@/lib/edc/context-lookup";
 import { listDemo } from "@/lib/demo-records";
-import { userToParticipantId } from "@/lib/odrl-engine";
-import { checkPermit, didFromCounterParty } from "@/lib/permit-gate";
+import { checkPermit } from "@/lib/permit-gate";
 import { isPlainId } from "@/lib/edc/path-id";
+import {
+  EXCHANGE_ROLES,
+  organisationActingAs,
+  refuseForeignContext,
+} from "@/lib/edc/own-context";
 import {
   candidateFromAgreement,
   judgeAgreement,
@@ -48,36 +51,15 @@ function message(err: unknown): string {
 
 /**
  * The participant the agreement serves, whose data permit counts: the same
- * one POST /api/transfers checks. A data user acts for itself; otherwise a
- * connector agreement serves the participant context that holds it, and a
- * demo record the signed-in caller.
+ * one POST /api/transfers checks, the organisation the session acts for in
+ * the consumer context (lib/edc/own-context.ts), whichever source the
+ * agreement came from.
  */
-async function consumerFor(
+function consumerFor(
   session: AuthSession,
   participantId: string,
-  source: ReuseCandidate["source"],
 ): Promise<string | null> {
-  const roles = session.roles ?? [];
-  const user = session.user;
-  const callerDid = user
-    ? userToParticipantId(user.email ?? user.name ?? user.id, roles)
-    : null;
-  if (roles.includes("DATA_USER") && callerDid) return callerDid;
-  if (source === "controlplane") {
-    try {
-      const identity = await identityOfContext(participantId);
-      if (identity) {
-        const slug = decodeURIComponent(identity).split(":").pop() ?? "";
-        const did = didFromCounterParty(slug) ?? didFromCounterParty(identity);
-        if (did) return did;
-      }
-    } catch {
-      // The connector did not answer; the caller's own DID is all there is.
-    }
-  }
-  return callerDid && !callerDid.startsWith("did:web:unknown:")
-    ? callerDid
-    : null;
+  return organisationActingAs(session, participantId);
 }
 
 async function permitFor(
@@ -215,7 +197,7 @@ async function finalizedNegotiation(
  * page negotiates as before. The permit gate still runs on the transfer.
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const q = req.nextUrl.searchParams;
@@ -238,6 +220,9 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   if (offerTerms !== null && !FINGERPRINT.test(offerTerms)) {
     return bad("offerTerms must be the 16 hex digits termsFingerprint() gives");
   }
+  // The session's own context, or any for an operator (ADR-129).
+  const foreign = await refuseForeignContext(auth.session, participantId);
+  if (foreign) return foreign;
 
   let upstreamError: string | undefined;
   let candidates: ReuseCandidate[] = [];
@@ -255,19 +240,18 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   );
 
   const now = Date.now();
-  const permits = new Map<string, Promise<PermitAnswer>>();
-  const permitOf = async (c: ReuseCandidate) => {
-    const consumer = await consumerFor(auth.session, participantId, c.source);
-    const key = consumer ?? "";
-    if (!permits.has(key)) permits.set(key, permitFor(consumer, assetId));
-    return permits.get(key) as Promise<PermitAnswer>;
-  };
+  // One consumer for every candidate: the organisation the session acts for.
+  let consumerPermit: Promise<PermitAnswer> | undefined;
+  const permitOf = () =>
+    (consumerPermit ??= consumerFor(auth.session, participantId).then(
+      (consumer) => permitFor(consumer, assetId),
+    ));
 
   let reusable: ReusableAgreement | null = null;
   let declined: DeclinedAgreement | null = null;
   let lookups = 0;
   for (const c of candidates) {
-    const permit = await permitOf(c);
+    const permit = await permitOf();
     const verdict = judgeAgreement(c, { now, offerTerms, permit });
     if (!verdict.ok) {
       declined ??= toDeclined(c, verdict);

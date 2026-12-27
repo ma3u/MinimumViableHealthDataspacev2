@@ -91,7 +91,9 @@ test.describe("Using an agreement again (#1451)", () => {
   });
 
   test("J1121 — the look-up refuses a bad request and answers a good one", async () => {
-    const api = await signedInRequest();
+    // The operator, who may act as any context (ADR-129): a forged test
+    // login acts for no organisation, so the good request would be refused.
+    const api = await signedInRequest(undefined, "edcadmin");
     test.skip(!api, NO_FORGED_SESSION);
     const missing = await api!.get(
       "/api/agreements/reusable?participantId=pharmaco&assetId=fhir-patient-search",

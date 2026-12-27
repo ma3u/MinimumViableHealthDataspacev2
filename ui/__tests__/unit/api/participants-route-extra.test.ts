@@ -137,7 +137,8 @@ describe("/api/participants – extra coverage", () => {
 
     const data = await (await GET()).json();
 
-    expect(data).toEqual([{ "@id": "mock-ctx" }]);
+    // Marked for the session (ADR-129); the setup's session is an operator.
+    expect(data).toEqual([{ "@id": "mock-ctx", mayActAs: true }]);
   });
 
   // ── The context's own properties (ADR-078) ────────────────────────────

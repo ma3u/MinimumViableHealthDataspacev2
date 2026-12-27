@@ -13,6 +13,7 @@ import { DSP_PROTOCOL } from "@/lib/dsp-protocol";
 import { edcClient, EDC_CONTEXT, newestFirstQuery } from "@/lib/edc";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
 import {
   auditCallbackAddresses,
   auditUnavailableResponse,
@@ -155,7 +156,7 @@ async function requestCatalog(
  */
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const participantId = req.nextUrl.searchParams.get("participantId");
@@ -169,6 +170,9 @@ export async function GET(req: NextRequest) {
   // The id goes into a management path the hub's service token opens.
   const refused = refuseNonPlainIds({ participantId });
   if (refused) return refused;
+  // The session's own context, or any for an operator (ADR-129).
+  const foreign = await refuseForeignContext(auth.session, participantId);
+  if (foreign) return foreign;
 
   // Catalog pre-fetch mode: ?catalog=true&providerDid=<did>
   const catalog = req.nextUrl.searchParams.get("catalog");
@@ -264,7 +268,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   try {
@@ -288,6 +292,8 @@ export async function POST(req: NextRequest) {
     }
     const refused = refuseNonPlainIds({ participantId });
     if (refused) return refused;
+    const foreign = await refuseForeignContext(auth.session, participantId);
+    if (foreign) return foreign;
 
     if (!offerId && !policyId) {
       return NextResponse.json(
