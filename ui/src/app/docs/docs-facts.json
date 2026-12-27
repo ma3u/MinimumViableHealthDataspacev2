@@ -1687,7 +1687,7 @@
       "id": "ADR-130",
       "file": "ADR-130-a-dataspace-offer-is-held-to-the-permit-for-its-own-dataset.md",
       "title": "A dataspace offer is held to the permit for its own dataset",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1788,7 +1788,7 @@
     "/docs/developer/api": "2026-12-26",
     "/docs/developer/reference": "2026-12-26",
     "/docs/developer/[slug]": "2026-12-26",
-    "/docs/architecture": "2026-12-26",
+    "/docs/architecture": "2026-12-27",
     "/docs/security": "2026-12-26",
     "/docs/security/[slug]": "2026-12-26",
     "/docs/klarbefund": "2026-12-26",

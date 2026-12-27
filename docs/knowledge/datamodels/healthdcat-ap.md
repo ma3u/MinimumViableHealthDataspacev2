@@ -24,7 +24,7 @@ that release the dataset in `assetIds`
 The permit gate holds a transfer of such an asset to a data permit for that
 dataset and refuses an asset no dataset lists
 ([ADR-130](../../ADRs/ADR-130-a-dataspace-offer-is-held-to-the-permit-for-its-own-dataset.md),
-proposed 2026-12-26). `assetIds` is not part of the HealthDCAT-AP export.
+accepted 2026-12-26). `assetIds` is not part of the HealthDCAT-AP export.
 
 Profile and namespace: HealthDCAT-AP **Release 9**, the release Implementing
 Regulation (EU) 2026/2098 points to, prefix `healthdcatap` =

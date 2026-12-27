@@ -2,7 +2,7 @@
 
 Date: 2026-12-26
 
-**Status:** Proposed (2026-12-26)
+**Status:** Accepted (2026-12-26, by the maintainer); proposed 2026-12-26
 **Tracks:** [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386)
 **Relates to:** [ADR-128](ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md) (the openEHR offer), [ADR-077](ADR-077-a-minimal-set-of-standard-data-sharing-policies.md) (standard policies), [ADR-095](ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md) (push), [ADR-117](ADR-117-healthdcat-ap-release-9-and-its-official-namespace.md) (the catalogue), [ADR-121](ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md) (the permit chooses)
 
