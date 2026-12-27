@@ -6,7 +6,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""The Art. 7 Patient Summary for a record kept in an openEHR CDR (#1386 A5, #718).
+"""The Art. 7 documents for a record kept in an openEHR CDR (#1386 A5, #718).
 
 A person may have their record in the European exchange format (EHDS Art. 7).
 The design note of A5 has the hub answer from the graph, not by passing
@@ -16,12 +16,15 @@ answer end to end, for records that came only from the CDR:
 1. A throwaway Neo4j gets the CDR's people (with the fictional names, sexes
    and birth dates the hub's own samples use) and nothing else of theirs.
 2. Path 1 imports every composition through openFHIR into L3.
-3. The hub's own Patient Summary builder, the one GET
-   /api/patient/documents/patient-summary uses, writes each person's document
-   (ui/scripts/export-patient-summaries.ts).
-4. Every record path 1 imported must be in the document, and the document
+3. The hub's own builders, the ones GET /api/patient/documents/
+   patient-summary and lab-report use, write each person's Patient Summary
+   and laboratory reports (ui/scripts/export-patient-documents.ts).
+4. Every record path 1 imported must be in a document, and each document
    and its entries are validated against the EEHRxF profiles with the HL7 FHIR
    Validator, as scripts/eehrxf/validate.py does.
+5. Each laboratory report is compared with the hub's document the CDR's
+   composition was made from: the values must be the same, and what the way
+   through openEHR and back lost is listed.
 
     python3 scripts/openehr/export.py check
 
@@ -50,6 +53,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "scripts" / "eehrxf"))
 
 import path1  # noqa: E402
+import roundtrip  # noqa: E402
 import validate  # noqa: E402
 
 REPORT = HERE / "report"
@@ -58,6 +62,10 @@ SAMPLES = ROOT / "scripts" / "eehrxf" / "samples" / "documents" / "graph-rows.js
 SUMMARY_TEMPLATE = "EPS Patient Summary"
 # What the builder puts in a Patient Summary, by graph label (load.ts).
 SECTION_LABELS = ["Condition", "MedicationRequest", "MedicationStatement", "Immunization", "Procedure", "AllergyIntolerance"]
+# What the laboratory reports carry (load.ts, loadLabReports).
+LAB_LABELS = ["Observation"]
+LAB_TEMPLATE = "KDS_Laborbericht"
+LAB_PROFILE = "bundle-lab-report-eu"
 
 
 # ── pure helpers (unit-tested) ─────────────────────────────────────────────
@@ -95,6 +103,56 @@ def left_out(results: list[dict]) -> dict[str, list[str]]:
     return {k: v for k, v in sorted(out.items()) if v}
 
 
+def lab_values(document: dict) -> dict[str, dict]:
+    """A laboratory report's results by LOINC code: value, unit, day, status."""
+    out: dict[str, dict] = {}
+    for entry in document["entry"]:
+        r = entry["resource"]
+        if r["resourceType"] == "Observation":
+            quantity = r.get("valueQuantity") or {}
+            out[r["code"]["coding"][0]["code"]] = {
+                "value": quantity.get("value"),
+                "unit": quantity.get("unit"),
+                "date": (r.get("effectiveDateTime") or "")[:10],
+                "status": r.get("status"),
+            }
+    return out
+
+
+def lab_features(document: dict) -> dict:
+    """What else a laboratory report says: its laboratory, and how many of its
+    results have a reference range or the page and line they were read from."""
+    resources = [e["resource"] for e in document["entry"]]
+    results = [r for r in resources if r["resourceType"] == "Observation"]
+    report = next((r for r in resources if r["resourceType"] == "DiagnosticReport"), {})
+    return {
+        "laboratory": ((report.get("performer") or [{}])[0]).get("display"),
+        "referenceRanges": sum(1 for r in results if r.get("referenceRange")),
+        "paperSources": sum(1 for r in results if r.get("extension")),
+    }
+
+
+def lab_comparison(original: dict, exported: list[dict]) -> dict:
+    """The hub's laboratory report beside what came back from the CDR."""
+    before = lab_values(original)
+    after = {code: value for document in exported for code, value in lab_values(document).items()}
+    had = lab_features(original)
+    has = [lab_features(document) for document in exported]
+    lost = []
+    if had["laboratory"] and had["laboratory"] not in [f["laboratory"] for f in has]:
+        lost.append("the laboratory's name")
+    for key, name in (("referenceRanges", "reference ranges"), ("paperSources", "sources on the paper")):
+        gone = had[key] - sum(f[key] for f in has)
+        if gone > 0:
+            lost.append(f"{gone} {name}")
+    return {
+        "documents": len(exported),
+        "results": len(before),
+        "different": sorted(c for c in before.keys() | after.keys() if before.get(c) != after.get(c)),
+        "lost": lost,
+    }
+
+
 def tally(index: dict, outcomes: dict) -> dict[str, dict]:
     """{profileId: {tested, passed, errors: {message: count}}}."""
     out: dict[str, dict] = {}
@@ -113,6 +171,11 @@ def verdicts(report: dict) -> list[dict]:
     gaps = {p: m for p, m in report["missing"].items() if m}
     failing = {p: r for p, r in report["profiles"].items() if r["passed"] < r["tested"]}
     eps = report["profiles"].get("bundle-eps-eu", {"tested": 0})
+    lab = report["profiles"].get(LAB_PROFILE, {"tested": 0})
+    reports = report["labReports"]
+    lab_gaps = {p: m for p, m in report["labMissing"].items() if m}
+    values = sum(r["results"] for r in reports.values())
+    different = {p: r["different"] for p, r in reports.items() if r["different"]}
     checks = [
         (
             "Every record path 1 imported is in the person's Patient Summary",
@@ -126,6 +189,22 @@ def verdicts(report: dict) -> list[dict]:
             f"{eps['tested']} of {len(report['people'])} documents",
         ),
         (
+            "Every lab value path 1 imported is in a laboratory report",
+            bool(report["importedLabValues"]) and not lab_gaps,
+            "; ".join(f"{p}: {sum(len(v) for v in m.values())} missing" for p, m in lab_gaps.items())
+            or f"{report['importedLabValues']} values, all in a report",
+        ),
+        (
+            "Each laboratory report is one document, tested as an EU lab Bundle",
+            bool(reports) and lab["tested"] == len(reports) and all(r["documents"] == 1 for r in reports.values()),
+            f"{lab['tested']} tested, {len(reports)} reports in the CDR",
+        ),
+        (
+            "Value, unit, day and status are the ones the CDR was given",
+            bool(values) and not different,
+            "; ".join(f"{p}: {', '.join(codes)}" for p, codes in different.items()) or f"{values} of {values} results",
+        ),
+        (
             "Every document and entry passes its EEHRxF profile",
             not failing,
             "; ".join(f"{p} {r['passed']}/{r['tested']}" for p, r in failing.items())
@@ -137,11 +216,13 @@ def verdicts(report: dict) -> list[dict]:
 
 def markdown(report: dict) -> str:
     lines = [
-        "# Art. 7 Patient Summary from an openEHR CDR",
+        "# Art. 7 documents from an openEHR CDR",
         "",
         "Written by `scripts/openehr/export.py check` (#1386 A5, #718, EHDS Art. 7).",
         "The graph held only the CDR's people and what path 1 imported from it; the",
-        "documents are the hub's own builder's ([`export/`](export/)).",
+        "documents are the hub's own builders' ([`export/`](export/)).",
+        "",
+        "## Patient Summary",
         "",
         "| Person | Records imported | In the document | Left out before the graph |",
         "| ------ | ---------------- | --------------- | ------------------------- |",
@@ -152,6 +233,17 @@ def markdown(report: dict) -> str:
         detail = ", ".join(f"{n} {label}" for label, n in counts.items() if n)
         kept_out = "; ".join(report.get("leftOut", {}).get(person, [])) or "nothing"
         lines.append(f"| `{person}` | {total} ({detail or 'none'}) | {total - absent} | {kept_out} |")
+    lines += [
+        "",
+        "## Laboratory reports",
+        "",
+        "| Person | Results | Same value, unit, day and status | Lost on the way through the CDR |",
+        "| ------ | ------- | -------------------------------- | ------------------------------- |",
+    ]
+    for person, r in report["labReports"].items():
+        same = r["results"] - len(r["different"])
+        lines.append(f"| `{person}` | {r['results']} | {same} | {', '.join(r['lost']) or 'nothing'} |")
+    lines += ["", "## Validation"]
     lines += ["", "| Profile | Passed |", "| ------- | ------ |"]
     for profile_id, r in report["profiles"].items():
         lines.append(f"| `{profile_id}` | {r['passed']}/{r['tested']} |")
@@ -170,9 +262,9 @@ def markdown(report: dict) -> str:
 # ── the run ───────────────────────────────────────────────────────────────
 
 
-def imported_ids(container: str, person: str) -> dict[str, list[str]]:
+def imported_ids(container: str, person: str, labels: list[str]) -> dict[str, list[str]]:
     out = {}
-    for label in SECTION_LABELS:
+    for label in labels:
         rows = path1.cypher_shell(
             container,
             f"MATCH (:Patient {{id: '{person}'}})--(n:{label}) WHERE n.sourceSystem = 'openEHR' "
@@ -186,19 +278,34 @@ def export_documents(uri: str, people: list[str]) -> None:
     shutil.rmtree(DOCUMENTS, ignore_errors=True)
     env = {**os.environ, "NEO4J_URI": uri, "NEO4J_USER": "neo4j", "NEO4J_PASSWORD": "unused"}
     subprocess.run(
-        ["npx", "--yes", "tsx", "scripts/export-patient-summaries.ts", str(DOCUMENTS), *people],
+        ["npx", "--yes", "tsx", "scripts/export-patient-documents.ts", str(DOCUMENTS), *people],
         cwd=ROOT / "ui",
         env=env,
         check=True,
     )
 
 
+def lab_documents(person: str) -> list[Path]:
+    """The person's laboratory reports among the exported documents."""
+    return sorted(DOCUMENTS.glob(f"{person}.lab-*.json"))
+
+
+def lab_originals() -> dict[str, dict]:
+    """The hub's laboratory report behind each person's KDS composition."""
+    out: dict[str, dict] = {}
+    for path in roundtrip.documents():
+        bundle = json.loads(path.read_text())
+        if (roundtrip.template_for(bundle) or ("",))[0] == LAB_TEMPLATE:
+            out[roundtrip.subject_id(bundle)] = bundle
+    return out
+
+
 def validated(people: list[str]) -> dict[str, dict]:
     cfg = validate.load_config()
     resources = []
     for person in people:
-        bundle = json.loads((DOCUMENTS / f"{person}.json").read_text())
-        resources += validate.with_entries(f"{person}.json", bundle)
+        for path in [DOCUMENTS / f"{person}.json", *lab_documents(person)]:
+            resources += validate.with_entries(path.name, json.loads(path.read_text()))
     sources = {"export": {"resources": resources}}
     jar = validate.ensure_validator(cfg)
     work = Path(tempfile.mkdtemp(prefix="openehr-export-"))
@@ -231,14 +338,20 @@ def check(container: str) -> dict:
     finally:
         driver.close()
     results = path1.load(uri, "neo4j", "unused")
-    imported = {person: imported_ids(container, person) for person in people}
+    imported = {person: imported_ids(container, person, SECTION_LABELS) for person in people}
+    lab_imported = {person: imported_ids(container, person, LAB_LABELS) for person in people}
     export_documents(uri, people)
     documents = {p: json.loads((DOCUMENTS / f"{p}.json").read_text()) for p in people}
+    labs = {p: [json.loads(path.read_text()) for path in lab_documents(p)] for p in people}
+    originals = lab_originals()
     report = {
         "people": {p: {label: len(ids) for label, ids in imported[p].items()} for p in people},
         "importedRecords": sum(len(ids) for p in people for ids in imported[p].values()),
         "missing": {p: missing(imported[p], documents[p]) for p in people},
         "leftOut": left_out(results),
+        "importedLabValues": sum(len(ids) for p in people for ids in lab_imported[p].values()),
+        "labMissing": {p: missing(lab_imported[p], {"entry": labs[p]}) for p in people if any(lab_imported[p].values())},
+        "labReports": {p: lab_comparison(originals[p], labs[p]) for p in sorted(originals)},
         "profiles": validated(people),
     }
     report["verdicts"] = verdicts(report)

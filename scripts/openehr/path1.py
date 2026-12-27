@@ -172,6 +172,34 @@ def report_times(fhir: dict) -> dict[str, str]:
     return times
 
 
+LABORATORY = "laboratory"
+# The category codes by which a report says it is a laboratory report: HL7
+# v2-0074 LAB, LOINC "Laboratory studies (set)", FHIR's own.
+LABORATORY_CODES = {"LAB", "26436-6", LABORATORY}
+LABORATORY_CATEGORY = {
+    "coding": [
+        {
+            "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+            "code": LABORATORY,
+            "display": "Laboratory",
+        }
+    ]
+}
+
+
+def laboratory_results(fhir: dict) -> set[str]:
+    """fullUrl of each result a laboratory report lists."""
+    found = set()
+    for entry in fhir.get("entry", []):
+        report = entry.get("resource") or {}
+        if report.get("resourceType") != "DiagnosticReport":
+            continue
+        codes = {c.get("code") for category in report.get("category") or [] for c in category.get("coding") or []}
+        if codes & LABORATORY_CODES:
+            found |= {r["reference"] for r in report.get("result", []) if r.get("reference")}
+    return found
+
+
 def keyed_bundle(fhir: dict, patient_key: str, uid: str) -> tuple[dict, Counter, int]:
     """The FHIR openFHIR returned, as a bundle the loader reads.
 
@@ -180,6 +208,8 @@ def keyed_bundle(fhir: dict, patient_key: str, uid: str) -> tuple[dict, Counter,
     records to it. A result without an effective time of its own takes its
     report's: openFHIR 3.0.8 puts a lab composition's time on the
     DiagnosticReport only (A2), and without it no lab value could be matched.
+    The same goes for the category: without `laboratory` on the value, the
+    hub's Art. 7 laboratory report leaves it out (export.py).
     Returns the bundle, the resource types the loader does not load and how
     many results took their report's time.
     """
@@ -187,6 +217,7 @@ def keyed_bundle(fhir: dict, patient_key: str, uid: str) -> tuple[dict, Counter,
     positions: Counter = Counter()
     skipped: Counter = Counter()
     times = report_times(fhir)
+    laboratory = laboratory_results(fhir)
     dated = 0
     for entry in fhir.get("entry", []):
         resource = dict(entry.get("resource") or {})
@@ -199,6 +230,8 @@ def keyed_bundle(fhir: dict, patient_key: str, uid: str) -> tuple[dict, Counter,
         if rtype == "Observation" and not resource.get("effectiveDateTime") and entry.get("fullUrl") in times:
             resource["effectiveDateTime"] = times[entry["fullUrl"]]
             dated += 1
+        if rtype == "Observation" and not resource.get("category") and entry.get("fullUrl") in laboratory:
+            resource["category"] = [LABORATORY_CATEGORY]
         resource["id"] = record_key(uid, rtype, positions[rtype])
         positions[rtype] += 1
         entries.append({"resource": resource})

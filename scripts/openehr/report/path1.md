@@ -23,10 +23,10 @@ into L4. Three runs on a throwaway Neo4j:
 
 | Table | openEHR alone | FHIR direct | both | added by openEHR | opted out (alone) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| OMOPPerson | 6 | 6 | 6 | 0 | 1 |
+| OMOPPerson | 5 | 5 | 5 | 0 | 1 |
 | OMOPVisitOccurrence | 0 | 0 | 0 | 0 | 0 |
 | OMOPConditionOccurrence | 16 | 21 | 21 | 0 | 1 |
-| OMOPMeasurement | 12 | 12 | 12 | 0 | 0 |
+| OMOPMeasurement | 10 | 10 | 10 | 0 | 0 |
 | OMOPDrugExposure | 0 | 12 | 12 | 0 | 0 |
 | OMOPProcedureOccurrence | 1 | 1 | 1 | 0 | 1 |
 

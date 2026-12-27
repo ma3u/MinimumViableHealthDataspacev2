@@ -145,7 +145,7 @@
           "all": 12,
           "openEHR": 12,
           "optedOut": 0,
-          "mapped": 12
+          "mapped": 10
         },
         "MedicationRequest": {
           "all": 0,
@@ -168,7 +168,7 @@
       },
       "L4": {
         "OMOPPerson": {
-          "all": 6,
+          "all": 5,
           "fromOpenEHR": 0,
           "optedOut": 1
         },
@@ -183,8 +183,8 @@
           "optedOut": 1
         },
         "OMOPMeasurement": {
-          "all": 12,
-          "fromOpenEHR": 12,
+          "all": 10,
+          "fromOpenEHR": 10,
           "optedOut": 0
         },
         "OMOPDrugExposure": {
@@ -228,7 +228,7 @@
           "all": 12,
           "openEHR": 0,
           "optedOut": 0,
-          "mapped": 12
+          "mapped": 10
         },
         "MedicationRequest": {
           "all": 12,
@@ -251,7 +251,7 @@
       },
       "L4": {
         "OMOPPerson": {
-          "all": 6,
+          "all": 5,
           "fromOpenEHR": 0,
           "optedOut": 0
         },
@@ -266,7 +266,7 @@
           "optedOut": 0
         },
         "OMOPMeasurement": {
-          "all": 12,
+          "all": 10,
           "fromOpenEHR": 0,
           "optedOut": 0
         },
@@ -443,7 +443,7 @@
           "all": 12,
           "openEHR": 0,
           "optedOut": 0,
-          "mapped": 12
+          "mapped": 10
         },
         "MedicationRequest": {
           "all": 12,
@@ -466,7 +466,7 @@
       },
       "L4": {
         "OMOPPerson": {
-          "all": 6,
+          "all": 5,
           "fromOpenEHR": 0,
           "optedOut": 0
         },
@@ -481,7 +481,7 @@
           "optedOut": 0
         },
         "OMOPMeasurement": {
-          "all": 12,
+          "all": 10,
           "fromOpenEHR": 0,
           "optedOut": 0
         },
@@ -524,7 +524,7 @@
           "all": 12,
           "openEHR": 0,
           "optedOut": 0,
-          "mapped": 12
+          "mapped": 10
         },
         "MedicationRequest": {
           "all": 12,
@@ -547,7 +547,7 @@
       },
       "L4": {
         "OMOPPerson": {
-          "all": 6,
+          "all": 5,
           "fromOpenEHR": 0,
           "optedOut": 0
         },
@@ -562,7 +562,7 @@
           "optedOut": 0
         },
         "OMOPMeasurement": {
-          "all": 12,
+          "all": 10,
           "fromOpenEHR": 0,
           "optedOut": 0
         },

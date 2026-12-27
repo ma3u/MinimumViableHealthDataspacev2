@@ -69,7 +69,7 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:3bf6c010-a76b-8838-a76b-ab0fd5158642"
+                "reference": "urn:uuid:d59cc036-b7c9-8090-8d9a-9effe058204d"
               }
             ]
           },
@@ -165,7 +165,7 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:729d6338-b9e1-8ad1-84bc-0933e65d2962"
+                "reference": "urn:uuid:91554b69-dd1a-8a1d-8f49-ece0693ea30e"
               }
             ]
           },
@@ -236,10 +236,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:3bf6c010-a76b-8838-a76b-ab0fd5158642",
+      "fullUrl": "urn:uuid:d59cc036-b7c9-8090-8d9a-9effe058204d",
       "resource": {
         "resourceType": "Condition",
-        "id": "3bf6c010-a76b-8838-a76b-ab0fd5158642",
+        "id": "d59cc036-b7c9-8090-8d9a-9effe058204d",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -248,7 +248,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-5c25330b-7c06-56df-a5cf-bc7d87f7c935"
+            "value": "openehr-4a618584-befd-5fce-990e-3848d1e8b9ea"
           }
         ],
         "clinicalStatus": {
@@ -295,10 +295,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:729d6338-b9e1-8ad1-84bc-0933e65d2962",
+      "fullUrl": "urn:uuid:91554b69-dd1a-8a1d-8f49-ece0693ea30e",
       "resource": {
         "resourceType": "Procedure",
-        "id": "729d6338-b9e1-8ad1-84bc-0933e65d2962",
+        "id": "91554b69-dd1a-8a1d-8f49-ece0693ea30e",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/procedure-eu-eps"
@@ -307,7 +307,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-4d870912-cd71-5eee-82fd-696b6597d755"
+            "value": "openehr-315a24c6-a052-5555-a687-491b9d39ed25"
           }
         ],
         "status": "completed",
