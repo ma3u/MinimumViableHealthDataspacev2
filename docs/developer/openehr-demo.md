@@ -173,7 +173,9 @@ hub's other sources, not these.
 **What the hub builds from the same records does pass.** Once they are in the graph,
 the hub's own Patient Summary (EHDS Art. 7) is valid in
 [6 of 6 documents](../../scripts/openehr/report/export.md). Four of the six hold openEHR
-records; for the other two people nothing was imported, and the report says why.
+records; for the other two people nothing was imported, and the report says why. All
+three laboratory reports are valid too, with every value unchanged. What the CDR does not
+give back is the laboratory's name and the reference ranges.
 
 ## What we measured
 
@@ -190,8 +192,8 @@ records; for the other two people nothing was imported, and the report says why.
 
 - One composition, P2's Patient Summary, is refused on purpose: openFHIR 3.0.8 repeats
   one diagnosis and drops another when a list is longer than ten
-  ([openFHIR#198](https://github.com/openFHIR/openfhir/issues/198)). So P2's diagnoses
-  show no openEHR source.
+  ([openFHIR#198](https://github.com/openFHIR/openfhir/issues/198), fixed on 2026-12-24 but
+  not released yet). So P2's diagnoses show no openEHR source.
 - Allergies are not loaded yet.
 - To log the hub's reads (Art. 9), add `--audit-proxy http://localhost:9090` to step 3.
   The patient's pages do not show that log yet.

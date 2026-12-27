@@ -131,10 +131,10 @@ python3 scripts/openehr/access_log.py copy --proxy http://localhost:9090
 python3 scripts/openehr/path1.py load --audit-proxy http://localhost:9090
 ```
 
-The Art. 7 Patient Summary check (#1386 A5) imports into the same throwaway
-Neo4j, has the hub's own builder write each person's document into
+The Art. 7 check (#1386 A5) imports into the same throwaway Neo4j, has the
+hub's own builders write each person's Patient Summary and laboratory reports into
 [`scripts/openehr/report/export/`](../../scripts/openehr/report/export) and
-validates it (Java 21, `ui/node_modules`), with the result in
+validates them (Java 21, `ui/node_modules`), with the result in
 [`export.md`](../../scripts/openehr/report/export.md):
 
 ```bash
@@ -442,6 +442,21 @@ What the document cannot carry is what never reached the graph: P2's
 composition (refused, openFHIR repeats a code), the sandbox allergy (the
 loader writes no `AllergyIntolerance`), and any medication (openFHIR's EPS
 output has none).
+
+**So does the laboratory report.** The first run wrote none: openFHIR
+puts the laboratory category on the DiagnosticReport only, path 1 stored the
+12 values with an empty one, and the hub's builder leaves such a value out.
+Path 1 now gives a value its report's category, as it already did with the
+time. Then all three reports pass `bundle-lab-report-eu`, all 12 values
+`observation-results-lab-eu`, and value, unit, day and status are the ones
+the CDR was given. Lost on the way through the CDR: the laboratory's name, every
+reference range, and the page and line of the two values read from paper.
+
+**openFHIR has fixed P2's refused composition, but not released it.** The fix
+for [openFHIR#198](https://github.com/openFHIR/openfhir/issues/198) came a
+day after 3.0.9. Its `build` image of 2026-12-25
+(`sha256:b4b5fc2b21e8…`) returns all 12 of P2's diagnoses, and writes the
+missing `fullUrl` too. The overlay stays on 3.0.8 until a release has both.
 
 What follows for the graph: `MAPS_TO` stays `validated: false` for both
 templates, now because the validation ran and failed (see
@@ -872,7 +887,9 @@ Pushed into an empty SPE workspace on 2026-12-27, over `HttpData-PUSH`,
 ## Not yet
 
 - AllergyIntolerance and DiagnosticReport through path 1: the loader writes
-  neither (A3 finding 6).
+  neither (A3 finding 6). A lab report is still exported: the hub groups
+  values by patient, day and laboratory.
+- openFHIR's next release (after 3.0.9): it brings P2's Patient Summary in.
 - The rest of A5: testing the `EHR_ACCESS` directive model in FerroEHR against the Art. 8 restriction
   flow (#1120), which waits on the licence question to its author. The EU
   Health Data API design note is in
@@ -883,6 +900,7 @@ Pushed into an empty SPE workspace on 2026-12-27, over `HttpData-PUSH`,
   it stays on the comparison graph until a later ADR says which path the
   hub's L4 keeps for an openEHR holder.
 - The openEHR stack on Azure (A9); its records can reach the hub as a seed
-  (ADR-127). CI runs the round trip and the conformance suite only
+  (ADR-127). CI runs the round trip, the conformance suite, path 1 and the
+  Art. 7 export
   ([`openehr-roundtrip.yml`](../../.github/workflows/openehr-roundtrip.yml));
-  paths 1 and 2, Eos and the SPE check still run on a laptop.
+  path 2, Eos and the SPE check still run on a laptop.

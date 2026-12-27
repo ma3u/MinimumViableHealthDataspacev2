@@ -1,0 +1,429 @@
+{
+  "resourceType": "Bundle",
+  "meta": {
+    "profile": [
+      "http://hl7.eu/fhir/laboratory/StructureDefinition/Bundle-eu-lab"
+    ]
+  },
+  "identifier": {
+    "system": "urn:ietf:rfc:3986",
+    "value": "urn:uuid:d410102a-ee73-8a4a-89d3-e1b74132cfec"
+  },
+  "type": "document",
+  "timestamp": "2026-11-20T09:00:00Z",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:064b45a5-abb1-83a4-ae4b-cf33195a8308",
+      "resource": {
+        "resourceType": "Composition",
+        "id": "064b45a5-abb1-83a4-ae4b-cf33195a8308",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/laboratory/StructureDefinition/Composition-eu-lab"
+          ]
+        },
+        "identifier": {
+          "system": "https://ehds.mabu.red/fhir/sid/lab-report",
+          "value": "lab-sandbox-demo-2026-06-02-unknown"
+        },
+        "status": "preliminary",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11502-2",
+              "display": "Laboratory report"
+            }
+          ],
+          "text": "Laboratory report"
+        },
+        "subject": {
+          "reference": "urn:uuid:69335fc8-b0e2-84b6-85ea-c16bd1eba43e"
+        },
+        "date": "2026-11-20T09:00:00Z",
+        "author": [
+          {
+            "reference": "urn:uuid:b126eaee-041a-87a4-808c-0573a0f608e3",
+            "display": "Laboratory not named on the report"
+          }
+        ],
+        "title": "Laboratory report 2026-06-02",
+        "custodian": {
+          "reference": "urn:uuid:b2f16b42-57f0-8093-95aa-c40f108d09f6",
+          "display": "EHDS Integration Hub (demo)"
+        },
+        "section": [
+          {
+            "title": "Laboratory examinations",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Cholesterin gesamt: 212 mg/dL</li><li>HbA1c: 5.6 %</li></ul></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:9e4b1fbd-76bb-8390-97cd-ce489382fcf4"
+              },
+              {
+                "reference": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f"
+              },
+              {
+                "reference": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:69335fc8-b0e2-84b6-85ea-c16bd1eba43e",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "69335fc8-b0e2-84b6-85ea-c16bd1eba43e",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/patient-record",
+            "value": "sandbox-demo"
+          }
+        ],
+        "name": [
+          {
+            "text": "Klarbefund sandbox (fictional)"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1984-05-17"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:9e4b1fbd-76bb-8390-97cd-ce489382fcf4",
+      "resource": {
+        "resourceType": "DiagnosticReport",
+        "id": "9e4b1fbd-76bb-8390-97cd-ce489382fcf4",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/laboratory/StructureDefinition/DiagnosticReport-eu-lab"
+          ]
+        },
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-DiagnosticReport.composition",
+            "valueReference": {
+              "reference": "urn:uuid:064b45a5-abb1-83a4-ae4b-cf33195a8308"
+            }
+          }
+        ],
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/lab-report",
+            "value": "lab-sandbox-demo-2026-06-02-unknown",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "FILL",
+                  "display": "Filler Identifier"
+                }
+              ]
+            },
+            "assigner": {
+              "display": "EHDS Integration Hub (demo)"
+            }
+          }
+        ],
+        "basedOn": [
+          {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "unknown"
+              }
+            ]
+          }
+        ],
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                "code": "LAB",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11502-2",
+              "display": "Laboratory report"
+            }
+          ],
+          "text": "Laboratory report 2026-06-02"
+        },
+        "subject": {
+          "reference": "urn:uuid:69335fc8-b0e2-84b6-85ea-c16bd1eba43e"
+        },
+        "effectiveDateTime": "2026-06-02",
+        "issued": "2026-11-20T09:00:00Z",
+        "performer": [
+          {
+            "reference": "urn:uuid:b126eaee-041a-87a4-808c-0573a0f608e3",
+            "display": "Laboratory not named on the report"
+          }
+        ],
+        "result": [
+          {
+            "reference": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f"
+          },
+          {
+            "reference": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d"
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "c391f6a5-5ee7-84a4-be5c-2132d14f901f",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-0737411f-e450-52d8-a433-c5d170c8d01e",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "assigner": {
+              "display": "EHDS Integration Hub (demo)"
+            }
+          }
+        ],
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2093-3",
+              "display": "Cholesterin gesamt"
+            }
+          ],
+          "text": "Cholesterin gesamt"
+        },
+        "subject": {
+          "reference": "urn:uuid:69335fc8-b0e2-84b6-85ea-c16bd1eba43e"
+        },
+        "effectiveDateTime": "2026-06-02",
+        "issued": "2026-11-20T09:00:00Z",
+        "performer": [
+          {
+            "reference": "urn:uuid:b126eaee-041a-87a4-808c-0573a0f608e3",
+            "display": "Laboratory not named on the report"
+          }
+        ],
+        "valueQuantity": {
+          "value": 212,
+          "unit": "mg/dL",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/dL"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "ee258de2-e845-865e-a8e8-a483ff49686d",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-48209393-c2d4-5e4a-81ca-35544e056009",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "assigner": {
+              "display": "EHDS Integration Hub (demo)"
+            }
+          }
+        ],
+        "status": "preliminary",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "4548-4",
+              "display": "HbA1c"
+            }
+          ],
+          "text": "HbA1c"
+        },
+        "subject": {
+          "reference": "urn:uuid:69335fc8-b0e2-84b6-85ea-c16bd1eba43e"
+        },
+        "effectiveDateTime": "2026-06-02",
+        "issued": "2026-11-20T09:00:00Z",
+        "performer": [
+          {
+            "reference": "urn:uuid:b126eaee-041a-87a4-808c-0573a0f608e3",
+            "display": "Laboratory not named on the report"
+          }
+        ],
+        "valueQuantity": {
+          "value": 5.6,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org",
+          "code": "%"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b126eaee-041a-87a4-808c-0573a0f608e3",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "b126eaee-041a-87a4-808c-0573a0f608e3",
+        "name": "Laboratory not named on the report"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b2f16b42-57f0-8093-95aa-c40f108d09f6",
+      "resource": {
+        "resourceType": "Organization",
+        "id": "b2f16b42-57f0-8093-95aa-c40f108d09f6",
+        "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7c9672a5-dbb3-8aa3-8001-d0b11b478a82",
+      "resource": {
+        "resourceType": "Provenance",
+        "id": "7c9672a5-dbb3-8aa3-8001-d0b11b478a82",
+        "target": [
+          {
+            "reference": "urn:uuid:9e4b1fbd-76bb-8390-97cd-ce489382fcf4"
+          },
+          {
+            "reference": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f"
+          },
+          {
+            "reference": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d"
+          }
+        ],
+        "recorded": "2026-11-20T09:00:00Z",
+        "activity": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+              "code": "CREATE",
+              "display": "create"
+            }
+          ],
+          "text": "Values reported by the performing laboratory"
+        },
+        "agent": [
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                  "code": "author"
+                }
+              ]
+            },
+            "who": {
+              "reference": "urn:uuid:b126eaee-041a-87a4-808c-0573a0f608e3",
+              "display": "Laboratory not named on the report"
+            }
+          },
+          {
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                  "code": "assembler"
+                }
+              ]
+            },
+            "who": {
+              "reference": "urn:uuid:b2f16b42-57f0-8093-95aa-c40f108d09f6",
+              "display": "EHDS Integration Hub (demo)"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
