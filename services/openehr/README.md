@@ -859,7 +859,15 @@ Run on the local stack (EDC 1.0) on 2026-12-26:
 3. The first pull still carried the patients' ids inside the record ids
    (`cond-p1-38341003`). Record ids are pseudonyms now.
 
-A push into an SPE uses the same route and was not run.
+Pushed into an empty SPE workspace on 2026-12-27, over `HttpData-PUSH`,
+`HttpStream-PUSH` and `HttpFile-PUSH`:
+
+4. With a permit, every push COMPLETED: 3 patients and 18 records, each linked to
+   its patient. No name, birth date or patient id was found in the workspace.
+5. Without a permit, or with a revoked one, nothing arrived. But the transfer
+   stayed STARTED for good, because EDC leaves an errored data flow to the
+   operator ([gotcha](../../docs/gotchas.md)). The control plane now ends it
+   TERMINATED, and the reason names the missing permit.
 
 ## Not yet
 

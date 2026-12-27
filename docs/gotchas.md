@@ -3,6 +3,19 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-27: EDC does not end a transfer whose data plane reports an error
+
+A push without a data permit was refused, nothing reached the workspace, and
+the transfer still read STARTED on both sides. That is by design: the Data
+Plane Signaling specification leaves an `errored` flow to the operator, so EDC
+1.0.0 logs a warning, raises `transfer.process.dataflow.errored` and changes no
+state ([Connector#6198](https://github.com/eclipse-edc/Connector/pull/6198)).
+
+`ErroredDataFlowExtension` in `runtimes/edc/controlplane` listens for that event
+and terminates the transfer with the data plane's reason, as ADR-095 decided. It
+runs only in a control plane image built after this date; an older one keeps such
+transfers STARTED.
+
 ## 2026-12-26: a Cypher lock on the property you then read locks nothing
 
 Three decisions of the access body could be taken twice (#1074). The first fix
