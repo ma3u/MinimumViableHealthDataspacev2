@@ -127,10 +127,13 @@ public class ProxyClient {
 
     static final String SOURCE_PATH = "/dataspace/push-source";
 
+    /** What a dataset is read for: the holder's access record names the agreement as well as the parties. */
+    public record DatasetRead(String flowId, String agreementId, String datasetId, String consumer, String provider) {
+    }
+
     /** The dataset as the proxy serves it for this agreement's parties: its first page. */
-    public byte[] readDataset(String flowId, String datasetId, String consumer, String provider)
-            throws ProxyRefusal, IOException {
-        return readPage(null, flowId, datasetId, consumer, provider);
+    public byte[] readDataset(DatasetRead read) throws ProxyRefusal, IOException {
+        return readPage(null, read);
     }
 
     /**
@@ -138,20 +141,22 @@ public class ProxyClient {
      * link names. A long recording comes window by window, so it is never
      * whole in memory here or at the proxy.
      */
-    public byte[] readPage(String next, String flowId, String datasetId, String consumer, String provider)
-            throws ProxyRefusal, IOException {
+    public byte[] readPage(String next, DatasetRead read) throws ProxyRefusal, IOException {
         var claims = new HashMap<String, Object>();
         claims.put("scope", "dataset:read");
-        claims.put("flowId", flowId);
-        claims.put("datasetId", datasetId);
-        claims.put("aud", provider);
+        claims.put("flowId", read.flowId());
+        claims.put("datasetId", read.datasetId());
+        claims.put("aud", read.provider());
+        if (read.agreementId() != null) {
+            claims.put("agreementId", read.agreementId());
+        }
         var uri = proxyUrl.resolve(next == null ? SOURCE_PATH : next);
         // a link is followed only to where the token is valid, never to another host or route
         if (!proxyUrl.getAuthority().equals(uri.getAuthority()) || !uri.getPath().startsWith(SOURCE_PATH)) {
             throw new ProxyRefusal(502, "the dataset's next page points outside the proxy's push source");
         }
         try {
-            return send(source(uri, consumer, provider, claims).GET().build(), 200);
+            return send(source(uri, read.consumer(), read.provider(), claims).GET().build(), 200);
         } catch (ProxyRefusal refusal) {
             if (refusal.status() != 405) {
                 throw refusal;
@@ -159,7 +164,7 @@ public class ProxyClient {
             // some datasets are a query the proxy takes as a POST (a cohort
             // bundle, the OMOP statistics); the transfer names no parameters,
             // so the query is the dataset's default
-            return send(source(uri, consumer, provider, claims)
+            return send(source(uri, read.consumer(), read.provider(), claims)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString("{}"))
                     .build(), 200);
@@ -261,12 +266,20 @@ public class ProxyClient {
         return Math.max(1, Math.min(seconds, 60)) * 1000;
     }
 
-    /** The proxy's errors are {@code {error}}; anything else is named by its status. */
+    /**
+     * The proxy's errors are {@code {error}}, and a dataset's route answers as
+     * FHIR, with an OperationOutcome; anything else is named by its status.
+     */
     private String errorOf(byte[] body, int status) {
         try {
-            var error = json(body).get("error");
+            var answer = json(body);
+            var error = answer.get("error");
             if (error != null) {
                 return error.toString();
+            }
+            if (answer.get("issue") instanceof java.util.List<?> issues && !issues.isEmpty()
+                    && issues.get(0) instanceof Map<?, ?> issue && issue.get("diagnostics") != null) {
+                return issue.get("diagnostics").toString();
             }
         } catch (RuntimeException ignored) {
             // not JSON: the status has to do

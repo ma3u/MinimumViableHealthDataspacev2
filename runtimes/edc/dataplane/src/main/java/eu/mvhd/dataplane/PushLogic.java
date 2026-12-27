@@ -10,6 +10,7 @@
 
 package eu.mvhd.dataplane;
 
+import eu.mvhd.dataplane.ProxyClient.DatasetRead;
 import eu.mvhd.dataplane.ProxyClient.Inbox;
 import eu.mvhd.dataplane.ProxyClient.ProxyRefusal;
 import org.eclipse.dataplane.Dataplane;
@@ -348,17 +349,16 @@ public final class PushLogic {
             return unknown(flow);
         }
         var flowId = flow.getId();
-        var datasetId = flow.getDatasetId();
         // on the provider's side the participant is the provider
         var provider = flow.getParticipantId();
-        var consumer = flow.getCounterPartyId();
+        var read = new DatasetRead(flowId, flow.getAgreementId(), flow.getDatasetId(), flow.getCounterPartyId(), provider);
         try {
             if (KAFKA_PULL.equals(profile)) {
                 var topic = topicOf(flowId);
                 transport.createTopic(transport.bootstrap(), topic);
                 var offer = new KafkaSource(transport.bootstrap(), topic, groupOf(flowId), null);
                 flow.setDataAddress(toKafkaAddress(offer.bootstrap(), offer.topic(), offer.group(), null));
-                executor.submit(() -> produce(flowId, datasetId, consumer, provider, offer));
+                executor.submit(() -> produce(read, offer));
                 return Result.success(flow);
             }
             if (KAFKA_PUSH.equals(profile)) {
@@ -367,7 +367,7 @@ public final class PushLogic {
                     throw new DeliveryRefused("the address carries no attestation");
                 }
                 refuseBelowFloor(target.scope());
-                executor.submit(() -> produce(flowId, datasetId, consumer, provider, target));
+                executor.submit(() -> produce(read, target));
                 return Result.success(flow);
             }
             var inbox = fromAddress(flow.getDataAddress());
@@ -382,7 +382,7 @@ public final class PushLogic {
                 }
                 throw refused;
             }
-            executor.submit(() -> deliver(flowId, profile, datasetId, consumer, provider, inbox));
+            executor.submit(() -> deliver(read, profile, inbox));
             return Result.success(flow);
         } catch (Exception e) {
             return Result.failure(e);
@@ -397,14 +397,16 @@ public final class PushLogic {
     }
 
     /** Runs after {@code start} has answered: the transfer is STARTED while this works. */
-    void deliver(String flowId, String profile, String datasetId, String consumer, String provider, Inbox inbox) {
+    void deliver(DatasetRead read, String profile, Inbox inbox) {
+        var flowId = read.flowId();
+        var provider = read.provider();
         try {
             awaitConsumer(inbox, provider);
             switch (profile) {
-                case BUNDLE -> proxy.pushBundle(inbox, provider, proxy.readDataset(flowId, datasetId, consumer, provider));
-                case STREAM -> stream(flowId, datasetId, consumer, provider, inbox);
-                default -> proxy.pushFile(inbox, provider, proxy.readDataset(flowId, datasetId, consumer, provider),
-                        "application/json", datasetId + ".json");
+                case BUNDLE -> proxy.pushBundle(inbox, provider, proxy.readDataset(read));
+                case STREAM -> stream(read, inbox);
+                default -> proxy.pushFile(inbox, provider, proxy.readDataset(read),
+                        "application/json", read.datasetId() + ".json");
             }
             report(flowId, "completed", () -> dataplane.notifyCompleted(flowId));
         } catch (Exception e) {
@@ -431,12 +433,11 @@ public final class PushLogic {
     }
 
     /** Every resource of the dataset, page after page, as one JSON text each. */
-    private void eachResource(String flowId, String datasetId, String consumer, String provider,
-                              ResourceSink sink) throws Exception {
+    private void eachResource(DatasetRead read, ResourceSink sink) throws Exception {
         String next = null;
         do {
-            awaitRunning(flowId);
-            var bundle = bundle(proxy.readPage(next, flowId, datasetId, consumer, provider));
+            awaitRunning(read.flowId());
+            var bundle = bundle(proxy.readPage(next, read));
             for (var line : resources(bundle)) {
                 sink.accept(line);
             }
@@ -452,12 +453,13 @@ public final class PushLogic {
      * The dataset as NDJSON into the inbox, a chunk at a time. Between pages
      * the flow's state is read: a suspended flow waits, a terminated one stops.
      */
-    private void stream(String flowId, String datasetId, String consumer, String provider, Inbox inbox) throws Exception {
+    private void stream(DatasetRead read, Inbox inbox) throws Exception {
+        var provider = read.provider();
         var total = ProxyClient.digest();
         var pending = new ArrayList<String>();
         var chunks = new int[]{0};
         var records = new int[]{0};
-        eachResource(flowId, datasetId, consumer, provider, line -> {
+        eachResource(read, line -> {
             pending.add(line);
             records[0]++;
             if (pending.size() >= chunkRecords) {
@@ -485,12 +487,13 @@ public final class PushLogic {
      * one sign this side gets that the consumer has started, and a completion
      * before that is refused for good.
      */
-    void produce(String flowId, String datasetId, String consumer, String provider, KafkaSource to) {
+    void produce(DatasetRead read, KafkaSource to) {
+        var flowId = read.flowId();
         try {
             var total = ProxyClient.digest();
             var records = new int[]{0};
             try (var writer = transport.writer(to.bootstrap(), to.topic())) {
-                eachResource(flowId, datasetId, consumer, provider, line -> {
+                eachResource(read, line -> {
                     writer.send(line);
                     total.update(line.getBytes(StandardCharsets.UTF_8));
                     total.update((byte) '\n');

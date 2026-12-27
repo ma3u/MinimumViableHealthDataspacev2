@@ -1,3 +1,4 @@
 eu.mvhd.edc.controlplane.policy.EhdsPolicyVocabularyExtension
 eu.mvhd.edc.controlplane.nats.NatsTaskStreamsLivenessExtension
 eu.mvhd.edc.controlplane.policy.EhdsAttestedPurposeExtension
+eu.mvhd.edc.controlplane.transfer.ErroredDataFlowExtension

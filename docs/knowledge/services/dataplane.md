@@ -25,6 +25,9 @@ for every participant context as `mvhd-dp-<context>`.
   `GET /spe/<id>/inbox/<flow>`; the flow id is the consumer's transfer id.
 - **Floor:** `DATAPLANE_ATTESTATION_FLOOR` (`simulated` on compose, `workload`
   by default). A push below it ends the transfer `TERMINATED` with the reason.
+- **Errors:** a delivery that fails or is refused (no data permit, say) is
+  reported as `errored`. EDC only raises an event for that; the control plane's
+  `ErroredDataFlowExtension` ends the transfer `TERMINATED` with the reason.
 - **Identity:** what `/dataspace/push-source` hands out is pseudonymised in
   the proxy (`PATIENT_PSEUDONYM_KEY`, the UI's key), and the inbox refuses a
   Patient that still carries identity.
