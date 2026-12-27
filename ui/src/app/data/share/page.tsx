@@ -29,12 +29,15 @@ import {
 import PageIntro from "@/components/PageIntro";
 import FhirResourceViewer from "@/components/FhirResourceViewer";
 import { T, useT } from "@/lib/i18n/translate";
+import { actableContexts } from "@/lib/actable-contexts";
 import { assetIdFromName } from "@/lib/asset-id";
 
 interface ParticipantCtx {
   "@id": string;
   identity: string;
   state: string;
+  /** Whether the session may act as this context (ADR-129). */
+  mayActAs?: boolean;
 }
 
 interface Asset {
@@ -471,9 +474,10 @@ export default function DataSharePage() {
     ])
       .then(([ctx, allAssets]) => {
         // /api/participants returns flat array or { participants: [...] }
-        const list: ParticipantCtx[] = Array.isArray(ctx)
-          ? ctx
-          : ctx.participants || [];
+        // An asset is registered in a context the session may act as.
+        const list: ParticipantCtx[] = actableContexts(
+          Array.isArray(ctx) ? ctx : ctx.participants || [],
+        );
         setParticipants(list);
         if (list.length > 0) setSelectedCtx(list[0]["@id"]);
         setAssets(allAssets);

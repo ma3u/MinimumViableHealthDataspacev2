@@ -1682,6 +1682,12 @@
       "file": "ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md",
       "title": "The openEHR offer checks its permit at every read",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-129",
+      "file": "ADR-129-a-session-acts-only-as-its-own-participant-context.md",
+      "title": "A session acts only as its own participant context",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {
@@ -1779,19 +1785,19 @@
     "/docs/user-guide": "2026-12-22",
     "/docs/developer": "2026-12-26",
     "/docs/developer/quality-gates": "2026-12-27",
-    "/docs/developer/api": "2026-12-26",
-    "/docs/developer/reference": "2026-12-26",
-    "/docs/developer/[slug]": "2026-12-26",
+    "/docs/developer/api": "2026-12-27",
+    "/docs/developer/reference": "2026-12-27",
+    "/docs/developer/[slug]": "2026-12-27",
     "/docs/architecture": "2026-12-26",
-    "/docs/security": "2026-12-26",
-    "/docs/security/[slug]": "2026-12-26",
-    "/docs/klarbefund": "2026-12-26",
-    "/docs/ehds": "2026-12-26",
+    "/docs/security": "2026-12-27",
+    "/docs/security/[slug]": "2026-12-27",
+    "/docs/klarbefund": "2026-12-27",
+    "/docs/ehds": "2026-12-27",
     "/docs/ehds/glossary": "2026-12-18",
-    "/docs/ehds/[slug]": "2026-12-26",
+    "/docs/ehds/[slug]": "2026-12-27",
     "/docs/roadmap": "2026-12-22",
-    "/docs/operations": "2026-12-26",
-    "/docs/operations/[slug]": "2026-12-26",
-    "/docs/klarbefund/[slug]": "2026-12-26"
+    "/docs/operations": "2026-12-27",
+    "/docs/operations/[slug]": "2026-12-27",
+    "/docs/klarbefund/[slug]": "2026-12-27"
   }
 }

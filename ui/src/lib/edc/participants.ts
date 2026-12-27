@@ -185,9 +185,15 @@ export function toTenantView(
   };
 }
 
-/** Every context in the tenant shape, each with whether it holds its credential. */
-export async function listTenantViews() {
-  const contexts = await listContexts();
+/**
+ * Every context in the tenant shape, each with whether it holds its
+ * credential. With `keep`, only the contexts it keeps, and only those are
+ * asked about their credential.
+ */
+export async function listTenantViews(
+  keep: (ctx: HubContext) => boolean = () => true,
+) {
+  const contexts = (await listContexts()).filter(keep);
   return Promise.all(
     contexts.map(async (c) => toTenantView(c, await holdsMembership(c["@id"]))),
   );

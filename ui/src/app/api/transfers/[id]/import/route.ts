@@ -13,6 +13,7 @@ import { edcClient } from "@/lib/edc";
 import { EDC_CONTEXT } from "@/lib/edc/client";
 import { forgetTransferPages } from "@/lib/edc/kept-reads";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
 import { seesPatientIdentity } from "@/lib/patient-identity";
 import { NEO4J_PROXY_URL, callerHeaders } from "@/lib/proxy";
 import { auditRole } from "@/lib/admin-audit";
@@ -81,7 +82,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const { id } = await params;
@@ -107,6 +108,10 @@ export async function POST(
       { status: 400 },
     );
   }
+  // The session's own context, or any for an operator (ADR-129); checked
+  // before a workspace is started for it.
+  const foreign = await refuseForeignContext(auth.session, participantId);
+  if (foreign) return foreign;
 
   const coldStart = await speColdStartGate(auth.session.roles, Date.now(), [
     speId as SpeId,

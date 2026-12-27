@@ -22,6 +22,28 @@ vi.mock("@/lib/edc", () => ({
   edcClient: { management: (...a: unknown[]) => mockManagement(...a) },
 }));
 
+// The context belongs to the session's organisation (lib/edc/own-context.ts):
+// asRoles() signs in with a login of the organisation the role acts for.
+const contextIdentity = vi.fn();
+vi.mock("@/lib/edc/context-lookup", () => ({
+  identityOfContext: (...a: unknown[]) => contextIdentity(...a),
+  contextIdForDid: vi.fn(),
+  forgetContexts: vi.fn(),
+}));
+
+/** A login of the organisation a role acts for, and its context's identity. */
+function loginFor(roles: string[]): { email: string; identity: string } {
+  return roles.includes("DATA_USER")
+    ? {
+        email: "researcher@pharmaco.de",
+        identity: "did:web:identityhub%3A7083:pharmaco",
+      }
+    : {
+        email: "clinic@health-dataspace.local",
+        identity: "did:web:identityhub%3A7083:alpha-klinik",
+      };
+}
+
 // On Azure the workspaces start on demand (ADR-072); off it, nothing to gate.
 const coldStartGate = vi.fn();
 const powerAvailable = vi.fn();
@@ -70,9 +92,11 @@ function post(body: Record<string, unknown>, id = TP) {
 }
 
 function asRoles(roles: string[]) {
+  const { email, identity } = loginFor(roles);
+  contextIdentity.mockResolvedValue(identity);
   vi.mocked(requireAuth).mockResolvedValueOnce({
     session: {
-      user: { id: "u1", name: "researcher" },
+      user: { id: "u1", name: "researcher", email },
       roles,
       accessToken: "t",
     },

@@ -13,6 +13,7 @@ import { edcClient } from "@/lib/edc";
 import { getContext } from "@/lib/edc/participants";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
 
 export const dynamic = "force-dynamic";
 
@@ -66,19 +67,23 @@ function toVC(r: IHCredentialResource): VerifiableCredential {
  * Fetches the verifiable credentials IdentityHub holds for one participant.
  * The id is the control plane context id, which IdentityHub shares (ADR-078).
  * Answers a one-element list, the shape the settings page read when a CFM
- * tenant could have several participant profiles.
+ * tenant could have several participant profiles. A session reads its own
+ * organisation's contexts, EDC_ADMIN any (ADR-129).
  */
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const { id } = await params;
   // The id goes into a management and an IdentityHub path.
   const refused = refuseNonPlainIds({ id });
   if (refused) return refused;
+  // The session's own context, or any for an operator (ADR-129).
+  const foreign = await refuseForeignContext(auth.session, id);
+  if (foreign) return foreign;
 
   try {
     const ctx = await getContext(id);

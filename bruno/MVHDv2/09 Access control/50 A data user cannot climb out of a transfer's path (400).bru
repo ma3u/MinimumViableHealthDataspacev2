@@ -1,5 +1,5 @@
 meta {
-  name: 50 A patient cannot climb out of a transfer's path (400)
+  name: 50 A data user cannot climb out of a transfer's path (400)
   type: http
   seq: 50
 }
@@ -15,7 +15,7 @@ vars:pre-request {
 }
 
 headers {
-  Cookie: {{cookieName}}={{sessionTokenPatient}}
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
 }
 
 assert {
@@ -36,5 +36,6 @@ tests {
 docs {
   The [id] segment goes into the same management path as participantId. Before lib/edc/path-id.ts
   this one became /v5/participants/<context>/transferprocesses/../config, and on the compose stack on
-  2026-12-22 a patient read a participant context's config with it.
+  2026-12-22 a patient read a participant context's config with it. The id is checked before the
+  context is (ADR-129), so a data user naming a context of no organisation still gets the 400.
 }

@@ -95,6 +95,32 @@ export async function apiGet(page: Page, path: string) {
 }
 
 /**
+ * The id of a participant context the signed-in session may act as, by the
+ * slug its DID ends in ("pharmaco"), as GET /api/participants lists it. A
+ * session names only a context of its own organisation, or any as EDC_ADMIN
+ * (ADR-129). Without a control plane the list is the bundled one, with its ids.
+ */
+export async function ownContextId(page: Page, slug: string): Promise<string> {
+  const rows = (await apiGet(page, "/api/participants")) as {
+    "@id"?: string;
+    participantId?: string;
+    identity?: string;
+    mayActAs?: boolean;
+  }[];
+  const ctx = rows.find(
+    (r) =>
+      r.mayActAs !== false &&
+      decodeURIComponent(r.identity ?? "").endsWith(`:${slug}`),
+  );
+  if (!ctx) {
+    throw new Error(
+      `GET /api/participants lists no context of ${slug} this session may act as`,
+    );
+  }
+  return ctx["@id"] ?? ctx.participantId ?? "";
+}
+
+/**
  * GET /api/tasks, or skip the test saying why.
  *
  * The negotiations and transfers come from the EDC connector, else from the

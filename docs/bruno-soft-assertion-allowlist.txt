@@ -6,7 +6,6 @@
 # meant to shrink to nothing.
 #
 # Regenerate with: ./scripts/check-bruno-strength.py --write
-02 Data Holder/01 My organisation
 02 Data Holder/12 What my organisation is allowed to do (ODRL scope)
 03 Data User/05 My credentials (DCP)
 03 Data User/11 My tasks across the pipeline

@@ -13,6 +13,11 @@ import { DSP_PROTOCOL } from "@/lib/dsp-protocol";
 import { edcClient, EDC_CONTEXT, newestFirstQuery } from "@/lib/edc";
 import { requireAuth, isAuthError, type AuthSession } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import {
+  EXCHANGE_ROLES,
+  organisationActingAs,
+  refuseForeignContext,
+} from "@/lib/edc/own-context";
 import { recordDemo, listDemo, DemoRecord } from "@/lib/demo-records";
 import {
   auditCallbackAddresses,
@@ -20,16 +25,13 @@ import {
   recordDspEvent,
   recordDspEventAfter,
 } from "@/lib/dsp-audit";
-import { userToParticipantId } from "@/lib/odrl-engine";
 import { loadTestId } from "@/lib/proxy";
 import { pageFrom } from "@/lib/list-page";
-import { identityOfContext } from "@/lib/edc/context-lookup";
 import { forgetTransferPages, keptTransferPage } from "@/lib/edc/kept-reads";
 import { tagRows } from "@/lib/row-provenance";
 import {
   PERMIT_ARTICLE,
   checkPermit,
-  didFromCounterParty,
   recordPermittedTransfer,
   type PermitCheck,
 } from "@/lib/permit-gate";
@@ -83,7 +85,7 @@ async function loadMockNegotiations(): Promise<unknown[]> {
  */
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const participantId = req.nextUrl.searchParams.get("participantId");
@@ -97,6 +99,9 @@ export async function GET(req: NextRequest) {
   // The id goes into a management path the hub's service token opens.
   const refused = refuseNonPlainIds({ participantId });
   if (refused) return refused;
+  // The session's own context, or any for an operator (ADR-129).
+  const foreign = await refuseForeignContext(auth.session, participantId);
+  if (foreign) return foreign;
 
   // The page that has just started a transfer asks for a list that shows it.
   // The replica that answers may keep an older one from before (ADR-126).
@@ -194,88 +199,19 @@ async function isFixtureAgreement(contractId: string): Promise<boolean> {
 }
 
 /**
- * The graph DID of a participant context, from the identity the connector
- * holds for it ("did:web:identityhub%3A7083:pharmaco" is PharmaCo's). Null
- * when the connector does not answer, has no such context, or names a
- * participant the graph does not know.
+ * The consumer a transfer serves, whose data permit the gate checks: the
+ * organisation the session acts for in the participant context that starts
+ * it (lib/edc/own-context.ts). For a participant that is its own; an
+ * operator acting as PharmaCo transfers under PharmaCo's permit, not under
+ * the one its login maps to. Nothing in the request names the consumer.
+ * Null when no organisation is known, and the gate then refuses, because a
+ * permit cannot be verified for nobody.
  */
-async function participantContextDid(
+function consumerForTransfer(
+  session: AuthSession,
   participantId: string,
 ): Promise<string | null> {
-  try {
-    // The kept list (lib/edc/context-lookup.ts): a context's identity does
-    // not change between transfers, and this ran on every live one.
-    const identity = await identityOfContext(participantId);
-    if (!identity) return null;
-    // The host differs per deployment; the slug at the end names the
-    // participant on all of them.
-    const slug = decodeURIComponent(identity).split(":").pop() ?? "";
-    return didFromCounterParty(slug) ?? didFromCounterParty(identity);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The consumer a transfer serves, whose data permit the gate checks. A data
- * user transfers for itself. A data holder transfers for the counterparty of
- * the agreement, which the demo records and the fixtures name. On a connector
- * agreement the participant context that starts the transfer is the consumer,
- * whoever is signed in: an operator acting as PharmaCo transfers under
- * PharmaCo's permit, not under the one its login maps to. A caller may also
- * name the consumer outright. Null when none of that resolves, and the gate
- * then refuses, because a permit cannot be verified for nobody.
- */
-async function consumerForTransfer(
-  session: AuthSession | undefined,
-  body: Record<string, unknown>,
-  participantId: string,
-  contractId: string,
-): Promise<string | null> {
-  if (typeof body.consumerDid === "string" && body.consumerDid.trim()) {
-    return body.consumerDid.trim();
-  }
-  const roles = session?.roles ?? [];
-  const user = session?.user;
-  const callerDid = user
-    ? userToParticipantId(user.email ?? user.name ?? user.id, roles)
-    : null;
-  if (roles.includes("DATA_USER") && callerDid) return callerDid;
-
-  const recorded = (await listDemo("negotiation", participantId)).find(
-    (n) => n.contractAgreementId === contractId,
-  );
-  const fixture = (await loadMockNegotiations()).find((n) => {
-    const r = n as Record<string, unknown>;
-    return (
-      r.contractAgreementId === contractId ||
-      r["edc:contractAgreementId"] === contractId
-    );
-  }) as Record<string, unknown> | undefined;
-  const agreement = recorded ?? fixture;
-  if (agreement) {
-    // A negotiation the caller ran as consumer, or one this demonstrator
-    // recorded for the caller (always the consumer side), names the caller.
-    if (
-      (agreement.type === "CONSUMER" || agreement.demo === true) &&
-      callerDid
-    ) {
-      return callerDid;
-    }
-    const did = didFromCounterParty(
-      agreement.counterPartyId as string | undefined,
-    );
-    if (did) return did;
-  } else if (!isInventedContractId(contractId)) {
-    // A minted contract never reached a connector, so it is not asked.
-    const did = await participantContextDid(participantId);
-    if (did) return did;
-  }
-  // A test session's did:web:ci.test:<persona> is kept: the transfer then
-  // says it was a test, where an unknown login names nobody.
-  return callerDid && !callerDid.startsWith("did:web:unknown:")
-    ? callerDid
-    : null;
+  return organisationActingAs(session, participantId);
 }
 
 /** The transfer process recorded for a contract no connector can act on. */
@@ -307,7 +243,7 @@ function buildDemoTransfer(
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   try {
@@ -331,6 +267,8 @@ export async function POST(req: NextRequest) {
     }
     const refused = refuseNonPlainIds({ participantId });
     if (refused) return refused;
+    const foreign = await refuseForeignContext(auth.session, participantId);
+    if (foreign) return foreign;
 
     const asset = assetId || "";
     const resolvedType = transferType || "HttpData-PULL";
@@ -344,9 +282,7 @@ export async function POST(req: NextRequest) {
     try {
       const consumerDid = await consumerForTransfer(
         auth.session,
-        body as Record<string, unknown>,
         participantId,
-        contractId,
       );
       permit = await checkPermit({
         consumerDid,

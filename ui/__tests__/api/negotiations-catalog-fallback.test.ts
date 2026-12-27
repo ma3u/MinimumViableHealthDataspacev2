@@ -36,7 +36,13 @@ vi.mock("fs", () => ({
 }));
 
 vi.mock("@/lib/auth-guard", () => ({
-  requireAuth: vi.fn().mockResolvedValue({ user: { name: "test" } }),
+  requireAuth: vi.fn().mockResolvedValue({
+    session: {
+      user: { id: "test-admin", name: "test" },
+      roles: ["EDC_ADMIN"],
+      accessToken: "",
+    },
+  }),
   isAuthError: () => false,
 }));
 

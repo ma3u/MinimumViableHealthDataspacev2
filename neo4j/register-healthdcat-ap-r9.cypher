@@ -304,11 +304,14 @@ WITH d, collect(p) AS people
 WITH d, people,
      // A person without a birth date has no age; counted as 200 they made
      // the youngest age 200 (#1386 A6, people imported with no Patient data).
-     [p IN people WHERE p.birthDate IS NOT NULL | duration.between(date(substring(toString(p.birthDate), 0, 10)), date()).years] AS ages
+     // The FHIR loader writes a date it did not get as '', which date() cannot
+     // read: here and below such a record has no date.
+     [p IN people WHERE coalesce(toString(p.birthDate), '') <> '' | duration.between(date(substring(toString(p.birthDate), 0, 10)), date()).years] AS ages
 CALL {
   WITH people
   UNWIND people AS p
   MATCH (p)-[:HAS_ENCOUNTER]->(e:Encounter)
+  WHERE coalesce(toString(e.date), '') <> ''
   WITH date(substring(toString(e.date), 0, 10)) AS at
   RETURN min(at) AS encounterFirst, max(at) AS encounterLast
 }
@@ -316,6 +319,7 @@ CALL {
   WITH people
   UNWIND people AS p
   MATCH (p)-[:HAS_CONDITION]->(c:Condition)
+  WHERE coalesce(toString(c.onsetDate), '') <> ''
   WITH date(substring(toString(c.onsetDate), 0, 10)) AS at
   RETURN min(at) AS onsetFirst, max(at) AS onsetLast
 }

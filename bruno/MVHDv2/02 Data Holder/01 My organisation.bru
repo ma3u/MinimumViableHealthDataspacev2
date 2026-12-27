@@ -18,3 +18,19 @@ assert {
   res.status: eq 200
   res.body: isArray
 }
+
+tests {
+  // The clinic acts for AlphaKlinik Berlin (ADR-129): its organisation's
+  // contexts are the only ones it is shown as its own.
+  const mine = res.getBody();
+  if (!Array.isArray(mine) || mine.length === 0) {
+    test("SKIPPED: the control plane listed no context of AlphaKlinik Berlin on this stack", function () {});
+  } else {
+    test("every context listed is AlphaKlinik Berlin's", function () {
+      for (const t of mine) {
+        const did = decodeURIComponent(((t.participantProfiles || [])[0] || {}).did || "");
+        expect(did).to.match(/:alpha-klinik$/);
+      }
+    });
+  }
+}

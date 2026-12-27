@@ -17,18 +17,20 @@ import {
 } from "@/lib/edc/remove-participant";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
 
 export const dynamic = "force-dynamic";
 
 /**
- * PATCH /api/participants/[id] — Update a participant's properties (display
+ * PATCH /api/participants/[id]: update a participant's properties (display
  * name, contact details, etc.), kept on its control plane context (ADR-078).
+ * A session changes its own organisation's contexts, EDC_ADMIN any (ADR-129).
  */
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   try {
@@ -36,6 +38,9 @@ export async function PATCH(
     // The id goes into the context's management path, `.` and `..` included.
     const refused = refuseNonPlainIds({ id });
     if (refused) return refused;
+    // The session's own context, or any for an operator (ADR-129).
+    const foreign = await refuseForeignContext(auth.session, id);
+    if (foreign) return foreign;
     const body = await req.json();
     const { properties } = body as { properties: Record<string, string> };
 

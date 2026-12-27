@@ -47,6 +47,7 @@ import {
 import type { RowSource } from "@/lib/row-provenance";
 import { T, useT } from "@/lib/i18n/translate";
 import { DEFAULT_PAGE_SIZE } from "@/lib/list-page";
+import { actableContexts } from "@/lib/actable-contexts";
 import { medicationConcept } from "@/lib/fhir-medication";
 
 /* ── Types ── */
@@ -80,6 +81,8 @@ interface ParticipantCtx {
   identity: string;
   displayName?: string;
   role?: string;
+  /** Whether the session may act as this context (ADR-129). */
+  mayActAs?: boolean;
 }
 
 /* ── Helpers ── */
@@ -938,13 +941,15 @@ function DataTransferContent() {
           ? d
           : d.participants || [];
         setParticipants(list);
-        if (!selectedCtx && list.length > 0) {
+        // Only a context the session may act as transfers (ADR-129).
+        const own = actableContexts(list);
+        if (!selectedCtx && own.length > 0) {
           // The data user transfers; a data holder is the other side. As on
           // /negotiate (#876).
           setSelectedCtx(
-            (list.find((p) => p.role === "DATA_USER") ?? list[0])["@id"],
+            (own.find((p) => p.role === "DATA_USER") ?? own[0])["@id"],
           );
-        } else if (list.length === 0) {
+        } else if (own.length === 0) {
           setLoading(false);
         }
       })
@@ -1546,7 +1551,7 @@ function DataTransferContent() {
             onChange={(e) => setSelectedCtx(e.target.value)}
             className="w-full max-w-md px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm"
           >
-            {participants.map((p) => (
+            {actableContexts(participants).map((p) => (
               <option key={p["@id"]} value={p["@id"]}>
                 {displayParticipant(p)}
                 {p.role ? ` [${p.role}]` : ""}

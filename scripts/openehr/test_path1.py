@@ -112,6 +112,29 @@ class KeyedBundle(unittest.TestCase):
         self.assertEqual(bundle["entry"][1]["resource"]["effectiveDateTime"], "2026-08-21T08:30:00Z")
         self.assertEqual(bundle["entry"][2]["resource"]["effectiveDateTime"], "2026-01-01")
 
+    def categorised(self, *, report=None, result=None) -> list:
+        """The category the result is loaded with, given its report's and its own."""
+        observation = {"resourceType": "Observation", "code": coded("http://loinc.org", "2339-0")}
+        if result:
+            observation["category"] = result
+        entries = [
+            {"resource": {"resourceType": "DiagnosticReport", "result": [{"reference": "urn:uuid:o1"}], "category": report or []}},
+            {"fullUrl": "urn:uuid:o1", "resource": observation},
+        ]
+        bundle, _, _ = path1.keyed_bundle({"entry": entries}, "P1", UID)
+        return bundle["entry"][1]["resource"].get("category")
+
+    def test_result_of_a_laboratory_report_is_a_laboratory_result(self):
+        # What openFHIR writes for KDS_Laborbericht: the category on the report only.
+        lab = [{"coding": [{"system": "http://loinc.org", "code": "26436-6"}, {"code": "LAB"}], "text": "laboratory"}]
+        self.assertEqual(self.categorised(report=lab)[0]["coding"][0]["code"], "laboratory")
+
+    def test_category_is_never_guessed_or_replaced(self):
+        self.assertIsNone(self.categorised())
+        self.assertIsNone(self.categorised(report=[{"coding": [{"code": "RAD"}]}]))
+        own = [{"coding": [{"code": "vital-signs"}]}]
+        self.assertEqual(self.categorised(report=[{"coding": [{"code": "LAB"}]}], result=own), own)
+
     def test_source_is_not_changed(self):
         path1.keyed_bundle(self.FHIR, "P1", UID)
         self.assertNotIn("id", self.FHIR["entry"][2]["resource"])
