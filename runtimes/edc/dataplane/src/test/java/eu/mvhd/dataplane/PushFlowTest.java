@@ -202,6 +202,8 @@ class PushFlowTest {
         var readToken = verified(read.headers().get("authorization"));
         assertEquals("dataset:read", readToken.getJWTClaimsSet().getStringClaim("scope"));
         assertEquals("asset-1", readToken.getJWTClaimsSet().getStringClaim("datasetId"));
+        // so the holder's access record names the agreement the data left under
+        assertEquals("agreement-1", readToken.getJWTClaimsSet().getStringClaim("agreementId"));
         assertEquals(CONSUMER, readToken.getJWTClaimsSet().getSubject());
         assertEquals(List.of(PROVIDER), readToken.getJWTClaimsSet().getAudience());
 
@@ -531,6 +533,32 @@ class PushFlowTest {
         var errored = callbacks.stream().filter(c -> c.path().endsWith("/dataflow/errored")).findFirst().orElseThrow();
         assertTrue(errored.text().contains("not a FHIR Bundle"));
         assertFalse(callbacks.stream().anyMatch(c -> c.path().endsWith("/dataflow/completed")));
+    }
+
+    /** A dataset's route answers as FHIR: the reason is in an OperationOutcome, not in {error}. */
+    @Test
+    void aDatasetRefusedWithoutAPermitSaysSo() throws Exception {
+        var why = "the consumer holds no data permit in force for asset-1";
+        proxy.removeContext("/");
+        proxy.createContext("/", exchange -> {
+            var call = record(exchange, proxyCalls);
+            if (call.path().endsWith("/ready")) {
+                send(exchange, answer(200, Map.of("consumerStarted", true)));
+            } else if (call.path().equals("/dataspace/push-source")) {
+                send(exchange, answer(403, Map.of("resourceType", "OperationOutcome",
+                        "issue", List.of(Map.of("severity", "error", "code", "forbidden", "diagnostics", why)))));
+            } else {
+                send(exchange, answer(200, Map.of()));
+            }
+        });
+
+        signal(PROVIDER_CTX, "start", start("HttpData-PUSH", "simulated"));
+        await(() -> callbacks.stream().anyMatch(c -> c.path().endsWith("/dataflow/errored")));
+
+        var errored = callbacks.stream().filter(c -> c.path().endsWith("/dataflow/errored")).findFirst().orElseThrow();
+        assertTrue(errored.text().contains(why));
+        assertTrue(call("/spe/SPE-1/inbox/flow-consumer/refuse").text().contains(why));
+        assertFalse(proxyCalls.stream().anyMatch(c -> c.path().endsWith("/bundle")), "data was pushed");
     }
 
     @Test

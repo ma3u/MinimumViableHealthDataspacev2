@@ -22,6 +22,13 @@ name: openEHR round trip
 # openFHIR's FHIR, all over the openEHR REST API. It fails when a check fails
 # and when scripts/openehr/report/conformance/ differs from what is committed.
 #
+# Then path 1 (scripts/openehr/path1.py) takes the CDR's records into a
+# throwaway Neo4j, and the hub's own builders write each person's Patient
+# Summary and laboratory reports from it, which must pass the HL7 Europe
+# profiles (scripts/openehr/export.py, A5, EHDS Art. 7). The two reports,
+# report/path1.md and report/export.md, must be what is committed; the exported
+# documents carry ids EHRbase makes new on every run, so they are not compared.
+#
 # Fails visibly (ADR-079): no continue-on-error. Eos and the OMOP database
 # are not started here (path 2 needs the vocabulary subset from
 # api.ohdsi.org, #1386 A9).
@@ -30,6 +37,7 @@ name: openEHR round trip
 #   docker compose -f docker-compose.openehr.yml up -d --wait ehrbase openfhir
 #   python3 scripts/openehr/roundtrip.py
 #   scripts/openehr/run-cdr-conformance.sh http://localhost:8101/ehrbase/rest/openehr/v1
+#   path1.py compare and export.py check: services/openehr/README.md
 
 on:
   pull_request:
@@ -40,6 +48,17 @@ on:
       - "scripts/openehr/conformance.py"
       - "scripts/openehr/run-cdr-conformance.sh"
       - "scripts/openehr/report/conformance/**"
+      - "scripts/openehr/path1.py"
+      - "scripts/openehr/report/path1.md"
+      - "scripts/openehr/export.py"
+      - "scripts/openehr/report/export.md"
+      # What path 1 loads with, and the builders export.py runs.
+      - "neo4j/init-schema.cypher"
+      - "neo4j/fhir-to-omop-transform.cypher"
+      - "neo4j/backfill-coded-by.cypher"
+      - "neo4j/register-*.cypher"
+      - "ui/src/lib/fhir-documents/**"
+      - "ui/scripts/export-patient-documents.ts"
       # roundtrip.py reads the documents and imports the EEHRxF tooling.
       - "scripts/eehrxf/**"
       - "scripts/load_fhir_neo4j.py"
@@ -56,6 +75,17 @@ on:
       - "scripts/openehr/conformance.py"
       - "scripts/openehr/run-cdr-conformance.sh"
       - "scripts/openehr/report/conformance/**"
+      - "scripts/openehr/path1.py"
+      - "scripts/openehr/report/path1.md"
+      - "scripts/openehr/export.py"
+      - "scripts/openehr/report/export.md"
+      # What path 1 loads with, and the builders export.py runs.
+      - "neo4j/init-schema.cypher"
+      - "neo4j/fhir-to-omop-transform.cypher"
+      - "neo4j/backfill-coded-by.cypher"
+      - "neo4j/register-*.cypher"
+      - "ui/src/lib/fhir-documents/**"
+      - "ui/scripts/export-patient-documents.ts"
       # roundtrip.py reads the documents and imports the EEHRxF tooling.
       - "scripts/eehrxf/**"
       - "scripts/load_fhir_neo4j.py"
@@ -131,6 +161,42 @@ jobs:
           fi
           echo "The suite reproduces the committed conformance report."
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: Start a throwaway Neo4j
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet neo4j==6.4.1
+          (cd ui && npm ci --no-audit --no-fund)
+          docker run -d --name openehr-path1-neo4j -p 127.0.0.1::7687 -e NEO4J_AUTH=none \
+            -e 'NEO4J_PLUGINS=["apoc"]' neo4j:5.26.35-community
+          for _ in $(seq 1 60); do
+            if docker exec openehr-path1-neo4j cypher-shell "RETURN apoc.version()" >/dev/null 2>&1; then exit 0; fi
+            sleep 2
+          done
+          docker logs --tail 50 openehr-path1-neo4j
+          exit 1
+
+      - name: Path 1 into the graph (A3)
+        run: python3 scripts/openehr/path1.py compare
+
+      - name: Patient Summaries and laboratory reports pass the HL7 Europe profiles (A5)
+        run: python3 scripts/openehr/export.py check
+
+      - name: The committed path 1 and export reports are what the run makes
+        run: |
+          set -euo pipefail
+          outputs=(scripts/openehr/report/path1.md scripts/openehr/report/export.md)
+          if ! git diff --exit-code -- "${outputs[@]}"; then
+            echo "::error title=openEHR path 1::the committed reports differ from a fresh run; run path1.py compare and export.py check locally and commit them (services/openehr/README.md)"
+            exit 1
+          fi
+          echo "The run reproduces the committed path 1 and export reports."
+
       - name: Overlay logs
         if: failure()
         run: docker compose -f docker-compose.openehr.yml logs --no-color --tail 200 ehrbase openfhir
@@ -143,5 +209,8 @@ jobs:
           path: |
             scripts/openehr/report/roundtrip.*
             scripts/openehr/report/conformance/
+            scripts/openehr/report/path1.*
+            scripts/openehr/report/export.*
+            scripts/openehr/report/export/
             scripts/eehrxf/samples/openehr/
           retention-days: 14

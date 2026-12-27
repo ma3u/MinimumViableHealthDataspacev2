@@ -69,7 +69,7 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:265f2eca-2187-8627-879a-490a60bf52b7"
+                "reference": "urn:uuid:2e145f3f-561a-8f7b-ae57-123698054055"
               }
             ]
           },
@@ -240,10 +240,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:265f2eca-2187-8627-879a-490a60bf52b7",
+      "fullUrl": "urn:uuid:2e145f3f-561a-8f7b-ae57-123698054055",
       "resource": {
         "resourceType": "Condition",
-        "id": "265f2eca-2187-8627-879a-490a60bf52b7",
+        "id": "2e145f3f-561a-8f7b-ae57-123698054055",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -252,7 +252,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-a38f2b14-2970-5507-96a5-7fe242bf7bee"
+            "value": "openehr-7f8fcbe7-b3f8-5699-9aea-b27c36d69251"
           }
         ],
         "clinicalStatus": {

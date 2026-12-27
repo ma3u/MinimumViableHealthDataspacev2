@@ -114,7 +114,7 @@ export async function verifyDataspaceToken(
 /**
  * What a verified token grants. Shared with the data plane's dataset:read
  * token (dataplane-token.ts, ADR-095 decision 8), which carries the same
- * three claims, so both issuers grant the same way.
+ * claims, so both issuers grant the same way.
  */
 export function toGrant(payload: JWTPayload): DataspaceGrant {
   const datasetId = payload.datasetId;
