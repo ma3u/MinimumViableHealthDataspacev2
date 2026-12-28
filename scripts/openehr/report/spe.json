@@ -1,45 +1,48 @@
 {
+  "appAccountPatient": "sandbox-demo",
   "dataset": "dataset:alphaklinik-openehr-cdr",
   "datasetHolder": "1",
   "hub": {
+    "appAccountRecords": [
+      "openehr-0737411f-e450-52d8-a433-c5d170c8d01e",
+      "openehr-48209393-c2d4-5e4a-81ca-35544e056009"
+    ],
     "notExported": {
       "Provenance": 8
     },
     "omop": {
       "OMOPConditionOccurrence": 16,
-      "OMOPMeasurement": 12,
+      "OMOPMeasurement": 10,
       "OMOPProcedureOccurrence": 1
     },
     "openEHRRecords": [
-      "openehr-08148d34-3003-5e94-abed-1fb24bcf6a58",
-      "openehr-0e7d4310-b734-5e11-8748-374dd0bd968a",
-      "openehr-183255d1-5e04-58d4-a9e4-88a36d004486",
-      "openehr-2498f235-6e36-5ea6-90d7-5cd8b57609b1",
-      "openehr-264cdcbf-9b67-5e13-b7bf-f5958e0f609b",
-      "openehr-2730d8e1-ff0a-50eb-8aeb-2bff8f7d4461",
-      "openehr-29c936f0-b67d-5ead-8be3-bb52d29cd1b3",
-      "openehr-33bd2ee8-e0f2-5435-82cc-9ed85f3dd23e",
-      "openehr-3de3ed7c-f10b-5063-ba58-2edb37078472",
-      "openehr-451774f5-6345-5845-ae12-d56f9d217b5d",
-      "openehr-4630ac7f-721c-5e09-b98c-d7c55f666c58",
-      "openehr-61e2dbec-3e15-5c89-9441-8018b2452428",
-      "openehr-78843777-5141-5a9b-baac-c27a27cd4ab0",
-      "openehr-78ad3658-ca9a-5d01-9f10-0818f0d885a8",
-      "openehr-90417511-9e4e-570b-ba86-25fa83522827",
-      "openehr-92ef3331-226a-5643-a885-53ba6fc49a0b",
-      "openehr-a607ff46-9ba6-5a46-9441-a4951a60fce8",
-      "openehr-b6f3cbbc-8f45-5c70-afef-7e6eaa70f0e3",
-      "openehr-c32a26b1-12c9-5859-b2ae-2a07421cbec8",
-      "openehr-c4c2c70f-38b6-5023-b4e9-49c0a034b3df",
-      "openehr-d6e83d69-28ab-555f-a209-075fb9426ea9",
-      "openehr-d8a8383b-0a1a-54a1-a35b-835ab5375803",
-      "openehr-d8c80ba2-14e1-5461-a215-7846f1b97d2c",
-      "openehr-d9915ffd-afae-5f07-b1ee-6368c7c044ee",
-      "openehr-ef33de26-d853-5d45-b780-3a44191b939c",
-      "openehr-f32270a6-571d-57c4-bc25-320e2423f231",
-      "openehr-f34ca6cd-b004-593e-8bd0-389f7403cb5d",
-      "openehr-f7fbfbcd-31cd-5646-8023-3ba0ffc8d555",
-      "openehr-fad3419e-4171-5969-ba34-f97f20cfda67"
+      "openehr-12569cb4-3701-5490-91a8-7865edb9b706",
+      "openehr-152c5eb6-cc36-5043-869b-5ddd15d48110",
+      "openehr-22efb9bc-2fe4-5fa5-aa96-2b25468dcdfc",
+      "openehr-2e1ae54d-f657-55dc-a100-87ca6b456bd5",
+      "openehr-315a24c6-a052-5555-a687-491b9d39ed25",
+      "openehr-342acb7c-c417-52ef-94b9-66e3222b0d27",
+      "openehr-36a94085-8822-5343-b85f-c87986d5a6a9",
+      "openehr-4a618584-befd-5fce-990e-3848d1e8b9ea",
+      "openehr-5f9858f5-ad9b-5605-85aa-344e876157a5",
+      "openehr-7e41dc24-7051-5532-ae2f-1ae816ea5fee",
+      "openehr-7f8fcbe7-b3f8-5699-9aea-b27c36d69251",
+      "openehr-9efe7cd5-1b55-55e3-b962-76c647a3c6aa",
+      "openehr-a0baadd8-807a-581c-833a-d7f95ea140cd",
+      "openehr-a492ddbe-aa92-5fa0-b5ae-d91d333c26bd",
+      "openehr-b12d0244-79f8-5a6c-8f28-ee52734cfd63",
+      "openehr-b74ee9c0-d10e-5f85-9755-ba53af47065d",
+      "openehr-be058d9d-5a92-5a4b-87f7-ed94bf592639",
+      "openehr-c7c4c75a-9a04-5923-baf1-6074d255d7bb",
+      "openehr-dc610b45-130e-5532-ad1e-752fd6858cfe",
+      "openehr-e2366c33-4d37-5ca0-a11b-d3400bf49407",
+      "openehr-ead34653-b0fe-5a07-b682-bfbc054cdfee",
+      "openehr-ed008ab0-29dc-5689-a071-52baab016c7b",
+      "openehr-ef357a3b-a7c8-5263-bda8-55aa998285dd",
+      "openehr-f0567d2d-d2bd-5d32-870e-88dd665f5399",
+      "openehr-f8c6bc51-6cc1-53ce-9fd1-2b726bfc6b84",
+      "openehr-fcc9077f-99c6-5d9c-843b-7442b247f2dd",
+      "openehr-ff99cd31-5c36-5d39-85f7-31a38d2d0825"
     ]
   },
   "optedOutPatient": "patient-2000",
@@ -50,69 +53,66 @@
   "spes": {
     "1": {
       "header": {
-        "eligible": 6,
+        "eligible": 5,
         "holder": "AlphaKlinik Berlin",
-        "patients": 6,
+        "patients": 5,
         "permitId": "permit-openehr-check",
         "speId": "SPE-1"
       },
       "omop": {
         "OMOPConditionOccurrence": 16,
-        "OMOPMeasurement": 12,
+        "OMOPMeasurement": 10,
         "OMOPProcedureOccurrence": 1
       },
       "openEHR": {
         "byLabel": {
           "Condition": 16,
-          "Observation": 12,
+          "Observation": 10,
           "Procedure": 1
         },
         "optedOut": [
-          "openehr-264cdcbf-9b67-5e13-b7bf-f5958e0f609b",
-          "openehr-b6f3cbbc-8f45-5c70-afef-7e6eaa70f0e3"
+          "openehr-315a24c6-a052-5555-a687-491b9d39ed25",
+          "openehr-4a618584-befd-5fce-990e-3848d1e8b9ea"
         ],
         "optedOutPatientRecords": [
-          "openehr-264cdcbf-9b67-5e13-b7bf-f5958e0f609b",
-          "openehr-b6f3cbbc-8f45-5c70-afef-7e6eaa70f0e3"
+          "openehr-315a24c6-a052-5555-a687-491b9d39ed25",
+          "openehr-4a618584-befd-5fce-990e-3848d1e8b9ea"
         ],
         "patients": [
           "9fcadfa3-8101-830a-b36f-0c0f274143d4",
           "P1",
           "P2",
           "fhir-pat-1002",
-          "patient-2000",
-          "sandbox-demo"
+          "patient-2000"
         ],
         "records": [
-          "openehr-08148d34-3003-5e94-abed-1fb24bcf6a58",
-          "openehr-0e7d4310-b734-5e11-8748-374dd0bd968a",
-          "openehr-183255d1-5e04-58d4-a9e4-88a36d004486",
-          "openehr-2498f235-6e36-5ea6-90d7-5cd8b57609b1",
-          "openehr-264cdcbf-9b67-5e13-b7bf-f5958e0f609b",
-          "openehr-2730d8e1-ff0a-50eb-8aeb-2bff8f7d4461",
-          "openehr-29c936f0-b67d-5ead-8be3-bb52d29cd1b3",
-          "openehr-33bd2ee8-e0f2-5435-82cc-9ed85f3dd23e",
-          "openehr-3de3ed7c-f10b-5063-ba58-2edb37078472",
-          "openehr-451774f5-6345-5845-ae12-d56f9d217b5d",
-          "openehr-4630ac7f-721c-5e09-b98c-d7c55f666c58",
-          "openehr-61e2dbec-3e15-5c89-9441-8018b2452428",
-          "openehr-78843777-5141-5a9b-baac-c27a27cd4ab0",
-          "openehr-78ad3658-ca9a-5d01-9f10-0818f0d885a8",
-          "openehr-90417511-9e4e-570b-ba86-25fa83522827",
-          "openehr-92ef3331-226a-5643-a885-53ba6fc49a0b",
-          "openehr-a607ff46-9ba6-5a46-9441-a4951a60fce8",
-          "openehr-b6f3cbbc-8f45-5c70-afef-7e6eaa70f0e3",
-          "openehr-c32a26b1-12c9-5859-b2ae-2a07421cbec8",
-          "openehr-c4c2c70f-38b6-5023-b4e9-49c0a034b3df",
-          "openehr-d6e83d69-28ab-555f-a209-075fb9426ea9",
-          "openehr-d8a8383b-0a1a-54a1-a35b-835ab5375803",
-          "openehr-d8c80ba2-14e1-5461-a215-7846f1b97d2c",
-          "openehr-d9915ffd-afae-5f07-b1ee-6368c7c044ee",
-          "openehr-ef33de26-d853-5d45-b780-3a44191b939c",
-          "openehr-f32270a6-571d-57c4-bc25-320e2423f231",
-          "openehr-f34ca6cd-b004-593e-8bd0-389f7403cb5d",
-          "openehr-f7fbfbcd-31cd-5646-8023-3ba0ffc8d555",
-          "openehr-fad3419e-4171-5969-ba34-f97f20cfda67"
+          "openehr-12569cb4-3701-5490-91a8-7865edb9b706",
+          "openehr-152c5eb6-cc36-5043-869b-5ddd15d48110",
+          "openehr-22efb9bc-2fe4-5fa5-aa96-2b25468dcdfc",
+          "openehr-2e1ae54d-f657-55dc-a100-87ca6b456bd5",
+          "openehr-315a24c6-a052-5555-a687-491b9d39ed25",
+          "openehr-342acb7c-c417-52ef-94b9-66e3222b0d27",
+          "openehr-36a94085-8822-5343-b85f-c87986d5a6a9",
+          "openehr-4a618584-befd-5fce-990e-3848d1e8b9ea",
+          "openehr-5f9858f5-ad9b-5605-85aa-344e876157a5",
+          "openehr-7e41dc24-7051-5532-ae2f-1ae816ea5fee",
+          "openehr-7f8fcbe7-b3f8-5699-9aea-b27c36d69251",
+          "openehr-9efe7cd5-1b55-55e3-b962-76c647a3c6aa",
+          "openehr-a0baadd8-807a-581c-833a-d7f95ea140cd",
+          "openehr-a492ddbe-aa92-5fa0-b5ae-d91d333c26bd",
+          "openehr-b12d0244-79f8-5a6c-8f28-ee52734cfd63",
+          "openehr-b74ee9c0-d10e-5f85-9755-ba53af47065d",
+          "openehr-be058d9d-5a92-5a4b-87f7-ed94bf592639",
+          "openehr-c7c4c75a-9a04-5923-baf1-6074d255d7bb",
+          "openehr-dc610b45-130e-5532-ad1e-752fd6858cfe",
+          "openehr-e2366c33-4d37-5ca0-a11b-d3400bf49407",
+          "openehr-ead34653-b0fe-5a07-b682-bfbc054cdfee",
+          "openehr-ed008ab0-29dc-5689-a071-52baab016c7b",
+          "openehr-ef357a3b-a7c8-5263-bda8-55aa998285dd",
+          "openehr-f0567d2d-d2bd-5d32-870e-88dd665f5399",
+          "openehr-f8c6bc51-6cc1-53ce-9fd1-2b726bfc6b84",
+          "openehr-fcc9077f-99c6-5d9c-843b-7442b247f2dd",
+          "openehr-ff99cd31-5c36-5d39-85f7-31a38d2d0825"
         ],
         "withoutProvenance": []
       },
@@ -122,8 +122,7 @@
         "P1",
         "P2",
         "fhir-pat-1002",
-        "patient-2000",
-        "sandbox-demo"
+        "patient-2000"
       ],
       "provenance": 0
     },
@@ -134,8 +133,13 @@
   },
   "verdicts": [
     {
-      "check": "Every openEHR record on the hub reaches a workspace",
-      "observed": "29 of 29",
+      "check": "Every other openEHR record on the hub reaches a workspace",
+      "observed": "27 of 27",
+      "passed": true
+    },
+    {
+      "check": "The app account reaches no workspace (ADR-124)",
+      "observed": "0 of its 2 records",
       "passed": true
     },
     {
@@ -145,7 +149,7 @@
     },
     {
       "check": "Every patient is in one workspace only",
-      "observed": "SPE-1 6 / SPE-2 refused",
+      "observed": "SPE-1 5 / SPE-2 refused",
       "passed": true
     },
     {
@@ -155,7 +159,7 @@
     },
     {
       "check": "Every L4 row of these patients reaches a workspace",
-      "observed": "OMOPConditionOccurrence 16, OMOPMeasurement 12, OMOPProcedureOccurrence 1",
+      "observed": "OMOPConditionOccurrence 16, OMOPMeasurement 10, OMOPProcedureOccurrence 1",
       "passed": true
     },
     {
