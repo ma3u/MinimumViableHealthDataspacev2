@@ -23,7 +23,8 @@ into L4 of a throwaway Neo4j next to path 1's:
   EHR, code and date; a row with no counterpart is loaded, not linked;
 - nothing of a patient who opted out (ADR-062): Eos is sent only the EHRs
   eos.py lets through, so their rows never reach omop-db. A row whose
-  patient opts out later still gets `OptedOut`.
+  patient opts out later still gets `OptedOut`;
+- nothing of an app account either (ADR-124), for the same reason.
 
 The transform ignores rows with `omopPath`, so path 1 is the same with or
 without path 2. Observations have no L4 label in the hub and are counted as
@@ -51,11 +52,16 @@ sys.path.insert(0, str(HERE))
 
 import eos  # noqa: E402
 import path1  # noqa: E402
+import roundtrip  # noqa: E402
 import vocabulary  # noqa: E402
 
 REPORT = HERE / "report"
 PATH = "eos"
 OPTED_OUT = "patient-2000"
+TIMES_AQL = (
+    "SELECT e/ehr_id/value, c/context/start_time/value, v/commit_audit/time_committed/value"
+    " FROM EHR e CONTAINS VERSION v CONTAINS COMPOSITION c"
+)
 
 # What each loaded CDM table becomes in L4, and how its row meets path 1.
 TABLES = {
@@ -161,6 +167,19 @@ def pair(rows: list[dict], nodes: list[dict]) -> tuple[list[dict], list[dict], l
     return pairs, lonely, left
 
 
+def stamped_days(rows: list[list], within: dt.timedelta = dt.timedelta(minutes=1)) -> dict[str, set[str]]:
+    """{ehr id: days} of the compositions whose start time is the moment they
+    were stored: openFHIR writes the time of its conversion where it maps no
+    date, and Eos dates the visit with it. `rows` are (ehr id, start time,
+    time committed)."""
+    out: dict[str, set[str]] = defaultdict(set)
+    for ehr, start, committed in rows:
+        started, stored = roundtrip.parse_time(start or ""), roundtrip.parse_time(committed or "")
+        if started and stored and abs(stored - started) <= within:
+            out[ehr].add(day_of(start))
+    return dict(out)
+
+
 def verdicts(report: dict) -> list[dict]:
     loaded = report["loaded"]
     l4 = report["graph"]["path2"]
@@ -177,9 +196,13 @@ def verdicts(report: dict) -> list[dict]:
         ("A second load gives the same keys", report["sameKeys"], "keys compared"),
         ("The opted-out patient has no path 2 row",
          report["graph"]["optedOutExpected"] == 0 and report["graph"]["optedOutRows"] == 0
-         and "opted out at the hub" in report.get("leftOut", []),
+         and eos.OPTED_OUT_REASON in report.get("leftOut", []),
          f"{report['graph']['optedOutExpected']} rows; Eos was not sent "
-         f"{report.get('leftOut', []).count('opted out at the hub')} EHR"),
+         f"{report.get('leftOut', []).count(eos.OPTED_OUT_REASON)} EHR"),
+        ("The app account has no OMOP person and no row",
+         report["graph"]["appAccountRows"] == 0 and eos.APP_ACCOUNT_REASON in report.get("leftOut", []),
+         f"{report['graph']['appAccountRows']} persons and rows; Eos was not sent "
+         f"{report.get('leftOut', []).count(eos.APP_ACCOUNT_REASON)} EHR"),
         ("Every path 2 row is linked from path 1 or counted as without a counterpart",
          sum(m["linked"] + m["withoutPath1"] for m in report["matching"].values())
          == sum(v for t, v in loaded.items() if TABLES[t]["l3"]),
@@ -194,7 +217,7 @@ def markdown(report: dict) -> str:
         "",
         "Written by `scripts/openehr/path2.py check` (#1386 A3 path 2, ADR-119) on a throwaway",
         "Neo4j: path 1 (openFHIR, the L3 loader, the transform), then Eos with the vocabulary",
-        f"subset, then this loader. `{report['optedOutPatient']}` opted out.",
+        f"subset, then this loader. `{report['optedOutPatient']}` opted out, `{report['appAccountPatient']}` is an app account.",
         "",
         "| Check | Result | Observed |",
         "| ----- | ------ | -------- |",
@@ -213,7 +236,7 @@ def markdown(report: dict) -> str:
         lines.append(f"| `{t}` | {report['loaded'][t]} | {m['linked']} | {m['withoutPath1']} | {m['path1Only']} | {lost} |")
     dated = report["graph"].get("datedAtConversion", {})
     if any(dated.values()):
-        lines += ["", "Dated on the day Eos ran, not a clinical date (their key changes with every Eos run): "
+        lines += ["", "Dated with the time openFHIR converted the document, not a clinical date: "
                   + ", ".join(f"`{t}` {n} of {report['loaded'][t]}" for t, n in dated.items() if n)]
     lines += ["", "Not loaded (no L4 label in the hub): "
               + (", ".join(f"`{t}` {n}" for t, n in report["notLoaded"].items() if n) or "nothing")]
@@ -324,22 +347,35 @@ def graph_counts(uri: str) -> dict:
                 "optedOutExpected": one(
                     "MATCH (p:Patient:OptedOut)-[:MAPPED_TO]->(:OMOPPerson)-->(x) WHERE x.omopPath = $p RETURN count(x)",
                     p=PATH),
+                "appAccountRows": one(
+                    "MATCH (p:Patient)-[:MAPPED_TO]->(op:OMOPPerson) WHERE p.sandbox = true OR p.appAccount IS NOT NULL"
+                    " OPTIONAL MATCH (op)-->(x) RETURN count(DISTINCT op) + count(x)"),
             }
     finally:
         driver.close()
 
 
-def dated_on(uri: str, day: str) -> dict:
-    """Path 2 rows that carry the day Eos ran, not a clinical date: their key
-    changes with every Eos run."""
+def composition_times() -> list[list]:
+    status, raw, _ = roundtrip.http("POST", f"{roundtrip.EHRBASE}/query/aql", body={"q": TIMES_AQL},
+                                    auth=True, headers={"Accept": "application/json"})
+    if status != 200:
+        raise SystemExit(f"AQL: HTTP {status} {raw[:300]!r}")
+    return json.loads(raw).get("rows", [])
+
+
+def dated_at_conversion(uri: str, days: dict[str, set[str]]) -> dict:
+    """Path 2 rows that carry the day openFHIR converted the document, not a
+    clinical date."""
+    pairs = [[ehr, day] for ehr, of in days.items() for day in sorted(of)]
     driver = path1.connect(uri)
     try:
         with driver.session() as s:
             out = {}
             for table, spec in TABLES.items():
                 prop = spec["props"]["day"]
-                out[table] = s.run(f"MATCH (x:{spec['label']}) WHERE x.omopPath = $p AND left(x.{prop}, 10) = $day "
-                                   "RETURN count(x)", p=PATH, day=day).single()[0]
+                out[table] = s.run(f"MATCH (x:{spec['label']}) WHERE x.omopPath = $p "
+                                   f"AND [x.ehrId, left(x.{prop}, 10)] IN $pairs "
+                                   "RETURN count(x)", p=PATH, pairs=pairs).single()[0]
             return out
     finally:
         driver.close()
@@ -351,12 +387,12 @@ def check(container: str) -> dict:
     uri = f"bolt://{port.stdout.split()[0]}"
     path1.fresh_graph(container)
     path1.patients_only(uri, OPTED_OUT)
+    path1.mark_app_account(uri)
     path1.load(uri, "neo4j", "unused")
     path1.transform(container)
     before = graph_counts(uri)["path1"]
 
     vocabulary.load(vocabulary.read_manifest())
-    converted_on = dt.datetime.now(dt.timezone.utc).date().isoformat()
     exported = eos.export(uri)
     first = load(uri)
     after = graph_counts(uri)
@@ -365,9 +401,10 @@ def check(container: str) -> dict:
     second = load(uri)
     graph = graph_counts(uri)
     graph.update(path1Before=before, path1After=after["path1"], path1Rerun=rerun["path1"])
-    graph["datedAtConversion"] = dated_on(uri, converted_on)
+    graph["datedAtConversion"] = dated_at_conversion(uri, stamped_days(composition_times()))
     report = {
         "optedOutPatient": OPTED_OUT,
+        "appAccountPatient": path1.APP_ACCOUNT,
         "leftOut": sorted(exported["leftOut"].values()),
         "loaded": {t: n for t, n in second["loaded"].items()},
         "notLoaded": second["notLoaded"],

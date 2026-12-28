@@ -148,8 +148,12 @@ def verdicts(report: dict) -> list[dict]:
     others = [k for k in report["spes"] if k != holder]
     revoked = report.get("revoked") or {}
     checks = [
-        ("Every openEHR record on the hub reaches a workspace", union == set(hub["openEHRRecords"]),
+        ("Every other openEHR record on the hub reaches a workspace", union == set(hub["openEHRRecords"]),
          f"{len(union)} of {len(hub['openEHRRecords'])}"),
+        ("The app account reaches no workspace (ADR-124)",
+         bool(hub["appAccountRecords"]) and not union & set(hub["appAccountRecords"])
+         and not any(report["appAccountPatient"] in p for p in patients),
+         f"{len(union & set(hub['appAccountRecords']))} of its {len(hub['appAccountRecords'])} records"),
         ("No record reaches both workspaces", not both, f"{len(both)} in both"),
         ("Every patient is in one workspace only", not overlap(patients),
          " / ".join(f"SPE-{k} " + ("refused" if "refused" in s else str(len(s["patients"])))
@@ -185,7 +189,8 @@ def markdown(report: dict) -> str:
         "",
         "Written by `scripts/openehr/spe.py check` (#1386 A6). The SPE loader's `export` ran for both",
         "SPEs against a throwaway hub holding the CDR's records through path 1, with",
-        f"`{report['optedOutPatient']}` opted out and the permit `{report['permit']}`, which grants",
+        f"`{report['optedOutPatient']}` opted out, `{report['appAccountPatient']}` an app account and the permit",
+        f"`{report['permit']}`, which grants",
         f"`{report['dataset']}` (published by AlphaKlinik Berlin). The loader releases only the",
         "patients of the datasets a permit grants, to the SPE whose holder holds them (ADR-121).",
         "",
@@ -217,10 +222,11 @@ def hub_facts(uri: str) -> dict:
     driver = path1.connect(uri)
     try:
         with driver.session() as s:
-            records = [r["k"] for r in s.run(
+            found = [(str(r["k"]), r["app"]) for r in s.run(
                 "MATCH (n) WHERE n.sourceSystem = 'openEHR' AND NOT n:Patient "
                 "AND any(l IN labels(n) WHERE l IN $labels) "
-                "RETURN coalesce(n.resourceId, n.id) AS k", labels=CLINICAL)]
+                "RETURN coalesce(n.resourceId, n.id) AS k, EXISTS { (p:Patient)-->(n) "
+                "WHERE p.sandbox = true OR p.appAccount IS NOT NULL } AS app", labels=CLINICAL)]
             left = {r["l"]: r["n"] for r in s.run(
                 "MATCH (n) WHERE n.sourceSystem = 'openEHR' AND NOT n:Patient "
                 "AND NOT any(l IN labels(n) WHERE l IN $labels) "
@@ -232,7 +238,8 @@ def hub_facts(uri: str) -> dict:
             prov = s.run("MATCH (pr:Provenance) WHERE pr.compositionUid IS NOT NULL RETURN count(pr) AS n").single()["n"]
             if prov:
                 left["Provenance"] = prov
-            return {"openEHRRecords": sorted(str(k) for k in records), "notExported": left,
+            return {"openEHRRecords": sorted(k for k, app in found if not app),
+                    "appAccountRecords": sorted(k for k, app in found if app), "notExported": left,
                     "omop": dict(sorted(omop.items()))}
     finally:
         driver.close()
@@ -313,11 +320,12 @@ def check(container: str) -> dict:
     uri = f"bolt://{port.stdout.split()[0]}"
     path1.fresh_graph(container)
     path1.patients_only(uri, OPTED_OUT)
+    path1.mark_app_account(uri)
     participants(uri)
     path1.load(uri, "neo4j", "unused")
     path1.transform(container)
     grant(uri, "APPROVED")
-    report = {"optedOutPatient": OPTED_OUT, "permit": PERMIT, "dataset": DATASET, "datasetHolder": HOLDER_SPE,
+    report = {"optedOutPatient": OPTED_OUT, "appAccountPatient": path1.APP_ACCOUNT, "permit": PERMIT, "dataset": DATASET, "datasetHolder": HOLDER_SPE,
               "hub": hub_facts(uri), "spes": {}}
     with tempfile.TemporaryDirectory() as work:
         for spe in SPES:

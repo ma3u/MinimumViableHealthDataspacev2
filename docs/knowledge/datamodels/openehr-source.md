@@ -54,8 +54,8 @@ L4  path 1: (record)-[:MAPPED_TO]->(:OMOPConditionOccurrence ...)   as any FHIR 
 - **Opt-out** ([secondary-use-opt-out](secondary-use-opt-out.md)). Path 1
   labels an opted-out patient's records `OptedOut`. Eos converts every EHR
   and ignores `EHR_STATUS.is_queryable`, so `scripts/openehr/eos.py` sends it
-  only the EHRs that are neither opted out at the hub nor not queryable, and
-  purges a person who opts out later.
+  only the EHRs that are queryable, not opted out at the hub and not an app
+  account's (ADR-124), and purges a person who opts out later.
 - **Secure processing.** The SPE loader carries the records with these
   fields and the `OptedOut` label into one workspace each; the `Provenance`
   nodes stay on the hub (`scripts/openehr/report/spe.md`).

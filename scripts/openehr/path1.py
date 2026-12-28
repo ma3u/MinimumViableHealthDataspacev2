@@ -60,6 +60,8 @@ from roundtrip import EHRBASE, OPENFHIR, SUBJECT_NAMESPACE, StepError, http  # n
 
 ROOT = HERE.parents[1]
 REPORT = HERE / "report"
+# The test documents' Klarbefund app account (ADR-124).
+APP_ACCOUNT = "sandbox-demo"
 
 # uuid5 namespace for path 1 keys; any fixed uuid does.
 KEY_NAMESPACE = uuid.UUID("5d2a6f0e-3c1b-4b8e-9a51-7e0c4f1d2a86")
@@ -600,6 +602,16 @@ def patients_only(uri: str, opted_out: str) -> None:
         with driver.session() as session:
             session.run("UNWIND $ids AS id MERGE (p:Patient {id: id}) SET p.resourceId = id", ids=subjects).consume()
             session.run("MATCH (p:Patient {id: $id}) SET p:OptedOut", id=opted_out).consume()
+    finally:
+        driver.close()
+
+
+def mark_app_account(uri: str, subject: str = APP_ACCOUNT) -> None:
+    """Mark the test's app account the way the hub does (ui/src/lib/app-accounts.ts)."""
+    driver = connect(uri)
+    try:
+        with driver.session() as s:
+            s.run("MATCH (p:Patient {id: $id}) SET p.sandbox = true", id=subject).consume()
     finally:
         driver.close()
 
