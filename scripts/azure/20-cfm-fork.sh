@@ -145,7 +145,7 @@ values = {
     # By the app name, as the control plane does: NATS has TCP ingress, and
     # the .internal FQDN does not reach it.
     "uri": f"nats://{e['NATS_APP']}:4222",
-    "dsn": f"postgres://{e['PG_ADMIN']}:{pg_pw}@{e['PG_HOST']}:{e['PG_PORT']}/{e['CFM_DB']}?sslmode=require",
+    "dsn": f"postgres://{e['PG_ADMIN']}:{pg_pw}@{e['PG_HOST']}:{e['PG_PORT']}/{e['CFM_DB']}?{e['PG_TLS_PLAIN']}",
     "auth.jwksUrl": kc + "/certs",
     "auth.expectedIssuer": e["OIDC_ISSUER"],
     "tokenexchange.url": kc,

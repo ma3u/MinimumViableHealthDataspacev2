@@ -3,6 +3,19 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-28: `sslmode=verify-full` is spelled differently by every driver
+
+`sslmode=require` accepts any certificate. `verify-full` checks it, but the
+same URL does not work everywhere: Java looks for `~/.postgresql/root.crt` and
+refuses every server unless `sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory`
+is added, `psql` needs `sslrootcert=system`, and siglet reads that same word as
+a file name and does not start. `scripts/azure/env.sh` holds the three forms and
+`scripts/test-postgres-tls.sh` proves them against the real images.
+
+Also from #442: an environment's `staticIp` is where traffic comes in, not
+where the apps connect from. A firewall rule for it locks every app out
+(ADR-131).
+
 ## 2026-12-27: EDC does not end a transfer whose data plane reports an error
 
 A push without a data permit was refused, nothing reached the workspace, and

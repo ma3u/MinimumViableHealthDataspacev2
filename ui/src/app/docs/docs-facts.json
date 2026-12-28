@@ -1688,6 +1688,12 @@
       "file": "ADR-129-a-session-acts-only-as-its-own-participant-context.md",
       "title": "A session acts only as its own participant context",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-131",
+      "file": "ADR-131-the-database-leaves-the-public-network-through-a-private-endpoint.md",
+      "title": "The database leaves the public network through a private endpoint, not through an address list",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {
@@ -1788,7 +1794,7 @@
     "/docs/developer/api": "2026-12-27",
     "/docs/developer/reference": "2026-12-27",
     "/docs/developer/[slug]": "2026-12-27",
-    "/docs/architecture": "2026-12-26",
+    "/docs/architecture": "2026-12-28",
     "/docs/security": "2026-12-27",
     "/docs/security/[slug]": "2026-12-27",
     "/docs/klarbefund": "2026-12-27",

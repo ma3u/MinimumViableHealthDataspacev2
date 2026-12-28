@@ -20,7 +20,7 @@ log "Phase 3: Identity services"
 # Flexible Server (ADR-041), over TLS. The password reaches Keycloak as the
 # kc-db-password ACA secret, never as a plaintext env var. Pool capped at 10:
 # B1ms gives users 35 connections and Keycloak's default pool is 100.
-PG_JDBC="jdbc:postgresql://${PG_HOST}:${PG_PORT}/${KC_DB_NAME}?sslmode=${PG_SSLMODE}"
+PG_JDBC="jdbc:postgresql://${PG_HOST}:${PG_PORT}/${KC_DB_NAME}?${PG_TLS_JDBC}"
 KC_DB_PW="$(pg_admin_password)"
 [ -n "$KC_DB_PW" ] || { err "no Flexible Server password; run 13-postgres-flexible-server.sh 1 and 2 first"; exit 1; }
 

@@ -249,7 +249,7 @@ patch_yaml() {
   local spec
   spec=$(mktemp)
   settings "$2" > "$spec"
-  python3 - "$1" "$PG_HOST" "$PG_PORT" "$PG_SSLMODE" "$PG_ADMIN" "$spec" <<'PY'
+  python3 - "$1" "$PG_HOST" "$PG_PORT" "$PG_TLS_JDBC" "$PG_ADMIN" "$spec" <<'PY'
 import sys, yaml
 path, pg_host, pg_port, pg_ssl, pg_admin, spec_path = sys.argv[1:7]
 spec = [l.rstrip("\n") for l in open(spec_path) if l.strip()]
@@ -257,7 +257,7 @@ with open(path) as f: doc = yaml.safe_load(f)
 c = doc['properties']['template']['containers'][0]
 env = {e['name']: e for e in c.get('env') or []}
 props, ports = [], []
-def jdbc(db): return f"jdbc:postgresql://{pg_host}:{pg_port}/{db}?sslmode={pg_ssl}"
+def jdbc(db): return f"jdbc:postgresql://{pg_host}:{pg_port}/{db}?{pg_ssl}"
 for line in spec:
     if line.startswith('-D'):
         props.append(line); continue
