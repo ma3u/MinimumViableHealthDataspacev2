@@ -1714,7 +1714,7 @@
       "max_failed": 0
     },
     "bruno-api-azure-results": {
-      "min_passed": 210,
+      "min_passed": 224,
       "max_failed": 0
     },
     "dsp-azure-results": {

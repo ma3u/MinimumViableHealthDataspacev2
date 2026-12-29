@@ -17,8 +17,10 @@ that passes over an empty list (`03 Data User/30`).
 
 A request now counts as skipped when nothing failed and it reported a SKIPPED
 test (`scripts/summarise-bruno-report.py`), and the summary lists each skipped
-request with its reason. The CI floor went from 260 to 251 passed (14 skips),
-the Azure floor from 217 to 210: nothing regressed, the counting changed.
+request with its reason. The CI floor went from 260 to 251 passed (14 skips):
+nothing regressed, the counting changed. On Azure the collection had also grown
+from 217 to 232 requests; counted the new way, its floor is 224, a day with
+SPE-1 cold (ADR-072) and no failure.
 
 ## 2026-12-28: npx installed a bru whose dependency did not exist yet
 
