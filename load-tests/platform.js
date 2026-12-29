@@ -173,7 +173,12 @@ const PROVIDER = "alpha-klinik";
 // compose name does not resolve and every negotiation retried until it was
 // terminated by hand (2026-11-11, docs/gotchas.md). The runners set it.
 const DSP_ADDRESS = __ENV.DSP_ADDRESS || "http://controlplane:8082/api/dsp";
-/** A dataset no permit names: the transfer the access body's rule refuses. */
+/**
+ * A dataset no permit names: the transfer the access body's rule refuses. It is
+ * asked for as an offer under the dataset's own id. A `datasetId` beside another
+ * asset would not do: the permit has to cover the dataset of the contract's
+ * asset, whatever the request names (ADR-130).
+ */
 const UNPERMITTED_DATASET = "dataset:load-test-no-permit";
 /**
  * How long a negotiation may take to agree before it counts as failed, and
@@ -215,17 +220,23 @@ function participantContexts(persona) {
   return contexts;
 }
 
-// OFFER_ASSET names the dataset to negotiate; without it, the first one. On
-// compose the first is bonus-programme-answer, whose attestedPurpose only the
-// wellbeing persona holds, so every researcher negotiation is refused
-// ("Unauthorized"): OFFER_ASSET=fhir-patient-search there.
+// OFFER_ASSET names the dataset to negotiate; without it, the first one PharmaCo
+// can be granted. Two kinds of offer are passed over, as the API collection does
+// (bruno "03 Data User/16"): one bound to an attested purpose, whose credential
+// only the wellbeing persona holds, so the provider refuses the negotiation; and
+// one with a dataset's own id, such as the openEHR dataset, whose transfer needs
+// a permit for that dataset (ADR-128), which PharmaCo does not hold.
 const OFFER_ASSET = __ENV.OFFER_ASSET || "";
+const grantable = (ds) =>
+  !String(ds["@id"] || "").startsWith("dataset:") &&
+  !JSON.stringify(ds).includes("attestedPurpose");
 
 function firstOffer(catalog) {
   let datasets = catalog.dataset || catalog["dcat:dataset"] || [];
   if (!Array.isArray(datasets)) datasets = [datasets];
-  if (OFFER_ASSET)
-    datasets = datasets.filter((ds) => ds["@id"] === OFFER_ASSET);
+  datasets = datasets.filter(
+    OFFER_ASSET ? (ds) => ds["@id"] === OFFER_ASSET : grantable,
+  );
   for (const ds of datasets) {
     let policies = ds.hasPolicy || ds["odrl:hasPolicy"] || [];
     if (!Array.isArray(policies)) policies = [policies];
@@ -374,7 +385,11 @@ function contractJourney(persona) {
         ...transfer,
         name: "POST /api/transfers (no permit)",
         expect: [403],
-        body: { ...transfer.body, datasetId: UNPERMITTED_DATASET },
+        body: {
+          ...transfer.body,
+          contractId: `demo-agreement:${UNPERMITTED_DATASET}`,
+          assetId: UNPERMITTED_DATASET,
+        },
       });
       think();
     }

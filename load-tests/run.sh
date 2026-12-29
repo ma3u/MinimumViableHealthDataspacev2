@@ -25,7 +25,7 @@
 # abort on failed requests only, not on latency), KC_USER/KC_PASSWORD (signin), YES=1
 # (skip the confirmation for a stress, spike or soak run against azure),
 # AGREEMENT_TIMEOUT_S (contracts: how long a negotiation may take to agree, 60).
-# OFFER_ASSET (contracts: the dataset to negotiate, default the first offered).
+# OFFER_ASSET (contracts: the dataset to negotiate, default the first PharmaCo can be granted).
 # K6_JSON=1 also writes every sample to results/<testid>.ndjson, for the p95
 # per endpoint without Prometheus (load-tests/README.md, "Per endpoint").
 #

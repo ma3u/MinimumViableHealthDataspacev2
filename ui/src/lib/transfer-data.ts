@@ -9,7 +9,11 @@
  */
 
 import { isPlainId } from "@/lib/edc/path-id";
-import { birthYear, patientPseudonym } from "@/lib/patient-identity";
+import {
+  birthYear,
+  patientPseudonym,
+  recordPseudonym,
+} from "@/lib/patient-identity";
 
 /**
  * Reading the data a STARTED HttpData-PULL transfer gives access to (#876).
@@ -228,11 +232,41 @@ async function pullData({ token, endpoint }: FlowAccess): Promise<PulledData> {
   return { contentType, bytes: text.length, truncated, data };
 }
 
+// A holder that pseudonymised already (ADR-128) used the same key: its
+// pseudonyms stay, or one person or record would have two.
+const PATIENT_TAG = /^p-[0-9a-f]{8}$/;
+const patientTag = (id: string) =>
+  PATIENT_TAG.test(id) ? id : patientPseudonym(id).replace("Patient ", "p-");
+
+/** Where a resource carries its id: FHIR's, a loaded node's, a seeded one's. */
+const ID_KEYS = ["id", "fhirId", "resourceId"];
+/** The elements that name a resource as `Type/<id>`; elsewhere that is a URL. */
+const REFERENCE_KEYS = ["reference", "fullUrl"];
+/** `Type/<id>`, relative or absolute, with or without a version after it. */
+const REFERENCE =
+  /^((?:.*\/)?([A-Z][A-Za-z]+)\/)([^/?#]+)(\/_history\/[^/?#]+)?$/;
+
+function pseudonymiseReference(text: string): string {
+  return text.replace(
+    REFERENCE,
+    (_m, path: string, type: string, id: string, version = "") =>
+      `${path}${
+        type === "Patient" ? patientTag(id) : recordPseudonym(id)
+      }${version}`,
+  );
+}
+
 /**
  * FHIR data as a role without identity may see it (#475): every Patient
  * resource keeps gender and birth year; name, contact details, address and
  * identifiers go, and its id becomes the hub's pseudonym, in the resource and
- * in every `Patient/<id>` reference that points at it.
+ * in every `Patient/<id>` reference that points at it. Every other resource
+ * keeps its content under a pseudonymous id, in its `id`, in an `identifier`
+ * that repeats it, and in every reference and fullUrl, so they still resolve.
+ * A contained resource keeps its id, which means nothing outside its parent.
+ *
+ * services/neo4j-proxy/src/pseudonymise.ts does the same for a push, held to
+ * this one by services/neo4j-proxy/__tests__/fixtures/pseudonym-vectors.json.
  */
 export function pseudonymiseFhir(data: unknown): unknown {
   const ids = new Map<string, string>();
@@ -249,26 +283,23 @@ export function pseudonymiseFhir(data: unknown): unknown {
     const r = node as Record<string, unknown>;
     const own = idOf(r);
     if (r.resourceType === "Patient" && own) {
-      // A holder that pseudonymised already (ADR-128) used the same key: its
-      // pseudonym stays, or the same person would have two.
-      ids.set(
-        own,
-        /^p-[0-9a-f]{8}$/.test(own)
-          ? own
-          : patientPseudonym(own).replace("Patient ", "p-"),
-      );
+      ids.set(own, patientTag(own));
     }
     Object.values(r).forEach(collect);
   };
   collect(data);
 
-  const rewrite = (node: unknown): unknown => {
+  const rewrite = (node: unknown, key?: string): unknown => {
     if (typeof node === "string") {
+      if (key && REFERENCE_KEYS.includes(key)) {
+        const text = pseudonymiseReference(node);
+        if (text !== node) return text;
+      }
       // A relative reference or a fullUrl ending in one.
       const m = /^(.*\bPatient\/)([^/?#]+)$/.exec(node);
       return m && ids.has(m[2]) ? `${m[1]}${ids.get(m[2])}` : node;
     }
-    if (Array.isArray(node)) return node.map(rewrite);
+    if (Array.isArray(node)) return node.map((v) => rewrite(v, key));
     if (!node || typeof node !== "object") return node;
     const r = node as Record<string, unknown>;
     if (r.resourceType === "Patient") {
@@ -280,8 +311,26 @@ export function pseudonymiseFhir(data: unknown): unknown {
       if (year) out.birthDate = year;
       return out;
     }
+    const ownIds =
+      typeof r.resourceType === "string" && key !== "contained"
+        ? ID_KEYS.map((k) => r[k]).filter((v) => typeof v === "string")
+        : [];
+    const own = (v: unknown): v is string => ownIds.includes(v as string);
     return Object.fromEntries(
-      Object.entries(r).map(([k, v]) => [k, rewrite(v)]),
+      Object.entries(r).map(([k, v]) => {
+        if (ID_KEYS.includes(k) && own(v)) return [k, recordPseudonym(v)];
+        if (k === "identifier" && ownIds.length && Array.isArray(v)) {
+          return [
+            k,
+            v.map((i) =>
+              own(i?.value)
+                ? { ...i, value: recordPseudonym(i.value) }
+                : rewrite(i),
+            ),
+          ];
+        }
+        return [k, rewrite(v, k)];
+      }),
     );
   };
   return rewrite(data);

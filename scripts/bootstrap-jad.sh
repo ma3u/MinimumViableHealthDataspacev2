@@ -189,6 +189,7 @@ load_graph_if_empty() {
            neo4j/seed-persona-overview.cypher \
            neo4j/seed-study-results.cypher \
            neo4j/register-omop-ig-catalogue.cypher \
+           neo4j/register-dataspace-assets.cypher \
            neo4j/seed-catalog-translations.cypher; do
     "${neo4j[@]}" < "$f" > /dev/null
   done
