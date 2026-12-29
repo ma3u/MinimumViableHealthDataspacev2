@@ -143,7 +143,9 @@ describe("askSpe without a gateway", () => {
     expect(run).not.toHaveBeenCalled();
     const answer = await askSpe(spe, q, config({ directBolt: true }));
     expect(answer).toEqual({ via: "bolt", rows: [{ _source: "SPE-2", n: 7 }] });
-    expect(run.mock.calls[0][0]).toContain("(p:(Patient)&!OptedOut)");
+    expect(run.mock.calls[0][0]).toContain(
+      "(p:(Patient)&!OptedOut&!OwnUseOnly)",
+    );
     expect(run.mock.calls[0][2]).toMatchObject({
       metadata: { federationQueryId: ID },
     });

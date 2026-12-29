@@ -339,7 +339,7 @@ describe("care actors in the FHIR facade", () => {
     // The opt-out rewrite narrows the person-level records as everywhere
     // else (ADR-062): an opted-out person's records name no one.
     expect(forSecondaryUse(CARE_ACTORS_QUERY)).toContain(
-      "MATCH (n:(Observation)&!OptedOut {resourceId: r.id})",
+      "MATCH (n:(Observation)&!OptedOut&!OwnUseOnly {resourceId: r.id})",
     );
   });
 });

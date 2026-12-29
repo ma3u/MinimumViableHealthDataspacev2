@@ -33,6 +33,13 @@
 /** The marker label secondary-use queries exclude. */
 const OPTED_OUT_LABEL = "OptedOut";
 
+/**
+ * The marker label of an app account and of everything its app sent
+ * (ADR-133): the record is a real person's, kept for their own use, and they
+ * gave no study consent. No permit exception lifts it.
+ */
+export const OWN_USE_LABEL = "OwnUseOnly";
+
 /** Labels that hold data about one person: FHIR R4 resources and OMOP CDM rows. */
 export const PERSON_LABELS: readonly string[] = [
   "Patient",
@@ -56,16 +63,37 @@ export const PERSON_LABELS: readonly string[] = [
 
 export const OPT_OUT_ARTICLE = "Regulation (EU) 2025/327, Art. 71";
 
-const PERSON = new Set(PERSON_LABELS);
+/** The labels no research read may show. */
+export const MARKERS: readonly string[] = [OPTED_OUT_LABEL, OWN_USE_LABEL];
+
+const PERSON = new Set([...PERSON_LABELS, ...MARKERS]);
+const EXCLUSIONS = MARKERS.map((l) => `&!${l}`).join("");
 
 function labelNames(expr: string): string[] {
   return expr.match(/[A-Za-z_]\w*/g) ?? [];
 }
 
 /**
+ * Whether an expression ends in the exclusions already, on all of what comes
+ * before: `Patient&!OptedOut` does, `A|B&!OptedOut` excludes from B alone.
+ */
+function alreadyExcludes(expr: string, exclusions: string): boolean {
+  if (!expr.endsWith(exclusions)) return false;
+  const rest = expr.slice(0, -exclusions.length);
+  if (/^\w+$/.test(rest)) return true;
+  if (!rest.startsWith("(")) return false;
+  let depth = 0;
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === "(") depth++;
+    else if (rest[i] === ")" && --depth === 0) return i === rest.length - 1;
+  }
+  return false;
+}
+
+/**
  * The query with every node pattern on a person-level label narrowed to
- * persons who have not opted out: `(p:Patient)` becomes
- * `(p:(Patient)&!OptedOut)`. The twin of the proxy's secondaryUseView; see
+ * persons in secondary use: `(p:Patient)` becomes
+ * `(p:(Patient)&!OptedOut&!OwnUseOnly)`. The twin of the proxy's secondaryUseView; see
  * there for what it leaves alone.
  */
 export function secondaryUseView(cypher: string): string {
@@ -130,12 +158,9 @@ export function secondaryUseView(cypher: string): string {
     if (
       expr &&
       names.some((l) => PERSON.has(l)) &&
-      !names.includes(OPTED_OUT_LABEL)
+      !alreadyExcludes(expr, EXCLUSIONS)
     ) {
-      out += `(${head[1] ?? ""}:(${expr.replace(
-        /:/g,
-        "&",
-      )})&!${OPTED_OUT_LABEL}`;
+      out += `(${head[1] ?? ""}:(${expr.replace(/:/g, "&")})${EXCLUSIONS}`;
     } else {
       out += cypher.slice(i, j);
     }
@@ -162,6 +187,18 @@ export function isSecondaryUse(roles: readonly string[]): boolean {
   }
   if (roles.includes("PATIENT")) return false;
   return roles.some((r) => SECONDARY_USE_ROLES.includes(r));
+}
+
+/**
+ * Whether a node may be shown to these roles: for secondary use, one that
+ * carries no marker. For reads that match by element id, which the rewrite
+ * does not touch.
+ */
+export function shownTo(
+  labels: readonly string[],
+  roles: readonly string[],
+): boolean {
+  return !isSecondaryUse(roles) || !labels.some((l) => MARKERS.includes(l));
 }
 
 /** A query narrowed for secondary use when the session's read is one. */

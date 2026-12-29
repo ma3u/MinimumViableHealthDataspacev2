@@ -130,21 +130,22 @@ MERGE (ds)-[:HAS_THEME]->(cat2);
 
 // ---------------------------------------------------------------------------
 // 5. Update record counts from actual loaded graph state
+// App accounts are for the person's own use and in no dataset (ADR-133).
 // ---------------------------------------------------------------------------
 CALL {
-  MATCH (p:Patient) RETURN count(p) AS patientCount
+  MATCH (p:Patient&!OwnUseOnly) RETURN count(p) AS patientCount
 }
 CALL {
-  MATCH (e:Encounter) RETURN count(e) AS encounterCount
+  MATCH (e:Encounter&!OwnUseOnly) RETURN count(e) AS encounterCount
 }
 CALL {
-  MATCH (c:Condition) RETURN count(c) AS conditionCount
+  MATCH (c:Condition&!OwnUseOnly) RETURN count(c) AS conditionCount
 }
 CALL {
-  MATCH (o:Observation) RETURN count(o) AS observationCount
+  MATCH (o:Observation&!OwnUseOnly) RETURN count(o) AS observationCount
 }
 CALL {
-  MATCH (m:MedicationRequest) RETURN count(m) AS medicationCount
+  MATCH (m:MedicationRequest&!OwnUseOnly) RETURN count(m) AS medicationCount
 }
 WITH patientCount, encounterCount, conditionCount, observationCount, medicationCount
 MATCH (ds:HealthDataset {datasetId: 'dataset:synthea-fhir-r4-spe2'})
@@ -160,7 +161,7 @@ SET ds.hdcatapNumberOfRecords           = patientCount + encounterCount + condit
 // ---------------------------------------------------------------------------
 // 6. Link all Patient nodes to the dataset
 // ---------------------------------------------------------------------------
-MATCH (p:Patient), (ds:HealthDataset {datasetId: 'dataset:synthea-fhir-r4-spe2'})
+MATCH (p:Patient&!OwnUseOnly), (ds:HealthDataset {datasetId: 'dataset:synthea-fhir-r4-spe2'})
 MERGE (p)-[:FROM_DATASET]->(ds);
 
 // ---------------------------------------------------------------------------

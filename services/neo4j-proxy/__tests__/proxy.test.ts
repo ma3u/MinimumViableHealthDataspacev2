@@ -276,9 +276,11 @@ describe("Neo4j Proxy API", () => {
       });
       const [cypher, params] = mockRun.mock.calls[0];
       expect(cypher).toContain(
-        "(p:(OMOPPerson)&!OptedOut {personId: $personId})",
+        "(p:(OMOPPerson)&!OptedOut&!OwnUseOnly {personId: $personId})",
       );
-      expect(cypher).toContain("|OMOPProcedureOccurrence)&!OptedOut");
+      expect(cypher).toContain(
+        "|OMOPProcedureOccurrence)&!OptedOut&!OwnUseOnly",
+      );
       expect(cypher).not.toMatch(
         /Patient|personSourceValue|MAPS_TO_OMOP_PERSON/,
       );
