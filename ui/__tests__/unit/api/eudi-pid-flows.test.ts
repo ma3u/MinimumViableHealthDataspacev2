@@ -46,7 +46,7 @@ import {
 import { eudiWalletProvider } from "@/lib/eudi-sign-in";
 import { startPresentation, getPresentationResult } from "@/lib/eudi-verifier";
 import { getTransaction, updateTransaction } from "@/lib/eudi-store";
-import { pidFingerprint } from "@/lib/pid-fingerprint";
+import { pidFingerprints } from "@/lib/pid-fingerprint";
 import { PID_ATTRIBUTE } from "@/lib/pid-link";
 import { patientPseudonym } from "@/lib/patient-identity";
 import { accountLimiter } from "@/lib/account-rate-limit";
@@ -76,8 +76,10 @@ function sandboxUser(username: string, id: string, fp?: string): FakeUser {
   };
 }
 
-function fingerprintOf(pid = ERIKA): string {
-  const fp = pidFingerprint(pid);
+function fingerprintOf(
+  pid: Parameters<typeof pidFingerprints>[0] = ERIKA,
+): string {
+  const fp = pidFingerprints(pid)?.current;
   if (!fp) throw new Error("no key");
   return fp;
 }
@@ -603,5 +605,86 @@ describe("/api/patient/wallet-link (ADR-067)", () => {
     session("kb-ab3dk7mn");
     expect((await linkState()).status).toBe(502);
     expect((await unlink()).status).toBe(502);
+  });
+});
+
+describe("the place of birth in the hash (ADR-132)", () => {
+  const BERLIN = { ...ERIKA, birthPlace: "BERLIN" };
+  const LIMBURG = { ...ERIKA, birthPlace: "LIMBURG" };
+  const old = () => fingerprintOf(ERIKA);
+  let v1 = "";
+  beforeEach(() => {
+    v1 = old();
+    vi.stubEnv("EUDI_PID_BIRTHPLACE", "true");
+  });
+  const attribute = (kc: ReturnType<typeof fakeKeycloak>, name: string) =>
+    kc.byUsername(name)?.attributes?.[PID_ATTRIBUTE];
+
+  it("moves an old link over at the next sign-in, and opens it again after", async () => {
+    const kc = fakeKeycloak([sandboxUser("kb-ab3dk7mn", "u-1", v1)]);
+    const first = await startSid();
+    expect((await present(first, BERLIN)).body.status).toBe("completed");
+    expect(attribute(kc, "kb-ab3dk7mn")).toEqual([fingerprintOf(BERLIN)]);
+    expect(attribute(kc, "kb-ab3dk7mn")).not.toEqual([v1]);
+    const puts = kc.calls.filter((c) => c.method === "PUT").length;
+    const second = await startSid();
+    expect((await present(second, BERLIN)).body.status).toBe("completed");
+    expect((await getTransaction(second))?.verifiedPatient?.username).toBe(
+      "kb-ab3dk7mn",
+    );
+    expect(kc.calls.filter((c) => c.method === "PUT")).toHaveLength(puts);
+  });
+
+  it("does not open a moved account to a namesake born elsewhere", async () => {
+    const kc = fakeKeycloak([
+      // the fake hands out u-1 to the account registered below
+      sandboxUser("kb-ab3dk7mn", "u-9", fingerprintOf(BERLIN)),
+    ]);
+    const sid = await startSid();
+    const { res, body } = await present(sid, LIMBURG);
+    expect(res.status).toBe(403);
+    expect(body.canRegister).toBe(true);
+    expect((await getTransaction(sid))?.verifiedPatient).toBeUndefined();
+    // and the namesake gets an account of their own
+    expect((await register(registerRequest(sid))).status).toBe(201);
+    expect(kc.users.size).toBe(2);
+    expect(attribute(kc, "kb-ab3dk7mn")).toEqual([fingerprintOf(BERLIN)]);
+  });
+
+  it("signs in all the same when the old link cannot be rewritten", async () => {
+    const kc = fakeKeycloak([sandboxUser("kb-ab3dk7mn", "u-1", v1)]);
+    kc.fail.put = 503;
+    const sid = await startSid();
+    expect((await present(sid, BERLIN)).body.status).toBe("completed");
+    expect(attribute(kc, "kb-ab3dk7mn")).toEqual([v1]);
+  });
+
+  it("links with the new hash, and renews the account's own old link", async () => {
+    session("kb-ab3dk7mn");
+    for (const seed of [undefined, v1]) {
+      const kc = fakeKeycloak([sandboxUser("kb-ab3dk7mn", "u-1", seed)]);
+      const sid = await startSid({ purpose: "link" });
+      expect((await present(sid, BERLIN)).body).toEqual({ status: "linked" });
+      expect(attribute(kc, "kb-ab3dk7mn")).toEqual([fingerprintOf(BERLIN)]);
+    }
+  });
+
+  it("refuses to link a PID whose old link is on another account", async () => {
+    const kc = fakeKeycloak([
+      sandboxUser("kb-ab3dk7mn", "u-1"),
+      sandboxUser("kb-pq7rs2tv", "u-2", v1),
+    ]);
+    session("kb-ab3dk7mn");
+    const sid = await startSid({ purpose: "link" });
+    expect((await present(sid, BERLIN)).res.status).toBe(409);
+    expect(kc.calls.some((c) => c.method === "PUT")).toBe(false);
+  });
+
+  it("refuses a wallet that did not share the place, without an offer", async () => {
+    fakeKeycloak([sandboxUser("kb-ab3dk7mn", "u-1", v1)]);
+    const sid = await startSid();
+    const { res, body } = await present(sid, ERIKA);
+    expect(res.status).toBe(403);
+    expect(body.canRegister).toBeUndefined();
   });
 });

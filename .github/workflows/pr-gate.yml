@@ -105,7 +105,8 @@ jobs:
           python3 -m unittest scripts/test_load_fhir_neo4j.py -v
 
       # What the E2E workflow relies on (#1578): the specs a change selects,
-      # too wide but never too narrow (ADR-079), and a seed in one session
+      # too wide but never too narrow (ADR-079; a spec it misses fails only in
+      # the nightly, after the merge, as after PR #1580), and a seed in one session
       # that still fails and names the file when one is broken (ADR-031).
       - name: E2E selection and seed runner
         run: |

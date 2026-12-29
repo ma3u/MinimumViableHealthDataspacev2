@@ -34,6 +34,7 @@ vi.mock("neo4j-driver", () => ({
 }));
 
 const { matchTemplate, QUERY_TEMPLATES } = await import("../src/nlq/engine.js");
+const { answerShape } = await import("@health-dataspace/query-rules");
 
 const route = (q: string) => {
   const m = matchTemplate(q);
@@ -97,12 +98,31 @@ describe("questions about the patients with a condition (#1167)", () => {
   });
 
   it("counts patients, never lists them", () => {
-    for (const name of ["condition_medications", "condition_by_gender"]) {
+    for (const name of [
+      "condition_medications",
+      "condition_by_gender",
+      "condition_prevalence",
+    ]) {
       const t = QUERY_TEMPLATES.find((x) => x.name === name)!;
       expect(t.cypher).toMatch(/count\((?:DISTINCT )?p\) AS patients/);
       expect(t.cypher).not.toMatch(/p\.(?:name|birthDate|city|resourceId)/);
       // The condition is a parameter, never spliced into the text.
       expect(t.cypher).toContain("toLower($condition)");
     }
+  });
+
+  it("computes prevalence from patients, not from their records", () => {
+    // One patient with five records of a finding is one patient. "Stress"
+    // was 306 % of the patients on 2026-12-29.
+    const { cypher } = QUERY_TEMPLATES.find(
+      (x) => x.name === "condition_prevalence",
+    )!;
+    expect(cypher).not.toMatch(/count\((?:DISTINCT )?c\)/);
+    expect(cypher).toMatch(/toFloat\(patients\) \/ total/);
+    // The masks still see a count, and the share as computed from it.
+    expect(answerShape(cypher)).toMatchObject({
+      kind: "aggregate",
+      derived: ["prevalencePercent"],
+    });
   });
 });

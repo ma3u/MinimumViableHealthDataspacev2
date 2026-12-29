@@ -24,6 +24,10 @@
  * https://ehds.mabu.red, and the compose stack on localhost:3003, where the
  * compose host name is the right address (#1430). Each run leaves one
  * negotiation on the connector.
+ *
+ * The researcher signs in with the realm's address (realmMail): a session acts
+ * only as its own organisation's context (ADR-129), and a forged test address
+ * belongs to none, so the page would offer no participant to ask as.
  */
 import { test, expect } from "@playwright/test";
 import { signInPage, NO_FORGED_SESSION } from "../helpers/forged-session";
@@ -42,7 +46,10 @@ test.describe("Live DSP negotiation from the page (#876)", () => {
   test("J1090 — the catalogue comes from the connector, not the demo catalogue", async ({
     page,
   }) => {
-    expect(await signInPage(page, "researcher"), NO_FORGED_SESSION).toBe(true);
+    expect(
+      await signInPage(page, "researcher", { realmMail: true }),
+      NO_FORGED_SESSION,
+    ).toBe(true);
     await page.goto("/negotiate");
 
     // The defaults: the data user asks, a data holder is asked.
@@ -75,7 +82,10 @@ test.describe("Live DSP negotiation from the page (#876)", () => {
   test("J1091–J1092 — a negotiation started from the page reaches FINALIZED, and the state stream says so", async ({
     page,
   }) => {
-    expect(await signInPage(page, "researcher"), NO_FORGED_SESSION).toBe(true);
+    expect(
+      await signInPage(page, "researcher", { realmMail: true }),
+      NO_FORGED_SESSION,
+    ).toBe(true);
     await page.goto("/negotiate");
     await page.getByRole("button", { name: "Discover Offers" }).click();
     await expect(page.getByText(/offer\(s\) found/)).toBeVisible({

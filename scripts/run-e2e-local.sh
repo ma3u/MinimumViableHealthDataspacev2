@@ -22,9 +22,11 @@ set -euo pipefail
 #   1. a throwaway Neo4j (container mvhd-e2e-neo4j, Bolt on E2E_NEO4J_PORT)
 #      with APOC, seeded with the demo graph by neo4j/seed.sh
 #   2. the neo4j-proxy (services/neo4j-proxy) on E2E_PROXY_PORT against it
-#   3. a production build of ui/ and `next start` on E2E_PORT
+#   3. a production build of ui/ (`npm run build`) and `next start` on E2E_PORT
 #   4. Playwright, chromium, with forged sessions for the Keycloak users
-#      (E2E_FORGED_SESSIONS=1), so no Keycloak is needed
+#      (E2E_FORGED_SESSIONS=1), so no Keycloak is needed. One worker and no
+#      retry, where CI retries once on four: a test that passes only on its
+#      retry fails here.
 # All of it is removed again on exit. The shared compose stack is not touched.
 #
 # Environment:
@@ -56,7 +58,6 @@ cleanup() {
   stop_port "$PROXY_PORT"
   docker rm -f "$NEO4J_CONTAINER" > /dev/null 2>&1 || true
 }
-trap cleanup EXIT
 
 filters=()
 if [ "${1:-}" = "--changed" ]; then
@@ -72,15 +73,22 @@ else
   filters=("$@")
 fi
 
-for p in "$PORT" "$PROXY_PORT"; do
+# A Neo4j that E2E_KEEP=1 left behind holds the Bolt port, and it is ours.
+docker rm -f "$NEO4J_CONTAINER" > /dev/null 2>&1 || true
+for pair in "E2E_PORT:$PORT" "E2E_PROXY_PORT:$PROXY_PORT" "E2E_NEO4J_PORT:$BOLT"; do
+  var="${pair%%:*}"
+  p="${pair##*:}"
   if lsof -ti "tcp:$p" > /dev/null 2>&1; then
-    echo "[e2e] port $p is in use; set E2E_PORT or E2E_PROXY_PORT" >&2
+    echo "[e2e] port $p is in use; set $var to a free one" >&2
     exit 2
   fi
 done
+# Only from here on is anything ours to stop. Set before the check, the trap
+# killed whatever held a busy port, the very process the check had found, and
+# a --changed run with nothing to test did the same to ports 3100 and 19090.
+trap cleanup EXIT
 
 echo "[e2e] starting Neo4j on bolt://localhost:$BOLT"
-docker rm -f "$NEO4J_CONTAINER" > /dev/null 2>&1 || true
 docker run -d --name "$NEO4J_CONTAINER" -p "$BOLT:7687" \
   -e NEO4J_AUTH=neo4j/healthdataspace -e 'NEO4J_PLUGINS=["apoc"]' \
   -v "$ROOT/neo4j:/seed:ro" neo4j:5-community > /dev/null
@@ -123,8 +131,11 @@ export EDC_MANAGEMENT_URL="$NOWHERE" EDC_IDENTITY_URL="$NOWHERE" \
   EDC_ISSUER_URL="$NOWHERE" KEYCLOAK_PUBLIC_URL="$NOWHERE"
 
 if [ "${E2E_SKIP_BUILD:-0}" != "1" ]; then
+  # npm run build, as CI: its prebuild writes the site search index
+  # (public/pagefind, ADR-082) and copies Swagger UI. `npx next build` skipped
+  # both, and spec 54's searches found nothing.
   echo "[e2e] building the UI"
-  npx next build > /dev/null
+  npm run build > /dev/null
 fi
 
 echo "[e2e] starting the UI on http://localhost:$PORT"

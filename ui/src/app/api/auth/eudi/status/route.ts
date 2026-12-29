@@ -19,7 +19,7 @@ import {
   type EudiTransaction,
 } from "@/lib/eudi-store";
 import { mapPidToPatient, type VerifiedPid } from "@/lib/eudi-patient-map";
-import { pidFingerprint } from "@/lib/pid-fingerprint";
+import { pidFingerprints, type PidFingerprints } from "@/lib/pid-fingerprint";
 import {
   findUsernameByFingerprint,
   pidAccountsAvailable,
@@ -33,7 +33,7 @@ export const dynamic = "force-dynamic";
 /** What the page tells the person when a presentation does not sign them in. */
 const NO_RECORD = "No record on this hub belongs to the PID in this wallet.";
 const DECLINED = "The wallet did not share a PID this hub can read.";
-/** ADR-067: one PID, one account. Two people may share name and birth date. */
+/** ADR-067: one PID, one account. Two people may share every hashed attribute. */
 const TAKEN =
   "This PID is already connected to another account on this hub. Disconnect it there first, or, if that account is not yours, two people may share a name and birth date: the hub cannot tell you apart.";
 const DEMO_PID =
@@ -57,7 +57,10 @@ const LINK_FAILED = "The hub could not connect the wallet. Try again.";
  * Link (ADR-067): the hash is written to the signed-in sandbox account,
  * unless another account holds it (409). The answer is `{ status: "linked" }`.
  *
- * The name and birth date stop here: they are read to compute the hash and
+ * A link written before the place of birth was hashed (ADR-132) is found by
+ * its old hash and rewritten with the new one.
+ *
+ * The PID's attributes stop here: they are read to compute the hash and
  * are neither stored, logged nor answered.
  */
 export async function GET(req: Request): Promise<NextResponse> {
@@ -113,6 +116,16 @@ export async function GET(req: Request): Promise<NextResponse> {
   }
 }
 
+/** The account that holds the PID, by its hash or by the one of ADR-067. */
+async function holderOf(
+  hashes: PidFingerprints,
+): Promise<{ username: string | null; outdated: boolean }> {
+  const username = await findUsernameByFingerprint(hashes.current);
+  if (username || !hashes.previous) return { username, outdated: false };
+  const old = await findUsernameByFingerprint(hashes.previous);
+  return { username: old, outdated: old !== null };
+}
+
 async function signIn(
   tx: EudiTransaction,
   pid: VerifiedPid,
@@ -122,9 +135,18 @@ async function signIn(
   if (persona) {
     return settle(tx.sid, { status: "completed", verifiedPatient: persona });
   }
-  const fingerprint = pidAccountsAvailable() ? pidFingerprint(pid) : null;
-  if (!fingerprint) return refuse(tx.sid, NO_RECORD);
-  const username = await findUsernameByFingerprint(fingerprint);
+  const hashes = pidAccountsAvailable() ? pidFingerprints(pid) : null;
+  if (!hashes) return refuse(tx.sid, NO_RECORD);
+  const { username, outdated } = await holderOf(hashes);
+  if (username && outdated && isSandboxUsername(username)) {
+    // The sign-in does not depend on it: the next one tries again.
+    await setFingerprint(username, hashes.current).catch((err: unknown) =>
+      console.error(
+        "PID link not renewed:",
+        err instanceof Error ? err.message : "unknown",
+      ),
+    );
+  }
   if (username && isSandboxUsername(username)) {
     return settle(tx.sid, {
       status: "completed",
@@ -133,7 +155,10 @@ async function signIn(
   }
   if (username) return refuse(tx.sid, NO_RECORD);
   // On no account: this PID may create one (ADR-067 decision 5).
-  return refuse(tx.sid, NO_RECORD, { fingerprint, canRegister: true });
+  return refuse(tx.sid, NO_RECORD, {
+    fingerprint: hashes.current,
+    canRegister: true,
+  });
 }
 
 async function link(
@@ -143,13 +168,16 @@ async function link(
   if (!tx.linkUsername) return refuse(tx.sid, NOT_LINKABLE);
   // Sign-in matches a demo persona by name first, so a link would never be used.
   if (mapPidToPatient(pid)) return refuse(tx.sid, DEMO_PID);
-  const fingerprint = pidAccountsAvailable() ? pidFingerprint(pid) : null;
-  if (!fingerprint) return refuse(tx.sid, NOT_LINKABLE);
-  const holder = await findUsernameByFingerprint(fingerprint);
+  const hashes = pidAccountsAvailable() ? pidFingerprints(pid) : null;
+  if (!hashes) return refuse(tx.sid, NOT_LINKABLE);
+  const { username: holder, outdated } = await holderOf(hashes);
   if (holder && holder !== tx.linkUsername) {
     return refuse(tx.sid, TAKEN);
   }
-  if (!holder && !(await setFingerprint(tx.linkUsername, fingerprint))) {
+  if (
+    (!holder || outdated) &&
+    !(await setFingerprint(tx.linkUsername, hashes.current))
+  ) {
     return refuse(tx.sid, LINK_FAILED);
   }
   return settle(tx.sid, { status: "completed" });
