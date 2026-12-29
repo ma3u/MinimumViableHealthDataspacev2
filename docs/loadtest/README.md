@@ -21,13 +21,24 @@ range; the raw k6 summaries are on the laptop that ran them
 | `audited`          | 1 to 20 parallel NLQ queries through the audit chain        | 2026-10-05        | passes after [#534](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/534) and [#536](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/536) (per-user rate limit)                                    |
 | `contracts`        | up to 10 users negotiating and transferring through the EDC | 2026-12-23, 07:44 | passes: 560 requests, 0 failed, API p95 475 ms, all 87 negotiations agreed, p50 / p95 2.1 / 3.2 s ([report](2026-12-edc-1-0-measurements.md#adr-120-on-the-live-hub))                                                     |
 | `contracts-stress` | 5, 10, 20, 40 users negotiating, 3 min each                 | 2026-12-23, 07:51 | 0 failed, API p95 468 ms; all 655 negotiations agreed, p50 / p95 5.4 / 16.9 s, against 367 with the control plane at 0.5 vCPU and one worker ([report](2026-12-edc-1-0-measurements.md#adr-120-on-the-live-hub))          |
-| `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-21, 15:37 | **before the fixes of 23 to 25 December**: 400 users, 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane, then Neo4j ([report](2026-12-edc-1-0-measurements.md#stress-step-by-step))                    |
+| `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-29, 17:29 | **400 users, 0 of 95,599 failed**; 167 req/s at 400 users and still rising; API p95 724 ms, pages 40 ms, NLQ 435 ms; negotiations queue from 200 users ([report](2026-12-edc-1-0-measurements.md#the-stress-run-again))   |
 | `spike`            | a sudden jump to many users and back                        | 2026-12-29, 15:46 | 0 of 12,511 failed; API p95 1.35 s and pages 2.68 s, both over their targets; sticky sessions off, so the load reaches all six UI replicas ([report](2026-12-edc-1-0-measurements.md#the-spike-with-sticky-sessions-off)) |
 | `soak`             | a steady load for two hours                                 | not yet           | after `spike`; measures the Postgres burst credits                                                                                                                                                                        |
 | `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | not yet live      | compose: 12 of 127 sign-ins over 3 s                                                                                                                                                                                      |
 | `proxy`            | the proxy alone, 5 to 25 users                              | not yet live      | needs a job inside the environment; compose passes                                                                                                                                                                        |
 
 ## The live runs, newest first
+
+### 2026-12-29: `stress` to 400 users, and nothing fails
+
+[`20261229-1726-stress-aca-nosticky`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261229-1726-stress-aca-nosticky&from=1798565220000&to=1798566780000)
+took the steps of 2026-12-21 again, after every fix since then and with sticky
+sessions off: 95,599 requests, none failed. Throughput rises with each step, to
+167 requests a second at 400 users, where it fell to 34 before. The API, page
+and NLQ targets hold over the whole run. Contract negotiations are the first
+limit: all 769 were agreed, but at a median of 33 s with 200 users and 261 s
+with 400. Neo4j and the control plane reach their CPU limits at 400
+([the measurements](2026-12-edc-1-0-measurements.md#the-stress-run-again)).
 
 ### 2026-12-29: `spike` with sticky sessions off
 
@@ -209,13 +220,10 @@ How to read a result, hypothesis by hypothesis, is in the
 
 ## The runs still to do
 
-1. `stress` again: where the ceiling is after the fixes. On 2026-12-21 it was
-   the control plane from 50 users and Neo4j from about 100
-   ([report](2026-12-edc-1-0-measurements.md#bottlenecks-in-the-order-they-bind)).
-2. `soak` for two hours: the Postgres burst credits (hypothesis
+1. `soak` for two hours: the Postgres burst credits (hypothesis
    4 of the runbook) and the cost per 1,000 requests from [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over
    the soak window.
-3. `signin` live: whether sign-in is a singleton (hypothesis 6).
+2. `signin` live: whether sign-in is a singleton (hypothesis 6).
 
 Each inside office hours, announced, one at a time; a deploy waits while a run
 is on. The procedure is the [runbook](../knowledge/runbooks/load-and-stress-test.md);
