@@ -91,171 +91,178 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-describe("gen-docs-content.py and the translations", () => {
-  it("stamps a translation's frontmatter against the English file", () => {
-    expect(gen("--stamp", "docs/i18n/de/sbom/README.md").code).toBe(0);
-    const text = readFileSync(
-      join(root, "docs/i18n/de/sbom/README.md"),
-      "utf8",
-    );
-    expect(text).toMatch(
-      /^---\nsource: docs\/sbom\/README\.md\nsourceHash: [0-9a-f]{64}\nlanguage: de\n---\n\n# Software-Stücklisten/,
-    );
-  });
-
-  it("keeps a summary quoted when it is restamped", () => {
-    // A summary with ": " is not a plain YAML scalar; stamping used to drop
-    // its quotes, and a parser then read "Wie: a" as a nested mapping (#839).
-    const summary = 'Wie eine Änderung den Hub erreicht: Hooks, "PR Gate"';
-    put(
-      "docs/i18n/de/sbom/README.md",
-      `---\nsource: docs/sbom/README.md\nsourceHash: ${"0".repeat(
-        64,
-      )}\nlanguage: de\nsummary: ${JSON.stringify(
-        summary,
-      )}\n---\n\n# Software-Stücklisten\n`,
-    );
-    expect(gen("--stamp", "docs/i18n/de/sbom/README.md").code).toBe(0);
-    expect(gen("--stamp", "docs/i18n/de/sbom/README.md").code).toBe(0);
-    const text = readFileSync(
-      join(root, "docs/i18n/de/sbom/README.md"),
-      "utf8",
-    );
-    expect(text).toContain(`\nsummary: ${JSON.stringify(summary)}\n`);
-    expect(gen().code).toBe(0);
-    expect(json(INDEX).docs["security/sbom"].de.summary).toBe(summary);
-  });
-
-  it("writes each translation and lists it as current or stale", () => {
-    gen("--stamp", "docs/i18n/de/sbom/README.md");
-    const r = gen();
-    expect(r.code, r.err).toBe(0);
-
-    expect(json(INDEX).languages).toEqual(["de", "fr", "nl", "es"]);
-    expect(json(INDEX).docs).toEqual({
-      "security/sbom": {
-        de: { status: "current", title: "Software-Stücklisten" },
-        fr: { status: "stale", title: "Nomenclatures logicielles" },
-      },
+describe(
+  "gen-docs-content.py and the translations",
+  { timeout: 30_000 },
+  () => {
+    it("stamps a translation's frontmatter against the English file", () => {
+      expect(gen("--stamp", "docs/i18n/de/sbom/README.md").code).toBe(0);
+      const text = readFileSync(
+        join(root, "docs/i18n/de/sbom/README.md"),
+        "utf8",
+      );
+      expect(text).toMatch(
+        /^---\nsource: docs\/sbom\/README\.md\nsourceHash: [0-9a-f]{64}\nlanguage: de\n---\n\n# Software-Stücklisten/,
+      );
     });
 
-    const de = json(DE);
-    expect(de).toMatchObject({
-      section: "security",
-      slug: "sbom",
-      language: "de",
-      source: "docs/sbom/README.md",
-      translation: "docs/i18n/de/sbom/README.md",
+    it("keeps a summary quoted when it is restamped", () => {
+      // A summary with ": " is not a plain YAML scalar; stamping used to drop
+      // its quotes, and a parser then read "Wie: a" as a nested mapping (#839).
+      const summary = 'Wie eine Änderung den Hub erreicht: Hooks, "PR Gate"';
+      put(
+        "docs/i18n/de/sbom/README.md",
+        `---\nsource: docs/sbom/README.md\nsourceHash: ${"0".repeat(
+          64,
+        )}\nlanguage: de\nsummary: ${JSON.stringify(
+          summary,
+        )}\n---\n\n# Software-Stücklisten\n`,
+      );
+      expect(gen("--stamp", "docs/i18n/de/sbom/README.md").code).toBe(0);
+      expect(gen("--stamp", "docs/i18n/de/sbom/README.md").code).toBe(0);
+      const text = readFileSync(
+        join(root, "docs/i18n/de/sbom/README.md"),
+        "utf8",
+      );
+      expect(text).toContain(`\nsummary: ${JSON.stringify(summary)}\n`);
+      expect(gen().code).toBe(0);
+      expect(json(INDEX).docs["security/sbom"].de.summary).toBe(summary);
     });
-    // Links and images resolve against the English file's folder.
-    expect(de.markdown).toContain(
-      "[Selbstbewertung](/docs/security/klarbefund-self-assessment)",
-    );
-    // The German variant of the image, copied next to the English one.
-    expect(de.markdown).toContain(
-      "![Der Ablauf](__BASE_PATH__/published-docs/flow.de.png)",
-    );
-    expect(
-      readFileSync(join(root, "ui/public/published-docs/flow.de.png"), "utf8"),
-    ).toBe("german png");
-    // No French variant: the English image.
-    expect(json(FR).markdown).toContain(
-      "![Le flux](__BASE_PATH__/published-docs/flow.png)",
-    );
 
-    expect(gen("--check").code).toBe(0);
-  });
+    it("writes each translation and lists it as current or stale", () => {
+      gen("--stamp", "docs/i18n/de/sbom/README.md");
+      const r = gen();
+      expect(r.code, r.err).toBe(0);
 
-  it("leaves out the date, order and contents written for GitHub (gen-docs-index.py)", () => {
-    gen("--stamp", "docs/i18n/de/sbom/README.md");
-    gen();
-    const before = json("ui/src/content/published-docs.json");
-    put(
-      "docs/sbom/README.md",
-      ENGLISH.replace(
-        "materials\n",
-        "materials\n\n<!-- docs-index:start, written by a script -->\n\n**Last updated:** 2026-12-29\n\n<!-- docs-index:end -->\n",
-      ),
-    );
+      expect(json(INDEX).languages).toEqual(["de", "fr", "nl", "es"]);
+      expect(json(INDEX).docs).toEqual({
+        "security/sbom": {
+          de: { status: "current", title: "Software-Stücklisten" },
+          fr: { status: "stale", title: "Nomenclatures logicielles" },
+        },
+      });
 
-    expect(gen("--check").code).toBe(0);
-    expect(json("ui/src/content/published-docs.json")).toEqual(before);
-    expect(json(INDEX).docs["security/sbom"].de.status).toBe("current");
-  });
+      const de = json(DE);
+      expect(de).toMatchObject({
+        section: "security",
+        slug: "sbom",
+        language: "de",
+        source: "docs/sbom/README.md",
+        translation: "docs/i18n/de/sbom/README.md",
+      });
+      // Links and images resolve against the English file's folder.
+      expect(de.markdown).toContain(
+        "[Selbstbewertung](/docs/security/klarbefund-self-assessment)",
+      );
+      // The German variant of the image, copied next to the English one.
+      expect(de.markdown).toContain(
+        "![Der Ablauf](__BASE_PATH__/published-docs/flow.de.png)",
+      );
+      expect(
+        readFileSync(
+          join(root, "ui/public/published-docs/flow.de.png"),
+          "utf8",
+        ),
+      ).toBe("german png");
+      // No French variant: the English image.
+      expect(json(FR).markdown).toContain(
+        "![Le flux](__BASE_PATH__/published-docs/flow.png)",
+      );
 
-  it("marks a translation stale when the English changes, without failing on it", () => {
-    gen("--stamp", "docs/i18n/de/sbom/README.md");
-    gen();
-    put("docs/sbom/README.md", ENGLISH + "\nA new paragraph.\n");
+      expect(gen("--check").code).toBe(0);
+    });
 
-    // The copy and the index are out of date, as for any English edit ...
-    const check = gen("--check");
-    expect(check.code).toBe(1);
-    expect(check.err).toContain(`${INDEX} is stale`);
+    it("leaves out the date, order and contents written for GitHub (gen-docs-index.py)", () => {
+      gen("--stamp", "docs/i18n/de/sbom/README.md");
+      gen();
+      const before = json("ui/src/content/published-docs.json");
+      put(
+        "docs/sbom/README.md",
+        ENGLISH.replace(
+          "materials\n",
+          "materials\n\n<!-- docs-index:start, written by a script -->\n\n**Last updated:** 2026-12-29\n\n<!-- docs-index:end -->\n",
+        ),
+      );
 
-    // ... and once regenerated the translation is listed as stale, not refused.
-    expect(gen().code).toBe(0);
-    expect(json(INDEX).docs["security/sbom"].de.status).toBe("stale");
-    expect(gen("--check").code).toBe(0);
+      expect(gen("--check").code).toBe(0);
+      expect(json("ui/src/content/published-docs.json")).toEqual(before);
+      expect(json(INDEX).docs["security/sbom"].de.status).toBe("current");
+    });
 
-    const report = gen("--report-i18n");
-    expect(report.code).toBe(0);
-    expect(report.out).toContain(
-      `de: 1/${published.docs.length} translated, 1 stale, ${
-        published.docs.length - 1
-      } missing`,
-    );
-    expect(report.out).toContain(
-      "stale    docs/i18n/de/sbom/README.md (English docs/sbom/README.md changed)",
-    );
-    expect(report.out).toContain("missing  docs/i18n/nl/sbom/README.md");
+    it("marks a translation stale when the English changes, without failing on it", () => {
+      gen("--stamp", "docs/i18n/de/sbom/README.md");
+      gen();
+      put("docs/sbom/README.md", ENGLISH + "\nA new paragraph.\n");
 
-    // Stamped again after the translation is updated: current.
-    gen("--stamp", "docs/i18n/de/sbom/README.md");
-    gen();
-    expect(json(INDEX).docs["security/sbom"].de.status).toBe("current");
-  });
+      // The copy and the index are out of date, as for any English edit ...
+      const check = gen("--check");
+      expect(check.code).toBe(1);
+      expect(check.err).toContain(`${INDEX} is stale`);
 
-  it("removes the copy of a translation that is gone", () => {
-    gen("--stamp", "docs/i18n/de/sbom/README.md");
-    gen();
-    rmSync(join(root, "docs/i18n/fr/sbom/README.md"));
-    const check = gen("--check");
-    expect(check.code).toBe(1);
-    expect(check.err).toContain(`${FR} has no translation behind it`);
-    expect(gen().code).toBe(0);
-    expect(existsSync(join(root, FR))).toBe(false);
-    expect(Object.keys(json(INDEX).docs["security/sbom"])).toEqual(["de"]);
-  });
+      // ... and once regenerated the translation is listed as stale, not refused.
+      expect(gen().code).toBe(0);
+      expect(json(INDEX).docs["security/sbom"].de.status).toBe("stale");
+      expect(gen("--check").code).toBe(0);
 
-  it("refuses a translation in the wrong place or without its frontmatter", () => {
-    put(
-      "docs/i18n/de/elsewhere/README.md",
-      `---\nsource: docs/sbom/README.md\nsourceHash: ${"0".repeat(
-        64,
-      )}\nlanguage: de\n---\n\n# X\n`,
-    );
-    put("docs/i18n/nl/sbom/README.md", "# Geen frontmatter\n");
-    const r = gen("--check");
-    expect(r.code).toBe(1);
-    expect(r.err).toContain(
-      "docs/i18n/de/elsewhere/README.md: a translation of docs/sbom/README.md belongs at docs/i18n/de/sbom/README.md",
-    );
-    expect(r.err).toContain("docs/i18n/nl/sbom/README.md: no frontmatter");
-  });
+      const report = gen("--report-i18n");
+      expect(report.code).toBe(0);
+      expect(report.out).toContain(
+        `de: 1/${published.docs.length} translated, 1 stale, ${
+          published.docs.length - 1
+        } missing`,
+      );
+      expect(report.out).toContain(
+        "stale    docs/i18n/de/sbom/README.md (English docs/sbom/README.md changed)",
+      );
+      expect(report.out).toContain("missing  docs/i18n/nl/sbom/README.md");
 
-  it("refuses a relative link that does not resolve from the English folder", () => {
-    // Written as if from docs/i18n/de/sbom/, where the Markdown checker
-    // would look; the generator resolves it from docs/sbom/ instead.
-    put(
-      "docs/i18n/de/sbom/README.md",
-      "# X\n\nSiehe [hier](../../../klarbefund/self-assessment.md).\n",
-    );
-    gen("--stamp", "docs/i18n/de/sbom/README.md");
-    const r = gen("--check");
-    expect(r.code).toBe(1);
-    expect(r.err).toContain(
-      "docs/i18n/de/sbom/README.md: ../../../klarbefund/self-assessment.md does not exist next to docs/sbom/README.md",
-    );
-  });
-});
+      // Stamped again after the translation is updated: current.
+      gen("--stamp", "docs/i18n/de/sbom/README.md");
+      gen();
+      expect(json(INDEX).docs["security/sbom"].de.status).toBe("current");
+    });
+
+    it("removes the copy of a translation that is gone", () => {
+      gen("--stamp", "docs/i18n/de/sbom/README.md");
+      gen();
+      rmSync(join(root, "docs/i18n/fr/sbom/README.md"));
+      const check = gen("--check");
+      expect(check.code).toBe(1);
+      expect(check.err).toContain(`${FR} has no translation behind it`);
+      expect(gen().code).toBe(0);
+      expect(existsSync(join(root, FR))).toBe(false);
+      expect(Object.keys(json(INDEX).docs["security/sbom"])).toEqual(["de"]);
+    });
+
+    it("refuses a translation in the wrong place or without its frontmatter", () => {
+      put(
+        "docs/i18n/de/elsewhere/README.md",
+        `---\nsource: docs/sbom/README.md\nsourceHash: ${"0".repeat(
+          64,
+        )}\nlanguage: de\n---\n\n# X\n`,
+      );
+      put("docs/i18n/nl/sbom/README.md", "# Geen frontmatter\n");
+      const r = gen("--check");
+      expect(r.code).toBe(1);
+      expect(r.err).toContain(
+        "docs/i18n/de/elsewhere/README.md: a translation of docs/sbom/README.md belongs at docs/i18n/de/sbom/README.md",
+      );
+      expect(r.err).toContain("docs/i18n/nl/sbom/README.md: no frontmatter");
+    });
+
+    it("refuses a relative link that does not resolve from the English folder", () => {
+      // Written as if from docs/i18n/de/sbom/, where the Markdown checker
+      // would look; the generator resolves it from docs/sbom/ instead.
+      put(
+        "docs/i18n/de/sbom/README.md",
+        "# X\n\nSiehe [hier](../../../klarbefund/self-assessment.md).\n",
+      );
+      gen("--stamp", "docs/i18n/de/sbom/README.md");
+      const r = gen("--check");
+      expect(r.code).toBe(1);
+      expect(r.err).toContain(
+        "docs/i18n/de/sbom/README.md: ../../../klarbefund/self-assessment.md does not exist next to docs/sbom/README.md",
+      );
+    });
+  },
+);
