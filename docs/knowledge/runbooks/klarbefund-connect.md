@@ -111,7 +111,8 @@ issuer `http://localhost:8080/realms/edcv`; a release build trusts only
 An EUDI wallet is optional and links to a sandbox account (`kb-…`) only, by
 the Keycloak attribute `pid_fingerprint`:
 `HMAC-SHA256(pid-fingerprint-key, given|family|birth_date)`, stored as
-`k1:<64 hex>`, never the name or the date. Two orders, both on the live hub
+`k1:<64 hex>`, never the name or the date; with `EUDI_PID_BIRTHPLACE=true` the
+place of birth goes in as well (ADR-132). Two orders, both on the live hub
 since #764:
 
 | Order                | Where the account comes from                                         | How the second part joins                                                                                                                        |
