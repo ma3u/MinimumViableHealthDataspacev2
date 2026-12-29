@@ -82,6 +82,7 @@ import {
   MILESTONES,
   ROADMAP_PROJECT,
   epicWindow,
+  issuePercent,
 } from "@/lib/docs/roadmap";
 
 const latest = () => vis.timelines[vis.timelines.length - 1];
@@ -115,6 +116,9 @@ describe("RoadmapTimeline", () => {
         className: `rt-${i.status}`,
       });
       expect(row.content).toContain(`${i.issue} ${i.short}`);
+      // Filled as far as the work is done, and the number after the label.
+      expect(row.style).toBe(`--rt-done: ${issuePercent(i.issue)}%`);
+      expect(row.content).toContain(`${issuePercent(i.issue)}%`);
     }
     for (const m of MILESTONES) {
       expect(
@@ -138,10 +142,10 @@ describe("RoadmapTimeline", () => {
     act(() => t.handlers.select({ items: ["e963"] }));
     const detail = await screen.findByTestId("roadmap-detail");
     expect(detail).toHaveTextContent("Connector platform: EDC 1.0");
-    expect(detail).toHaveTextContent(/3 of 12 done/);
-    expect(screen.getByRole("link", { name: "#542" })).toHaveAttribute(
+    expect(detail).toHaveTextContent(/8 of 16 done/);
+    expect(screen.getByRole("link", { name: "#1285" })).toHaveAttribute(
       "href",
-      "https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/542",
+      "https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1285",
     );
     expect(screen.getByRole("link", { name: "#97" })).toHaveClass(
       "line-through",
@@ -186,7 +190,7 @@ describe("RoadmapTimeline", () => {
     );
     expect(
       screen.getByRole("link", { name: /Open the source/ }),
-    ).toHaveAttribute("href", expect.stringContaining("hamburg-4.1"));
+    ).toHaveAttribute("href", expect.stringContaining("v4.1.0"));
   });
 
   it("dims what a filter leaves out", async () => {

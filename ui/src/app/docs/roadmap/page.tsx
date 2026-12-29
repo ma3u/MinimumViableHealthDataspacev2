@@ -14,7 +14,9 @@ import { DocsLastUpdated } from "@/components/docs/DocsLastUpdated";
 import { LinkedText } from "@/components/docs/LinkedText";
 import RoadmapTimeline from "@/components/docs/RoadmapTimeline";
 import {
+  DISCUSSIONS,
   EPICS,
+  ISSUE_PROGRESS,
   ITEMS,
   LANES,
   REPO,
@@ -23,9 +25,11 @@ import {
   SRC,
   STATUS_LABEL,
   ehdsArt,
+  epicPercent,
   epicStatus,
   epicTaskId,
   epicWindow,
+  issuePercent,
   issueUrl,
   itemEpic,
   type LaneId,
@@ -111,7 +115,7 @@ const DRIVERS: {
   },
   {
     title: "eIDAS 2.0: the EUDI Wallet and the Business Wallet",
-    text: "<eidas>eIDAS 2.0</eidas> obliges every Member State to offer a wallet. <a99>2026/2099, Art. 4(2)</a99> asks, for an online request through MyHealth@EU, for electronic identification means under eIDAS at assurance level substantial from 26 March 2027 and high from 26 March 2030; it does not single out the EUDI Wallet. The German wallet <dyou>d-you</dyou> is to be available from early 2027. The <ebw>European Business Wallet</ebw>, still in negotiation, lets a person act for an organisation, as a researcher applying for a permit does.",
+    text: "<eidas>eIDAS 2.0</eidas> obliges every Member State to offer a wallet. <a99>2026/2099, Art. 4(2)</a99> asks, for an online request through MyHealth@EU, for electronic identification means under eIDAS at assurance level substantial from 26 March 2027 and high from 26 March 2030; it does not single out the EUDI Wallet. The German wallet <dyou>d-you</dyou> starts on 2 January 2027. The <ebw>European Business Wallet</ebw>, provisionally agreed on 11 December 2026 and not yet adopted, lets a person act for an organisation, as a researcher applying for a permit does.",
     tags: {
       eidas: SRC.eidas,
       a99: `${SRC.a2099}#004.002`,
@@ -199,17 +203,36 @@ const byPriority = (items: readonly RoadmapItem[]) =>
       a.issue - b.issue,
   );
 
+/** A bar filled as far as the work is done, with the number beside it. */
+function Progress({ value }: { value: number }) {
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+      <span
+        aria-hidden="true"
+        className="inline-block h-2 w-14 overflow-hidden rounded-full border border-(--border-ui) bg-(--surface-2)"
+      >
+        <span
+          className="block h-full bg-(--accent)"
+          style={{ width: `${value}%` }}
+        />
+      </span>
+      {value}%
+    </span>
+  );
+}
+
 /** One epic's items: issue, what, priority, status, window; the lane under
  *  the note. */
 function ItemTable({ items }: { items: readonly RoadmapItem[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[40rem] table-fixed text-sm">
+      <table className="w-full min-w-[48rem] table-fixed text-sm">
         <colgroup>
           <col className="w-16" />
           <col />
           <col className="w-20" />
           <col className="w-28" />
+          <col className="w-32" />
           <col className="w-56" />
         </colgroup>
         <thead>
@@ -225,6 +248,9 @@ function ItemTable({ items }: { items: readonly RoadmapItem[] }) {
             </th>
             <th className="py-1 pr-3 font-medium">
               <T area="docsCommon">{"Status"}</T>
+            </th>
+            <th className="py-1 pr-3 font-medium">
+              <T area="docsCommon">{"Progress"}</T>
             </th>
             <th className="py-1 pr-3 font-medium">
               <T area="docsCommon">{"Window"}</T>
@@ -257,6 +283,9 @@ function ItemTable({ items }: { items: readonly RoadmapItem[] }) {
               <td className="py-1.5 pr-3">
                 <T area="docsCommon">{STATUS_LABEL[i.status]}</T>
               </td>
+              <td className="py-1.5 pr-3">
+                <Progress value={issuePercent(i.issue)} />
+              </td>
               <td className="py-1.5 pr-3 whitespace-nowrap">
                 <T area="docsCommon" vars={{ start: i.start, end: i.end }}>
                   {"{start} to {end}"}
@@ -270,7 +299,55 @@ function ItemTable({ items }: { items: readonly RoadmapItem[] }) {
   );
 }
 
-/** An epic: its issues by priority, its dated items, and its link. */
+/** An epic's open issues without a bar of their own: how far each is. The
+ *  titles are the issues' own, in English as on GitHub. */
+function OtherIssues({ e }: { e: RoadmapEpic }) {
+  const rows = [
+    ...(["P1", "P2", "P3"] as const).flatMap((p) =>
+      e.open[p].map((n) => ({ n, p: p as string })),
+    ),
+    ...Object.entries(e.nested ?? {}).flatMap(([parent, list]) =>
+      list.map((n) => ({ n, p: `#${parent}` })),
+    ),
+  ].filter(({ n }) => !ITEMS.some((i) => i.issue === n));
+  if (!rows.length) return null;
+  return (
+    <div className="mb-3">
+      <p className="text-xs font-medium text-(--text-secondary) mb-1">
+        <T area="docsCommon">{"Its other open issues"}</T>
+      </p>
+      <ul className="text-sm">
+        {rows.map(({ n, p }) => (
+          <li
+            key={n}
+            className="flex flex-wrap items-baseline gap-x-3 border-b border-(--border) py-1.5"
+          >
+            <a
+              href={issueUrl(n)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-(--accent) underline"
+            >
+              #{n}
+            </a>
+            <span lang="en" className="min-w-0 flex-1 basis-60">
+              {ISSUE_PROGRESS[n]?.title}
+            </span>
+            <span className="text-xs">{p}</span>
+            <span className="w-24 text-xs">
+              <T area="docsCommon">
+                {STATUS_LABEL[ISSUE_PROGRESS[n]?.status ?? "planned"]}
+              </T>
+            </span>
+            <Progress value={issuePercent(n)} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** An epic: how much is done, its dated items, its other issues, its link. */
 function EpicCard({
   e,
   items,
@@ -279,8 +356,8 @@ function EpicCard({
   items: readonly RoadmapItem[];
 }) {
   const w = epicWindow(e);
-  const open = (["P1", "P2", "P3"] as const).filter((p) => e.open[p].length);
-  const total = open.reduce((n, p) => n + e.open[p].length, 0) + e.done.length;
+  const total =
+    e.open.P1.length + e.open.P2.length + e.open.P3.length + e.done.length;
   return (
     <article
       id={epicTaskId(e.issue)}
@@ -311,50 +388,11 @@ function EpicCard({
             {"{done} of {total} done"}
           </T>
         </span>
+        <Progress value={epicPercent(e)} />
       </p>
       <p className="text-sm text-(--text-secondary) mb-3">
         <LinkedText area="docsCommon" text={e.note} links={e.links} />
       </p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm mb-3">
-        {open.map((p) => (
-          <div key={p} className="contents">
-            <dt className="font-medium">{p}</dt>
-            <dd className="flex flex-wrap gap-x-2">
-              {e.open[p].map((n) => (
-                <a
-                  key={n}
-                  href={issueUrl(n)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-(--accent) underline"
-                >
-                  #{n}
-                </a>
-              ))}
-            </dd>
-          </div>
-        ))}
-        {e.done.length > 0 && (
-          <div className="contents">
-            <dt className="font-medium">
-              <T area="docsCommon">{"Done"}</T>
-            </dt>
-            <dd className="flex flex-wrap gap-x-2">
-              {e.done.map((n) => (
-                <a
-                  key={n}
-                  href={issueUrl(n)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-(--accent) underline line-through"
-                >
-                  #{n}
-                </a>
-              ))}
-            </dd>
-          </div>
-        )}
-      </dl>
       {items.length > 0 && (
         <div className="mb-3">
           <p className="text-xs font-medium text-(--text-secondary) mb-1">
@@ -362,6 +400,25 @@ function EpicCard({
           </p>
           <ItemTable items={items} />
         </div>
+      )}
+      <OtherIssues e={e} />
+      {e.done.length > 0 && (
+        <p className="mb-3 flex flex-wrap gap-x-2 text-sm">
+          <span className="font-medium">
+            <T area="docsCommon">{"Done"}</T>
+          </span>
+          {e.done.map((n) => (
+            <a
+              key={n}
+              href={issueUrl(n)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-(--accent) underline line-through"
+            >
+              #{n}
+            </a>
+          ))}
+        </p>
       )}
       <a
         href={issueUrl(e.issue)}
@@ -404,7 +461,7 @@ export default function RoadmapDocsPage() {
             }}
           >
             {
-              "The roadmap to 2031, set by the dates of the <e>EHDS Regulation</e> and its implementing acts, the EUDI and Business Wallets and Simpl-Open. The diamonds are dates set by law or by the programmes; the bars are planning windows set on {date}. P1 is due by 26 March 2027, P2 by 26 March 2029; P3 is a comment, not a build. The plan is <a>#725</a>."
+              "The roadmap to 2031, set by the dates of the <e>EHDS Regulation</e> and its implementing acts, the EUDI and Business Wallets and Simpl-Open. The diamonds are dates set by law or by the programmes; the bars show the work itself, filled as far as it was done on {date}. P1 is due by 26 March 2027, P2 by 26 March 2029; the work is planned well before. The plan is <a>#725</a>."
             }
           </T>
         </p>
@@ -421,7 +478,7 @@ export default function RoadmapDocsPage() {
             tags={{ e: inlineLink(`${ROADMAP_PROJECT}/views/6`) }}
           >
             {
-              "Every open issue belongs to an <e>epic</e>, a parent issue on GitHub with the work as its sub-issues. An epic's hatched bar runs from its first issue to the deadline its issues' priorities set."
+              "Every open issue belongs to an <e>epic</e>, a parent issue on GitHub with the work as its sub-issues. An issue's percentage is the share of its tasks found done in the code; an epic's is the average of its issues, the closed ones in full."
             }
           </T>
         </p>
@@ -433,13 +490,13 @@ export default function RoadmapDocsPage() {
         </h2>
         <ul className="flex flex-wrap gap-4 text-xs text-(--text-secondary) mb-2">
           <li>
-            <T area="docsCommon">{"Light bar with a blue border: planned"}</T>
+            <T area="docsCommon">{"Dashed border: planned"}</T>
           </li>
           <li>
-            <T area="docsCommon">{"Solid blue bar: in progress"}</T>
+            <T area="docsCommon">{"Blue fill: the share already done"}</T>
           </li>
           <li>
-            <T area="docsCommon">{"Red bar: blocked"}</T>
+            <T area="docsCommon">{"Red border: waits for someone else"}</T>
           </li>
           <li>
             <T area="docsCommon">{"Grey bar: done"}</T>
@@ -536,6 +593,69 @@ export default function RoadmapDocsPage() {
             );
           })()}
         </div>
+      </section>
+
+      <section aria-labelledby="discussions" className="mt-10">
+        <h2 id="discussions" className="text-xl font-semibold mb-2">
+          <T area="docsCommon">{"Discussions"}</T>
+        </h2>
+        <p className="text-(--text-secondary) mb-4">
+          <T area="docsCommon">
+            {
+              "Every open discussion on GitHub, and the issues it led to. A question without an issue is not planned work yet: add your view there."
+            }
+          </T>
+        </p>
+        {(
+          [
+            ["Led to work", DISCUSSIONS.filter((d) => d.issues.length)],
+            [
+              "Open questions, no issue yet",
+              DISCUSSIONS.filter((d) => !d.issues.length && !d.process),
+            ],
+            [
+              "How the project works",
+              DISCUSSIONS.filter((d) => !d.issues.length && d.process),
+            ],
+          ] as const
+        ).map(([title, list]) => (
+          <div key={title} className="mb-5">
+            <h3 className="font-semibold mb-1">
+              <T area="docsCommon">{title}</T>
+            </h3>
+            <ul className="text-sm">
+              {list.map((d) => (
+                <li
+                  key={d.number}
+                  className="flex flex-wrap items-baseline gap-x-3 border-b border-(--border) py-1.5"
+                >
+                  <a
+                    href={`${REPO}/discussions/${d.number}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    lang="en"
+                    className="min-w-0 flex-1 basis-72 text-(--accent) underline"
+                  >
+                    {d.title}
+                  </a>
+                  <span className="flex flex-wrap gap-x-2">
+                    {d.issues.map((n) => (
+                      <a
+                        key={n}
+                        href={issueUrl(n)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-(--accent) underline"
+                      >
+                        #{n}
+                      </a>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
     </div>
   );

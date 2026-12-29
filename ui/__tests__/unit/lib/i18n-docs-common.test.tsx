@@ -225,10 +225,10 @@ describe("the roadmap's chart in every language", () => {
     const de = (text: string, vars?: Record<string, string | number>) =>
       translate("de", "docsCommon", text, vars);
     const label = roadmapTargets(de).find((t) => t.taskId === "i711")!.label;
-    expect(label).toContain("Geplant");
-    expect(label).toContain("2026-11-09 bis 2027-03-26");
+    expect(label).toContain("In Arbeit");
+    expect(label).toContain("2026-11-08 bis 2027-02-26");
     expect(roadmapTargets().find((t) => t.taskId === "i711")!.label).toMatch(
-      /^#711 DSP compatibility kit .* \(P1, planned, 2026-11-09 to 2027-03-26\)\. /,
+      /^#711 DSP compatibility kit .* \(P1, in-progress, 20%, 2026-11-08 to 2027-02-26\)\. /,
     );
   });
 });
