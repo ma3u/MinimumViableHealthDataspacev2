@@ -1,0 +1,40 @@
+meta {
+  name: 22 The datasets I can link an asset to
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/api/assets/datasets?participantId={{uiParticipantId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  test("each is a dataset my organisation publishes, by id and title", function () {
+    const rows = res.getBody();
+    expect(rows).to.not.be.empty;
+    rows.forEach((d) => {
+      expect(d.datasetId).to.be.a("string").and.not.empty;
+      expect(d.title).to.be.a("string").and.not.empty;
+    });
+    expect(rows.map((d) => d.datasetId)).to.include("dataset:synthea-fhir-r4-mvd");
+  });
+  test("a dataset of Limburg Medical Centre is not among them", function () {
+    expect(res.getBody().map((d) => d.datasetId)).to.not.include("dataset:prostate-cancer-registry");
+  });
+}
+
+docs {
+  A transfer of an asset needs a data permit for the asset's dataset (ADR-130). A holder names the
+  dataset when it registers the asset, and may name only one it publishes.
+}

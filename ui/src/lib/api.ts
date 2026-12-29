@@ -141,6 +141,17 @@ const STATIC_MOCK_PREFIX: [string, string][] = [
   ["/api/agreements/reusable", "/mock/agreements_reusable.json"],
   // One contract agreement, for the transfer details (#876)
   ["/api/agreements/", "/mock/agreement.json"],
+  // The datasets a registered asset can be linked to (ADR-130), for the two
+  // holders of the bundled list; the other participants publish none here.
+  [
+    "/api/assets/datasets?participantId=24be78bf13fc4873b503844d908fcbd2",
+    "/mock/assets_datasets_alpha.json",
+  ],
+  [
+    "/api/assets/datasets?participantId=c6ac1eb17d3342e29c726589ad85bace",
+    "/mock/assets_datasets_lmc.json",
+  ],
+  ["/api/assets/datasets?", "/mock/assets_datasets_none.json"],
   ["/api/tasks", "/mock/tasks.json"],
   ["/api/admin/audit", "/mock/admin_audit.json"],
   ["/api/participants/", "/mock/credentials.json"],

@@ -451,6 +451,13 @@ const HANDLERS: [string, (ctx: string) => Promise<Response>][] = [
       ),
   ],
   [
+    "GET /api/assets/datasets",
+    async (ctx) =>
+      (await import("@/app/api/assets/datasets/route")).GET(
+        get(`/api/assets/datasets?participantId=${ctx}`),
+      ),
+  ],
+  [
     "POST /api/assets",
     async (ctx) =>
       (await import("@/app/api/assets/route")).POST(

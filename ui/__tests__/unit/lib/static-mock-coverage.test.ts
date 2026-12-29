@@ -101,4 +101,30 @@ describe("static export: every GET has a fixture", () => {
     }
     expect(missing).toEqual([]);
   });
+
+  // A template-literal path, which the scan above does not see: the share page
+  // asks per participant context (ADR-130).
+  it("serves each bundled context the datasets an asset can be linked to", async () => {
+    const { fetchApi } = await import("@/lib/api");
+    const served = async (participantId: string) => {
+      fetched.length = 0;
+      await fetchApi(`/api/assets/datasets?participantId=${participantId}`);
+      const file = fetched[0].replace(/^\/MinimumViableHealthDataspacev2/, "");
+      return JSON.parse(readFileSync(path.join(PUBLIC, file), "utf8")) as {
+        datasetId: string;
+      }[];
+    };
+    const contexts = JSON.parse(
+      readFileSync(path.join(PUBLIC, "mock/participants.json"), "utf8"),
+    ) as { "@id": string; identity: string }[];
+    const count: Record<string, number> = {};
+    for (const c of contexts) {
+      count[c.identity.split(":").pop() ?? ""] = (
+        await served(c["@id"])
+      ).length;
+    }
+    expect(count["alpha-klinik"]).toBeGreaterThan(0);
+    expect(count.lmc).toBeGreaterThan(0);
+    expect(count.pharmaco).toBe(0);
+  });
 });

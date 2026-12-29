@@ -206,23 +206,30 @@ async function fixtureNegotiation(
  * The asset a connector agreement releases, which decides the data permit the
  * transfer needs (ADR-130). The connector transfers what the agreement names,
  * whatever asset the request does, so the caller's word is not taken for it.
+ * With it the provider, for a link that counts only for one holder's offers.
  * For an agreement only the fixtures know, the asset they name. Throws when
  * neither knows it: a transfer whose data is unknown is not started.
  */
 async function assetOfAgreement(
   participantId: string,
   contractId: string,
-): Promise<string> {
+): Promise<{ asset: string; provider: string | null }> {
   try {
     const agreement = await edcClient.management<Record<string, unknown>>(
       `/v5/participants/${participantId}/contractagreements/${contractId}`,
     );
     const asset = agreement?.assetId ?? agreement?.["edc:assetId"];
-    if (typeof asset === "string" && asset) return asset;
+    const provider = agreement?.providerId ?? agreement?.["edc:providerId"];
+    if (typeof asset === "string" && asset) {
+      return {
+        asset,
+        provider: typeof provider === "string" ? provider : null,
+      };
+    }
     throw new Error("The contract agreement names no asset");
   } catch (err) {
     const asset = (await fixtureNegotiation(contractId))?.assetId;
-    if (typeof asset === "string" && asset) return asset;
+    if (typeof asset === "string" && asset) return { asset, provider: null };
     throw err;
   }
 }
@@ -304,11 +311,15 @@ export async function POST(req: NextRequest) {
     // What the transfer releases. A contract the demonstrator minted is in no
     // connector, and its transfer serves the asset named here.
     let asset = typeof assetId === "string" ? assetId : "";
+    let provider: string | null = null;
     if (!isInventedContractId(contractId)) {
       const notPlain = refuseNonPlainIds({ contractId });
       if (notPlain) return notPlain;
       try {
-        asset = await assetOfAgreement(participantId, contractId);
+        ({ asset, provider } = await assetOfAgreement(
+          participantId,
+          contractId,
+        ));
       } catch (err) {
         await recordDspEventAfter({
           process: "transfer-process",
@@ -341,6 +352,7 @@ export async function POST(req: NextRequest) {
         consumerDid,
         datasetId: typeof body.datasetId === "string" ? body.datasetId : null,
         assetId: asset,
+        provider,
       });
     } catch (err) {
       await recordDspEventAfter({

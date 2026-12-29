@@ -246,5 +246,12 @@
   "From the optional openEHR overlay, validated but never counted in coverage": "From the optional openEHR overlay, validated but never counted in coverage",
   "not counted": "not counted",
   "Asset ID: <code>{id}</code>": "Asset ID: <code>{id}</code>",
-  "Made from the name. It cannot be changed after registering.": "Made from the name. It cannot be changed after registering."
+  "Made from the name. It cannot be changed after registering.": "Made from the name. It cannot be changed after registering.",
+  "Dataset": "Dataset",
+  "No dataset": "No dataset",
+  "Loading datasets…": "Loading datasets…",
+  "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.": "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.",
+  "An offer without a dataset cannot be transferred, because no data permit can cover it.": "An offer without a dataset cannot be transferred, because no data permit can cover it.",
+  "Your datasets could not be loaded.": "Your datasets could not be loaded.",
+  "This participant publishes no dataset in the catalogue yet.": "This participant publishes no dataset in the catalogue yet."
 }

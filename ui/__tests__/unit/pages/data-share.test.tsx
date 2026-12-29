@@ -143,6 +143,17 @@ const FHIR_BUNDLE = {
   ],
 };
 
+/** GET /api/assets/datasets: what the context's organisation publishes. */
+const datasetsOf = (participantId: string) =>
+  participantId === "ctx-alpha"
+    ? [
+        {
+          datasetId: "dataset:cardiology",
+          title: "Cardiology Registry",
+        },
+      ]
+    : [];
+
 /* ── Helpers ── */
 
 function setupDefaultMocks(overrides?: {
@@ -150,6 +161,8 @@ function setupDefaultMocks(overrides?: {
   assets?: unknown;
   participantsOk?: boolean;
   assetsOk?: boolean;
+  datasets?: (participantId: string) => unknown;
+  datasetsOk?: boolean;
 }) {
   mockFetchApi.mockImplementation((url: string, options?: RequestInit) => {
     if (url === "/api/participants") {
@@ -169,6 +182,15 @@ function setupDefaultMocks(overrides?: {
         );
       }
       return mockResponse({ "@id": body.assetId });
+    }
+    if (url.startsWith("/api/assets/datasets?")) {
+      const id = new URL(url, "http://localhost").searchParams.get(
+        "participantId",
+      );
+      return mockResponse(
+        (overrides?.datasets ?? datasetsOf)(id ?? ""),
+        overrides?.datasetsOk ?? true,
+      );
     }
     if (url.startsWith("/api/assets")) {
       return mockResponse(
@@ -544,7 +566,7 @@ describe("DataSharePage", () => {
       ).toBeInTheDocument();
     });
     // Other options are in the select but may not be visible as text — check by role
-    const contentTypeSelect = screen.getAllByRole("combobox")[1]; // second select after participant
+    const contentTypeSelect = screen.getByLabelText("Content Type");
     const options = within(contentTypeSelect).getAllByRole("option");
     const optionValues = options.map((o) => o.getAttribute("value"));
     expect(optionValues).toContain("application/fhir+json");
@@ -684,6 +706,7 @@ describe("DataSharePage", () => {
       if (url === "/api/assets" && options?.method === "POST") {
         return mockResponse({ error: "Conflict: asset already exists" }, false);
       }
+      if (url.startsWith("/api/assets/datasets")) return mockResponse([]);
       if (url.startsWith("/api/assets")) return mockResponse(ASSETS_RESPONSE);
       return mockResponse({});
     });
@@ -720,6 +743,7 @@ describe("DataSharePage", () => {
       if (url === "/api/assets" && options?.method === "POST") {
         return Promise.reject(new Error("Network error"));
       }
+      if (url.startsWith("/api/assets/datasets")) return mockResponse([]);
       if (url.startsWith("/api/assets")) return mockResponse(ASSETS_RESPONSE);
       return mockResponse({});
     });
@@ -748,6 +772,90 @@ describe("DataSharePage", () => {
         screen.getByText("Error: Failed to create asset"),
       ).toBeInTheDocument();
     });
+  });
+
+  /* ─── 9b. The dataset the asset releases (ADR-130) ─── */
+  async function openForm(user: ReturnType<typeof userEvent.setup>) {
+    render(<SharePage />);
+    await user.click(await screen.findByText("Register New"));
+    return screen.findByLabelText("Dataset");
+  }
+  const postedBody = () => {
+    const call = mockFetchApi.mock.calls.find(
+      (c: unknown[]) =>
+        c[0] === "/api/assets" && (c[1] as RequestInit)?.method === "POST",
+    );
+    return JSON.parse((call![1] as RequestInit).body as string);
+  };
+
+  it("sends the dataset picked from those the participant publishes", async () => {
+    setupDefaultMocks();
+    const user = userEvent.setup();
+    const picker = await openForm(user);
+
+    await within(picker).findByText("Cardiology Registry (dataset:cardiology)");
+    await user.selectOptions(picker, "dataset:cardiology");
+    expect(screen.getByTestId("asset-dataset-hint")).toHaveTextContent(
+      "A transfer of this offer needs a data permit for this dataset.",
+    );
+    await user.type(screen.getByLabelText("Asset Name"), "Cohort");
+    await user.click(screen.getByText("Register Asset"));
+
+    await screen.findByText("Asset created successfully!");
+    expect(postedBody().datasetId).toBe("dataset:cardiology");
+    // The next asset starts without one, not with the last one's.
+    expect(picker).toHaveValue("");
+  });
+
+  it("says that an offer without a dataset cannot be transferred", async () => {
+    setupDefaultMocks();
+    const user = userEvent.setup();
+    const picker = await openForm(user);
+
+    expect(picker).toHaveValue("");
+    expect(picker).toHaveAccessibleDescription(
+      /An offer without a dataset cannot be transferred/,
+    );
+    await user.type(screen.getByLabelText("Asset Name"), "Cohort");
+    await user.click(screen.getByText("Register Asset"));
+
+    await screen.findByText("Asset created successfully!");
+    expect(postedBody()).not.toHaveProperty("datasetId");
+  });
+
+  it("drops the picked dataset when the participant changes", async () => {
+    setupDefaultMocks();
+    const user = userEvent.setup();
+    const picker = await openForm(user);
+    await within(picker).findByText("Cardiology Registry (dataset:cardiology)");
+    await user.selectOptions(picker, "dataset:cardiology");
+
+    await user.selectOptions(
+      screen.getByLabelText("Participant Context"),
+      "ctx-pharmaco",
+    );
+
+    await screen.findByText(
+      /This participant publishes no dataset in the catalogue yet/,
+    );
+    expect(picker).toHaveValue("");
+    expect(picker).toBeDisabled();
+    expect(
+      within(picker).queryByText(/Cardiology Registry/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("says when the datasets could not be loaded", async () => {
+    setupDefaultMocks({ datasetsOk: false });
+    const user = userEvent.setup();
+    await openForm(user);
+
+    expect(
+      await screen.findByText(/Your datasets could not be loaded/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/publishes no dataset in the catalogue/),
+    ).not.toBeInTheDocument();
   });
 
   /* ─── 10. Copy JSON button ─── */
