@@ -154,6 +154,15 @@ jobs:
           set -euo pipefail
           python3 -m unittest scripts/test_measure_ci.py -v
 
+      # How the API collection is counted, and the gate that holds it to a
+      # floor: a request that skips loudly counts as skipped, not passed, and
+      # a suite a workflow requires fails the gate when it produced no report
+      # (2026-12-29). No network; the runner runs a stand-in for bru.
+      - name: API collection counting and its baseline gate
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_run_api_tests.py scripts/test_check_compliance_baseline.py -v
+
       # The persona-organised API collection must cover every route and every
       # request must be able to fail (ADR-032, ADR-031).
       - name: API collection covers every route

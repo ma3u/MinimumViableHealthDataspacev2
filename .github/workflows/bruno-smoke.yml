@@ -12,9 +12,12 @@ on:
       - "bruno/MVHDv2/**"
       - "ui/src/app/api/**"
       - "ui/scripts/forge-bruno-session.mjs"
-      # The runner and the realm it signs in against, asserted by
-      # scripts/check-workflow-paths.py.
+      # The runner, the bru it installs, the summary it writes and the realm
+      # it signs in against, asserted by scripts/check-workflow-paths.py.
       - "scripts/run-api-tests.sh"
+      - "scripts/summarise-bruno-report.py"
+      - "bruno/package.json"
+      - "bruno/package-lock.json"
       - "scripts/check-compliance-baseline.py"
       - "scripts/compliance-baseline.json"
       - "jad/keycloak-realm.json"
@@ -24,6 +27,11 @@ on:
       - "bruno/MVHDv2/**"
       - "ui/src/app/api/**"
       - "ui/scripts/forge-bruno-session.mjs"
+      # A bru bump or a change to the counting runs the collection once.
+      - "scripts/run-api-tests.sh"
+      - "scripts/summarise-bruno-report.py"
+      - "bruno/package.json"
+      - "bruno/package-lock.json"
   workflow_dispatch:
     inputs:
       environment:
@@ -65,14 +73,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # No separate bru install: scripts/run-api-tests.sh installs the bru of
+      # bruno/package-lock.json, its whole tree locked. This step installed
+      # whatever @usebruno/cli was newest.
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: ./ui/package-lock.json
-
-      - name: Install Bruno CLI
-        run: npm install -g @usebruno/cli
+          cache-dependency-path: |
+            ./ui/package-lock.json
+            ./bruno/package-lock.json
 
       # next-auth, for the session forge. Static-mock needs no session, but the
       # runner is the same entry point for both environments.
