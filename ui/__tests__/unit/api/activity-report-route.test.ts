@@ -194,6 +194,25 @@ describe("GET /api/activity-report", () => {
     expect(mockRunQuery).toHaveBeenCalledTimes(8);
   });
 
+  it("reads a permit's first access in one subquery, so its transfers and audit events never multiply", async () => {
+    graphAnswers();
+    await GET(req());
+    const applications = mockRunQuery.mock.calls.find(([c]) =>
+      c.trimStart().startsWith("MATCH (app:AccessApplication)"),
+    )?.[0];
+
+    expect(applications).toBeDefined();
+    // Two OPTIONAL MATCHes side by side gave a row for each pair: 8,000,000
+    // for a permit with 1,000 transfers and 8,000 audit events, and the
+    // report answered 502 on the hub (2026-12-29). The real query runs in
+    // __tests__/unit/lib/activity-report.neo4j.test.ts.
+    expect(applications).not.toMatch(/OPTIONAL MATCH \(\w+:DataTransfer\)/);
+    expect(applications).not.toMatch(/OPTIONAL MATCH \(\w+:TransferEvent\)/);
+    expect(applications).toMatch(
+      /head\(COLLECT \{\s*MATCH \(x\)-\[:UNDER_PERMIT\]->\(permit\)/,
+    );
+  });
+
   it("passes the period to the access-event query and honours ?from and ?to", async () => {
     graphAnswers();
     const res = await GET(req("?from=2026-01-01&to=2026-06-30"));
