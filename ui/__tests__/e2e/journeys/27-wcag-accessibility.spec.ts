@@ -9,7 +9,7 @@
  */
 
 /**
- * Phase 27: WCAG 2.2 AA Automated Accessibility Tests (J560–J599)
+ * Phase 27: WCAG 2.2 AA Automated Accessibility Tests (J560–J598)
  *
  * Uses @axe-core/playwright to run automated accessibility checks on every
  * page in both light and dark mode.
@@ -94,12 +94,9 @@ async function isErrorPage(page: import("@playwright/test").Page) {
   );
 }
 
-function buildAxe(
-  page: import("@playwright/test").Page,
-  opts?: { includeContrast?: boolean },
-) {
+function buildAxe(page: import("@playwright/test").Page) {
   let builder = new AxeBuilder({ page }).withTags(WCAG_TAGS);
-  if (!opts?.includeContrast && STRICT_EXCLUSIONS.length > 0) {
+  if (STRICT_EXCLUSIONS.length > 0) {
     builder = builder.disableRules(STRICT_EXCLUSIONS);
   }
   return builder;
@@ -130,7 +127,7 @@ function formatViolations(
 /* ── Strict tests (block CI) ─────────────────────────────────────── */
 /* These enforce zero violations for structural a11y rules:
  * labels, ARIA, headings, keyboard, focus — everything EXCEPT
- * color-contrast (which is tracked in the summary test). */
+ * color-contrast (which J598 tracks). */
 
 test.describe("WCAG 2.2 AA — Dark Mode (structural)", () => {
   PUBLIC_PAGES.forEach(({ path, label }, i) => {
@@ -252,46 +249,4 @@ test("J598 Contrast audit — ratchet (max allowed across all pages)", async ({
     totalNodes,
     `Contrast ratchet exceeded: ${totalNodes} > ${MAX_CONTRAST_VIOLATIONS}. Fix violations or raise the ratchet.`,
   ).toBeLessThanOrEqual(MAX_CONTRAST_VIOLATIONS);
-});
-
-/* ── Full summary (informational) ────────────────────────────────── */
-
-test("J599 WCAG summary — all rules, all pages", async ({ page }) => {
-  // Aggregate sweep over every page × theme — exceeds the default 30s budget.
-  test.setTimeout(120_000);
-  let totalViolations = 0;
-  const summary: string[] = [];
-
-  for (const { path, label } of PUBLIC_PAGES) {
-    for (const mode of ["dark", "light"] as const) {
-      if (SIGNED_IN.has(path)) await signInPage(page);
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      if (await isErrorPage(page)) continue;
-      await setTheme(page, mode);
-
-      const results = await buildAxe(page, {
-        includeContrast: true,
-      }).analyze();
-      totalViolations += results.violations.length;
-
-      if (results.violations.length > 0) {
-        summary.push(
-          `${label} (${mode}): ${results.violations.length} violations`,
-        );
-        for (const v of results.violations) {
-          summary.push(`  [${v.id}] ${v.help} — ${v.nodes.length} nodes`);
-        }
-      }
-    }
-  }
-
-  if (summary.length > 0) {
-    console.log(`\n📊 WCAG Summary:\n${summary.join("\n")}`);
-    console.log(`\nTotal: ${totalViolations} violations across all pages`);
-  } else {
-    console.log("\n✅ All pages pass WCAG 2.2 AA in both light and dark mode");
-  }
-
-  // Informational — individual strict tests and contrast ratchet enforce thresholds
-  expect(totalViolations).toBeGreaterThanOrEqual(0);
 });

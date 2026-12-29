@@ -94,7 +94,7 @@ docker run -d --name "$NEO4J_CONTAINER" -p "$BOLT:7687" \
   -v "$ROOT/neo4j:/seed:ro" neo4j:5-community > /dev/null
 
 echo "[e2e] seeding the demo graph (neo4j/seed.sh)"
-docker exec -e NEO4J_HOST=localhost "$NEO4J_CONTAINER" bash /seed/seed.sh \
+docker exec -e SEED_ONE_SESSION=1 -e NEO4J_HOST=localhost "$NEO4J_CONTAINER" bash /seed/seed.sh \
   | grep -E "FAIL|SEED_" || true
 nodes="$(docker exec "$NEO4J_CONTAINER" cypher-shell -u neo4j -p healthdataspace \
   --format plain "MATCH (n) RETURN count(n)" | tail -1)"
