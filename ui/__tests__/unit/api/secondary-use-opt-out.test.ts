@@ -30,6 +30,8 @@ vi.mock("@/lib/permit-gate", () => ({
 
 import { GET as analytics } from "@/app/api/analytics/route";
 import { GET as patients } from "@/app/api/patient/route";
+import { GET as graphNode } from "@/app/api/graph/node/route";
+import { GET as graphExpand } from "@/app/api/graph/expand/route";
 import { __resetCacheForTests } from "@/lib/server-cache";
 
 type Session = Awaited<ReturnType<typeof getServerSession>>;
@@ -57,7 +59,8 @@ describe("the OMOP analytics", () => {
     );
     await analytics();
     expect(personQueries().length).toBeGreaterThan(3);
-    for (const q of personQueries()) expect(q).toContain("&!OptedOut");
+    for (const q of personQueries())
+      expect(q).toContain("&!OptedOut&!OwnUseOnly");
   });
 
   it("leave out the persons who opted out for a patient (#951, J313)", async () => {
@@ -67,7 +70,8 @@ describe("the OMOP analytics", () => {
     const res = await analytics();
     expect(res.status).toBe(200);
     expect(personQueries().length).toBeGreaterThan(3);
-    for (const q of personQueries()) expect(q).toContain("&!OptedOut");
+    for (const q of personQueries())
+      expect(q).toContain("&!OptedOut&!OwnUseOnly");
   });
 
   it("are the holder's own figures for the data holder", async () => {
@@ -87,12 +91,50 @@ describe("the patient list", () => {
     await patients(new Request("http://localhost/api/patient"));
     const list = ran().filter((q) => q.includes("Patient"));
     expect(list.length).toBeGreaterThan(0);
-    for (const q of list) expect(q).toContain("(p:(Patient)&!OptedOut)");
+    for (const q of list)
+      expect(q).toContain("(p:(Patient)&!OptedOut&!OwnUseOnly)");
   });
 
   it("is the full list for the operator", async () => {
     vi.mocked(getServerSession).mockResolvedValue(as(["EDC_ADMIN"], "admin"));
     await patients(new Request("http://localhost/api/patient"));
     for (const q of ran()) expect(q).not.toContain("OptedOut");
+  });
+});
+
+describe("the graph explorer's node and neighbours, read by id (ADR-133)", () => {
+  const get = (path: string) =>
+    new Request(`http://localhost/api/graph/${path}`);
+  const node = async (roles: string[], label: string) => {
+    vi.mocked(getServerSession).mockResolvedValue(as(roles));
+    mockRunQuery.mockResolvedValue([
+      { labels: ["Observation", label], props: { code: "718-7" } },
+    ]);
+    return (await graphNode(get("node?id=x"))).status;
+  };
+
+  it.each(["OptedOut", "OwnUseOnly"])(
+    "a node marked %s is not there for research, and is for care",
+    async (label) => {
+      expect(await node(["DATA_USER"], label)).toBe(404);
+      expect(await node(["HDAB_AUTHORITY"], label)).toBe(404);
+      expect(await node(["DATA_HOLDER"], label)).toBe(200);
+      expect(await node(["DATA_USER"], "Embedded")).toBe(200);
+    },
+  );
+
+  it("the neighbour query gets the labels to hide for research only", async () => {
+    vi.mocked(getServerSession).mockResolvedValue(as(["DATA_USER"]));
+    await graphExpand(get("expand?id=x"));
+    vi.mocked(getServerSession).mockResolvedValue(as(["DATA_HOLDER"]));
+    await graphExpand(get("expand?id=x"));
+    const hidden = mockRunQuery.mock.calls.map((c) => c[1].hidden);
+    expect(hidden).toEqual([
+      ["OptedOut", "OwnUseOnly"],
+      ["OptedOut", "OwnUseOnly"],
+      [],
+      [],
+    ]);
+    for (const q of ran()) expect(q).toContain("WHERE l IN $hidden");
   });
 });

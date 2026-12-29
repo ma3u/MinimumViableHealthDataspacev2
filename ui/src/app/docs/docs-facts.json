@@ -1710,6 +1710,12 @@
       "file": "ADR-132-the-pid-hash-includes-the-place-of-birth.md",
       "title": "The PID hash includes the place of birth",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-133",
+      "file": "ADR-133-app-accounts-stay-out-of-every-research-read.md",
+      "title": "App accounts stay out of every research read",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

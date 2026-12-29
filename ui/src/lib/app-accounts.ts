@@ -198,7 +198,7 @@ export async function createSandboxRecord(input: {
        MERGE (p:Patient {id: $patientId})
          ON CREATE SET p.resourceId = $patientId, p.name = 'Klarbefund sandbox',
                        p.sandbox = true, p.appAccount = $username,
-                       p.createdAt = datetime())
+                       p.createdAt = datetime(), p:OwnUseOnly)
      RETURN fresh`,
     { ...input, patientId },
   );
@@ -217,8 +217,8 @@ export async function createPidSandboxRecord(username: string): Promise<void> {
     `MERGE (p:Patient {id: $patientId})
        ON CREATE SET p.resourceId = $patientId, p.name = 'Klarbefund sandbox',
                      p.sandbox = true, p.appAccount = $username,
-                     p.createdAt = datetime()
-       ON MATCH SET p.appAccount = $username`,
+                     p.createdAt = datetime(), p:OwnUseOnly
+       ON MATCH SET p.appAccount = $username, p:OwnUseOnly`,
     { patientId, username },
   );
 }

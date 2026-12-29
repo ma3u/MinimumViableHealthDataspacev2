@@ -293,13 +293,13 @@ SET d.hdcatapPopulationCoverage = coalesce(d.hdcatapPopulationCoverage, row.pop)
 // 6c. Derived: where the graph holds a dataset's patients, the people, their
 // ages, the period and the codes come from them. Patients who opted out of
 // secondary use (the OptedOut label, which a reversal removes) are not
-// counted. Run on every seed, so the description follows the data.
+// counted, and app accounts are not either (OwnUseOnly, ADR-133). Run on every seed, so the description follows the data.
 // Encounters and conditions are read in separate subqueries: matched together
 // they multiply (encounters x conditions rows per patient), which on Azure's
 // Synthea cohort passed the 1 GiB transaction limit (ADR-056) and weighted
 // each code by its patient's number of encounters.
 MATCH (d:HealthDataset)<-[:FROM_DATASET]-(p:Patient)
-WHERE NOT p:OptedOut
+WHERE NOT p:OptedOut AND NOT p:OwnUseOnly
 WITH d, collect(p) AS people
 WITH d, people,
      // A person without a birth date has no age; counted as 200 they made

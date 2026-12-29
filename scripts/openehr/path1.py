@@ -382,6 +382,7 @@ MATCH (n:{label} {{id: id}})
 SET n.sourceSystem = 'openEHR', n.compositionUid = $uid, n.templateId = $templateId,
     n.ehrId = $ehrId, n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
 FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly)
 RETURN collect(elementId(n)) AS elements"""
 
 
@@ -611,7 +612,7 @@ def mark_app_account(uri: str, subject: str = APP_ACCOUNT) -> None:
     driver = connect(uri)
     try:
         with driver.session() as s:
-            s.run("MATCH (p:Patient {id: $id}) SET p.sandbox = true", id=subject).consume()
+            s.run("MATCH (p:Patient {id: $id}) SET p.sandbox = true, p:OwnUseOnly", id=subject).consume()
     finally:
         driver.close()
 

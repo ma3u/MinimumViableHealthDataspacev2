@@ -56,7 +56,7 @@ describe("which reads are secondary use", () => {
 
   it("narrows a query only for secondary use", () => {
     const q = "MATCH (op:OMOPPerson) RETURN count(op)";
-    expect(forRoles(q, ["DATA_USER"])).toContain("&!OptedOut");
+    expect(forRoles(q, ["DATA_USER"])).toContain("&!OptedOut&!OwnUseOnly");
     expect(forRoles(q, ["DATA_HOLDER"])).toBe(q);
   });
 });

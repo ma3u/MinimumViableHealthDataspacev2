@@ -181,7 +181,8 @@ export async function storeReportRows(input: {
          o.category = r.category, o.status = 'preliminary',
          o.sourceKind = r.sourceKind, o.sourceLine = r.sourceLine,
          o.sourceRegion = r.sourceRegion, o.performer = r.performer,
-         o.sourceReport = $reportId, o.contributedBy = 'klarbefund-app'
+         o.sourceReport = $reportId, o.contributedBy = 'klarbefund-app',
+         o:OwnUseOnly
      MERGE (p)-[:HAS_OBSERVATION]->(o)
      RETURN count(o) AS stored`,
     input,

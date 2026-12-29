@@ -11,7 +11,8 @@
 /**
  * The Art. 71 opt-out filter on the query text (Regulation (EU) 2025/327,
  * ADR-062): every node pattern on a person-level label excludes the
- * `OptedOut` label, whoever wrote the query.
+ * `OptedOut` label, whoever wrote the query. The records of app accounts are
+ * kept out the same way, by the `OwnUseOnly` label (ADR-133).
  *
  * Shared by the coordinator (services/neo4j-proxy/src/opt-out.ts, which adds
  * the session wrappers and the release check) and each workspace's gateway
@@ -23,6 +24,13 @@
 
 /** The marker label the opt-out route sets and the reversal removes. */
 export const OPTED_OUT_LABEL = "OptedOut";
+
+/**
+ * The marker label of an app account and of everything its app sent
+ * (ADR-133): the record is a real person's, kept for their own use, and they
+ * gave no study consent. No permit exception lifts it.
+ */
+export const OWN_USE_LABEL = "OwnUseOnly";
 
 /** Labels that hold data about one person: FHIR R4 resources and OMOP CDM rows. */
 export const PERSON_LABELS: readonly string[] = [
@@ -45,7 +53,10 @@ export const PERSON_LABELS: readonly string[] = [
   "OMOPObservation",
 ];
 
-const PERSON = new Set(PERSON_LABELS);
+const MARKERS: readonly string[] = [OPTED_OUT_LABEL, OWN_USE_LABEL];
+
+// A pattern on a marker alone, `(n:OptedOut)`, asks for persons too.
+const PERSON = new Set([...PERSON_LABELS, ...MARKERS]);
 
 /** The label names in a label expression such as `Patient`, `A:B` or `(A|B)&C`. */
 function labelNames(expr: string): string[] {
@@ -53,17 +64,38 @@ function labelNames(expr: string): string[] {
 }
 
 /**
+ * Whether an expression ends in the exclusions already, on all of what comes
+ * before: `Patient&!OptedOut` does, `A|B&!OptedOut` excludes from B alone.
+ */
+function alreadyExcludes(expr: string, exclusions: string): boolean {
+  if (!expr.endsWith(exclusions)) return false;
+  const rest = expr.slice(0, -exclusions.length);
+  if (/^\w+$/.test(rest)) return true;
+  if (!rest.startsWith("(")) return false;
+  let depth = 0;
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === "(") depth++;
+    else if (rest[i] === ")" && --depth === 0) return i === rest.length - 1;
+  }
+  return false;
+}
+
+/**
  * The query with every node pattern on a person-level label narrowed to
- * persons who have not opted out: `(p:Patient)` becomes
- * `(p:(Patient)&!OptedOut)`. String literals and comments are left alone, a
- * pattern that already names the marker is left alone, and the legacy `A:B`
- * conjunction is turned into `A&B` so it can be combined.
+ * persons in secondary use: `(p:Patient)` becomes
+ * `(p:(Patient)&!OptedOut&!OwnUseOnly)`. String literals and comments are left
+ * alone, a pattern that already excludes the markers is left alone, and the
+ * legacy `A:B` conjunction is turned into `A&B` so it can be combined.
  *
  * Nodes matched without a label (`()-[:HAS_CONDITION]->(c)`) are not touched:
  * the guard covers the patterns the templates, the full-text tier, GraphRAG
  * and the model write, and the tests pin which ones.
  */
-export function secondaryUseView(cypher: string): string {
+export function secondaryUseView(
+  cypher: string,
+  exclude: readonly string[] = MARKERS,
+): string {
+  const exclusions = exclude.map((l) => `&!${l}`).join("");
   let out = "";
   let i = 0;
   const n = cypher.length;
@@ -129,10 +161,10 @@ export function secondaryUseView(cypher: string): string {
     if (
       expr &&
       names.some((l) => PERSON.has(l)) &&
-      !names.includes(OPTED_OUT_LABEL)
+      !alreadyExcludes(expr, exclusions)
     ) {
       const joined = expr.replace(/:/g, "&");
-      out += `(${head[1] ?? ""}:(${joined})&!${OPTED_OUT_LABEL}`;
+      out += `(${head[1] ?? ""}:(${joined})${exclusions}`;
     } else {
       out += cypher.slice(i, j);
     }
@@ -147,7 +179,13 @@ export interface OptOutScope {
   art71Exception?: boolean;
 }
 
-/** The Cypher to run for secondary use: narrowed unless an exception applies. */
+/**
+ * The Cypher to run for secondary use. An Art. 71(4) exception brings back the
+ * persons who opted out, never an app account (ADR-133).
+ */
 export function forSecondaryUse(cypher: string, scope?: OptOutScope): string {
-  return scope?.art71Exception ? cypher : secondaryUseView(cypher);
+  return secondaryUseView(
+    cypher,
+    scope?.art71Exception ? [OWN_USE_LABEL] : MARKERS,
+  );
 }

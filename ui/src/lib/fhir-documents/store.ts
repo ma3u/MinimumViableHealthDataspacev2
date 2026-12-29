@@ -312,6 +312,7 @@ CALL (p, prov, d) {
   MERGE (p)-[:${b.rels[0]}]->(n)
   MERGE (prov)-[:TARGET]->(n)
   FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+  FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly)
   WITH p, prov, d, r, n
   ${b.after ?? ""}
   RETURN count(DISTINCT n) AS ${b.param},
@@ -372,6 +373,7 @@ CALL (p, prov) {
   WITH p, prov, r, d
   ${LINK_ACTORS("d", "coalesce(r.actors, [])", "r")}
   FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET d:OptedOut)
+  FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET d:OwnUseOnly)
   RETURN head(collect(d)) AS d,
          count(DISTINCT CASE WHEN d.importedAt = datetime() THEN d END) AS reportsCreated,
          count(DISTINCT d) AS reports

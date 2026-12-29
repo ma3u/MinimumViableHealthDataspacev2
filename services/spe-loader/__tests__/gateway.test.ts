@@ -332,12 +332,12 @@ describe.skipIf(!hasOpenssl)("the gateway over mutual TLS", () => {
       art71Exception: false,
     });
     // Art. 71: the person-level pattern excludes the opt-out label.
-    expect(read.cypher).toContain("(p:(Patient)&!OptedOut)");
+    expect(read.cypher).toContain("(p:(Patient)&!OptedOut&!OwnUseOnly)");
     expect(read.id).toBe(ID);
     expect(fin.o).toMatchObject({ outcome: "success", rows: 2, filtered: 1 });
   });
 
-  it("runs the query as written only under an Art. 71(4) exception, and records that it did", async () => {
+  it("brings back who opted out only under an Art. 71(4) exception, and records that it did", async () => {
     current = fakeStore({ rows: [{ gender: "female", n: 7 }] });
     const res = await post(
       run(COUNT_BY_GENDER, { scope: { art71Exception: true } }),
@@ -347,7 +347,8 @@ describe.skipIf(!hasOpenssl)("the gateway over mutual TLS", () => {
       { e: QueryEvent },
       { cypher: string },
     ];
-    expect(read.cypher).toBe(COUNT_BY_GENDER);
+    expect(read.cypher).not.toContain("OptedOut");
+    expect(read.cypher).toContain("(p:(Patient)&!OwnUseOnly)");
     expect(rec.e.art71Exception).toBe(true);
   });
 

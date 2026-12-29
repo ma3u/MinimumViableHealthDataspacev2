@@ -94,7 +94,8 @@ UNWIND ['openehr-527e6a06-999f-530f-90fd-6ee65b32ed23', 'openehr-d7cd8f82-d896-5
 MATCH (n:Observation {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = '24fd2daf-6f76-5243-9c23-215f1701198e::ehrbase.alpha-klinik.local::1', n.templateId = 'KDS_Laborbericht',
     n.ehrId = '6a3eef06-2c69-51ee-a52a-4c23cd78ec5f', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'P1'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
@@ -187,7 +188,8 @@ UNWIND ['openehr-0ce5780a-a1c8-55bd-94f5-37140cd3b380', 'openehr-d341f695-548b-5
 MATCH (n:Condition {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = '93351106-8b98-51ad-9623-e4bf676e7d42::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
     n.ehrId = '7ed5d865-1755-551e-8094-fe7e7677d465', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: '9fcadfa3-8101-830a-b36f-0c0f274143d4'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
@@ -282,7 +284,8 @@ UNWIND ['openehr-fb197515-c507-5667-8d15-7c4b09a65195', 'openehr-705267a7-49f7-5
 MATCH (n:Condition {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = 'd6be4e59-abf6-5ba7-b544-b211bec19551::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
     n.ehrId = '6a3eef06-2c69-51ee-a52a-4c23cd78ec5f', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'P1'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
@@ -383,7 +386,8 @@ UNWIND ['openehr-3859ebd0-93a6-50a2-ae28-e9e54520a1fd', 'openehr-b9a16880-b922-5
 MATCH (n:Observation {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = 'f9e35933-0cd4-5007-9fb0-2063a68f195f::ehrbase.alpha-klinik.local::1', n.templateId = 'KDS_Laborbericht',
     n.ehrId = '8488c96e-b121-5958-abb5-173fccc09598', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'P2'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
@@ -468,7 +472,8 @@ UNWIND ['openehr-08f7bf23-e2b0-5eb8-88ec-64e60baacbe7'] AS id
 MATCH (n:Condition {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = '2679f206-ad79-5741-9003-37e3901fc801::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
     n.ehrId = 'dbb8bf4d-71f6-55e0-98be-4e29fcdda11d', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'fhir-pat-1002'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
@@ -545,7 +550,8 @@ UNWIND ['openehr-421a2a03-f774-5f44-a7bc-d6b3ea9c29ec'] AS id
 MATCH (n:Condition {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = 'c6a57720-f94b-5f5a-87ae-f5d706ecfe38::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
     n.ehrId = 'ec4207ff-faf2-5446-b29a-0eaebebd8f7a', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'patient-2000'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
@@ -594,7 +600,8 @@ UNWIND ['openehr-b3a36b90-96cf-54be-a013-402ad23dbc7f'] AS id
 MATCH (n:Procedure {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = 'c6a57720-f94b-5f5a-87ae-f5d706ecfe38::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
     n.ehrId = 'ec4207ff-faf2-5446-b29a-0eaebebd8f7a', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'patient-2000'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
@@ -696,7 +703,8 @@ UNWIND ['openehr-d7779820-cfc5-5bcd-9bc7-9fdd0c03220f', 'openehr-741bbd72-e188-5
 MATCH (n:Observation {id: id})
 SET n.sourceSystem = 'openEHR', n.compositionUid = '3d550133-c0c6-51c1-9967-025bee65af66::ehrbase.alpha-klinik.local::1', n.templateId = 'KDS_Laborbericht',
     n.ehrId = '9243276e-a35b-5b58-8893-1b56bc5c7940', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
-FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut);
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'sandbox-demo'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
