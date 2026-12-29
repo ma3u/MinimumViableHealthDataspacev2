@@ -1,13 +1,3 @@
----
-description: Code style conventions extracted from this codebase
-globs:
-  - "ui/src/**/*.ts"
-  - "ui/src/**/*.tsx"
-  - "neo4j/**/*.cypher"
-  - "services/**/*.ts"
-  - "scripts/**/*.sh"
----
-
 # Code Style Conventions
 
 ## TypeScript / Next.js

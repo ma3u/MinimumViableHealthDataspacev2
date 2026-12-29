@@ -130,7 +130,7 @@ REF="keyvaultref:${KV_URI%/}/secrets/postgres-admin-password,identityref:${IDENT
 
 ENV_VARS=(
   "SIGLET__STORAGE_BACKEND__TYPE=postgres-vault"
-  "SIGLET__STORAGE_BACKEND__URL=postgres://${PG_ADMIN}@${PG_HOST}:${PG_PORT}/${DB}?sslmode=require"
+  "SIGLET__STORAGE_BACKEND__URL=postgres://${PG_ADMIN}@${PG_HOST}:${PG_PORT}/${DB}?${PG_TLS_PLAIN}"
   "PGPASSWORD=secretref:${SECRET_NAME}"
   "SIGLET__TOKEN__ISSUER=siglet-issuer"
   "SIGLET__VAULT__URL=${VAULT_URL}"

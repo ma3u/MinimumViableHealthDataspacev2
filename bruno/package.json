@@ -1,0 +1,9 @@
+{
+  "name": "mvhd-bruno-cli",
+  "private": true,
+  "description": "The bru CLI that scripts/run-api-tests.sh runs the API collection with, locked with its whole dependency tree.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@usebruno/cli": "4.4.0"
+  }
+}

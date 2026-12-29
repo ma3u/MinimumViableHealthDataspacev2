@@ -5,7 +5,7 @@ description: >
   conformance, DCP credential attestation, GDPR patient rights implementation,
   or audit trail correctness in this project.
 model: opus
-effort: high
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 
