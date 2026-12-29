@@ -153,7 +153,7 @@ if [ -z "$SQL_B64" ]; then
   echo "  skip  1.0: the identity API activated the context and published the DID"
 elif printf '%s' "$SQL_B64" | base64 -d | sed "s/__X__/${X}/g" |
    PGPASSWORD="$PG_PASSWORD" psql -v ON_ERROR_STOP=1 -q \
-     "host=${PG_HOST} port=5432 dbname=${PG_DB} user=${PG_USER} sslmode=require" > /tmp/sql.out 2>&1; then
+     "host=${PG_HOST} port=5432 dbname=${PG_DB} user=${PG_USER} sslmode=verify-full sslrootcert=system" > /tmp/sql.out 2>&1; then
   sed 's/^/  /' /tmp/sql.out | tail -5
 else
   fail "SQL: $(tail -5 /tmp/sql.out)"

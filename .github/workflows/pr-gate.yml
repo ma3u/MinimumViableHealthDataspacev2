@@ -146,6 +146,14 @@ jobs:
           set -euo pipefail
           python3 -m unittest scripts/test_check_site_links.py -v
 
+      # What the pipeline costs and how long a pull request waits is measured
+      # with scripts/measure-ci.py (#1578). No network: the tests bring their
+      # own runs and jobs.
+      - name: CI measurement works
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_measure_ci.py -v
+
       # The persona-organised API collection must cover every route and every
       # request must be able to fail (ADR-032, ADR-031).
       - name: API collection covers every route

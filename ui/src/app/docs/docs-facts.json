@@ -1696,6 +1696,12 @@
       "status": "Accepted"
     },
     {
+      "id": "ADR-131",
+      "file": "ADR-131-the-database-leaves-the-public-network-through-a-private-endpoint.md",
+      "title": "The database leaves the public network through a private endpoint, not through an address list",
+      "status": "Accepted"
+    },
+    {
       "id": "ADR-132",
       "file": "ADR-132-the-pid-hash-includes-the-place-of-birth.md",
       "title": "The PID hash includes the place of birth",
