@@ -117,6 +117,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # In the background, while the next steps install and build: none of
+      # them reads the graph (#1578). "Wait for the seed" fails the job when
+      # it failed. One cypher-shell session for all files; the nightly loads
+      # them one by one, as the seed job on Azure does.
+      - name: Start seeding Neo4j with the demo graph
+        working-directory: .
+        run: |
+          wget -q https://dist.neo4j.org/cypher-shell/cypher-shell-5.26.0.zip -O /tmp/cs.zip
+          unzip -q /tmp/cs.zip -d /tmp/cs
+          export PATH="/tmp/cs/cypher-shell-5.26.0/bin:$PATH"
+          {
+            rc=0
+            SEED_ONE_SESSION=1 SEED_DIR=neo4j NEO4J_HOST=localhost bash neo4j/seed.sh || rc=$?
+            echo "$rc" >"$RUNNER_TEMP/seed.rc"
+          } >"$RUNNER_TEMP/seed.log" 2>&1 &
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -144,14 +160,6 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('ui/package-lock.json') }}
 
-      - name: Seed Neo4j with the demo graph
-        working-directory: .
-        run: |
-          wget -q https://dist.neo4j.org/cypher-shell/cypher-shell-5.26.0.zip -O /tmp/cs.zip
-          unzip -q /tmp/cs.zip -d /tmp/cs
-          export PATH="/tmp/cs/cypher-shell-5.26.0/bin:$PATH"
-          SEED_DIR=neo4j NEO4J_HOST=localhost bash neo4j/seed.sh
-
       # The task store, the NLQ, the DSP audit trail and the JSON-LD
       # catalogue answer through the proxy; without it they are 502 and about
       # twenty journeys cannot run (2026-11-08).
@@ -173,6 +181,23 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
+      # npm run build, not npx next build: its prebuild writes the site
+      # search index (ADR-082) the search journeys read.
+      - name: Build
+        run: npm run build
+
+      - name: Wait for the seed
+        working-directory: .
+        run: |
+          for _ in $(seq 1 300); do
+            [ -s "$RUNNER_TEMP/seed.rc" ] && break
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/seed.log"
+          rc=$(cat "$RUNNER_TEMP/seed.rc" 2>/dev/null || echo "none, still running after ten minutes")
+          echo "seed exit code: $rc"
+          [ "$rc" = "0" ]
+
       # The PR Gate validates the serialiser's golden, which holds none of the
       # seeded datasets; four of them broke the SHACL while it passed
       # (ADR-114). This validates the catalogue the proxy serves from the
@@ -190,11 +215,6 @@ jobs:
           set -euo pipefail
           python -m pip install --quiet "pyshacl==0.30.1"
           python3 scripts/healthdcat-ap/validate.py http://localhost:9090/catalog/datasets
-
-      # npm run build, not npx next build: its prebuild writes the site
-      # search index (ADR-082) the search journeys read.
-      - name: Build
-        run: npm run build
 
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
@@ -220,6 +240,13 @@ jobs:
           set -euo pipefail
           args=(--project=chromium --retries=1 --workers=4 --shard="$SHARD")
           if [ "$SPECS" = "all" ]; then
+            # Playwright cuts the suite into shards by number of tests, and
+            # the tests of the first files are the short ones. The weights are
+            # the share of the tests each shard gets, so that the three finish
+            # together; every test still lands in exactly one shard. When one
+            # shard runs much longer than the others, measure and set again
+            # (docs/developer-guide.md, #1578).
+            export PWTEST_SHARD_WEIGHTS=53:24:23
             npx playwright test "${args[@]}"
           else
             read -r -a files <<<"$SPECS"

@@ -24,7 +24,13 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { T, skipIfKeycloakDown, loginAs, logout } from "./helpers";
+import {
+  T,
+  forgedSessions,
+  skipIfKeycloakDown,
+  loginAs,
+  logout,
+} from "./helpers";
 
 test.skip(
   process.env.NEXT_PUBLIC_STATIC_EXPORT === "true",
@@ -170,8 +176,10 @@ test.describe("J700–J799 — Authenticated WCAG 2.2 AA", () => {
     await skipIfKeycloakDown();
   });
 
-  // Serial execution: each test logs in as a different user
-  test.describe.configure({ mode: "serial" });
+  // At a real Keycloak one test after the other: signing out ends the user's
+  // session there. A forged session lives in the test's own browser context,
+  // so in CI the 66 scans run in parallel (#1578).
+  if (!forgedSessions()) test.describe.configure({ mode: "serial" });
 
   for (const roleTest of ROLE_TESTS) {
     test.describe(`${roleTest.role} (${roleTest.username})`, () => {
@@ -256,77 +264,5 @@ test.describe("J700–J799 — Authenticated WCAG 2.2 AA", () => {
         });
       }
     });
-  }
-});
-
-/* ── Summary ─────────────────────────────────────────────────────── */
-
-test("J799 Authenticated WCAG summary", async ({ page }) => {
-  // 7 roles, 33 pages, each scanned in two themes: 66 axe runs. CI signs every
-  // role in since forged sessions (#951), so this no longer skips there, and
-  // 180 s ran out on a shared runner.
-  test.setTimeout(480_000);
-  let keycloakReachable = true;
-  try {
-    await skipIfKeycloakDown();
-  } catch {
-    keycloakReachable = false;
-  }
-
-  if (!keycloakReachable) {
-    console.log(
-      "\n⚠ Keycloak not reachable — authenticated WCAG tests skipped",
-    );
-    test.skip(true, "Keycloak not reachable");
-    return;
-  }
-
-  let totalViolations = 0;
-  const summary: string[] = [];
-
-  for (const roleTest of ROLE_TESTS) {
-    try {
-      await loginAs(page, roleTest.username, roleTest.password);
-    } catch (_e) {
-      // SSO session or Keycloak hiccup — skip this role
-      console.log(`  ⚠ Could not login as ${roleTest.username} — skipping`);
-      continue;
-    }
-
-    for (const { path, label } of roleTest.pages) {
-      await page.goto(path, { waitUntil: "domcontentloaded", timeout: T });
-      if (page.url().includes("/auth/signin")) continue;
-
-      for (const mode of ["dark", "light"] as const) {
-        await setTheme(page, mode);
-        const results = await new AxeBuilder({ page })
-          .withTags(WCAG_TAGS)
-          .analyze();
-
-        if (results.violations.length > 0) {
-          totalViolations += results.violations.length;
-          const nodeCount = results.violations.reduce(
-            (s, v) => s + v.nodes.length,
-            0,
-          );
-          summary.push(
-            `  [${roleTest.username}] ${label} (${mode}): ${results.violations.length} violations, ${nodeCount} nodes`,
-          );
-        }
-      }
-    }
-
-    await logout(page);
-  }
-
-  if (summary.length > 0) {
-    console.log(
-      `\n📊 Authenticated WCAG Summary: ${totalViolations} violations total`,
-    );
-    console.log(summary.join("\n"));
-  } else {
-    console.log(
-      "\n✅ All authenticated pages pass WCAG 2.2 AA across all roles",
-    );
   }
 });

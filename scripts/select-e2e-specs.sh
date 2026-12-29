@@ -20,7 +20,9 @@ set -euo pipefail
 #                        neo4j-proxy or the seed graph): every spec
 #   <spec> <spec> ...    paths relative to ui/, the specs that changed and
 #                        the specs that visit a route whose page or API
-#                        changed, or run the SPE loader when that changed
+#                        changed, or run the SPE loader when that changed;
+#                        for the published Markdown, the specs that visit
+#                        /docs
 #
 # A route is the first segment under ui/src/app: a change in
 # ui/src/app/negotiate/** selects every spec that mentions "/negotiate",
@@ -48,6 +50,14 @@ pick_mentioning_loader() {
   picked="$picked"$'\n'"$found"
 }
 
+# Without the opening quote, so that a spec with a base path in front of the
+# route ("${BP}/docs", the site search) counts as well.
+pick_mentioning_docs() {
+  local found
+  found="$(grep -rlF --include='*.spec.ts' -- '/docs' ui/__tests__/e2e || true)"
+  picked="$picked"$'\n'"$found"
+}
+
 while IFS= read -r f; do
   case "$f" in
     "") ;;
@@ -64,6 +74,17 @@ while IFS= read -r f; do
     ui/src/app/*/*)
       seg="${f#ui/src/app/}"
       pick_mentioning "/${seg%%/*}"
+      ;;
+    ui/src/content/published-docs*.json | ui/public/published-docs/*)
+      # The published Markdown and its images, which a change under docs/
+      # regenerates: the pages under /docs and the site search show them
+      # (#1578). The start page's journey steps show a few of the images too.
+      name="${f##*/}"
+      if [ "${name##*.}" != "json" ] && grep -qF -- "${name%%.*}" ui/src/lib/journey-steps.ts; then
+        all=true
+      else
+        pick_mentioning_docs
+      fi
       ;;
     ui/src/* | ui/public/* | ui/package.json | ui/package-lock.json | \
       ui/next.config.js | ui/playwright.config.ts | ui/tailwind.config.* | \

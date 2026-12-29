@@ -104,6 +104,14 @@ jobs:
           set -euo pipefail
           python3 -m unittest scripts/test_load_fhir_neo4j.py -v
 
+      # What the E2E workflow relies on (#1578): the specs a change selects,
+      # too wide but never too narrow (ADR-079), and a seed in one session
+      # that still fails and names the file when one is broken (ADR-031).
+      - name: E2E selection and seed runner
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_select_e2e_specs.py scripts/test_seed_one_session.py -v
+
       # The NeDRex importer's matching (SNOMED CT xref, then the ICD-10
       # route) and the committed seed it generated (#1167). No download:
       # the tests build a small invented dump.
