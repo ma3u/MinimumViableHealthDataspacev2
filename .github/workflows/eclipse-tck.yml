@@ -18,7 +18,8 @@
 # two compose files, the DSP kit's settings. Not the rest of jad/ and not
 # docker-compose.jad.yml: the kits run on stacks of their own, so a change
 # there cannot turn them red, and a green run would prove nothing about it.
-# scripts/check-workflow-paths.py keeps the list complete.
+# scripts/check-workflow-paths.py fails when a script or a jad/ file named here
+# is missing from the list. It does not see runtimes/ or the compose files.
 # ---------------------------------------------------------------------------
 name: Eclipse TCK
 

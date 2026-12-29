@@ -85,8 +85,10 @@ read_sts() {
 
 # Only the runtime a package tests stays up. Every run of the TCK answers under
 # the same name, dcp-tck, and a runtime goes on retrying what an earlier run
-# left open: the IdentityHub's credential requests of issuance.cs reached the
-# TCK in the middle of presentation.verifier (#1578).
+# left open. The IssuerService delivered a credential of issuance.issuer to the
+# TCK of presentation.verifier, which presented it next to its own, and the
+# control plane rightly refused the unknown issuer: a 401 in about one run of
+# ten, each time in another test (#1578, ADR-134).
 only() {
   local runtime
   for runtime in "${RUNTIMES[@]}"; do
