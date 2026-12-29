@@ -12,19 +12,14 @@
 
 import Link from "next/link";
 import {
-  ArrowDown,
   ArrowLeft,
-  ArrowLeftRight,
   ArrowRight,
   Bot,
-  Building2,
   FileCheck,
   FlaskConical,
   GitCommitHorizontal,
   GitMerge,
   GitPullRequest,
-  KeyRound,
-  LayoutDashboard,
   Lightbulb,
   ListChecks,
   Moon,
@@ -33,12 +28,10 @@ import {
   Target,
   Upload,
   UserCheck,
-  UserRound,
-  Waypoints,
-  type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import facts from "@/app/docs/docs-facts.json";
+import { ArchitecturePicture } from "@/components/docs/ArchitecturePicture";
 import { DocsLastUpdated } from "@/components/docs/DocsLastUpdated";
 import { StepsPicture, type Actor } from "@/components/docs/StepsPicture";
 import { T, useT } from "@/lib/i18n/translate";
@@ -48,6 +41,7 @@ import { T, useT } from "@/lib/i18n/translate";
 
 const REPO = "https://github.com/ma3u/MinimumViableHealthDataspacev2";
 const PAGES = "https://ma3u.github.io/MinimumViableHealthDataspacev2";
+const EHDS = "https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng";
 const SETUP_PROMPT =
   "https://gist.github.com/ma3u/09e76d3b604d132673bc4a59b092709a";
 
@@ -111,36 +105,6 @@ function Section({
     </section>
   );
 }
-
-function Box({
-  icon: Icon,
-  title,
-  text,
-}: {
-  icon: LucideIcon;
-  title: string;
-  text: string;
-}) {
-  return (
-    <div className="flex-1 border border-(--border) rounded-xl p-4 text-center">
-      <Icon
-        size={26}
-        aria-hidden="true"
-        className="mx-auto mb-1 text-indigo-700 dark:text-indigo-400"
-      />
-      <strong className="block text-sm">{title}</strong>
-      <span className="text-xs text-(--text-secondary)">{text}</span>
-    </div>
-  );
-}
-
-const Down = () => (
-  <ArrowDown
-    size={18}
-    aria-hidden="true"
-    className="mx-auto my-2 text-(--text-secondary)"
-  />
-);
 
 function Code({ children }: { children: string }) {
   return (
@@ -300,7 +264,7 @@ export default function DeveloperGuidePage() {
           <T
             area="docsDeveloper"
             tags={{
-              e: to("https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng"),
+              e: to(EHDS),
             }}
           >
             {
@@ -308,45 +272,38 @@ export default function DeveloperGuidePage() {
             }
           </T>
         </p>
-        <div className="max-w-3xl mx-auto mb-4" data-testid="system-picture">
-          <Box
-            icon={UserRound}
-            title={t("You")}
-            text={t("in the browser or in the iPhone app")}
-          />
-          <Down />
-          <Box
-            icon={LayoutDashboard}
-            title={t("The hub")}
-            text={t("the pages and the API, written in Next.js")}
-          />
-          <Down />
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Box
-              icon={Waypoints}
-              title={t("Knowledge graph")}
-              text={t("patients, datasets and permits, in Neo4j")}
-            />
-            <Box
-              icon={ArrowLeftRight}
-              title={t("Connector")}
-              text={t("agrees contracts and transfers data, with Eclipse EDC")}
-            />
-            <Box
-              icon={KeyRound}
-              title={t("Identity")}
-              text={t("who you are and what you may see, with Keycloak")}
-            />
-          </div>
-          <Down />
-          <Box
-            icon={Building2}
-            title={t("Other organisations")}
-            text={t(
-              "hospitals, researchers and authorities, each with its own connector",
-            )}
-          />
-        </div>
+        <ArchitecturePicture />
+        <h3 id="connector" className="text-lg font-semibold mb-2">
+          {t("With or without the connector")}
+        </h3>
+        <p className={p}>
+          <T
+            area="docsDeveloper"
+            tags={{
+              h: to(`${EHDS}#art_60`),
+              s: to(`${EHDS}#art_73`),
+              i: to(`${EHDS}#art_75`),
+            }}
+          >
+            {
+              "The Regulation names neither a connector nor the Dataspace Protocol. A data holder, such as a hospital, gives the data to the health data access body (<h>Art. 60</h>), and researchers work with it in a secure processing environment (<s>Art. 73</s>). The Commission sets the technical rules for exchange between countries (<i>Art. 75(12)</i>)."
+            }
+          </T>
+        </p>
+        <p className={p}>
+          <T
+            area="docsDeveloper"
+            tags={{
+              b,
+              e: to("blob/main/scripts/run-e2e-local.sh"),
+              g: to("blob/main/docker-compose.jad.yml"),
+            }}
+          >
+            {
+              "<b>Without it</b>, the pages, the catalogue, permits, questions and the FHIR and OMOP API work; <e>the browser tests</e> run this way. <b>You need it</b> to offer data to other organisations, agree contracts, transfer data and issue credentials. One gap: <g>the full stack</g> always starts the connector, so sign-in without it has no ready-made setup."
+            }
+          </T>
+        </p>
         <p className={p}>
           <T
             area="docsDeveloper"
