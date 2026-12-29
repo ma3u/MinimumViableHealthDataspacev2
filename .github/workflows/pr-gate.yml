@@ -137,6 +137,14 @@ jobs:
           set -euo pipefail
           python3 -m unittest scripts/test_check_site_links.py -v
 
+      # What the pipeline costs and how long a pull request waits is measured
+      # with scripts/measure-ci.py (#1578). No network: the tests bring their
+      # own runs and jobs.
+      - name: CI measurement works
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_measure_ci.py -v
+
       # The E2E check runs only the specs a pull request can break, chosen by
       # scripts/select-e2e-specs.sh; a spec it misses fails only in the
       # nightly, after the merge. A page change must select every spec that
