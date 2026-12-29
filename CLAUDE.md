@@ -28,7 +28,7 @@ cat neo4j/init-schema.cypher | docker exec -i health-dataspace-neo4j \
 docker compose -f docker-compose.yml -f docker-compose.jad.yml up -d
 ./scripts/bootstrap-jad.sh && ./jad/seed-all.sh      # phases 1–7, strict order
 
-# Azure deploy: push to main triggers .github/workflows/deploy-azure.yml
+# Azure deploy: a merge to main that changes shipped code (deploy-azure.yml, `paths:`)
 ```
 
 ## Directory map
