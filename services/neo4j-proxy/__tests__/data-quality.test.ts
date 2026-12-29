@@ -34,7 +34,7 @@ const record = (values: Record<string, unknown>) => ({
   get: (key: string) => values[key],
 });
 
-function fakeSession() {
+function fakeSession(cohort: Record<string, number> = {}) {
   const run = vi
     .fn()
     .mockResolvedValueOnce({
@@ -50,9 +50,9 @@ function fakeSession() {
     .mockResolvedValueOnce({
       records: [
         record({
-          cohortSize: neo4j.int(8),
-          cohortConditions: neo4j.int(29),
-          cohortMeds: neo4j.int(22),
+          cohortSize: neo4j.int(cohort.size ?? 8),
+          cohortConditions: neo4j.int(cohort.conditions ?? 29),
+          cohortMeds: neo4j.int(cohort.meds ?? 22),
           cohortSnomedCoveragePct: 34.5,
           cohortRxnormCoveragePct: 54.5,
         }),
@@ -77,6 +77,30 @@ describe("computeCohortDataQuality", () => {
       cohortSnomedCoveragePct: 34.5,
       cohortRxnormCoveragePct: 54.5,
     });
+  });
+
+  it.each([
+    ["1 patient", { size: 1 }],
+    ["4 patients", { size: 4 }],
+    ["2 conditions", { conditions: 2 }],
+    ["3 prescriptions", { meds: 3 }],
+  ])("withholds every figure of a cohort with %s", async (_what, cohort) => {
+    const { session } = fakeSession(cohort);
+    // toEqual: nothing else may be there, neither the size nor a share.
+    await expect(computeCohortDataQuality(session, COHORT)).resolves.toEqual({
+      snomedCoveragePct: 40,
+      rxnormCoveragePct: 60,
+      totalConditions: 100,
+      totalMedicationRequests: 50,
+      cohortWithheldBelow: 5,
+    });
+  });
+
+  it.each([5, 0])("shows a cohort of %i, as the answer does", async (size) => {
+    const { session } = fakeSession({ size });
+    const result = await computeCohortDataQuality(session, COHORT);
+    expect(result?.cohortSize).toBe(size);
+    expect(result).not.toHaveProperty("cohortWithheldBelow");
   });
 
   it("uses no variable after the WITH that drops it", async () => {
