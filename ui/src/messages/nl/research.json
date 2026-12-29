@@ -192,6 +192,7 @@
   "Share of Condition nodes with a CODED_BY SnomedConcept link, and MedicationRequest nodes with a CODED_BY RxNormConcept link. High coverage means the cohort filter is reliable.": "Aandeel Condition-knooppunten met een CODED_BY-koppeling naar SnomedConcept, en MedicationRequest-knooppunten met een CODED_BY-koppeling naar RxNormConcept. Een hoge dekking betekent dat het cohortfilter betrouwbaar is.",
   "(hover for details)": "(aanwijzen voor details)",
   "In this cohort": "In dit cohort",
+  "This cohort, or its records, number fewer than {k}, so its figures are withheld: they could identify people (k-anonymity).": "Dit cohort, of de records ervan, telt er minder dan {k}, daarom worden de cijfers achtergehouden: ze zouden personen herkenbaar kunnen maken (k-anonimiteit).",
   "Cohort size": "Cohortgrootte",
   "Med requests": "Voorschriften",
   "SNOMED coverage": "SNOMED-dekking",

@@ -1,0 +1,9 @@
+{
+  "datasets": [
+    {
+      "datasetId": "dataset:omop-cdm-v54-analytics",
+      "title": "OMOP CDM v5.4 Analytics Warehouse"
+    }
+  ],
+  "linkable": false
+}

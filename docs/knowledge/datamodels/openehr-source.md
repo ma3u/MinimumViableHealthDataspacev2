@@ -73,7 +73,9 @@ L4  path 1: (record)-[:MAPPED_TO]->(:OMOPConditionOccurrence ...)   as any FHIR 
   person's audit chain before each composition is read and reads nothing
   more when it cannot (fail closed); `scripts/openehr/access_log.py copy`
   adds EHRbase's commit history as `cdr-commit` events. No health data
-  reaches the chain.
+  reaches the chain. The patient's `/overview` shows both, and the documents
+  imported into the record: who, when, which template
+  ([`record-events.ts`](../../../ui/src/lib/overview/record-events.ts)).
 
 Nothing on Azure runs path 1 (#1386 A9). A hub without the openEHR stack gets
 path 1's result as a seed instead:

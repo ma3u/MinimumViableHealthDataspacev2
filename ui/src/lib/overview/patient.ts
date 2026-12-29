@@ -30,6 +30,7 @@ import {
   type Severity,
 } from "./derive";
 import { bundleToParameters, type FhirBundle } from "./observations";
+import type { RecordEvent } from "./record-events";
 import type {
   Fact,
   OverviewLayer,
@@ -135,6 +136,8 @@ export interface PatientViewInput {
   holder?: { did: string; name: string } | null;
   /** The accesses that read this patient's record (Art. 9), when the log knows */
   recordLog?: AccessLogEntry[];
+  /** Writes to my record and reads of it at its source, off the audit trail */
+  recordEvents?: RecordEvent[];
   /** The Art. 71 opt-out from secondary use, when known (ADR-062) */
   optOut?: { optedOut: boolean; since: string | null } | null;
 }
@@ -207,6 +210,10 @@ const PARAMETER_META: Record<
       "The kidney's filtration rate, estimated from creatinine with age and sex. An estimate, not a measurement. Watched because diabetes and hypertension both wear on the kidney.",
   },
 };
+
+/** How many of the events carry this FHIR AuditEvent action. */
+const count = (events: RecordEvent[], action: string) =>
+  events.filter((e) => e.action === action).length;
 
 const LEVEL: Record<string, Severity> = {
   high: "bad",
@@ -776,6 +783,101 @@ export function buildPatientView(input: PatientViewInput): OverviewView {
           : `No access to ${input.holder.name}'s data recorded in the last 12 months.`,
       article: "Art. 9 information on access, Art. 73(1)(e) log",
     });
+  }
+
+  // ── who wrote to my record, and who read it at its source (Art. 9) ───────
+  const events = input.recordEvents ?? [];
+  if (events.length > 0) {
+    const last = (list: RecordEvent[]) =>
+      fmtDate(list.map((e) => e.at).sort()[list.length - 1]);
+    const who = (e: RecordEvent) =>
+      e.actorRole === "PATIENT"
+        ? "me"
+        : e.actorRole === "SYSTEM"
+          ? `the integration hub (${e.actorId})`
+          : e.actorId;
+    const each = (list: RecordEvent[], of: (e: RecordEvent) => string | null) =>
+      [...new Set(list.map(of).filter(Boolean))].sort().join(", ");
+    const times = (n: number) => (n === 1 ? "once" : `${n} times`);
+    const fromCdr = events.filter((e) => e.event !== "document-import");
+    for (const system of new Set(fromCdr.map((e) => e.system ?? "unknown"))) {
+      const here = fromCdr.filter((e) => (e.system ?? "unknown") === system);
+      const writes = here.filter((e) => e.event === "cdr-commit");
+      const reads = here.filter((e) => e.event === "cdr-read");
+      const id = `record-system:${slug(system)}`;
+      add({
+        id,
+        label: "openEHR record system",
+        layer: "use",
+        kind: "Record system",
+        size: 1.5,
+        status: "info",
+        title: `openEHR record system ${system}`,
+        sub: `written to ${times(writes.length)}, read by the hub ${times(
+          reads.length,
+        )} in the last 12 months`,
+        description:
+          "My holder keeps part of my record in this system. The writes are copied from its own log. The reads are the hub's, recorded before each one. The system keeps no log of who else reads there.",
+        facts: [
+          ...(writes.length
+            ? ([
+                ["written by", each(writes, who)],
+                ["last write", last(writes)],
+                ["corrected", String(count(writes, "U"))],
+                ["deleted", String(count(writes, "D"))],
+              ] as Fact[])
+            : []),
+          ...(reads.length
+            ? ([
+                ["read by", each(reads, who)],
+                ["last read", last(reads)],
+              ] as Fact[])
+            : []),
+          ["documents", each(here, (e) => e.documentType) || "not named"],
+        ],
+        article:
+          "Art. 9: information on who accessed my data, from the hub's hash-chained record log",
+      });
+      link("me", id, { kind: "kept in", color: "#38bdf8", distance: 70 });
+      signals.push({
+        severity: "info",
+        code: "record-log",
+        nodeId: id,
+        text: `My record in the openEHR system ${system} was written to ${times(
+          writes.length,
+        )} and read by the hub ${times(
+          reads.length,
+        )} in the last 12 months. Click to see who.`,
+        article: "Art. 9 information on access",
+      });
+    }
+    const imports = events.filter((e) => e.event === "document-import");
+    if (imports.length > 0) {
+      const taken = imports.filter((e) => e.outcome === "success");
+      add({
+        id: "record-imports",
+        label: "Imported documents",
+        layer: "use",
+        kind: "Record log",
+        size: 1.3,
+        status: "info",
+        title: "Documents imported into my record",
+        sub: `${taken.length} imported, ${
+          imports.length - taken.length
+        } not taken in the last 12 months`,
+        facts: [
+          ["imported by", each(imports, who)],
+          ["last import", last(imports)],
+        ],
+        article:
+          "Art. 9: information on who accessed my data, from the hub's hash-chained record log",
+      });
+      link("me", "record-imports", {
+        kind: "imported",
+        color: "#38bdf8",
+        distance: 70,
+      });
+    }
   }
 
   // ── measured values over time ─────────────────────────────────────────────

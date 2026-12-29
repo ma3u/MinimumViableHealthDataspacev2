@@ -26,6 +26,7 @@ import {
   ownPatientIdForSession,
   type PatientViewInput,
 } from "@/lib/overview/patient";
+import type { RecordEvent } from "@/lib/overview/record-events";
 
 const MOCK = join(__dirname, "../../../public/mock");
 const read = (name: string) =>
@@ -305,6 +306,79 @@ describe("buildPatientView, M6", () => {
     const v = buildPatientView(input({ recordLog: [] }));
     const s = v.signals.find((x) => x.code === "access-log")!;
     expect(s.text).toContain("no read of my record is on file");
+  });
+
+  it("shows who wrote to my record in an openEHR system, and the hub's reads (Art. 9)", () => {
+    const event = (over: Partial<RecordEvent>): RecordEvent => ({
+      event: "cdr-commit",
+      at: "2026-07-01T08:00:00.000Z",
+      outcome: "success",
+      action: "C",
+      actorId: "dr-weber",
+      actorRole: "DATA_HOLDER",
+      system: "cdr.alpha-klinik",
+      documentType: "EPS Patient Summary",
+      ...over,
+    });
+    const v = buildPatientView(
+      input({
+        recordEvents: [
+          event({}),
+          event({ at: "2026-08-02T08:00:00.000Z", action: "U" }),
+          event({
+            event: "cdr-read",
+            at: "2026-09-01T08:00:00.000Z",
+            action: "R",
+            actorId: "mvhd-openehr-path1",
+            actorRole: "SYSTEM",
+          }),
+          event({
+            event: "document-import",
+            actorId: "patient1",
+            actorRole: "PATIENT",
+            system: null,
+          }),
+          event({
+            event: "document-import",
+            outcome: "refused",
+            actorId: ALPHA,
+            system: null,
+          }),
+        ],
+      }),
+    );
+    const cdr = v.nodes.find((n) => n.id === "record-system:cdr-alpha-klinik")!;
+    expect(cdr.layer).toBe("use");
+    expect(cdr.sub).toBe(
+      "written to 2 times, read by the hub once in the last 12 months",
+    );
+    expect(cdr.facts).toEqual([
+      ["written by", "dr-weber"],
+      ["last write", "2026-08-02"],
+      ["corrected", "1"],
+      ["deleted", "0"],
+      ["read by", "the integration hub (mvhd-openehr-path1)"],
+      ["last read", "2026-09-01"],
+      ["documents", "EPS Patient Summary"],
+    ]);
+    // a count is no measurement: no trend, no expected band above the names
+    expect(cdr.series).toBeUndefined();
+    // the CDR keeps no read log, so the page must not suggest it knows them all
+    expect(cdr.description).toContain("no log of who else reads there");
+    const imports = v.nodes.find((n) => n.id === "record-imports")!;
+    expect(imports.sub).toBe("1 imported, 1 not taken in the last 12 months");
+    expect(imports.facts![0]).toEqual(["imported by", `${ALPHA}, me`]);
+    expect(v.signals.find((x) => x.code === "record-log")!.nodeId).toBe(cdr.id);
+    const linked = v.links
+      .filter((l) => l.source === "me")
+      .map((l) => l.target);
+    expect(linked).toEqual(expect.arrayContaining([cdr.id, "record-imports"]));
+  });
+
+  it("adds nothing when the record chain names no event of mine", () => {
+    const v = buildPatientView(input({ recordEvents: [] }));
+    expect(v.nodes.some((n) => n.id.startsWith("record-"))).toBe(false);
+    expect(v.signals.some((x) => x.code === "record-log")).toBe(false);
   });
 
   it("shows an opted-out study with the withdrawal date (Art. 71)", () => {

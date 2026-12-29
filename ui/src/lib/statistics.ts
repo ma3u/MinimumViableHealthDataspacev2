@@ -28,6 +28,8 @@ const STATISTICAL_TEMPLATES = [
   "top_conditions",
   "top_medications",
   "condition_prevalence",
+  "condition_count",
+  "medication_count",
   "condition_medications",
   "condition_by_gender",
   "encounters_by_type",

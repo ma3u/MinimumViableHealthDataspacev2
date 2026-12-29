@@ -47,6 +47,21 @@ describe("toStatisticalAnswer", () => {
     expect(r.reason).toContain("suppressed");
   });
 
+  it.each(["condition_count", "medication_count"])(
+    "lets the count of %s through as a statistic",
+    (templateName) => {
+      const r = toStatisticalAnswer({
+        method: "template",
+        templateName,
+        results: [{ condition: "asthma", patients: 8, total: 162 }],
+      });
+      expect(r.ok).toBe(true);
+      expect(r.rows).toEqual([
+        { condition: "asthma", patients: 8, total: 162 },
+      ]);
+    },
+  );
+
   it("counts a cell the proxy already suppressed", () => {
     const r = toStatisticalAnswer({
       method: "template",

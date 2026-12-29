@@ -1,0 +1,283 @@
+[
+  {
+    "question": "How many patients are there?",
+    "template": "patient_count",
+    "rows": [
+      {
+        "patientCount": 12
+      }
+    ],
+    "why": "Not P13, who opted out, and not P14, an app account."
+  },
+  {
+    "question": "How many patients have diabetes?",
+    "template": "condition_count",
+    "rows": [
+      {
+        "condition": "diabetes",
+        "patients": 6,
+        "total": 12
+      }
+    ],
+    "why": "P01 to P06, one through an encounter. Not the six with prediabetes."
+  },
+  {
+    "question": "How many patients have prediabetes?",
+    "template": "condition_count",
+    "rows": [
+      {
+        "condition": "prediabetes",
+        "patients": 6,
+        "total": 12
+      }
+    ],
+    "why": "P07 to P12."
+  },
+  {
+    "question": "How many patients have rheumatoid arthritis?",
+    "template": "condition_count",
+    "rows": [
+      {
+        "condition": "rheumatoid arthritis",
+        "patients": "<5",
+        "total": 12
+      }
+    ],
+    "why": "Three patients; their six records must not lift them over the limit."
+  },
+  {
+    "question": "How many patients have gout?",
+    "template": "condition_count",
+    "rows": [
+      {
+        "condition": "gout",
+        "patients": 0,
+        "total": 12
+      }
+    ],
+    "why": "Nobody. Not everybody."
+  },
+  {
+    "question": "How many patients take lisinopril?",
+    "template": "medication_count",
+    "rows": [
+      {
+        "medication": "lisinopril",
+        "patients": 9,
+        "total": 12
+      }
+    ],
+    "why": "P03 to P11, P11 through the older names. 25 prescriptions."
+  },
+  {
+    "question": "How many patients take digoxin?",
+    "template": "medication_count",
+    "rows": [
+      {
+        "medication": "digoxin",
+        "patients": "<5",
+        "total": 12
+      }
+    ],
+    "why": "Two patients with 20 prescriptions."
+  },
+  {
+    "question": "How common is stress?",
+    "template": "condition_prevalence",
+    "rows": [
+      {
+        "condition": "Stress (finding)",
+        "patients": 8,
+        "total": 12,
+        "prevalencePercent": 66.67
+      }
+    ],
+    "why": "Eight of twelve patients. Their 24 records would be 200 %."
+  },
+  {
+    "question": "What is the prevalence of rheumatoid arthritis?",
+    "template": "condition_prevalence",
+    "rows": [
+      {
+        "condition": "Rheumatoid arthritis (disorder)",
+        "patients": "<5",
+        "total": 12,
+        "prevalencePercent": "<5"
+      }
+    ],
+    "why": "The share goes with the count it is computed from."
+  },
+  {
+    "question": "What are the most common conditions?",
+    "template": "top_conditions",
+    "rows": [
+      {
+        "condition": "Essential hypertension (disorder)",
+        "patients": 10
+      },
+      {
+        "condition": "Stress (finding)",
+        "patients": 8
+      },
+      {
+        "condition": "Cough (finding)",
+        "patients": 6
+      },
+      {
+        "condition": "Diabetes mellitus type 2 (disorder)",
+        "patients": 6
+      },
+      {
+        "condition": "Prediabetes (finding)",
+        "patients": 6
+      },
+      {
+        "condition": "Rheumatoid arthritis (disorder)",
+        "patients": "<5"
+      }
+    ],
+    "why": "By patients. By records, stress would lead with 24."
+  },
+  {
+    "question": "What are the top medications?",
+    "template": "top_medications",
+    "rows": [
+      {
+        "medication": "lisinopril 10 MG Oral Tablet",
+        "patients": 9
+      },
+      {
+        "medication": "(no name recorded)",
+        "patients": 6
+      },
+      {
+        "medication": "Metformin hydrochloride 500 MG Oral Tablet",
+        "patients": 5
+      },
+      {
+        "medication": "Digoxin 0.125 MG Oral Tablet",
+        "patients": "<5"
+      }
+    ],
+    "why": "By patients. By records, digoxin would come second."
+  },
+  {
+    "question": "What are the most prescribed medications for patients with diabetes?",
+    "template": "condition_medications",
+    "rows": [
+      {
+        "medication": "(no name recorded)",
+        "patients": 6,
+        "cohort": 6
+      },
+      {
+        "medication": "Metformin hydrochloride 500 MG Oral Tablet",
+        "patients": 5,
+        "cohort": 6
+      },
+      {
+        "medication": "lisinopril 10 MG Oral Tablet",
+        "patients": "<5",
+        "cohort": 6
+      },
+      {
+        "medication": "Digoxin 0.125 MG Oral Tablet",
+        "patients": "<5",
+        "cohort": 6
+      }
+    ],
+    "why": "Among the six with diabetes, not among all."
+  },
+  {
+    "question": "Patients with hypertension by gender",
+    "template": "condition_by_gender",
+    "rows": [
+      {
+        "gender": "female",
+        "patients": 5
+      },
+      {
+        "gender": "male",
+        "patients": 5
+      }
+    ],
+    "why": "P03 to P07 and P08 to P12."
+  },
+  {
+    "question": "Show me patients by gender",
+    "template": "patient_by_gender",
+    "rows": [
+      {
+        "gender": "female",
+        "count": 7
+      },
+      {
+        "gender": "male",
+        "count": 5
+      }
+    ],
+    "why": "P13 and P14 are female and not counted."
+  },
+  {
+    "question": "What is the age distribution?",
+    "template": "age_distribution",
+    "rows": [
+      {
+        "ageGroup": "30-44",
+        "count": 6
+      },
+      {
+        "ageGroup": "60-74",
+        "count": 6
+      }
+    ],
+    "why": "Six aged 40, six aged 70, on any day."
+  },
+  {
+    "question": "Encounters by type",
+    "template": "encounters_by_type",
+    "rows": [
+      {
+        "encounterClass": "AMB",
+        "count": 6
+      }
+    ],
+    "why": "One each of P01 to P06."
+  },
+  {
+    "question": "Is cough frequently observed in patients treated with lisinopril diagnosed with hypertension?",
+    "template": "adverse_event_in_cohort",
+    "rows": [
+      {
+        "populationSize": 12,
+        "indicationCohortSize": 10,
+        "drugCohortSize": 9,
+        "cohortWithIndicationAndDrug": 9,
+        "patientsWithSideEffect": 6,
+        "frequencyPct": 66.67
+      }
+    ],
+    "cohortQuality": {
+      "cohortSize": 9
+    },
+    "why": "Nine have both, P03 to P08 cough. The quality panel describes the same nine."
+  },
+  {
+    "question": "Is cough frequently observed in patients treated with digoxin diagnosed with stress?",
+    "template": "adverse_event_in_cohort",
+    "rows": [
+      {
+        "populationSize": 12,
+        "indicationCohortSize": 8,
+        "drugCohortSize": "<5",
+        "cohortWithIndicationAndDrug": "<5",
+        "patientsWithSideEffect": 0,
+        "frequencyPct": "<5"
+      }
+    ],
+    "cohortQuality": {
+      "cohortWithheldBelow": 5
+    },
+    "why": "Two patients: the panel withholds what the answer masks."
+  }
+]

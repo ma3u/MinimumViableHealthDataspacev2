@@ -13,6 +13,7 @@ import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
 import { IS_ACCESS_BODY } from "@/lib/access-bodies";
 import {
+  APPLICATIONS_CYPHER,
   buildActivityReport,
   reportPeriod,
   toMarkdown,
@@ -93,38 +94,7 @@ export async function GET(request: NextRequest) {
                   h.country AS country
            ORDER BY h.name`,
       ),
-      runQuery<ApplicationRow>(
-        `MATCH (app:AccessApplication)
-           OPTIONAL MATCH (p:Participant)-[:SUBMITTED]->(app)
-           OPTIONAL MATCH (permit:HDABApproval)-[:APPROVES]->(app)
-           OPTIONAL MATCH (permit)-[:GRANTS_ACCESS_TO]->(granted:HealthDataset)
-           OPTIONAL MATCH (requested:HealthDataset)
-             WHERE coalesce(requested.datasetId, requested.id) = app.datasetId
-           OPTIONAL MATCH (t:DataTransfer)-[:UNDER_PERMIT]->(permit)
-           OPTIONAL MATCH (te:TransferEvent)-[:UNDER_PERMIT]->(permit)
-           WITH app, p, permit, granted, requested,
-                collect(DISTINCT toString(t.timestamp)) + collect(DISTINCT toString(te.timestamp)) AS accessTimes
-           RETURN app.applicationId AS applicationId,
-                  p.name AS applicant,
-                  p.participantType AS applicantType,
-                  coalesce(permit.permittedPurpose, app.requestedPurpose) AS purpose,
-                  toString(app.submittedAt) AS submittedAt,
-                  permit.approvalId AS permitId,
-                  permit.status AS permitStatus,
-                  toString(coalesce(permit.decidedAt, permit.approvedAt)) AS decidedAt,
-                  toString(permit.revokedAt) AS revokedAt,
-                  permit.revocationReason AS revocationReason,
-                  coalesce(granted.datasetId, granted.id, app.datasetId) AS datasetId,
-                  coalesce(granted.title, requested.title, granted.name, requested.name) AS datasetTitle,
-                  permit.feeEur AS feeEur,
-                  coalesce(granted.hdcatapHealthCategories, requested.hdcatapHealthCategories) AS healthCategories,
-                  permit.statisticalAlternativeOffered AS statisticalAlternativeOffered,
-                  app.assessmentFeeEur AS assessmentFeeEur,
-                  reduce(m = null, x IN accessTimes |
-                    CASE WHEN x IS NULL OR x = 'null' THEN m
-                         WHEN m IS NULL OR x < m THEN x ELSE m END) AS firstAccessAt
-           ORDER BY app.submittedAt`,
-      ),
+      runQuery<ApplicationRow>(APPLICATIONS_CYPHER),
       runQuery<RequestRow>(
         `MATCH (r:HealthDataRequest)
            RETURN r.requestId AS requestId,

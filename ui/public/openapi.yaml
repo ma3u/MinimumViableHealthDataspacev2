@@ -4358,6 +4358,98 @@ paths:
         "503":
           description: The datasets could not be read; nothing is registered
 
+  /api/assets/{id}/dataset:
+    get:
+      tags: [Assets]
+      operationId: getAssetDataset
+      summary: The dataset an asset releases
+      description: >-
+        For an asset of the participant context (ADR-130). `linkable` is true
+        while the asset has no dataset and can be linked to one.
+      x-required-roles:
+        &exchangeRoles [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - name: participantId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The dataset, or none
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [datasets, linkable]
+                properties:
+                  datasets:
+                    type: array
+                    items:
+                      type: object
+                      required: [datasetId, title]
+                      properties:
+                        datasetId: { type: string }
+                        title: { type: string }
+                  linkable: { type: boolean }
+        "400": { description: An id is missing or not a plain id }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129)
+        "503": { description: The graph did not answer }
+    put:
+      tags: [Assets]
+      operationId: linkAssetDataset
+      summary: Link an asset registered without a dataset to one
+      description: >-
+        The dataset has to be one the context's organisation publishes, and
+        the connector has to hold the asset. A link cannot be changed.
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participantId, datasetId]
+              properties:
+                participantId: { type: string }
+                datasetId: { type: string }
+      responses:
+        "200": { description: The asset is linked }
+        "400":
+          description: >-
+            A field is missing, an id is not a plain id, or the asset id is a
+            reserved one
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, a context that is not the session's own
+            organisation's (ADR-129), or a dataset its holder does not publish
+        "404": { description: The connector holds no asset with this id }
+        "409": { description: The asset id already has another dataset }
+        "502": { description: The connector did not answer }
+        "503": { description: The graph did not answer }
+
   /api/assets/datasets:
     get:
       tags: [Assets]

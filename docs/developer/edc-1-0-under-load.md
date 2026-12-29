@@ -53,12 +53,14 @@ because the workers held all eight database connections.
   [ADR-126](../ADRs/ADR-126-the-uis-replicas-share-sign-in-state-through-the-proxys-postgres.md)
   gives the web replicas a shared store for wallet sign-ins. All six now share
   the load, but pages take 3 to 5 s in the first minute, while they start.
-- **Negotiation at 40 users.** The two workers look like the next limit. More
-  of them need a larger database.
-- **More than 50 mixed users.** A jump to 200 users (`spike`, 29 December)
-  failed no request. With sticky sessions off its API p95 fell from 7.13 s to
-  1.35 s; the target is 1 s. `stress` (up to 400 users) last ran on 21
-  December, before these fixes.
+- **Negotiating with many users.** This is now the first limit. In `stress` on
+  29 December all 769 contracts were agreed, but after a median of 33 s with
+  200 users and more than 4 minutes with 400. The connector's two workers look
+  like the cause; more of them need a larger database.
+- **More than 400 mixed users.** `stress` ran to 400 users with no failed
+  request, at 167 requests a second. On 21 December it peaked at 52. At 400
+  users the database behind the graph (Neo4j) and the control plane are at
+  their CPU limits, and the API p95 is 1.95 s; the target is 1 s.
 
 Every run, with its numbers and dashboard link, is in
 [the full measurements](../loadtest/2026-12-edc-1-0-measurements.md).

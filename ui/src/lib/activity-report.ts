@@ -49,6 +49,51 @@ export interface ApplicationRow {
   feeEur?: number | null;
 }
 
+/**
+ * One row per application and granted dataset: the application, its
+ * applicant, its permit and the first time data left under that permit.
+ *
+ * The first access is read in one subquery over the permit's transfers and
+ * audit events. Matched beside each other as two OPTIONAL MATCHes, they
+ * multiplied: a permit with 1,000 transfers and 8,000 audit events gave
+ * 8,000,000 rows before the collect, and every load test adds to both. On
+ * the hub the report took over 200 s and then answered 502 (2026-12-29).
+ */
+export const APPLICATIONS_CYPHER = `MATCH (app:AccessApplication)
+OPTIONAL MATCH (p:Participant)-[:SUBMITTED]->(app)
+OPTIONAL MATCH (permit:HDABApproval)-[:APPROVES]->(app)
+OPTIONAL MATCH (permit)-[:GRANTS_ACCESS_TO]->(granted:HealthDataset)
+OPTIONAL MATCH (requested:HealthDataset)
+  WHERE coalesce(requested.datasetId, requested.id) = app.datasetId
+WITH app, p, permit, granted, requested,
+     head(COLLECT {
+       MATCH (x)-[:UNDER_PERMIT]->(permit)
+       WHERE (x:DataTransfer OR x:TransferEvent)
+         AND x.timestamp IS NOT NULL
+         AND toString(x.timestamp) <> 'null'
+       RETURN toString(x.timestamp) AS at
+       ORDER BY at
+       LIMIT 1
+     }) AS firstAccessAt
+RETURN app.applicationId AS applicationId,
+       p.name AS applicant,
+       p.participantType AS applicantType,
+       coalesce(permit.permittedPurpose, app.requestedPurpose) AS purpose,
+       toString(app.submittedAt) AS submittedAt,
+       permit.approvalId AS permitId,
+       permit.status AS permitStatus,
+       toString(coalesce(permit.decidedAt, permit.approvedAt)) AS decidedAt,
+       toString(permit.revokedAt) AS revokedAt,
+       permit.revocationReason AS revocationReason,
+       coalesce(granted.datasetId, granted.id, app.datasetId) AS datasetId,
+       coalesce(granted.title, requested.title, granted.name, requested.name) AS datasetTitle,
+       permit.feeEur AS feeEur,
+       coalesce(granted.hdcatapHealthCategories, requested.hdcatapHealthCategories) AS healthCategories,
+       permit.statisticalAlternativeOffered AS statisticalAlternativeOffered,
+       app.assessmentFeeEur AS assessmentFeeEur,
+       firstAccessAt
+ORDER BY app.submittedAt`;
+
 export interface RequestRow {
   requestId: string;
   status: string | null;
