@@ -18,19 +18,24 @@ headers {
   Cookie: {{cookieName}}={{sessionTokenResearcher}}
 }
 
-assert {
-  res.status: eq 400
-  res.body.error: isString
-}
-
 tests {
-  test("the refusal names the id it refused", function () {
-    expect(res.getBody().error).to.match(/^id must be a plain id/);
-  });
-  test("no context config comes back", function () {
-    expect(res.getBody()).to.not.have.property("entries");
-    expect(res.getBody()).to.not.have.property("@type");
-  });
+  // On Azure the ingress resolves "..%2F" before the app routes the request (see docs), and the
+  // app answers for /api/config with its HTML 404 page. Only that answer skips; any other answer
+  // is the route's own and must be the 400.
+  const resolvedByTheIngress =
+    res.getStatus() === 404 && /^text\/html/i.test(String(res.getHeader("content-type") || ""));
+  if (resolvedByTheIngress) {
+    test("SKIPPED: the ingress resolved ..%2F before the route and answered the app's 404 page; the id check runs on the compose stack", function () {});
+  } else {
+    test("the id is refused: 400, and the refusal names it", function () {
+      expect(res.getStatus()).to.equal(400);
+      expect(res.getBody().error).to.match(/^id must be a plain id/);
+    });
+    test("no context config comes back", function () {
+      expect(res.getBody()).to.not.have.property("entries");
+      expect(res.getBody()).to.not.have.property("@type");
+    });
+  }
 }
 
 docs {
@@ -38,4 +43,11 @@ docs {
   this one became /v5/participants/<context>/transferprocesses/../config, and on the compose stack on
   2026-12-22 a patient read a participant context's config with it. The id is checked before the
   context is (ADR-129), so a data user naming a context of no organisation still gets the 400.
+
+  On Azure the request never reaches the route. The Container Apps ingress decodes the %2F and
+  resolves the dot segment, so the app is asked for /api/config, which does not exist, and answers
+  its HTML 404 page. Measured on 2026-12-29 without a session: /api/transfers/plain-id gets the
+  route's 401 JSON, /api/transfers/..%2Fconfig the same 404 page as /api/config. The compose stack
+  runs the same image and its %2F reaches the check, so there the request runs in full; on Azure
+  it skips loudly.
 }

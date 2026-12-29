@@ -133,6 +133,14 @@ describe("/api/transfers", () => {
   });
 
   describe("POST", () => {
+    /** The connector holds the agreement, and starts a transfer under it. */
+    const connector = (transfer: Record<string, unknown>) =>
+      mockManagement.mockImplementation(async (path: string) =>
+        path.includes("/contractagreements/")
+          ? { "@id": "contract-123", assetId: "asset-1" }
+          : transfer,
+      );
+
     it("should return 400 when required fields are missing", async () => {
       const req = new NextRequest("http://localhost:3000/api/transfers", {
         method: "POST",
@@ -147,7 +155,7 @@ describe("/api/transfers", () => {
 
     it("should initiate a data transfer", async () => {
       const mockResult = { "@id": "tp-new", state: "REQUESTED" };
-      mockManagement.mockResolvedValue(mockResult);
+      connector(mockResult);
 
       const req = new NextRequest("http://localhost:3000/api/transfers", {
         method: "POST",
@@ -183,7 +191,7 @@ describe("/api/transfers", () => {
     });
 
     it("should use default transferType when not provided", async () => {
-      mockManagement.mockResolvedValue({ "@id": "tp-new" });
+      connector({ "@id": "tp-new" });
 
       const req = new NextRequest("http://localhost:3000/api/transfers", {
         method: "POST",

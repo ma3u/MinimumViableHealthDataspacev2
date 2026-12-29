@@ -1,11 +1,5 @@
 {
   "afterExport": {
-    "3f249ea3-88b0-43ba-81dc-b62558b66823": {
-      "measurement": 2,
-      "observation": 2,
-      "person": 1,
-      "visit_occurrence": 2
-    },
     "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b": {
       "condition_occurrence": 8,
       "measurement": 5,
@@ -25,12 +19,6 @@
     }
   },
   "afterPurge": {
-    "3f249ea3-88b0-43ba-81dc-b62558b66823": {
-      "measurement": 2,
-      "observation": 2,
-      "person": 1,
-      "visit_occurrence": 2
-    },
     "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b": {
       "condition_occurrence": 8,
       "measurement": 5,
@@ -54,6 +42,7 @@
       "visit_occurrence": 1
     }
   },
+  "appAccountPatient": "sandbox-demo",
   "baseline": {
     "3f249ea3-88b0-43ba-81dc-b62558b66823": {
       "measurement": 2,
@@ -93,12 +82,12 @@
   "export": {
     "ehr": 200,
     "leftOut": {
+      "3f249ea3-88b0-43ba-81dc-b62558b66823": "app account at the hub",
       "77824994-9a67-4f7f-b5d5-b5d646142ddf": "not queryable in the CDR",
       "99cee41d-c17a-4cf3-a138-c4c84d328a51": "opted out at the hub"
     },
     "person": 200,
     "sent": [
-      "3f249ea3-88b0-43ba-81dc-b62558b66823",
       "5cf02bd5-b130-4bb0-a914-eef3c5f1ed4b",
       "791924a5-b871-4b65-8708-d92b45aa7af6",
       "f0f908e7-6048-4e18-9285-b69b6eefca83"
@@ -108,6 +97,7 @@
   "optedOutPatient": "patient-2000",
   "orphansAfterPurge": 0,
   "purged": [
+    "3f249ea3-88b0-43ba-81dc-b62558b66823",
     "99cee41d-c17a-4cf3-a138-c4c84d328a51"
   ],
   "queryableRestored": true,
@@ -122,7 +112,12 @@
   "verdicts": [
     {
       "check": "Eos is sent no EHR of an opted-out patient",
-      "observed": "1 left out, 4 sent",
+      "observed": "1 left out, 3 sent",
+      "passed": true
+    },
+    {
+      "check": "Eos is sent no EHR of an app account",
+      "observed": "1 left out",
       "passed": true
     },
     {
@@ -131,23 +126,23 @@
       "passed": true
     },
     {
-      "check": "purge removes every row of a person exported before opting out",
-      "observed": "6 rows before, 0 after, 0 orphans",
+      "check": "purge removes every row of a person who should not have been exported",
+      "observed": "13 rows before, 0 after, 0 orphans",
       "passed": true
     },
     {
       "check": "purge leaves everyone else as they were",
-      "observed": "5 EHRs compared",
+      "observed": "4 EHRs compared",
       "passed": true
     },
     {
       "check": "After the export, no row for a left-out EHR",
-      "observed": "2 left out, 0 rows",
+      "observed": "3 left out, 0 rows",
       "passed": true
     },
     {
       "check": "Every sent EHR converts as in a full run",
-      "observed": "54 rows for 4 EHRs",
+      "observed": "47 rows for 3 EHRs",
       "passed": true
     },
     {

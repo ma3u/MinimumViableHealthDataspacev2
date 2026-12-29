@@ -96,7 +96,7 @@ import { POST as registerDevice } from "@/app/api/patient/app-devices/route";
 import { GET as readAppRecord } from "@/app/api/patient/app/record/route";
 import { startPresentation, getPresentationResult } from "@/lib/eudi-verifier";
 import { getTransaction } from "@/lib/eudi-store";
-import { pidFingerprint } from "@/lib/pid-fingerprint";
+import { pidFingerprints } from "@/lib/pid-fingerprint";
 import { PID_ATTRIBUTE } from "@/lib/pid-link";
 import { accountLimiter } from "@/lib/account-rate-limit";
 import { isSandboxUsername, sandboxPatientId } from "@/lib/sandbox-account";
@@ -116,7 +116,7 @@ const ISSUER =
   process.env.KEYCLOAK_PUBLIC_URL ?? "http://localhost:8080/realms/edcv";
 
 function fingerprint(): string {
-  const fp = pidFingerprint(PID);
+  const fp = pidFingerprints(PID)?.current;
   if (!fp) throw new Error("the hub has no fingerprint key");
   return fp;
 }

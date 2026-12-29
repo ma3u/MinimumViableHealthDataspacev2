@@ -16,6 +16,8 @@ filter sits in front of Eos, and Eos is never called bare:
 
 - the opted-out patients come from the hub's graph, the `OptedOut` label
   (ADR-062), matched on the EHR's subject;
+- the Klarbefund app accounts come from the same graph (`sandbox` or
+  `appAccount`): they never reach OMOP, on this path either (ADR-124);
 - an EHR the CDR marks not queryable (`is_queryable` false) is left out too;
 - Eos gets the rest as `{"ehrIds": [...]}` on `/person` and `/ehr`;
 - `purge` takes a person who was exported before opting out back out of the
@@ -49,6 +51,9 @@ import vocabulary  # noqa: E402
 REPORT = HERE / "report"
 OPTED_OUT = "patient-2000"
 NOT_QUERYABLE = "fhir-pat-1002"
+APP_ACCOUNT = path1.APP_ACCOUNT
+OPTED_OUT_REASON = "opted out at the hub"
+APP_ACCOUNT_REASON = "app account at the hub"
 
 EHRS_AQL = (
     "SELECT e/ehr_id/value, e/ehr_status/subject/external_ref/id/value,"
@@ -61,12 +66,13 @@ LAST = ["visit_detail", "visit_occurrence", "ehr_to_person", "person"]
 # ── pure helpers (unit-tested) ─────────────────────────────────────────────
 
 
-def eligible(ehrs: list[dict], opted_out: set[str]) -> tuple[list[str], dict[str, str]]:
-    """The EHR ids Eos may export, and why each other one is left out."""
+def eligible(ehrs: list[dict], barred: dict[str, str]) -> tuple[list[str], dict[str, str]]:
+    """The EHR ids Eos may export, and why each other one is left out.
+    `barred` is {subject: reason}, from the hub (barred_in)."""
     sent, left = [], {}
     for e in sorted(ehrs, key=lambda e: e["ehrId"]):
-        if e["subject"] in opted_out:
-            left[e["ehrId"]] = "opted out at the hub"
+        if e["subject"] in barred:
+            left[e["ehrId"]] = barred[e["subject"]]
         elif e.get("queryable") is False:
             left[e["ehrId"]] = "not queryable in the CDR"
         else:
@@ -108,13 +114,17 @@ def verdicts(report: dict) -> list[dict]:
     sent = report["export"]["sent"]
     checks = [
         ("Eos is sent no EHR of an opted-out patient",
-         all(e not in sent for e, why in left.items() if why == "opted out at the hub") and
-         "opted out at the hub" in left.values(),
-         f"{sum(1 for w in left.values() if w == 'opted out at the hub')} left out, {len(sent)} sent"),
+         all(e not in sent for e, why in left.items() if why == OPTED_OUT_REASON) and
+         OPTED_OUT_REASON in left.values(),
+         f"{sum(1 for w in left.values() if w == OPTED_OUT_REASON)} left out, {len(sent)} sent"),
+        ("Eos is sent no EHR of an app account",
+         all(e not in sent for e, why in left.items() if why == APP_ACCOUNT_REASON) and
+         APP_ACCOUNT_REASON in left.values(),
+         f"{sum(1 for w in left.values() if w == APP_ACCOUNT_REASON)} left out"),
         ("Eos is sent no EHR the CDR marks not queryable",
          "not queryable in the CDR" in left.values() and all(e not in sent for e in left),
          f"{sum(1 for w in left.values() if w == 'not queryable in the CDR')} left out"),
-        ("purge removes every row of a person exported before opting out",
+        ("purge removes every row of a person who should not have been exported",
          all(e not in after_purge for e in purged) and report["orphansAfterPurge"] == 0,
          f"{sum(sum(base.get(e, {}).values()) for e in purged)} rows before, "
          f"{sum(sum(after_purge.get(e, {}).values()) for e in purged)} after, {report['orphansAfterPurge']} orphans"),
@@ -133,9 +143,9 @@ def markdown(report: dict) -> str:
     lines = [
         "# Eos exports only the EHRs that may go to research",
         "",
-        "Written by `scripts/openehr/eos.py check` (#1386 A6, Art. 71, ADR-062). The hub opted",
-        f"out `{report['optedOutPatient']}`; the CDR marked `{report['notQueryablePatient']}`'s EHR",
-        "not queryable for the run. A full Eos run is the baseline.",
+        "Written by `scripts/openehr/eos.py check` (#1386 A6, Art. 71, ADR-062, ADR-124). At the hub",
+        f"`{report['optedOutPatient']}` opted out and `{report['appAccountPatient']}` is an app account; the CDR",
+        f"marked `{report['notQueryablePatient']}`'s EHR not queryable for the run. A full Eos run is the baseline.",
         "",
         "| Check | Result | Observed |",
         "| ----- | ------ | -------- |",
@@ -161,11 +171,15 @@ def ehrs() -> list[dict]:
             for e, s, ns, q in json.loads(raw).get("rows", []) if ns == path1.SUBJECT_NAMESPACE]
 
 
-def opted_out_in(uri: str) -> set[str]:
+def barred_in(uri: str) -> dict[str, str]:
+    """{patient id: why} for everyone the hub keeps out of its research layer."""
     driver = path1.connect(uri)
     try:
         with driver.session() as s:
-            return {r["id"] for r in s.run("MATCH (p:Patient:OptedOut) RETURN p.id AS id")}
+            out = {r["id"]: APP_ACCOUNT_REASON for r in s.run(
+                "MATCH (p:Patient) WHERE p.sandbox = true OR p.appAccount IS NOT NULL RETURN p.id AS id")}
+            out.update({r["id"]: OPTED_OUT_REASON for r in s.run("MATCH (p:Patient:OptedOut) RETURN p.id AS id")})
+            return out
     finally:
         driver.close()
 
@@ -211,7 +225,7 @@ def post(path: str, ehr_ids: list[str], url: str = vocabulary.EOS_URL) -> int:
 
 def export(uri: str, container: str = vocabulary.OMOP_DB) -> dict:
     """Empty omop-db's clinical tables, then convert only the eligible EHRs."""
-    sent, left = eligible(ehrs(), opted_out_in(uri))
+    sent, left = eligible(ehrs(), barred_in(uri))
     vocabulary.reset(container)
     vocabulary.restart_eos()
     result = {"sent": sent, "leftOut": left, "person": None, "ehr": None}
@@ -248,6 +262,7 @@ def check(container: str) -> dict:
     uri = f"bolt://{port.stdout.split()[0]}"
     path1.fresh_graph(container)
     path1.patients_only(uri, OPTED_OUT)
+    path1.mark_app_account(uri)
     vocabulary.load(vocabulary.read_manifest())
     all_ehrs = ehrs()
     subjects = {e["ehrId"]: e["subject"] for e in all_ehrs}
@@ -260,7 +275,7 @@ def check(container: str) -> dict:
         raise SystemExit("Eos: the full run failed")
     baseline = counts()
 
-    purged = sorted(e for e, s in subjects.items() if s == OPTED_OUT)
+    purged = sorted(e for e, s in subjects.items() if s in (OPTED_OUT, APP_ACCOUNT))
     purge(purged)
     after_purge, orphan_rows = counts(), orphans()
 
@@ -275,6 +290,7 @@ def check(container: str) -> dict:
     report = {
         "optedOutPatient": OPTED_OUT,
         "notQueryablePatient": NOT_QUERYABLE,
+        "appAccountPatient": APP_ACCOUNT,
         "subjects": subjects,
         "baseline": baseline,
         "purged": purged,
@@ -291,7 +307,7 @@ def check(container: str) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    one = sub.add_parser("check", help="opt-out and is_queryable in front of Eos, on the overlay")
+    one = sub.add_parser("check", help="opt-out, app accounts and is_queryable in front of Eos, on the overlay")
     one.add_argument("--container", default="openehr-path1-neo4j")
     args = parser.parse_args()
     report = check(args.container)

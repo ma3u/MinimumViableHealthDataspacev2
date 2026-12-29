@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 
-**Status:** Proposed (2026-12-28)
+**Status:** Accepted (2026-12-29)
 **Relates to:** [ADR-041](ADR-041-managed-postgres-on-azure-containerised-locally.md) (the Flexible Server; its firewall fallback is what this replaces), [ADR-046](ADR-046-vault-keeps-its-state-on-the-flexible-server.md), [ADR-053](ADR-053-everything-stops-off-hours.md), [ADR-069](ADR-069-two-spe-workspaces-as-aci-confidential-containers.md)
 **Tracks:** [#442](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/442)
 

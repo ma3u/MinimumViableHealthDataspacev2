@@ -27,21 +27,25 @@ class Eligible(unittest.TestCase):
     def test_opted_out_and_not_queryable_are_left_out(self):
         sent, left = eos.eligible(
             [ehr("c", "P1"), ehr("a", "patient-2000"), ehr("b", "fhir-pat-1002", False), ehr("d", "P2", None)],
-            {"patient-2000"},
+            {"patient-2000": eos.OPTED_OUT_REASON},
         )
         self.assertEqual(sent, ["c", "d"])
         self.assertEqual(left, {"a": "opted out at the hub", "b": "not queryable in the CDR"})
 
     def test_opt_out_is_named_first_when_both_apply(self):
-        _, left = eos.eligible([ehr("a", "patient-2000", False)], {"patient-2000"})
+        _, left = eos.eligible([ehr("a", "patient-2000", False)], {"patient-2000": eos.OPTED_OUT_REASON})
         self.assertEqual(left, {"a": "opted out at the hub"})
 
+    def test_an_app_account_is_left_out(self):
+        sent, left = eos.eligible([ehr("a", "sandbox-demo"), ehr("b", "P1")], {"sandbox-demo": eos.APP_ACCOUNT_REASON})
+        self.assertEqual((sent, left), (["b"], {"a": "app account at the hub"}))
+
     def test_a_missing_flag_counts_as_queryable(self):
-        sent, _ = eos.eligible([{"ehrId": "x", "subject": "P1"}], set())
+        sent, _ = eos.eligible([{"ehrId": "x", "subject": "P1"}], {})
         self.assertEqual(sent, ["x"])
 
     def test_sent_ids_are_sorted(self):
-        sent, _ = eos.eligible([ehr("b", "P1"), ehr("a", "P2")], set())
+        sent, _ = eos.eligible([ehr("b", "P1"), ehr("a", "P2")], {})
         self.assertEqual(sent, ["a", "b"])
 
 
@@ -80,16 +84,18 @@ class PerEhr(unittest.TestCase):
 
 def report(**over):
     base = {"a": {"person": 1, "measurement": 2}, "b": {"person": 1, "condition_occurrence": 3},
-            "c": {"person": 1, "procedure_occurrence": 1}}
+            "c": {"person": 1, "procedure_occurrence": 1}, "d": {"person": 1, "measurement": 2}}
     r = {
         "optedOutPatient": "patient-2000",
         "notQueryablePatient": "fhir-pat-1002",
-        "subjects": {"a": "P1", "b": "fhir-pat-1002", "c": "patient-2000"},
+        "appAccountPatient": "sandbox-demo",
+        "subjects": {"a": "P1", "b": "fhir-pat-1002", "c": "patient-2000", "d": "sandbox-demo"},
         "baseline": base,
-        "purged": ["c"],
+        "purged": ["c", "d"],
         "afterPurge": {"a": base["a"], "b": base["b"]},
         "orphansAfterPurge": 0,
-        "export": {"sent": ["a"], "leftOut": {"b": "not queryable in the CDR", "c": "opted out at the hub"}},
+        "export": {"sent": ["a"], "leftOut": {"b": "not queryable in the CDR", "c": "opted out at the hub",
+                                                "d": "app account at the hub"}},
         "afterExport": {"a": base["a"]},
         "queryableRestored": True,
     }
@@ -111,10 +117,10 @@ class Verdicts(unittest.TestCase):
     def test_purge_that_leaves_rows_fails(self):
         r = report(afterPurge={"a": {"person": 1, "measurement": 2}, "b": {"person": 1, "condition_occurrence": 3},
                                "c": {"procedure_occurrence": 1}})
-        self.assertIn("purge removes every row of a person exported before opting out", self.failed(r))
+        self.assertIn("purge removes every row of a person who should not have been exported", self.failed(r))
 
     def test_orphans_fail_the_purge(self):
-        self.assertIn("purge removes every row of a person exported before opting out",
+        self.assertIn("purge removes every row of a person who should not have been exported",
                       self.failed(report(orphansAfterPurge=2)))
 
     def test_purge_touching_others_fails(self):
@@ -129,6 +135,11 @@ class Verdicts(unittest.TestCase):
         r = report()
         r["export"] = {"sent": ["a", "c"], "leftOut": {"b": "not queryable in the CDR"}}
         self.assertIn("Eos is sent no EHR of an opted-out patient", self.failed(r))
+
+    def test_an_app_account_sent_fails(self):
+        r = report()
+        del r["export"]["leftOut"]["d"]
+        self.assertIn("Eos is sent no EHR of an app account", self.failed(r))
 
     def test_flag_not_restored_fails(self):
         self.assertEqual(self.failed(report(queryableRestored=False)), ["The CDR's flag is set back"])

@@ -59,6 +59,8 @@ The same rollout showed 210 patients with 283,938 nodes on SPE-1 and 211
 patients with 5,160 on SPE-2: halves of a list sorted by id put Synthea's UUIDs
 on one side and the generator's `patient-<n>` on the other
 ([ADR-125](ADRs/ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md)).
+Since the rollout of ADR-125 on 2026-12-29 it is 221 patients with 129,850
+nodes and 200 with 159,853.
 
 ## 2026-12-24: an SPE extract outgrew V8's longest string
 

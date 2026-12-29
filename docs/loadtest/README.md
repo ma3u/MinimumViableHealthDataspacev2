@@ -22,12 +22,22 @@ range; the raw k6 summaries are on the laptop that ran them
 | `contracts`        | up to 10 users negotiating and transferring through the EDC | 2026-12-23, 07:44 | passes: 560 requests, 0 failed, API p95 475 ms, all 87 negotiations agreed, p50 / p95 2.1 / 3.2 s ([report](2026-12-edc-1-0-measurements.md#adr-120-on-the-live-hub))                                            |
 | `contracts-stress` | 5, 10, 20, 40 users negotiating, 3 min each                 | 2026-12-23, 07:51 | 0 failed, API p95 468 ms; all 655 negotiations agreed, p50 / p95 5.4 / 16.9 s, against 367 with the control plane at 0.5 vCPU and one worker ([report](2026-12-edc-1-0-measurements.md#adr-120-on-the-live-hub)) |
 | `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-21, 15:37 | **before the fixes of 23 to 25 December**: 400 users, 1.00 % failed; peak 52 req/s at 200 users; ceiling the control plane, then Neo4j ([report](2026-12-edc-1-0-measurements.md#stress-step-by-step))           |
-| `spike`            | a sudden jump to many users and back                        | 2026-12-21, 16:23 | **before the fixes of 23 to 25 December**: aborted after 2 min, 30 of 2,694 failed, `/api/catalog` timing out with Neo4j at 100 % ([report](2026-12-edc-1-0-measurements.md#the-runs))                           |
+| `spike`            | a sudden jump to many users and back                        | 2026-12-29, 13:10 | 0 of 8,955 failed, but slow: API p95 7.13 s, pages 3.36 s; one UI replica at its limit, and 60 negotiations started at once took 87 s ([report](2026-12-edc-1-0-measurements.md#the-spike-again))                |
 | `soak`             | a steady load for two hours                                 | not yet           | after `spike`; measures the Postgres burst credits                                                                                                                                                               |
 | `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | not yet live      | compose: 12 of 127 sign-ins over 3 s                                                                                                                                                                             |
 | `proxy`            | the proxy alone, 5 to 25 users                              | not yet live      | needs a job inside the environment; compose passes                                                                                                                                                               |
 
 ## The live runs, newest first
+
+### 2026-12-29: `spike` again, and nothing fails
+
+[`20261229-1307-spike-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261229-1307-spike-aca&from=1798549680000&to=1798550220000)
+ran the jump from 10 to 200 users to its end: 8,955 requests, none failed. On
+2026-12-21 it was aborted after 2 minutes on `/api/catalog` timeouts. It still
+misses its latency targets, for two reasons: one UI replica took 81 % of the
+requests and reached 98 % of its CPU, and 60 negotiations started within 35
+seconds were all agreed, but after a median of 87 s
+([the measurements](2026-12-edc-1-0-measurements.md#the-spike-again)).
 
 ### 2026-12-23 to 2026-12-25: four fixes, and a run after each
 
@@ -189,9 +199,9 @@ How to read a result, hypothesis by hypothesis, is in the
 
 ## The runs still to do
 
-1. `spike` again: the run of 2026-12-21 ended on catalogue timeouts, and the
-   catalogue query has been fixed since
-   ([#1528](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1528)).
+1. `spike` once more when the UI's sticky sessions are off
+   ([#1552](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1552)):
+   on 2026-12-29 one replica took most of the load.
 2. `stress` again: where the ceiling is after the fixes. On 2026-12-21 it was
    the control plane from 50 users and Neo4j from about 100
    ([report](2026-12-edc-1-0-measurements.md#bottlenecks-in-the-order-they-bind)).
