@@ -1,8 +1,25 @@
 name: Deploy to Azure Container Apps
 
 on:
+  # Only what a deploy ships (#1578): the sources of the three images, and
+  # scripts/azure, which the off-hours jobs run at the deployed commit. A
+  # merge that changes nothing here starts no deploy, so it does not repair a
+  # failed one either: re-run that deploy, or start one by hand (runbook
+  # azure-deploy.md). scripts/check-workflow-paths.py keeps the list complete.
   push:
     branches: ["main"]
+    paths:
+      # The .dockerignore files leave the tests out of the images.
+      - "ui/**"
+      - "!ui/__tests__/**"
+      - "services/neo4j-proxy/**"
+      - "!services/neo4j-proxy/__tests__/**"
+      - "packages/query-rules/**"
+      - "services/matchbox/**"
+      - "scripts/azure/**"
+      # Read by scripts in scripts/azure.
+      - "jad/keycloak-realm.json"
+      - ".github/workflows/deploy-azure.yml"
   workflow_dispatch:
     inputs:
       ignore_load_test_hold:
@@ -235,15 +252,19 @@ jobs:
         run: |
           if az containerapp job show -n mvhd-offhours-stop -g ${{ env.RESOURCE_GROUP }} -o none 2>/dev/null; then
             # mvhd-spe-idle-stop (ADR-072) exists once 18-offhours-jobs.sh has run after it.
+            # At the same time: one after the other took 80 s of every deploy (#1578).
             for job in mvhd-offhours-stop mvhd-offhours-start mvhd-offhours-check mvhd-spe-idle-stop; do
-              if ! az containerapp job show -n "$job" -g ${{ env.RESOURCE_GROUP }} -o none 2>/dev/null; then
-                echo "::warning::$job does not exist yet (scripts/azure/18-offhours-jobs.sh)"
-                continue
-              fi
-              az containerapp job update -n "$job" -g ${{ env.RESOURCE_GROUP }} \
-                --set-env-vars "REPO_REF=${{ github.sha }}" -o none ||
-                echo "::warning::could not point $job at ${{ github.sha }}"
+              (
+                if ! az containerapp job show -n "$job" -g ${{ env.RESOURCE_GROUP }} -o none 2>/dev/null; then
+                  echo "::warning::$job does not exist yet (scripts/azure/18-offhours-jobs.sh)"
+                  exit 0
+                fi
+                az containerapp job update -n "$job" -g ${{ env.RESOURCE_GROUP }} \
+                  --set-env-vars "REPO_REF=${{ github.sha }}" -o none ||
+                  echo "::warning::could not point $job at ${{ github.sha }}"
+              ) &
             done
+            wait
             echo "off-hours jobs run ${GITHUB_SHA:0:7}"
           else
             echo "::warning::the off-hours jobs do not exist yet (scripts/azure/18-offhours-jobs.sh, ADR-058)"

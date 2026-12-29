@@ -27,7 +27,8 @@ export default defineConfig({
     exclude: ["node_modules", "dist"],
     coverage: {
       provider: "v8",
-      reporter: ["text", "json", "html"],
+      // coverage.txt is the table of the workflow's summary (test.yml, #1578).
+      reporter: ["text", ["text", { file: "coverage.txt" }], "json", "html"],
       include: ["src/**/*.ts", "../../packages/query-rules/src/**/*.ts"],
     },
   },

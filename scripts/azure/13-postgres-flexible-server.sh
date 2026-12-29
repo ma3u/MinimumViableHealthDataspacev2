@@ -181,10 +181,11 @@ phase_1() {
     say "admin password generated and stored in ${KEY_VAULT_NAME} as ${PG_SECRET_NAME}"
 
     # --public-access 0.0.0.0 is the Azure-services-only rule, NOT open to the
-    # internet (that would be --public-access all). ACA Consumption publishes
-    # no stable egress IP (outboundIpAddresses is null on mvhd-env), so an
-    # IP-scoped rule cannot be written reliably. ADR-041 records this as the
-    # weaker fallback it is; revisit if the environment ever gets a VNet.
+    # internet (that would be --public-access all). It does admit every Azure
+    # customer. An IP-scoped rule cannot replace it: without a VNet the apps
+    # leave from 321 regional addresses shared with other customers, and
+    # mvhd-env's staticIp is the address for incoming traffic. The way out is
+    # a private endpoint, ADR-131 (#442).
     local zone_args=()
     [ -n "$PG_FLEX_ZONE" ] && zone_args=(--zone "$PG_FLEX_ZONE")
     az postgres flexible-server create \
@@ -261,8 +262,8 @@ phase_3() {
     --secrets "kc-db-password=${pw}" -o none || die "could not set the ACA secret"
   unset pw
 
-  # Azure requires TLS. sslmode=require is what makes this URL different from
-  # the local one, which stays sslmode=disable.
+  # Azure requires TLS, and Keycloak checks the server's certificate (env.sh,
+  # #442); the local URL stays sslmode=disable.
   # KC_BOOTSTRAP_ADMIN_* matter here and did not before. Keycloak 26 renamed
   # KEYCLOAK_ADMIN/KEYCLOAK_ADMIN_PASSWORD, and this app carries only the old
   # pair. On the existing database that is harmless, because the admin user was
@@ -277,7 +278,7 @@ phase_3() {
   # proxy settings survive this. --replace-env-vars would remove them.
   az containerapp update --name "$KEYCLOAK_APP" --resource-group "$RG" \
     --set-env-vars \
-      "KC_DB_URL=jdbc:postgresql://${PG_FLEX_FQDN}:5432/${KC_DB_NAME}?sslmode=require" \
+      "KC_DB_URL=jdbc:postgresql://${PG_FLEX_FQDN}:5432/${KC_DB_NAME}?${PG_TLS_JDBC}" \
       "KC_DB_USERNAME=${PG_FLEX_ADMIN}" \
       "KC_DB_PASSWORD=secretref:kc-db-password" \
       "KC_DB_POOL_MAX_SIZE=10" \

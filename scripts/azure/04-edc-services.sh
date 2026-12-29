@@ -90,7 +90,7 @@ az containerapp create \
   --ingress internal --target-port 8080 \
   --secrets "pg-flex-password=${EDC_DB_PW}" "vault-token=${VAULT_SVC_TOKEN}" \
   --env-vars \
-    "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/controlplane${EDC_DB_SUFFIX}?sslmode=${PG_SSLMODE}" \
+    "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/controlplane${EDC_DB_SUFFIX}?${PG_TLS_JDBC}" \
     "EDC_FEATURE_PERSISTENCE=postgres" \
     "EDC_FEATURE_VAULT=hashicorp" \
     "EDC_FEATURE_STATEMACHINE=task" \
@@ -169,7 +169,7 @@ az containerapp create \
   --ingress internal --target-port 7081 \
   --secrets "pg-flex-password=${EDC_DB_PW}" "vault-token=${VAULT_SVC_TOKEN}" \
   --env-vars \
-    "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/identityhub${EDC_DB_SUFFIX}?sslmode=${PG_SSLMODE}" \
+    "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/identityhub${EDC_DB_SUFFIX}?${PG_TLS_JDBC}" \
     "EDC_FEATURE_PERSISTENCE=postgres" \
     "EDC_FEATURE_VAULT=hashicorp" \
     "EDC_FEATURE_EVENTS=nats" \
@@ -212,7 +212,7 @@ az containerapp create \
   --ingress internal --target-port 10013 \
   --secrets "pg-flex-password=${EDC_DB_PW}" "vault-token=${VAULT_SVC_TOKEN}" \
   --env-vars \
-    "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/issuerservice${EDC_DB_SUFFIX}?sslmode=${PG_SSLMODE}" \
+    "EDC_DATASOURCE_DEFAULT_URL=jdbc:postgresql://${PG_HOST}:${PG_PORT}/issuerservice${EDC_DB_SUFFIX}?${PG_TLS_JDBC}" \
     "EDC_FEATURE_PERSISTENCE=postgres" \
     "EDC_FEATURE_VAULT=hashicorp" \
     "EDC_FEATURE_EVENTS=nats" \

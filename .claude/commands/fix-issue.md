@@ -14,16 +14,16 @@ allowed-tools: Bash(gh issue view:*), Bash(git log:*), Read, Grep, Glob
 1. **Root-cause hypothesis** — state it with evidence. Map the symptom to the layer
    first (table sourced from repo history):
 
-   | Symptom                      | Where to look                                                                 |
-   | ---------------------------- | ----------------------------------------------------------------------------- |
-   | Graph wrong/empty            | `ui/src/app/api/graph/route.ts`, `ui/src/lib/graph-constants.ts`              |
-   | Static export / Pages broken | `ui/src/lib/api.ts`, `ui/public/mock/`, `IS_STATIC` guards                    |
-   | Keycloak / login error       | `ui/src/lib/auth.ts`, `jad/keycloak-realm.json`, realm-drift runbook          |
-   | Role-based nav wrong         | `ui/src/components/Navigation.tsx`, `ui/src/middleware.ts`                    |
-   | Neo4j query fails            | `neo4j/init-schema.cypher`, `services/neo4j-proxy/src/routes/*.ts`            |
-   | NLQ / federated query wrong  | proxy 4-tier resolver — see ADR-020 + `docs/architecture/federation.md`       |
-   | JAD stack broken             | `docker-compose.jad.yml`, `scripts/bootstrap-jad.sh` (Vault is in-memory)     |
-   | Azure deploy issue           | `scripts/azure/*.sh`, `.github/workflows/deploy-azure.yml`, `docs/gotchas.md` |
+   | Symptom                      | Where to look                                                                      |
+   | ---------------------------- | ---------------------------------------------------------------------------------- |
+   | Graph wrong/empty            | `ui/src/app/api/graph/route.ts`, `ui/src/lib/graph-constants.ts`                   |
+   | Static export / Pages broken | `ui/src/lib/api.ts`, `ui/public/mock/`, `IS_STATIC` guards                         |
+   | Keycloak / login error       | `ui/src/lib/auth.ts`, `jad/keycloak-realm.json`, realm-drift runbook               |
+   | Role-based nav wrong         | `ui/src/components/Navigation.tsx`, `ui/src/middleware.ts`                         |
+   | Neo4j query fails            | `neo4j/init-schema.cypher`, `services/neo4j-proxy/src/routes/*.ts`                 |
+   | NLQ / federated query wrong  | proxy 4-tier resolver — see ADR-020 + `docs/architecture/federation.md`            |
+   | JAD stack broken             | `docker-compose.jad.yml`, `scripts/bootstrap-jad.sh` (seed phases 1 to 7 in order) |
+   | Azure deploy issue           | `scripts/azure/*.sh`, `.github/workflows/deploy-azure.yml`, `docs/gotchas.md`      |
 
 2. **Impacted files** — exact paths, must-change vs may-change.
 3. **Fix plan** — minimal targeted change; add the test that would have caught it.

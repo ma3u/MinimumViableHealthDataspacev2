@@ -20,6 +20,7 @@ import dataset  # noqa: E402
 
 STD = dataset.STANDARD
 EPS = "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/openehr/templates/EPS%20Patient%20Summary.opt"
+EXPECTED = {"templates": 2, "people": 5, "appAccountRecords": 2, "appAccountLinks": 0}
 LAB = "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/services/openehr/templates/KDS_Laborbericht.opt"
 
 
@@ -78,33 +79,38 @@ class Verdicts(unittest.TestCase):
         return {"shaclPassed": passed, "shacl": "2. ... conforms", "described": dataset.described(ds)}
 
     def test_all_pass_on_the_description_path1_gives(self):
-        results = dataset.verdicts(self.seen(served()), {"templates": 2, "people": 5})
+        results = dataset.verdicts(self.seen(served()), EXPECTED)
         self.assertTrue(all(v["passed"] for v in results), results)
 
     def test_a_shacl_violation_fails(self):
-        results = dataset.verdicts(self.seen(served(), passed=False), {"templates": 2, "people": 5})
+        results = dataset.verdicts(self.seen(served(), passed=False), EXPECTED)
         self.assertFalse(results[0]["passed"])
 
     def test_counting_the_person_who_opted_out_fails(self):
-        results = dataset.verdicts(self.seen(served()), {"templates": 2, "people": 4})
-        self.assertFalse(next(v for v in results if "opted out" in v["check"])["passed"])
+        results = dataset.verdicts(self.seen(served()), {**EXPECTED, "people": 4})
+        self.assertFalse(next(v for v in results if "opt-out" in v["check"])["passed"])
+
+    def test_an_app_account_in_the_dataset_or_without_a_record_fails(self):
+        for field, value in (("appAccountLinks", 1), ("appAccountRecords", 0)):
+            failed = [v["check"] for v in dataset.verdicts(self.seen(served()), {**EXPECTED, field: value}) if not v["passed"]]
+            self.assertEqual(failed, ["The app account has records from openEHR and is not linked to the dataset"])
 
     def test_a_missing_standard_or_template_fails(self):
         ds = served(**{"dct:conformsTo": [{"@id": STD + "OPENEHR"}, {"@id": STD + "FHIR"}]})
         ds["dcat:distribution"] = {"dct:conformsTo": [{"@id": STD + "OPENEHR"}, {"@id": EPS}]}
-        failed = [v["check"] for v in dataset.verdicts(self.seen(ds), {"templates": 2, "people": 5}) if not v["passed"]]
+        failed = [v["check"] for v in dataset.verdicts(self.seen(ds), EXPECTED) if not v["passed"]]
         self.assertEqual(len(failed), 2, failed)
 
     def test_ages_without_birth_dates_fail(self):
         ds = served(**{"healthdcatap:minTypicalAge": {"@value": "200"}})
-        failed = [v["check"] for v in dataset.verdicts(self.seen(ds), {"templates": 2, "people": 5}) if not v["passed"]]
+        failed = [v["check"] for v in dataset.verdicts(self.seen(ds), EXPECTED) if not v["passed"]]
         self.assertEqual(failed, ["Its ages come from people with a birth date"])
 
     def test_the_report_names_each_check(self):
-        report = {**self.seen(served()), "verdicts": dataset.verdicts(self.seen(served()), {"templates": 2, "people": 5})}
+        report = {**self.seen(served()), "verdicts": dataset.verdicts(self.seen(served()), EXPECTED)}
         text = dataset.markdown(report)
         self.assertIn("EPS%20Patient%20Summary.opt", text)
-        self.assertEqual(text.count("| pass |"), 6)
+        self.assertEqual(text.count("| pass |"), 7)
 
 
 if __name__ == "__main__":

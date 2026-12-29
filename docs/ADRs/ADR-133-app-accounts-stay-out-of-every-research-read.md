@@ -2,7 +2,7 @@
 
 Date: 2026-12-29
 
-**Status:** Proposed (2026-12-29)
+**Status:** Accepted (2026-12-29)
 **Relates to:** [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md) (the opt-out filter this extends), [ADR-124](ADR-124-app-accounts-stay-out-of-the-omop-layer.md) (the same rule for OMOP), [ADR-121](ADR-121-the-permit-chooses-what-an-spe-workspace-receives.md) (the workspace extract)
 
 ## Context

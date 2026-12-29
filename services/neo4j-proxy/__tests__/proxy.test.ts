@@ -468,10 +468,10 @@ describe("Neo4j Proxy API", () => {
 
     it("should match 'top conditions' to top_conditions template", async () => {
       const record = {
-        keys: ["condition", "count"],
+        keys: ["condition", "patients"],
         get: vi.fn((key: string) => {
           if (key === "condition") return "Hypertension";
-          if (key === "count") return 42;
+          if (key === "patients") return 42;
           return null;
         }),
       };
