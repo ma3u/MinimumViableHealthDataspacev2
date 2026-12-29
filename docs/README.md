@@ -54,6 +54,7 @@ Every document of the EHDS Integration Hub, in reading order. The guides are eas
 - [SPE tools and standards](developer/spe-tools-and-standards.md): what a workspace offers
 - [Moving the SPE to Contrast](spe-contrast-migration.md): the plan
 - [openEHR demo](developer/openehr-demo.md): a hospital's openEHR records in the hub
+- [openEHR to FHIR and OMOP](developer/openehr-results.md): what arrives when openEHR records are converted, measured
 - [Post-quantum cryptography](developer/post-quantum-cryptography.md): what new code may use
 - [Diagram sources](diagrams/README.md): the scripts that draw the pictures
 - [Architecture decisions](ADRs/README.md): every decision with its status and date

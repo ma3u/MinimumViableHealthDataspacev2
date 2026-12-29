@@ -134,6 +134,9 @@ DOCS = [
      "A hospital's openEHR records in the hub, step by step with screenshots: start the EHRbase, "
      "openFHIR and Eos overlay, read the records into the graph, see their origin in the patient's "
      "overview, the catalogue and the EEHRxF validation, what was measured and where it stops."),
+    ("developer", "openehr-results", "docs/developer/openehr-results.md",
+     "What arrives when openEHR records become FHIR and OMOP: the round trip through EHRbase, openFHIR "
+     "beside Eos, why they differ, and what a hospital should check."),
     ("security", "security-test-report", "docs/security/security-test-report-2026-10-15.md",
      "CodeQL, Semgrep, grype, npm audit, trivy, gitleaks, hadolint, shellcheck, the app's posture "
      "tests and the anonymous black-box checks of the live hub; findings F1 to F10 with their "

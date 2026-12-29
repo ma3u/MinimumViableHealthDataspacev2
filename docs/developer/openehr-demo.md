@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-28 · [All documents](../README.md) · Previous: [Moving the SPE to Contrast](../spe-contrast-migration.md) · Next: [Post-quantum cryptography](post-quantum-cryptography.md)
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Moving the SPE to Contrast](../spe-contrast-migration.md) · Next: [openEHR to FHIR and OMOP](openehr-results.md)
 
 <details open>
 <summary>Contents</summary>
@@ -202,6 +202,8 @@ give back is the laboratory's name and the reference ranges.
 
 ## What we measured
 
+The two paths in detail: [openEHR to FHIR and OMOP, what arrives](openehr-results.md).
+
 | Question                               | Result                                                                                                                | Report                                                                     |
 | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | Does the CDR take the hub's documents? | All 9 stored; the 6 Patient Summaries only after a fixed text for empty sections                                      | [Round trip](../../scripts/openehr/report/roundtrip.md)                    |
@@ -219,7 +221,7 @@ give back is the laboratory's name and the reference ranges.
   not released yet). So P2's diagnoses show no openEHR source.
 - Allergies are not loaded yet.
 - To log the hub's reads (Art. 9), add `--audit-proxy http://localhost:9090` to step 3.
-  The patient's pages do not show that log yet.
+  The patient then sees in the overview who wrote to the record and when the hub read it.
 
 ## Stop it
 

@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [openEHR demo](openehr-demo.md) · Next: [Diagram sources](../diagrams/README.md)
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [openEHR to FHIR and OMOP](openehr-results.md) · Next: [Diagram sources](../diagrams/README.md)
 
 <details open>
 <summary>Contents</summary>

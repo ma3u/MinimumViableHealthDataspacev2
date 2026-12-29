@@ -90,6 +90,7 @@ SECTIONS = [
         ("developer/spe-tools-and-standards.md", "SPE tools and standards", "what a workspace offers"),
         ("spe-contrast-migration.md", "Moving the SPE to Contrast", "the plan"),
         ("developer/openehr-demo.md", "openEHR demo", "a hospital's openEHR records in the hub"),
+        ("developer/openehr-results.md", "openEHR to FHIR and OMOP", "what arrives when openEHR records are converted, measured"),
         ("developer/post-quantum-cryptography.md", "Post-quantum cryptography", "what new code may use"),
         ("diagrams/README.md", "Diagram sources", "the scripts that draw the pictures"),
         ("ADRs/README.md", "Architecture decisions", "every decision with its status and date"),
