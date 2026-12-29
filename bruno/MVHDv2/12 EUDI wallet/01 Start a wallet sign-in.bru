@@ -23,3 +23,12 @@ assert {
   res.status: eq 200
   res.body: isJson
 }
+
+tests {
+  const body = res.getBody();
+  test("opens a sign-in session and hands the wallet its link as a QR code", function () {
+    expect(body.sid).to.be.a("string").that.is.not.empty;
+    expect(body.walletLink).to.be.a("string").that.is.not.empty;
+    expect(body.qrDataUri).to.match(/^data:image\/png;base64,/);
+  });
+}

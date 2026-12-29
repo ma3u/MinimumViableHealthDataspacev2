@@ -19,3 +19,24 @@ assert {
   res.body.permissions: isArray
   res.body.prohibitions: isArray
 }
+
+tests {
+  const scope = res.getBody();
+
+  // The name comes from the organisation's node in the graph. A hub that does
+  // not know the caller answers the empty scope, named after the bare DID.
+  test("names the caller's organisation from the graph", function () {
+    expect(scope.participantName).to.equal("AlphaKlinik Berlin");
+    expect(scope.permissions).to.be.an("array");
+    expect(scope.prohibitions).to.be.an("array");
+  });
+
+  // The hub holds AlphaKlinik's policy (register-dsp-marketplace.cypher); the CI
+  // seed does not load it, so there the two lists may be empty.
+  if (bru.getEnvName() === "Azure-Dev") {
+    test("lists what the organisation's policy permits and prohibits", function () {
+      expect(scope.permissions).to.not.be.empty;
+      expect(scope.prohibitions).to.not.be.empty;
+    });
+  }
+}

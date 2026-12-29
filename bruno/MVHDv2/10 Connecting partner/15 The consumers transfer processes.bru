@@ -32,3 +32,22 @@ assert {
   res.status: eq 200
   res.body: isArray
 }
+
+tests {
+  const items = res.getBody();
+  // The consumer's transfers are the ones folder 03 starts with the live DSP
+  // flow (BRUNO_DSP_LIVE=1, which CI sets). Without it there may be none yet.
+  if (items.length === 0 && bru.getEnvVar("dspLiveFlow") !== "true") {
+    test("SKIPPED: no transfer on this stack without BRUNO_DSP_LIVE=1", function () {});
+  } else {
+    test("lists the consumer's transfer processes, each with its state and asset", function () {
+      expect(items).to.not.be.empty;
+      for (const t of items) {
+        expect(t["@type"]).to.equal("TransferProcess");
+        expect(t.type).to.equal("CONSUMER");
+        expect(t.state).to.be.a("string").that.is.not.empty;
+        expect(t.assetId).to.be.a("string").that.is.not.empty;
+      }
+    });
+  }
+}

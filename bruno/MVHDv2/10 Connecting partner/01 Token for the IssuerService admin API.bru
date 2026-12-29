@@ -27,8 +27,14 @@ assert {
 }
 
 tests {
+  const body = res.getBody();
+  test("answers a bearer token for the issuer's admin API", function () {
+    expect(body.token_type).to.equal("Bearer");
+    expect(body.access_token.split(".").length, "the token is not a JWT").to.equal(3);
+    expect(body.scope).to.include("issuer-admin-api");
+  });
   test("stores the issuer token for this folder", function () {
-    bru.setVar("issuerToken", res.getBody().access_token);
+    bru.setVar("issuerToken", body.access_token);
   });
 }
 

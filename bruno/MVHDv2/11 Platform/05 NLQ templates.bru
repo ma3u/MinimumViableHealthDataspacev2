@@ -18,3 +18,15 @@ assert {
   res.status: eq 200
   res.body: isJson
 }
+
+tests {
+  const body = res.getBody();
+  test("lists the question templates, each with patterns it answers", function () {
+    expect(body.templates).to.not.be.empty;
+    for (const t of body.templates) {
+      expect(t.name).to.be.a("string").that.is.not.empty;
+      expect(t.examplePatterns).to.not.be.empty;
+    }
+    expect(body.llmAvailable).to.be.a("boolean");
+  });
+}

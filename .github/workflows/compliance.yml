@@ -835,11 +835,18 @@ jobs:
           # their datasets and gives PharmaCo its permit for the FHIR cohort:
           # without it the permit gate refuses the transfers of
           # `03 Data User/19` and `05 Dataspace Operator/31` (ADR-130).
+          # register-ehds-credentials.cypher and seed-trust-center.cypher load
+          # what neo4j/seed.sh loads for the credentials and the trust centres
+          # (#375). Without them `03 Data User/05`, `05 Dataspace Operator/17`,
+          # `06 Trust Centre/01` and `11 Platform/06` read empty lists here, and
+          # passed only because an empty list was all they asked for.
           for f in neo4j/insert-synthetic-schema-data.cypher \
                    neo4j/register-eehrxf-profiles.cypher \
                    neo4j/register-national-profiles.cypher \
                    neo4j/seed-compliance-matrix.cypher \
                    neo4j/participant-source-init.cypher \
+                   neo4j/register-ehds-credentials.cypher \
+                   neo4j/seed-trust-center.cypher \
                    neo4j/seed-persona-overview.cypher \
                    neo4j/seed-study-results.cypher \
                    neo4j/register-omop-ig-catalogue.cypher \

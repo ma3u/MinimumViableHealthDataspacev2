@@ -32,3 +32,15 @@ assert {
   res.status: eq 200
   res.body: isArray
 }
+
+tests {
+  const items = res.getBody();
+  test("lists the PolicyDefinitions, which jad/seed-data-assets.sh creates", function () {
+    expect(items, "none: run jad/seed-data-assets.sh first").to.not.be.empty;
+    for (const item of items) {
+      expect(item["@type"]).to.equal("PolicyDefinition");
+      expect(item["@id"]).to.be.a("string").that.is.not.empty;
+      expect(item.policy).to.have.property("permission");
+    }
+  });
+}
