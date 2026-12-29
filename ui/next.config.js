@@ -163,6 +163,15 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Read by `next dev --turbopack` only.
+  turbopack: {
+    rules: {
+      "**/@scalar/api-reference-react/dist/style.css": {
+        loaders: ["./scripts/tighten-view-transitions-loader.cjs"],
+        as: "*.css",
+      },
+    },
+  },
 };
 
 module.exports = nextConfig;

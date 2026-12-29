@@ -18,7 +18,7 @@ You are the **testing specialist** for the EHDS Integration Hub project.
 - **Static export testing**: how `IS_STATIC` affects what can be tested and how
 - **Compliance test suites**: DSP TCK, DCP, EHDS domain scripts
 - **CI integration**: how `test.yml` and `pages.yml` workflows run tests
-- **Pre-commit / pre-push hooks**: Prettier + tsc + ESLint + Vitest bail behaviour
+- **Pre-commit / pre-push hooks**: Prettier + tsc + Oxlint + Vitest bail behaviour
 
 ## How You Work
 

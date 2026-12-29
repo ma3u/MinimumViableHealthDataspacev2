@@ -20,4 +20,4 @@ Dual mode: live (API routes → Neo4j/Keycloak) and static GitHub Pages export
 `ui/public/mock/` — see [mock-fixtures](../apis/mock-fixtures.md)). Chosen per
 ADR-004. Auth: [keycloak](keycloak.md) via NextAuth (`ui/src/lib/auth.ts`).
 RBAC role → nav-group table: `.claude/rules/api-conventions.md`.
-Gates: tsc (tsconfig.build.json), ESLint ≤55 warnings, Vitest, Playwright.
+Gates: tsc (tsconfig.build.json), Oxlint ≤55 warnings, Vitest, Playwright.

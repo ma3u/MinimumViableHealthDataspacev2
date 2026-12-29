@@ -308,7 +308,7 @@ const ciGates: CiGate[] = [
     tests: "—",
     tool: (
       <>
-        Next.js ESLint, a pre-commit hook the PR Gate runs (
+        Oxlint, a pre-commit hook the PR Gate runs (
         <RepoFile path=".pre-commit-config.yaml" lines="L75-L79">
           .pre-commit-config.yaml
         </RepoFile>
@@ -893,7 +893,7 @@ const complianceMatrix: {
     wcag: DASH,
   },
   {
-    gate: "ESLint",
+    gate: "Oxlint",
     c5: <C5 id="DEV-06" />,
     owasp: DASH,
     cra: DASH,

@@ -402,7 +402,7 @@ jobs:
   # before npm ci puts node_modules in the tree. The job id stays trivy-scan:
   # the Security tab and its SARIF category know it by that id.
   #
-  # Lint and the gitleaks scan left this workflow: PR Gate runs ESLint and
+  # Lint and the gitleaks scan left this workflow: PR Gate runs Oxlint and
   # tsc through pre-commit and gitleaks over the pull request's commits, and
   # the full-history gitleaks scan runs in nightly.yml.
   # -----------------------------------------------------------------------

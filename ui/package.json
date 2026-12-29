@@ -6,13 +6,14 @@
   "scripts": {
     "postinstall": "sh scripts/setup-env.sh && sh scripts/copy-swagger-ui.sh",
     "clean": "rm -rf .next",
-    "dev": "next dev",
-    "dev:clean": "npm run clean && next dev",
+    "dev": "next dev --turbopack",
+    "dev:webpack": "npm run predev && next dev",
+    "dev:clean": "npm run clean && next dev --turbopack",
     "predev": "rm -rf .next/cache/webpack && sh scripts/copy-swagger-ui.sh && node scripts/build-search-index.mjs",
     "prebuild": "sh scripts/copy-swagger-ui.sh && node scripts/build-search-index.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src",
+    "lint": "oxlint src --max-warnings 55",
     "knip": "knip --no-progress",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -25,10 +26,7 @@
     "neverpanic": "^0.0.7",
     "fast-uri": "^3.1.2",
     "postcss": "$postcss",
-    "katex": "0.18.10",
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.1"
-    }
+    "katex": "0.18.10"
   },
   "dependencies": {
     "@scalar/api-reference-react": "^0.9.107",
@@ -52,7 +50,6 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
@@ -64,16 +61,12 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/three": "^0.188.0",
-    "@typescript-eslint/eslint-plugin": "^8.77.0",
-    "@typescript-eslint/parser": "^8.57.2",
-    "@typescript-eslint/typescript-estree": "^8.57.2",
     "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.31",
     "jsdom": "^31.3.0",
     "knip": "6.57.0",
     "lightningcss": "1.33.0",
+    "oxlint": "^1.100.0",
     "pagefind": "1.6.0",
     "postcss": "^8.5.35",
     "prettier": "3.1.1",

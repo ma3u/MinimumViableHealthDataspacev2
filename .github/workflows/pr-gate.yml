@@ -45,7 +45,7 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
-      # tsc-ui and eslint-ui shell out to `npx` inside ui/, so the hooks need
+      # tsc-ui and oxlint-ui run the binaries of ui/node_modules, so the hooks need
       # the dependency tree present before pre-commit runs.
       - name: Install UI dependencies
         run: npm ci --prefix ui --no-audit --fund=false

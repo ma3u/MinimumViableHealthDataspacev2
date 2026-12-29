@@ -11,6 +11,7 @@
 - [Prerequisites](#prerequisites)
 - [Quick Start — Minimal Stack](#quick-start--minimal-stack)
 - [Quick Start — Full JAD Stack](#quick-start--full-jad-stack)
+- [Working on the UI](#working-on-the-ui)
 - [Data Seeding Pipeline](#data-seeding-pipeline)
 - [Neo4j Graph Schema](#neo4j-graph-schema)
 - [PostgreSQL Schema](#postgresql-schema)
@@ -106,7 +107,7 @@ cat neo4j/insert-synthetic-schema-data.cypher | \
 # 2. Start the UI
 cd ui && npm install && npm run dev  # → http://localhost:3000
 npm test       # Vitest unit suite
-npm run lint   # ESLint (the commit hook allows at most 55 warnings)
+npm run lint   # Oxlint (the commit hook allows at most 55 warnings)
 ```
 
 ## Quick Start — Full JAD Stack
@@ -134,6 +135,43 @@ open http://traefik.localhost        # Traefik Dashboard
 ./scripts/bootstrap-jad.sh --down      # Stop all services
 ./scripts/bootstrap-jad.sh --reset     # Stop + remove volumes
 ```
+
+## Working on the UI
+
+Work in dev mode, and build the container once, at the end. A saved change shows
+in the browser in under a second; the container takes almost two minutes for the
+same line, because it holds a production build.
+
+1. **Start dev mode.** The UI container holds port 3000, so stop it first. Keep
+   port 3000: Keycloak accepts sign-in only from 3000 and 3003.
+
+   ```bash
+   docker compose stop graph-explorer
+   cd ui && npm run dev   # http://localhost:3000
+   ```
+
+2. **Test what you changed**, not everything. The hooks run the full checks.
+
+   ```bash
+   npx vitest run --changed origin/main   # in ui/
+   npm run lint                           # in ui/, about half a second
+   ```
+
+3. **Rebuild the container once, before the pull request.** It runs what the hub
+   runs: a production build with its security headers. Then run the browser tests
+   your branch can break.
+
+   ```bash
+   ./scripts/bootstrap-jad.sh --ui-only   # http://localhost:3003
+   scripts/run-e2e-local.sh --changed
+   ```
+
+4. **Put the proof in the pull request**, under "How it was tested": the command
+   and its result, a screenshot of a visible change, and what you did not check.
+
+Dev mode uses [Turbopack](https://nextjs.org/docs/15/app/api-reference/turbopack);
+the production build stays on webpack. If a page behaves differently in dev mode,
+compare it with `npm run dev:webpack`.
 
 ## Data Seeding Pipeline
 
@@ -241,7 +279,7 @@ baseline reports into `test-results/bruno/`. See `bruno/MVHDv2/README.md`.
 2. Checks that the Swift analyte table and prompt generated here for the iPhone app are current
 3. One job of scans: Trivy (v0.69.3, CVE-2026-33634 safe), Kubescape (NSA + CIS), npm audit (high and above), the CycloneDX SBOM and the licence check
 
-ESLint, `tsc` and gitleaks over the pull request's commits run in PR Gate; E2E, WCAG 2.2 AA, the security pentest, Lighthouse and gitleaks over the whole history run in `nightly.yml`.
+Oxlint, `tsc` and gitleaks over the pull request's commits run in PR Gate; E2E, WCAG 2.2 AA, the security pentest, Lighthouse and gitleaks over the whole history run in `nightly.yml`.
 
 ### pages.yml — Deploy to GitHub Pages
 
@@ -291,7 +329,7 @@ proxy are in [Post-quantum cryptography](developer/post-quantum-cryptography.md)
 
 - **Commits:** Conventional Commits (feat:, fix:, docs:, chore:)
 - **Branches:** Feature branches → PR to main
-- **Pre-commit:** 32 hooks: Prettier, ESLint, TypeScript, gitleaks, broken links, screenshot guard
+- **Pre-commit:** 32 hooks: Prettier, Oxlint, TypeScript, gitleaks, broken links, screenshot guard
 - **Pre-push:** Full Vitest (--bail) and npm audit (HIGH+)
 - **Cypher:** MERGE only, PascalCase labels, UPPER_SNAKE_CASE relationships
 - **TypeScript:** Strict mode, @/_ path alias → ui/src/_
