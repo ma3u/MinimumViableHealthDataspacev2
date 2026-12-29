@@ -42,6 +42,7 @@
  */
 import { createHash } from "crypto";
 import type { VerifiedPid } from "@/lib/eudi-patient-map";
+import { asksBirthPlace } from "@/lib/pid-fingerprint";
 
 /** The DCQL credential query ids; the wallet's vp_token is keyed by them. */
 export const PID_SD_JWT_QUERY = "pid_sd_jwt";
@@ -91,6 +92,8 @@ function settings() {
      * party may not ask beyond its registration (eIDAS Art. 5b(3)).
      */
     birthDate: env.EUDI_PID_BIRTHDATE === "true",
+    /** The place of birth as well (ADR-132), under the same condition. */
+    birthPlace: asksBirthPlace(),
   };
 }
 
@@ -119,8 +122,9 @@ async function safeText(res: Response): Promise<string> {
 /**
  * The DCQL query: the PID as SD-JWT VC or as mdoc, and of it the name, which
  * binds the wallet to a record, and, where the deployment's registration
- * certificate names it (`EUDI_PID_BIRTHDATE=true`), the birth date, which
- * goes into the secure hash of ADR-067 and nowhere else. Nothing more: no
+ * certificate names them (`EUDI_PID_BIRTHDATE=true`,
+ * `EUDI_PID_BIRTHPLACE=true`), the birth date and the place of birth, which
+ * go into the secure hash of ADR-067 and ADR-132 and nowhere else. Nothing more: no
  * age, which the hub does not use and which neither the reference verifier's
  * registration (`TEST-01`) nor ours declares; a wallet refuses a request that
  * asks for more than the registration certificate declares (over-asking,
@@ -132,6 +136,7 @@ function pidQuery(
   vct: string[],
   formats: string[],
   birthDate: boolean,
+  birthPlace: boolean,
 ) {
   const sdJwt = formats.includes("dc+sd-jwt");
   const mdoc = formats.includes("mso_mdoc") || !sdJwt;
@@ -144,6 +149,7 @@ function pidQuery(
         { path: ["family_name"] },
         { path: ["given_name"] },
         ...(birthDate ? [{ path: ["birthdate"] }] : []),
+        ...(birthPlace ? [{ path: ["place_of_birth", "locality"] }] : []),
       ],
     },
     {
@@ -154,6 +160,7 @@ function pidQuery(
         { path: [doctype, "family_name"] },
         { path: [doctype, "given_name"] },
         ...(birthDate ? [{ path: [doctype, "birth_date"] }] : []),
+        ...(birthPlace ? [{ path: [doctype, "place_of_birth"] }] : []),
       ],
     },
   ].filter((c) => (c.format === "dc+sd-jwt" ? sdJwt : mdoc));
@@ -177,7 +184,13 @@ export async function startPresentation(
 ): Promise<StartedPresentation> {
   const s = settings();
   const body = {
-    dcql_query: pidQuery(s.doctype, s.vct, s.formats, s.birthDate),
+    dcql_query: pidQuery(
+      s.doctype,
+      s.vct,
+      s.formats,
+      s.birthDate,
+      s.birthPlace,
+    ),
     nonce,
     response_mode: s.responseMode,
     jar_mode: "by_reference",
@@ -353,6 +366,7 @@ export function pidFromSdJwt(presentation: string): VerifiedPid | null {
       claims.family_name,
       age?.["18"] ?? claims.age_over_18,
       claims.birthdate,
+      claims.place_of_birth,
     );
   } catch {
     return null;
@@ -395,18 +409,33 @@ async function pidFromMdoc(
         attrs.family_name,
         attrs.age_over_18,
         attrs.birth_date,
+        attrs.place_of_birth,
       )
     : null;
 }
 
 const BIRTH_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * The locality of `place_of_birth`: "" when the ID document has no place of
+ * birth (an empty locality, or `no_place_info`), undefined when the wallet
+ * did not share one. The two must not be confused: see `pidFingerprints()`.
+ */
+function localityOf(place: unknown): string | undefined {
+  if (!place || typeof place !== "object") return undefined;
+  const p = place as { locality?: unknown; no_place_info?: unknown };
+  if (typeof p.locality === "string") return p.locality;
+  return "no_place_info" in p ? "" : undefined;
+}
+
 function pidOf(
   given: unknown,
   family: unknown,
   over18: unknown,
   birth?: unknown,
+  place?: unknown,
 ): VerifiedPid {
+  const birthPlace = localityOf(place);
   return {
     ...(typeof given === "string" ? { givenName: given } : {}),
     ...(typeof family === "string" ? { familyName: family } : {}),
@@ -414,5 +443,6 @@ function pidOf(
     ...(typeof birth === "string" && BIRTH_DATE.test(birth)
       ? { birthDate: birth }
       : {}),
+    ...(birthPlace === undefined ? {} : { birthPlace }),
   };
 }

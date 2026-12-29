@@ -177,7 +177,7 @@ render() {
     CP_SIGNALING_URL="$CP_SIGNALING_URL" KC_JWKS_URL="${KC_REALM_URL}/certs" \
     SIGNALING_CLIENT_ID="$CLIENT_ID" PROXY_URL="$PROXY_URL" ATTESTATION_FLOOR="$ATTESTATION_FLOOR" \
     KAFKA_BOOTSTRAP="$KAFKA_BOOTSTRAP" \
-    DB_URL="jdbc:postgresql://${PG_HOST}:${PG_PORT}/${DB}?sslmode=${PG_SSLMODE}" DB_USER="$DB_USER" \
+    DB_URL="jdbc:postgresql://${PG_HOST}:${PG_PORT}/${DB}?${PG_TLS_JDBC}" DB_USER="$DB_USER" \
     JAVA_OPTS="$JAVA_OPTS_VALUE" \
     python3 - "$SCRIPT_DIR/dataplane/dataplane.yaml" "$dir/${APP}.json" "$secrets" <<'PY'
 import json, os, string, sys

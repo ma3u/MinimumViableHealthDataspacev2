@@ -95,6 +95,57 @@ const HAS_CONDITION_LIKE = `(EXISTS {
                WHERE toLower(coalesce(c.display, c.name, '')) CONTAINS toLower($condition)
              })`;
 
+/**
+ * A patient's conditions, and prescriptions, held directly or through an
+ * Encounter, as rows `c` and `m` of each `p`. For counting patients: counting
+ * the records counts a patient once per renewal ("Digoxin 0.125 MG Oral
+ * Tablet": 187 prescriptions of 3 patients, 2026-12-29).
+ */
+const CONDITIONS_OF_P = `CALL (p) {
+               MATCH (p)-[:HAS_CONDITION]->(c:Condition)
+               RETURN c
+               UNION
+               MATCH (p)-[:HAS_ENCOUNTER]->(:Encounter)-[:HAS_CONDITION]->(c:Condition)
+               RETURN c
+             }`;
+const PRESCRIPTIONS_OF_P = `CALL (p) {
+               MATCH (p)-[:HAS_MEDICATION_REQUEST|HAS_MEDICATION]->(m:MedicationRequest)
+               RETURN m
+               UNION
+               MATCH (p)-[:HAS_ENCOUNTER]->(:Encounter)-[:HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
+               RETURN m
+             }`;
+
+/**
+ * The medication's name, and words for the prescriptions that have none. The
+ * loader writes an empty display for those and the record's id as the name:
+ * the most prescribed medication was "" (3,325 prescriptions, 2026-12-29).
+ */
+const MEDICATION_NAME = `CASE WHEN m.display = '' THEN '(no name recorded)'
+                         ELSE coalesce(m.display, m.name, '(no name recorded)') END`;
+
+/**
+ * The patients treated with the drug, or all of them when none was resolved.
+ * One text for the pharmacovigilance query, the breakdown the page shows and
+ * the data quality of its cohort: the latter two once looked for
+ * `HAS_MEDICATION_REQUEST` and `medicationCode` alone, which 16 and 11 of
+ * 9,325 prescriptions have. The loader writes `HAS_MEDICATION` and `code`.
+ */
+const DRUG_COHORT = `CALL {
+  WITH allPatients
+  UNWIND allPatients AS p
+  OPTIONAL MATCH (p)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
+  WHERE ($drugCode IS NOT NULL
+         AND (m.medicationCode = $drugCode OR m.code = $drugCode))
+     OR ($drugText IS NOT NULL
+         AND toLower(coalesce(m.display, m.medicationCode, m.code, ''))
+             CONTAINS $drugText)
+  WITH p, count(m) AS drugHits
+  WHERE ($drugCode IS NULL AND $drugText IS NULL)
+     OR drugHits > 0
+  RETURN collect(DISTINCT p) AS drugCohort
+}`;
+
 export const QUERY_TEMPLATES: QueryTemplate[] = [
   // Which SPEs the caller reaches. Answered by every SPE itself, through the
   // federated path (everySpe), so the answer counts what each one holds.
@@ -138,14 +189,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
              WHERE ${HAS_CONDITION_LIKE}
              WITH collect(p) AS cohort
              UNWIND cohort AS p
-             CALL (p) {
-               MATCH (p)-[:HAS_MEDICATION_REQUEST|HAS_MEDICATION]->(m:MedicationRequest)
-               RETURN m
-               UNION
-               MATCH (p)-[:HAS_ENCOUNTER]->(:Encounter)-[:HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
-               RETURN m
-             }
-             RETURN coalesce(m.display, m.name) AS medication,
+             ${PRESCRIPTIONS_OF_P}
+             RETURN ${MEDICATION_NAME} AS medication,
                     count(DISTINCT p) AS patients, size(cohort) AS cohort
              ORDER BY patients DESC, medication
              LIMIT $limit`,
@@ -195,15 +240,17 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /what (?:are the |)(?:most common |top |)conditions/i,
       /common diseases/i,
     ],
-    cypher: `MATCH (c:Condition)
-             RETURN coalesce(c.display, c.name) AS condition, count(*) AS count
-             ORDER BY count DESC
+    cypher: `MATCH (p:Patient)
+             ${CONDITIONS_OF_P}
+             RETURN coalesce(c.display, c.name) AS condition,
+                    count(DISTINCT p) AS patients
+             ORDER BY patients DESC, condition
              LIMIT $limit`,
     extractParams: (_match, question) => {
       const numMatch = question.match(/(\d+)/);
       return { limit: neo4j.int(numMatch ? parseInt(numMatch[1]) : 10) };
     },
-    description: "Most common conditions/diagnoses",
+    description: "Most common conditions, by the patients who have them",
   },
   {
     name: "top_medications",
@@ -211,15 +258,17 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /(?:top|most (?:common|prescribed)) (?:\d+ )?(?:medications|drugs|prescriptions)/i,
       /what (?:are |)(?:the )?(?:most )?(?:common |prescribed |)(?:medications|drugs)/i,
     ],
-    cypher: `MATCH (m:MedicationRequest)
-             RETURN coalesce(m.display, m.name) AS medication, count(*) AS count
-             ORDER BY count DESC
+    cypher: `MATCH (p:Patient)
+             ${PRESCRIPTIONS_OF_P}
+             RETURN ${MEDICATION_NAME} AS medication,
+                    count(DISTINCT p) AS patients
+             ORDER BY patients DESC, medication
              LIMIT $limit`,
     extractParams: (_match, question) => {
       const numMatch = question.match(/(\d+)/);
       return { limit: neo4j.int(numMatch ? parseInt(numMatch[1]) : 10) };
     },
-    description: "Most commonly prescribed medications",
+    description: "Most prescribed medications, by the patients who take them",
   },
   {
     name: "patient_journey",
@@ -246,17 +295,23 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /how (?:common|prevalent) is (.+)/i,
       /patients with (.+)/i,
     ],
+    // Prevalence is a share of persons. Counting Condition records put a
+    // recurring finding above 100 % ("Stress (finding)": 496 records of 124
+    // among 162 patients, 306 %) and let a group of 4 patients with 5 records
+    // past the minimum cohort size.
     cypher: `MATCH (p:Patient)
-             WITH count(p) AS total
-             MATCH (c:Condition)
-             WHERE toLower(coalesce(c.display, c.name, '')) CONTAINS toLower($condition)
-             WITH total, coalesce(c.display, c.name) AS condition, count(DISTINCT c) AS occurrences
-             RETURN condition, occurrences, total,
-                    round(toFloat(occurrences) / total * 100, 2) AS prevalencePercent
-             ORDER BY occurrences DESC
+             WITH collect(p) AS everyone, count(p) AS total
+             UNWIND everyone AS p
+             ${CONDITIONS_OF_P}
+             WITH total, p, coalesce(c.display, c.name, '') AS condition
+             WHERE toLower(condition) CONTAINS toLower($condition)
+             WITH total, condition, count(DISTINCT p) AS patients
+             RETURN condition, patients, total,
+                    round(toFloat(patients) / total * 100, 2) AS prevalencePercent
+             ORDER BY patients DESC, condition
              LIMIT 5`,
     extractParams: (match) => ({ condition: capturedTerm(match[1]) }),
-    description: "Prevalence of a specific condition",
+    description: "Prevalence of a condition: the share of patients who have it",
   },
   {
     name: "encounters_by_type",
@@ -468,24 +523,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       }
 
       // Sub-cohort: patients treated with the drug, or all patients if
-      // no drug was resolved. Synthea seed data uses two relationship
-      // names — :HAS_MEDICATION (Synthea-style, ~3.9k edges, code on .code)
-      // and :HAS_MEDICATION_REQUEST (FHIR-style, on .medicationCode);
-      // match both so the cohort is complete on either backing dataset.
-      CALL {
-        WITH allPatients
-        UNWIND allPatients AS p
-        OPTIONAL MATCH (p)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(m)
-        WHERE ($drugCode IS NOT NULL AND
-               (m.medicationCode = $drugCode OR m.code = $drugCode))
-           OR ($drugText IS NOT NULL
-               AND toLower(coalesce(m.display, m.medicationCode, m.code, ''))
-                   CONTAINS $drugText)
-        WITH p, count(m) AS drugHits
-        WHERE ($drugCode IS NULL AND $drugText IS NULL)
-           OR drugHits > 0
-        RETURN collect(DISTINCT p) AS drugCohort
-      }
+      // no drug was resolved.
+      ${DRUG_COHORT}
 
       WITH populationSize, indicationCohort, drugCohort,
            [p IN indicationCohort WHERE p IN drugCohort] AS cohort
@@ -560,18 +599,7 @@ WITH collect(DISTINCT p) AS allPatients, count(DISTINCT p) AS populationSize`,
       {
         label: "Drug sub-cohort (or all patients if unresolved)",
         layer: "L3",
-        cypher: `CALL {
-  WITH allPatients
-  UNWIND allPatients AS p
-  OPTIONAL MATCH (p)-[:HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
-  WHERE ($drugCode IS NOT NULL AND m.medicationCode = $drugCode)
-     OR ($drugText IS NOT NULL
-         AND toLower(coalesce(m.display, m.medicationCode, '')) CONTAINS $drugText)
-  WITH p, count(m) AS drugHits
-  WHERE ($drugCode IS NULL AND $drugText IS NULL)
-     OR drugHits > 0
-  RETURN collect(DISTINCT p) AS drugCohort
-}`,
+        cypher: DRUG_COHORT,
       },
       {
         label: "Cohort intersection",
@@ -631,35 +659,39 @@ Neo4j Health Knowledge Graph Schema (5 layers):
 
 Layer 1 - DSP Marketplace:
   (:Participant {participantId, name, did, participantType})
-  (:DataProduct {productId, title, provider, productType})
-  (:Contract {contractId, status, signedAt})
+  (:DataProduct {productId, title, productType})
+  (:Contract {contractId, status, agreementDate, validUntil})
   (:HDABApproval {approvalId, status, ehdsArticle, purpose, legalBasis})
   (:OdrlPolicy {policyId, ehdsPermissions, ehdsProhibitions, temporalLimit})
 
 Layer 2 - HealthDCAT-AP Catalog:
-  (:HealthDataset {datasetId, title, description, publisher, recordCount, temporalCoverage})
+  (:HealthDataset {datasetId, title, description, hdcatapNumberOfRecords, dctTemporalStart, dctTemporalEnd})
   (:Distribution {distributionId, accessURL, mediaType})
   (:Catalog {catalogId, title})
 
 Layer 3 - FHIR R4 Clinical:
-  (:Patient {resourceId, patientId, name, birthDate, gender, deceased, city, country})
+  (:Patient {resourceId, name, birthDate, gender, deceased, city, state})
+    Only a few records have a country.
   (:Encounter {resourceId, name, date, class, type, status})
-  (:Condition {resourceId, code, display, name, onsetDate, clinicalStatus})
-  (:Observation {resourceId, code, display, value, unit, effectiveDate})
-  (:MedicationRequest {resourceId, medicationCode, display, status})
+  (:Condition {resourceId, code, display, name, onsetDate, status, verificationStatus})
+    status is the clinical status ('active', 'resolved'); a few records have it as clinicalStatus.
+  (:Observation {resourceId, code, display, value, unit, dateTime, status})
+    A few records have the date as effectiveDate: use coalesce(o.dateTime, o.effectiveDate).
+  (:MedicationRequest {resourceId, code, display, date, status})
+    A few records have the code as medicationCode: use coalesce(m.code, m.medicationCode).
   (:Procedure {resourceId, code, display, performedStart, status})
 
 Layer 4 - OMOP CDM Research:
   (:OMOPPerson {personId, yearOfBirth, genderConceptId})
-  (:OMOPConditionOccurrence {conditionOccurrenceId, conditionConceptId, conditionSourceValue, startDate})
+  (:OMOPConditionOccurrence {conditionOccurrenceId, conditionConceptId, conditionSourceValue, conditionStartDate})
     conditionConceptId is the OMOP standard concept id (201826 = type 2 diabetes);
     conditionSourceValue the SNOMED CT code as a string ('44054006').
-  (:OMOPMeasurement {measurementId, measurementConceptId, valueAsNumber, unit})
-  (:OMOPDrugExposure {drugExposureId, drugConceptId, drugSourceValue, startDate})
+  (:OMOPMeasurement {measurementId, measurementConceptId, valueAsNumber, unit, measurementDate})
+  (:OMOPDrugExposure {drugExposureId, drugConceptId, drugSourceValue, drugExposureStart})
     drugConceptId is the OMOP standard concept id; drugSourceValue the RxCUI as a string.
-  (:OMOPProcedureOccurrence {procedureOccurrenceId, procedureConceptId})
+  (:OMOPProcedureOccurrence {procedureOccurrenceId, procedureConceptId, procedureDate})
 
-Layer 5 - Ontology:
+Layer 5 - Ontology (the text of a code is display, name or both: use coalesce(x.display, x.name)):
   (:SnomedConcept {conceptId, display, omopConceptId, snomedGps})
   (:LoincCode {loincNumber, display})
   (:ICD10Code {code, display, edition})   edition is 'WHO' or 'CM'.
@@ -675,7 +707,7 @@ Key relationships:
   (:Patient)-[:HAS_ENCOUNTER]->(:Encounter)
   (:Patient)-[:HAS_CONDITION]->(:Condition)
   (:Patient)-[:HAS_OBSERVATION]->(:Observation)
-  (:Patient)-[:HAS_MEDICATION_REQUEST]->(:MedicationRequest)
+  (:Patient)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(:MedicationRequest)   always match both types
   (:Patient)-[:HAS_PROCEDURE]->(:Procedure)
   (:Condition)-[:CODED_BY]->(:SnomedConcept)
   (:Observation)-[:CODED_BY]->(:LoincCode)
@@ -1650,17 +1682,7 @@ export async function computeCohortDataQuality(
         WHERE ($indicationCode IS NULL AND $indicationText IS NULL) OR hits > 0
         RETURN collect(DISTINCT p) AS indicationCohort
       }
-      CALL {
-        WITH allPatients
-        UNWIND allPatients AS p
-        OPTIONAL MATCH (p)-[:HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
-        WHERE ($drugCode IS NOT NULL AND m.medicationCode = $drugCode)
-           OR ($drugText IS NOT NULL
-               AND toLower(coalesce(m.display, m.medicationCode, '')) CONTAINS $drugText)
-        WITH p, count(m) AS hits
-        WHERE ($drugCode IS NULL AND $drugText IS NULL) OR hits > 0
-        RETURN collect(DISTINCT p) AS drugCohort
-      }
+      ${DRUG_COHORT}
       WITH [p IN indicationCohort WHERE p IN drugCohort] AS cohort
       UNWIND (CASE WHEN size(cohort) = 0 THEN [null] ELSE cohort END) AS cp
 
@@ -1673,7 +1695,7 @@ export async function computeCohortDataQuality(
            count(DISTINCT CASE WHEN cs IS NOT NULL THEN cc END) AS cpCodedConds
       // Per patient first, then summed: summing cpConditions over the
       // medication rows counted each Condition once per MedicationRequest.
-      OPTIONAL MATCH (cp)-[:HAS_MEDICATION_REQUEST]->(cm:MedicationRequest)
+      OPTIONAL MATCH (cp)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(cm:MedicationRequest)
       OPTIONAL MATCH (cm)-[:CODED_BY]->(cr:RxNormConcept)
       WITH cohort, cp, cpConditions, cpCodedConds,
            count(DISTINCT cm) AS cpMeds,

@@ -155,7 +155,9 @@ on TCP. `scripts/azure/env.sh` exports it as `NEO4J_BOLT_URI`.
 ### Database endpoints (private)
 
 The hub's Flexible Server, `mvhd-pg-b53a0449.postgres.database.azure.com`,
-port 5432, TLS (ADR-041). Its databases, and the step that creates each
+port 5432, TLS (ADR-041). New deployments check its certificate
+([runbook](knowledge/runbooks/postgres-certificate-check.md)); its firewall
+admits every Azure address until ADR-131 is done. Its databases, and the step that creates each
 (`PG_DATABASES` in `env.sh`):
 
 | Database                                                             | Created by                         | Used by                       |

@@ -144,7 +144,8 @@ jobs:
           env = {"MODE": e["MODE"], "SCOPE": e["SCOPE"], "KC": e["KC_PUBLIC"],
                  "IH": "http://mvhd-identityhub:7082/api/identity",
                  "VAULT_ADDR": e["VAULT_URL"],
-                 "PGHOST": e["PG_HOST"], "PGUSER": e["PG_USER"], "PGDATABASE": "cfm", "PGSSLMODE": "require"}
+                 "PGHOST": e["PG_HOST"], "PGUSER": e["PG_USER"], "PGDATABASE": "cfm",
+                 "PGSSLMODE": "verify-full", "PGSSLROOTCERT": "system"}
           secrets = {"pg-password": e["PG_PASSWORD"], "vault-token": e["VAULT_TOKEN"],
                      "admin-secret": e["ADMIN_SECRET"]}
           refs = {"PGPASSWORD": "pg-password", "VAULT_TOKEN": "vault-token", "ADMIN_SECRET": "admin-secret"}

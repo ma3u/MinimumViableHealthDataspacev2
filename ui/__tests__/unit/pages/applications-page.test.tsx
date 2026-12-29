@@ -46,11 +46,14 @@ vi.mock("next/link", () => ({
 
 import ApplicationsPage from "@/app/applications/page";
 
+// Every answer arrives on a timer, as from a slow server. The page's heading is
+// static and shows before the list, so a test waits for what the list renders:
+// waiting for the heading passed only when the list happened to be there.
 function response(data: unknown, ok = true) {
   return Promise.resolve({
     ok,
     status: ok ? 200 : 400,
-    json: () => Promise.resolve(data),
+    json: () => new Promise((resolve) => setTimeout(() => resolve(data), 20)),
   });
 }
 
@@ -105,9 +108,9 @@ describe("/applications", () => {
     );
     render(<ApplicationsPage />);
     expect(
-      await screen.findByText("Data permit applications"),
+      await screen.findByText(/My applications \(5\)/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/My applications \(5\)/)).toBeInTheDocument();
+    expect(screen.getByText("Data permit applications")).toBeInTheDocument();
     const cards = screen.getAllByTestId("application-card");
     expect(cards).toHaveLength(5);
     const incomplete = cards[0];
@@ -220,8 +223,7 @@ describe("/applications", () => {
       return response(FIXTURE);
     });
     render(<ApplicationsPage />);
-    await screen.findByText("Data permit applications");
-    const form = screen.getByTestId("complete-form");
+    const form = await screen.findByTestId("complete-form");
     expect(form).toHaveTextContent("Complete the application by 2026-10-13");
     const user = userEvent.setup();
     await user.type(
@@ -252,8 +254,7 @@ describe("/applications", () => {
         : response(FIXTURE),
     );
     render(<ApplicationsPage />);
-    await screen.findByText("Data permit applications");
-    const form = screen.getByTestId("complete-form");
+    const form = await screen.findByTestId("complete-form");
     await userEvent.click(
       within(form).getByRole("button", { name: "Send the missing items" }),
     );
@@ -275,8 +276,7 @@ describe("/applications", () => {
       return response({ ...FIXTURE, applications: [DECIDED] });
     });
     render(<ApplicationsPage />);
-    await screen.findByText("Data permit applications");
-    const form = screen.getByTestId("results-form");
+    const form = await screen.findByTestId("results-form");
     expect(form).toHaveTextContent("due by 2029-03-10");
     const user = userEvent.setup();
     await user.selectOptions(within(form).getByLabelText("Kind"), "IT_PRODUCT");

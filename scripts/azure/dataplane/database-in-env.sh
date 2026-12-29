@@ -24,7 +24,8 @@
 # references, so neither value is on a command line or in a log.
 set -euo pipefail
 MODE="${MODE:-plan}"
-export PGSSLMODE=require PGDATABASE=postgres
+# The image's CA bundle checks the server's certificate and name (#442).
+export PGSSLMODE=verify-full PGSSLROOTCERT=system PGDATABASE=postgres
 
 fail() {
   echo "FAIL $*"
