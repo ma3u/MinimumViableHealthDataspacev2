@@ -64,6 +64,24 @@ export function patientPseudonym(recordKey: string): string {
   return `Patient ${tag}`;
 }
 
+const RECORD_TAG = /^r-[0-9a-f]{16}$/;
+
+/**
+ * A stable label for one record of a patient. The hub's seeds put the
+ * patient's id into the record's (cond-p1-38341003), so a record id is as
+ * telling as the patient's. A holder that pseudonymised already (ADR-128)
+ * used the same key, so its pseudonym stays. The proxy's twin is
+ * services/neo4j-proxy/src/pseudonymise.ts.
+ */
+export function recordPseudonym(recordId: string): string {
+  if (RECORD_TAG.test(recordId)) return recordId;
+  const tag = createHmac("sha256", pseudonymKey())
+    .update(`record-id:${recordId}`)
+    .digest("hex")
+    .slice(0, 16);
+  return `r-${tag}`;
+}
+
 /** `1965-04-12` → `1965`; anything else → null. */
 export function birthYear(birthDate: unknown): string | null {
   const text =

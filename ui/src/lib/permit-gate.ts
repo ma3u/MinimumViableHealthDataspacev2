@@ -22,12 +22,15 @@
  * refusal on /compliance really stops step 5 of the journey. Until issue #206
  * that page was read-only and the transfer route never looked at a permit.
  *
- * Dataset matching: the graph keys datasets as "dataset:synthea-fhir-r4-mvd";
- * most EDC agreements carry asset ids like "fhir-cohort-bundle", and nothing
- * links the two. A caller that names the dataset (datasetId), or an asset that
- * has a dataset's id (ADR-128), gets a strict check. A caller with any other
- * asset id gets a best-effort match and, failing that, any valid permit of the
- * consumer; the result says which happened.
+ * Which dataset (ADR-130): a permit covers a dataset, a connector agreement
+ * names an asset, such as "fhir-cohort-bundle". The graph links the two: a
+ * dataset's Distribution lists the assets that release it (`assetIds`,
+ * neo4j/register-dataspace-assets.cypher). An asset is held to a permit for
+ * its own dataset, whatever dataset the caller names; an asset that has a
+ * dataset's id is that dataset (ADR-128); an asset no dataset lists is
+ * refused. Only the catalogue assets, which release metadata and no dataset,
+ * pass under any valid permit. A caller with no asset at all, a query, is
+ * held to the dataset it names, or to any valid permit when it names none.
  */
 import { runQuery } from "@/lib/neo4j";
 import { retentionCypher } from "@/lib/retention";
@@ -100,13 +103,51 @@ function norm(s: string | null | undefined): string {
   return (s ?? "").trim().toLowerCase();
 }
 
-function assetMatches(assetId: string, row: PermitRow): boolean {
-  const a = norm(assetId);
-  if (!a) return false;
-  return [row.datasetId, row.datasetTitle]
-    .map(norm)
-    .filter(Boolean)
-    .some((k) => k === a || k.includes(a) || a.includes(k));
+/** Assets that release the catalogue's metadata, which belongs to no dataset. */
+const CATALOGUE_ASSETS = [
+  "healthdcatap-catalog",
+  "federated-healthdcatap-catalog",
+];
+
+/** The datasets an asset releases, as the graph's Distributions list it. */
+async function datasetsOfAsset(assetId: string): Promise<string[]> {
+  const rows = await runQuery<{ datasetId: string }>(
+    `MATCH (ds:HealthDataset)-[:HAS_DISTRIBUTION]->(dist:Distribution)
+     WHERE $assetId IN dist.assetIds
+     RETURN DISTINCT ds.datasetId AS datasetId`,
+    { assetId },
+  );
+  return rows.map((r) => r.datasetId);
+}
+
+/**
+ * The dataset a permit has to cover: null when any valid one will do, or why
+ * none can.
+ */
+async function datasetToCover(input: {
+  datasetId?: string | null;
+  assetId?: string | null;
+}): Promise<{ datasetId: string | null } | { refusal: string }> {
+  const { assetId } = input;
+  if (assetId === undefined || assetId === null) {
+    return { datasetId: input.datasetId ?? null };
+  }
+  if (assetId.startsWith("dataset:")) return { datasetId: assetId };
+  if (CATALOGUE_ASSETS.includes(assetId)) return { datasetId: null };
+  if (!assetId) {
+    return {
+      refusal: "The transfer names no asset, so no data permit can cover it.",
+    };
+  }
+  const datasets = await datasetsOfAsset(assetId);
+  if (datasets.length === 1) return { datasetId: datasets[0] };
+  return {
+    refusal: datasets.length
+      ? `The asset ${assetId} is linked to several datasets (${datasets.join(
+          ", ",
+        )}), so it is not clear which data permit covers it.`
+      : `The asset ${assetId} is not linked to a dataset in the catalogue, so no data permit can cover it.`,
+  };
 }
 
 export async function checkPermit(input: {
@@ -187,10 +228,11 @@ export async function checkPermit(input: {
     };
   }
 
-  // An asset with a dataset's id is that dataset, whatever else the caller says.
-  const datasetId = input.assetId?.startsWith("dataset:")
-    ? input.assetId
-    : input.datasetId;
+  const cover = await datasetToCover(input);
+  if ("refusal" in cover) {
+    return { ...base, allowed: false, reason: cover.refusal };
+  }
+  const { datasetId } = cover;
   const wanted = norm(datasetId);
   if (wanted) {
     const hit = valid.find((r) => norm(r.datasetId) === wanted);
@@ -205,7 +247,7 @@ export async function checkPermit(input: {
           ...base,
           allowed: false,
           permitId: revokedHere.permitId,
-          datasetId: datasetId ?? null,
+          datasetId,
           reason: `Data permit ${
             revokedHere.permitId
           } for ${datasetId} was revoked on ${(
@@ -220,7 +262,7 @@ export async function checkPermit(input: {
       return {
         ...base,
         allowed: false,
-        datasetId: datasetId ?? null,
+        datasetId,
         reason: `${input.consumerDid} holds ${
           valid.length === 1 ? "a data permit" : "data permits"
         } for ${valid
@@ -242,27 +284,20 @@ export async function checkPermit(input: {
     };
   }
 
-  const byAsset = input.assetId
-    ? valid.find((r) => assetMatches(input.assetId as string, r))
-    : undefined;
-  const chosen = byAsset ?? valid[0];
+  const chosen = valid[0];
   return {
     ...base,
     allowed: true,
     permitId: chosen.permitId,
     datasetId: chosen.datasetId,
-    datasetMatched: Boolean(byAsset),
+    datasetMatched: false,
     validUntil: chosen.validUntil,
     purpose: chosen.purpose,
     issuedAt: chosen.issuedAt ?? null,
     namedPersons: chosen.namedPersons ?? null,
-    reason: byAsset
-      ? `Covered by data permit ${chosen.permitId} for ${chosen.datasetId}.`
-      : `Covered by data permit ${chosen.permitId}; the asset ${
-          input.assetId ?? "(none)"
-        } is not mapped to a dataset in the graph, so the permit's dataset ${
-          chosen.datasetId ?? "(none)"
-        } was not checked against it.`,
+    reason: input.assetId
+      ? `Covered by data permit ${chosen.permitId}; the asset ${input.assetId} releases the catalogue's metadata, not a dataset.`
+      : `Covered by data permit ${chosen.permitId}; no dataset was named to check it against.`,
   };
 }
 
