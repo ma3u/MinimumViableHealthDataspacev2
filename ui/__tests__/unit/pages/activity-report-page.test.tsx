@@ -43,14 +43,23 @@ describe("ActivityReportPage", () => {
   });
 
   it("renders the eleven items from the fixture with their figures", async () => {
+    // The report arrives on a timer, as from a slow server. The heading is
+    // static and shows before it, so the test waits for an item: waiting for
+    // the heading passed only when the report happened to be there already.
     mockFetchApi.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve(FIXTURE),
+      json: () =>
+        new Promise((resolve) => setTimeout(() => resolve(FIXTURE), 20)),
     });
     render(<ActivityReportPage />);
 
+    expect(screen.getByText("Generating the report…")).toBeInTheDocument();
+    expect(await screen.findByTestId("report-item-a")).toBeInTheDocument();
     expect(
-      await screen.findByText("Activity report of the health data access body"),
+      screen.queryByText("Generating the report…"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Activity report of the health data access body"),
     ).toBeInTheDocument();
     for (const k of "abcdefghijk") {
       expect(screen.getByTestId(`report-item-${k}`)).toBeInTheDocument();
