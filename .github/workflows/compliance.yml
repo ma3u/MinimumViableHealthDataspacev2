@@ -751,11 +751,15 @@ jobs:
       - name: Load them
         run: for f in edc-images/*.tar.gz; do gunzip -c "$f" | docker load; done
 
+      # The npm cache also holds bru, which run-api-tests.sh installs from
+      # bruno/package-lock.json.
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: ui/package-lock.json
+          cache-dependency-path: |
+            ui/package-lock.json
+            bruno/package-lock.json
 
       - name: Login to GHCR
         uses: docker/login-action@v4
@@ -1047,8 +1051,12 @@ jobs:
       #
       # Deliberately last: the report artifact uploads first, so a red build
       # still leaves the evidence behind.
+      #
+      # --require: the API collection runs whenever this job does, so a run
+      # with no report from it measured nothing and fails, as Demo Smoke's
+      # does since 2026-12-29.
       - name: Compliance baseline (blocking)
         run: |
           set -euo pipefail
           python3 scripts/check-compliance-baseline.py --results test-results \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+            --require bruno-api-results | tee -a "$GITHUB_STEP_SUMMARY"

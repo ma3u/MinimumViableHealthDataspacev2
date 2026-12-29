@@ -27,20 +27,24 @@
 #   BRUNO_DSP_LIVE=1    run the live DSP checks of "03 Data User" 15 to 22
 #                       (catalogue, negotiation, transfer, data) on this stack too;
 #                       Azure-Dev has them on by its environment (#876)
-#   BRUNO_BIN           bru binary (default: npx --yes @usebruno/cli)
+#   BRUNO_BIN           another bru command, which may be several words
+#                       (default: bru from bruno/package-lock.json, installed
+#                       into bruno/node_modules on first use)
 #   BRUNO_BASE_URL      another deployment's UI for Azure-Dev, such as a
 #   BRUNO_KEYCLOAK_URL  rebuild in a second resource group, and its Keycloak
 #                       (docs/azure-deployment-guide.md, section 4)
 #
+# The summary counts each request as passed, failed or skipped and lists the
+# failed and the skipped ones (scripts/summarise-bruno-report.py).
 # Exit status is bru's: non-zero when any request fails an assertion or a test.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COLLECTION="$ROOT/bruno/MVHDv2"
+BRU_DIR="$ROOT/bruno"
 ENV_NAME="${1:-Local}"
 shift || true
 REPORT_DIR="${BRUNO_REPORT_DIR:-$ROOT/test-results/bruno}"
-BRUNO_BIN="${BRUNO_BIN:-npx --yes @usebruno/cli}"
 UI_CONTAINER="${BRUNO_UI_CONTAINER:-health-dataspace-ui}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$REPORT_DIR"
@@ -132,6 +136,25 @@ else
 fi
 echo "[bruno] environment $ENV_NAME, ${#PATHS[@]} path(s)"
 
+# bru and its whole dependency tree come from bruno/package-lock.json. This
+# was `npx --yes @usebruno/cli`, whatever was newest, transitive dependencies
+# included: on 2026-12-28 an AWS SDK release asked for @smithy/core@^3.44.0
+# three minutes before that version was published, npx failed with ETARGET,
+# and Demo Smoke ran no request and went green (run 52325964684).
+if [ -n "${BRUNO_BIN:-}" ]; then
+  read -r -a BRU_CMD <<< "$BRUNO_BIN"
+  echo "[bruno] bru from BRUNO_BIN: $BRUNO_BIN"
+else
+  want="$(node -p 'require(process.argv[1]).dependencies["@usebruno/cli"]' "$BRU_DIR/package.json")"
+  have="$(node -p 'require(process.argv[1]).version' "$BRU_DIR/node_modules/@usebruno/cli/package.json" 2>/dev/null || true)"
+  if [ "$have" != "$want" ] || [ ! -x "$BRU_DIR/node_modules/.bin/bru" ]; then
+    echo "[bruno] installing bru $want from bruno/package-lock.json"
+    npm ci --prefix "$BRU_DIR" --no-audit --no-fund --loglevel=error
+  fi
+  BRU_CMD=("$BRU_DIR/node_modules/.bin/bru")
+  echo "[bruno] bru $want (bruno/package-lock.json)"
+fi
+
 # Only the summary JSON goes directly in $REPORT_DIR. Everything else lives in
 # raw/, because consumers glob "$REPORT_DIR"/*.json and read .summary: the
 # compliance report step did `jq .summary.passed` on the newest match and hit
@@ -150,7 +173,7 @@ set +e
   # With the jar on, the acaAffinity cookie the Azure ingress sets since sticky
   # sessions (#745) replaced that header from the second request on, so every
   # forged session was dropped and Azure-Dev answered 401 (#839).
-  cd "$COLLECTION" && $BRUNO_BIN run "${PATHS[@]}" -r --env "$ENV_NAME" \
+  cd "$COLLECTION" && "${BRU_CMD[@]}" run "${PATHS[@]}" -r --env "$ENV_NAME" \
     --disable-cookies \
     ${ENV_VARS[@]+"${ENV_VARS[@]}"} \
     --reporter-json "$JSON_REPORT" --reporter-html "$HTML_REPORT" \
@@ -160,42 +183,9 @@ BRU_EXIT=$?
 set -e
 
 # Summarise into the shape scripts/check-compliance-baseline.py reads:
-# {"summary": {"passed", "failed", "skipped"}}. A request is skipped when its
-# only tests are named "SKIPPED: ..." (the collection's loud-skip convention).
-python3 - "$JSON_REPORT" "$REPORT_DIR/bruno-api-$ENV_NAME-$STAMP.json" "$ENV_NAME" <<'PY'
-import json, sys, datetime
-raw, out, env = sys.argv[1:4]
-try:
-    data = json.load(open(raw))
-except Exception as exc:
-    print(f"[bruno] no JSON report to summarise ({exc})"); sys.exit(0)
-passed = failed = skipped = 0
-rows = []
-for it in data:
-    for r in it.get("results", []):
-        name = r.get("test", {}).get("filename") or r.get("request", {}).get("url", "?")
-        asserts = r.get("assertionResults", []) or []
-        tests = r.get("testResults", []) or []
-        status = (r.get("response") or {}).get("status")
-        errs = [a for a in asserts if a.get("status") != "pass"] + [t for t in tests if t.get("status") != "pass"]
-        if r.get("error"):
-            errs.append({"error": str(r["error"])[:200]})
-        if errs:
-            failed += 1; verdict = "failed"
-        elif tests and all((t.get("description") or "").startswith("SKIPPED") for t in tests) and not asserts:
-            skipped += 1; verdict = "skipped"
-        else:
-            passed += 1; verdict = "passed"
-        rows.append({"request": name, "status": status, "verdict": verdict,
-                     "errors": [ (e.get("error") or e.get("lhsExpr","") + " " + e.get("rhsExpr","")) for e in errs ][:3]})
-summary = {"passed": passed, "failed": failed, "skipped": skipped, "total": passed + failed + skipped}
-json.dump({"suite": "bruno-api", "environment": env, "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
-           "summary": summary, "requests": rows}, open(out, "w"), indent=2)
-print(f"[bruno] {env}: {passed} passed, {failed} failed, {skipped} skipped / {summary['total']} requests")
-for row in rows:
-    if row["verdict"] == "failed":
-        print(f"   FAIL [{row['status']}] {row['request']}")
-        for e in row["errors"]: print(f"        {e}")
-print(f"[bruno] report: {out}")
-PY
+# {"summary": {"passed", "failed", "skipped"}}. A request that reported a
+# "SKIPPED: ..." test and failed nothing counts as skipped, not passed; the
+# script says why, and lists every failed and every skipped request.
+python3 "$ROOT/scripts/summarise-bruno-report.py" \
+  "$JSON_REPORT" "$REPORT_DIR/bruno-api-$ENV_NAME-$STAMP.json" "$ENV_NAME"
 exit "$BRU_EXIT"

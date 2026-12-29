@@ -3,6 +3,39 @@
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
 
+## 2026-12-29: the API collection counted its loud skips as passes
+
+A request whose subject cannot exist on a stack skips loudly, with a test named
+`SKIPPED: <reason>` (ADR-031 point 4). `scripts/run-api-tests.sh` counted such a
+request as skipped only when every test it reported started with SKIPPED and it
+had no assert (#350). But every request also reports the collection's own test,
+`response is not a server error`, there since 2026-04-19, so the rule never
+matched: every summary read 0 skipped, and the 39 requests with a SKIPPED branch
+counted as passed whenever they skipped. Two more things stood in its way: 16 of
+them assert the status before they skip, and some run a check beside the skip
+that passes over an empty list (`03 Data User/30`).
+
+A request now counts as skipped when nothing failed and it reported a SKIPPED
+test (`scripts/summarise-bruno-report.py`), and the summary lists each skipped
+request with its reason. The CI floor went from 260 to 251 passed (14 skips):
+nothing regressed, the counting changed. On Azure the collection had also grown
+from 217 to 232 requests; counted the new way, its floor is 224, a day with
+SPE-1 cold (ADR-072) and no failure.
+
+## 2026-12-28: npx installed a bru whose dependency did not exist yet
+
+Demo Smoke ran `npx --yes @usebruno/cli`, which takes the newest version of
+everything below it. At 15:28 UTC an AWS SDK package in that tree asked for
+`@smithy/core@^3.44.0`, which npm published at 15:31. npx failed with ETARGET, no
+request ran, and the job went green: the suite step is `continue-on-error`, and
+the baseline gate printed "no report produced" for every suite and then "no
+regression" (run 52325964684).
+
+Pinning `@usebruno/cli` alone would not have helped, since its own dependencies
+float. bru now comes from `bruno/package-lock.json` with its whole tree, and the
+gate takes `--require <suite>`: Demo Smoke and the compliance workflow name the
+API collection, so a run that produced no report fails.
+
 ## 2026-12-28: `sslmode=verify-full` is spelled differently by every driver
 
 `sslmode=require` accepts any certificate. `verify-full` checks it, but the
