@@ -1,5 +1,26 @@
 # TEHDAS2: what the hub implements
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Bonus programme](bonus-programme-data-flow.md) · Next: [Data planes](../ehds-data-planes.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [In short](#in-short)
+- [What the final conference adds](#what-the-final-conference-adds)
+  - [What the presenters stressed, and where the hub stands](#what-the-presenters-stressed-and-where-the-hub-stands)
+  - [What the audience said](#what-the-audience-said)
+  - [What follows for the hub](#what-follows-for-the-hub)
+- [The final documents](#the-final-documents)
+- [The wave-3 guidelines](#the-wave-3-guidelines)
+- [Where the hub deviates on purpose](#where-the-hub-deviates-on-purpose)
+- [Check it yourself](#check-it-yourself)
+
+</details>
+
+<!-- docs-index:end -->
+
 TEHDAS2, the Joint Action that prepares the EHDS, has written 21 guidelines and
 technical specifications for health data access bodies, data holders and data
 users: 14 final ([results by user group](https://tehdas.eu/results-by-user-group/))

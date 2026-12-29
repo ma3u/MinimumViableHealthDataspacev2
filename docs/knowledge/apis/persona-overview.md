@@ -9,6 +9,24 @@ verified: { by: human:ma3u, at: 2026-09-24T14:00:00Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [Proxy endpoints](neo4j-proxy-endpoints.md) · Next: [HDAB tasks](hdab-tasks.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Route](#route)
+- [What each view is built from](#what-each-view-is-built-from)
+- [The view model](#the-view-model)
+- [Derivation rules (`derive.ts`)](#derivation-rules-derivets)
+- [Page](#page)
+- [Static export, seed, tests](#static-export-seed-tests)
+
+</details>
+
+<!-- docs-index:end -->
+
 One route, four builders, one page. Issue #271 from discussion #265; the
 decision that derived state lives in the API and is never persisted is
 [ADR-040](../../ADRs/ADR-040-derived-compliance-state-in-the-api.md).

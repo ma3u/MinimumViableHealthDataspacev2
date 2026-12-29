@@ -7,6 +7,22 @@ tags: [runbook, azure, tls, post-quantum, ml-kem, dns, issue-1465, adr-115]
 timestamp: 2026-12-22T00:00:00Z
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../../README.md) · Previous: [Database certificate check](postgres-certificate-check.md) · Next: [Query audit chain](query-audit-chain.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [First deploy](#first-deploy)
+- [Going back](#going-back)
+- [When something is wrong](#when-something-is-wrong)
+- [Changing it](#changing-it)
+
+</details>
+
+<!-- docs-index:end -->
+
 Why it exists: [ADR-115](../../ADRs/ADR-115-the-public-names-end-at-our-own-tls-proxy.md).
 How it works: [handbook](../../developer/post-quantum-cryptography.md#the-tls-proxy).
 

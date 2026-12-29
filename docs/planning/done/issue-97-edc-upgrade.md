@@ -6,6 +6,12 @@ updated: 2026-11-08
 adr: ../../ADRs/ADR-005-jad-cfm-source-builds.md
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-08 · [All documents](../../README.md) · Previous: [HealthDCAT-AP validation](issue-26-healthdcat-ap-validation.md) · Next: [EDC 0.16 to 0.18](issue-97-phase-b-analysis.md)
+
+<!-- docs-index:end -->
+
 Three tiers: (1) Eclipse EDC — Connector + IdentityHub two minors behind
 (v0.16.0 per ADR-020; upstream v0.18.0, 2026-06-30); (2) Metaform sources our
 `jad-*`/`cfm-*` images are built from (`jad`, `cfm-edc`, `cfm-fulcrum`) — rebuild

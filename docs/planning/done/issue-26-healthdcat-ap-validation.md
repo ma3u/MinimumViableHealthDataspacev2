@@ -1,5 +1,28 @@
 # HealthDCAT-AP metadata validation (SHACL) + source-level data quality (DQV)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-24 · [All documents](../../README.md) · Previous: [Questions in plain language](issue-19-nlq-researcher.md) · Next: [EDC 0.18](issue-97-edc-upgrade.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Decision: SHACL primary, ShEx optional spike](#decision-shacl-primary-shex-optional-spike)
+- [Current state (verified in repo, 2026-07-17)](#current-state-verified-in-repo-2026-07-17)
+- [Existing building blocks (inventory 2026-07-17)](#existing-building-blocks-inventory-2026-07-17)
+- [Phases](#phases)
+  - [Phase 0 — Serialization hygiene (prerequisite, ~1 PR)](#phase-0--serialization-hygiene-prerequisite-1-pr)
+  - [Phase 1 — SHACL validation of our own catalog (source-level, pre-sharing)](#phase-1--shacl-validation-of-our-own-catalog-source-level-pre-sharing)
+  - [Phase 2 — Ingest-side validation in the federated pipeline](#phase-2--ingest-side-validation-in-the-federated-pipeline)
+  - [Phase 3 — DQV quality measures in the catalog (the Kanzo-style ask)](#phase-3--dqv-quality-measures-in-the-catalog-the-kanzo-style-ask)
+  - [Phase 4 — ShEx spike (time-boxed, 1 day)](#phase-4--shex-spike-time-boxed-1-day)
+- [Out of scope for #26 (from the issue's broader notes)](#out-of-scope-for-26-from-the-issues-broader-notes)
+- [Deliverables checklist](#deliverables-checklist)
+
+</details>
+
+<!-- docs-index:end -->
+
 - **Issue:** [#26 — RDF Validate HealthDCAT-AP with SHACL and validate the structure ShEx](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/26)
 - **Status:** planned (future) · **Depends on:** ADR-003 (HealthDCAT-AP alignment), ADR-020 (federated discovery)
 - **Motivation (from the issue):** quality measures must run **at the data source, before sharing**, so

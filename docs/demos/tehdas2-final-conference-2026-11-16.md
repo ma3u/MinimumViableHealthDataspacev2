@@ -1,5 +1,24 @@
 # Demo: TEHDAS2 final conference, 16 November 2026
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-14 · [All documents](../README.md) · Previous: [Secondary use, step by step](hdab-spain-secondary-use-journey.md) · Next: [Trust centre](../planning/done/issue-1-trust-center.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The point to make](#the-point-to-make)
+- [The journey, along the conference's four sessions](#the-journey-along-the-conferences-four-sessions)
+  - [Timings](#timings)
+  - [What each step shows, from the rehearsal of 14 November](#what-each-step-shows-from-the-rehearsal-of-14-november)
+- [Say it plainly where the hub stops](#say-it-plainly-where-the-hub-stops)
+- [Before the day](#before-the-day)
+- [Questions to expect](#questions-to-expect)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Event:** [TEHDAS2 final conference](https://tehdas.eu/event/tehdas2-final-conference/),
 Monday 16 November 2026, 13:00 to 17:10 CET (reception to 18:00), Spark
 meetings, Rue Ravenstein 60, Brussels, and online.

@@ -9,6 +9,12 @@ verified: { by: UNKNOWN, at: UNKNOWN }
 status: draft
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Participant directory](participant-directory.md) · Next: [Bonus programme consent](bonus-programme-consent.md)
+
+<!-- docs-index:end -->
+
 Regulation (EU) 2025/327, Art. 71: secondary use under a permit is the
 default; a person may opt out at any time, without a reason, and reverse it.
 Decision: [ADR-062](../../ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md).

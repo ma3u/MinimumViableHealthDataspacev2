@@ -1,12 +1,27 @@
 # EEHRxF epics from the xShare procurement guidance (2026-11)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [openEHR as a source](issue-1386-openehr-source.md) · Next: [Onboarding through CFM](issue-973-cfm-0-0-7-spike.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What the guidance asks, in one paragraph](#what-the-guidance-asks-in-one-paragraph)
+- [Epics](#epics)
+- [Guide versions to track (checked 2026-11-17)](#guide-versions-to-track-checked-2026-11-17)
+
+</details>
+
+<!-- docs-index:end -->
+
 - **Discussion:** [#1143](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1143), should the roadmap get EHRxF epics, and which ones
 - **Source:** xShare D7.4, [Guidance for Using EHRxF in Procurements in the Digital Health Ecosystem](https://xshare-project.eu/wp-content/uploads/2026/11/Guidance-for-Using-EHRxF-in-Procurements-in-the-Digital-Health-Ecosystem.pdf) (dated October 2026, published November 2026)
 - **Status:** E1 (#1144) in progress since 2026-11-17; E7 is #1145; E2 to E6 wait on the discussion
 
 ## What the guidance asks, in one paragraph
 
-For each EHDS priority category (Art. 14(1)), a system should export and import structured FHIR data per the HL7 Europe guides, publish a `CapabilityStatement`, offer a FHIR REST API (ideally the EURIDICE EU Health Data API) with Bulk `$export` and SMART or IUA authorisation, and show test evidence. Test evidence comes in three kinds: against the guides, with Gazelle or a national tool, and formal conformity (Art. 39 to 41); only the last is conformity (§3.4.7, p. 76). The hub's `/eehrxf` page today counts nodes and validates nothing.
+For each EHDS priority category (Art. 14(1)), a system should export and import structured FHIR data per the HL7 Europe guides, publish a `CapabilityStatement`, offer a FHIR REST API (ideally the EURIDICE EU Health Data API) with Bulk `$export` and SMART or IUA authorisation, and show test evidence. Test evidence comes in three kinds: against the guides, with Gazelle or a national tool, and formal conformity (Art. 39 to 41); only the last is conformity (§3.4.7, p. 76). When this was written the hub's `/eehrxf` page counted nodes and validated nothing; since #1144 it shows validation results from `scripts/eehrxf`.
 
 ## Epics
 

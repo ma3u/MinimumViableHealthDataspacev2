@@ -1,5 +1,23 @@
 # Showing the operating model, not only the journey
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-15 · [All documents](../../README.md) · Previous: [BSI C5 for production](issue-4-bsi-c5-production.md) · Next: [Longevity communities](longevity-community-data-sharing.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Why](#why)
+- [Phase A: make the operator visible](#phase-a-make-the-operator-visible)
+- [Phase B: the clocks](#phase-b-the-clocks)
+- [Phase C: incident and support surface](#phase-c-incident-and-support-surface)
+- [Phase D: fees](#phase-d-fees)
+- [Not in scope](#not-in-scope)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Status:** future. Opened 2026-09-15, out of the Spanish HDAB demo (issue #27).
 **Paper:** [`docs/ehds-operating-company.md`](../../ehds-operating-company.md)
 **Diagram:** [`docs/diagrams/ehds-operating-model.svg`](../../diagrams/ehds-operating-model.svg)

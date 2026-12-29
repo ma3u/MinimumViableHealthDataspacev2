@@ -1,5 +1,35 @@
 # EUDI Wallet Hackathon 2026 — Guiding Plan (Patient Identity for the EHDS Dataspace)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-06-04 · [All documents](../README.md) · Previous: [EUDI wallet flows](eudi-wallet-flows-2026.md) · Next: [Roadmap, phases 1 to 10](roadmap-phases-01-10.md)
+
+<details>
+<summary>Contents</summary>
+
+- [1. Which challenge to apply for](#1-which-challenge-to-apply-for)
+- [2. The demo scenario (what the judges see)](#2-the-demo-scenario-what-the-judges-see)
+- [3. Architecture — the hybrid (issue #22, Option B)](#3-architecture--the-hybrid-issue-22-option-b)
+- [4. Repositories — use vs. fork](#4-repositories--use-vs-fork)
+- [5. Keycloak integration (the bridge)](#5-keycloak-integration-the-bridge)
+- [6. Connecting to DCP (no change to DCP itself)](#6-connecting-to-dcp-no-change-to-dcp-itself)
+- [7. iPhone build (you have an Apple Developer account)](#7-iphone-build-you-have-an-apple-developer-account)
+- [8. Two-day execution plan](#8-two-day-execution-plan)
+  - [Pre-hackathon (today, 3 June)](#pre-hackathon-today-3-june)
+  - [Day 1 (4 June) — issuance into the iPhone wallet](#day-1-4-june--issuance-into-the-iphone-wallet)
+  - [Day 2 (5 June) — presentation → portal → dataspace](#day-2-5-june--presentation--portal--dataspace)
+  - [Scope discipline](#scope-discipline)
+- [9. Risks & fallbacks](#9-risks--fallbacks)
+- [9b. Build status & running the wallet (iPhone Simulator / Xcode)](#9b-build-status--running-the-wallet-iphone-simulator--xcode)
+  - [Run in the iPhone Simulator via Xcode (manual steps)](#run-in-the-iphone-simulator-via-xcode-manual-steps)
+  - [CLI equivalent (headless build + launch)](#cli-equivalent-headless-build--launch)
+  - [Progress](#progress)
+- [10. References](#10-references)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Goal:** in a 48-hour hackathon, give the MVHD EHDS demo a real **patient identity**
 held in an **iPhone EUDI Wallet**, issued and verified via OpenID4VCI/OpenID4VP, bridged
 through **Keycloak**, and connected to the existing **DCP**-governed dataspace.

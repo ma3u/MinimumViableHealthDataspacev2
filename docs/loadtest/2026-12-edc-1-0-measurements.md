@@ -1,5 +1,37 @@
 # EDC 1.0.0 under load on Azure: every run and measurement
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [EDC 1.0 under load](../developer/edc-1-0-under-load.md) · Next: [EDC sizing](../developer/edc-sizing-under-load.md)
+
+<details>
+<summary>Contents</summary>
+
+- [What ran](#what-ran)
+- [The runs](#the-runs)
+  - [`stress`, step by step](#stress-step-by-step)
+  - [`contracts-stress`, step by step](#contracts-stress-step-by-step)
+- [Against October and November](#against-october-and-november)
+- [Bottlenecks, in the order they bind](#bottlenecks-in-the-order-they-bind)
+  - [1. Contract negotiation: a ceiling of 0.71 agreements per second](#1-contract-negotiation-a-ceiling-of-071-agreements-per-second)
+  - [2. Neo4j at 2 vCPU](#2-neo4j-at-2-vcpu)
+  - [Not bottlenecks](#not-bottlenecks)
+- [Scalability: two changes, each put back](#scalability-two-changes-each-put-back)
+- [ADR-120 on the live hub](#adr-120-on-the-live-hub)
+  - [The catalogue query, fixed](#the-catalogue-query-fixed)
+  - [The UI on whole cores](#the-ui-on-whole-cores)
+  - [The task list without its store](#the-task-list-without-its-store)
+  - [The spike, again](#the-spike-again)
+  - [The spike with sticky sessions off](#the-spike-with-sticky-sessions-off)
+  - [The stress run, again](#the-stress-run-again)
+- [What follows](#what-follows)
+- [Grafana](#grafana)
+- [Reproduce](#reproduce)
+
+</details>
+
+<!-- docs-index:end -->
+
 The full record behind the one-page summary, [EDC 1.0.0 under load](../developer/edc-1-0-under-load.md).
 
 On 2026-12-21 the hub on Azure moved from EDC 1.0.0-RC9 to the final 1.0.0

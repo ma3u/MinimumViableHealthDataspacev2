@@ -1,5 +1,21 @@
 # The dashboards
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [The live demo off hours](../knowledge/runbooks/live-demo-off-hours.md) · Next: [Logging and its cost](../knowledge/runbooks/cost-efficient-logging.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [EDC contracts and transfers](#edc-contracts-and-transfers)
+- [EHDS audit trail](#ehds-audit-trail)
+- [Load and stress test](#load-and-stress-test)
+- [Keeping the screenshots current](#keeping-the-screenshots-current)
+
+</details>
+
+<!-- docs-index:end -->
+
 Three [Grafana](https://grafana.com/docs/grafana/latest/) dashboards show what the live hub does: the contracts and
 transfers the connectors negotiate, the regulatory audit trail and its
 integrity, and the platform under a load test. They run on the hub's own

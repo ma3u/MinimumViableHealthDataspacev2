@@ -11,6 +11,41 @@ adr: ../ADRs/ADR-028-patient-qr-login-eudi-wallet.md
 
 # Actor journeys: registration · identification · data exchange
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../README.md) · Previous: [Persona journeys](../persona-journeys.md) · Next: [A researcher finds data elsewhere](data-user-federated-discovery.md)
+
+<details>
+<summary>Contents</summary>
+
+- [0. The one correction that shapes every secondary-use journey](#0-the-one-correction-that-shapes-every-secondary-use-journey)
+- [1. Actor overview](#1-actor-overview)
+  - [Primary use: Chapter II / III](#primary-use-chapter-ii--iii)
+  - [Secondary use: Chapter IV](#secondary-use-chapter-iv)
+- [2. Three flow archetypes](#2-three-flow-archetypes)
+- [3. Primary use](#3-primary-use)
+  - [P1: Citizen / patient](#p1-citizen--patient)
+  - [P2: Home doctor / GP](#p2-home-doctor--gp)
+  - [P3: Statutory insurer / ePA custodian](#p3-statutory-insurer--epa-custodian)
+- [4. Secondary use](#4-secondary-use)
+  - [S1: Hospital / data holder](#s1-hospital--data-holder)
+  - [S2: Scientist / researcher](#s2-scientist--researcher)
+  - [S3: Patient community / non-profit](#s3-patient-community--non-profit)
+  - [S4 (HDAB · S5) Trust Centre](#s4-hdab--s5-trust-centre)
+- [5. Cross-cutting: how a revocation actually stops access](#5-cross-cutting-how-a-revocation-actually-stops-access)
+- [6. Gap summary → what #72 has to build](#6-gap-summary--what-72-has-to-build)
+- [7. Finding: real organisations in the Trust Centre seed](#7-finding-real-organisations-in-the-trust-centre-seed)
+- [8. Getting data into the ePA: the current build focus](#8-getting-data-into-the-epa-the-current-build-focus)
+  - [What the ePA accepts](#what-the-epa-accepts)
+  - [The only programmatic write path, and why we cannot take it](#the-only-programmatic-write-path-and-why-we-cannot-take-it)
+  - [The path to build](#the-path-to-build)
+  - [What this does not change](#what-this-does-not-change)
+- [Related](#related)
+
+</details>
+
+<!-- docs-index:end -->
+
 The platform has five personas today ([`../persona-journeys.md`](../persona-journeys.md)),
 all of them **organisational** except the patient. Implementing the hackathon demo from
 [#72](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/72) (the EUDI Wallet as the citizen's channel into the European Health Data Space) needs the _human_ side of both

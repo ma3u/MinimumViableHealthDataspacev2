@@ -7,6 +7,27 @@ issue: https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/847
 adr: ../../ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../../README.md) · Previous: [HDAB tasks](issue-206-hdab-tasks.md) · Next: [Browser tests fail visibly](issue-951-e2e-visible.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Measured 2026-11-03](#measured-2026-11-03)
+- [Four findings that shape the plan](#four-findings-that-shape-the-plan)
+- [What already runs on the developer side](#what-already-runs-on-the-developer-side)
+- [Changes, ordered by saving divided by risk](#changes-ordered-by-saving-divided-by-risk)
+- [The nightly gate](#the-nightly-gate)
+- [Progress](#progress)
+- [Nothing required is turned off](#nothing-required-is-turned-off)
+- [Implementation notes](#implementation-notes)
+- [Found on the way, outside this plan](#found-on-the-way-outside-this-plan)
+
+</details>
+
+<!-- docs-index:end -->
+
 The repository runs about 23,400 job-minutes of GitHub Actions a week. 78% of
 them run on pushes to `main`, after the PR already passed. The task boxes live
 in [#847](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/847);

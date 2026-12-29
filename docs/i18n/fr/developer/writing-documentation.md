@@ -1,6 +1,6 @@
 ---
 source: docs/developer/writing-documentation.md
-sourceHash: 960f623a940cade577dfd6967e8d64d917ac447dde0f91cb5a97679485b0b0c5
+sourceHash: a523a42bf6d94908efd52b50bc47c48788704ef7bcbe97667a75a52b9f34fe3a
 language: fr
 summary: "Comment écrire une page de documentation : Markdown publié ou page React, diagrammes, captures d’écran, faits générés et traductions."
 ---
@@ -42,6 +42,10 @@ Celles de Klarbefund viennent d’un simulateur via [`apps/ios/Scripts/capture-s
 ## Faits et dates
 
 Les chiffres des pages écrites à la main (routes, services, hooks, versions) proviennent de [`ui/src/app/docs/docs-facts.json`](../../ui/src/app/docs/docs-facts.json), écrit par [`scripts/gen-docs-facts.py`](../../scripts/gen-docs-facts.py) à partir du dépôt ; le même script tient la date de dernière mise à jour de chaque page, et son contrôle fait échouer un commit dont la page a changé sans elle. Exécutez `python3 scripts/gen-docs-facts.py` après avoir modifié une page de documentation.
+
+## Page d’accueil, dates et sommaire
+
+[`scripts/gen-docs-index.py`](../../scripts/gen-docs-index.py) tient la [page d’accueil de `docs/`](../README.md) et inscrit dans chaque document la date de la dernière modification de son texte, le document précédent et le suivant, et son sommaire. Donnez à un nouveau document sa place et une ligne dans `SECTIONS` ; sans cela, le commit échoue. Ne modifiez pas les lignes entre les deux commentaires `docs-index`. Les décisions acceptées et les textes tels qu’ils ont été soumis ne reçoivent pas ces lignes.
 
 ## Traductions
 

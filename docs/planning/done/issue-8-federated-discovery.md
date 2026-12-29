@@ -7,6 +7,12 @@ adr: ../../ADRs/ADR-020-cross-participant-dataset-discovery.md
 knowledge: ../../knowledge/runbooks/federated-discovery.md
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-07-15 · [All documents](../../README.md) · Previous: [Trust centre](issue-1-trust-center.md) · Next: [First Azure deployment](issue-10-azure-deployment.md)
+
+<!-- docs-index:end -->
+
 Federated discovery pipeline: catalog-crawler (ACA job, 5-min) → NATS →
 catalog-enricher → Neo4j L2 `:HealthDataset {source:'federated'}`; dynamic
 participant directory (`/admin/participants` + DCP discovery loop); federated

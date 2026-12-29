@@ -20,6 +20,27 @@ verified: { by: UNKNOWN, at: UNKNOWN }
 status: draft
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Query audit chain](query-audit-chain.md) · Next: [EDC 1.0 on Azure](edc-1-on-azure.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What runs where](#what-runs-where)
+- [Prerequisites](#prerequisites)
+- [Phase 21, in order](#phase-21-in-order)
+  - [The prebuilt store (ADR-110)](#the-prebuilt-store-adr-110)
+- [First attestation and pinning the reference values](#first-attestation-and-pinning-the-reference-values)
+- [Checking](#checking)
+- [Stopping, starting, costs](#stopping-starting-costs)
+- [Troubleshooting by symptom](#troubleshooting-by-symptom)
+- [Related](#related)
+
+</details>
+
+<!-- docs-index:end -->
+
 How the hub's two secure processing environments (EHDS Art. 73) prove
 themselves on Azure before they get any data. Design:
 [ADR-068](../../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md)
@@ -28,7 +49,7 @@ placement on Azure:
 [ADR-069](../../ADRs/ADR-069-two-spe-workspaces-as-aci-confidential-containers.md)
 (accepted 2026-11-02); TCB minimums:
 [ADR-073](../../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md)
-(proposed). Everything below was done live in
+(accepted 2026-11-24). Everything below was done live in
 [#774](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/774) on
 2026-11-01 and 2026-11-02. For the concepts behind these steps (CNCF
 Confidential Containers, the chain of trust, what a query goes through), read

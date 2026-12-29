@@ -1,5 +1,24 @@
 # Integration tests through the APIs
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Writing documentation](writing-documentation.md) · Next: [Test report](../test-report.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The three suites](#the-three-suites)
+- [The Bruno collection](#the-bruno-collection)
+  - [Running it](#running-it)
+  - [The rules a request follows](#the-rules-a-request-follows)
+  - [Are they up to date?](#are-they-up-to-date)
+- [The compliance baseline](#the-compliance-baseline)
+- [The dataspace and identity checks](#the-dataspace-and-identity-checks)
+
+</details>
+
+<!-- docs-index:end -->
+
 The hub is tested from the outside, the way a partner would use it, by three
 suites that call its HTTP APIs: the [Bruno](https://www.usebruno.com/) collection for the hub's own routes,
 and two shell suites for the dataspace protocol and the identity layer. This
@@ -54,6 +73,7 @@ uses it to rehearse against the hub.
 | **Total**                 |  **227** |                                       |
 
 So a Local run sends 192 requests, an Azure-Dev run 166 and a Static-mock run 32.
+Counted on 2026-12-29, the collection holds 306 requests, 35 of them in the Static folder.
 
 ### Running it
 

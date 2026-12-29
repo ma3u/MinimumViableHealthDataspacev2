@@ -8,6 +8,24 @@ adr: ../../ADRs/ADR-029-dependency-version-pinning.md
 
 # EDC v0.16 → v0.18 upgrade analysis
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-08 · [All documents](../../README.md) · Previous: [EDC 0.18](issue-97-edc-upgrade.md) · Next: [HDAB tasks](issue-206-hdab-tasks.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Key discovery — no rebuild needed](#key-discovery--no-rebuild-needed)
+- [Breaking changes mapped to our touchpoints](#breaking-changes-mapped-to-our-touchpoints)
+- [CFM status (lockstep caveat)](#cfm-status-lockstep-caveat)
+- [Validation gate (blocked on a running stack)](#validation-gate-blocked-on-a-running-stack)
+- [Gate run results (2026-07-15, local JAD stack on OrbStack)](#gate-run-results-2026-07-15-local-jad-stack-on-orbstack)
+- [Azure cutover checklist (Phase D)](#azure-cutover-checklist-phase-d)
+
+</details>
+
+<!-- docs-index:end -->
+
 Sources: eclipse-edc/Connector release notes v0.17.0 + v0.18.0,
 `Metaform/jad` @ `4a7e5bd096c58814748e956cc9329586ad309698`
 (main HEAD 2026-05-18, pins `edc = "0.18.0-SNAPSHOT"`, `jadVersion=0.0.2-SNAPSHOT`),

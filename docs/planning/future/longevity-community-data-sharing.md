@@ -10,6 +10,22 @@ supersedes-scope-of: ../../persona-journeys/registration-identification-exchange
 
 # Longevity communities as the CVD data-sharing analogue
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-13 · [All documents](../../README.md) · Previous: [Showing the operating model](ehds-operating-company.md) · Next: [Federation observability](phase-26g-deferred.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The finding that deferred it](#the-finding-that-deferred-it)
+- [Where the behaviour actually lives: longevity communities](#where-the-behaviour-actually-lives-longevity-communities)
+- [What to revisit when this comes back](#what-to-revisit-when-this-comes-back)
+- [Sources](#sources)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Deferred 2026-09-12.** The patient-community journey (S3 in the actor map) is out of current
 scope. This file keeps the research that motivated it, because the underlying observation is
 sound and the journey is worth building later, just not before the ePA ingest path (W9).

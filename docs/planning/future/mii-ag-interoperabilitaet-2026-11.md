@@ -1,5 +1,25 @@
 # MII Arbeitsgruppe Interoperabilität: analysis for the EHDS hub (2026-11-25)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-25 · [All documents](../../README.md) · Previous: [NeDRex and REPO4EU](nedrex-repo4eu-call-2027-01-19.md) · Next: [Simpl-Live and EHDS programmes](simpl-live-and-ehds-partners-2026-11.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [1. The working group](#1-the-working-group)
+- [2. Governance v4.0 says the KDS is meant to reach the EHDS](#2-governance-v40-says-the-kds-is-meant-to-reach-the-ehds)
+- [3. Core data set (KDS): 24 packages, `de.medizininformatikinitiative.kerndatensatz.*`](#3-core-data-set-kds-24-packages-demedizininformatikinitiativekerndatensatz)
+- [4. Tooling chain: what is really used](#4-tooling-chain-what-is-really-used)
+  - [Data access and extraction (FDPG)](#data-access-and-extraction-fdpg)
+  - [New tools](#new-tools)
+- [5. What MII has and does not have for the EHDS](#5-what-mii-has-and-does-not-have-for-the-ehds)
+- [6. Options for us](#6-options-for-us)
+
+</details>
+
+<!-- docs-index:end -->
+
 Sources read on 2026-11-25:
 [AG page](https://www.medizininformatik-initiative.de/de/zusammenarbeit/arbeitsgruppe-interoperabilitaet),
 [KDS modules](https://www.medizininformatik-initiative.de/de/module-des-kerndatensatzes-der-mii),

@@ -1,5 +1,34 @@
 # EHDS secondary use, step by step
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-25 · [All documents](../README.md) · Previous: [Spanish access body, 30 minutes](hdab-spain-30min-guide.md) · Next: [TEHDAS2 conference](tehdas2-final-conference-2026-11-16.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Before you start](#before-you-start)
+- [Every step, both demos](#every-step-both-demos)
+- [The journey](#the-journey)
+  - [1. Registration and trust](#1-registration-and-trust)
+  - [2. The hospital publishes a dataset](#2-the-hospital-publishes-a-dataset)
+  - [3. The researcher discovers it](#3-the-researcher-discovers-it)
+  - [4. Contract negotiation](#4-contract-negotiation)
+  - [4b. The HDAB approves the data permit](#4b-the-hdab-approves-the-data-permit)
+  - [5. Extract and upload, pseudonymised](#5-extract-and-upload-pseudonymised)
+  - [6. Analysis in the secure processing environment](#6-analysis-in-the-secure-processing-environment)
+  - [7. Results](#7-results)
+  - [8. The audit report](#8-the-audit-report)
+- [Two extras worth keeping in your pocket](#two-extras-worth-keeping-in-your-pocket)
+- [Personas](#personas)
+- [If something misbehaves](#if-something-misbehaves)
+- [Closing the demo: who operates this?](#closing-the-demo-who-operates-this)
+- [Keeping this honest](#keeping-this-honest)
+
+</details>
+
+<!-- docs-index:end -->
+
 A 30-minute walkthrough of the journey in [`docs/userjourney.drawio`](../userjourney.drawio),
 for the Spanish HDAB regulator demo ([issue #27](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/27)).
 

@@ -1,5 +1,24 @@
 # Writing the Documentation
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Development with Claude Code](../AGENTIC-DEVELOPMENT-WITH-CLAUDE-CODE.md) · Next: [API and integration tests](api-integration-tests.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Published documents](#published-documents)
+- [Hand-written pages](#hand-written-pages)
+- [Diagrams in ArchiMate and UML](#diagrams-in-archimate-and-uml)
+- [Screenshots](#screenshots)
+- [Facts and dates](#facts-and-dates)
+- [Start page, dates and contents](#start-page-dates-and-contents)
+- [Translations](#translations)
+
+</details>
+
+<!-- docs-index:end -->
+
 The documentation is part of the repository and the hub publishes it from there. Every page under `/docs` gets an index of its headings at the right (a disclosure at the top on a phone), and every diagram or screenshot opens full screen with zoom on click.
 
 Choose the kind of page by its reader. A report, guide or runbook read from start to end is Markdown under `docs/`, which the hub publishes; a page that shows live facts, diagrams and links into the hub is a hand-written React page. Both get numbered headings and the index at the right without further work.
@@ -35,6 +54,10 @@ Klarbefund's come from a simulator through [`apps/ios/Scripts/capture-screenshot
 ## Facts and dates
 
 Numbers on the hand-written pages (routes, services, hooks, versions) come from [`ui/src/app/docs/docs-facts.json`](../../ui/src/app/docs/docs-facts.json), written by [`scripts/gen-docs-facts.py`](../../scripts/gen-docs-facts.py) from the repository; the same script keeps each page's last-updated date, and its check fails a commit whose page changed without it. Run `python3 scripts/gen-docs-facts.py` after editing a docs page.
+
+## Start page, dates and contents
+
+[`scripts/gen-docs-index.py`](../../scripts/gen-docs-index.py) keeps the [start page of `docs/`](../README.md) and writes into each document when its text last changed, the previous and next document, and its contents. Give a new document its place and one line in `SECTIONS`; without it the commit fails. Do not edit the lines between the two `docs-index` comments. Accepted decisions and texts as they were submitted get no such lines.
 
 ## Translations
 

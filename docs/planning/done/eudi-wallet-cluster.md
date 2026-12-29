@@ -6,6 +6,12 @@ updated: 2026-10-04
 adr: ../../ADRs/ADR-028-patient-qr-login-eudi-wallet.md
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-10-04 · [All documents](../../README.md) · Previous: [Browser tests fail visibly](issue-951-e2e-visible.md) · Next: [EUDI wallet flows](../eudi-wallet-flows-2026.md)
+
+<!-- docs-index:end -->
+
 Hybrid credential stack: DCP BusinessWallet + EUDI Wallet sandbox (#22,
 Phase 27a–h), GesundheitsID OIDC RP via gematik stack (#24, Phase 27i),
 register/returning-login/TK-ePA-transfer wallet flows (#80). QR login shipped

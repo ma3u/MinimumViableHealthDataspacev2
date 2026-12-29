@@ -1,5 +1,26 @@
 # Klarbefund: evidence report for health insurers
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Self-assessment](self-assessment.md) · Next: [Deutsche Leitlinien](leitlinien-zusammenfassung.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Summary](#summary)
+- [1. What Klarbefund does](#1-what-klarbefund-does)
+- [2. Accuracy](#2-accuracy)
+- [3. Security and data protection](#3-security-and-data-protection)
+- [4. Regulatory position](#4-regulatory-position)
+- [5. The test database, and the kinds of result it holds](#5-the-test-database-and-the-kinds-of-result-it-holds)
+- [6. Integration paths](#6-integration-paths)
+- [7. What is still open](#7-what-is-still-open)
+- [8. Verify it yourself](#8-verify-it-yourself)
+
+</details>
+
+<!-- docs-index:end -->
+
 Date 2026-10-15. Prepared by the project for a statutory or private health
 insurer, a hospital group or an ePA vendor who asks the same three
 questions: _is the extraction right, is the data safe, and is this a

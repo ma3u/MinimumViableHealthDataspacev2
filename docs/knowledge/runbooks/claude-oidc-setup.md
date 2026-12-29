@@ -8,6 +8,33 @@ adr: ../../ADRs/ADR-034-claude-workload-identity-federation.md
 
 # Setting up OIDC on both sides
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-14 · [All documents](../../README.md) · Previous: [German wallet for iPhone](eudi-wallet-ios-local.md) · Next: [Load tests](../../loadtest/README.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Side 1: the app and your identity provider](#side-1-the-app-and-your-identity-provider)
+  - [What the app needs](#what-the-app-needs)
+  - [What the client registration must say](#what-the-client-registration-must-say)
+  - [Deployed, 2026-09-13](#deployed-2026-09-13)
+  - [Keycloak, concretely](#keycloak-concretely)
+  - [The backend side of #1](#the-backend-side-of-1)
+- [The Keycloak admin password](#the-keycloak-admin-password)
+- [Side 2: the workload and the Claude Console](#side-2-the-workload-and-the-claude-console)
+  - [Order matters](#order-matters)
+  - [Deployed values, 2026-09-13](#deployed-values-2026-09-13)
+  - [In the Console](#in-the-console)
+  - [What the wizard gives back](#what-the-wizard-gives-back)
+- [Verifying](#verifying)
+- [When it fails](#when-it-fails)
+- [What this does not set up](#what-this-does-not-set-up)
+
+</details>
+
+<!-- docs-index:end -->
+
 There are **two separate OIDC relationships** here. They share a protocol and
 nothing else: different issuers, different tokens, different purposes. Treating
 them as one is the mistake that makes this confusing, so they are kept apart

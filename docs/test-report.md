@@ -1,5 +1,28 @@
 # Test Report — Health Dataspace v2
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](README.md) · Previous: [API and integration tests](developer/api-integration-tests.md) · Next: [Test coverage](test-coverage-report.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Integration Test Summary](#integration-test-summary)
+- [DSP 2025-1 Technology Compatibility Kit](#dsp-2025-1-technology-compatibility-kit)
+- [DCP v1.0 Compliance Tests](#dcp-v10-compliance-tests)
+- [EHDS Health-Domain Compliance Tests](#ehds-health-domain-compliance-tests)
+- [Unit & API Tests (Vitest)](#unit--api-tests-vitest)
+  - [Coverage (v8)](#coverage-v8)
+- [E2E Tests (Playwright)](#e2e-tests-playwright)
+- [Test Inventory](#test-inventory)
+  - [Unit & API Tests](#unit--api-tests)
+  - [E2E Tests](#e2e-tests)
+- [Related Reports](#related-reports)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **2026-12-21:** these results are from 2026-03-14 and the suites have changed since. Current numbers and floors are in [Integration tests through the APIs](developer/api-integration-tests.md) and [`scripts/compliance-baseline.json`](../scripts/compliance-baseline.json).
 
 > Auto-generated test summary. Run `scripts/generate-test-report.sh` to regenerate.

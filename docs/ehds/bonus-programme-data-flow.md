@@ -1,5 +1,26 @@
 # Bonus programme: which data goes where
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [The researcher's journey](researcher-journey.md) · Next: [TEHDAS2](tehdas2-mapping.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [In short](#in-short)
+- [Who takes part](#who-takes-part)
+- [The process](#the-process)
+- [What is stored, and where](#what-is-stored-and-where)
+- [What crosses between the hub and AlphaKasse](#what-crosses-between-the-hub-and-alphakasse)
+- [The legal basis](#the-legal-basis)
+- [Check it yourself](#check-it-yourself)
+- [Done](#done)
+- [Open](#open)
+
+</details>
+
+<!-- docs-index:end -->
+
 AlphaKasse DE, a fictional statutory health insurer in a second data space
 ("insurance and wellbeing"), offers a bonus to members who stay active through
 the year and go to their yearly check-up. This page follows one member through

@@ -1,5 +1,23 @@
 # The person's journey: Klarbefund and the EHDS record
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../README.md) · Previous: [Article numbers](../ehds-article-numbering.md) · Next: [The researcher's journey](researcher-journey.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Signing in](#signing-in)
+- [The journey](#the-journey)
+- [Between the steps, and after them](#between-the-steps-and-after-them)
+- [Not planned](#not-planned)
+- [Planned, in order of priority](#planned-in-order-of-priority)
+- [Keeping this page true](#keeping-this-page-true)
+
+</details>
+
+<!-- docs-index:end -->
+
 A person gets a laboratory result on paper, reads it into the Klarbefund app on
 the iPhone, and brings it into their own record in the European Health Data
 Space. The Regulation ([EU 2025/327](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng))

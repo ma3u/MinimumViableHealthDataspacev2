@@ -10,6 +10,35 @@ journeys: ../../persona-journeys/registration-identification-exchange.md
 updated: 2026-09-12
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-02 · [All documents](../../README.md) · Previous: [After the load tests](issue-571-after-the-load-tests.md) · Next: [Clinical guidelines in the graph](issue-20-leitlinien-ingestion.md)
+
+<details>
+<summary>Contents</summary>
+
+- [The problem this solves](#the-problem-this-solves)
+- [What the mirrors do and do not ship (verified 2026-09-10)](#what-the-mirrors-do-and-do-not-ship-verified-2026-09-10)
+- [Workstreams](#workstreams)
+  - [W0: Source recon & RP-contract extraction (actionable now, no infra)](#w0-source-recon--rp-contract-extraction-actionable-now-no-infra)
+  - [W1: Self-hosted verifier `mvhd-eudi-verifier`](#w1-self-hosted-verifier-mvhd-eudi-verifier)
+  - [W2: Wallet provider backend](#w2-wallet-provider-backend)
+  - [W3: Wallet app build spike](#w3-wallet-app-build-spike)
+  - [W4: Demo journey & UI](#w4-demo-journey--ui)
+  - [W5: Security contribution loop](#w5-security-contribution-loop)
+  - [W6: ADR-032](#w6-adr-032)
+  - [W7: Actor journeys, roles & personas (#72 foundation)](#w7-actor-journeys-roles--personas-72-foundation)
+  - [W8: The consent loop (#72 demo spine)](#w8-the-consent-loop-72-demo-spine)
+  - [W9: ePA ingest path (re-scoped 2026-09-12)](#w9-epa-ingest-path-re-scoped-2026-09-12)
+- [Sequencing](#sequencing)
+- [Acceptance criteria](#acceptance-criteria)
+- [Out of scope](#out-of-scope)
+- [Open questions](#open-questions)
+
+</details>
+
+<!-- docs-index:end -->
+
 The source of the German national EUDI Wallet is public
 ([announcement](https://www.linkedin.com/posts/our-code-is-open-der-quellcode-der-staatlichen-share-7503100478432452608-Fghg/)),
 with an open invitation to experiment and to report security findings. This plans what that

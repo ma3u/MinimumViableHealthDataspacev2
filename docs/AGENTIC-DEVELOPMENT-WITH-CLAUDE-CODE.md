@@ -1,9 +1,33 @@
 # Deterministic Agentic AI Development with Claude Code
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [AI in this project, in plain language](AGENTIC-AI-explained.md) · Next: [Writing documentation](developer/writing-documentation.md)
+
+<details>
+<summary>Contents</summary>
+
+- [1. The thesis: wrap a non-deterministic author in a deterministic harness](#1-the-thesis-wrap-a-non-deterministic-author-in-a-deterministic-harness)
+  - [Why this matters](#why-this-matters)
+- [2. The determinism stack](#2-the-determinism-stack)
+- [3. Anatomy of the `.claude/` folder](#3-anatomy-of-the-claude-folder)
+- [4. Constrained tools & permissions (blast-radius control)](#4-constrained-tools--permissions-blast-radius-control)
+- [5. Repeatable prompts: slash commands](#5-repeatable-prompts-slash-commands)
+- [6. Specialist sub-agents (scoped, read-only experts)](#6-specialist-sub-agents-scoped-read-only-experts)
+- [7. Rules of engagement (the determinism techniques)](#7-rules-of-engagement-the-determinism-techniques)
+- [8. The human-in-the-loop: the conceptual-review flywheel](#8-the-human-in-the-loop-the-conceptual-review-flywheel)
+- [9. Strengths, risks, and mitigations (an honest assessment)](#9-strengths-risks-and-mitigations-an-honest-assessment)
+- [10. The init recipe — bootstrapping Claude Code on any repo](#10-the-init-recipe--bootstrapping-claude-code-on-any-repo)
+- [11. Outlook — maturing the agentic setup](#11-outlook--maturing-the-agentic-setup)
+- [References](#references)
+
+</details>
+
+<!-- docs-index:end -->
+
 - **Project:** Minimum Viable Health Dataspace v2 (EHDS reference implementation)
 - **Audience:** anyone asking _"how do you actually use Agentic AI for programming
   without it going off the rails?"_
-- **Last updated:** 2026-12-21
 - **Maintainer:** Matthias (`@ma3u`)
 
 > Companion document: **[Software Development Life Cycle
@@ -359,7 +383,7 @@ through everything above.
 
 ## References
 
-- [`CLAUDE.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/CLAUDE.md), [`.claude/settings.json`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/settings.json), [`.claude/rules/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/rules), [`.claude/commands/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/commands), [`.claude/agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents), [`.claude/skills/SKILL.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/skills/SKILL.md) — the live configuration.
+- [`CLAUDE.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/CLAUDE.md), [`.claude/settings.json`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/settings.json), [`.claude/rules/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/rules), [`.claude/commands/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/commands), [`.claude/agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents), [`.claude/skills/SKILL.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/skills) — the live configuration.
 - [ClaudeCodeInit gist](https://gist.github.com/ma3u/09e76d3b604d132673bc4a59b092709a) — the bootstrap recipe.
 - [Claude Code documentation](https://code.claude.com/docs/en/overview) · [Claude Code on GitHub](https://github.com/anthropics/claude-code) · [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents) (Anthropic).
 - [ADR-026 — Token-Efficient Planning & ADR Structure](./ADRs/ADR-026-token-efficient-planning-structure.md) · [ADR-008 — Testing Strategy](./ADRs/ADR-008-testing-strategy.md)

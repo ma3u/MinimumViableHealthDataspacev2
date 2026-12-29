@@ -7,6 +7,21 @@ issue: https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/951
 adr: ../../ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-24 · [All documents](../../README.md) · Previous: [Fewer CI minutes](issue-847-ci-minutes.md) · Next: [EUDI wallet](eudi-wallet-cluster.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Done in the first pull request](#done-in-the-first-pull-request)
+- [Done after it](#done-after-it)
+- [Next, in this order](#next-in-this-order)
+
+</details>
+
+<!-- docs-index:end -->
+
 The nightly reported success on 2026-11-07 while 293 Playwright tests failed
 and 564 skipped. The task boxes live in
 [#951](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/951); the

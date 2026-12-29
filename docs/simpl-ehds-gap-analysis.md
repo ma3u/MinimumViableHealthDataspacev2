@@ -1,5 +1,42 @@
 # Simpl-Open and the European Health Data Space: gap analysis
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](README.md) · Previous: [Data planes](ehds-data-planes.md) · Next: [An operating company](ehds-operating-company.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Summary](#summary)
+- [1. The regulatory baseline](#1-the-regulatory-baseline)
+- [2. Simpl-Open](#2-simpl-open)
+  - [Status](#status)
+  - [Roles and agents](#roles-and-agents)
+  - [Connector and protocol](#connector-and-protocol)
+  - [Identity and trust](#identity-and-trust)
+  - [What the published code shows](#what-the-published-code-shows)
+  - [The hub on EDC 1.0](#the-hub-on-edc-10)
+  - [Catalogue](#catalogue)
+  - [Policies and contracts](#policies-and-contracts)
+  - [Monetisation and billing](#monetisation-and-billing)
+  - [DOME Marketplace integration](#dome-marketplace-integration)
+  - [Health](#health)
+- [3. The hub](#3-the-hub)
+- [4. Layer by layer](#4-layer-by-layer)
+- [5. EHDS duties against Simpl and the hub](#5-ehds-duties-against-simpl-and-the-hub)
+- [6. Where the EHDS does not fit Simpl's model](#6-where-the-ehds-does-not-fit-simpls-model)
+- [7. Identity and trust](#7-identity-and-trust)
+- [8. Decision and recommendations](#8-decision-and-recommendations)
+  - [The hub's position](#the-hubs-position)
+  - [For the Simpl programme](#for-the-simpl-programme)
+  - [For the hub](#for-the-hub)
+- [9. The hub as a health extension on Simpl](#9-the-hub-as-a-health-extension-on-simpl)
+- [Sources and limits](#sources-and-limits)
+
+</details>
+
+<!-- docs-index:end -->
+
 - **Status:** Final, as of 27 October 2026
 - **Updated:** 7 November 2026, with what Simpl-Open's published code shows
   ([section 2](#what-the-published-code-shows)) and the use case that tests it

@@ -1,5 +1,21 @@
 # EHDS article numbering: proposal vs adopted
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-07 · [All documents](README.md) · Previous: [What the hub implements](ehds/regulation-implementation.md) · Next: [The person's journey](ehds/person-journey.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Chapter IV, secondary use](#chapter-iv-secondary-use)
+- [Elsewhere](#elsewhere)
+- [Dates, from Art. 105](#dates-from-art-105)
+- [The retention claim, resolved](#the-retention-claim-resolved)
+
+</details>
+
+<!-- docs-index:end -->
+
 Most EHDS article references in this repository are the numbers from the 2022
 proposal, [COM(2022) 197 final](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:52022PC0197). The Regulation was renumbered before adoption, and
 the adopted numbers in [Regulation (EU) 2025/327](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng) are different, in places by more

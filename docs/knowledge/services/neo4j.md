@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-13 · [All documents](../../README.md) · Previous: [neo4j-proxy](neo4j-proxy.md) · Next: [Keycloak](keycloak.md)
+
+<!-- docs-index:end -->
+
 Ports 7687 (bolt) / 7474 (browser); credentials `neo4j/healthdataspace` (local
 dev only — source: `.claude/rules/api-conventions.md`). Schema in
 `neo4j/init-schema.cypher` — idempotent, `MERGE` + `IF NOT EXISTS` only, safe to

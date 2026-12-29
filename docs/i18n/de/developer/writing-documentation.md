@@ -1,6 +1,6 @@
 ---
 source: docs/developer/writing-documentation.md
-sourceHash: 960f623a940cade577dfd6967e8d64d917ac447dde0f91cb5a97679485b0b0c5
+sourceHash: a523a42bf6d94908efd52b50bc47c48788704ef7bcbe97667a75a52b9f34fe3a
 language: de
 summary: "Wie Sie eine Dokumentationsseite schreiben: veröffentlichtes Markdown oder React-Seite, Diagramme, Screenshots, erzeugte Fakten und Übersetzungen."
 ---
@@ -42,6 +42,10 @@ Die von Klarbefund kommen aus einem Simulator über [`apps/ios/Scripts/capture-s
 ## Fakten und Daten
 
 Zahlen auf den handgeschriebenen Seiten (Routen, Services, Hooks, Versionen) stammen aus [`ui/src/app/docs/docs-facts.json`](../../ui/src/app/docs/docs-facts.json), das [`scripts/gen-docs-facts.py`](../../scripts/gen-docs-facts.py) aus dem Repository schreibt; dasselbe Skript führt das Datum der letzten Aktualisierung jeder Seite, und seine Prüfung lässt einen Commit scheitern, dessen Seite sich ohne dieses Datum geändert hat. Führen Sie `python3 scripts/gen-docs-facts.py` nach dem Bearbeiten einer Dokumentationsseite aus.
+
+## Startseite, Datum und Inhalt
+
+[`scripts/gen-docs-index.py`](../../scripts/gen-docs-index.py) führt die [Startseite von `docs/`](../README.md) und schreibt in jedes Dokument, wann sich sein Text zuletzt geändert hat, das vorherige und das nächste Dokument und den Inhalt. Geben Sie einem neuen Dokument seinen Platz und eine Zeile in `SECTIONS`; ohne sie scheitert der Commit. Bearbeiten Sie die Zeilen zwischen den beiden `docs-index`-Kommentaren nicht. Angenommene Entscheidungen und eingereichte Texte erhalten solche Zeilen nicht.
 
 ## Übersetzungen
 

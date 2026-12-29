@@ -1,5 +1,26 @@
 # Moving the secure processing environment to Contrast
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](README.md) · Previous: [SPE tools and standards](developer/spe-tools-and-standards.md) · Next: [openEHR demo](developer/openehr-demo.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Where this stands today](#where-this-stands-today)
+- [The blocker, stated first](#the-blocker-stated-first)
+- [What moves, and what stays](#what-moves-and-what-stays)
+- [The migration, step by step](#the-migration-step-by-step)
+  - [Two things that will waste an afternoon](#two-things-that-will-waste-an-afternoon)
+- [What changes in this repository](#what-changes-in-this-repository)
+- [Phase 3: the permit becomes the manifest](#phase-3-the-permit-becomes-the-manifest)
+- [Cost, licence, and the honest caveats](#cost-licence-and-the-honest-caveats)
+- [Sources](#sources)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Status:** implementation plan for phase 2 of
 [ADR-037](ADRs/ADR-037-secure-processing-environment-confidential-computing.md),
 revisited by [ADR-052](ADRs/ADR-052-confidential-spe-on-azure-revisited.md)

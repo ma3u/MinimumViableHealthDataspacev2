@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [openEHR](openehr-source.md) · Next: [Opt-out](secondary-use-opt-out.md)
+
+<!-- docs-index:end -->
+
 On `:Participant`: `source` (`seed | dcp | business-wallet | private-wallet`),
 `walletType` (`business | private`), `country` (ISO-3166-1 alpha-2),
 `dspCatalogUrl` (null = not crawlable), `crawlerEnabled`, `onboardedAt`.

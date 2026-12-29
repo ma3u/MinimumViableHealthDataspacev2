@@ -1,5 +1,30 @@
 # EUDI Wallet Flows — Register · Returning-Login · TK ePA Transfer
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-11 · [All documents](../README.md) · Previous: [EUDI wallet](done/eudi-wallet-cluster.md) · Next: [EUDI hackathon plan](eudi-wallet-hackathon-2026.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Phase 2 (2026-06-04) — Interactive QR + approval surfaces](#phase-2-2026-06-04--interactive-qr--approval-surfaces)
+  - [Phase 2 progress](#phase-2-progress)
+- [Goal](#goal)
+- [Architecture — one shared primitive](#architecture--one-shared-primitive)
+- [Flows](#flows)
+- [TK / fictional-org reconciliation — recommend Option (ii)](#tk--fictional-org-reconciliation--recommend-option-ii)
+- [Technical-accuracy guardrails](#technical-accuracy-guardrails)
+- [Demo click-path](#demo-click-path)
+- [Progress checklist](#progress-checklist)
+- [Open questions — resolved](#open-questions--resolved)
+- [⚠️ PHI / privacy note (live talk)](#-phi--privacy-note-live-talk)
+- [2026-10-07: the citizen wallet is d-you](#2026-10-07-the-citizen-wallet-is-d-you)
+- [2026-11-11: the start page's register dialog runs the real sign-in](#2026-11-11-the-start-pages-register-dialog-runs-the-real-sign-in)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Status:** ✅ Implemented (#81) + extended · **Date:** 2026-06-04 · **Issue:** [#80](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/80)
 · **Relates to:** #22, #72, [ADR-028](../ADRs/ADR-028-patient-qr-login-eudi-wallet.md)
 

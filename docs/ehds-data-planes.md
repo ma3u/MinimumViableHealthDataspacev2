@@ -1,5 +1,26 @@
 # EHDS Data Planes — Integration Guide
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [TEHDAS2](ehds/tehdas2-mapping.md) · Next: [Simpl-Open and the EHDS](simpl-ehds-gap-analysis.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [1. What is a Data Plane?](#1-what-is-a-data-plane)
+- [2. The Two Reference Data Planes Today](#2-the-two-reference-data-planes-today)
+- [3. Integrating Data Planes Into Existing Systems](#3-integrating-data-planes-into-existing-systems)
+  - [3.1 Hospitals (inpatient providers)](#31-hospitals-inpatient-providers)
+  - [3.2 Ambulatory / general practice](#32-ambulatory--general-practice)
+  - [3.3 Research & secondary use](#33-research--secondary-use)
+- [4. Cross-cutting Requirements for Any New Plane](#4-cross-cutting-requirements-for-any-new-plane)
+- [5. Twenty Future EHDS-Specific Data Planes](#5-twenty-future-ehds-specific-data-planes)
+- [6. Where to Start](#6-where-to-start)
+
+</details>
+
+<!-- docs-index:end -->
+
 > Reference document for the EHDS Integration Hub. Explains the Data Plane
 > concept, how data planes plug into hospital, ambulatory, and research
 > systems, and proposes 20 EHDS-specific data planes for the future roadmap.
@@ -119,7 +140,7 @@ consumer's **system of record**. Integration looks different for each actor:
    token issued by the control plane.
 3. **Observability** — OpenTelemetry traces per transfer, metric names
    `dataplane_{bytes,chunks,errors}_total`, structured audit logs that
-   feed the EHDS Art. 50 audit trail (see `docs/audit-retention-policy.md`).
+   feed the EHDS Art. 73(1)(e) audit trail (see `docs/audit-retention-policy.md`).
 4. **GDPR lawful basis** — a data plane **never** executes a transfer
    without an associated `PatientConsent` or `HDABApproval` node in the
    knowledge graph.
@@ -133,7 +154,7 @@ consumer's **system of record**. Integration looks different for each actor:
 
 The current hub ships with two planes. The 20 candidates below cover the
 payload and transport classes that EHDS Chapter II (primary use) and
-Articles 46–54 (secondary use) imply, ordered roughly by clinical impact.
+Chapter IV, Articles 50 to 81 (secondary use), imply, ordered roughly by clinical impact.
 
 | #   | Name                                     | Source domain                             | Payload / Protocol                                | Why it matters                       |
 | --- | ---------------------------------------- | ----------------------------------------- | ------------------------------------------------- | ------------------------------------ |

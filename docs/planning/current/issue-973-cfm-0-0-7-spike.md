@@ -6,6 +6,42 @@ updated: 2026-11-12
 issue: https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/973
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-10 · [All documents](../../README.md) · Previous: [EEHRxF epics](eehrxf-epics-2026-11.md) · Next: [After the load tests](issue-571-after-the-load-tests.md)
+
+<details>
+<summary>Contents</summary>
+
+- [eclipse-cfm v0.0.8, 2026-11-12: the fork moves to `v0.0.8-mvhd.1`](#eclipse-cfm-v008-2026-11-12-the-fork-moves-to-v008-mvhd1)
+- [Round 4, 2026-11-10: the fork](#round-4-2026-11-10-the-fork)
+  - [Where it is](#where-it-is)
+  - [The fixes, and when each can go](#the-fixes-and-when-each-can-go)
+  - [What changed here](#what-changed-here)
+  - [Measured on the OrbStack stack](#measured-on-the-orbstack-stack)
+  - [A seventh upstream behaviour](#a-seventh-upstream-behaviour)
+- [Round 3, two activities of our own (superseded by round 4)](#round-3-two-activities-of-our-own-superseded-by-round-4)
+  - [What is ours, why, and when it can go](#what-is-ours-why-and-when-it-can-go)
+  - [Onboarding through `/onboarding`](#onboarding-through-onboarding)
+  - [Suites, and the cleanup](#suites-and-the-cleanup)
+  - [What is left](#what-is-left)
+- [Step 3, 2026-11-10: the hub removes a participant, with CFM or without](#step-3-2026-11-10-the-hub-removes-a-participant-with-cfm-or-without)
+- [Round 2, the proxy: what CFM 0.0.7 does on our stack (superseded by round 3)](#round-2-the-proxy-what-cfm-007-does-on-our-stack-superseded-by-round-3)
+  - [What was built](#what-was-built)
+  - [Results](#results)
+  - [Why the control plane refuses](#why-the-control-plane-refuses)
+  - [Three upstream behaviours found on the way](#three-upstream-behaviours-found-on-the-way)
+  - [Suites after the spike](#suites-after-the-spike)
+  - [Cleanup](#cleanup)
+  - [What Matthias decided after round 2: option 2, an activity of our own](#what-matthias-decided-after-round-2-option-2-an-activity-of-our-own)
+- [Round 1: Keycloak alone, 2026-11-09](#round-1-keycloak-alone-2026-11-09)
+- [What Matthias decided after round 1: option 1, the proxy](#what-matthias-decided-after-round-1-option-1-the-proxy)
+- [Reproduce](#reproduce)
+
+</details>
+
+<!-- docs-index:end -->
+
 [ADR-085](../../ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md) step 1, in
 four rounds on 2026-11-09 and 2026-11-10:
 

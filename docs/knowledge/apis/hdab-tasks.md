@@ -1,5 +1,22 @@
 # HDAB tasks: the routes and pages of Chapter IV
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../../README.md) · Previous: [Persona overview](persona-overview.md) · Next: [Mock files](mock-fixtures.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Applications and permits (Art. 67, 68)](#applications-and-permits-art-67-68)
+- [Supervision (Art. 63, 64)](#supervision-art-63-64)
+- [Retention (Art. 73(1)(e))](#retention-art-731e)
+- [Results, transparency, fees, trusted holders (Art. 61(4), 58, 59, 62, 72)](#results-transparency-fees-trusted-holders-art-614-58-59-62-72)
+- [Journeys](#journeys)
+
+</details>
+
+<!-- docs-index:end -->
+
 The health data access body's tasks under Regulation (EU) 2025/327 Art. 57,
 61 to 64, 67 to 69, 72 and 73, as the demo implements them (issue #206).
 Every route lives under `ui/src/app/api/`; every page under `ui/src/app/`.

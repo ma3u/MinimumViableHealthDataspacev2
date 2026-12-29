@@ -1,5 +1,21 @@
 # openEHR to FHIR and OMOP: what arrives
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [openEHR demo](openehr-demo.md) · Next: [Post-quantum cryptography](post-quantum-cryptography.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Into openEHR and back](#into-openehr-and-back)
+- [openFHIR and Eos compared](#openfhir-and-eos-compared)
+- [What this means for a hospital](#what-this-means-for-a-hospital)
+- [The full reports](#the-full-reports)
+
+</details>
+
+<!-- docs-index:end -->
+
 A hospital that keeps its records in openEHR needs them in the European exchange format,
 which builds on FHIR, for the patient (EHDS primary use). Researchers often want OMOP
 (secondary use). We sent 9 fictional documents into an openEHR repository and measured

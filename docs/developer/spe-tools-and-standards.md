@@ -1,5 +1,21 @@
 # What an SPE offers, and the standards it works with
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Secure processing environment](secure-processing-environment.md) · Next: [Moving the SPE to Contrast](../spe-contrast-migration.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Hardware and runtime](#hardware-and-runtime)
+- [Tools a data user gets](#tools-a-data-user-gets)
+- [Data models, terminologies and metadata](#data-models-terminologies-and-metadata)
+- [Not yet](#not-yet)
+
+</details>
+
+<!-- docs-index:end -->
+
 The public list that the draft implementing act on secure processing
 environments asks for (Regulation (EU) 2025/327, Art. 73(5), draft
 Ares(2026)10903532): the hardware, software and tools an SPE of this hub

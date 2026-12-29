@@ -1,5 +1,24 @@
 # #1386: openEHR as an EHDS source
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Issue triage](issue-triage-2026-11-24.md) · Next: [EEHRxF epics](eehrxf-epics-2026-11.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Where it stands (2026-12-26)](#where-it-stands-2026-12-26)
+- [Design note: the EU Health Data API over an openEHR holder (A5)](#design-note-the-eu-health-data-api-over-an-openehr-holder-a5)
+- [Carried forward from A5](#carried-forward-from-a5)
+- [Carried forward from A4](#carried-forward-from-a4)
+- [Carried forward from A3 path 1](#carried-forward-from-a3-path-1)
+- [Carried forward from A2](#carried-forward-from-a2)
+- [Carried forward from A1](#carried-forward-from-a1)
+
+</details>
+
+<!-- docs-index:end -->
+
 Issue: [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386)
 (plan and checklist), concept in Discussion
 [#1385](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1385),

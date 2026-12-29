@@ -1,5 +1,35 @@
 # BSI C5 gap analysis: the EHDS Integration Hub
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Security test report](security-test-report-2026-10-15.md) · Next: [Audit log retention](../audit-retention-policy.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Status Legend](#status-legend)
+- [C5:2020 criteria](#c52020-criteria)
+  - [OIS: Organisation of Information Security](#ois-organisation-of-information-security)
+  - [AM: Asset Management](#am-asset-management)
+  - [OPS: Operations](#ops-operations)
+  - [IDM: Identity and Access Management](#idm-identity-and-access-management)
+  - [CRY: Cryptography and Key Management](#cry-cryptography-and-key-management)
+  - [COS: Communication Security](#cos-communication-security)
+  - [DEV: Procurement, Development and Modification of Information Systems](#dev-procurement-development-and-modification-of-information-systems)
+  - [SSO: Control and Monitoring of Service Providers and Suppliers](#sso-control-and-monitoring-of-service-providers-and-suppliers)
+  - [SIM: Security Incident Management](#sim-security-incident-management)
+  - [PSS: Product Safety and Security](#pss-product-safety-and-security)
+  - [Code-level measures with no criterion of their own](#code-level-measures-with-no-criterion-of-their-own)
+- [Priority Gap Closure Plan](#priority-gap-closure-plan)
+  - [Demo Phase](#demo-phase)
+  - [Production Roadmap](#production-roadmap)
+- [EHDS and GDPR mapping](#ehds-and-gdpr-mapping)
+- [Changed criterion ids](#changed-criterion-ids)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Standard**: BSI Cloud Computing Compliance Criteria Catalogue, [C5:2020](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/CloudComputing/ComplianceControlsCatalogue/2020/C5_2020.pdf?__blob=publicationFile&v=5) ([BSI page](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/C5_AktuelleVersion/C5_AktuelleVersion_node.html)). The BSI recommends [C5:2026](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/C5_2025/C5_2025_node.html) for test periods ending on or after 1 June 2027; this analysis has not been moved to it yet.
 **Relevance**: No article of [Regulation (EU) 2025/327](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng) names C5. [Art. 73(1)](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#073.001) sets the security measures of the secure processing environment, [Art. 73(3)](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#073.003) requires regular audits of it, including by third parties, and [Art. 73(5)](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#073.005) leaves the detailed requirements to implementing acts due by 26 March 2027. C5 is what a public buyer in Germany asks of the cloud underneath ([operational guideline, section 3](operational-guideline.md#3-the-bsi-standards-part-by-part)); this analysis uses it as the yardstick for the hub. Earlier versions cited "Art. 50(6)", a number from the 2022 proposal; adopted [Art. 50](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#art_50) is "Applicability to health data holders" ([numbering](../ehds-article-numbering.md)).
 **Scope**: Demo/MVP assessment. A real C5 report needs an accredited auditor.

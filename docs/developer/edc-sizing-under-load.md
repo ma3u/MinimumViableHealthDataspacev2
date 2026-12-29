@@ -1,5 +1,25 @@
 # EDC sizing under load: the contracts run after ADR-089
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [EDC 1.0 measurements](../loadtest/2026-12-edc-1-0-measurements.md) · Next: [Production readiness, October 2026](../loadtest/2026-10-production-readiness.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What the scenario does](#what-the-scenario-does)
+- [The run that counts: `20261111-1232-contracts-aca`](#the-run-that-counts-20261111-1232-contracts-aca)
+  - [The EDC apps against their new sizes](#the-edc-apps-against-their-new-sizes)
+- [The two runs that measured nothing](#the-two-runs-that-measured-nothing)
+- [Transfers under load: the evening runs](#transfers-under-load-the-evening-runs)
+- [Grafana](#grafana)
+- [What follows](#what-follows)
+- [Reproduce](#reproduce)
+
+</details>
+
+<!-- docs-index:end -->
+
 [ADR-089](../ADRs/ADR-089-the-java-edc-apps-shrink-to-what-they-use.md) halved
 the three Java EDC apps on Azure on 2026-11-11: the control plane to 0.5 vCPU
 and 1 GiB, the IdentityHub and the IssuerService to 0.25 vCPU and 0.5 GiB each,

@@ -1,5 +1,11 @@
 # Klarbefund: the documentation
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Federation agreement](../governance/federation-agreement.md) · Next: [User guide](user-guide.md)
+
+<!-- docs-index:end -->
+
 Klarbefund is the iPhone app of this project
 ([#186](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/186)).
 It scans a paper lab report, reads the values on the device, codes them with

@@ -1,5 +1,40 @@
 # Developer Onboarding Guide
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Graph explorer](graph-explorer.md) · Next: [Developer guide](developer-guide.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Welcome & Overview](#welcome--overview)
+- [First Day Checklist](#first-day-checklist)
+  - [Prerequisites](#prerequisites)
+  - [Clone and Minimal Stack Setup](#clone-and-minimal-stack-setup)
+  - [Full JAD Stack (optional)](#full-jad-stack-optional)
+- [Understanding the Architecture](#understanding-the-architecture)
+  - [5-Layer Neo4j Knowledge Graph](#5-layer-neo4j-knowledge-graph)
+  - [Key Services](#key-services)
+- [Development Workflow](#development-workflow)
+  - [Branch Strategy](#branch-strategy)
+  - [Pre-commit and Pre-push Hooks](#pre-commit-and-pre-push-hooks)
+  - [CI Pipeline](#ci-pipeline)
+- [Key Concepts](#key-concepts)
+- [Demo Personas](#demo-personas)
+  - [Fictional Organizations](#fictional-organizations)
+- [Common Tasks](#common-tasks)
+  - [Add a New Page](#add-a-new-page)
+  - [Add an API Route](#add-an-api-route)
+  - [Add a Mock Fixture](#add-a-mock-fixture)
+  - [Run Tests](#run-tests)
+  - [Add an ADR (Architecture Decision Record)](#add-an-adr-architecture-decision-record)
+- [Troubleshooting](#troubleshooting)
+- [Further Reading](#further-reading)
+
+</details>
+
+<!-- docs-index:end -->
+
 New to the project? Follow this page top to bottom on your first day. Every
 step links to the file, page or command it is about. The public demo runs at
 [ma3u.github.io/MinimumViableHealthDataspacev2](https://ma3u.github.io/MinimumViableHealthDataspacev2/)
@@ -37,7 +72,7 @@ and [the stack glossary](developer/stack-and-environment.md#glossary).
 3. [ ] Install the [prerequisites](#prerequisites) and the [hooks](#pre-commit-and-pre-push-hooks).
 4. [ ] Run the [minimal stack](#clone-and-minimal-stack-setup) and open http://localhost:3000.
 5. [ ] Run the unit tests once: [Run Tests](#run-tests).
-6. [ ] Read [`CLAUDE.md`](../CLAUDE.md) (commands and the top gotchas) and the four rules files in [`.claude/rules/`](../.claude/rules/).
+6. [ ] Read [`CLAUDE.md`](../CLAUDE.md) (commands and the top gotchas) and the five rules files in [`.claude/rules/`](../.claude/rules/).
 7. [ ] Skim [the SDLC](SDLC.md) to see how a change reaches the live hub.
 8. [ ] Pick an issue labelled [`good first issue`](https://github.com/ma3u/MinimumViableHealthDataspacev2/labels/good%20first%20issue) or ask in [Discussions](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions).
 
@@ -45,11 +80,11 @@ and [the stack glossary](developer/stack-and-environment.md#glossary).
 
 | Tool                                                                                                                                                                        | Version    | Purpose                                                             |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| [Node.js](https://nodejs.org/)                                                                                                                                              | 20+        | the UI and the Neo4j proxy                                          |
+| [Node.js](https://nodejs.org/)                                                                                                                                              | 22+        | the UI and the Neo4j proxy                                          |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) or [OrbStack](https://orbstack.dev/)                                                                      | Compose v2 | Neo4j, Keycloak and the JAD services                                |
 | [Git](https://git-scm.com/)                                                                                                                                                 | 2.x        | version control                                                     |
 | [Python](https://www.python.org/)                                                                                                                                           | 3.11+      | the repository's checks in `scripts/`                               |
-| [pre-commit](https://pre-commit.com/)                                                                                                                                       | current    | 32 commit hooks and 4 push hooks                                    |
+| [pre-commit](https://pre-commit.com/)                                                                                                                                       | current    | 33 commit hooks and 2 push hooks                                    |
 | [gitleaks](https://github.com/gitleaks/gitleaks), [Semgrep](https://semgrep.dev/docs/), [lychee](https://lychee.cli.rs/), [actionlint](https://github.com/rhysd/actionlint) | optional   | hooks that warn and skip when missing; the PR Gate runs them anyway |
 
 Allocate **8 GB RAM** to Docker if you plan to run the full JAD stack. The full
@@ -173,8 +208,8 @@ commit, among them [Prettier](https://prettier.io/),
 [shellcheck](https://www.shellcheck.net/),
 [gitleaks](https://github.com/gitleaks/gitleaks),
 [Semgrep](https://semgrep.dev/docs/) and the API collection check. At push it
-runs the whole Vitest suite, `npm audit` (HIGH and above) and, when the iPhone
-app changed, its analyte parity check and CodeQL. Each hook and what to do when it fails:
+runs the whole Vitest suite when the UI changed, and `npm audit` (HIGH and
+above). Each hook and what to do when it fails:
 [the hooks on your machine](SDLC.md#5-the-hooks-on-your-machine).
 
 When a hook rewrites a file (Prettier, the docs facts), stage that file again
@@ -194,7 +229,7 @@ git log --oneline -1
 - [Deploy to GitHub Pages](../.github/workflows/pages.yml): the static export, API routes disabled.
 - [Deploy to Azure](../.github/workflows/deploy-azure.yml): the live hub, on every push to `main`.
 - [Nightly](../.github/workflows/nightly.yml): Playwright, Lighthouse and the [protocol compliance](../.github/workflows/compliance.yml) suites, once a night when `main` changed.
-- All [49 workflows](SDLC.md#62-the-other-workflows) and their [latest runs](https://github.com/ma3u/MinimumViableHealthDataspacev2/actions).
+- All [50 workflows](SDLC.md#62-the-other-workflows) and their [latest runs](https://github.com/ma3u/MinimumViableHealthDataspacev2/actions).
 
 ---
 
@@ -310,7 +345,7 @@ the latest reports: [unit coverage](test-coverage-report.md),
 
 ### Add an ADR (Architecture Decision Record)
 
-1. Check the existing [ADRs](ADRs/) (from ADR-001 on; 051 is reserved) and the ADR table in [`docs/planning-health-dataspace-v2.md`](planning-health-dataspace-v2.md).
+1. Check the existing [ADRs](ADRs/) (from ADR-001 on; 051 and 113 have no file) and the ADR table in [`docs/planning-health-dataspace-v2.md`](planning-health-dataspace-v2.md).
 2. Copy [the template](adr/0000-template.md) to `docs/ADRs/ADR-NNN-slug.md` with the next free number.
 3. Add it to that ADR table.
 4. Link the issue it belongs to. An accepted ADR is never edited, only superseded.
