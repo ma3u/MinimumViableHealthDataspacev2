@@ -137,6 +137,17 @@ jobs:
           set -euo pipefail
           python3 -m unittest scripts/test_check_site_links.py -v
 
+      # The E2E check runs only the specs a pull request can break, chosen by
+      # scripts/select-e2e-specs.sh; a spec it misses fails only in the
+      # nightly, after the merge. A page change must select every spec that
+      # names the page, in quotes, a template literal or a URL regex, and
+      # none that only calls its API. PR #1580's selection left out the
+      # three specs that open /admin/audit through a template literal.
+      - name: E2E spec selection
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_select_e2e_specs.py -v
+
       # The persona-organised API collection must cover every route and every
       # request must be able to fail (ADR-032, ADR-031).
       - name: API collection covers every route

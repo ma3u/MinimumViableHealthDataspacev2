@@ -432,6 +432,47 @@ describe("AdminAuditPage", () => {
         screen.queryByText("No access logs recorded"),
       ).not.toBeInTheDocument();
     });
+
+    // The other order, which J911 met on a busy machine (2026-12-29): the
+    // overview has answered, and the render right after the click came
+    // before the tab's request. It drew Access Logs from the overview's
+    // answer, which carries no access logs, as "Data Access Logs (0)". Each
+    // render is recorded as it is committed, since the spinner replaces it
+    // before the click returns.
+    it("draws a tab only from its own answer, never the previous tab's", async () => {
+      mockFetchApi.mockImplementation((url: string) => {
+        if (url.includes("type=participants")) {
+          return mockResponse(MOCK_PARTICIPANTS);
+        }
+        if (url.includes("type=all")) {
+          // As the route answers the overview: no access logs in it.
+          return mockResponse({ ...MOCK_AUDIT_DATA, accesslogs: undefined });
+        }
+        return new Promise(() => {}); // the tab's own answer is not in yet
+      });
+      const user = userEvent.setup();
+      await renderAndWait();
+
+      const drawn: string[] = [];
+      const observer = new MutationObserver((records) => {
+        for (const r of records) {
+          r.addedNodes.forEach((n) => drawn.push(n.textContent ?? ""));
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      await user.click(screen.getByRole("button", { name: /Access Logs/ }));
+      observer
+        .takeRecords()
+        .forEach((r) =>
+          r.addedNodes.forEach((n) => drawn.push(n.textContent ?? "")),
+        );
+      observer.disconnect();
+
+      expect(drawn.join("\n")).not.toMatch(
+        /Data Access Logs \(|No access logs recorded/,
+      );
+      expect(screen.getByText(/Querying Neo4j/)).toBeInTheDocument();
+    });
   });
 
   // ── Page header ──
