@@ -246,5 +246,12 @@
   "From the optional openEHR overlay, validated but never counted in coverage": "Issu de l'overlay openEHR optionnel, validé mais jamais compté dans la couverture",
   "not counted": "non compté",
   "Asset ID: <code>{id}</code>": "ID de l’actif : <code>{id}</code>",
-  "Made from the name. It cannot be changed after registering.": "Formé à partir du nom, non modifiable après l’enregistrement."
+  "Made from the name. It cannot be changed after registering.": "Formé à partir du nom, non modifiable après l’enregistrement.",
+  "Dataset": "Ensemble de données",
+  "No dataset": "Aucun ensemble de données",
+  "Loading datasets…": "Chargement des ensembles de données…",
+  "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.": "Un transfert de cette offre nécessite une autorisation de traitement de données pour cet ensemble de données. Le lien n’est plus modifiable ici après l’enregistrement.",
+  "An offer without a dataset cannot be transferred, because no data permit can cover it.": "Une offre sans ensemble de données ne peut pas être transférée, car aucune autorisation de traitement de données ne peut la couvrir.",
+  "Your datasets could not be loaded.": "Vos ensembles de données n’ont pas pu être chargés.",
+  "This participant publishes no dataset in the catalogue yet.": "Ce participant ne publie encore aucun ensemble de données dans le catalogue."
 }

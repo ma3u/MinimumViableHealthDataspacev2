@@ -16,8 +16,10 @@ import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import {
   EXCHANGE_ROLES,
   actsAs,
+  organisationActingAs,
   refuseForeignContext,
 } from "@/lib/edc/own-context";
+import { linkAssetToDataset, linkRefusal } from "@/lib/asset-dataset";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -109,10 +111,15 @@ function httpDataAddress(baseUrl: string) {
  * Query param: ?participantId=<ctx_id>
  *
  * POST /api/assets — Create a new data asset.
- * Body: { participantId, assetId, name, description, contentType, baseUrl }
+ * Body: { participantId, assetId, name, description, contentType, baseUrl,
+ * datasetId }
  * or, in place of `baseUrl`, a whole `dataAddress`. The caller names the
  * asset: a body without `assetId` is a 400 (the share page makes it from the
  * name, lib/asset-id.ts). An id the connector already holds is a 409.
+ *
+ * `datasetId` is the dataset the asset releases, one its holder publishes: a
+ * transfer needs a data permit for it (ADR-130). Without one the asset is
+ * registered and its transfers are refused.
  */
 
 export async function GET(req: NextRequest) {
@@ -233,6 +240,7 @@ export async function POST(req: NextRequest) {
     contentType,
     baseUrl,
     dataAddress,
+    datasetId,
   } = body ?? {};
 
   if (!participantId || !assetId || !name) {
@@ -259,6 +267,42 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Checked before the connector is asked: a refused link registers nothing.
+  let organisationDid: string | null = null;
+  if (datasetId) {
+    const notPlain = refuseNonPlainIds({ assetId });
+    if (notPlain) return notPlain;
+    if (typeof datasetId !== "string") {
+      return NextResponse.json(
+        { error: "datasetId must be a string" },
+        { status: 400 },
+      );
+    }
+    try {
+      organisationDid = await organisationActingAs(auth.session, participantId);
+      const refusal = await linkRefusal({
+        organisationDid,
+        assetId,
+        datasetId,
+      });
+      if (refusal) {
+        return NextResponse.json(
+          { error: refusal.error },
+          { status: refusal.status },
+        );
+      }
+    } catch (err) {
+      console.error("Failed to check the asset's dataset:", err);
+      return NextResponse.json(
+        {
+          error:
+            "The dataset catalogue could not be read, so the asset was not registered",
+        },
+        { status: 503 },
+      );
+    }
+  }
+
   const assetPayload = {
     "@context": [EDC_CONTEXT],
     "@type": "Asset",
@@ -276,14 +320,13 @@ export async function POST(req: NextRequest) {
     },
   };
 
+  let result: Record<string, unknown>;
   try {
-    const result = await edcClient.management(
+    result = await edcClient.management<Record<string, unknown>>(
       `/v5/participants/${participantId}/assets`,
       "POST",
       assetPayload,
     );
-
-    return NextResponse.json(result, { status: 201 });
   } catch (err) {
     // A name the holder registered before makes the same id again: say so,
     // rather than report the connector as unreachable.
@@ -299,4 +342,48 @@ export async function POST(req: NextRequest) {
       { status: 502 },
     );
   }
+
+  if (!datasetId || !organisationDid) {
+    return NextResponse.json(result, { status: 201 });
+  }
+
+  let linked = false;
+  try {
+    linked = await linkAssetToDataset({
+      organisationDid,
+      assetId,
+      datasetId,
+      name: String(name),
+      contentType: assetPayload.properties.contenttype,
+    });
+  } catch (err) {
+    console.error("Failed to link the asset to its dataset:", err);
+  }
+  if (linked) {
+    return NextResponse.json({ ...result, datasetId }, { status: 201 });
+  }
+
+  // An asset without its link could not be registered again under its id, so
+  // the one this request made is taken back and the holder can retry.
+  try {
+    await edcClient.management(
+      `/v5/participants/${participantId}/assets/${assetId}`,
+      "DELETE",
+    );
+  } catch (err) {
+    console.error("Failed to take back the asset:", err);
+    return NextResponse.json(
+      {
+        error: `The asset "${assetId}" was registered but could not be linked to its dataset, so it cannot be transferred`,
+      },
+      { status: 502 },
+    );
+  }
+  return NextResponse.json(
+    {
+      error:
+        "The asset could not be linked to its dataset, so it was not registered",
+    },
+    { status: 502 },
+  );
 }

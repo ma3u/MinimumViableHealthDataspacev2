@@ -654,6 +654,12 @@ components:
         name: { type: string }
         description: { type: string }
         contentType: { type: string }
+        datasetId:
+          type: string
+          description: >-
+            The dataset the asset releases, one its holder publishes. A
+            transfer of the asset needs a data permit for it (ADR-130);
+            without one the asset's transfers are refused.
         baseUrl:
           type: string
           format: uri
@@ -4328,19 +4334,72 @@ paths:
           application/json:
             schema: { $ref: "#/components/schemas/Asset" }
       responses:
-        "201": { description: Asset registered }
+        "201":
+          { description: "Asset registered, and linked to datasetId if named" }
         "400":
           description: >-
             participantId, assetId and name are required, and a baseUrl must
-            be an http or https URL
+            be an http or https URL. With a datasetId, the assetId must be a
+            plain id and not a reserved one
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a participantId of a context that is not
+            the session's own organisation's (ADR-129), or a dataset its
+            holder does not publish
+        "409":
+          description: >-
+            The connector already holds an asset with this id, or the id is
+            linked to another dataset
+        "502":
+          description: >-
+            The connector did not register the asset, or the link to its
+            dataset could not be written and the asset was taken back
+        "503":
+          description: The datasets could not be read; nothing is registered
+
+  /api/assets/datasets:
+    get:
+      tags: [Assets]
+      operationId: listAssetDatasets
+      summary: List the datasets an asset can be linked to
+      description: >-
+        The datasets the participant context's organisation publishes
+        (ADR-130). Empty when it publishes none.
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
+      parameters:
+        - name: participantId
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The datasets, by title
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [datasetId, title]
+                  properties:
+                    datasetId: { type: string }
+                    title: { type: string }
+        "400": { description: "participantId is missing or not a plain id" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
             A PATIENT session, or a participantId of a context that is not
             the session's own organisation's (ADR-129)
-        "409":
-          { description: The connector already holds an asset with this id }
-        "502": { description: The connector did not register the asset }
+        "503": { description: The graph did not answer }
 
   /api/participants:
     get:

@@ -1,0 +1,37 @@
+meta {
+  name: 23 An asset for a dataset I do not publish (403)
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/api/assets
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+body:json {
+  {
+    "participantId": "{{uiParticipantId}}",
+    "assetId": "not-my-dataset",
+    "name": "An asset for another holder's dataset",
+    "contentType": "application/fhir+json",
+    "baseUrl": "http://neo4j-proxy:9090/fhir/Patient",
+    "datasetId": "dataset:prostate-cancer-registry"
+  }
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: contains its holder publishes
+}
+
+docs {
+  The registry is Limburg Medical Centre's. The hub checks the dataset before it asks the connector,
+  so nothing is registered.
+}

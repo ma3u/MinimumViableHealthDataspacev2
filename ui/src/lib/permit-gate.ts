@@ -25,7 +25,8 @@
  * Which dataset (ADR-130): a permit covers a dataset, a connector agreement
  * names an asset, such as "fhir-cohort-bundle". The graph links the two: a
  * dataset's Distribution lists the assets that release it (`assetIds`,
- * neo4j/register-dataspace-assets.cypher). An asset is held to a permit for
+ * neo4j/register-dataspace-assets.cypher for the seeded offers,
+ * lib/asset-dataset.ts for those a holder registers). An asset is held to a permit for
  * its own dataset, whatever dataset the caller names; an asset that has a
  * dataset's id is that dataset (ADR-128); an asset no dataset lists is
  * refused. Only the catalogue assets, which release metadata and no dataset,
@@ -104,13 +105,13 @@ function norm(s: string | null | undefined): string {
 }
 
 /** Assets that release the catalogue's metadata, which belongs to no dataset. */
-const CATALOGUE_ASSETS = [
+export const CATALOGUE_ASSETS = [
   "healthdcatap-catalog",
   "federated-healthdcatap-catalog",
 ];
 
 /** The datasets an asset releases, as the graph's Distributions list it. */
-async function datasetsOfAsset(assetId: string): Promise<string[]> {
+export async function datasetsOfAsset(assetId: string): Promise<string[]> {
   const rows = await runQuery<{ datasetId: string }>(
     `MATCH (ds:HealthDataset)-[:HAS_DISTRIBUTION]->(dist:Distribution)
      WHERE $assetId IN dist.assetIds

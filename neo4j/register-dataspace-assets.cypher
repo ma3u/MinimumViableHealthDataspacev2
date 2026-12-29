@@ -14,6 +14,8 @@
 // dataspace Distribution lists the assets that release it in `assetIds`, and
 // the permit gate (ui/src/lib/permit-gate.ts) holds a transfer of the asset
 // to a permit for that dataset. An asset no Distribution lists is refused.
+// An asset a holder registers on /data/share is linked by the hub, on a
+// Distribution of its own (ui/src/lib/asset-dataset.ts), which this leaves alone.
 // Not listed on purpose:
 //   - healthdcatap-catalog, federated-healthdcatap-catalog: they release the
 //     catalogue's metadata, not a dataset; the gate names them.

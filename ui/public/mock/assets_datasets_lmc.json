@@ -1,0 +1,10 @@
+[
+  {
+    "datasetId": "dataset:prostate-cancer-registry",
+    "title": "Prostate Cancer Multi-Centre Registry"
+  },
+  {
+    "datasetId": "dataset:synthea-fhir-r4-spe2",
+    "title": "Synthea Synthetic FHIR R4 Patient Cohort (SPE-2)"
+  }
+]
