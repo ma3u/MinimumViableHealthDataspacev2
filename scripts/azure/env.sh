@@ -61,7 +61,24 @@ export PG_SERVER="$PG_FLEX_NAME"
 export PG_HOST="${PG_FLEX_NAME}.postgres.database.azure.com"
 export PG_PORT=5432
 export PG_ADMIN="mvhdadmin"
-export PG_SSLMODE="require"
+# Every client checks the server's certificate and name (#442). `require` only
+# encrypts: it accepts any certificate, so whoever can redirect the connection
+# reads the password. Each driver spells the check its own way, measured with
+# scripts/test-postgres-tls.sh on the images that run on Azure:
+#   JDBC   verify-full alone looks for ~/.postgresql/root.crt, which no image
+#          has, and refuses every server; the factory makes it use the JVM's roots
+#   libpq  psql needs sslrootcert=system for the same reason; Vault's Go driver
+#          reads the same URL as its psql sidecar and accepts it
+#   plain  CFM (lib/pq) reads the image's CA bundle, siglet (sqlx) its own
+#          built-in roots; siglet refuses sslrootcert=system
+# PG_TLS_VERIFY=0 renders the old setting, for a rollback only.
+if [ "${PG_TLS_VERIFY:-1}" = 0 ]; then
+  export PG_TLS_JDBC="sslmode=require" PG_TLS_LIBPQ="sslmode=require" PG_TLS_PLAIN="sslmode=require"
+else
+  export PG_TLS_JDBC="sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory"
+  export PG_TLS_LIBPQ="sslmode=verify-full&sslrootcert=system"
+  export PG_TLS_PLAIN="sslmode=verify-full"
+fi
 # Pinned per ADR-029 (issue #97 Phase A): major 16 on Azure until a
 # pg_upgrade/dump-restore migration exists — local dev runs 17.x.
 export POSTGRES_VERSION="16.14"

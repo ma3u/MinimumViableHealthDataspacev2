@@ -153,7 +153,7 @@ phase_3() {
   url="$(PW="$pw" python3 -c "
 import os, urllib.parse
 print('postgres://${PG_ADMIN}:' + urllib.parse.quote(os.environ['PW'], safe='')
-      + '@${PG_HOST}:${PG_PORT}/${VAULT_DB}?sslmode=${PG_SSLMODE}')")"
+      + '@${PG_HOST}:${PG_PORT}/${VAULT_DB}?${PG_TLS_LIBPQ}')")"
   unset pw
   az containerapp secret set --name "$VAULT_APP" --resource-group "$RG" \
     --secrets "${VAULT_PG_SECRET}=${url}" -o none || die "could not set ${VAULT_PG_SECRET}"
