@@ -253,5 +253,10 @@
   "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.": "Voor een overdracht van dit aanbod is een gegevensvergunning voor deze dataset nodig. De koppeling is na registratie hier niet meer te wijzigen.",
   "An offer without a dataset cannot be transferred, because no data permit can cover it.": "Een aanbod zonder dataset kan niet worden overgedragen, omdat geen gegevensvergunning het kan dekken.",
   "Your datasets could not be loaded.": "Uw datasets konden niet worden geladen.",
-  "This participant publishes no dataset in the catalogue yet.": "Deze deelnemer publiceert nog geen dataset in de catalogus."
+  "This participant publishes no dataset in the catalogue yet.": "Deze deelnemer publiceert nog geen dataset in de catalogus.",
+  "A transfer of this offer needs a data permit for its dataset.": "Voor een overdracht van dit aanbod is een gegevensvergunning voor de bijbehorende dataset nodig.",
+  "This asset releases no dataset and cannot be linked to one.": "Dit asset geeft geen dataset vrij en kan aan geen enkele worden gekoppeld.",
+  "The dataset of this asset could not be loaded.": "De dataset van dit asset kon niet worden geladen.",
+  "The dataset could not be linked.": "De dataset kon niet worden gekoppeld.",
+  "Link dataset": "Dataset koppelen"
 }

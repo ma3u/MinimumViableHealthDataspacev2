@@ -9,7 +9,7 @@
  */
 
 /**
- * J1113, J1114 and J1138: a data holder registers an asset on the share page.
+ * J1113, J1114, J1138 and J1139: a data holder registers an asset on the share page.
  *
  * The page sent no asset id and POST /api/assets answers 400 without one, so
  * the form failed on every stack with a connector. The static build hid it:
@@ -225,5 +225,33 @@ test.describe("Data holder registers an asset on the share page", () => {
     expect((await second.json()).error).toContain(
       "already linked to another dataset",
     );
+  });
+
+  test("J1139 My Assets names the dataset an offer releases", async ({
+    page,
+  }) => {
+    const ctx = await openRegisterNew(page);
+    await skipIfNeo4jDown(
+      page,
+      `/api/assets/fhir-patient-search/dataset?participantId=${encodeURIComponent(
+        ctx,
+      )}`,
+    );
+    await page.getByRole("button", { name: "My Assets" }).click();
+    // Every clinic is seeded with the same offers: open them until one is held
+    // in this session's own context, which alone shows its dataset.
+    const cards = page.locator("button[aria-expanded]", {
+      hasText: /FHIR/i,
+    });
+    await expect(cards.first()).toBeVisible({ timeout: T });
+    const link = page.getByTestId("asset-dataset-link");
+    for (let i = 0; i < (await cards.count()); i++) {
+      await cards.nth(i).click();
+      if (await link.isVisible()) break;
+    }
+    await expect(link).toContainText("dataset:synthea-fhir-r4-mvd", {
+      timeout: T,
+    });
+    await expect(link.getByRole("combobox")).toHaveCount(0);
   });
 });

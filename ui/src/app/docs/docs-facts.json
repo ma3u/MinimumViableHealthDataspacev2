@@ -74,6 +74,10 @@
       "methods": ["POST"]
     },
     {
+      "path": "/api/assets/[id]/dataset",
+      "methods": ["GET", "PUT"]
+    },
+    {
       "path": "/api/assets/datasets",
       "methods": ["GET"]
     },
@@ -1754,8 +1758,8 @@
   },
   "openapi": {
     "version": "3.1.0",
-    "paths": 109,
-    "operations": 140
+    "paths": 110,
+    "operations": 142
   },
   "workflowJobs": {
     "test.yml": [
