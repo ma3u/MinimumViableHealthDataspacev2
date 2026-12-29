@@ -172,6 +172,20 @@ jobs:
     name: Neo4j Proxy Tests (Vitest)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # An empty graph for the question set only (#1581). Not on 7687, where a
+    # test that looks for a local demo graph would take it for one.
+    services:
+      question-set-neo4j:
+        image: neo4j:5.26.35-community
+        env:
+          NEO4J_AUTH: neo4j/healthdataspace
+        ports:
+          - 17688:7687
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p healthdataspace 'RETURN 1'"
+          --health-interval 5s
+          --health-timeout 10s
+          --health-retries 30
     defaults:
       run:
         working-directory: ./services/neo4j-proxy
@@ -190,6 +204,13 @@ jobs:
 
       - name: Run tests with coverage
         run: npx vitest run --coverage --reporter=verbose --reporter=json --outputFile=test-results.json
+
+      # Questions to the assistant with answers counted by hand, over a real
+      # Neo4j: a wrong number fails here before it reaches a demo (#1581).
+      - name: Question set with known answers
+        env:
+          QUESTION_SET_IT_BOLT: bolt://localhost:17688
+        run: npm run test:questions
 
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
