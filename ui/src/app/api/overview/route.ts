@@ -57,6 +57,10 @@ import {
   type StudyShape,
 } from "@/lib/overview/patient";
 import { eventWindow } from "@/lib/overview/derive";
+import {
+  RECORD_EVENTS_CYPHER,
+  toRecordEvent,
+} from "@/lib/overview/record-events";
 import type { FhirBundle } from "@/lib/overview/observations";
 import type { OverviewView } from "@/lib/overview/types";
 
@@ -294,6 +298,16 @@ export async function GET(req: Request): Promise<Response> {
        LIMIT 2000`,
       { patientId, since: since.toISOString(), until: until.toISOString() },
     );
+    // Writes to the record and reads of it at its source (Art. 9, ADR-045).
+    const recordEvents = (
+      await runQuery<{ resource: string }>(RECORD_EVENTS_CYPHER, {
+        patientId,
+        since: since.toISOString(),
+      })
+    )
+      .map((r) => toRecordEvent(r.resource))
+      .filter((e) => e !== null)
+      .filter((e) => e.at >= since.toISOString() && e.at < until.toISOString());
     const accessLog = holder
       ? await runQuery<AccessLogEntry>(
           `MATCH (te:TransferEvent)
@@ -343,6 +357,7 @@ export async function GET(req: Request): Promise<Response> {
       observations,
       accessLog,
       recordLog,
+      recordEvents,
       holder,
       optOut: { optedOut: optOut !== null, since: optOut?.optedOutAt ?? null },
     });
