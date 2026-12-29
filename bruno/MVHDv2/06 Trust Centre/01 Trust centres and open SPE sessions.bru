@@ -16,6 +16,26 @@ assert {
   res.body.speSessions: isArray
 }
 
+tests {
+  const body = res.getBody();
+  test("lists the trust centres, each named and run by an access body", function () {
+    expect(body.trustCenters).to.not.be.empty;
+    for (const tc of body.trustCenters) {
+      expect(tc.name).to.be.a("string").that.is.not.empty;
+      expect(tc.operatedBy).to.be.a("string").that.is.not.empty;
+      expect(tc.status).to.be.a("string").that.is.not.empty;
+    }
+  });
+  test("lists the open SPE sessions, each with its study and threshold", function () {
+    expect(body.speSessions).to.not.be.empty;
+    for (const s of body.speSessions) {
+      expect(s.sessionId).to.be.a("string").that.is.not.empty;
+      expect(s.studyId).to.be.a("string").that.is.not.empty;
+      expect(s.kAnonymityThreshold).to.be.above(0);
+    }
+  });
+}
+
 docs {
   Sent as the dataspace operator: the compose realm has no dedicated trust-centre user and the route admits EDC_ADMIN.
 }
