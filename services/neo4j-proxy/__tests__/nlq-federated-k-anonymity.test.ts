@@ -140,12 +140,12 @@ describe("POST /nlq without federated", () => {
         fakeResult([
           {
             condition: "Type 2 Diabetes",
-            occurrences: 16,
+            patients: 16,
             prevalencePercent: 7.41,
           },
           {
             condition: "Type 2 diabetes mellitus",
-            occurrences: 4,
+            patients: 4,
             prevalencePercent: 1.85,
           },
         ]),
@@ -160,12 +160,12 @@ describe("POST /nlq without federated", () => {
       expect(res.body.results).toEqual([
         {
           condition: "Type 2 Diabetes",
-          occurrences: 16,
+          patients: 16,
           prevalencePercent: 7.41,
         },
         {
           condition: "Type 2 diabetes mellitus",
-          occurrences: "<5",
+          patients: "<5",
           prevalencePercent: "<5",
         },
       ]);
@@ -219,7 +219,7 @@ describe("the k-anonymity rules", () => {
       [
         {
           condition: "Type 2 diabetes",
-          occurrences: 1,
+          patients: 1,
           total: 216,
           prevalencePercent: 0.46,
         },
@@ -228,7 +228,7 @@ describe("the k-anonymity rules", () => {
     );
     expect(rows[0]).toEqual({
       condition: "Type 2 diabetes",
-      occurrences: "<5",
+      patients: "<5",
       total: 216,
       prevalencePercent: "<5",
     });
