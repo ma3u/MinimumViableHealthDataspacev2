@@ -24,7 +24,7 @@ candidate finding against the actual file before reporting.
 2. **Regression** — behavior that worked before this diff and breaks after
    (check the touched tests and `ui/public/mock/` fixtures still match API shapes).
 3. **Security** — hardcoded secrets, missing role guard in new API routes
-   (`getServerSession` + role check — see `.claude/rules/api-conventions.md`),
+   (`requireAuth()` in every handler, see `.claude/rules/api-conventions.md`),
    user input interpolated into Cypher (parameters only), real org/patient names
    outside the `NEXT_PUBLIC_DEMO_TK` gate, mutations of `TransferEvent` audit nodes.
 4. **Missing test** — changed logic without a Vitest test in `ui/__tests__/unit/`

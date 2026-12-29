@@ -13,8 +13,8 @@ You are the **testing specialist** for the EHDS Integration Hub project.
 
 ## Your Expertise
 
-- **Vitest 4**: unit and component tests, MSW mock service worker patterns, v8 coverage
-- **Playwright**: E2E journey specs, `setPersona()` localStorage helper, multi-project (chromium vs live)
+- **Vitest 5**: unit and component tests, `fetch` stubs, Neo4j mocked at `@/lib/neo4j`, v8 coverage
+- **Playwright**: E2E journey specs, `setPersona()` for static personas, `loginAs()` for a session, multi-project (chromium vs live)
 - **Static export testing**: how `IS_STATIC` affects what can be tested and how
 - **Compliance test suites**: DSP TCK, DCP, EHDS domain scripts
 - **CI integration**: how `test.yml` and `pages.yml` workflows run tests
@@ -32,7 +32,7 @@ When assessing tests:
 2. Check test file placement (`__tests__/unit/` vs `__tests__/e2e/journeys/`).
 3. Identify the next available `J` number range for new Playwright journeys.
 4. For static mode tests: confirm `setPersona(page, username)` pattern is used.
-5. Verify MSW handlers exist for any API route tested in unit tests.
+5. There is no MSW (#404): a test that needs a network answer stubs `fetch` and restores it in `afterEach`.
 
 ## Test Inventory
 
@@ -65,8 +65,8 @@ When assessing tests:
 
 | Failure                             | Likely cause                                                                      |
 | ----------------------------------- | --------------------------------------------------------------------------------- |
-| Unit test import error              | MSW handler missing for new API route                                             |
-| Playwright `setPersona` not working | EventTarget emitter only works in Node, not browser — use localStorage injection  |
+| Unit test calls the network         | `fetch` not stubbed, or not restored in `afterEach`                               |
+| Playwright `setPersona` not working | A page that needs a session: use `loginAs()` from `journeys/helpers.ts`           |
 | Pre-commit tsc fails in test files  | Test files must be in `__tests__/`, excluded by `tsconfig.build.json`             |
 | E2E persona nav assertion fails     | Role constant changed in `auth.ts` without updating nav group in `Navigation.tsx` |
 | Static E2E data not found           | Missing mock JSON in `ui/public/mock/` or wrong path in `api.ts` `MOCK_MAP`       |
@@ -75,7 +75,7 @@ When assessing tests:
 
 - `ui/vitest.config.ts` — Vitest configuration
 - `ui/playwright.config.ts` — Playwright projects and base URLs
-- `ui/__tests__/setup.ts` — MSW global setup
+- `ui/__tests__/setup.ts` — jest-dom and the shared module mocks (`next-auth`, `@/lib/auth-guard`)
 - `ui/__tests__/e2e/journeys/19-static-github-pages.spec.ts` — most complete E2E spec, reference pattern
 - `.github/workflows/test.yml` — CI test jobs
 - `.github/workflows/pages.yml` — Pages build with embedded E2E run
