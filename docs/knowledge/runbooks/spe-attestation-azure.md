@@ -108,7 +108,7 @@ idempotent and can run again.
 | #   | Command                                                          | What it does                                                                                                                                                                                                            |
 | --- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | `--trustee`                                                      | identity, shares, images (the KBS imported by digest; kbs-client with the plain-report patch, tag `v0.22.0-<commit>`), `mvhd-trustee`, its admin job, the attestation policy. Deny-all until a permit is bound.         |
-| 2   | `--extracts` (`--rekey` on a re-run)                             | exports each SPE's patients of its permit (ADR-121, ADR-125; 421 eligible on 2026-12-25: 210, 211 by the old split in halves), seals it, puts the key into Trustee, bakes the ciphertext into `mvhd-spe-loader-spe<n>`. |
+| 2   | `--extracts` (`--rekey` on a re-run)                             | exports each SPE's patients of its permit (ADR-121, ADR-125; 421 eligible on 2026-12-29: 221 to SPE-1, 200 to SPE-2), seals it, puts the key into Trustee, bakes the ciphertext into `mvhd-spe-loader-spe<n>`.          |
 | 3   | `--tls-keys` (`--rekey-tls` for new keys)                        | the admin job makes each workspace's Bolt key and puts it into Trustee as `default/spe-<n>/tls-key`; only a signing request leaves it (share `spe-extracts`). The CA here signs it into `tls-<n>/public.crt` (ADR-105). |
 | 3a  | `--coordinator-cert <request.csr>`                               | the CA here signs the coordinator's client certificate for the gateways into `coordinator/client.crt` (CN `mvhd federation coordinator`, clientAuth only). No Azure call; the key stays where the request was made.     |
 | 4   | `--policy`                                                       | Neo4j passwords (written to Key Vault without a trailing newline), `az confcom acipolicygen` per group; prints each policy hash, records it on the permit, binds it in Trustee.                                         |
@@ -120,8 +120,8 @@ idempotent and can run again.
 | 10  | `--wire-proxy`                                                   | points `mvhd-neo4j-proxy` at both groups (Bolt with TLS, CA pinned); records what it replaces (undo: `--unwire-proxy`).                                                                                                 |
 | 11  | `scripts/azure/18-offhours-jobs.sh`                              | lets the off-hours identity stop and start the groups; see "Stopping, starting, costs" for the role it actually got.                                                                                                    |
 
-The policy hashes on permit `hdab-medreg-spe-2026-001` after the 2026-11-01 run:
-SPE-1 `sha256:0549ab01…bcb024`, SPE-2 `sha256:a7fc94f3…c914ca`. A new image,
+The policy hashes on permit `hdab-medreg-spe-2026-001` after the 2026-12-29 run:
+SPE-1 `sha256:0a659a4e…4bc57d`, SPE-2 `sha256:31efe076…c9202d`. A new image,
 extract or template changes them: run `--tls-keys --policy --workspaces`
 after `--extracts`, and the permit records the new hash. `--tls-keys` keeps
 keys Trustee already holds.
