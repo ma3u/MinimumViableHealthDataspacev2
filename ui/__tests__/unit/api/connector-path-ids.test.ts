@@ -50,6 +50,7 @@ import * as negotiation from "@/app/api/negotiations/[id]/route";
 import * as negotiationEvents from "@/app/api/negotiations/[id]/events/route";
 import * as agreement from "@/app/api/agreements/[id]/route";
 import * as assets from "@/app/api/assets/route";
+import * as assetDatasets from "@/app/api/assets/datasets/route";
 import * as policies from "@/app/api/admin/policies/route";
 import * as participant from "@/app/api/participants/[id]/route";
 import * as participantCredentials from "@/app/api/participants/[id]/credentials/route";
@@ -259,6 +260,27 @@ const FAMILIES: Record<string, Case[]> = {
       "GET /api/assets",
       "participantId",
       (bad) => assets.GET(get(`/api/assets?participantId=${q(bad)}`)),
+    ],
+    [
+      "GET /api/assets/datasets",
+      "participantId",
+      (bad) =>
+        assetDatasets.GET(get(`/api/assets/datasets?participantId=${q(bad)}`)),
+    ],
+    [
+      "POST /api/assets",
+      "assetId",
+      // Checked only with a dataset: undoing a failed link deletes the asset
+      // by its id.
+      (bad) =>
+        assets.POST(
+          send("/api/assets", "POST", {
+            participantId: CTX,
+            assetId: bad,
+            name: "Asset",
+            datasetId: "dataset:cardiology",
+          }),
+        ),
     ],
     [
       "POST /api/assets",

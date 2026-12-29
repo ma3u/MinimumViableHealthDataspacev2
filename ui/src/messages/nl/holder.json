@@ -246,5 +246,12 @@
   "From the optional openEHR overlay, validated but never counted in coverage": "Uit de optionele openEHR-overlay, gevalideerd maar nooit meegeteld in de dekking",
   "not counted": "niet meegeteld",
   "Asset ID: <code>{id}</code>": "Asset-ID: <code>{id}</code>",
-  "Made from the name. It cannot be changed after registering.": "Afgeleid van de naam en na registratie niet meer te wijzigen."
+  "Made from the name. It cannot be changed after registering.": "Afgeleid van de naam en na registratie niet meer te wijzigen.",
+  "Dataset": "Dataset",
+  "No dataset": "Geen dataset",
+  "Loading datasets…": "Datasets laden…",
+  "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.": "Voor een overdracht van dit aanbod is een gegevensvergunning voor deze dataset nodig. De koppeling is na registratie hier niet meer te wijzigen.",
+  "An offer without a dataset cannot be transferred, because no data permit can cover it.": "Een aanbod zonder dataset kan niet worden overgedragen, omdat geen gegevensvergunning het kan dekken.",
+  "Your datasets could not be loaded.": "Uw datasets konden niet worden geladen.",
+  "This participant publishes no dataset in the catalogue yet.": "Deze deelnemer publiceert nog geen dataset in de catalogus."
 }

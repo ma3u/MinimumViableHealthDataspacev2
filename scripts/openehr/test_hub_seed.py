@@ -60,6 +60,7 @@ class TheCommittedSeed(unittest.TestCase):
         tags = SEED.count("SET n.sourceSystem = 'openEHR'")
         self.assertGreater(tags, 0)
         self.assertEqual(SEED.count("WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)"), tags)
+        self.assertEqual(SEED.count("WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly)"), tags)
 
 
 class Literals(unittest.TestCase):

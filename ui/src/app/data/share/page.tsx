@@ -57,6 +57,18 @@ interface Asset {
   [key: string]: unknown;
 }
 
+/** A dataset an asset can be linked to, as /api/assets/datasets lists it. */
+interface LinkableDataset {
+  datasetId: string;
+  title: string;
+}
+
+/** The datasets of one participant context; `list` is null when unreadable. */
+interface ContextDatasets {
+  participantId: string;
+  list: LinkableDataset[] | null;
+}
+
 type Tab = "existing" | "create";
 
 /* ── Collapsible JSON Tree (syntax-highlighted) ── */
@@ -462,6 +474,8 @@ export default function DataSharePage() {
   const [assetDesc, setAssetDesc] = useState("");
   const [contentType, setContentType] = useState("application/fhir+json");
   const [baseUrl, setBaseUrl] = useState("");
+  const [datasets, setDatasets] = useState<ContextDatasets | null>(null);
+  const [datasetId, setDatasetId] = useState("");
   const [creating, setCreating] = useState(false);
   const [createResult, setCreateResult] = useState<CreateResult | null>(null);
   // The id the asset will have; the connector keeps it for good.
@@ -486,6 +500,31 @@ export default function DataSharePage() {
       .catch(() => setLoading(false));
   }, []);
 
+  // The datasets the chosen context publishes: an asset is linked to one of
+  // them, and a transfer needs a data permit for it (ADR-130).
+  useEffect(() => {
+    if (!selectedCtx) return;
+    let current = true;
+    setDatasetId("");
+    fetchApi(
+      `/api/assets/datasets?participantId=${encodeURIComponent(selectedCtx)}`,
+    )
+      .then(async (r) => {
+        const list: unknown = r.ok ? await r.json() : null;
+        return Array.isArray(list) ? (list as LinkableDataset[]) : null;
+      })
+      .catch(() => null)
+      .then((list) => {
+        if (current) setDatasets({ participantId: selectedCtx, list });
+      });
+    return () => {
+      current = false;
+    };
+  }, [selectedCtx]);
+  // The answer for another context is not this one's.
+  const datasetsLoading = datasets?.participantId !== selectedCtx;
+  const ownDatasets = datasetsLoading ? [] : datasets?.list ?? [];
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreating(true);
@@ -502,6 +541,7 @@ export default function DataSharePage() {
           description: assetDesc,
           contentType,
           baseUrl: baseUrl.trim() || undefined,
+          datasetId: datasetId || undefined,
         }),
       });
 
@@ -510,6 +550,7 @@ export default function DataSharePage() {
         setAssetName("");
         setAssetDesc("");
         setBaseUrl("");
+        setDatasetId("");
         // The same list the page opened with, so My Assets shows the new
         // one. It used to read `assets` off the one-participant answer,
         // which is a plain array, and emptied the list instead. A refresh
@@ -709,6 +750,56 @@ export default function DataSharePage() {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="asset-dataset"
+                  className="text-xs text-(--text-secondary) mb-1 block"
+                >
+                  {t("Dataset")}
+                </label>
+                <select
+                  id="asset-dataset"
+                  aria-describedby="asset-dataset-hint"
+                  value={datasetId}
+                  disabled={ownDatasets.length === 0}
+                  onChange={(e) => setDatasetId(e.target.value)}
+                  className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm disabled:opacity-60"
+                >
+                  <option value="">
+                    {datasetsLoading ? t("Loading datasets…") : t("No dataset")}
+                  </option>
+                  {ownDatasets.map((d) => (
+                    <option key={d.datasetId} value={d.datasetId}>
+                      {`${d.title} (${d.datasetId})`}
+                    </option>
+                  ))}
+                </select>
+                <p
+                  id="asset-dataset-hint"
+                  data-testid="asset-dataset-hint"
+                  className="mt-1 text-xs text-(--text-secondary)"
+                >
+                  {datasetId
+                    ? t(
+                        "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.",
+                      )
+                    : t(
+                        "An offer without a dataset cannot be transferred, because no data permit can cover it.",
+                      )}
+                  {!datasetsLoading && datasets?.list === null && (
+                    <> {t("Your datasets could not be loaded.")}</>
+                  )}
+                  {!datasetsLoading && datasets?.list?.length === 0 && (
+                    <>
+                      {" "}
+                      {t(
+                        "This participant publishes no dataset in the catalogue yet.",
+                      )}
+                    </>
+                  )}
+                </p>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">

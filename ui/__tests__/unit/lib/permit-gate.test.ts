@@ -237,6 +237,35 @@ describe("checkPermit", () => {
     }
   });
 
+  it("counts a link a holder made only for that holder's offers", async () => {
+    const ALPHA = "did:web:alpha-klinik.de:participant";
+    mockRunQuery.mockImplementation((async (cypher: string) =>
+      cypher.includes("assetIds")
+        ? [{ datasetId: SYNTHEA, linkedBy: ALPHA }]
+        : [permit()]) as never);
+    const check = (provider: string | null | undefined) =>
+      checkPermit({
+        consumerDid: PHARMACO,
+        assetId: "cohort-2026",
+        provider,
+        now: NOW,
+      });
+
+    expect(
+      await check("did:web:identityhub%3A7083:alpha-klinik"),
+    ).toMatchObject({ allowed: true, datasetId: SYNTHEA });
+    // Another holder's asset of the same id, or a provider nobody knows.
+    for (const provider of [
+      "did:web:identityhub%3A7083:lmc",
+      null,
+      undefined,
+    ]) {
+      const r = await check(provider);
+      expect(r.allowed, String(provider)).toBe(false);
+      expect(r.reason).toContain("not linked to a dataset");
+    }
+  });
+
   it("lets the catalogue's metadata pass under any valid permit, and says so", async () => {
     graph([permit()]);
     for (const assetId of [

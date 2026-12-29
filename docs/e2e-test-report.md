@@ -56,9 +56,9 @@
 | 24  | `24-query-odrl-graphrag.spec.ts`         | J311–J420     | ODRL + GraphRAG + NLQ     | ~110  |
 | 25  | `25-persona-user-journeys.spec.ts`       | J421–J500     | Persona User Journeys     | ~80   |
 | 26  | `26-authenticated-role-menus.spec.ts`    | J501–J600     | Auth Role Menus           | ~100  |
-| 27  | `27-wcag-accessibility.spec.ts`          | J501–J599     | WCAG 2.2 AA (public)      | ~26   |
+| 27  | `27-wcag-accessibility.spec.ts`          | J501–J598     | WCAG 2.2 AA (public)      | ~25   |
 | 28  | `28-security-pentest.spec.ts`            | J601–J699     | Security Penetration      | ~50   |
-| 29  | `29-authenticated-wcag.spec.ts`          | J700–J799     | WCAG 2.2 AA (auth)        | ~67   |
+| 29  | `29-authenticated-wcag.spec.ts`          | J700–J799     | WCAG 2.2 AA (auth)        | ~66   |
 
 ---
 

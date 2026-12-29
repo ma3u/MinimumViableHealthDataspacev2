@@ -104,6 +104,15 @@ jobs:
           set -euo pipefail
           python3 -m unittest scripts/test_load_fhir_neo4j.py -v
 
+      # What the E2E workflow relies on (#1578): the specs a change selects,
+      # too wide but never too narrow (ADR-079; a spec it misses fails only in
+      # the nightly, after the merge, as after PR #1580), and a seed in one session
+      # that still fails and names the file when one is broken (ADR-031).
+      - name: E2E selection and seed runner
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_select_e2e_specs.py scripts/test_seed_one_session.py -v
+
       # The NeDRex importer's matching (SNOMED CT xref, then the ICD-10
       # route) and the committed seed it generated (#1167). No download:
       # the tests build a small invented dump.
@@ -144,17 +153,6 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m unittest scripts/test_measure_ci.py -v
-
-      # The E2E check runs only the specs a pull request can break, chosen by
-      # scripts/select-e2e-specs.sh; a spec it misses fails only in the
-      # nightly, after the merge. A page change must select every spec that
-      # names the page, in quotes, a template literal or a URL regex, and
-      # none that only calls its API. PR #1580's selection left out the
-      # three specs that open /admin/audit through a template literal.
-      - name: E2E spec selection
-        run: |
-          set -euo pipefail
-          python3 -m unittest scripts/test_select_e2e_specs.py -v
 
       # How the API collection is counted, and the gate that holds it to a
       # floor: a request that skips loudly counts as skipped, not passed, and

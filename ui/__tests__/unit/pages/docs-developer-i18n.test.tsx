@@ -9,11 +9,11 @@
  */
 
 /**
- * The developer guide follows the language picker (ADR-071). Its API table
- * shows the descriptions of lib api-groups through t(), which the i18n
- * test's search for t("...") literals cannot see, so they are listed here;
- * and its pipeline chart has a variant per language that must still parse,
- * with the node ids of the English one.
+ * The developer guide follows the language picker (ADR-071). The route table
+ * of its API page shows the descriptions of lib api-groups through t(), which
+ * the i18n test's search for t("...") literals cannot see, so they are listed
+ * here; and the quality gates chart has a variant per language that must
+ * still parse, with the node ids of the English one.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
@@ -42,7 +42,7 @@ import DeveloperPage from "@/app/docs/developer/page";
 
 const LANGS = ["de", "fr", "nl", "es"] as const;
 
-describe("the developer guide's dictionary", () => {
+describe("the developer pages' dictionary", () => {
   it("translates every API group description in every language", () => {
     const texts = Object.values(API_GROUP_DESCRIPTIONS);
     expect(texts.length).toBeGreaterThan(20);
@@ -69,24 +69,26 @@ describe("DeveloperPage in another language", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Entwicklerhandbuch" }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText("Schnellstart (minimal)").length).toBe(1);
-    expect(screen.getByText("Ablauf für Gesundheitsdatennutzer")).toBeVisible();
-    // A marked part keeps its element and its words.
-    const schema = screen.getByText("neo4j/init-schema.cypher");
-    expect(schema.tagName).toBe("CODE");
-    expect(schema.parentElement?.textContent).toContain(
-      "Das Schema ist in neo4j/init-schema.cypher definiert",
-    );
     expect(
-      screen.getByRole("link", { name: "Scalar-API-Referenz" }),
-    ).toHaveAttribute("href", "/docs/developer/reference");
+      screen.getByRole("heading", { name: "Von der Idee bis live" }),
+    ).toBeInTheDocument();
+    // A marked part keeps its element and its words.
+    const merge = screen.getByText("MERGE");
+    expect(merge.tagName).toBe("CODE");
+    expect(merge.parentElement?.textContent).toContain(
+      "Nutzen Sie MERGE, nie ein bloßes CREATE",
+    );
+    expect(screen.getByRole("link", { name: "Glossar" })).toHaveAttribute(
+      "href",
+      "/docs/developer/stack-and-environment#glossary",
+    );
   });
 
   it("names the Regulation EEDS in French", () => {
     render(<DeveloperPage />);
     act(() => setLanguage("fr"));
     expect(
-      screen.getByRole("heading", { name: "Parcours utilisateur EEDS" }),
+      screen.getByRole("link", { name: "Règlement EEDS" }),
     ).toBeInTheDocument();
   });
 });

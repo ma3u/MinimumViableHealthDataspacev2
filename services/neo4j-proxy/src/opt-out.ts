@@ -26,6 +26,7 @@
 import type { Session, QueryResult } from "neo4j-driver";
 import {
   OPTED_OUT_LABEL,
+  OWN_USE_LABEL,
   forSecondaryUse,
   type OptOutScope,
 } from "@health-dataspace/query-rules";
@@ -35,6 +36,7 @@ import {
 // Neo4j session, and the check before release.
 export {
   OPTED_OUT_LABEL,
+  OWN_USE_LABEL,
   PERSON_LABELS,
   secondaryUseView,
   forSecondaryUse,
@@ -44,7 +46,7 @@ export {
 /** The third argument of Session.run. */
 type TransactionConfig = NonNullable<Parameters<Session["run"]>[2]>;
 
-/** session.run for secondary use: the same query, without persons who opted out. */
+/** session.run for secondary use: without persons who opted out or app accounts. */
 export function runSecondaryUse(
   session: Session,
   cypher: string,
@@ -81,12 +83,14 @@ export function secondaryUseSession(
 }
 
 /**
- * The check before release: false for a node that carries the marker. A node
+ * The check before release: false for a node that carries a marker. A node
  * reaches here only if a query slipped past the rewrite, so it is dropped
  * rather than sent.
  */
 export function releasable(
   node: { labels?: readonly string[] } | null,
 ): boolean {
-  return !node?.labels?.includes(OPTED_OUT_LABEL);
+  return !node?.labels?.some(
+    (l) => l === OPTED_OUT_LABEL || l === OWN_USE_LABEL,
+  );
 }

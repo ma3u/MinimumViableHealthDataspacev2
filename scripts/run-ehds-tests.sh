@@ -869,6 +869,11 @@ run_optout_tests() {
     "MATCH (n:OptedOut) WHERE NOT n:Patient AND NOT EXISTS { MATCH (p:Patient:OptedOut)-[*1..3]->(n) } RETURN count(n)"
   optout_check "OPTOUT-6.4" "an opted-out person's OMOP record is marked too" \
     "MATCH (p:Patient:OptedOut)-[:MAPPED_TO]->(op:OMOPPerson) WHERE NOT op:OptedOut RETURN count(op)"
+  # App accounts are kept out by a label of their own, which no permit lifts (ADR-133).
+  optout_check "OPTOUT-6.5" "every app account is marked for own use and is in no dataset" \
+    "MATCH (p:Patient) WHERE (p.sandbox = true OR p.appAccount IS NOT NULL) AND (NOT p:OwnUseOnly OR EXISTS { (p)-[:FROM_DATASET]->() }) RETURN count(p)"
+  optout_check "OPTOUT-6.6" "every record the app sent is marked for own use" \
+    "MATCH (o:Observation {contributedBy: 'klarbefund-app'}) WHERE NOT o:OwnUseOnly RETURN count(o)"
 }
 
 # ---------------------------------------------------------------------------

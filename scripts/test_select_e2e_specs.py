@@ -6,20 +6,36 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for scripts/select-e2e-specs.sh: a change to a page selects the specs
-that name the page, however they write it, and not those that only call its
-API.
+"""scripts/select-e2e-specs.sh on small repositories of its own.
+
+The selection may be too wide but never too narrow (ADR-079). These tests fail
+when a change to a page leaves out a spec that names the page, however the
+spec writes it, or picks one that only calls its API (#1584); when a change to
+the published Markdown selects every spec again, or leaves out a spec that
+visits /docs or searches the site (#1578); and when an image the start page
+shows, or any other shared file, no longer selects every spec.
 
     python3 -m unittest scripts/test_select_e2e_specs.py -v
 """
 
+from __future__ import annotations
+
+import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parent / "select-e2e-specs.sh"
-REPO = SCRIPT.parent.parent
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPT = ROOT / "scripts/select-e2e-specs.sh"
+SPECS = "ui/__tests__/e2e"
+FILES = {
+    f"{SPECS}/docs.spec.ts": 'await page.goto("/docs/ehds");',
+    f"{SPECS}/journeys/54-site-search.spec.ts": "await page.goto(`${BP}/docs`);",
+    f"{SPECS}/journeys/05-negotiation.spec.ts": 'await page.goto("/negotiate");',
+    "ui/src/lib/journey-steps.ts": 'screens: ["app-scan", "app-trend"]',
+}
+DOCS = "__tests__/e2e/docs.spec.ts __tests__/e2e/journeys/54-site-search.spec.ts"
 
 # One spec per way of writing a route, each naming the page /admin/audit,
 # its API, or neither.
@@ -55,7 +71,7 @@ def git(repo: Path, *args: str) -> None:
     )
 
 
-def select(*args: str, repo: Path = REPO) -> list[str]:
+def select(*args: str, repo: Path = ROOT) -> list[str]:
     r = subprocess.run(["bash", str(SCRIPT), *args], cwd=repo, capture_output=True, text=True)
     if r.returncode != 0:
         raise AssertionError(f"select-e2e-specs.sh exited {r.returncode}: {r.stderr}")
@@ -66,6 +82,71 @@ def names(selection: list[str]) -> set[str]:
     return {Path(s).name.removesuffix(".spec.ts") for s in selection}
 
 
+class SelectE2eSpecs(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repo = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.repo)
+        git(self.repo, "init", "-q", "-b", "main")
+        (self.repo / "scripts").mkdir()
+        shutil.copy(SCRIPT, self.repo / "scripts")
+        for path, text in FILES.items():
+            self.write(path, text)
+        self.commit()
+
+    def write(self, path: str, text: str) -> None:
+        target = self.repo / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+
+    def commit(self) -> None:
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "x")
+
+    def selected(self, *changed: str) -> str:
+        for path in changed:
+            self.write(path, "changed")
+        self.commit()
+        return subprocess.run(
+            ["bash", "scripts/select-e2e-specs.sh", "HEAD~1"],
+            cwd=self.repo, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+
+    def test_published_markdown_selects_the_docs_and_search_specs(self) -> None:
+        self.assertEqual(
+            DOCS,
+            self.selected(
+                "ui/src/content/published-docs.json",
+                "ui/src/content/published-docs-i18n.json",
+                "ui/public/published-docs/deployment.de.svg",
+            ),
+        )
+
+    def test_an_image_of_the_start_page_selects_every_spec(self) -> None:
+        self.assertEqual("all", self.selected("ui/public/published-docs/app-scan.png"))
+
+    def test_its_translation_does_too(self) -> None:
+        self.assertEqual("all", self.selected("ui/public/published-docs/app-scan.de.png"))
+
+    def test_other_content_selects_every_spec(self) -> None:
+        for path in ("site-pages.json", "trusted-issuers.json", "catalogues/x.json"):
+            with self.subTest(path):
+                self.assertEqual("all", self.selected(f"ui/src/content/{path}"))
+
+    def test_shared_code_next_to_the_docs_selects_every_spec(self) -> None:
+        self.assertEqual(
+            "all", self.selected("ui/src/content/published-docs.json", "ui/src/lib/api.ts")
+        )
+
+    def test_a_route_selects_the_specs_that_visit_it(self) -> None:
+        self.assertEqual(
+            "__tests__/e2e/journeys/05-negotiation.spec.ts",
+            self.selected("ui/src/app/negotiate/page.tsx"),
+        )
+
+    def test_markdown_alone_selects_none(self) -> None:
+        self.assertEqual("none", self.selected("docs/gotchas.md"))
+
+
 class EveryWayOfNamingARoute(unittest.TestCase):
     """Against invented specs, one line each."""
 
@@ -73,7 +154,7 @@ class EveryWayOfNamingARoute(unittest.TestCase):
     def setUpClass(cls):
         cls._dir = tempfile.TemporaryDirectory()
         cls.repo = Path(cls._dir.name)
-        e2e = cls.repo / "ui/__tests__/e2e"
+        e2e = cls.repo / SPECS
         e2e.mkdir(parents=True)
         for name, line in {**PAGE, **API, **OTHER}.items():
             (e2e / f"{name}.spec.ts").write_text(line + "\n")

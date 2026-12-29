@@ -26,21 +26,26 @@ Decision: [ADR-062](../../ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-labe
   through person-level nodes ([fhir-r4-nodes](fhir-r4-nodes.md)) carry
   `OptedOut`.
 - **The filter.** `secondaryUseView()` turns `(p:Patient)` into
-  `(p:(Patient)&!OptedOut)` in every secondary-use query: the proxy's `/nlq`
+  `(p:(Patient)&!OptedOut&!OwnUseOnly)` in every secondary-use query: the proxy's `/nlq`
   (all four tiers), `/federated/*`, `/omop/*`, `/fhir/*` and GraphRAG
   candidates; the UI's analytics, patient list and researcher graph for
   `DATA_USER`, `HDAB_AUTHORITY`, `TRUST_CENTER_OPERATOR`. The FHIR handlers
-  drop a marked node again before release.
+  drop a marked node again before release. The graph explorer's node and
+  neighbour views, which read by id, hide marked nodes from the same roles.
+- **App accounts.** An account of the Klarbefund app or a wallet sign-in, and
+  every record the app sent, carry `OwnUseOnly`
+  ([ADR-133](../../ADRs/ADR-133-app-accounts-stay-out-of-every-research-read.md)).
+  The same filter excludes it. They are in no dataset.
 - **The exception.** `art71Exception` on the ODRL scope, true only for a
-  valid permit granted on an application that invoked Art. 71(4), skips the
-  filter on the NLQ path.
+  valid permit granted on an application that invoked Art. 71(4), brings back
+  who opted out on the NLQ path. It never brings back an app account.
 - **Surfaces.** `GET/POST/DELETE /api/patient/opt-out`
   ([nextjs-api-routes](../apis/nextjs-api-routes.md)), the panel on
   `/patient/research`, the `secondary-use` node of the patient's overview
   ([persona-overview](../apis/persona-overview.md)), the count on
   `/information`.
 - **Checks.** `scripts/run-ehds-tests.sh` category 6: the label and the
-  records agree. Bruno `01 Patient/17-19`, `09 Access control/34`.
+  records agree, and every app account is marked. Bruno `01 Patient/17-19`, `09 Access control/34`.
 
 Open (#696): narrowing by the permit's approval date as Art. 71(3) allows,
 propagation to other holders, the exception on the data plane.

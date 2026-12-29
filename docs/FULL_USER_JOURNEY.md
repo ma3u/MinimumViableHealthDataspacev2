@@ -213,6 +213,9 @@ sequenceDiagram
    - EHDS Article 53 legal basis reference
    - HealthDCAT-AP mandatory fields (temporal coverage, spatial, theme)
    - FHIR R4 conformance profile (Patient, Encounter, Condition, etc.)
+   - The dataset the asset releases, one the holder publishes: a transfer needs a data permit for
+     it ([ADR-130](ADRs/ADR-130-a-dataspace-offer-is-held-to-the-permit-for-its-own-dataset.md)),
+     and an offer without one cannot be transferred
 3. Dataset is registered in the catalog as a HealthDCAT-AP entry.
 
 **Datasets in the catalog include:**

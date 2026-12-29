@@ -121,7 +121,7 @@ describe("patient identity, as a key beside a count (#1236)", () => {
     ["a name beside a count", "MATCH (p:Patient) RETURN p.name, count(*)"],
     [
       "the opt-out rewrite's label expression",
-      "MATCH (p:(Patient)&!OptedOut) RETURN p.name AS who, count(*) AS n",
+      "MATCH (p:(Patient)&!OptedOut&!OwnUseOnly) RETURN p.name AS who, count(*) AS n",
     ],
     [
       "a label in a WHERE",

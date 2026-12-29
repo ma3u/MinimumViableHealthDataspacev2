@@ -216,7 +216,8 @@ CREATE CONSTRAINT programme_transfer_id IF NOT EXISTS FOR (t:ProgrammeTransfer) 
 // state on any date can be reconstructed. While one is open, the person's
 // Patient, OMOPPerson and person-level nodes carry the OptedOut label, which
 // every secondary-use query excludes (ui/src/lib/opt-out.ts,
-// services/neo4j-proxy/src/opt-out.ts).
+// services/neo4j-proxy/src/opt-out.ts). An app account and what its app sent
+// carry OwnUseOnly, which the same queries exclude and nothing lifts (ADR-133).
 CREATE CONSTRAINT opt_out_record_id IF NOT EXISTS FOR (o:OptOutRecord) REQUIRE o.optOutId IS UNIQUE;
 CREATE INDEX opt_out_record_patient IF NOT EXISTS FOR (o:OptOutRecord) ON (o.patientId);
 CREATE INDEX opt_out_record_open IF NOT EXISTS FOR (o:OptOutRecord) ON (o.reversedAt);

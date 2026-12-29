@@ -111,6 +111,9 @@ DOCS = [
      "A glossary of the stack (EDC-V, JAD, CFM, DSP, DCP, IdentityHub, IssuerService, Vault, the "
      "proxy, the catalogue services) and how it fits together; prerequisites, the two local stacks, "
      "seed phases, ports, environment variables, the iPhone app and the day-one gotchas."),
+    ("developer", "writing-documentation", "docs/developer/writing-documentation.md",
+     "How to write a documentation page: published Markdown or a React page, diagrams, screenshots, "
+     "generated facts and translations."),
     ("developer", "edc-sizing-under-load", "docs/developer/edc-sizing-under-load.md",
      "Whether the EDC control plane, IdentityHub and IssuerService still negotiate under load at the "
      "ADR-089 sizes: the k6 contracts run of 2026-11-11 with its latencies, each app's CPU and memory "

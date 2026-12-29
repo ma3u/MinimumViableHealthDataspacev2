@@ -142,6 +142,8 @@ npx playwright test --project=live   # requires JAD stack
   `scripts/select-e2e-specs.sh`); shared code runs every spec on three shards,
   a change no spec exercises runs none. The job `E2E` sums it up and is a
   required check on `main`, beside `PR Gate`.
+- A spec in `mode: "serial"` runs on one worker and can hold up its whole shard.
+  Use it only when a test needs what the one before it wrote.
 - The nightly (`nightly.yml`) runs every spec and spec 19 against GitHub Pages.
   No Playwright step has `continue-on-error`: a failure is red and opens the
   "Nightly suites failed" issue. Its report is the site's `/e2e-report/`;

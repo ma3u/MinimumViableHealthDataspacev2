@@ -102,8 +102,8 @@ describe("GET /fhir/{type}/{id}", () => {
       subject: { reference: "Patient/P1" },
     });
     // Secondary use: the query leaves out persons who opted out.
-    expect(queries()[0]).toContain("(p:(Patient)&!OptedOut)");
-    expect(queries()[0]).toContain("(n:(Observation)&!OptedOut)");
+    expect(queries()[0]).toContain("(p:(Patient)&!OptedOut&!OwnUseOnly)");
+    expect(queries()[0]).toContain("(n:(Observation)&!OptedOut&!OwnUseOnly)");
     expect(mockRun.mock.calls[0][1]).toEqual({ id: "obs-1" });
     await flush();
     const audit = auditCalls();
@@ -199,7 +199,7 @@ describe("search paging", () => {
     expect(mockRun.mock.calls[0][1]).toMatchObject({ skip: 0, limit: 2 });
     expect(count).toContain("RETURN count(o) AS total");
     // The count runs under the opt-out too.
-    expect(count).toContain("(p:(Patient)&!OptedOut)");
+    expect(count).toContain("(p:(Patient)&!OptedOut&!OwnUseOnly)");
   });
 
   it("reads the total off the last page without a count query", async () => {

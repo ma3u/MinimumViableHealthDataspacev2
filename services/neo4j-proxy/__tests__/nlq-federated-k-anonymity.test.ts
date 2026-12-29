@@ -263,7 +263,7 @@ describe("the k-anonymity rules", () => {
 
   it("recognises a person label inside the Art. 71 label expression", () => {
     const outcome = anonymiseAnswer(
-      "MATCH (p:(Patient)&!OptedOut) RETURN p.gender AS gender, count(*) AS count",
+      "MATCH (p:(Patient)&!OptedOut&!OwnUseOnly) RETURN p.gender AS gender, count(*) AS count",
       [{ source: "SPE-1", records: [{ gender: "female", count: 3 }] }],
       5,
     );

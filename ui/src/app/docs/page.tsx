@@ -187,7 +187,7 @@ export default function DocsPage() {
               omop: source(SRC.omop),
               p: (
                 <Link
-                  href="/docs/developer#compose-profiles"
+                  href="/docs/developer/stack-and-environment#compose-profiles"
                   className="relative z-10 text-(--accent) underline hover:opacity-80"
                 />
               ),

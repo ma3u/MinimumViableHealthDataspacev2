@@ -10,6 +10,7 @@
 
 import { NextResponse } from "next/server";
 import { runQuery } from "@/lib/neo4j";
+import { shownTo } from "@/lib/opt-out";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
@@ -334,7 +335,8 @@ export async function GET(req: Request) {
       { nodeId },
     );
 
-    if (rows.length === 0) {
+    // For research, a person who opted out or an app account is not there.
+    if (rows.length === 0 || !shownTo(rows[0].labels, auth.session.roles)) {
       return NextResponse.json({ error: "Node not found" }, { status: 404 });
     }
 

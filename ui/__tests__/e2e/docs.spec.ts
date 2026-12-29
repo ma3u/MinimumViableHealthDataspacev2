@@ -19,17 +19,15 @@ import { test, expect } from "@playwright/test";
 const TIMEOUT = 15_000;
 
 test.describe("Documentation Content", () => {
-  // The "Technology Stack" section became "JAD Stack Architecture".
-  test("Developer Guide contains the stack architecture and testing sections", async ({
+  test("Developer Guide shows how to start and how a change goes live", async ({
     page,
   }) => {
     await page.goto("/docs/developer");
-    await expect(
-      page.locator("h2", { hasText: "JAD Stack Architecture" }),
-    ).toBeVisible({ timeout: TIMEOUT });
-    await expect(page.locator("h2", { hasText: /^Testing$/ })).toBeVisible({
-      timeout: TIMEOUT,
-    });
+    for (const name of ["Start in three steps", "From idea to live"]) {
+      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible({
+        timeout: TIMEOUT,
+      });
+    }
   });
 
   test("Architecture page contains Mermaid diagram", async ({ page }) => {

@@ -9,7 +9,7 @@
  */
 
 /**
- * J1113–J1114: a data holder registers an asset on the share page.
+ * J1113, J1114 and J1138: a data holder registers an asset on the share page.
  *
  * The page sent no asset id and POST /api/assets answers 400 without one, so
  * the form failed on every stack with a connector. The static build hid it:
@@ -22,11 +22,20 @@
  * the page shows that asset's id, and expects the 409. Only where no connector
  * answers, as in CI, does it send a new name, which nothing can register there.
  *
+ * J1138 picks the dataset the asset releases (ADR-130). It sends only what the
+ * hub refuses before it asks the connector, so it registers nothing either.
+ *
  *   E2E_FORGED_SESSIONS=1 NEXTAUTH_SECRET=... PLAYWRIGHT_BASE_URL=http://localhost:3000 \
  *     npx playwright test __tests__/e2e/journeys/59-share-register-asset.spec.ts --project=chromium
  */
 import { test, expect, type Page } from "@playwright/test";
-import { loginAs, skipIfKeycloakDown, T } from "./helpers";
+import {
+  apiGet,
+  loginAs,
+  skipIfKeycloakDown,
+  skipIfNeo4jDown,
+  T,
+} from "./helpers";
 
 const SOURCE = "http://neo4j-proxy:9090/fhir/Patient";
 
@@ -166,5 +175,55 @@ test.describe("Data holder registers an asset on the share page", () => {
         { timeout: T },
       );
     }
+  });
+
+  test("J1138 the holder picks one of its own datasets, and no other is accepted", async ({
+    page,
+  }) => {
+    const ctx = await openRegisterNew(page);
+    const list = `/api/assets/datasets?participantId=${encodeURIComponent(
+      ctx,
+    )}`;
+    await skipIfNeo4jDown(page, list);
+    const own = ((await apiGet(page, list)) as { datasetId: string }[]).map(
+      (d) => d.datasetId,
+    );
+    expect(own).toContain("dataset:synthea-fhir-r4-mvd");
+    expect(own).toContain("dataset:alphaklinik-openehr-cdr");
+    // Limburg Medical Centre's.
+    expect(own).not.toContain("dataset:prostate-cancer-registry");
+
+    const picker = page.getByLabel("Dataset", { exact: true });
+    await expect(picker).toBeEnabled({ timeout: T });
+    const hint = page.getByTestId("asset-dataset-hint");
+    await expect(hint).toContainText(
+      "An offer without a dataset cannot be transferred",
+    );
+    await picker.selectOption("dataset:synthea-fhir-r4-mvd");
+    await expect(hint).toContainText(
+      "A transfer of this offer needs a data permit for this dataset",
+    );
+    expect(await picker.locator("option").count()).toBe(own.length + 1);
+
+    const register = (assetId: string, datasetId: string) =>
+      page.request.post("/api/assets", {
+        data: { participantId: ctx, assetId, name: "J1138", datasetId },
+      });
+    const foreign = await register(
+      `e2e-j1138-${Date.now()}`,
+      "dataset:prostate-cancer-registry",
+    );
+    expect(foreign.status(), await foreign.text()).toBe(403);
+
+    // fhir-patient-search releases the FHIR cohort. A second link would stop
+    // every transfer of it, at every holder.
+    const second = await register(
+      "fhir-patient-search",
+      "dataset:alphaklinik-openehr-cdr",
+    );
+    expect(second.status(), await second.text()).toBe(409);
+    expect((await second.json()).error).toContain(
+      "already linked to another dataset",
+    );
   });
 });

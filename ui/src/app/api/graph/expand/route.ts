@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import neo4j from "neo4j-driver";
 import { runQuery } from "@/lib/neo4j";
+import { MARKERS, isSecondaryUse } from "@/lib/opt-out";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import {
   LABEL_LAYER,
@@ -59,8 +60,9 @@ function neighbourQuery(direction: "out" | "in"): string {
   const pattern = direction === "out" ? "(src)-[r]->(nbr)" : "(src)<-[r]-(nbr)";
   return `MATCH (src) WHERE elementId(src) = $nodeId
        MATCH ${pattern}
-       WITH nbr, r, [l IN labels(nbr) WHERE l IN $knownLabels][0] AS lbl
+       WITH src, nbr, r, [l IN labels(nbr) WHERE l IN $knownLabels][0] AS lbl
        WHERE lbl IS NOT NULL
+         AND none(l IN labels(src) + labels(nbr) WHERE l IN $hidden)
        WITH lbl, collect({nbr: nbr, rel: type(r)}) AS nbrs
        UNWIND nbrs[..coalesce($caps[lbl], $limit)] AS pick
        WITH lbl, pick.nbr AS nbr, pick.rel AS relType
@@ -123,6 +125,8 @@ export async function GET(req: Request) {
         Object.entries(LABEL_LIMIT).map(([k, v]) => [k, neo4j.int(v)]),
       ),
       limit: neo4j.int(NEIGHBOUR_LIMIT),
+      // A research read shows nobody who opted out and no app account.
+      hidden: isSecondaryUse(auth.session.roles) ? [...MARKERS] : [],
     };
     const [outRows, inRows] = await Promise.all([
       runQuery<NeighbourRow>(neighbourQuery("out"), params),

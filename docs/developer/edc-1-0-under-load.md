@@ -48,17 +48,17 @@ because the workers held all eight database connections.
 
 ## What is still open
 
-- **More than one web replica.** Sticky sessions send one address to one
-  replica, so our tests only ever measured one. They were needed because a
-  wallet sign-in lived in one replica's memory.
+- **A sudden jump in users.** Sticky sessions are off on Azure since 29
+  December, because
   [ADR-126](../ADRs/ADR-126-the-uis-replicas-share-sign-in-state-through-the-proxys-postgres.md)
-  gives the replicas a shared store. Still to do: turn sticky sessions off on
-  Azure (`size-ui.sh`) and measure `load` on two or more replicas.
+  gives the web replicas a shared store for wallet sign-ins. All six now share
+  the load, but pages take 3 to 5 s in the first minute, while they start.
 - **Negotiation at 40 users.** The two workers look like the next limit. More
   of them need a larger database.
 - **More than 50 mixed users.** A jump to 200 users (`spike`, 29 December)
-  failed no request, but was slow: one copy of the UI took most of the load.
-  `stress` (up to 400 users) last ran on 21 December, before these fixes.
+  failed no request. With sticky sessions off its API p95 fell from 7.13 s to
+  1.35 s; the target is 1 s. `stress` (up to 400 users) last ran on 21
+  December, before these fixes.
 
 Every run, with its numbers and dashboard link, is in
 [the full measurements](../loadtest/2026-12-edc-1-0-measurements.md).

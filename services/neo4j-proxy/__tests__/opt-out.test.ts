@@ -59,20 +59,22 @@ describe("secondaryUseView", () => {
 
 describe("the Art. 71(4) exception", () => {
   const q = "MATCH (p:Patient) RETURN count(p)";
-  it("is the only way past the filter", () => {
-    expect(forSecondaryUse(q)).toContain("&!OptedOut");
-    expect(forSecondaryUse(q, {})).toContain("&!OptedOut");
+  it("brings back who opted out, never an app account (ADR-133)", () => {
+    expect(forSecondaryUse(q)).toContain("&!OptedOut&!OwnUseOnly");
+    expect(forSecondaryUse(q, {})).toContain("&!OptedOut&!OwnUseOnly");
     expect(forSecondaryUse(q, { art71Exception: false })).toContain(
-      "&!OptedOut",
+      "&!OptedOut&!OwnUseOnly",
     );
-    expect(forSecondaryUse(q, { art71Exception: true })).toBe(q);
+    const excepted = "MATCH (p:(Patient)&!OwnUseOnly) RETURN count(p)";
+    expect(forSecondaryUse(q, { art71Exception: true })).toBe(excepted);
+    expect(forSecondaryUse(excepted, { art71Exception: true })).toBe(excepted);
   });
 
   it("runSecondaryUse hands the narrowed query to the session", async () => {
     const run = vi.fn().mockResolvedValue({ records: [] });
     await runSecondaryUse({ run } as never, q, { a: 1 });
     expect(run).toHaveBeenCalledWith(
-      "MATCH (p:(Patient)&!OptedOut) RETURN count(p)",
+      "MATCH (p:(Patient)&!OptedOut&!OwnUseOnly) RETURN count(p)",
       { a: 1 },
     );
   });
@@ -82,6 +84,7 @@ describe("releasable", () => {
   it("drops a node that carries the marker", () => {
     expect(releasable({ labels: ["Patient"] })).toBe(true);
     expect(releasable({ labels: ["Patient", "OptedOut"] })).toBe(false);
+    expect(releasable({ labels: ["Patient", "OwnUseOnly"] })).toBe(false);
     expect(releasable(null)).toBe(true);
   });
 });
