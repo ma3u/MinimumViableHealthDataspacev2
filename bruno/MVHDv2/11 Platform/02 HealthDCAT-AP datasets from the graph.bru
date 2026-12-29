@@ -18,3 +18,15 @@ assert {
   res.status: eq 200
   res.body: isJson
 }
+
+tests {
+  const catalogue = res.getBody();
+  test("answers a DCAT catalogue that lists the datasets", function () {
+    expect(catalogue["@type"]).to.equal("dcat:Catalog");
+    expect(catalogue["dcat:dataset"]).to.not.be.empty;
+    for (const ds of catalogue["dcat:dataset"]) {
+      expect(ds["@id"]).to.be.a("string").that.is.not.empty;
+      expect(ds["dct:identifier"]).to.not.be.empty;
+    }
+  });
+}

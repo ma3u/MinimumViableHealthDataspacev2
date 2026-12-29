@@ -6,23 +6,3 @@
 # meant to shrink to nothing.
 #
 # Regenerate with: ./scripts/check-bruno-strength.py --write
-02 Data Holder/12 What my organisation is allowed to do (ODRL scope)
-03 Data User/05 My credentials (DCP)
-03 Data User/11 My tasks across the pipeline
-05 Dataspace Operator/17 Credentials held across the dataspace
-06 Trust Centre/01 Trust centres and open SPE sessions
-10 Connecting partner/00 Token for the Management API
-10 Connecting partner/01 Token for the IssuerService admin API
-10 Connecting partner/11 The providers assets
-10 Connecting partner/12 The providers policy definitions (ODRL)
-10 Connecting partner/13 The providers contract definitions
-10 Connecting partner/15 The consumers transfer processes
-10 Connecting partner/21 IdentityHub the providers context
-10 Connecting partner/32 IssuerService attestation definitions
-10 Connecting partner/33 IssuerService issuance processes
-10 Connecting partner/40 DCP the provider requests a MembershipCredential
-11 Platform/02 HealthDCAT-AP datasets from the graph
-11 Platform/04 Federated statistics
-11 Platform/05 NLQ templates
-11 Platform/06 Trust centre status
-12 EUDI wallet/01 Start a wallet sign-in

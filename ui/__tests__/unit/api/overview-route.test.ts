@@ -297,6 +297,46 @@ describe("GET /api/overview", () => {
     expect(patients).toHaveLength(1);
   });
 
+  it("asks the record chain for the person shown, within the window (Art. 9)", async () => {
+    const at = (occurred: string) => ({
+      resource: JSON.stringify({
+        subtype: [{ code: "cdr-commit" }],
+        action: "C",
+        recorded: "2026-09-20T10:00:00Z",
+        outcome: "0",
+        period: { start: occurred },
+        agent: [
+          { who: { identifier: { value: "dr-weber" } } },
+          { who: { display: "cdr.alpha-klinik" } },
+        ],
+      }),
+    });
+    const graph = mockRunQuery.getMockImplementation()!;
+    mockRunQuery.mockImplementation(async (cypher: string, params) =>
+      cypher.includes("chain: 'record'")
+        ? [
+            at("2026-09-01T10:00:00Z"),
+            at("2024-01-01T10:00:00Z"),
+            at("2026-09-24T10:00:00Z"),
+          ]
+        : graph(cypher, params),
+    );
+    vi.mocked(getServerSession).mockResolvedValue(
+      session(["PATIENT"], "patient1"),
+    );
+    const res = await GET(makeReq("?patientId=P2&asOf=2026-09-23"));
+    const view = await res.json();
+    const asked = mockRunQuery.mock.calls.find((c) =>
+      String(c[0]).includes("chain: 'record'"),
+    )!;
+    expect(asked[1]).toMatchObject({ patientId: "P1" });
+    const cdr = view.nodes.find(
+      (n: { id: string }) => n.id === "record-system:cdr-alpha-klinik",
+    );
+    // one of three: the others lie before the window and after asOf
+    expect(cdr.sub).toContain("written to once, read by the hub 0 times");
+  });
+
   it("a PATIENT session sees their own record whatever patientId says", async () => {
     vi.mocked(getServerSession).mockResolvedValue(
       session(["PATIENT"], "patient1"),

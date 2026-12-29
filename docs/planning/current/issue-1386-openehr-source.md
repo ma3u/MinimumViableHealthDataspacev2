@@ -107,9 +107,9 @@ way stays for a document the graph does not hold.
   wrote at the holder and the hub's own reads, never a direct reader of the
   CDR. A demonstrated gap: an EHRbase enhancement issue with the failing test,
   only with Matthias's go.
-- The patient pages do not show the record chain yet: `/patient` reads the
-  `TransferEvent` log (`ui/src/app/api/overview/route.ts`). Showing the CDR
-  writes and reads there is a UI step of its own.
+- The patient's `/overview` shows the record chain since 2026-12-29: who
+  wrote to the CDR, the hub's reads there, and imported documents (journey
+  61). A hub that runs no import, such as the live one, has no such events.
 - `EHR_ACCESS` (Art. 8) needs FerroEHR, whose BUSL-1.1 licence question to its
   author is open.
 - What path 1 keeps out of the graph cannot be in an exported Patient

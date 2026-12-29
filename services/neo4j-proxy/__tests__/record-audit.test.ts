@@ -13,11 +13,14 @@
  * #1173): the hub records every FHIR document import, taken or refused, as a
  * FHIR AuditEvent on the "record" chain, with no name and no health data.
  */
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { canonicalJson } from "../src/audit-chain.js";
 import {
   buildRecordAuditEvent,
   dedupeKey,
   recordAuditInput,
+  type RecordAuditInput,
 } from "../src/record-audit.js";
 
 const appendRecordAudit = vi.fn();
@@ -244,5 +247,20 @@ describe("POST /audit/record", () => {
     const res = await request.post("/audit/record").send(IMPORT);
     expect(res.status).toBe(503);
     expect(res.body.error).toMatch(/ADR-045/);
+  });
+});
+
+describe("the events the UI's tests read (record-audit-events.json)", () => {
+  const { meta, events } = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/record-audit-events.json", import.meta.url),
+      "utf8",
+    ),
+  ) as {
+    meta: { id: string; recorded: string };
+    events: Record<string, { input: RecordAuditInput; stored: string }>;
+  };
+  it.each(Object.entries(events))("%s is what the chain stores", (_, e) => {
+    expect(canonicalJson(buildRecordAuditEvent(e.input, meta))).toBe(e.stored);
   });
 });

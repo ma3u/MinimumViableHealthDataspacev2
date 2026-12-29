@@ -33,6 +33,18 @@ assert {
   res.body: isArray
 }
 
+tests {
+  const items = res.getBody();
+  test("lists the Assets, which jad/seed-data-assets.sh creates", function () {
+    expect(items, "none: run jad/seed-data-assets.sh first").to.not.be.empty;
+    for (const item of items) {
+      expect(item["@type"]).to.equal("Asset");
+      expect(item["@id"]).to.be.a("string").that.is.not.empty;
+      expect(item.dataAddress.type).to.be.a("string").that.is.not.empty;
+    }
+  });
+}
+
 docs {
   `{}` is rejected: the Management API wants a JSON-LD QuerySpec carrying its @context.
 }

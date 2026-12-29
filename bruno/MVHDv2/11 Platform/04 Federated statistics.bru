@@ -18,3 +18,15 @@ assert {
   res.status: eq 200
   res.body: isJson
 }
+
+tests {
+  const stats = res.getBody();
+  test("counts patients across at least one SPE, one row per SPE", function () {
+    expect(stats.speCount).to.be.at.least(1);
+    expect(stats.perSpe.length).to.equal(stats.speCount);
+    expect(stats.totals.patients).to.be.above(0);
+  });
+  test("applies the minimum cell size", function () {
+    expect(stats.minKApplied).to.be.above(0);
+  });
+}

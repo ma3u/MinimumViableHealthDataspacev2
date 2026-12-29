@@ -1,0 +1,48 @@
+meta {
+  name: 35 My tasks across the pipeline
+  type: http
+  seq: 35
+}
+
+get {
+  url: {{baseUrl}}/api/tasks
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.tasks: isArray
+  res.body.counts: isDefined
+}
+
+tests {
+  const body = res.getBody();
+  // Last in the folder: 17 to 27 open a negotiation and a transfer with the
+  // live DSP flow (BRUNO_DSP_LIVE=1, which CI sets), and the hub holds many.
+  // A compose stack without the live flow may hold none yet.
+  const expectTasks = bru.getEnvName() === "Azure-Dev" || bru.getEnvVar("dspLiveFlow") === "true";
+
+  if (body.tasks.length === 0 && !expectTasks) {
+    test("SKIPPED: no negotiation or transfer on this stack without BRUNO_DSP_LIVE=1", function () {});
+  } else {
+    test("lists the negotiations and transfers of my contexts", function () {
+      expect(body.tasks).to.not.be.empty;
+      for (const t of body.tasks) {
+        expect(["negotiation", "transfer"]).to.include(t.type);
+        expect(t.state).to.be.a("string").that.is.not.empty;
+      }
+    });
+    test("the counts add up to the list", function () {
+      expect(body.counts.total).to.equal(body.tasks.length);
+      expect(body.counts.negotiations + body.counts.transfers).to.equal(body.counts.total);
+    });
+    test("says who answered, the connector or the hub's store", function () {
+      expect(["edc", "store"]).to.include(body.source);
+    });
+  }
+}

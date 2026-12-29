@@ -26,7 +26,13 @@ assert {
 }
 
 tests {
+  const body = res.getBody();
+  test("answers a bearer token that expires", function () {
+    expect(body.token_type).to.equal("Bearer");
+    expect(body.access_token.split(".").length, "the token is not a JWT").to.equal(3);
+    expect(body.expires_in).to.be.above(0);
+  });
   test("stores the token for this folder", function () {
-    bru.setVar("edcToken", res.getBody().access_token);
+    bru.setVar("edcToken", body.access_token);
   });
 }

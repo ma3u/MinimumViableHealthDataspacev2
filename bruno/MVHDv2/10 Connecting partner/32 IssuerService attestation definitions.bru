@@ -27,3 +27,15 @@ assert {
   res.status: eq 200
   res.body: isArray
 }
+
+tests {
+  const defs = res.getBody();
+  test("lists the issuer's attestation definitions, the membership one among them", function () {
+    expect(defs, "none: run scripts/seed-identity-layer.sh first").to.not.be.empty;
+    for (const d of defs) {
+      expect(d.id).to.be.a("string").that.is.not.empty;
+      expect(d.attestationType).to.be.a("string").that.is.not.empty;
+    }
+    expect(defs.map((d) => d.attestationType)).to.include("membership");
+  });
+}
