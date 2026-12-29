@@ -152,8 +152,10 @@ jobs:
           key: cache-trivy-${{ steps.trivy-date.outputs.date }}
           restore-keys: cache-trivy-
 
+      # Pinned to a commit: this action's version tags were moved to malicious
+      # code in March 2026 (GHSA-69fq-xp46-6x23).
       - name: Scan ${{ matrix.image }} — CRITICAL, for the Security tab
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ matrix.image }}
           cache: "false"
@@ -177,7 +179,7 @@ jobs:
       # summary already carries the same table (it returned 403 FinalizeArtifact
       # on the run that tried).
       - name: Scan ${{ matrix.image }} — CRITICAL,HIGH, for the run summary
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ matrix.image }}
           cache: "false"
