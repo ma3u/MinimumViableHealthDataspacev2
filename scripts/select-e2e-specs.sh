@@ -12,6 +12,12 @@ set -euo pipefail
 # Which Playwright specs a change can break.
 #
 # Usage: scripts/select-e2e-specs.sh <base-ref> [<head-ref>]
+#        scripts/select-e2e-specs.sh --paths <path>...
+#
+# The first form reads the change from git diff <base-ref>...<head-ref>; the
+# second takes the changed paths as given, from the repository root as git
+# prints them, so a check can ask about a file without a commit
+# (scripts/test_select_e2e_specs.py).
 #
 # Prints one line to stdout:
 #   none                 nothing a spec exercises changed
@@ -23,22 +29,50 @@ set -euo pipefail
 #                        changed, or run the SPE loader when that changed
 #
 # A route is the first segment under ui/src/app: a change in
-# ui/src/app/negotiate/** selects every spec that mentions "/negotiate",
-# one in ui/src/app/api/catalog/** every spec that mentions "/api/catalog".
+# ui/src/app/negotiate/** selects every spec that names "/negotiate",
+# one in ui/src/app/api/catalog/** every spec that names "/api/catalog".
+# A spec names a route in any of these forms:
+#   "/x"  '/x'  `/x?lang=${l}`   a string or a template literal
+#   `${BASE}/x`                    after an interpolated base URL
+#   /\/x\/y/  /.*\/x/              a URL regex, as in toHaveURL(/\/x/)
+# The character in front of the route keeps /api/x out of the page /x:
+# "/api/x", `${BASE}/api/x` and /\/api\/x/ have no quote, brace or regex
+# slash right before "/x". `${API}/x` is the API as well: the specs that
+# interpolate API define it as `${BASE}/api`. A route in a comment or a test
+# title, after a space, is not a visit.
 # Anything it cannot map to a route selects all, so the selection can be
 # too wide but never too narrow. Runs on macOS's bash 3.2 as well.
 # ---------------------------------------------------------------------------
 
-base="${1:?usage: select-e2e-specs.sh <base-ref> [<head-ref>]}"
-head="${2:-HEAD}"
+usage="usage: select-e2e-specs.sh <base-ref> [<head-ref>] | --paths <path>..."
+: "${1:?$usage}"
 cd "$(git rev-parse --show-toplevel)"
 
 picked=""
 all=false
 
+changed_paths() {
+  if [ "$1" = "--paths" ]; then
+    shift
+    printf '%s\n' "$@"
+  else
+    git diff --name-only "$1"..."${2:-HEAD}" -- ui/ services/neo4j-proxy/ services/spe-loader/ neo4j/
+  fi
+}
+
+# $1: a route, /x for a page or /api/x for an API. The forms above, as
+# extended regular expressions; [.] [}] [$] [{] are the literal characters.
 pick_mentioning() {
-  local found
-  found="$(grep -rlF --include='*.spec.ts' -- "\"$1" ui/__tests__/e2e || true)"
+  local route regex brace found
+  route="$(printf '%s' "$1" | sed 's/[.]/[.]/g')"  # llms.txt: a literal dot
+  regex="$(printf '%s' "$route" | sed 's#/#\\\\/#g')" # matches /x/y as a regex writes it, \/x\/y
+  case "$1" in
+    /api/*) brace="[}]$route|[\$][{]API[}]/${route#/api/}" ;;
+    # any interpolated base but ${API}: no "API" right before the brace
+    *) brace="(^|[^I])[}]$route|(^|[^P])I[}]$route|(^|[^A])PI[}]$route" ;;
+  esac
+  found="$(grep -rlE --include='*.spec.ts' -e "[\"'\`]$route" -e "$brace" \
+    -e "[/*]$regex" ui/__tests__/e2e || true)"
   picked="$picked"$'\n'"$found"
 }
 
@@ -76,7 +110,7 @@ while IFS= read -r f; do
       ;;
     *) ;; # unit tests, docs and scripts under ui/ reach no page
   esac
-done < <(git diff --name-only "$base"..."$head" -- ui/ services/neo4j-proxy/ services/spe-loader/ neo4j/)
+done < <(changed_paths "$@")
 
 specs="$(printf '%s\n' "$picked" | sed -n 's#^ui/##p' | sort -u | tr '\n' ' ')"
 specs="${specs% }"
