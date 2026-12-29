@@ -105,10 +105,11 @@ def report(**over):
     """ADR-121: the permit grants SPE-1's holder's dataset; SPE-2 is refused."""
     r = {
         "optedOutPatient": "patient-2000",
+        "appAccountPatient": "sandbox-demo",
         "permit": "p1",
         "dataset": "dataset:x",
         "datasetHolder": "1",
-        "hub": {"openEHRRecords": ["a", "b", "c"], "notExported": {"Provenance": 2}, "omop": {"OMOPMeasurement": 2}},
+        "hub": {"openEHRRecords": ["a", "b", "c"], "appAccountRecords": ["app1"], "notExported": {"Provenance": 2}, "omop": {"OMOPMeasurement": 2}},
         "spes": {
             "1": summary(["a", "b", "c"], ["P1", "patient-2000"], opted=["c"], out_records=["c"],
                          omop={"OMOPMeasurement": 2}),
@@ -131,7 +132,12 @@ class Verdicts(unittest.TestCase):
     def test_a_missing_record_fails(self):
         r = report()
         r["spes"]["1"]["openEHR"]["records"] = ["a", "b"]
-        self.assertIn("Every openEHR record on the hub reaches a workspace", self.failed(r))
+        self.assertIn("Every other openEHR record on the hub reaches a workspace", self.failed(r))
+
+    def test_an_app_account_in_a_workspace_fails(self):
+        r = report()
+        r["spes"]["1"]["openEHR"]["records"].append("app1")
+        self.assertIn("The app account reaches no workspace (ADR-124)", self.failed(r))
 
     def split(self):
         """The old loader: both SPEs receive data, in halves."""

@@ -223,7 +223,10 @@ describe("POST /api/transfers: the data permit gate", () => {
     expect(mockCheckPermit.mock.calls[0][0].consumerDid).toBe(
       "did:web:alpha-klinik.de:participant",
     );
-    expect(mockManagement).not.toHaveBeenCalled();
+    // The agreement is read for its asset (ADR-130); no transfer is started.
+    expect(mockManagement.mock.calls.map((c) => c[0])).toEqual([
+      "/v5/participants/alpha-ctx/contractagreements/agreement-live-0001",
+    ]);
   });
 
   it("ignores a consumer the request names: a data user's own permit counts", async () => {

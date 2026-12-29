@@ -65,7 +65,7 @@ docker restart health-dataspace-eos                                # Eos reads c
 curl -s -X POST http://localhost:8103/person                       # every EHR: test data only, see A6 opt-out
 curl -s -X POST http://localhost:8103/ehr                          # their compositions into OMOP
 python3 scripts/openehr/vocabulary.py check                        # all of it, with a report
-python3 scripts/openehr/eos.py check                               # opt-out and is_queryable in front of Eos
+python3 scripts/openehr/eos.py check                               # opt-out, app accounts and is_queryable in front of Eos
 python3 scripts/openehr/spe.py check                               # what each SPE workspace receives (needs the loader built)
 python3 scripts/openehr/path2.py check                             # path 1, Eos and path 2 in L4 (ADR-119)
 ```
@@ -571,7 +571,7 @@ into L4 as
 decides: on path 1's OMOP person (one per patient), tagged
 `omopPath: 'eos'`, keyed per ADR-098 by the MD5 of an openEHR reference, and
 linked from the path 1 node they match (same EHR, code and day) by
-`MAPPED_TO {path: 'eos', lossOfDetail}`. All six checks pass and two runs
+`MAPPED_TO {path: 'eos', lossOfDetail}`. All seven checks pass and two runs
 write the same report.
 
 1. **Loading path 2 into the hub's L4 would count every openEHR patient
@@ -579,8 +579,8 @@ write the same report.
    the SPE release, the graph route and the NLQ schema read L4 the same way.
    That is why ADR-119 keeps path 2 on the comparison graph, and why the
    transform's "already mapped" checks now ignore a row with `omopPath`:
-   path 1's 29 L4 rows are the same before, after and after a rerun.
-2. **Every measurement matches, 3 of 12 without a unit concept.** The 12
+   path 1's 27 L4 rows are the same before, after and after a rerun.
+2. **Every measurement matches, 3 of 10 without a unit concept.** The 10
    lab values of path 2 each pair with a path 1 Observation on the same day;
    the 3 losses are eGFR and INR, whose UCUM codes OHDSI does not have
    (A9 finding 3).
@@ -590,19 +590,24 @@ write the same report.
    patient for three patients, which Eos writes twice. The one path 1
    Condition without a path 2 row is the opted-out patient's: path 1 still
    imports it and labels it `OptedOut` at the hub, Eos never sees it.
-4. **Eos dates what has no date with the time it runs.** 5 of 8 visits
-   carry the conversion time, not a clinical date. A path 2 key includes the
-   day, so those rows get a new key on every Eos run. (Before the opt-out
-   filter, the opted-out patient's two procedures showed the same: one
-   matched path 1 with `lossOfDetail: ['date']`, the other was the same
-   procedure written twice.)
-5. **Allergies have no place in L4.** Eos writes the allergy as 2
-   `observation` rows; the hub's L4 has no `OMOPObservation` label, so they
-   are counted, not loaded.
+4. **4 of 6 visits carry the time openFHIR converted the document, not a
+   clinical date.** openFHIR maps no date into a Patient Summary's start time
+   and writes its own (round trip finding 8); Eos copies that time as it
+   stands. Until 2026-12-28 this page and ADR-119 said Eos invents the date
+   when it runs. That was wrong: both had run on the same day. A path 2 key
+   includes the day, so it changes when the document is converted again, not
+   with every Eos run.
+5. **Allergies have no place in L4.** Eos writes an allergy as `observation`
+   rows and the hub's L4 has no `OMOPObservation` label. The only allergy in
+   the test data is the app account's, which Eos no longer gets (7).
 6. **The opt-out reaches path 2 before Eos does.** The opted-out patient
    has no path 2 row at all: Eos is never sent their EHR. A row whose patient
    opts out after the export still gets `OptedOut`, and `eos.py`'s `purge`
    takes it out of omop-db.
+7. **An app account has no OMOP person on this path either**
+   ([ADR-124](../../docs/ADRs/ADR-124-app-accounts-stay-out-of-the-omop-layer.md)).
+   Until 2026-12-28 path 1 left the account out and path 2 did not. Its 2 lab
+   values are the 2 measurements only path 1 has, in L3.
 
 ## What the opt-out in front of Eos found (A6)
 
@@ -610,7 +615,7 @@ write the same report.
 ([`eos.md`](../../scripts/openehr/report/eos.md)). Art. 71 and ADR-062 ask
 that a person who objected is excluded before data leaves for secondary
 use. [`eos.py`](../../scripts/openehr/eos.py) `check` makes a full Eos run
-the baseline, then purges, then exports through the filter; all seven
+the baseline, then purges, then exports through the filter; all eight
 checks pass and two runs write the same report.
 
 1. **Eos's bare calls export everyone.** `POST /person` asks the CDR for
@@ -619,18 +624,22 @@ checks pass and two runs write the same report.
    A5 found EHRbase does not filter on it either. So the filter sits in front
    of Eos, and Eos is never called bare: both endpoints take
    `{"ehrIds": [...]}` and convert only those.
-2. **Two signals, one list.** An EHR is left out when its subject is
-   `OptedOut` in the hub's graph (ADR-062) or when the CDR marks it not
-   queryable. One AQL reads every EHR's subject and flag. In the run, the
-   hub's opt-out left out `patient-2000`, the CDR's flag `fhir-pat-1002`; the
-   other four EHRs converted exactly as in the full run (54 rows).
+2. **Three signals, one list.** An EHR is left out when its subject is
+   `OptedOut` in the hub's graph (ADR-062), when it is a Klarbefund app
+   account there (ADR-124), or when the CDR marks it not queryable. One AQL
+   reads every EHR's subject and flag. In the run, the opt-out left out
+   `patient-2000`, the app account `sandbox-demo`, the CDR's flag
+   `fhir-pat-1002`; the other three EHRs converted exactly as in the full run
+   (47 rows).
 3. **A later opt-out needs a purge.** Eos has no delete. `purge` removes
    every row with the person's id, then their EHR mapping and person row, in
    one transaction (children first, for the foreign keys Eos's Hibernate
-   adds): 6 rows before, none after, no orphans, everyone else unchanged.
+   adds): 13 rows before, none after, no orphans, everyone else unchanged.
 4. **The flag is the CDR's, so the check sets it back.** `is_queryable` is
    false only for the run.
-5. **What is not filtered.** `vocabulary.py` still calls Eos bare, on the
+5. **What is not filtered.** The filter works per EHR: a single record the app
+   sent into someone else's EHR would still go to Eos, where path 1 leaves it
+   out (ADR-124). The test data has none. And `vocabulary.py` still calls Eos bare, on the
    synthetic test EHRs, to learn which concepts Eos asks for. It never runs
    against a holder's CDR.
 
@@ -648,14 +657,14 @@ workspace gets. [`spe.py`](../../scripts/openehr/spe.py) `check` runs its
 plain-text twin, `export`, for both SPEs against a throwaway hub that holds
 the CDR's records through path 1 and a permit that `GRANTS_ACCESS_TO`
 AlphaKlinik Berlin's dataset (`dataset:alphaklinik-openehr-cdr`), then
-revokes the permit and exports again. All nine checks pass, and passing runs
+revokes the permit and exports again. All ten checks pass, and passing runs
 write the same report. In one of six runs the throwaway hub's own load
 missed two records of one patient before the loader ran; the check failed
 on that, as it should. No new route was needed.
 
-1. **Every record arrives once, with its provenance.** The 29 openEHR
-   records and the 29 L4 rows of their patients reach exactly one workspace
-   each, and every record keeps `sourceSystem`, `compositionUid`,
+1. **Every record arrives once, with its provenance.** 27 of the 29
+   openEHR records and their 27 L4 rows reach exactly one workspace each, and
+   the other 2 are the app account's, which reach none (ADR-124); every record keeps `sourceSystem`, `compositionUid`,
    `templateId` and `ehrId`.
 2. **The opt-out travels as a label.** The opted-out patient and both of
    their records arrive labelled `OptedOut`; the workspace enforces it
@@ -672,7 +681,7 @@ on that, as it should. No new route was needed.
    (AlphaKlinik Berlin), the second to SPE-2 (Limburg Medical Centre), so 3
    of the 6 patients of AlphaKlinik's CDR landed in Limburg Medical Centre's
    workspace. Now it takes the patients of the datasets the permit grants,
-   for the SPE whose holder publishes or offers them: all 6 patients go to
+   for the SPE whose holder publishes or offers them: all 5 patients go to
    SPE-1, SPE-2 is refused ("covers no dataset Limburg Medical Centre
    holds"), and the same permit revoked releases nothing. A dataset both
    clinics hold, such as the hub's Synthea cohort, is still split in halves.

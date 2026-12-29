@@ -108,7 +108,8 @@ class Pair(unittest.TestCase):
 def report(**over):
     base = {
         "optedOutPatient": "patient-2000",
-        "leftOut": ["opted out at the hub"],
+        "appAccountPatient": "sandbox-demo",
+        "leftOut": ["app account at the hub", "opted out at the hub"],
         "loaded": {"condition_occurrence": 2, "measurement": 1, "procedure_occurrence": 0,
                    "drug_exposure": 0, "visit_occurrence": 1},
         "notLoaded": {"observation": 2, "specimen": 0, "device_exposure": 0, "death": 0},
@@ -123,6 +124,7 @@ def report(**over):
             "path2": {"condition_occurrence": 2, "measurement": 1, "procedure_occurrence": 0,
                       "drug_exposure": 0, "visit_occurrence": 1},
             "persons": 5, "patientsWithTwoPersons": 0, "optedOutRows": 0, "optedOutExpected": 0,
+            "appAccountRows": 0,
             "path1Before": {"OMOPMeasurement": 3}, "path1After": {"OMOPMeasurement": 3},
             "path1Rerun": {"OMOPMeasurement": 3},
         },
@@ -160,7 +162,23 @@ class Verdicts(unittest.TestCase):
 
     def test_eos_sent_the_opted_out_ehr_fails(self):
         self.assertIn("The opted-out patient has no path 2 row",
-                      [v["check"] for v in path2.verdicts(report(leftOut=[])) if not v["passed"]])
+                      [v["check"] for v in path2.verdicts(report(leftOut=["app account at the hub"])) if not v["passed"]])
+
+
+    def test_an_app_account_in_omop_fails(self):
+        r = report()
+        r["graph"]["appAccountRows"] = 3
+        self.assertEqual([v["check"] for v in path2.verdicts(r) if not v["passed"]],
+                         ["The app account has no OMOP person and no row"])
+
+
+class StampedDays(unittest.TestCase):
+    def test_a_start_time_that_is_the_commit_time_is_stamped(self):
+        rows = [["e1", "2026-12-23T07:18:14.635434002Z", "2026-12-23T07:18:14.647209Z"],
+                ["e1", "2026-08-21T08:30:00Z", "2026-12-23T07:18:13.3623Z"],
+                ["e2", "2026-06-02T00:00:00", "2026-12-23T07:18:17.218311Z"],
+                ["e3", None, "2026-12-23T07:18:17Z"]]
+        self.assertEqual(path2.stamped_days(rows), {"e1": {"2026-12-23"}})
 
 
 class Markdown(unittest.TestCase):
@@ -171,7 +189,7 @@ class Markdown(unittest.TestCase):
         self.assertIn("| `condition_occurrence` | 2 | 1 | 1 | 0 | date 1 |", md)
         self.assertIn("`observation` 2", md)
         self.assertNotIn("`specimen`", md)
-        self.assertNotIn("Dated on the day Eos ran", md)
+        self.assertNotIn("Dated with the time openFHIR", md)
         self.assertNotIn("\u2014", md)
 
     def test_rows_dated_at_conversion_are_named(self):
