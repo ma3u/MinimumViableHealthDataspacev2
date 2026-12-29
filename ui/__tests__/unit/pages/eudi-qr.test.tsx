@@ -219,7 +219,7 @@ describe("EudiQrPage", () => {
       { name: "Create an account with this PID" },
       { timeout: 6000 },
     );
-    expect(screen.getByText(/never the name or the date/i)).toBeInTheDocument();
+    expect(screen.getByText(/never the data itself/i)).toBeInTheDocument();
     fireEvent.click(create);
     expect(await screen.findByTestId("new-account-password")).toHaveTextContent(
       "Abcde-fghjk-mnpqr-stuvw",
