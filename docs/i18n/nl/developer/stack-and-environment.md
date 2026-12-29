@@ -1,6 +1,6 @@
 ---
 source: docs/developer/stack-and-environment.md
-sourceHash: 62c6170795e7994cee308a42c6b905b5c544e464e7648ca147d2e95c49da46a8
+sourceHash: bcd46d4b22387955bb4c4556519c8bc2e7adc75c912a1c180ddb9fd3b48355d3
 language: nl
 summary: Een woordenlijst van de stack (EDC-V, JAD, CFM, DSP, DCP, IdentityHub, IssuerService, Vault, de proxy, de catalogusdiensten) en hoe die in elkaar past; vereisten, de twee lokale stacks, seedfasen, poorten, omgevingsvariabelen, de iPhone-app en de valkuilen van de eerste dag.
 ---
@@ -160,6 +160,19 @@ Het runbook is [JAD-stack seeden](../knowledge/runbooks/jad-stack-seeding.md).
 | 4222, 8222 | NATS, zijn monitoring              | 5432     | PostgreSQL                           |
 
 Siglet heeft geen hostpoort. Het profiel `cfm` voegt 18181 en 18182 toe (de tenant en provision manager van CFM).
+
+### Compose-profielen
+
+De standaardstack laat deze diensten weg. Start ze met `--profile <name>`:
+
+| Profiel       | Bevat                                                                                                                                                                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cfm`         | de Connector Fabric Manager uit onze forks ([ADR-102](../ADRs/ADR-102-cfm-runs-from-two-forks.md)), gevuld door [`scripts/seed-cfm.sh`](../../scripts/seed-cfm.sh). Een proef ([ADR-085](../ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)): op de standaardstack maakt de hub de deelnemers zelf aan |
+| `wellbeing`   | `wellbeing-ga-issuer`, de Governance Authority van de tweede dataruimte                                                                                                                                                                                                                                   |
+| `simpl`       | `simpl-issuer` en `simpl-vault`, de eigen issuer van Simpl-Open, voor de interoperabiliteitscontrole                                                                                                                                                                                                      |
+| `trust-check` | `rogue-issuer`, de onbetrouwbare issuer die de identiteitscontroles moeten weigeren                                                                                                                                                                                                                       |
+| `federated`   | `neo4j-spe2`, de tweede beveiligde verwerkingsomgeving                                                                                                                                                                                                                                                    |
+| `streaming`   | `kafka`, de broker voor streaming-overdrachten                                                                                                                                                                                                                                                            |
 
 ### Omgevingsvariabelen
 

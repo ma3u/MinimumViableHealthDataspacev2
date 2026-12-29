@@ -69,8 +69,8 @@ PAGES = {
         "facts": [],
     },
     "/docs/developer": {
-        "sources": ["ui/src/app/docs/developer/page.tsx"],
-        "facts": ["apiRoutes", "uiPages", "preCommitHooks", "composeServices", "postgresDbs", "workflowJobs"],
+        "sources": ["ui/src/app/docs/developer/page.tsx", "ui/src/components/docs/StepsPicture.tsx"],
+        "facts": ["apiRoutes", "uiPages", "preCommitHooks"],
     },
     "/docs/developer/quality-gates": {
         "sources": ["ui/src/app/docs/developer/quality-gates/page.tsx"],
