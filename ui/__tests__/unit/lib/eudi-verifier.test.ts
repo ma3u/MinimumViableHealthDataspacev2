@@ -192,6 +192,21 @@ describe("startPresentation", () => {
       ]);
     });
 
+    it("asks for the place of birth only with EUDI_PID_BIRTHPLACE=true (ADR-132)", async () => {
+      vi.stubEnv("EUDI_PID_BIRTHDATE", "true");
+      expect(JSON.stringify(await claimsAsked())).not.toMatch(/place/);
+      vi.stubEnv("EUDI_PID_BIRTHPLACE", "true");
+      expect(await claimsAsked()).toEqual([
+        ["family_name", "given_name", "birthdate", "place_of_birth/locality"],
+        [
+          "eu.europa.ec.eudi.pid.1/family_name",
+          "eu.europa.ec.eudi.pid.1/given_name",
+          "eu.europa.ec.eudi.pid.1/birth_date",
+          "eu.europa.ec.eudi.pid.1/place_of_birth",
+        ],
+      ]);
+    });
+
     it("asks for the German PID's birthdate as SD-JWT VC only, as d-you's certificate covers", async () => {
       vi.stubEnv("EUDI_PID_BIRTHDATE", "true");
       vi.stubEnv("EUDI_PID_FORMATS", "dc+sd-jwt");
@@ -482,5 +497,37 @@ describe("pidFromSdJwt reads the birth date for the secure hash (ADR-067)", () =
 
   it("refuses a birthdate disclosure the issuer did not sign", () => {
     expect(pidFromSdJwt(withBirthDate("1964-08-12", false))).toBeNull();
+  });
+});
+
+describe("pidFromSdJwt reads the place of birth for the secure hash (ADR-132)", () => {
+  /** `inner` puts the locality into a disclosure of its own. */
+  function withPlace(place: unknown, inner?: string): string {
+    const given = b64(["s1", "given_name", "ERIKA"]);
+    const nested = inner === undefined ? [] : [b64(["s4", "locality", inner])];
+    const value = nested.length ? { _sd: nested.map(digest) } : place;
+    const birthPlace = b64(["s3", "place_of_birth", value]);
+    const all = [given, birthPlace, ...nested];
+    const payload = {
+      vct: "urn:eudi:pid:de:1",
+      _sd_alg: "sha-256",
+      _sd: [digest(given), digest(birthPlace)],
+    };
+    const jwt = `${b64({ alg: "ES256" })}.${b64(payload)}.sig`;
+    return [jwt, ...all, "kb.jwt.sig"].join("~");
+  }
+
+  it.each([
+    ["a locality", { locality: "BERLIN" }, "BERLIN"],
+    ["an empty locality", { locality: "" }, ""],
+    ["no place on the document", { no_place_info: true }, ""],
+    ["a country only", { country: "DE" }, undefined],
+    ["a plain string", "BERLIN", undefined],
+  ])("%s", (_name, place, expected) => {
+    expect(pidFromSdJwt(withPlace(place))?.birthPlace).toBe(expected);
+  });
+
+  it("reads a locality the issuer made selectively disclosable", () => {
+    expect(pidFromSdJwt(withPlace(null, "BERLIN"))?.birthPlace).toBe("BERLIN");
   });
 });

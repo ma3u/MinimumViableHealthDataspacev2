@@ -133,7 +133,8 @@ parameter such as `persona`:
   graph (the own node included) and the session's display name. The wallet
   request asks for the name and, where the registration certificate names
   it (`EUDI_PID_BIRTHDATE=true`, the hub), the birth date, only to compute
-  the keyed fingerprint of ADR-067; neither is stored, logged or shown. It
+  the keyed fingerprint of ADR-067, and the place of birth in the same way
+  (`EUDI_PID_BIRTHPLACE=true`, ADR-132); none is stored, logged or shown. It
   never asks for an age (`pidQuery()` in `ui/src/lib/eudi-verifier.ts`).
 - Everyone else (`DATA_USER`, `HDAB_AUTHORITY`, `TRUST_CENTER_OPERATOR`) sees
   `patientPseudonym()`, the birth year and no residence, in the graph, the

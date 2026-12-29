@@ -139,16 +139,34 @@ user, and the hash with it.
 
 Configuration on `mvhd-ui`:
 
-| Variable                          | Value                                                   | Without it                                                                             |
-| --------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `PID_FINGERPRINT_KEY`             | Key Vault reference to `pid-fingerprint-key`, 256 bit   | No link: a PID signs in only a demo persona, as before                                 |
-| `PID_FINGERPRINT_KEY_ID`          | `k1`; a new key gets a new id                           | `k1`                                                                                   |
-| `EUDI_PID_BIRTHDATE`              | `true` once the registration certificate names the date | The DCQL query asks for the name only; with no birth date there is no hash and no link |
-| `KEYCLOAK_ACCOUNT_SERVICE_SECRET` | the `ehds-account-service` client secret (already set)  | No link and no account creation                                                        |
+| Variable                          | Value                                                                       | Without it                                                                             |
+| --------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `PID_FINGERPRINT_KEY`             | Key Vault reference to `pid-fingerprint-key`, 256 bit                       | No link: a PID signs in only a demo persona, as before                                 |
+| `PID_FINGERPRINT_KEY_ID`          | `k1`; a new key gets a new id                                               | `k1`                                                                                   |
+| `EUDI_PID_BIRTHDATE`              | `true` once the registration certificate names the date                     | The DCQL query asks for the name only; with no birth date there is no hash and no link |
+| `EUDI_PID_BIRTHPLACE`             | `true` once the registration certificate names the place of birth (ADR-132) | The hash is computed without the place of birth, as ADR-067 wrote it                   |
+| `KEYCLOAK_ACCOUNT_SERVICE_SECRET` | the `ehds-account-service` client secret (already set)                      | No link and no account creation                                                        |
 
 Set `EUDI_PID_BIRTHDATE=true` only together with a registration certificate
 that names `birthdate`: a relying party may not ask for more than its
 registration (eIDAS Art. 5b(3)), and d-you refuses such a request.
+
+### Adding the place of birth (ADR-132)
+
+[ADR-132](../../ADRs/ADR-132-the-pid-hash-includes-the-place-of-birth.md) adds
+`place_of_birth.locality` to the hash. Two people with the same name and birth
+date otherwise share one account. In this order:
+
+1. Issue a registration certificate that names `place_of_birth` as well, and
+   give it to the verifier.
+2. Set `EUDI_PID_BIRTHPLACE=true` on `mvhd-ui`, together with the consent texts
+   and the privacy notice.
+3. Sign in with a wallet that was linked before. The hub finds the account by
+   the old hash and writes the new one; the second sign-in uses the new one.
+
+Do not set it back to `false` afterwards: every account that has moved over
+would have to connect its wallet again. A log line `PID link not renewed`
+means the sign-in worked and the next one tries the move again.
 
 Once per environment:
 

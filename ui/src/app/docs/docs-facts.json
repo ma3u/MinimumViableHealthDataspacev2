@@ -1688,6 +1688,12 @@
       "file": "ADR-129-a-session-acts-only-as-its-own-participant-context.md",
       "title": "A session acts only as its own participant context",
       "status": "Proposed"
+    },
+    {
+      "id": "ADR-132",
+      "file": "ADR-132-the-pid-hash-includes-the-place-of-birth.md",
+      "title": "The PID hash includes the place of birth",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1788,7 +1794,7 @@
     "/docs/developer/api": "2026-12-27",
     "/docs/developer/reference": "2026-12-27",
     "/docs/developer/[slug]": "2026-12-28",
-    "/docs/architecture": "2026-12-26",
+    "/docs/architecture": "2026-12-29",
     "/docs/security": "2026-12-28",
     "/docs/security/[slug]": "2026-12-28",
     "/docs/klarbefund": "2026-12-28",
