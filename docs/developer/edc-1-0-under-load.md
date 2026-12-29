@@ -56,8 +56,9 @@ because the workers held all eight database connections.
   Azure (`size-ui.sh`) and measure `load` on two or more replicas.
 - **Negotiation at 40 users.** The two workers look like the next limit. More
   of them need a larger database.
-- **More than 50 mixed users.** `stress` (up to 400 users) and `spike` last ran
-  on 21 December, before these fixes.
+- **More than 50 mixed users.** A jump to 200 users (`spike`, 29 December)
+  failed no request, but was slow: one copy of the UI took most of the load.
+  `stress` (up to 400 users) last ran on 21 December, before these fixes.
 
 Every run, with its numbers and dashboard link, is in
 [the full measurements](../loadtest/2026-12-edc-1-0-measurements.md).
