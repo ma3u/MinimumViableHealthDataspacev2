@@ -46,11 +46,22 @@ import { POST as transfer } from "@/app/api/transfers/route";
 const mockManagement = vi.mocked(edcClient.management);
 
 // The transfer route reads the participant contexts to learn whose permit to
-// check (an operator acting as PharmaCo). That read sends nothing; what must
-// wait for the gate and the audit record is the transfer request itself.
+// check (an operator acting as PharmaCo), and the agreement to learn which
+// asset it releases (ADR-130). Those reads send nothing; what must wait for
+// the gate and the audit record is the transfer request itself.
 const PARTICIPANTS = "/v5/participants";
+const AGREEMENT = "/v5/participants/pharmaco-ctx/contractagreements/agr-456";
+const isRead = (path: unknown) => path === PARTICIPANTS || path === AGREEMENT;
 const transferRequests = () =>
-  mockManagement.mock.calls.filter((c) => c[0] !== PARTICIPANTS);
+  mockManagement.mock.calls.filter((c) => !isRead(c[0]));
+/** The connector holds the agreement, and answers a transfer with this id. */
+const connector = (transferId: string, onTransfer = () => {}) =>
+  mockManagement.mockImplementation(async (path: string) => {
+    if (path === PARTICIPANTS) return [];
+    if (path === AGREEMENT) return { assetId: "fhir-cohort-bundle" };
+    onTransfer();
+    return { "@id": transferId };
+  });
 const mockCheckPermit = vi.mocked(checkPermit);
 const mockRecord = vi.mocked(recordDspEvent);
 const mockRecordAfter = vi.mocked(recordDspEventAfter);
@@ -169,6 +180,10 @@ describe("POST /api/negotiations", () => {
 });
 
 describe("POST /api/transfers", () => {
+  beforeEach(() => {
+    connector("tp-789");
+  });
+
   it("records a refused transfer, with the reason, and asks no connector", async () => {
     mockCheckPermit.mockResolvedValue({
       ...PERMIT,
@@ -192,11 +207,7 @@ describe("POST /api/transfers", () => {
     mockCheckPermit.mockResolvedValue(PERMIT);
     const order: string[] = [];
     mockRecord.mockImplementation(async () => void order.push("audit"));
-    mockManagement.mockImplementation(async (path: string) => {
-      if (path === PARTICIPANTS) return [];
-      order.push("connector");
-      return { "@id": "tp-789" };
-    });
+    connector("tp-789", () => void order.push("connector"));
     const res = await transfer(post("/api/transfers", TRANSFER));
     expect(res.status).toBe(201);
     expect(order).toEqual(["audit", "connector"]);
@@ -224,9 +235,6 @@ describe("POST /api/transfers", () => {
   it("tells the connector to report every transfer state to the audit trail", async () => {
     vi.stubEnv("AUDIT_CALLBACK_URL", "http://neo4j-proxy:9090/audit/dsp");
     mockCheckPermit.mockResolvedValue(PERMIT);
-    mockManagement.mockImplementation(async (path: string) =>
-      path === PARTICIPANTS ? [] : { "@id": "tp-789" },
-    );
     await transfer(post("/api/transfers", TRANSFER));
     expect(transferRequests()[0][2]).toMatchObject({
       callbackAddresses: [
@@ -255,6 +263,7 @@ describe("records of a load test run", () => {
   });
 
   it("puts the run on a refused transfer and on a permitted one", async () => {
+    connector("tp-1");
     mockCheckPermit.mockResolvedValue({
       ...PERMIT,
       allowed: false,
@@ -268,7 +277,6 @@ describe("records of a load test run", () => {
     });
 
     mockCheckPermit.mockResolvedValue(PERMIT);
-    mockManagement.mockResolvedValue({ "@id": "tp-1" });
     await transfer(post("/api/transfers", TRANSFER, RUN));
     expect(mockRecord.mock.calls[0][0]).toMatchObject({
       event: "requested",

@@ -33,8 +33,10 @@ const DATASET = `dataset:journey41-${Date.now().toString(36)}`;
 // The participantId is PharmaCo's own context, looked up as the researcher:
 // a session acts only as its own organisation's (ADR-129).
 const TRANSFER = {
-  contractId: "demo-agreement:fhir-cohort-bundle",
-  assetId: "fhir-cohort-bundle",
+  contractId: `demo-agreement:${DATASET}`,
+  // The dataset offered under its own id: the gate checks the asset's dataset,
+  // not one the caller names beside it (ADR-128, ADR-130).
+  assetId: DATASET,
   counterPartyAddress: "https://alpha-klinik.de/dsp/2025-1",
   datasetId: DATASET,
 };
