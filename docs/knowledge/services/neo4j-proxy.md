@@ -11,7 +11,7 @@ status: stable
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-10-03 · [All documents](../../README.md) · Previous: [UI](ui.md) · Next: [Neo4j](neo4j.md)
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [UI](ui.md) · Next: [Neo4j](neo4j.md)
 
 <!-- docs-index:end -->
 

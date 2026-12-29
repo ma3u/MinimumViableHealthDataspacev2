@@ -536,6 +536,11 @@ def main():
 
 def newest_change(rel, base):
     """The day of the newest commit since base that changed the page's text."""
+    # CI fetches the base with one commit of history, and then base..HEAD holds
+    # old commits of main as well. A page that reads as it does there is not ours.
+    there, here = git("show", f"{base}:{rel}"), git("show", f"HEAD:{rel}")
+    if there is not None and here is not None and strip_block(there) == strip_block(here):
+        return ""
     for line in (git("log", "--no-merges", "--format=%H %ad %s", "--date=short", f"{base}..HEAD", "--", rel) or "").splitlines():
         commit, day, subject = line.split(" ", 2)
         if HOUSEKEEPING.match(subject):

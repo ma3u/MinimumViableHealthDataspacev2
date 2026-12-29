@@ -134,6 +134,17 @@ class DocsIndex(unittest.TestCase):
         self.commit("chore: reword", "2026-03-03")
         self.assertEqual(self.run_it("--check", "--base", "HEAD~1"), (0, ""))
 
+    def test_a_base_without_history_blames_no_page_that_reads_the_same(self):
+        self.run_it()
+        self.commit("docs: index", "2026-02-02")
+        self.put("docs/a.md", self.text("docs/a.md") + "\nFrom main.\n")
+        self.commit("feat: on main", "2026-03-03")
+        # The same files with no parent, as "git fetch --depth=1" leaves main.
+        self.git("checkout", "-q", "--orphan", "shallow")
+        self.commit("feat: on main", "2026-03-03")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(self.run_it("--check", "--base", "shallow"), (0, ""))
+
     def test_text_from_a_merge_keeps_the_day_it_was_changed_on(self):
         self.git("branch", "other")
         self.run_it()
