@@ -57,11 +57,12 @@ NEXTAUTH_SECRET=... ./scripts/run-api-tests.sh Azure-Dev
 BRUNO_EUDI=1 ./scripts/run-api-tests.sh Local
 ```
 
-The runner forges one NextAuth session per persona, hands them to `bru` as
-environment variables, runs the folders the chosen environment can reach, and
-writes three reports into `test-results/bruno/`: an HTML page, a JUnit file and a
-summary in the shape the compliance baseline reads. Its exit status is `bru`'s: a
-failed assertion fails the run.
+The runner installs `bru` from `bruno/package-lock.json` on first use, forges
+one NextAuth session per persona, hands them to `bru` as environment variables,
+runs the folders the chosen environment can reach, and writes three reports into
+`test-results/bruno/`: an HTML page, a JUnit file and a summary in the shape the
+compliance baseline reads. Its exit status is `bru`'s: a failed assertion fails
+the run.
 
 Nothing signed is written to a file. On `Local` the signing secret is read from
 the running UI container; for `Azure-Dev` it comes from the environment, and
@@ -138,8 +139,16 @@ transfer with an empty id, since fixed, and one was a single 401 from
 IdentityHub that did not repeat. A red run on a local stack is first a question
 about the age of the containers.
 
+The summary counts each request once. It failed when an assertion or a test did
+not hold, and the collection's own test fails any 5xx. It skipped when nothing
+failed and it reported a `SKIPPED: <reason>` test, because its subject cannot
+exist on that stack; the summary lists each skipped request with its reason.
+Everything else passed. Until 2026-12-29 the runner counted a loud skip as a
+pass, so the figures above, and every "0 skipped" recorded before that date,
+include them (`docs/gotchas.md`, 2026-12-29).
+
 The floor lives in `scripts/compliance-baseline.json` and the compliance workflow
-fails when a run drops below it.
+fails when a run drops below it, or when the run produced no summary at all.
 
 ## Adding a request
 

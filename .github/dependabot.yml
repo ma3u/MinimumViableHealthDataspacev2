@@ -91,6 +91,23 @@ updates:
         update-types: [version-update:semver-major]
     labels: [dependencies, neo4j-proxy]
 
+  # ── npm: the bru CLI that runs the API collection ──
+  # Locked with its whole tree since npx installed an AWS SDK release that
+  # asked for a @smithy/core three minutes before it was published
+  # (2026-12-28, run 52325964684). One PR a month (ADR-029); it runs the
+  # collection on the static fixtures (bruno-smoke.yml).
+  - package-ecosystem: npm
+    directory: /bruno
+    schedule:
+      interval: monthly
+      time: "04:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 1
+    groups:
+      bru:
+        patterns: ["*"]
+    labels: [dependencies, ci]
+
   # ── GitHub Actions ──
   - package-ecosystem: github-actions
     directory: /
