@@ -66,6 +66,11 @@ requests failed, where the run of 2026-12-21 was aborted after 2 minutes. It
 still misses its latency targets while 200 users are on
 ([the spike, again](#the-spike-again)).
 
+**Since 2026-12-29 at 15:44 UTC** the UI's sticky sessions are off. The same
+`spike` run then reached all six UI replicas, made 40 % more requests with none
+failed, and its API p95 fell from 7.13 s to 1.35 s, still over the 1 s target
+([the spike with sticky sessions off](#the-spike-with-sticky-sessions-off)).
+
 ## What ran
 
 | Part            | Version or size                                                                                                                                                                                                                                          |
@@ -679,7 +684,8 @@ one, since the first run stopped before it had served as many pages.
 one of them took 7,249 of 8,973 requests, 81 %, and reached 98 % of its core.
 Sticky sessions were still on for this run. Since
 [#1552](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1552) the
-replicas can share wallet sign-ins, so `size-ui.sh` can turn them off.
+replicas can share wallet sign-ins, so `size-ui.sh` could turn them off, which
+it did for [the next run](#the-spike-with-sticky-sessions-off).
 
 **Negotiations queue.** 65 were started and all 65 were finalized. The 60
 started within 35 seconds took a median of 87 s and at most 91 s, about 0.7
@@ -690,6 +696,51 @@ its CPU limit, which fits the queue in front of its two workers
 
 **The audit receiver kept up.** All 480 callbacks to `/audit/dsp` were
 accepted, at a median of 76 ms and a p95 of 1.1 s.
+
+### The spike with sticky sessions off
+
+`size-ui.sh` turned sticky sessions off at 15:44 UTC the same day (revision
+`mvhd-ui--0001416`), and the same `spike` ran again at 15:46 UTC while deploys
+waited:
+
+|                                    | [`20261229-1307-spike-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261229-1307-spike-aca&from=1798549680000&to=1798550220000) | [`20261229-1535-spike-aca-nosticky`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261229-1535-spike-aca-nosticky&from=1798559100000&to=1798559640000) |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sticky sessions                    | on                                                                                                                                                                      | off                                                                                                                                                                                       |
+| Requests                           | 8,955 (37.1/s)                                                                                                                                                          | 12,511 (54.4/s)                                                                                                                                                                           |
+| Failed                             | 0                                                                                                                                                                       | 0                                                                                                                                                                                         |
+| Checks passed                      | 88.77 %                                                                                                                                                                 | 96.25 %                                                                                                                                                                                   |
+| `/api/catalog`, median / p95       | 0.77 / 20.1 s                                                                                                                                                           | 0.04 / 1.27 s                                                                                                                                                                             |
+| API p95 (target 1 s)               | 7.13 s                                                                                                                                                                  | 1.35 s                                                                                                                                                                                    |
+| Page p95 (target 2 s)              | 3.36 s                                                                                                                                                                  | 2.68 s                                                                                                                                                                                    |
+| NLQ p95 (target 3 s)               | 5.51 s                                                                                                                                                                  | 2.04 s                                                                                                                                                                                    |
+| Requests on the busiest UI replica | 81 %                                                                                                                                                                    | 29 %                                                                                                                                                                                      |
+| UI CPU, at most                    | 98 % of 1 vCPU                                                                                                                                                          | 63 % of 1 vCPU                                                                                                                                                                            |
+| Neo4j CPU, at most                 | 78 % of 2 vCPU                                                                                                                                                          | 77 % of 2 vCPU                                                                                                                                                                            |
+| Control plane CPU, at most         | 78 % of 1 vCPU                                                                                                                                                          | 76 % of 1 vCPU                                                                                                                                                                            |
+
+The two runs differ in more than sticky sessions.
+[#1559](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1559),
+[#1573](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1573) and
+[#1582](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1582)
+were deployed in between, the SPEs held newly loaded data, and since #1559 k6
+negotiates the first dataset PharmaCo can be granted instead of the first one
+offered (image `mvhd-k6:fd225e33`). None of the three changed the catalogue
+route.
+
+**The load reaches every replica.** The UI again scaled to six. The busiest
+replica took 3,683 of 12,523 requests, the least busy of the six 1,293.
+
+**Pages are slow only at the start.** Their p95 was 3 to 5 s in the first
+minute, while the UI scaled out, and under 0.3 s after it. The API p95 stayed
+between 0.2 and 2.6 s over the run, where it had reached 21 s before.
+
+**Negotiations still queue.** All 117 were finalized, at a median of 50 s and
+at most 67 s. The 60 started before 15:48 UTC took a median of 62 s, against
+87 s for the first 60 of the earlier run. k6 timed 73, and 36 of them took
+longer than its 60 s.
+
+**The audit receiver kept up.** All 1,028 callbacks to `/audit/dsp` were
+accepted, at a median of 45 ms and a p95 of 0.2 s.
 
 ## What follows
 
@@ -741,13 +792,11 @@ accepted, at a median of 76 ms and a p95 of 1.1 s.
   22 % busy; a `stress` run would show where its ceiling is now.
   `size-neo4j.sh` can give Neo4j more, with the restart it needs.
 - **The UI.** It runs at ADR-061's size since 2026-12-24, 1 vCPU and 2 GiB
-  per replica: in `load` pages took 86 ms at the p95 instead of 1.46 s, with
-  the replica that served them about a third busy
-  ([above](#the-ui-on-whole-cores)). The ingress keeps one address on one
-  replica, and k6 is one address, so a load test still measures one replica.
-  A store the replicas share for EUDI Wallet sign-ins lets sticky sessions go,
-  so that the replicas the UI scales out to get users; then a `stress` run
-  shows how far the UI scales.
+  per replica: in `load` pages took 86 ms at the p95 instead of 1.46 s
+  ([above](#the-ui-on-whole-cores)). Sticky sessions are off since 2026-12-29,
+  so the replicas it scales out to get requests
+  ([above](#the-spike-with-sticky-sessions-off)). A sudden jump still waits for
+  them to start; a `stress` run shows how far the UI scales.
 - **The proxy's replicas.** `scripts/azure/offhours.sh` scales
   `mvhd-neo4j-proxy` to 1 to 2 replicas at every morning start, against
   [ADR-099](../ADRs/ADR-099-the-proxy-runs-one-replica-while-spe-inboxes-are-in-memory.md),
