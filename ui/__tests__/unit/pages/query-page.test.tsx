@@ -303,6 +303,40 @@ describe("NlqPage", () => {
     );
   });
 
+  it("says why a small cohort has no data quality figures (#1581)", async () => {
+    mockFetchApiResponses({
+      "/api/nlq": {
+        templates: [],
+        question: "q",
+        cypher: "RETURN 1",
+        method: "template",
+        results: [],
+        totalRows: 0,
+        dataQuality: {
+          snomedCoveragePct: 97,
+          rxnormCoveragePct: 64.2,
+          totalConditions: 6080,
+          totalMedicationRequests: 9325,
+          cohortWithheldBelow: 5,
+        },
+      },
+    });
+    render(<NlqPage />);
+    await userEvent.type(
+      screen.getByPlaceholderText(/ask a question about the health data/i),
+      "q",
+    );
+    await userEvent.click(screen.getByText("Ask"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("cohort-withheld-note")).toHaveTextContent(
+        "number fewer than 5",
+      );
+    });
+    expect(screen.queryByText("Cohort size")).not.toBeInTheDocument();
+    expect(screen.getByText("Across the whole graph")).toBeInTheDocument();
+  });
+
   it("says why a federated list of records about persons is withheld (#1236)", async () => {
     mockFetchApiResponses();
     mockFetchApi.mockImplementation(

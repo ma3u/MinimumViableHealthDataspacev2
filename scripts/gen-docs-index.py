@@ -372,11 +372,15 @@ def insert(text, new):
     front = re.match(r"---\n.*?\n---\n", text, re.S)
     if front:
         at = front.end()
-    title = re.match(r"\s*(?:<!--.*?-->\s*)*# .+\n", text[at:], re.S)
-    if title:
-        # ".+" stops at the first line end, so this is the title line only.
-        first = re.search(r"^# .+\n", text[at:], re.M)
-        at += first.end()
+    # Only blank lines and comments may stand before the title.
+    pos = at
+    while True:
+        pos += len(text[pos:]) - len(text[pos:].lstrip())
+        if not text.startswith("<!--", pos) or "-->" not in text[pos:]:
+            break
+        pos = text.index("-->", pos) + 3
+    if text.startswith("# ", pos) and "\n" in text[pos:]:
+        at = text.index("\n", pos) + 1
     if at == 0:
         return new + "\n\n" + text
     return text[:at] + "\n" + new + "\n" + text[at:]

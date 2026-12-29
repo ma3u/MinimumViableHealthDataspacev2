@@ -192,6 +192,7 @@
   "Share of Condition nodes with a CODED_BY SnomedConcept link, and MedicationRequest nodes with a CODED_BY RxNormConcept link. High coverage means the cohort filter is reliable.": "Proporción de nodos Condition con un enlace CODED_BY a SnomedConcept, y de nodos MedicationRequest con un enlace CODED_BY a RxNormConcept. Una cobertura alta significa que el filtro de cohorte es fiable.",
   "(hover for details)": "(pase el cursor para ver detalles)",
   "In this cohort": "En esta cohorte",
+  "This cohort, or its records, number fewer than {k}, so its figures are withheld: they could identify people (k-anonymity).": "Esta cohorte, o sus registros, son menos de {k}, por lo que sus cifras se retienen: podrían identificar a personas (k-anonimato).",
   "Cohort size": "Tamaño de la cohorte",
   "Med requests": "Prescripciones",
   "SNOMED coverage": "Cobertura SNOMED",

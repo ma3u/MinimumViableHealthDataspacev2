@@ -15,6 +15,7 @@ import {
   ANTHROPIC_MODEL,
   AZURE_OPENAI_API_KEY,
   AZURE_OPENAI_GPT4O_URL,
+  MIN_COHORT_SIZE,
   OLLAMA_MODEL,
   OLLAMA_URL,
   OPENAI_API_KEY,
@@ -83,17 +84,65 @@ interface QueryTemplate {
 }
 
 /**
- * A Patient with a Condition whose name contains $condition, held directly or
- * through an Encounter (the two paths GET /fhir/Patient/:id/$everything
- * follows). Fixed text: the condition is a parameter.
+ * A name in lower case, with a space before every word, to look for a term
+ * where a word starts. Looking for the letters anywhere counted prediabetes
+ * as diabetes: 73 patients instead of 34 (2026-12-29).
  */
+const words = (text: string) =>
+  ["(", "[", "-", "/", ","].reduce(
+    (cypher, mark) => `replace(${cypher}, '${mark}', ' ')`,
+    `' ' + toLower(${text})`,
+  );
+
+/**
+ * A Patient with a Condition whose name has a word starting with $condition,
+ * held directly or through an Encounter (the two paths GET
+ * /fhir/Patient/:id/$everything follows). Fixed text: the condition is a
+ * parameter.
+ */
+const CONDITION_NAMED = `${words("coalesce(c.display, c.name, '')")}
+                     CONTAINS ${words("$condition")}`;
 const HAS_CONDITION_LIKE = `(EXISTS {
                MATCH (p)-[:HAS_CONDITION]->(c:Condition)
-               WHERE toLower(coalesce(c.display, c.name, '')) CONTAINS toLower($condition)
+               WHERE ${CONDITION_NAMED}
              } OR EXISTS {
                MATCH (p)-[:HAS_ENCOUNTER]->(:Encounter)-[:HAS_CONDITION]->(c:Condition)
-               WHERE toLower(coalesce(c.display, c.name, '')) CONTAINS toLower($condition)
+               WHERE ${CONDITION_NAMED}
              })`;
+
+/** The same for a prescription and $medication. */
+const MEDICATION_NAMED = `${words("coalesce(m.display, '')")}
+                     CONTAINS ${words("$medication")}`;
+const HAS_MEDICATION_LIKE = `(EXISTS {
+               MATCH (p)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
+               WHERE ${MEDICATION_NAMED}
+             } OR EXISTS {
+               MATCH (p)-[:HAS_ENCOUNTER]->(:Encounter)-[:HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
+               WHERE ${MEDICATION_NAMED}
+             })`;
+
+/**
+ * "How many patients" followed by nothing that narrows the question. The
+ * words alone matched any sentence, so "How many patients have rheumatoid
+ * arthritis?" was answered with the number of all patients.
+ */
+const ALL_PATIENTS = new RegExp(
+  "^\\W*(?:(?:so|please|and|now|tell|show|give|me|us|what|is|are|the|count|total)\\W+)*" +
+    "(?:(?:how many|number of|total) (?:(?:unique|distinct|different|synthetic) )?patients|patient count)" +
+    "(?:\\W+(?:are|is|there|exist|in|total|overall|altogether|currently|now|available|stored|held|loaded|do|does|we|you|i|have|has|the|this|our|your|database|graph|knowledge|neo4j|dataspace|dataset|data|system|hub))*\\W*$",
+  "i",
+);
+
+/**
+ * One term to count patients by. A question with a second criterion ("...and
+ * hypertension", "...over 60", "...treated with") does not match: an answer
+ * that drops part of the question is wrong and does not look it.
+ */
+const ONE_TERM =
+  "(?:an? |the )?((?:(?!\\b(?:and|or|but|not?|never|any|without|who|that|which|by|per|treated|taking|takes?|on|for|have|has|had|developed|aged?|over|under|above|below|more|less|least|most|older|younger|since|after|before|between|during|are|is|in(?! situ)|conditions?|diagnos[ei]s|medications?|drugs?|medicines?|prescriptions?|encounters?|visits?|observations?|results?|records?|data)\\b|[<>=]).)+?)" +
+  "(?: (?:are there|do we have|in total|overall|in (?:the|this|our) (?:database|graph|knowledge graph|dataspace|dataset|data|system|hub)))?\\s*[?!.]*$";
+const HOW_MANY =
+  "(?:how many|number of|count(?: of)?(?: all)?(?: the)?) (?:patients|people|persons) ";
 
 /**
  * A patient's conditions, and prescriptions, held directly or through an
@@ -164,14 +213,48 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
   },
   {
     name: "patient_count",
-    patterns: [
-      /how many patients/i,
-      /(?:total|number of) patients/i,
-      /patient count/i,
-    ],
+    patterns: [ALL_PATIENTS],
     cypher: "MATCH (p:Patient) RETURN count(p) AS patientCount",
     extractParams: () => ({}),
     description: "Count total patients in the knowledge graph",
+  },
+  {
+    name: "condition_count",
+    patterns: [
+      new RegExp(
+        HOW_MANY +
+          "(?:with|(?:(?:who|that) )?(?:have been diagnosed with|(?:are |were )?diagnosed with|suffer(?:ing)? from|have|had)) (?:a diagnosis of )?" +
+          ONE_TERM,
+        "i",
+      ),
+    ],
+    cypher: `MATCH (p:Patient)
+             WITH count(p) AS total
+             OPTIONAL MATCH (p:Patient)
+             WHERE ${HAS_CONDITION_LIKE}
+             RETURN $condition AS condition, count(p) AS patients, total`,
+    extractParams: (match) => ({ condition: capturedTerm(match[1]) }),
+    description: "How many patients have a condition, by its name",
+    graphLayers: ["L3"],
+  },
+  {
+    name: "medication_count",
+    patterns: [
+      new RegExp(
+        HOW_MANY +
+          "(?:(?:who|that) )?(?:take|(?:are )?taking|receive|use|(?:are )?on|(?:are |were )?(?:prescribed|given|treated with)) " +
+          ONE_TERM,
+        "i",
+      ),
+    ],
+    cypher: `MATCH (p:Patient)
+             WITH count(p) AS total
+             OPTIONAL MATCH (p:Patient)
+             WHERE ${HAS_MEDICATION_LIKE}
+             RETURN $medication AS medication, count(p) AS patients, total`,
+    extractParams: (match) => ({ medication: capturedTerm(match[1]) }),
+    description: "How many patients were prescribed a medication, by its name",
+    graphLayers: ["L3"],
   },
   // A question about the patients with one condition (#1167). Before the
   // templates for all patients: "the most prescribed medications for patients
@@ -226,6 +309,7 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /patients by gender/i,
       /gender (?:breakdown|distribution|split)/i,
       /(?:male|female) patients/i,
+      /how many patients are (?:fe)?male\s*\??$/i,
     ],
     cypher: `MATCH (p:Patient)
              RETURN p.gender AS gender, count(p) AS count
@@ -1620,6 +1704,11 @@ interface DataQualityResult {
   cohortMedicationRequests?: number;
   cohortSnomedCoveragePct?: number;
   cohortRxnormCoveragePct?: number;
+  /**
+   * Set in place of every cohort figure when the cohort, or the records
+   * counted for it, number fewer than this (k-anonymity).
+   */
+  cohortWithheldBelow?: number;
 }
 
 export async function computeCohortDataQuality(
@@ -1722,9 +1811,23 @@ export async function computeCohortDataQuality(
     );
     const cRec = cohortResult.records[0];
     if (cRec) {
-      out.cohortSize = toNum(cRec.get("cohortSize"));
-      out.cohortConditions = toNum(cRec.get("cohortConditions"));
-      out.cohortMedicationRequests = toNum(cRec.get("cohortMeds"));
+      const cohortSize = toNum(cRec.get("cohortSize"));
+      const cohortConditions = toNum(cRec.get("cohortConditions"));
+      const cohortMeds = toNum(cRec.get("cohortMeds"));
+      // The answer beside this panel masks counts below k; the panel gave the
+      // same cohort's size exactly. All of its figures go, not the size
+      // alone: the records and coverage of three patients describe them.
+      if (
+        [cohortSize, cohortConditions, cohortMeds].some(
+          (n) => n > 0 && n < MIN_COHORT_SIZE,
+        )
+      ) {
+        out.cohortWithheldBelow = MIN_COHORT_SIZE;
+        return out;
+      }
+      out.cohortSize = cohortSize;
+      out.cohortConditions = cohortConditions;
+      out.cohortMedicationRequests = cohortMeds;
       out.cohortSnomedCoveragePct =
         Number(cRec.get("cohortSnomedCoveragePct")) || 0;
       out.cohortRxnormCoveragePct =
