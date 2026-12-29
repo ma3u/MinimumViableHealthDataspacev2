@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [Neo4j](neo4j.md) · Next: [PostgreSQL](postgres.md)
+
+<!-- docs-index:end -->
+
 Realm `edcv`, client `health-dataspace-ui` (confidential + PKCE S256, secret in
 realm file: dev only). 8 users, password = username (demo-grade). Custom domain
 per ADR-025. Two hard invariants (CLAUDE.md gotchas): no `wellKnown` in the

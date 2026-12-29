@@ -7,6 +7,12 @@ tags: [dataplane, dps, kafka, spe, transfer]
 status: draft
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-27 · [All documents](../../README.md) · Previous: [Vault](vault.md) · Next: [NATS](nats.md)
+
+<!-- docs-index:end -->
+
 [ADR-095](../../ADRs/ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md).
 siglet stays the data plane of an HTTP pull; this one is registered beside it
 for every participant context as `mvhd-dp-<context>`.

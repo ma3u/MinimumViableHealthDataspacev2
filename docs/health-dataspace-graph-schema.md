@@ -1,11 +1,36 @@
 # Neo4j Health Dataspace Graph Schema
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
+
+<details>
+<summary>Contents</summary>
+
+- [A Unified Data Model for Clinical Data Exchange, Research Analytics, and Marketplace Operations](#a-unified-data-model-for-clinical-data-exchange-research-analytics-and-marketplace-operations)
+- [Executive Summary](#executive-summary)
+- [1. Architecture Overview](#1-architecture-overview)
+- [2. Layer 1: Dataspace Marketplace Metadata](#2-layer-1-dataspace-marketplace-metadata)
+- [3. Layer 2: HealthDCAT-AP Metadata](#3-layer-2-healthdcat-ap-metadata)
+- [4. Layer 3: FHIR Clinical Knowledge Graph](#4-layer-3-fhir-clinical-knowledge-graph)
+- [5. Layer 4: OMOP Research Analytics](#5-layer-4-omop-research-analytics)
+- [6. Layer 5: Clinical Ontology Backbone](#6-layer-5-clinical-ontology-backbone)
+- [7. Cross-Layer Integration Patterns](#7-cross-layer-integration-patterns)
+- [8. Implementation Guide](#8-implementation-guide)
+- [9. Query Patterns](#9-query-patterns)
+- [10. Validation Rules](#10-validation-rules)
+- [11. Migration from Existing Systems](#11-migration-from-existing-systems)
+- [Conclusion](#conclusion)
+
+</details>
+
+<!-- docs-index:end -->
+
 ## A Unified Data Model for Clinical Data Exchange, Research Analytics, and Marketplace Operations
 
 **Version:** 1.0
 **Author:** Matthias Buchhorn-Roth
-**Date:** March 2026
-**License:** MIT
+**License:** Apache-2.0
 
 ---
 
@@ -20,22 +45,6 @@ This document defines a **production-ready, layered Neo4j graph schema** for hea
 - **Dataspace Protocol** (DSP) metadata for marketplace operations
 
 The schema is designed for **EHDS-compliant Health Data Access Bodies (HDABs)**, **Contract Research Organizations (CROs)**, **data preparation agencies**, and **clinical data marketplaces** where data providers, consumers, and intermediaries exchange clinical and research data under sovereignty contracts.
-
----
-
-## Table of Contents
-
-1. [Architecture Overview](#1-architecture-overview)
-2. [Layer 1: Dataspace Marketplace Metadata](#2-layer-1-dataspace-marketplace-metadata)
-3. [Layer 2: HealthDCAT-AP Metadata](#3-layer-2-healthdcat-ap-metadata)
-4. [Layer 3: FHIR Clinical Knowledge Graph](#4-layer-3-fhir-clinical-knowledge-graph)
-5. [Layer 4: OMOP Research Analytics](#5-layer-4-omop-research-analytics)
-6. [Layer 5: Clinical Ontology Backbone](#6-layer-5-clinical-ontology-backbone)
-7. [Cross-Layer Integration Patterns](#7-cross-layer-integration-patterns)
-8. [Implementation Guide](#8-implementation-guide)
-9. [Query Patterns](#9-query-patterns)
-10. [Validation Rules](#10-validation-rules)
-11. [Migration from Existing Systems](#11-migration-from-existing-systems)
 
 ---
 
@@ -1775,7 +1784,7 @@ WHERE NOT EXISTS((consumer)<-[:CONSUMER]-(contract:Contract)-[:GOVERNS]->(dp))
 RETURN consumer.participantId, dp.productId
 ```
 
-### 10.3 EHDS HDAB Compliance (Articles 45–52)
+### 10.3 EHDS HDAB Compliance (Articles 67 to 75)
 
 **Find contracts missing a valid HDAB approval — EHDS non-compliant access:**
 

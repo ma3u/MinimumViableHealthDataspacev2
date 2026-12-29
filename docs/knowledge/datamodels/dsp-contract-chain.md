@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [The five layers](graph-5layer.md) · Next: [HealthDCAT-AP](healthdcat-ap.md)
+
+<!-- docs-index:end -->
+
 ```
 (:Participant)-[:OFFERS]->(:DataProduct)-[:GOVERNED_BY]->(:OdrlPolicy)
 (:HDABApproval)-[:APPROVED]->(:Contract)

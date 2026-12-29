@@ -1,5 +1,11 @@
 # Diagrams
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-10-10 · [All documents](../README.md) · Previous: [Post-quantum cryptography](../developer/post-quantum-cryptography.md) · Next: [Architecture decisions](../ADRs/README.md)
+
+<!-- docs-index:end -->
+
 | File                                   | What it is                                                                                                                                                                                                                                                                                                       |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ehds-secondary-journey-bilingual.png` | The EHDS secondary-use journey as an audience-facing infographic, English and Spanish. Used in the Spanish HDAB demo (issue #27).                                                                                                                                                                                |

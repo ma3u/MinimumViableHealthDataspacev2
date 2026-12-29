@@ -1,5 +1,23 @@
 # Knowledge bundle (OKF v0.2)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Architecture decisions](../ADRs/README.md) · Next: [UI](services/ui.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [services/ — running components](#services--running-components)
+- [datamodels/ — graph & wire formats](#datamodels--graph--wire-formats)
+- [apis/ — surfaces & contracts](#apis--surfaces--contracts)
+- [runbooks/ — operational procedures](#runbooks--operational-procedures)
+- [security/ — reports and assessments](#security--reports-and-assessments)
+- [decisions/](#decisions)
+
+</details>
+
+<!-- docs-index:end -->
+
 One concept per file; the path is the concept identity; concepts cross-link into
 a graph. Change history in [log.md](log.md). Populated only from real repo
 content — gaps are marked `UNKNOWN`.

@@ -74,6 +74,10 @@
       "methods": ["POST"]
     },
     {
+      "path": "/api/assets/[id]/dataset",
+      "methods": ["GET", "PUT"]
+    },
+    {
       "path": "/api/assets/datasets",
       "methods": ["GET"]
     },
@@ -715,6 +719,12 @@
     {
       "id": "compose-arch-tags",
       "name": "No compose image pinned to a single-architecture tag",
+      "source": "local",
+      "stage": "pre-commit"
+    },
+    {
+      "id": "docs-index",
+      "name": "Docs start page, dates, order and contents",
       "source": "local",
       "stage": "pre-commit"
     }
@@ -1716,6 +1726,12 @@
       "file": "ADR-133-app-accounts-stay-out-of-every-research-read.md",
       "title": "App accounts stay out of every research read",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-134",
+      "file": "ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md",
+      "title": "The Eclipse TCKs run on the pull requests that can break them",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1754,8 +1770,8 @@
   },
   "openapi": {
     "version": "3.1.0",
-    "paths": 109,
-    "operations": 140
+    "paths": 110,
+    "operations": 142
   },
   "workflowJobs": {
     "test.yml": [
@@ -1773,8 +1789,7 @@
       "Image platforms",
       "edc-images",
       "EHDS dataspace checks (DSP 2025-1)",
-      "Eclipse DSP TCK",
-      "Eclipse DCP TCK",
+      "Eclipse TCK",
       "DCP v1.0 Compliance",
       "EHDS Health Domain",
       "EHDS API Collection (Bruno)",
@@ -1807,6 +1822,14 @@
     "next": "15.5.31",
     "gitleaks": "8.27.2",
     "trivy": "0.69.3"
+  },
+  "stackVersions": {
+    "next": "15",
+    "react": "18",
+    "express": "5",
+    "neo4j": "5.26",
+    "keycloak": "26",
+    "edc": "1.0"
   },
   "lastUpdated": {
     "/docs": "2026-12-29",

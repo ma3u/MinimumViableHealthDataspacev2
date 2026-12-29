@@ -1,5 +1,26 @@
 # NeDRex (REPO4EU) and the EHDS Integration Hub: call on 19 January 2027
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-28 · [All documents](../../README.md) · Previous: [SBOM and updates](../current/sbom-and-component-updates.md) · Next: [MII working group](mii-ag-interoperabilitaet-2026-11.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The question we bring](#the-question-we-bring)
+- [What we already tested](#what-we-already-tested)
+- [Mapping test against the hub](#mapping-test-against-the-hub)
+- [Agenda (60 minutes)](#agenda-60-minutes)
+- [Questions for the NeDRex team](#questions-for-the-nedrex-team)
+- [Proposed joint test](#proposed-joint-test)
+- [Demo cohort: rheumatoid arthritis (28 November 2026)](#demo-cohort-rheumatoid-arthritis-28-november-2026)
+- [Before the call (our side)](#before-the-call-our-side)
+- [Files](#files)
+
+</details>
+
+<!-- docs-index:end -->
+
 Prepared 20 November 2026. Language of the call: English. Length: 60 minutes, online.
 
 ## The question we bring

@@ -134,6 +134,9 @@ DOCS = [
      "A hospital's openEHR records in the hub, step by step with screenshots: start the EHRbase, "
      "openFHIR and Eos overlay, read the records into the graph, see their origin in the patient's "
      "overview, the catalogue and the EEHRxF validation, what was measured and where it stops."),
+    ("developer", "openehr-results", "docs/developer/openehr-results.md",
+     "What arrives when openEHR records become FHIR and OMOP: the round trip through EHRbase, openFHIR "
+     "beside Eos, why they differ, and what a hospital should check."),
     ("security", "security-test-report", "docs/security/security-test-report-2026-10-15.md",
      "CodeQL, Semgrep, grype, npm audit, trivy, gitleaks, hadolint, shellcheck, the app's posture "
      "tests and the anonymous black-box checks of the live hub; findings F1 to F10 with their "
@@ -167,6 +170,10 @@ DOCS = [
 PAGE_ASSETS = ["docs/architecture/img/*.svg", "docs/klarbefund/*.html"]
 
 BY_SOURCE = {src: (section, slug) for section, slug, src, _ in DOCS}
+# The date, order and contents scripts/gen-docs-index.py writes for GitHub.
+# The hub draws its own, and a translation is of the text, not of these.
+INDEX_BLOCK = re.compile(
+    r"\A<!-- docs-index:start.*?<!-- docs-index:end -->\n\n|\n<!-- docs-index:start.*?<!-- docs-index:end -->\n", re.S)
 LINK = re.compile(r"(?<!!)\]\(([^)\s]+)\)")
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
 HTML_IMG = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
@@ -220,7 +227,7 @@ def build():
     images = {}
     for section, slug, src, summary in DOCS:
         with open(os.path.join(ROOT, src), encoding="utf-8") as f:
-            text = f.read()
+            text = INDEX_BLOCK.sub("", f.read(), count=1)
         body = render(text, posixpath.dirname(src), images)
         docs.append({
             "section": section,
@@ -274,7 +281,7 @@ def dump(data):
 
 def sha256_of(rel):
     with open(os.path.join(ROOT, rel), "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+        return hashlib.sha256(INDEX_BLOCK.sub("", f.read().decode("utf-8"), count=1).encode("utf-8")).hexdigest()
 
 
 def parse_frontmatter(text):

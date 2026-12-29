@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Contract chain](dsp-contract-chain.md) · Next: [FHIR R4](fhir-r4-nodes.md)
+
+<!-- docs-index:end -->
+
 ```
 (:Catalogue)-[:CONTAINS]->(:HealthDataset {datasetId, title, description,
   license, conformsTo[], publisher})-[:HAS_DISTRIBUTION]->(:Distribution {format, accessUrl})

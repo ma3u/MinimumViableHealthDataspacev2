@@ -28,6 +28,8 @@ this script derives it from the code:
   workflowJobs     the job names of the main CI workflows
   coverageThresholds  ui/vitest.config.ts
   toolVersions     ui/package.json and the pinned CI tools in test.yml and nightly.yml
+  stackVersions    the main parts of the stack, without the patch number, so a
+                   patch bump does not touch the developer guide
   lastUpdated      per docs page, the date of its last content change
 
 A page's date moves to today when one of its sources is staged, or when a fact
@@ -69,8 +71,9 @@ PAGES = {
         "facts": [],
     },
     "/docs/developer": {
-        "sources": ["ui/src/app/docs/developer/page.tsx", "ui/src/components/docs/StepsPicture.tsx"],
-        "facts": ["apiRoutes", "uiPages", "preCommitHooks"],
+        "sources": ["ui/src/app/docs/developer/page.tsx", "ui/src/components/docs/ArchitecturePicture.tsx",
+                    "ui/src/components/docs/StepsPicture.tsx"],
+        "facts": ["apiRoutes", "uiPages", "preCommitHooks", "stackVersions"],
     },
     "/docs/developer/quality-gates": {
         "sources": ["ui/src/app/docs/developer/quality-gates/page.tsx"],
@@ -261,6 +264,25 @@ def tool_versions():
     }
 
 
+def stack_versions():
+    """What the architecture picture names. A pattern that no longer matches
+    stops the script, so the picture cannot keep an old version."""
+    def find(path, pattern):
+        m = re.search(pattern, read(path), re.M)
+        if not m:
+            sys.exit(f"gen-docs-facts: no version in {path} for {pattern}")
+        return m.group(1)
+
+    return {
+        "next": find("ui/package.json", r'"next": "[\^~]?(\d+)'),
+        "react": find("ui/package.json", r'"react": "[\^~]?(\d+)'),
+        "express": find("services/neo4j-proxy/package.json", r'"express": "[\^~]?(\d+)'),
+        "neo4j": find("docker-compose.yml", r"image: neo4j:(\d+\.\d+)"),
+        "keycloak": find("docker-compose.jad.yml", r"image: \S*keycloak/keycloak:(\d+)"),
+        "edc": find("runtimes/edc/gradle/libs.versions.toml", r'^edc = "(\d+\.\d+)'),
+    }
+
+
 WORKFLOWS = ("test.yml", "compliance.yml", "security-scan.yml", "pr-gate.yml", "deploy-azure.yml")
 
 
@@ -291,6 +313,7 @@ def collect():
         "workflowJobs": workflow_jobs(),
         "coverageThresholds": coverage_thresholds(),
         "toolVersions": tool_versions(),
+        "stackVersions": stack_versions(),
     }
 
 

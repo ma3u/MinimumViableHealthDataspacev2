@@ -1,0 +1,30 @@
+meta {
+  name: 24 The dataset one of my assets releases
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/api/assets/{{linkedAssetId}}/dataset?participantId={{uiParticipantId}}
+  body: none
+  auth: inherit
+}
+
+vars:pre-request {
+  linkedAssetId: fhir-patient-search
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.datasets[0].datasetId: eq dataset:synthea-fhir-r4-mvd
+  res.body.linkable: eq false
+}
+
+docs {
+  A transfer of the asset needs a data permit for this dataset (ADR-130). `linkable` is true for an
+  asset registered without one, which cannot be transferred until it is linked.
+}

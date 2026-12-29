@@ -1,5 +1,25 @@
 # Federation agreement of the MVHD secure processing environments
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-26 · [All documents](../README.md) · Previous: [Audit log retention](../audit-retention-policy.md) · Next: [Overview](../klarbefund/README.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [1. Parties and roles](#1-parties-and-roles)
+- [2. Duties of the coordinating operator](#2-duties-of-the-coordinating-operator)
+- [3. Admission](#3-admission)
+- [4. Technical rules](#4-technical-rules)
+- [5. Suspension and exclusion](#5-suspension-and-exclusion)
+- [6. Incidents](#6-incidents)
+- [7. Change](#7-change)
+- [8. Exit](#8-exit)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Version:** 1.0, 2026-11-26
 **Decided in:** [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md), decision 6 ([#1236](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1236))
 **Register of members:** [`ui/public/federation/members.jsonld`](../../ui/public/federation/members.jsonld), generated from [`ui/src/lib/federation-members.ts`](../../ui/src/lib/federation-members.ts)

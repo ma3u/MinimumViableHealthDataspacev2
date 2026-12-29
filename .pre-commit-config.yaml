@@ -242,7 +242,7 @@ repos:
       - id: workflow-paths
         name: Workflows re-run when what they run changes
         language: system
-        entry: python3 scripts/check-workflow-paths.py .github/workflows/bruno-smoke.yml .github/workflows/catalog-crawler.yml .github/workflows/security-scan.yml .github/workflows/openehr-roundtrip.yml .github/workflows/deploy-azure.yml
+        entry: python3 scripts/check-workflow-paths.py .github/workflows/bruno-smoke.yml .github/workflows/catalog-crawler.yml .github/workflows/security-scan.yml .github/workflows/openehr-roundtrip.yml .github/workflows/deploy-azure.yml .github/workflows/eclipse-tck.yml
         files: ^(\.github/workflows/.*\.ya?ml|scripts/.*|jad/.*|ui/scripts/.*)$
         pass_filenames: false
         stages: [pre-commit]
@@ -296,5 +296,19 @@ repos:
         language: system
         entry: ./scripts/check-compose-arch-tags.sh
         files: ^(docker-compose.*\.yml|scripts/check-compose-arch-tags\.sh)$
+        pass_filenames: false
+        stages: [pre-commit]
+
+  # docs/README.md, docs/ADRs/README.md and the date, order and contents in
+  # each document. When this writes a file the commit fails, like Prettier:
+  # stage it and commit again. The PR Gate runs --check.
+  - repo: local
+    hooks:
+      - id: docs-index
+        name: Docs start page, dates, order and contents
+        language: system
+        entry: python3 scripts/gen-docs-index.py
+        files: ^(docs/.*\.md|scripts/gen-docs-index\.py)$
+        exclude: ^docs/i18n/
         pass_filenames: false
         stages: [pre-commit]

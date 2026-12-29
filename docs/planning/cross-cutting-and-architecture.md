@@ -1,5 +1,31 @@
 # Cross-Cutting Concerns & Architecture
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Roadmap, phases 21 to 24](roadmap-phases-21-24.md) · Next: [EDC component architecture](background-edc-architecture.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Cross-Cutting Concerns](#cross-cutting-concerns)
+  - [SIMPL-Open EU Programme Alignment](#simpl-open-eu-programme-alignment)
+  - [WCAG 2.2 AA Accessibility](#wcag-22-aa-accessibility)
+  - [Security Testing](#security-testing)
+  - [Azure Container Apps Deployment](#azure-container-apps-deployment)
+  - [Phase 25: GraphRAG Accuracy — GDS + APOC + Azure AI Foundry](#phase-25-graphrag-accuracy--gds--apoc--azure-ai-foundry)
+  - [Phase 26: Cross-Participant Dataset Discovery](#phase-26-cross-participant-dataset-discovery)
+  - [Phase 27: EUDI Wallet Sandbox Integration (Issues #22 + #24)](#phase-27-eudi-wallet-sandbox-integration-issues-22--24)
+- [Target Architecture](#target-architecture)
+- [What This Proves](#what-this-proves)
+- [Implementation Dependencies](#implementation-dependencies)
+
+</details>
+
+<!-- docs-index:end -->
+
+> **Historical record, not the current state.** Some files named here were never built;
+> the current architecture is in [the stack and environment](../developer/stack-and-environment.md).
+>
 > Archived detail from the [Planning index](../planning-health-dataspace-v2.md).
 > Cross-cutting concerns, target architecture, what the demo proves, and
 > implementation dependencies. (The ADR index table stays in the planning index.)
@@ -33,7 +59,7 @@ All UI pages comply with WCAG 2.2 Level AA (EN 301 549):
 - **Screen reader**: semantic HTML, ARIA landmarks, live regions for dynamic updates
 - **Lighthouse score**: 95+ accessibility target
 
-See [ADR-010: WCAG 2.2 AA Compliance](ADRs/ADR-010-wcag-accessibility.md).
+See [ADR-010: WCAG 2.2 AA Compliance](../ADRs/ADR-010-wcag-accessibility.md).
 
 ### Security Testing
 
@@ -45,7 +71,7 @@ Automated security testing as part of CI/CD:
 - **Dependency audit**: `npm audit` in pipeline
 - **BSI IT-Grundschutz**: health infrastructure baseline alignment
 
-See [ADR-011: Security Testing Strategy](ADRs/ADR-011-security-testing.md).
+See [ADR-011: Security Testing Strategy](../ADRs/ADR-011-security-testing.md).
 
 ### Azure Container Apps Deployment
 
@@ -60,7 +86,7 @@ Production deployment on Azure Container Apps:
 - **Persistent Azure Files volumes** for Neo4j (`/data`, `/logs`) and Vault (`/vault/data`) — knowledge graph and Vault secrets survive revision restarts and morning scale-up
 - **Weekly demo reset** — idempotent Sunday-night re-seed of Neo4j, Vault, and Postgres for a clean Monday-morning demo
 
-See [ADR-012: Azure Container Apps](ADRs/ADR-012-azure-container-apps.md), [ADR-014: Weekly Demo Reset](ADRs/ADR-014-weekly-demo-reset.md), [ADR-016: ACA Off-Hours Scale-Down](ADRs/ADR-016-aca-off-hours-scaledown.md), [ADR-017: Persistent Storage on ACA](ADRs/ADR-017-persistent-storage-aca.md), and the [Azure Deployment Guide](azure-deployment-guide.md).
+See [ADR-012: Azure Container Apps](../ADRs/ADR-012-azure-container-apps.md), [ADR-014: Weekly Demo Reset](../ADRs/ADR-014-weekly-demo-reset.md), [ADR-016: ACA Off-Hours Scale-Down](../ADRs/ADR-016-aca-off-hours-scaledown.md), [ADR-017: Persistent Storage on ACA](../ADRs/ADR-017-persistent-storage-aca.md), and the [Azure Deployment Guide](../azure-deployment-guide.md).
 
 ---
 
@@ -74,7 +100,7 @@ See [ADR-012: Azure Container Apps](ADRs/ADR-012-azure-container-apps.md), [ADR-
 - The multi-provider LLM glue already exists in `services/neo4j-proxy/src/index.ts` (OpenAI, Anthropic, Ollama, Azure OpenAI) — only env vars and the GDS plugin are missing.
 - GraphRAG is the single most visible gap on the public demo at `ehds.mabu.red`.
 
-See [ADR-019: GDS + APOC + Azure AI Foundry GraphRAG](ADRs/ADR-019-gds-apoc-azure-ai-foundry-graphrag.md) for the full design, alternatives, and trade-offs. Tracked by GitHub issue [Phase 25: GraphRAG Accuracy](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues).
+See [ADR-019: GDS + APOC + Azure AI Foundry GraphRAG](../ADRs/ADR-019-gds-apoc-azure-ai-foundry-graphrag.md) for the full design, alternatives, and trade-offs. Tracked by GitHub issue [Phase 25: GraphRAG Accuracy](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues).
 
 #### 25a: Neo4j plugin upgrade — GDS + APOC everywhere ⏳
 
@@ -168,7 +194,7 @@ See [ADR-019: GDS + APOC + Azure AI Foundry GraphRAG](ADRs/ADR-019-gds-apoc-azur
 - Phase 25 (ADR-019) delivers embeddings and vector indexes, but those only help if remote datasets are actually present in the graph. Phase 26 supplies the nodes.
 - EHDS Art. 50–51 transparency obligations require that research discovery happens against a consented, crawled catalog — not via ad-hoc human-mediated contact.
 
-See [ADR-020: Cross-Participant Dataset Discovery](ADRs/ADR-020-cross-participant-dataset-discovery.md) (Accepted) for the full design and the nine resolved decisions.
+See [ADR-020: Cross-Participant Dataset Discovery](../ADRs/ADR-020-cross-participant-dataset-discovery.md) (Accepted) for the full design and the nine resolved decisions.
 
 Built on Eclipse EDC v0.16.0 and `org.eclipse.edc:federated-catalog-core:0.16.0` (latest stable, 2026-02-19). We do **not** wait for or depend on XFSC FACIS DCM.
 
@@ -266,7 +292,7 @@ New spec `ui/__tests__/e2e/journeys/32-federated-nlq.spec.ts`:
 
 **Goal:** Close the citizen-side identity, access-rights, and consent gap by integrating the **BMDS EUDI Wallet sandbox** as the patient-facing wallet alongside the existing DCP-1.0 **Business Wallet** stack. The MVHD already runs the four-step patient journey (Access → Explore → Consent → Insights — see Phase 20). Phase 27 promotes those server-side flags and platform logins to **wallet-issued, selectively disclosed, revocable Verifiable Credentials** so EHDS Art. 3 (primary access) and Art. 10 (consent-driven secondary use) are satisfied end-to-end.
 
-**Source:** [`docs/EUDI_Wallet_UseCase_EHDS.pdf`](EUDI_Wallet_UseCase_EHDS.pdf) — _BMDS Deutschland Architektur (Identitäten)_, sandbox use-case proposal by Matthias Buchhorn-Roth (Sopra Steria SE).
+**Source:** [`docs/EUDI_Wallet_UseCase_EHDS.pdf`](../EUDI_Wallet_UseCase_EHDS.pdf) — _BMDS Deutschland Architektur (Identitäten)_, sandbox use-case proposal by Matthias Buchhorn-Roth (Sopra Steria SE).
 
 **Why now:**
 

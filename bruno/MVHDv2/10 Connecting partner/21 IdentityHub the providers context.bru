@@ -24,6 +24,19 @@ assert {
   res.body.state: isDefined
 }
 
+tests {
+  const ctx = res.getBody();
+  test("answers the provider's context with a resolvable DID", function () {
+    expect(ctx.did).to.match(/^did:web:/);
+    expect(ctx.participantContextId).to.be.a("string").that.is.not.empty;
+  });
+  // IdentityHub on EDC 1.0: 100 CREATED, 200 ACTIVATED. It serves the DID
+  // document only for an activated context (jad/seed-data-assets.sh, step 5).
+  test("the context is activated", function () {
+    expect(ctx.state).to.equal(200);
+  });
+}
+
 docs {
   The path takes the raw context id, not base64.
 }

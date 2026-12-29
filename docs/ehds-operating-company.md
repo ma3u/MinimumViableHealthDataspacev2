@@ -1,5 +1,31 @@
 # An operating company for the EHDS
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](README.md) · Previous: [Simpl-Open and the EHDS](simpl-ehds-gap-analysis.md) · Next: [Architecture diagrams](architecture-diagrams.md)
+
+<details>
+<summary>Contents</summary>
+
+- [The question](#the-question)
+- [What Catena-X separates, and what EHDS already fixes](#what-catena-x-separates-and-what-ehds-already-fixes)
+- [The legal hook, and why it is not a workaround](#the-legal-hook-and-why-it-is-not-a-workaround)
+- [The five functions](#the-five-functions)
+  - [1. Planning and roadmap for implementation](#1-planning-and-roadmap-for-implementation)
+  - [2. Coordination with data holders and the onboarding process](#2-coordination-with-data-holders-and-the-onboarding-process)
+  - [3. Definition and delivery of services to the stakeholders](#3-definition-and-delivery-of-services-to-the-stakeholders)
+  - [4. Incident management and coordination between the parties](#4-incident-management-and-coordination-between-the-parties)
+  - [5. The support model](#5-the-support-model)
+- [The money, and why this is not Cofinity-X](#the-money-and-why-this-is-not-cofinity-x)
+- [What EHDS is missing that Catena-X has](#what-ehds-is-missing-that-catena-x-has)
+- [What this demonstrator already shows](#what-this-demonstrator-already-shows)
+- [Questions worth putting to the ministry](#questions-worth-putting-to-the-ministry)
+- [Sources](#sources)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Status:** discussion paper, written for the closing slide of the Spanish HDAB demo (issue #27).
 **Diagram:** [`docs/diagrams/ehds-operating-model.svg`](diagrams/ehds-operating-model.svg)
 **Article numbers:** as adopted in Regulation (EU) 2025/327, not as proposed in 2022.

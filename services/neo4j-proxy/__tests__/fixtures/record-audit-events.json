@@ -1,0 +1,65 @@
+{
+  "about": "Record chain events (ADR-045) as the neo4j-proxy stores them. record-audit.test.ts pins them to buildRecordAuditEvent; the UI's record-events.test.ts reads them, because the UI cannot import the proxy.",
+  "meta": {
+    "id": "e-1",
+    "recorded": "2026-12-20T10:00:00.000Z"
+  },
+  "events": {
+    "commit": {
+      "input": {
+        "event": "cdr-commit",
+        "outcome": "success",
+        "patientId": "P1",
+        "actorId": "dr-weber",
+        "actorRole": "DATA_HOLDER",
+        "documentId": "https://ehds.mabu.red/fhir/sid/openehr-version|u::s::1",
+        "documentType": "EPS Patient Summary",
+        "occurred": "2026-12-01T00:30:00+01:00",
+        "changeType": "249",
+        "sourceSystem": "cdr.alpha-klinik"
+      },
+      "stored": "{\"action\":\"C\",\"agent\":[{\"requestor\":true,\"role\":[{\"text\":\"DATA_HOLDER\"}],\"who\":{\"identifier\":{\"value\":\"dr-weber\"}}},{\"requestor\":false,\"who\":{\"display\":\"cdr.alpha-klinik\"}}],\"entity\":[{\"role\":{\"code\":\"1\",\"display\":\"Patient\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"1\",\"display\":\"Person\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/patient-record\",\"value\":\"P1\"}}},{\"detail\":[{\"type\":\"documentType\",\"valueString\":\"EPS Patient Summary\"}],\"role\":{\"code\":\"3\",\"display\":\"Report\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"2\",\"display\":\"System Object\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/openehr-version\",\"value\":\"u::s::1\"}}}],\"id\":\"e-1\",\"outcome\":\"0\",\"period\":{\"end\":\"2026-12-01T00:30:00+01:00\",\"start\":\"2026-12-01T00:30:00+01:00\"},\"recorded\":\"2026-12-20T10:00:00.000Z\",\"resourceType\":\"AuditEvent\",\"source\":{\"observer\":{\"display\":\"cdr.alpha-klinik\"},\"type\":[{\"code\":\"4\",\"display\":\"Application Server\",\"system\":\"http://terminology.hl7.org/CodeSystem/security-source-type\"}]},\"subtype\":[{\"code\":\"create\",\"display\":\"create\",\"system\":\"http://hl7.org/fhir/restful-interaction\"},{\"code\":\"cdr-commit\",\"display\":\"cdr-commit\",\"system\":\"https://ehds.mabu.red/fhir/CodeSystem/record-audit-event\"}],\"type\":{\"code\":\"rest\",\"display\":\"RESTful Operation\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-event-type\"}}"
+    },
+    "commitOfP10": {
+      "input": {
+        "event": "cdr-commit",
+        "outcome": "success",
+        "patientId": "P10",
+        "actorId": "dr-weber",
+        "actorRole": "DATA_HOLDER",
+        "documentId": "https://ehds.mabu.red/fhir/sid/openehr-version|u::s::1",
+        "documentType": "EPS Patient Summary",
+        "occurred": "2026-12-01T00:30:00+01:00",
+        "changeType": "249",
+        "sourceSystem": "cdr.alpha-klinik"
+      },
+      "stored": "{\"action\":\"C\",\"agent\":[{\"requestor\":true,\"role\":[{\"text\":\"DATA_HOLDER\"}],\"who\":{\"identifier\":{\"value\":\"dr-weber\"}}},{\"requestor\":false,\"who\":{\"display\":\"cdr.alpha-klinik\"}}],\"entity\":[{\"role\":{\"code\":\"1\",\"display\":\"Patient\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"1\",\"display\":\"Person\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/patient-record\",\"value\":\"P10\"}}},{\"detail\":[{\"type\":\"documentType\",\"valueString\":\"EPS Patient Summary\"}],\"role\":{\"code\":\"3\",\"display\":\"Report\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"2\",\"display\":\"System Object\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/openehr-version\",\"value\":\"u::s::1\"}}}],\"id\":\"e-1\",\"outcome\":\"0\",\"period\":{\"end\":\"2026-12-01T00:30:00+01:00\",\"start\":\"2026-12-01T00:30:00+01:00\"},\"recorded\":\"2026-12-20T10:00:00.000Z\",\"resourceType\":\"AuditEvent\",\"source\":{\"observer\":{\"display\":\"cdr.alpha-klinik\"},\"type\":[{\"code\":\"4\",\"display\":\"Application Server\",\"system\":\"http://terminology.hl7.org/CodeSystem/security-source-type\"}]},\"subtype\":[{\"code\":\"create\",\"display\":\"create\",\"system\":\"http://hl7.org/fhir/restful-interaction\"},{\"code\":\"cdr-commit\",\"display\":\"cdr-commit\",\"system\":\"https://ehds.mabu.red/fhir/CodeSystem/record-audit-event\"}],\"type\":{\"code\":\"rest\",\"display\":\"RESTful Operation\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-event-type\"}}"
+    },
+    "read": {
+      "input": {
+        "event": "cdr-read",
+        "outcome": "success",
+        "patientId": "P1",
+        "actorId": "hub",
+        "actorRole": "SYSTEM",
+        "documentId": "https://ehds.mabu.red/fhir/sid/openehr-version|u::s::1",
+        "documentType": "EPS Patient Summary",
+        "occurred": "2026-12-01T00:30:00+01:00",
+        "sourceSystem": "cdr.alpha-klinik"
+      },
+      "stored": "{\"action\":\"R\",\"agent\":[{\"requestor\":true,\"role\":[{\"text\":\"SYSTEM\"}],\"who\":{\"identifier\":{\"value\":\"hub\"}}},{\"requestor\":false,\"who\":{\"display\":\"cdr.alpha-klinik\"}}],\"entity\":[{\"role\":{\"code\":\"1\",\"display\":\"Patient\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"1\",\"display\":\"Person\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/patient-record\",\"value\":\"P1\"}}},{\"detail\":[{\"type\":\"documentType\",\"valueString\":\"EPS Patient Summary\"}],\"role\":{\"code\":\"3\",\"display\":\"Report\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"2\",\"display\":\"System Object\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/openehr-version\",\"value\":\"u::s::1\"}}}],\"id\":\"e-1\",\"outcome\":\"0\",\"period\":{\"end\":\"2026-12-01T00:30:00+01:00\",\"start\":\"2026-12-01T00:30:00+01:00\"},\"recorded\":\"2026-12-20T10:00:00.000Z\",\"resourceType\":\"AuditEvent\",\"source\":{\"observer\":{\"display\":\"mvhd-neo4j-proxy\"},\"type\":[{\"code\":\"4\",\"display\":\"Application Server\",\"system\":\"http://terminology.hl7.org/CodeSystem/security-source-type\"}]},\"subtype\":[{\"code\":\"read\",\"display\":\"read\",\"system\":\"http://hl7.org/fhir/restful-interaction\"},{\"code\":\"cdr-read\",\"display\":\"cdr-read\",\"system\":\"https://ehds.mabu.red/fhir/CodeSystem/record-audit-event\"}],\"type\":{\"code\":\"rest\",\"display\":\"RESTful Operation\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-event-type\"}}"
+    },
+    "refusedImport": {
+      "input": {
+        "event": "document-import",
+        "outcome": "refused",
+        "patientId": "P1",
+        "actorId": "dr-weber",
+        "actorRole": "PATIENT",
+        "documentId": "https://ehds.mabu.red/fhir/sid/openehr-version|u::s::1",
+        "documentType": "EPS Patient Summary"
+      },
+      "stored": "{\"action\":\"C\",\"agent\":[{\"requestor\":true,\"role\":[{\"text\":\"PATIENT\"}],\"who\":{\"identifier\":{\"value\":\"dr-weber\"}}},{\"requestor\":false,\"who\":{\"display\":\"mvhd-neo4j-proxy\"}}],\"entity\":[{\"role\":{\"code\":\"1\",\"display\":\"Patient\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"1\",\"display\":\"Person\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/patient-record\",\"value\":\"P1\"}}},{\"detail\":[{\"type\":\"documentType\",\"valueString\":\"EPS Patient Summary\"}],\"role\":{\"code\":\"3\",\"display\":\"Report\",\"system\":\"http://terminology.hl7.org/CodeSystem/object-role\"},\"type\":{\"code\":\"2\",\"display\":\"System Object\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-entity-type\"},\"what\":{\"identifier\":{\"system\":\"https://ehds.mabu.red/fhir/sid/openehr-version\",\"value\":\"u::s::1\"}}}],\"id\":\"e-1\",\"outcome\":\"4\",\"recorded\":\"2026-12-20T10:00:00.000Z\",\"resourceType\":\"AuditEvent\",\"source\":{\"observer\":{\"display\":\"mvhd-neo4j-proxy\"},\"type\":[{\"code\":\"4\",\"display\":\"Application Server\",\"system\":\"http://terminology.hl7.org/CodeSystem/security-source-type\"}]},\"subtype\":[{\"code\":\"create\",\"display\":\"create\",\"system\":\"http://hl7.org/fhir/restful-interaction\"},{\"code\":\"document-import\",\"display\":\"document-import\",\"system\":\"https://ehds.mabu.red/fhir/CodeSystem/record-audit-event\"}],\"type\":{\"code\":\"rest\",\"display\":\"RESTful Operation\",\"system\":\"http://terminology.hl7.org/CodeSystem/audit-event-type\"}}"
+    }
+  }
+}

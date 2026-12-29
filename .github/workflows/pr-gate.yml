@@ -96,6 +96,14 @@ jobs:
           set -euo pipefail
           python3 scripts/gen-docs-facts.py --check --base "origin/${{ github.base_ref || 'main' }}"
 
+      # Every document under docs/ is on its start page, with its date, the
+      # previous and next document and its contents (scripts/gen-docs-index.py).
+      - name: Docs start page, dates and contents are current
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_gen_docs_index.py -v
+          python3 scripts/gen-docs-index.py --check --base "origin/${{ github.base_ref || 'main' }}"
+
       # Terminology nodes are merged on the key init-schema.cypher makes
       # unique (#1215): the loader's Cypher, every seed and generator, and
       # neo4j/seed.sh running the migration that repairs an earlier split.
@@ -169,6 +177,14 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/check-bruno-coverage.py
+
+      # The image build of the EDC launchers: a 429 from Maven Central moves it
+      # to the mirror, a failing unit test still fails it on the first try
+      # (#1578, ADR-031). No network and no Gradle: the test brings a stand-in.
+      - name: EDC launcher build script
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_edc_build_launcher.py -v
 
       # The catalogue's JSON-LD is HealthDCAT-AP Release 9 (#700): the
       # serialiser's golden output, pinned by a proxy unit test, must pass the

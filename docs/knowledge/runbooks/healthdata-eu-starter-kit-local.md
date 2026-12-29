@@ -9,6 +9,30 @@ status: draft
 
 # Runbook: the HealthData@EU starter kit, run locally (#1480 step 6)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../../README.md) · Previous: [Federated discovery](federated-discovery.md) · Next: [Connect to EHDS](klarbefund-connect.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What runs, and what stays off](#what-runs-and-what-stays-off)
+- [1. Clone, next to each other](#1-clone-next-to-each-other)
+- [2. Build the images, pull Domibus](#2-build-the-images-pull-domibus)
+- [3. Domibus: start both, then configure them](#3-domibus-start-both-then-configure-them)
+- [4. The central subset](#4-the-central-subset)
+- [5. The catalogue and its mapping](#5-the-catalogue-and-its-mapping)
+- [6. The dispatchers](#6-the-dispatchers)
+- [7. Send datasets](#7-send-datasets)
+- [8. Read the result](#8-read-the-result)
+- [What the first run found (2026-12-22)](#what-the-first-run-found-2026-12-22)
+- [Ports](#ports)
+- [Stop and clean up](#stop-and-clean-up)
+
+</details>
+
+<!-- docs-index:end -->
+
 DG SANTE's [starter kit](https://code.europa.eu/healthdataeu/healthdataeu-eu-dataset-catalogue/hdeu-starter-kit)
 (EUPL-1.2) runs the central platform of HealthData@EU and one national
 contact point on one machine. This runbook starts only the catalogue path and

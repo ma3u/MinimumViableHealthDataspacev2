@@ -1,5 +1,35 @@
 # When to Use Graph DB + GraphRAG vs Relational DB + VectorRAG
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Graph schema](health-dataspace-graph-schema.md) · Next: [Secure processing environment](developer/secure-processing-environment.md)
+
+<details>
+<summary>Contents</summary>
+
+- [TL;DR Decision Matrix](#tldr-decision-matrix)
+- [The Core Insight](#the-core-insight)
+- [Architecture in This EHDS Demo](#architecture-in-this-ehds-demo)
+- [Practical Examples from This Demo](#practical-examples-from-this-demo)
+  - [Example 1: Patient Clinical Pathway (Graph wins)](#example-1-patient-clinical-pathway-graph-wins)
+  - [Example 2: FHIR → OMOP Mapping Discovery (Graph wins)](#example-2-fhir--omop-mapping-discovery-graph-wins)
+  - [Example 3: Natural Language Query with GraphRAG (Graph wins)](#example-3-natural-language-query-with-graphrag-graph-wins)
+  - [Example 4: DSP Contract Negotiation (Relational wins)](#example-4-dsp-contract-negotiation-relational-wins)
+  - [Example 5: ODRL Policy Evaluation (Graph wins)](#example-5-odrl-policy-evaluation-graph-wins)
+  - [Example 6: Credential Verification (Relational wins)](#example-6-credential-verification-relational-wins)
+  - [Example 7: Cohort Discovery Across Layers (Graph wins)](#example-7-cohort-discovery-across-layers-graph-wins)
+- [When to Use Which — Decision Framework](#when-to-use-which--decision-framework)
+  - [Use Neo4j + GraphRAG when:](#use-neo4j--graphrag-when)
+  - [Use PostgreSQL + VectorRAG when:](#use-postgresql--vectorrag-when)
+  - [Use both (this demo's approach) when:](#use-both-this-demos-approach-when)
+- [Performance Comparison (This Demo)](#performance-comparison-this-demo)
+- [The GraphRAG Advantage: Why Vector Search Alone Is Not Enough](#the-graphrag-advantage-why-vector-search-alone-is-not-enough)
+- [References](#references)
+
+</details>
+
+<!-- docs-index:end -->
+
 ## TL;DR Decision Matrix
 
 | Criterion              | Graph DB (Neo4j) + GraphRAG                                           | Relational DB (PostgreSQL) + VectorRAG                   |
@@ -28,8 +58,8 @@ This project uses **both** databases for their optimal access patterns (see [ADR
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    Neo4j 5 Community                          │
-│  5-layer knowledge graph: 5,300+ nodes, 90 labels            │
-│  3 vector indexes (384-dim, cosine) for GraphRAG             │
+│  5-layer knowledge graph: 5,300+ nodes, 91 labels            │
+│  2 vector indexes (1536 and 256 dim) for GraphRAG            │
 │  3 fulltext indexes for natural language search              │
 │  Graph traversals: O(1) per hop vs O(n) JOINs               │
 └─────────────────────────────────────────────────────────────┘
@@ -105,19 +135,20 @@ RETURN c.display, co.conditionConceptId, s.display, s.conceptId
 #### GraphRAG approach (this demo's NLQ system):
 
 ```
-User query → Embedding (384-dim)
-  → Vector similarity on HealthDataset.embedding (top 5)
+User query → Embedding (1536-dim, or 256-dim FastRP)
+  → Vector similarity on node_semantic_index or node_fastrp_index (top 10)
   → Expand neighbourhood: Dataset → Distribution → DataService
   → Traverse: Dataset ← OFFERS ← Participant (filter: country='DE')
   → Traverse: Dataset → HAS_CONDITION → Condition (filter: SNOMED cardiovascular hierarchy)
   → Return enriched context with provenance chain
 ```
 
-The NLQ resolution chain in this demo uses 3 tiers:
+The NLQ resolution chain in this demo uses 4 tiers:
 
 1. **Tier 1: Template matching** — predefined Cypher for common patterns
 2. **Tier 2: Fulltext search** — Neo4j fulltext indexes on clinical/catalog/ontology
 3. **Tier 3: Vector + Graph expansion** — vector similarity → graph neighbourhood traversal
+4. **Tier 4: LLM**: a language model writes the Cypher when the first three find nothing
 
 #### VectorRAG approach (PostgreSQL + pgvector):
 
@@ -284,7 +315,7 @@ The critical difference: **GraphRAG returns answers with provenance**. When a re
 ## References
 
 - [ADR-001: PostgreSQL vs Neo4j Split](ADRs/ADR-001-postgresql-neo4j-split.md)
-- [Neo4j Schema](../neo4j/init-schema.cypher): 90 labels, 90 constraints, 68 indexes, 3 vector indexes
+- [Neo4j Schema](../neo4j/init-schema.cypher): 91 labels, 91 constraints, 64 property indexes, 3 full-text indexes, 3 vector indexes
 - [NLQ API Route](../ui/src/app/api/nlq/route.ts) — Natural language query with ODRL scope
 - [SIMPL-Open Gap Analysis](simpl-ehds-gap-analysis.md) — EU programme alignment
 - Neo4j Vector Index docs: `CREATE VECTOR INDEX ... OPTIONS {vector.dimensions: 384}`

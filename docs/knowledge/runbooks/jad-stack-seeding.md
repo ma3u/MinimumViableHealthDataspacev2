@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [Start the small stack](local-minimal-stack.md) · Next: [Azure deployment guide](../../azure-deployment-guide.md)
+
+<!-- docs-index:end -->
+
 Needs 8 GB Docker RAM.
 
 1. `docker compose -f docker-compose.yml -f docker-compose.jad.yml up -d`

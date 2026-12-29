@@ -62,6 +62,9 @@ Steria header:
   2025 Contributors to the Eclipse Foundation) and
   `runtimes/edc/issuerservice-tck/.../TckAttestationSourceFactory.java`
   (Copyright (c) 2025 Cofinity-X).
+- A class adapted from the Eclipse Dataspace Components Connector
+  (Apache-2.0), `runtimes/edc/controlplane-tck/.../StepGuardExtension.java`
+  (Copyright (c) 2026 Metaform Systems, Inc.).
 - A subset of the NeDRex 2.2.13 open dump (CC BY 4.0,
   doi:10.5281/zenodo.23940639), in `neo4j/seed-nedrex.cypher`.
 - Code systems (SNOMED CT, LOINC, ICD-10, ICD-11) are referenced by code only,

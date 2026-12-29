@@ -1,5 +1,41 @@
 # Test Coverage Report — Health Dataspace v2
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Test report](test-report.md) · Next: [Browser test report](e2e-test-report.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Summary](#summary)
+  - [Coverage Progression (UI)](#coverage-progression-ui)
+- [Commands](#commands)
+  - [Run all UI tests](#run-all-ui-tests)
+  - [Run UI tests with coverage](#run-ui-tests-with-coverage)
+  - [Run neo4j-proxy tests with coverage](#run-neo4j-proxy-tests-with-coverage)
+  - [Run E2E tests (requires Docker services)](#run-e2e-tests-requires-docker-services)
+  - [View HTML coverage report](#view-html-coverage-report)
+- [Coverage by File (UI)](#coverage-by-file-ui)
+  - [API Routes — Fully Covered (100%)](#api-routes--fully-covered-100)
+  - [API Routes — Partially Covered](#api-routes--partially-covered)
+  - [API Routes — Not Yet Covered (0%)](#api-routes--not-yet-covered-0)
+  - [Libraries](#libraries)
+  - [Components](#components)
+  - [Page Components](#page-components)
+- [Neo4j Proxy Coverage](#neo4j-proxy-coverage)
+- [Test File Inventory](#test-file-inventory)
+  - [Unit Tests (`tests/unit/`)](#unit-tests-testsunit)
+  - [API Integration Tests (`tests/api/`)](#api-integration-tests-testsapi)
+  - [E2E Tests (`tests/e2e/`)](#e2e-tests-testse2e)
+  - [Neo4j Proxy Tests](#neo4j-proxy-tests)
+- [CI/CD Integration](#cicd-integration)
+- [Remaining Coverage Gaps](#remaining-coverage-gaps)
+- [Related Reports](#related-reports)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **2026-12-21:** the numbers below are older. On `main` today the UI has 4,413 tests in 340 files, at 86.3% statements and 88.1% lines; the nightly coverage report is at [test-reports](https://ma3u.github.io/MinimumViableHealthDataspacev2/test-reports/).
 
 **Date:** 2026-03-21 (summary refreshed 2026-10-03)
@@ -230,12 +266,12 @@ templates.
 
 Test runs are automated via GitHub Actions (`.github/workflows/test.yml`):
 
-- **Trigger:** Every push to any branch, every PR to main
+- **Trigger:** Pushes to `main` and pull requests that change the UI or a service
 - **Jobs:**
   - `ui-tests` — Runs all UI tests with coverage
-  - `proxy-tests` — Runs all 10 proxy tests with coverage
+  - `proxy-tests` — Runs all proxy tests with coverage
   - E2E: the Playwright suite runs in `nightly.yml` against a seeded Neo4j
-  - `lint` — ESLint check on UI code
+  - Lint: ESLint runs in PR Gate (`pr-gate.yml`), not here
 - **Artifacts:** Coverage HTML reports uploaded for 30 days
 - **Summary:** Coverage tables written to GitHub job summary
 - **GitHub Pages:** Test reports published at

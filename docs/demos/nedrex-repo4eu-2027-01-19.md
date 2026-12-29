@@ -1,5 +1,24 @@
 # Demo: NeDRex (REPO4EU) call, 19 January 2027
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-30 · [All documents](../README.md) · Previous: [Demo material](README.md) · Next: [Spanish access body, 30 minutes](hdab-spain-30min-guide.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The point to make](#the-point-to-make)
+- [The journey](#the-journey)
+- [Follow-up questions on the query page](#follow-up-questions-on-the-query-page)
+- [Say it plainly where the hub stops](#say-it-plainly-where-the-hub-stops)
+- [Rehearsal, 28 November 2026](#rehearsal-28-november-2026)
+- [Live hub (30 November 2026)](#live-hub-30-november-2026)
+- [Before the day](#before-the-day)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Call:** Tuesday 19 January 2027, 60 minutes online, in English. The demo is item 2 of the
 agenda and takes 15 minutes.
 **Issue:** [#1167](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1167).

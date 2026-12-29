@@ -1,5 +1,25 @@
 # Demo material
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-26 · [All documents](../README.md) · Previous: [Federation observability](../planning/future/phase-26g-deferred.md) · Next: [NeDRex, 19 January 2027](nedrex-repo4eu-2027-01-19.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Decks](#decks)
+- [Hands-on demo](#hands-on-demo)
+- [Narrated web presentation](#narrated-web-presentation)
+- [NODES AI 2027 talk](#nodes-ai-2027-talk)
+- [Tractus-X Community Days talk](#tractus-x-community-days-talk)
+- [Guides](#guides)
+- [The argument behind the slides](#the-argument-behind-the-slides)
+- [Before a demo](#before-a-demo)
+
+</details>
+
+<!-- docs-index:end -->
+
 Everything for showing the demonstrator to a ministry or an access body. Four
 decks, two guides, four generators, and one narrated web presentation.
 

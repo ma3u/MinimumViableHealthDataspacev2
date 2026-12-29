@@ -1,5 +1,26 @@
 # Fewer hops per negotiation: rollout and measurement
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [Data plane on Azure](dataplane-on-azure.md) · Next: [The CFM fork](cfm-fork.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [0. Before](#0-before)
+- [1. Merge the PR](#1-merge-the-pr)
+- [2. EDC images with the agent, and the DID cache](#2-edc-images-with-the-agent-and-the-did-cache)
+- [3. Collector and dashboard](#3-collector-and-dashboard)
+- [4. Measure at 0.25 vCPU (IdentityHub as today)](#4-measure-at-025-vcpu-identityhub-as-today)
+- [5. Measure at 0.5 vCPU](#5-measure-at-05-vcpu)
+- [6. Decide and clean up](#6-decide-and-clean-up)
+- [Afterwards](#afterwards)
+- [The waits between the steps (measured on compose, 2026-12-19)](#the-waits-between-the-steps-measured-on-compose-2026-12-19)
+
+</details>
+
+<!-- docs-index:end -->
+
 Issue [#1430](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1430), decision [ADR-111](../../ADRs/ADR-111-fewer-hops-per-negotiation-on-azure.md), from discussion [#1429](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1429). Planned for Monday 2026-12-21, office hours, the stack started.
 
 What reaches Azure how:

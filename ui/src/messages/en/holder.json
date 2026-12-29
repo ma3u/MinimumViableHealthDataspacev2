@@ -253,5 +253,10 @@
   "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.": "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.",
   "An offer without a dataset cannot be transferred, because no data permit can cover it.": "An offer without a dataset cannot be transferred, because no data permit can cover it.",
   "Your datasets could not be loaded.": "Your datasets could not be loaded.",
-  "This participant publishes no dataset in the catalogue yet.": "This participant publishes no dataset in the catalogue yet."
+  "This participant publishes no dataset in the catalogue yet.": "This participant publishes no dataset in the catalogue yet.",
+  "A transfer of this offer needs a data permit for its dataset.": "A transfer of this offer needs a data permit for its dataset.",
+  "This asset releases no dataset and cannot be linked to one.": "This asset releases no dataset and cannot be linked to one.",
+  "The dataset of this asset could not be loaded.": "The dataset of this asset could not be loaded.",
+  "The dataset could not be linked.": "The dataset could not be linked.",
+  "Link dataset": "Link dataset"
 }

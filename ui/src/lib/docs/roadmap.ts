@@ -1818,7 +1818,7 @@ export const ISSUE_PROGRESS: Readonly<
     title:
       "OpenEHR as an EHDS source: integration plan for the Integration Hub and open-source contribution plan (#1385)",
     status: "in-progress",
-    done: 44,
+    done: 46,
     total: 58,
   },
   1389: {
@@ -1878,7 +1878,7 @@ export const ISSUE_PROGRESS: Readonly<
     title:
       "CI after #847: green in under 8 minutes, no test run twice, no deploy without a change",
     status: "in-progress",
-    done: 9,
+    done: 12,
     total: 18,
   },
   1581: {

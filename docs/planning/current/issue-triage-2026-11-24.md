@@ -1,5 +1,28 @@
 # Issue triage, 2026-11-24
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Planning index](../index.md) · Next: [openEHR as a source](issue-1386-openehr-source.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The taxonomy](#the-taxonomy)
+- [Closed in this triage](#closed-in-this-triage)
+- [Decided with Matthias, 2026-11-24](#decided-with-matthias-2026-11-24)
+- [Open issues by priority](#open-issues-by-priority)
+  - [P1: due before 26 March 2027, and every bug or security gap](#p1-due-before-26-march-2027-and-every-bug-or-security-gap)
+  - [P2: by 26 March 2029](#p2-by-26-march-2029)
+  - [P3: no deadline](#p3-no-deadline)
+- [What to do next](#what-to-do-next)
+
+</details>
+
+<!-- docs-index:end -->
+
+> Snapshot of 2026-11-24. Closed since then, among others: #514, #542, #779, #930, #971, #973, #1032,
+> #1140, #1203 and #1205. The live state is in [GitHub Issues](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues).
+
 All 102 open issues checked against the code on `main` (`817abb47`), CI, the
 109 closed issues and the [Roadmap to 2031](https://github.com/users/ma3u/projects/1)
 Project. 95 stay open; 7 were closed, 2 at first and 5 after the decision below.

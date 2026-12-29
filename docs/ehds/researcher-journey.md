@@ -1,5 +1,23 @@
 # The researcher's journey: from registration to an audited result
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [The person's journey](person-journey.md) · Next: [Bonus programme](bonus-programme-data-flow.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Signing in](#signing-in)
+- [The journey](#the-journey)
+- [Around the journey](#around-the-journey)
+- [Not planned](#not-planned)
+- [Planned, in order of priority](#planned-in-order-of-priority)
+- [Keeping this page true](#keeping-this-page-true)
+
+</details>
+
+<!-- docs-index:end -->
+
 A researcher at PharmaCo Research AG wants to use health data held by
 AlphaKlinik Berlin. The Regulation ([EU 2025/327](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng))
 calls this secondary use, [Chapter IV](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#cpt_IV): the holder describes its data, the

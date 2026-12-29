@@ -13,6 +13,7 @@
     "dev": "tsx watch src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:questions": "vitest run __tests__/question-set.neo4j.test.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

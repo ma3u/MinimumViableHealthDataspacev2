@@ -9,6 +9,24 @@ status: draft
 
 # Runbook: the push data plane on Azure (#888)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [EDC 1.0 on Azure](edc-1-on-azure.md) · Next: [Fewer hops per negotiation](fewer-hops-rollout.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The proxy at one replica (ADR-099)](#the-proxy-at-one-replica-adr-099)
+- [Steps, in order](#steps-in-order)
+- [The Event Hubs logins (ADR-096 decision 3)](#the-event-hubs-logins-adr-096-decision-3)
+- [ADR-096 level 3: the local data plane against Event Hubs](#adr-096-level-3-the-local-data-plane-against-event-hubs)
+- [Rollback](#rollback)
+- [What this does not do](#what-this-does-not-do)
+
+</details>
+
+<!-- docs-index:end -->
+
 [ADR-095](../../ADRs/ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md)
 decides the data plane, [ADR-096](../../ADRs/ADR-096-the-kafka-broker-on-azure-is-event-hubs.md)
 its broker on Azure. On compose it runs since PR #1204; this runbook brings it

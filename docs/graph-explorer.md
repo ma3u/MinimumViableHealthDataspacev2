@@ -1,5 +1,38 @@
 # Graph Explorer — Architecture & Usage Guide
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [A researcher finds data elsewhere](persona-journeys/data-user-federated-discovery.md) · Next: [Onboarding guide](onboarding-guide.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Layout: Persona Rings Around a Value Node](#layout-persona-rings-around-a-value-node)
+- [Node Layers](#node-layers)
+- [Colour System](#colour-system)
+  - [Layer colours (defaults)](#layer-colours-defaults)
+  - [Role-specific colours (override layer colour)](#role-specific-colours-override-layer-colour)
+- [Trust Center — Cross-Provider Pseudonym Resolution](#trust-center--cross-provider-pseudonym-resolution)
+- [Persona Views — "View as…"](#persona-views--view-as)
+  - [API usage](#api-usage)
+  - [Persona summary](#persona-summary)
+  - [Persona color cues](#persona-color-cues)
+- [Researcher Filter Presets](#researcher-filter-presets)
+- [Node Sort Order Within Rings](#node-sort-order-within-rings)
+- [Edge Validation — `GET /api/graph/validate`](#edge-validation--get-apigraphvalidate)
+  - [Expected edge types (critical relationships)](#expected-edge-types-critical-relationships)
+  - [Required node properties](#required-node-properties)
+- [Should We Calculate Embeddings for Edges?](#should-we-calculate-embeddings-for-edges)
+  - [When embeddings add value in this graph](#when-embeddings-add-value-in-this-graph)
+  - [Why edges specifically are less useful than nodes](#why-edges-specifically-are-less-useful-than-nodes)
+  - [How to add embeddings (Neo4j Community + OpenAI)](#how-to-add-embeddings-neo4j-community--openai)
+  - [Recommendation](#recommendation)
+- [Shared Constants — Single Source of Truth](#shared-constants--single-source-of-truth)
+
+</details>
+
+<!-- docs-index:end -->
+
 The Knowledge Graph Explorer (`/graph`) visualises the 5-layer EHDS health
 dataspace as a concentric ring layout around a persona value node. This document explains
 the structure, colour system, persona-specific views, researcher filter
@@ -170,10 +203,10 @@ the same preset again to reset.
 
 | Preset                         | Question answered                                                              | Key labels shown                                                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| **Who's in the dataspace?**    | Which organisations hold or use data, and under what contracts?                | Participant, Organization, DataProduct, Contract, HDABApproval, OdrlPolicy                                                |
-| **Pseudonym resolution chain** | How do provider-specific pseudonyms map to cross-provider research pseudonyms? | TrustCenter, SPESession, ResearchPseudonym, ProviderPseudonym, HDABApproval, Participant                                  |
+| **Who's in the dataspace?**    | Which organisations hold or use data, and under what contracts?                | Participant, Organization, DataProduct, Contract, HDABApproval, OdrlPolicy, VerifiableCredential                          |
+| **Pseudonym resolution chain** | How do provider-specific pseudonyms map to cross-provider research pseudonyms? | TrustCenter, SPESession, ResearchPseudonym, ProviderPseudonym, HDABApproval, Participant, Organization                    |
 | **HDAB approval chain**        | What is the governance path from application to approved access?               | HDABApproval, AccessApplication, Contract, DataProduct, Participant, VerifiableCredential                                 |
-| **Dataset catalog**            | What HealthDCAT-AP datasets are available and how are they distributed?        | HealthDataset, Distribution, DataProduct, Catalog, EEHRxFProfile, EhdsPurpose                                             |
+| **Dataset catalog**            | What HealthDCAT-AP datasets are available and how are they distributed?        | HealthDataset, Distribution, DataProduct, Catalog, EEHRxFProfile, NationalProfile, EhdsPurpose                            |
 | **Clinical cohort**            | What patient conditions are in scope, with SNOMED CT and ICD-10 coding?        | Patient, Condition, Observation, Encounter, Procedure, MedicationRequest, SnomedConcept, ICD10Code                        |
 | **OMOP analytics**             | What OMOP CDM research data exists, with drug and measurement concepts?        | OMOPPerson, OMOPConditionOccurrence, OMOPMeasurement, OMOPDrugExposure, OMOPProcedureOccurrence, RxNormConcept, LoincCode |
 
@@ -184,13 +217,13 @@ the same preset again to reset.
 Nodes are sorted within each ring by `LABEL_SORT_ORDER` so related types
 cluster together clockwise from 12 o'clock:
 
-| Ring | Order                                                                                                                                              |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L1   | Participant → Organization → DataProduct → OdrlPolicy → Contract → HDABApproval → TrustCenter → SPESession → ResearchPseudonym → ProviderPseudonym |
-| L2   | HealthDataset → Distribution → EhdsPurpose → EEHRxFProfile → EEHRxFCategory → ContactPoint                                                         |
-| L3   | Patient → Encounter → Condition → Observation → Procedure → MedicationRequest                                                                      |
-| L4   | OMOPPerson → OMOPConditionOccurrence → OMOPMeasurement → OMOPDrugExposure → OMOPProcedureOccurrence → OMOPVisitOccurrence                          |
-| L5   | SnomedConcept → ICD10Code → LoincCode → RxNormConcept → VerifiableCredential → TransferEvent                                                       |
+| Ring | Order                                                                                                                                                                                                                 |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| L1   | Participant → Organization → DataProduct → OdrlPolicy → Contract → HDABApproval → AccessApplication → ContractNegotiation → DataTransfer → Catalog → TrustCenter → SPESession → ResearchPseudonym → ProviderPseudonym |
+| L2   | HealthDataset → Distribution → EhdsPurpose → EEHRxFProfile → EEHRxFCategory → ContactPoint                                                                                                                            |
+| L3   | Patient → Encounter → Condition → Observation → Procedure → MedicationRequest                                                                                                                                         |
+| L4   | OMOPPerson → OMOPConditionOccurrence → OMOPMeasurement → OMOPDrugExposure → OMOPProcedureOccurrence → OMOPVisitOccurrence                                                                                             |
+| L5   | SnomedConcept → ICD10Code → LoincCode → RxNormConcept → VerifiableCredential → TransferEvent                                                                                                                          |
 
 ---
 
@@ -225,6 +258,7 @@ L1→L2
 L2 HealthDCAT-AP
   (HealthDataset)-[:HAS_DISTRIBUTION]->(Distribution)
   (HealthDataset)-[:CONFORMS_TO]->(EEHRxFProfile)
+  (Distribution)-[:CONFORMS_TO]->(NationalProfile)
 
 L3 FHIR R4
   (Patient)-[:HAS_CONDITION]->(Condition)
@@ -258,7 +292,7 @@ Phase 18: Trust Center
 
 ### Required node properties
 
-Each label requires at least one identifying property to be non-null:
+These labels, and Observation, the OMOP labels and the code labels, need at least one identifying property to be non-null:
 
 | Label                | Required properties              |
 | -------------------- | -------------------------------- |
@@ -369,6 +403,8 @@ Imported by:
 - `ui/src/app/api/graph/expand/route.ts` — neighbour expansion
 - `ui/src/app/api/graph/validate/route.ts` — validation report
 - `ui/src/app/graph/page.tsx` — client-side rendering and filter presets
+- `ui/src/app/graph/_lib/graph-text.ts`: the texts of the page
+- `ui/src/lib/spe-import.ts`: the import into a processing environment
 
 This ensures layer colours, sort orders, and filter preset labels stay
 consistent between the API and the UI without duplication.

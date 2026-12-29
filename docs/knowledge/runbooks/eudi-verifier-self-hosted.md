@@ -7,6 +7,25 @@ tags: [runbook, eudi-wallet, issue-182, issue-708, verifier, key-vault]
 timestamp: 2026-10-28T00:00:00Z
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Connect to EHDS](klarbefund-connect.md) · Next: [German wallet backend](eudi-wallet-backend-local.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Where each piece lives](#where-each-piece-lives)
+- [Locally, with a dev certificate](#locally-with-a-dev-certificate)
+- [On Azure, once SPRIND has issued the certificates](#on-azure-once-sprind-has-issued-the-certificates)
+- [Switching the hub](#switching-the-hub)
+- [A PID on an account of its own (ADR-067)](#a-pid-on-an-account-of-its-own-adr-067)
+  - [Adding the place of birth (ADR-132)](#adding-the-place-of-birth-adr-132)
+- [Still open](#still-open)
+
+</details>
+
+<!-- docs-index:end -->
+
 Why it exists and what it may expose: [ADR-066](../../ADRs/ADR-066-the-hub-runs-its-own-eudi-verifier-behind-a-wallet-only-gate.md).
 In short: d-you refuses the hosted EU verifier, so the hub runs that same
 verifier with its own certificates, and only `/wallet/*` is public.

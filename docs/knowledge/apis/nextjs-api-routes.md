@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [Bonus programme consent](../datamodels/bonus-programme-consent.md) · Next: [Proxy endpoints](neo4j-proxy-endpoints.md)
+
+<!-- docs-index:end -->
+
 Named `GET/POST/DELETE` exports returning `NextResponse.json`; errors always
 `{ error: string }` (401 unauthenticated, 403 wrong role, 404, 502 backend).
 Auth: `requireAuth(roles?)` from `@/lib/auth-guard` in every handler, narrowed

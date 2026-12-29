@@ -1,38 +1,46 @@
 # Azure Deployment Plan — EHDS Integration Hub
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [EDC component architecture](planning/background-edc-architecture.md) · Next: [Production readiness, March 2026](loadtest/2026-03-production-readiness.md)
+
+<details>
+<summary>Contents</summary>
+
+- [1. Executive Summary](#1-executive-summary)
+- [2. Current Architecture](#2-current-architecture)
+- [3. Azure Target Architecture](#3-azure-target-architecture)
+- [4. Key Decision: AKS vs Azure Container Apps](#4-key-decision-aks-vs-azure-container-apps)
+- [5. Key Decision: HashiCorp Vault vs Azure Key Vault](#5-key-decision-hashicorp-vault-vs-azure-key-vault)
+- [6. Service-by-Service Migration Map](#6-service-by-service-migration-map)
+- [7. Networking & DNS](#7-networking--dns)
+- [8. Identity & Access Management](#8-identity--access-management)
+- [9. Data Layer](#9-data-layer)
+- [10. Secrets & Configuration Management](#10-secrets--configuration-management)
+- [11. Observability](#11-observability)
+- [12. CI/CD Pipeline](#12-cicd-pipeline)
+- [13. Security & Compliance](#13-security--compliance)
+- [14. Cost Estimation](#14-cost-estimation)
+- [15. Migration Phases](#15-migration-phases)
+- [16. Risk Register](#16-risk-register)
+- [17. Open Questions](#17-open-questions)
+- [Appendix A: Bicep Skeleton](#appendix-a-bicep-skeleton)
+- [Appendix B: ACA Container App Example (Bicep)](#appendix-b-aca-container-app-example-bicep)
+- [18. Deployment Outcomes (2026-04-11)](#18-deployment-outcomes-2026-04-11)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **2026-12-21:** this plan and its outcomes (section 18) describe the April 2026
 > deployment on EDC 0.18. The hub now runs EDC 1.0.0 (ADR-078) with the registry
 > `acrmvhdehds` and the Flexible Server `mvhd-pg-b53a0449` (ADR-041). How it is
 > built today is section 4 of the [Azure Deployment Guide](azure-deployment-guide.md#4-fresh-deployment-from-scratch)
 > and the runbook [edc-1-on-azure](knowledge/runbooks/edc-1-on-azure.md).
 
-> **Status:** Deployed & Operational
-> **Author:** Matthias Buchhorn
+> **Status:** Historical plan of April 2026, replaced by the [Azure Deployment Guide](azure-deployment-guide.md) > **Author:** Matthias Buchhorn
 > **Date:** 2026-04-11
 > **Scope:** Migrate 19-service JAD stack + Neo4j knowledge graph from Docker Compose to Azure
-
----
-
-## Table of Contents
-
-1. [Executive Summary](#1-executive-summary)
-2. [Current Architecture](#2-current-architecture)
-3. [Azure Target Architecture](#3-azure-target-architecture)
-4. [Key Decision: AKS vs Azure Container Apps](#4-key-decision-aks-vs-azure-container-apps)
-5. [Key Decision: HashiCorp Vault vs Azure Key Vault](#5-key-decision-hashicorp-vault-vs-azure-key-vault)
-6. [Service-by-Service Migration Map](#6-service-by-service-migration-map)
-7. [Networking & DNS](#7-networking--dns)
-8. [Identity & Access Management](#8-identity--access-management)
-9. [Data Layer](#9-data-layer)
-10. [Secrets & Configuration Management](#10-secrets--configuration-management)
-11. [Observability](#11-observability)
-12. [CI/CD Pipeline](#12-cicd-pipeline)
-13. [Security & Compliance](#13-security--compliance)
-14. [Cost Estimation](#14-cost-estimation)
-15. [Migration Phases](#15-migration-phases)
-16. [Risk Register](#16-risk-register)
-17. [Open Questions](#17-open-questions)
-18. [Deployment Outcomes (2026-04-11)](#18-deployment-outcomes-2026-04-11)
 
 ---
 

@@ -1,5 +1,20 @@
 # Background: the EDC component architecture
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-10-04 · [All documents](../README.md) · Previous: [Cross-cutting concerns](cross-cutting-and-architecture.md) · Next: [Azure deployment plan](../azure-deployment-plan.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Background & Inspiration](#background--inspiration)
+- [New EDC Component Architecture](#new-edc-component-architecture)
+  - [Protocol Foundation: DSP + DCP + DPS](#protocol-foundation-dsp--dcp--dps)
+
+</details>
+
+<!-- docs-index:end -->
+
 > Moved from the [planning index](../planning-health-dataspace-v2.md) on 2026-10-04.
 > Context for why the project runs EDC-V, DCore, CFM and JAD; not a work item.
 

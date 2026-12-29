@@ -1,6 +1,27 @@
 # Azure Deployment Guide: EHDS Integration Hub
 
-> **Last updated:** 2026-11-12
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Start the full stack](knowledge/runbooks/jad-stack-seeding.md) · Next: [Deploy to Azure](knowledge/runbooks/azure-deploy.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [1. Prerequisites](#1-prerequisites)
+- [2. Architecture Overview](#2-architecture-overview)
+- [3. Current Endpoints](#3-current-endpoints)
+- [4. Fresh Deployment (from scratch)](#4-fresh-deployment-from-scratch)
+- [5. Deployment Scripts Reference](#5-deployment-scripts-reference)
+- [6. Post-Deployment Setup](#6-post-deployment-setup)
+- [7. CI/CD Pipeline](#7-cicd-pipeline)
+- [8. Observability](#8-observability)
+- [9. Teardown](#9-teardown)
+- [10. Troubleshooting](#10-troubleshooting)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **Target platform:** Azure Container Apps (Consumption plan)
 > **Region:** West Europe (a new Flexible Server may need North Europe, section 4.5)
 > **Services:** EDC 1.0.0 (ADR-078), siglet, the push data plane (ADR-095), CFM from two forks (ADR-088, ADR-102), PostgreSQL Flexible Server
@@ -11,21 +32,6 @@
 > still show the April 2026 deployment on EDC 0.18, with its two data planes
 > and the 2026-03 CFM managers, which #927 deleted on 2026-11-09; for the EDC
 > services on 1.0 see [edc-1-on-azure](knowledge/runbooks/edc-1-on-azure.md).
-
----
-
-## Table of Contents
-
-1. [Prerequisites](#1-prerequisites)
-2. [Architecture Overview](#2-architecture-overview)
-3. [Current Endpoints](#3-current-endpoints)
-4. [Fresh Deployment (from scratch)](#4-fresh-deployment-from-scratch)
-5. [Deployment Scripts Reference](#5-deployment-scripts-reference)
-6. [Post-Deployment Setup](#6-post-deployment-setup)
-7. [CI/CD Pipeline](#7-cicd-pipeline)
-8. [Observability](#8-observability)
-9. [Teardown](#9-teardown)
-10. [Troubleshooting](#10-troubleshooting)
 
 ---
 
@@ -160,13 +166,13 @@ port 5432, TLS (ADR-041). New deployments check its certificate
 admits every Azure address until ADR-131 is done. Its databases, and the step that creates each
 (`PG_DATABASES` in `env.sh`):
 
-| Database                                                             | Created by                         | Used by                       |
-| -------------------------------------------------------------------- | ---------------------------------- | ----------------------------- |
-| `keycloak`, `cfm`                                                    | `13-postgres-flexible-server.sh 2` | Keycloak; CFM from the fork   |
-| `vault`                                                              | `14-vault-on-postgres.sh 1`        | Vault's storage (ADR-046)     |
-| `controlplane_v1`, `identityhub_v1`, `issuerservice_v1`, `siglet_v1` | `create-edc-v1-databases.sh`       | the EDC 1.0 launchers, siglet |
-| `taskdb`                                                             | `wire-task-store.sh`               | the proxy's task store        |
-| `dataplane_v1`                                                       | `create-dataplane-database.sh`     | the push data plane (ADR-095) |
+| Database                                                                               | Created by                         | Used by                                                               |
+| -------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------- |
+| `keycloak`, `cfm`                                                                      | `13-postgres-flexible-server.sh 2` | Keycloak; cfm only as the rollback of CFM, which now runs on cfm_v100 |
+| `vault`                                                                                | `14-vault-on-postgres.sh 1`        | Vault's storage (ADR-046)                                             |
+| `controlplane_v100`, `identityhub_v100`, `issuerservice_v100`, `siglet_v1`, `cfm_v100` | `create-edc-v1-databases.sh`       | the EDC 1.0 launchers, siglet, CFM                                    |
+| `taskdb`                                                                               | `wire-task-store.sh`               | the proxy's task store                                                |
+| `dataplane_v1`                                                                         | `create-dataplane-database.sh`     | the push data plane (ADR-095)                                         |
 
 The EDC 0.18 databases (`controlplane`, `dataplane`, `dataplane_omop`,
 `identityhub`, `issuerservice` and their `_v018` successors) were dropped with
@@ -176,20 +182,20 @@ The EDC 0.18 databases (`controlplane`, `dataplane`, `dataplane_omop`,
 
 In `acrmvhdehds` (`ACR_NAME`). Third-party images are pinned (ADR-029).
 
-| Image                                                                    | Source                                          | Pushed by                                       |
-| ------------------------------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------- |
-| `mvhd-ui:<sha>`, `:latest`                                               | `ui/Dockerfile`                                 | `deploy-azure.yml` on every merge to main       |
-| `mvhd-neo4j-proxy:<sha>`, `:latest`                                      | `services/neo4j-proxy/Dockerfile`               | `deploy-azure.yml`                              |
-| `mvhd-matchbox:<tree hash of services/matchbox>`                         | `services/matchbox/Dockerfile`, packages baked  | `deploy-azure.yml`, when that directory changes |
-| `mvhd-edc-controlplane`, `-identity-hub`, `-issuerservice` `:<EDC1_TAG>` | `runtimes/edc` (ADR-076)                        | `push-edc1-images.sh build`, `push`             |
-| `mvhd-edc-dataplane`                                                     | `runtimes/edc` with `RUNTIME=dataplane`         | `23-dataplane.sh images`                        |
-| `siglet:sha-<digest>`                                                    | the digest `docker-compose.jad.yml` pins        | `17-siglet.sh` (`az acr import`)                |
-| `cfm/<manager or agent>:<fork version>` (eight)                          | the two fork tags in `.github/upstream.json`    | `20-cfm-fork.sh images`                         |
-| `keycloak:26.8.0`; `keycloak-ehds:<version>-<sha>`                       | `quay.io/keycloak/keycloak`; with the theme     | `03-identity.sh`; `wire-keycloak-theme.sh`      |
-| `vault:2.0`; `mvhd-vault-unseal:<sha>`                                   | `hashicorp/vault`; `scripts/azure/vault-unseal` | `03-identity.sh`; `14-vault-on-postgres.sh 2`   |
-| `neo4j:5.26.28-community`                                                | Docker Hub                                      | `02-data-layer.sh`                              |
-| `nats:2.14.3-alpine`                                                     | Docker Hub                                      | `04-edc-services.sh`                            |
-| `mvhd-neo4j-seed`, `mvhd-vault-bootstrap`                                | `neo4j/`; generated by `06-post-deploy.sh`      | `06-post-deploy.sh`                             |
+| Image                                                                    | Source                                          | Pushed by                                                    |
+| ------------------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------ |
+| `mvhd-ui:<sha>`, `:latest`                                               | `ui/Dockerfile`                                 | `deploy-azure.yml` on a merge to main that touches its paths |
+| `mvhd-neo4j-proxy:<sha>`, `:latest`                                      | `services/neo4j-proxy/Dockerfile`               | `deploy-azure.yml`                                           |
+| `mvhd-matchbox:<tree hash of services/matchbox>`                         | `services/matchbox/Dockerfile`, packages baked  | `deploy-azure.yml`, when that directory changes              |
+| `mvhd-edc-controlplane`, `-identity-hub`, `-issuerservice` `:<EDC1_TAG>` | `runtimes/edc` (ADR-076)                        | `push-edc1-images.sh build`, `push`                          |
+| `mvhd-edc-dataplane`                                                     | `runtimes/edc` with `RUNTIME=dataplane`         | `23-dataplane.sh images`                                     |
+| `siglet:sha-<digest>`                                                    | the digest `docker-compose.jad.yml` pins        | `17-siglet.sh` (`az acr import`)                             |
+| `cfm/<manager or agent>:<fork version>` (eight)                          | the two fork tags in `.github/upstream.json`    | `20-cfm-fork.sh images`                                      |
+| `keycloak:26.8.0`; `keycloak-ehds:<version>-<sha>`                       | `quay.io/keycloak/keycloak`; with the theme     | `03-identity.sh`; `wire-keycloak-theme.sh`                   |
+| `vault:2.0`; `mvhd-vault-unseal:<sha>`                                   | `hashicorp/vault`; `scripts/azure/vault-unseal` | `03-identity.sh`; `14-vault-on-postgres.sh 2`                |
+| `neo4j:5.26.28-community`                                                | Docker Hub                                      | `02-data-layer.sh`                                           |
+| `nats:2.14.3-alpine`                                                     | Docker Hub                                      | `04-edc-services.sh`                                         |
+| `mvhd-neo4j-seed`, `mvhd-vault-bootstrap`                                | `neo4j/`; generated by `06-post-deploy.sh`      | `06-post-deploy.sh`                                          |
 
 The `jad-*` images of EDC 0.18 and the 2026-03 CFM's were deleted from the
 registry on 2026-11-10 (#927).
@@ -200,7 +206,7 @@ registry on 2026-11-10 (#927).
 | ---------------------- | ----------------------------- | ------------------------------------------------ |
 | `mvhd-neo4j-seed`      | `mvhd-neo4j-seed:latest`      | Load schema + synthetic data into Neo4j          |
 | `mvhd-vault-bootstrap` | `mvhd-vault-bootstrap:latest` | Configure Vault JWT auth, policies, signing keys |
-| `mvhd-fhir-loader`     | `mvhd-fhir-loader:http`       | Load Synthea FHIR bundles into Neo4j             |
+| `mvhd-fhir-loader`     | `mvhd-fhir-loader:latest`     | Load Synthea FHIR bundles into Neo4j             |
 
 ---
 
@@ -244,7 +250,7 @@ to be true before the next one starts.
 | 2   | Images, once the registry exists: `push-edc1-images.sh build`, then `push` (prints `EDC1_TAG`); `build-images.sh` for the UI and the proxy                                                     | 3 min  | `push-edc1-images.sh check` lists the tag                                                              |
 | 3   | `02-data-layer.sh`: Flexible Server and its password (13 phases 1 and 2), Neo4j and `neo4j-password`                                                                                           | 11 min | 13 phase 1 ends with the server `Ready`                                                                |
 | 4   | `03-identity.sh`: Keycloak with `keycloak-admin-password` generated into Key Vault, Vault on Postgres (14)                                                                                     | 7 min  | the sidecar logs `[vault-init] ready`                                                                  |
-| 5   | `create-edc-v1-databases.sh` (on the hub: the workflow `edc-v1-databases.yml`)                                                                                                                 | 1 min  | four databases present                                                                                 |
+| 5   | `create-edc-v1-databases.sh` (on the hub: the workflow `edc-v1-databases.yml`)                                                                                                                 | 1 min  | five databases present                                                                                 |
 | 6   | `04-edc-services.sh`: NATS, the three EDC apps on base settings, the proxy                                                                                                                     | 3 min  | NATS and the proxy Healthy; the EDC apps fail until step 8 (no `edc.events.nats.url` yet), as expected |
 | 7   | `06-post-deploy.sh`: the `edcv` realm, then the Neo4j seed job and the Vault bootstrap job. Can run beside step 6                                                                              | 5 min  | both job executions `Succeeded` (the seed takes 5 minutes after the script ends)                       |
 | 8   | `migrate-edc-to-v1.sh backup`, then `app controlplane`, `app identityhub`, `app issuerservice`, then `set-edc-log-level.sh`                                                                    | 3 min  | each revision Healthy                                                                                  |
@@ -303,7 +309,7 @@ rehearsal. On the hub they are what the live apps carry beyond 4.2:
 - The graph's nightly dump and its restore: `24-neo4j-backup.sh` (ADR-107).
 - Our own TLS proxy in front of the public names, for ML-KEM and P-384:
   `25-tls-proxy.sh`, run by the workflow `tls-proxy.yml` (ADR-115,
-  [runbook](knowledge/runbooks/tls-proxy.md)). Not deployed yet.
+  [runbook](knowledge/runbooks/tls-proxy.md)). Deployed on 2026-12-22; all four public names point at it.
 - The FHIR validator behind the proxy's `$validate`: `22-matchbox.sh`, run
   by the workflow `matchbox.yml` (ADR-097), once `deploy-azure.yml` has
   pushed `mvhd-matchbox:<tree hash>`.
@@ -323,7 +329,7 @@ rehearsal. On the hub they are what the live apps carry beyond 4.2:
   a while after a failed create the old name stays bound to West Europe.
 - **Images.** The UI under amd64 emulation builds slowly on Apple Silicon.
   The rehearsal copied the images CI had built on `main` (`az acr import`);
-  on the hub, `deploy-azure.yml` builds them on every merge but only updates
+  on the hub, `deploy-azure.yml` builds them on a merge that touches its paths, but only updates
   an existing `mvhd-ui`, so step 11 must have run once.
 - **Costs.** About $0.3 an hour idle for everything in 4.2 (Container Apps,
   West Europe, 2026-11-11 prices), Postgres B1ms $0.02 an hour.
@@ -347,7 +353,7 @@ All scripts live in `scripts/azure/` and share common variables from `scripts/az
 | `13-postgres-flexible-server.sh`                                                                      | The server (1), `keycloak` and `cfm` (2); `PG_FLEX_LOCATION`, `PG_FLEX_ZONE`                            | 3           |
 | `03-identity.sh`                                                                                      | Keycloak and Vault (through 14)                                                                         | 4           |
 | `14-vault-on-postgres.sh`                                                                             | Vault's storage on Postgres and the unseal sidecar                                                      | 4           |
-| `create-edc-v1-databases.sh`                                                                          | The four EDC 1.0 databases                                                                              | 5           |
+| `create-edc-v1-databases.sh`                                                                          | The EDC 1.0 databases, siglet's and CFM's (five)                                                        | 5           |
 | `04-edc-services.sh`                                                                                  | NATS, the EDC apps on base settings, the proxy                                                          | 6           |
 | `06-post-deploy.sh`                                                                                   | Realm, Neo4j seed job, Vault bootstrap job; the custom domain on the hub                                | 7           |
 | `migrate-edc-to-v1.sh`                                                                                | The EDC apps' full 1.0 settings, the proxy's and the UI's; `diff`, `backup`, `rollback`                 | 8, 12       |
@@ -401,11 +407,10 @@ Generate Synthea patients and load into Neo4j:
 # Generate 127 synthetic patients (requires Java 21)
 ./scripts/generate-synthea.sh 127
 
-# Build and push the FHIR loader image
-docker buildx build --platform linux/amd64 \
-  -t acrmvhdehds.azurecr.io/mvhd-fhir-loader:http --push /tmp/fhir-loader-build
+# Build and push the FHIR loader image and create its job
+./scripts/azure/09-fhir-loader.sh
 
-# Run the loader job
+# Run the loader job again later
 az containerapp job start --name mvhd-fhir-loader --resource-group rg-mvhd-dev
 ```
 
@@ -417,7 +422,7 @@ az containerapp job start --name mvhd-fhir-loader --resource-group rg-mvhd-dev
 
 File: `.github/workflows/deploy-azure.yml`
 
-**Trigger:** Push to `main` branch or manual `workflow_dispatch`.
+**Trigger:** A push to `main` that touches the UI, the proxy, `packages/query-rules/`, `services/matchbox/`, `scripts/azure/`, `jad/keycloak-realm.json` or the workflow itself, or a manual `workflow_dispatch`.
 
 **What it does:**
 

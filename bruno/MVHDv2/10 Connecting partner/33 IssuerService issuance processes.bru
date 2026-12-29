@@ -27,3 +27,15 @@ assert {
   res.status: eq 200
   res.body: isArray
 }
+
+tests {
+  const processes = res.getBody();
+  test("lists the issuance processes, each for a holder DID and in a state", function () {
+    expect(processes, "none: run scripts/seed-identity-layer.sh first").to.not.be.empty;
+    for (const p of processes) {
+      expect(p.holderId).to.match(/^did:/);
+      expect(p.state).to.be.a("string").that.is.not.empty;
+      expect(p.credentialDefinitions).to.not.be.empty;
+    }
+  });
+}

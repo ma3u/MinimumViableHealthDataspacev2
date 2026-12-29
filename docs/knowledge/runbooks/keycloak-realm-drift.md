@@ -9,6 +9,23 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Backup of the graph](neo4j-backup.md) · Next: [Database certificate check](postgres-certificate-check.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Recurrence 2026-09-26: a client that only ever existed at runtime](#recurrence-2026-09-26-a-client-that-only-ever-existed-at-runtime)
+- [The realm has vanished entirely](#the-realm-has-vanished-entirely)
+  - [Why it vanishes: it does not survive a restart](#why-it-vanishes-it-does-not-survive-a-restart)
+  - [Set KEYCLOAK_PUBLIC_URL, or the verification verifies nothing](#set-keycloak_public_url-or-the-verification-verifies-nothing)
+- [Accounts that are not demo logins](#accounts-that-are-not-demo-logins)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Root cause pattern:** realm import returns HTTP 409 on an existing realm and
 imports NOTHING — users, roles, and client changes added to
 `jad/keycloak-realm.json` after the first import never reach the deployed
@@ -164,6 +181,10 @@ $ curl -s https://auth.ehds.mabu.red/realms/edcv/.well-known/openid-configuratio
 never imports or deletes a realm. What it does do is create new container
 revisions, which restarts Keycloak.
 
+> **Fixed 2026-10-04.** The rest of this section describes the old `mvhd-postgres`
+> container. Keycloak now uses the Flexible Server (ADR-041), which keeps its data
+> over a restart.
+
 So the realm is not surviving a Keycloak restart. **The cause is that
 Postgres has no storage.** Keycloak is configured correctly:
 
@@ -205,13 +226,13 @@ fresh cluster into the share, and requires re-importing the realm afterwards.
 Nothing durable is lost, because nothing there was ever durable, but the EDC
 stack restarts with it, so it is not a thing to do an hour before a demo.
 
-What makes this bite daily rather than occasionally is `aca-schedule.yml`,
-which scales the whole stack to zero at 18:00 UTC and back up on weekday
+What makes this bite daily rather than occasionally was `aca-schedule.yml`,
+which scaled the whole stack to zero at 18:00 UTC and back up on weekday
 mornings. Every stop/start is a restart, so every day is another chance to lose
 the realm, and nothing announces it: the UI stays up and every sign-in fails.
 
-Until the cause is found, the start job re-imports the realm on every start
-("Ensure the Keycloak realm exists"). That is a bandage on the symptom, and it
+The start still checks the realm and restores it when it is missing
+(`scripts/azure/offhours.sh`). That began as a bandage on the symptom, and it
 is named as one in the workflow so nobody mistakes it for the fix.
 
 ### Set KEYCLOAK_PUBLIC_URL, or the verification verifies nothing

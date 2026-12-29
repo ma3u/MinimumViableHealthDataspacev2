@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [catalog-crawler](catalog-crawler.md) · Next: [The five layers](../datamodels/graph-5layer.md)
+
+<!-- docs-index:end -->
+
 Durable consumer `enricher` on `dataspace.catalog.raw`; writes idempotent
 `MERGE`-only Cypher: `:HealthDataset {source:'federated', publisherDid,
 lastSeenAt}`, `:OdrlPolicy` verbatim, `:CatalogEnrichmentEvent` audit

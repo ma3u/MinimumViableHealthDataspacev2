@@ -7,6 +7,28 @@ tags: [runbook, eudi-wallet, issue-182, ios, xcode]
 timestamp: 2026-09-10T00:00:00Z
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-24 · [All documents](../../README.md) · Previous: [German wallet backend](eudi-wallet-backend-local.md) · Next: [OIDC for GitHub and Azure](claude-oidc-setup.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Why a naive `xcodebuild` fails, in the order you hit it](#why-a-naive-xcodebuild-fails-in-the-order-you-hit-it)
+- [The placeholders, and what each one costs](#the-placeholders-and-what-each-one-costs)
+- [The configuration is placeholders by design, and that is the point](#the-configuration-is-placeholders-by-design-and-that-is-the-point)
+- ["Server is currently unavailable" — the Simulator trust store](#server-is-currently-unavailable--the-simulator-trust-store)
+- [Running it on a physical iPhone](#running-it-on-a-physical-iphone)
+  - [Prerequisite: an Apple ID signed in to Xcode](#prerequisite-an-apple-id-signed-in-to-xcode)
+  - [The device must be on the same network as the Mac](#the-device-must-be-on-the-same-network-as-the-mac)
+  - [Verified on a physical device, 2026-09-12](#verified-on-a-physical-device-2026-09-12)
+  - [Attestation is real on a device](#attestation-is-real-on-a-device)
+- [What you get](#what-you-get)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Licence note first.** The app is **EUPL-1.2** and is deliberately **not** vendored
 into this repo. Clone it somewhere else and point `EUDI_IOS_DIR` at the clone; the
 scripts here only drive Xcode and write into that clone.

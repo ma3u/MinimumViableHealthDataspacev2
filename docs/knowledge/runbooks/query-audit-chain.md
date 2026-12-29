@@ -1,5 +1,21 @@
 # Runbook: The query audit chain
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../../README.md) · Previous: [TLS proxy](tls-proxy.md) · Next: [SPE attestation on Azure](spe-attestation-azure.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What is decided](#what-is-decided)
+- [How the chain works](#how-the-chain-works)
+- [Check the chain](#check-the-chain)
+- [Not yet](#not-yet)
+
+</details>
+
+<!-- docs-index:end -->
+
 #418, [ADR-045](../../ADRs/ADR-045-observability-and-regulatory-audit-trail.md) plane 2,
 first slice. Every NLQ query (`POST /nlq`) and federated query
 (`POST /federated/query`) in the Neo4j proxy leaves a FHIR R4 `AuditEvent` in

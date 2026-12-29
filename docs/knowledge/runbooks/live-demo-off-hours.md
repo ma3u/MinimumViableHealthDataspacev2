@@ -1,5 +1,26 @@
 # Runbook: The live demo off hours, and working on it at night or at the weekend
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-10 · [All documents](../../README.md) · Previous: [Deploy to Azure](azure-deploy.md) · Next: [Dashboards](../../operations/dashboards.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The schedule](#the-schedule)
+- [A session at night or at the weekend](#a-session-at-night-or-at-the-weekend)
+  - [1. Hold the stack, so the evening stop leaves it alone](#1-hold-the-stack-so-the-evening-stop-leaves-it-alone)
+  - [2. Start it](#2-start-it)
+  - [3. If you need the catalog crawler](#3-if-you-need-the-catalog-crawler)
+  - [4. Deploying during the session](#4-deploying-during-the-session)
+  - [5. When you are done](#5-when-you-are-done)
+- [What state is it in](#what-state-is-it-in)
+- [When something is wrong](#when-something-is-wrong)
+
+</details>
+
+<!-- docs-index:end -->
+
 [ADR-053](../../ADRs/ADR-053-everything-stops-off-hours.md). Outside office
 hours, `ehds.mabu.red` stops completely: every Container App except the UI,
 and the PostgreSQL Flexible Server. The UI stays reachable at zero replicas

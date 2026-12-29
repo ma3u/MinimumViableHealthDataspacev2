@@ -1,5 +1,24 @@
 # What the integration hub implements of the EHDS Regulation
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Gotchas](../gotchas.md) · Next: [Article numbers](../ehds-article-numbering.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Dates (Art. 105)](#dates-art-105)
+- [Chapter II: primary use, the person's own data](#chapter-ii-primary-use-the-persons-own-data)
+- [Chapter IV: secondary use](#chapter-iv-secondary-use)
+- [Implementing acts](#implementing-acts)
+- [Standards the code speaks](#standards-the-code-speaks)
+- [GDPR rights alongside](#gdpr-rights-alongside)
+- [Keeping this page true](#keeping-this-page-true)
+
+</details>
+
+<!-- docs-index:end -->
+
 The European Health Data Space is [Regulation (EU) 2025/327](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R0327).
 This page says, article by article, what the integration hub implements of it:
 the page, the route or the file that does it, the test that shows it, and

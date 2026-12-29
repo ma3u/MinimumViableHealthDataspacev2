@@ -276,66 +276,14 @@ jobs:
         run: docker compose -f docker-compose.jad.yml down -v
 
   # -----------------------------------------------------------------------
-  # The Eclipse DSP TCK (#338 phase 1, #711)
+  # The Eclipse DSP and DCP TCKs (#711, #971)
   # -----------------------------------------------------------------------
-  # The job above runs our own checks; this one runs the official TCK
-  # (eclipsedataspacetck/dsp-tck-runtime) as a protocol peer against the
-  # hub's control plane with EDC's connector-under-test pieces
-  # (runtimes/edc/controlplane-tck, docker-compose.tck.yml). 65 tests: catalog,
-  # metadata, negotiation and transfer, as provider and as consumer; all passed
-  # locally on 2026-11-08. No continue-on-error: a failure fails the run, so
-  # the nightly reports it (#951).
-  eclipse-dsp-tck:
-    name: Eclipse DSP TCK
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+  # In a file of their own because the pull requests that can break them run
+  # them too (ADR-134, #1578). Neither needs the JAD stack or edc-images.
+  eclipse-tck:
+    name: Eclipse TCK
     if: github.event_name != 'workflow_dispatch' || inputs.target == 'local'
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Run the TCK
-        run: REPORT_DIR=${{ env.REPORT_DIR }}/eclipse-dsp-tck ./scripts/run-eclipse-dsp-tck.sh
-
-      - name: Upload the TCK log
-        uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: eclipse-dsp-tck-results
-          path: ${{ env.REPORT_DIR }}/eclipse-dsp-tck/
-          retention-days: 30
-
-  # -----------------------------------------------------------------------
-  # The Eclipse DCP TCK (#971)
-  # -----------------------------------------------------------------------
-  # The DCP job below runs our own checks; this one runs the official TCK
-  # (eclipsedataspacetck/dcp-tck-runtime) as a protocol peer against the
-  # hub's IdentityHub, IssuerService and control plane, each with what EDC's
-  # own TCK tests set up (runtimes/edc/identity-hub-tck, issuerservice-tck and
-  # controlplane-dcp-tck, docker-compose.dcp-tck.yml). Four packages: the
-  # Credential Service's presentation (19 tests) and issuance (35), the Issuer
-  # Service's issuance (41), and the verifier's presentation flow (22); all
-  # passed locally on 2026-11-29 with dcp-tck 1.2.2, and on 2026-12-20 with
-  # 1.3.0 and 1.2.2 (VC 2.0 JOSE credentials and the plain VP JWT, see
-  # docker-compose.dcp-tck.yml).
-  # No continue-on-error.
-  eclipse-dcp-tck:
-    name: Eclipse DCP TCK
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    if: github.event_name != 'workflow_dispatch' || inputs.target == 'local'
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Run the TCK
-        run: REPORT_DIR=${{ env.REPORT_DIR }}/eclipse-dcp-tck ./scripts/run-eclipse-dcp-tck.sh
-
-      - name: Upload the TCK logs
-        uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: eclipse-dcp-tck-results
-          path: ${{ env.REPORT_DIR }}/eclipse-dcp-tck/
-          retention-days: 30
+    uses: ./.github/workflows/eclipse-tck.yml
 
   # -----------------------------------------------------------------------
   # DCP v1.0 Compliance
@@ -835,11 +783,18 @@ jobs:
           # their datasets and gives PharmaCo its permit for the FHIR cohort:
           # without it the permit gate refuses the transfers of
           # `03 Data User/19` and `05 Dataspace Operator/31` (ADR-130).
+          # register-ehds-credentials.cypher and seed-trust-center.cypher load
+          # what neo4j/seed.sh loads for the credentials and the trust centres
+          # (#375). Without them `03 Data User/05`, `05 Dataspace Operator/17`,
+          # `06 Trust Centre/01` and `11 Platform/06` read empty lists here, and
+          # passed only because an empty list was all they asked for.
           for f in neo4j/insert-synthetic-schema-data.cypher \
                    neo4j/register-eehrxf-profiles.cypher \
                    neo4j/register-national-profiles.cypher \
                    neo4j/seed-compliance-matrix.cypher \
                    neo4j/participant-source-init.cypher \
+                   neo4j/register-ehds-credentials.cypher \
+                   neo4j/seed-trust-center.cypher \
                    neo4j/seed-persona-overview.cypher \
                    neo4j/seed-study-results.cypher \
                    neo4j/register-omop-ig-catalogue.cypher \

@@ -1,5 +1,41 @@
 # Klarbefund developer guide
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [User guide](user-guide.md) · Next: [Evidence](evidence.md)
+
+<details>
+<summary>Contents</summary>
+
+- [What you need](#what-you-need)
+- [How it is put together](#how-it-is-put-together)
+- [Build and run](#build-and-run)
+- [Demo data and launch arguments](#demo-data-and-launch-arguments)
+- [From the camera to the store](#from-the-camera-to-the-store)
+- [The store and the lock](#the-store-and-the-lock)
+- [The dictionary is generated, never copied](#the-dictionary-is-generated-never-copied)
+- [Tests, and what each is for](#tests-and-what-each-is-for)
+  - [The self-test](#the-self-test)
+  - [The accuracy benchmark](#the-accuracy-benchmark)
+- [Debugging a misread sheet](#debugging-a-misread-sheet)
+- [The connection to the EHDS hub](#the-connection-to-the-ehds-hub)
+- [Exports](#exports)
+- [Relate: the graph on the phone and on the Mac](#relate-the-graph-on-the-phone-and-on-the-mac)
+  - [The graph on the phone](#the-graph-on-the-phone)
+  - [Export over Wi-Fi](#export-over-wi-fi)
+  - [Export over a USB cable](#export-over-a-usb-cable)
+  - [Try it, step by step](#try-it-step-by-step)
+  - [Updating the library](#updating-the-library)
+  - [Screenshots of these screens](#screenshots-of-these-screens)
+- [Languages](#languages)
+- [Static analysis and CI](#static-analysis-and-ci)
+- [Two rules that are not negotiable](#two-rules-that-are-not-negotiable)
+- [Where the decisions are](#where-the-decisions-are)
+
+</details>
+
+<!-- docs-index:end -->
+
 How to build, run, test and change the iPhone app in
 [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios). The [user guide](user-guide.md) shows
 what a person sees; this guide shows what makes it so. The short command card

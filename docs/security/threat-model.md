@@ -1,5 +1,31 @@
 # Threat model: the EHDS Integration Hub
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../README.md) · Previous: [Operational guideline](operational-guideline.md) · Next: [Threat model of Klarbefund](threat-model-klarbefund.md)
+
+<details>
+<summary>Contents</summary>
+
+- [How to read this model](#how-to-read-this-model)
+- [1. System context: data flows and trust boundaries](#1-system-context-data-flows-and-trust-boundaries)
+- [2. Assets](#2-assets)
+- [3. STRIDE](#3-stride)
+  - [Spoofing](#spoofing)
+  - [Tampering](#tampering)
+  - [Repudiation](#repudiation)
+  - [Information disclosure](#information-disclosure)
+  - [Denial of service](#denial-of-service)
+  - [Elevation of privilege](#elevation-of-privilege)
+  - [Summary](#summary)
+- [4. What the demo accepts, and what real data needs](#4-what-the-demo-accepts-and-what-real-data-needs)
+- [5. How this model is kept true](#5-how-this-model-is-kept-true)
+- [6. How to verify this model yourself](#6-how-to-verify-this-model-yourself)
+
+</details>
+
+<!-- docs-index:end -->
+
 STRIDE, for the hub as it runs on Azure Container Apps: the UI and its API
 ([Next.js 15](https://github.com/vercel/next.js/releases/tag/v15.5.31)), [Keycloak 26.8](https://github.com/keycloak/keycloak/releases/tag/26.8.0), the neo4j-proxy, the EDC-V connectors with their
 IdentityHub and IssuerService, [Neo4j 5.26](https://neo4j.com/docs/operations-manual/5/) and the [PostgreSQL Flexible Server](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview).

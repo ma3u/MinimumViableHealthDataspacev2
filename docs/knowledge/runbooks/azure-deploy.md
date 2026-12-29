@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Azure deployment guide](../../azure-deployment-guide.md) · Next: [The live demo off hours](live-demo-off-hours.md)
+
+<!-- docs-index:end -->
+
 **Normal path:** merge to `main` → `.github/workflows/deploy-azure.yml` builds
 the UI + neo4j-proxy images, pushes to ACR, updates ACA apps in `rg-mvhd-dev`.
 Watch: `gh run list --workflow=deploy-azure.yml --limit 1`.
@@ -44,7 +50,7 @@ stopped after it). A new IG version in `scripts/eehrxf/profiles.json` is
 `python3 scripts/eehrxf/build.py` and a merge: a new tree hash, a new image.
 
 **Full-stack provisioning:** numbered scripts `scripts/azure/01-foundation.sh`
-… `25-tls-proxy.sh`, config in `env.sh`. Post-deploy
+… `26-postgres-tls.sh`, config in `env.sh`. Post-deploy
 (`06-post-deploy.sh`) seeds Neo4j, bootstraps Vault, imports the Keycloak realm
 and hard-verifies the client redirect URIs (fails loudly on drift).
 

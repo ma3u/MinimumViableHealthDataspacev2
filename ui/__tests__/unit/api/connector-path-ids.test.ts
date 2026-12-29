@@ -50,6 +50,7 @@ import * as negotiation from "@/app/api/negotiations/[id]/route";
 import * as negotiationEvents from "@/app/api/negotiations/[id]/events/route";
 import * as agreement from "@/app/api/agreements/[id]/route";
 import * as assets from "@/app/api/assets/route";
+import * as assetDataset from "@/app/api/assets/[id]/dataset/route";
 import * as assetDatasets from "@/app/api/assets/datasets/route";
 import * as policies from "@/app/api/admin/policies/route";
 import * as participant from "@/app/api/participants/[id]/route";
@@ -266,6 +267,48 @@ const FAMILIES: Record<string, Case[]> = {
       "participantId",
       (bad) =>
         assetDatasets.GET(get(`/api/assets/datasets?participantId=${q(bad)}`)),
+    ],
+    [
+      "GET /api/assets/[id]/dataset",
+      "id",
+      (bad) =>
+        assetDataset.GET(
+          get(`/api/assets/x/dataset?participantId=${CTX}`),
+          params(bad),
+        ),
+    ],
+    [
+      "GET /api/assets/[id]/dataset",
+      "participantId",
+      (bad) =>
+        assetDataset.GET(
+          get(`/api/assets/x/dataset?participantId=${q(bad)}`),
+          params("asset-1"),
+        ),
+    ],
+    [
+      "PUT /api/assets/[id]/dataset",
+      "id",
+      (bad) =>
+        assetDataset.PUT(
+          send("/api/assets/x/dataset", "PUT", {
+            participantId: CTX,
+            datasetId: "dataset:cardiology",
+          }),
+          params(bad),
+        ),
+    ],
+    [
+      "PUT /api/assets/[id]/dataset",
+      "participantId",
+      (bad) =>
+        assetDataset.PUT(
+          send("/api/assets/x/dataset", "PUT", {
+            participantId: bad,
+            datasetId: "dataset:cardiology",
+          }),
+          params("asset-1"),
+        ),
     ],
     [
       "POST /api/assets",

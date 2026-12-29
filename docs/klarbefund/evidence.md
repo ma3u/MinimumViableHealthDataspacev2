@@ -1,5 +1,22 @@
 # Klarbefund: evidence
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Developer guide](developer-guide.md) · Next: [Repeat the evidence](run-on-mac.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Status](#status)
+- [What is already evidenced](#what-is-already-evidenced)
+- [Measuring accuracy](#measuring-accuracy)
+- [Run record](#run-record)
+- [Open](#open)
+
+</details>
+
+<!-- docs-index:end -->
+
 What a reviewer outside this project can check about Klarbefund, the iPhone
 lab-report scanner ([#186](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/186)),
 and what is still missing. Written for an insurer's, a hospital's or an

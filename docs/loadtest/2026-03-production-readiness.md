@@ -1,3 +1,27 @@
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Azure deployment plan](../azure-deployment-plan.md) · Next: [EDC 0.18 on Azure](../knowledge/runbooks/edc-v018-on-azure.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Well-Architected Framework (WAF) + Cloud Adoption Framework (CAF)](#well-architected-framework-waf--cloud-adoption-framework-caf)
+- [Executive Summary](#executive-summary)
+- [WAF Pillar 1: Operational Excellence](#waf-pillar-1-operational-excellence)
+- [WAF Pillar 2: Security](#waf-pillar-2-security)
+- [WAF Pillar 3: Reliability](#waf-pillar-3-reliability)
+- [WAF Pillar 4: Performance Efficiency](#waf-pillar-4-performance-efficiency)
+- [WAF Pillar 5: Cost Optimization](#waf-pillar-5-cost-optimization)
+- [WAF Pillar 6: Sustainability](#waf-pillar-6-sustainability)
+- [CAF Assessment](#caf-assessment)
+- [Consolidated P0 Blockers (Must fix before production)](#consolidated-p0-blockers-must-fix-before-production)
+- [Consolidated P1 (Production hardening, sprint 2)](#consolidated-p1-production-hardening-sprint-2)
+- [Timeline to Production-Ready](#timeline-to-production-ready)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **Archived 2026-10-12 (#571).** The assessment of 2026-03-25, kept as it was
 > written. The current one is
 > [the assessment of October 2026](2026-10-production-readiness.md), which

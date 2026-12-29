@@ -1,5 +1,29 @@
 # Data User: Federated Discovery → Contract → Transfer
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../README.md) · Previous: [Registration, identification, exchange](registration-identification-exchange.md) · Next: [Graph explorer](../graph-explorer.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Preconditions](#preconditions)
+- [Journey](#journey)
+  - [Step 1: Discover](#step-1-discover)
+  - [Step 2: Inspect the offer](#step-2-inspect-the-offer)
+  - [Step 3: Check eligibility](#step-3-check-eligibility)
+  - [Step 4: Start negotiation](#step-4-start-negotiation)
+  - [Step 5: Track + sign](#step-5-track--sign)
+  - [Step 6: Fetch data](#step-6-fetch-data)
+- [Key nodes referenced by this journey](#key-nodes-referenced-by-this-journey)
+- [EHDS regulation mapping](#ehds-regulation-mapping)
+- [Failure modes and user-visible messages](#failure-modes-and-user-visible-messages)
+- [Gaps not solved by this journey](#gaps-not-solved-by-this-journey)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Persona:** `DATA_USER` (PharmaCo Research AG, `did:web:pharmaco.de:research`)
 **Primary question:** _"Which datasets across the dataspace match my research
 protocol, and how do I get consented access to the ones I don't yet know about?"_
