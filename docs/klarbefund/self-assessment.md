@@ -1,5 +1,22 @@
 # Klarbefund: self-assessment
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Repeat the evidence](run-on-mac.md) · Next: [Report for health insurers](report-for-health-insurers.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Scope](#scope)
+- [Data protection (GDPR)](#data-protection-gdpr)
+- [Security: BSI TR-03161 part 1 (mobile applications)](#security-bsi-tr-03161-part-1-mobile-applications)
+- [Regulation](#regulation)
+- [What would close the open items](#what-would-close-the-open-items)
+
+</details>
+
+<!-- docs-index:end -->
+
 Data protection, security and regulatory status of the Klarbefund iPhone app,
 assessed by the project itself against the code in [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) as of
 2026-10-15. **This is a self-assessment, not a certification, an audit or a

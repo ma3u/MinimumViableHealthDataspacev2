@@ -1,5 +1,38 @@
 # Developer Guide
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Onboarding guide](onboarding-guide.md) · Next: [Stack and environment](developer/stack-and-environment.md)
+
+<details>
+<summary>Contents</summary>
+
+- [JAD Stack Architecture](#jad-stack-architecture)
+- [Prerequisites](#prerequisites)
+- [Quick Start — Minimal Stack](#quick-start--minimal-stack)
+- [Quick Start — Full JAD Stack](#quick-start--full-jad-stack)
+- [Data Seeding Pipeline](#data-seeding-pipeline)
+- [Neo4j Graph Schema](#neo4j-graph-schema)
+- [PostgreSQL Schema](#postgresql-schema)
+- [Testing](#testing)
+  - [Unit Tests (Vitest)](#unit-tests-vitest)
+  - [E2E Tests (Playwright)](#e2e-tests-playwright)
+  - [Protocol Compliance](#protocol-compliance)
+  - [API Collection (Bruno)](#api-collection-bruno)
+- [CI/CD Pipeline](#cicd-pipeline)
+  - [test.yml: pull requests and pushes to main that change the UI or a service](#testyml-pull-requests-and-pushes-to-main-that-change-the-ui-or-a-service)
+  - [pages.yml — Deploy to GitHub Pages](#pagesyml--deploy-to-github-pages)
+  - [e2e.yml: the specs a pull request can break](#e2eyml-the-specs-a-pull-request-can-break)
+  - [nightly.yml: once a night when main changed](#nightlyyml-once-a-night-when-main-changed)
+- [Latest Reports](#latest-reports)
+- [Architecture Decision Records](#architecture-decision-records)
+- [Cryptography](#cryptography)
+- [Conventions](#conventions)
+
+</details>
+
+<!-- docs-index:end -->
+
 Technical documentation for developing, testing, and deploying the Health Dataspace v2 platform — an EHDS regulation reference implementation built on Eclipse Dataspace Components.
 
 > **Rendered version:** [/docs/developer](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/developer)
@@ -42,7 +75,7 @@ Six compose profiles hold what the default stack leaves out:
 
 **Required:**
 
-- Node.js 20+
+- Node.js 22+
 - Docker Desktop with Docker Compose V2
 - 8 GB Docker RAM for full JAD stack
 - Git with pre-commit hooks enabled
@@ -62,7 +95,7 @@ Run Neo4j + Next.js UI with synthetic data. No JAD services needed.
 
 ```bash
 # 1. Start Neo4j & load schema
-docker compose up -d
+docker compose up -d neo4j
 cat neo4j/init-schema.cypher | \
   docker exec -i health-dataspace-neo4j \
   cypher-shell -u neo4j -p healthdataspace
@@ -73,7 +106,7 @@ cat neo4j/insert-synthetic-schema-data.cypher | \
 # 2. Start the UI
 cd ui && npm install && npm run dev  # → http://localhost:3000
 npm test       # Vitest unit suite
-npm run lint   # ESLint (max 55 warnings)
+npm run lint   # ESLint (the commit hook allows at most 55 warnings)
 ```
 
 ## Quick Start — Full JAD Stack
@@ -120,7 +153,7 @@ open http://traefik.localhost        # Traefik Dashboard
 
 ## Neo4j Graph Schema
 
-The 5-layer knowledge graph spans **27 node labels** with **70+ indexes** and **3 vector indexes** (384-dim, cosine similarity for GraphRAG). Schema: `neo4j/init-schema.cypher` (idempotent).
+The 5-layer knowledge graph spans **91 node labels** with **91 constraints** and **70 indexes** (64 property, 3 full-text, 3 vector). GraphRAG uses two more vector indexes: `node_semantic_index` (1536 dimensions) and `node_fastrp_index` (256). Schema: `neo4j/init-schema.cypher` (idempotent).
 
 | Layer            | Colour  | Node Labels                                                   |
 | ---------------- | ------- | ------------------------------------------------------------- |
@@ -148,7 +181,7 @@ PostgreSQL serves as the runtime store for all JAD services. Neo4j holds the hea
 | dataplane_v1     | Data plane      | Push transfers (ADR-095)                                |
 | cfm_v007         | CFM             | Tenants and orchestrations, profile `cfm` only          |
 
-The image creates `controlplane` (`POSTGRES_DB`); `jad/init-postgres.sql` creates the users, `keycloak` and `taskdb`. `jad/init-postgres-edc1.sql` creates the `_v1` databases and `cfm_v007` after it, on a fresh `postgres_data` volume only; on an existing volume, run that file once with `psql` as `cp` (see `docs/gotchas.md`).
+The image creates `controlplane` (`POSTGRES_DB`); `jad/init-postgres.sql` creates the users and the databases `keycloak`, `taskdb`, `redlinedb`, `simplga` and `rogueissuer`. `jad/init-postgres-edc1.sql` creates the `_v1` databases and `cfm_v007` after it, on a fresh `postgres_data` volume only; on an existing volume, run that file once with `psql` as `cp` (see `docs/gotchas.md`).
 
 ## Testing
 
@@ -165,7 +198,7 @@ npm run test:coverage  # With v8 coverage
 
 ### E2E Tests (Playwright)
 
-- **65 journey spec files** in `ui/__tests__/e2e/journeys/` (J001 to J1112)
+- **68 journey spec files** in `ui/__tests__/e2e/journeys/` (J001 to J1138)
 - WCAG 2.2 AA accessibility audit, OWASP/BSI security & pentest
 
 ```bash
@@ -186,12 +219,12 @@ PLAYWRIGHT_BASE_URL=http://localhost:3003 npm run test:e2e  # JAD stack
 
 `bruno/MVHDv2/` is organised by EHDS persona: one folder per role in Regulation
 (EU) 2025/327, two for the two-sided procedures of Chapter IV, one for the role
-boundaries, three for the protocol and platform surfaces (ADR-032). 287
+boundaries, four for the protocol, platform, wallet and static export surfaces (ADR-032). 306
 requests, every route covered, every request asserting a status and a body
 property.
 
 ```bash
-./scripts/run-api-tests.sh Local        # compose stack, all thirteen folders
+./scripts/run-api-tests.sh Local        # compose stack, folders 00 to 11 (12 with BRUNO_EUDI=1)
 ./scripts/run-api-tests.sh Static-mock  # GitHub Pages fixtures, GET only, no auth
 ./scripts/run-api-tests.sh Azure-Dev    # live demo, needs NEXTAUTH_SECRET
 ./scripts/run-api-tests.sh Local "07 Journey - Data permit"   # one folder
@@ -202,10 +235,10 @@ baseline reports into `test-results/bruno/`. See `bruno/MVHDv2/README.md`.
 
 ## CI/CD Pipeline
 
-### test.yml: every push and pull request
+### test.yml: pull requests and pushes to main that change the UI or a service
 
-1. Vitest for the UI (with coverage), the Neo4j proxy, the SPE loader and ePA ingest; OPA policy tests
-2. iOS analyte parity, only when [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) changed
+1. Vitest for the UI (with coverage), the Neo4j proxy, the SPE loader, ePA ingest and Claude federation; OPA policy tests; the SPE policy measurement when its inputs changed
+2. Checks that the Swift analyte table and prompt generated here for the iPhone app are current
 3. One job of scans: Trivy (v0.69.3, CVE-2026-33634 safe), Kubescape (NSA + CIS), npm audit (high and above), the CycloneDX SBOM and the licence check
 
 ESLint, `tsc` and gitleaks over the pull request's commits run in PR Gate; E2E, WCAG 2.2 AA, the security pentest, Lighthouse and gitleaks over the whole history run in `nightly.yml`.
@@ -259,7 +292,7 @@ proxy are in [Post-quantum cryptography](developer/post-quantum-cryptography.md)
 - **Commits:** Conventional Commits (feat:, fix:, docs:, chore:)
 - **Branches:** Feature branches → PR to main
 - **Pre-commit:** 32 hooks: Prettier, ESLint, TypeScript, gitleaks, broken links, screenshot guard
-- **Pre-push:** Full Vitest (--bail), npm audit (HIGH+), and the iPhone app's analyte parity and CodeQL when [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios) changed
+- **Pre-push:** Full Vitest (--bail) and npm audit (HIGH+)
 - **Cypher:** MERGE only, PascalCase labels, UPPER_SNAKE_CASE relationships
 - **TypeScript:** Strict mode, @/_ path alias → ui/src/_
 - **Fictional orgs only:** AlphaKlinik Berlin, PharmaCo Research AG, MedReg DE, Limburg Medical Centre, Institut de Recherche Santé

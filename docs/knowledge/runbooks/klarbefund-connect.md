@@ -1,5 +1,24 @@
 # Runbook: Connect to EHDS (Klarbefund and the patient screen)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [HealthData@EU starter kit](healthdata-eu-starter-kit-local.md) · Next: [EUDI verifier](eudi-verifier-self-hosted.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Parts](#parts)
+- [Set up](#set-up)
+- [An account the app creates (ADR-054)](#an-account-the-app-creates-adr-054)
+- [Check it](#check-it)
+- [Gotchas found building it](#gotchas-found-building-it)
+- [A wallet on the same account (ADR-067)](#a-wallet-on-the-same-account-adr-067)
+- [Not done yet](#not-done-yet)
+
+</details>
+
+<!-- docs-index:end -->
+
 #473, [ADR-049](../../ADRs/ADR-049-klarbefund-connects-by-device-grant.md). The Klarbefund
 iPhone app connects to a patient's record by scanning a QR code on
 `/patient/profile`. The website starts an OAuth 2.0 device grant (RFC 8628) for

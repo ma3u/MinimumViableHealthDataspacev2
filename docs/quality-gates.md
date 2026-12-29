@@ -1,7 +1,27 @@
 # Quality Gates — Health Dataspace v2
 
-**Last updated:** 2026-09-26
-**Version:** 1.2.0
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Software development life cycle](SDLC.md) · Next: [AI in this project, in plain language](AGENTIC-AI-explained.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Overview](#overview)
+- [Stage 1 — Pre-commit Hooks](#stage-1--pre-commit-hooks)
+- [Stage 2 — Pre-push Hooks](#stage-2--pre-push-hooks)
+- [Stage 3 — PR Gate (a required check)](#stage-3--pr-gate-a-required-check)
+- [Stage 4 — CI Pipeline (GitHub Actions)](#stage-4--ci-pipeline-github-actions)
+- [Stage 5 — Compliance Testing (Nightly)](#stage-5--compliance-testing-nightly)
+- [Current Coverage Summary](#current-coverage-summary)
+- [Future Quality Gates — Recommendations](#future-quality-gates--recommendations)
+- [Quality Gate Matrix — Current vs Future](#quality-gate-matrix--current-vs-future)
+- [Compliance Mapping](#compliance-mapping)
+- [Related Documentation](#related-documentation)
+
+</details>
+
+<!-- docs-index:end -->
 
 > **2026-12-21:** the gates below were corrected on this date. The figures in
 > the Current Coverage Summary are still those of 2026-09-26.
@@ -24,7 +44,7 @@ Developer Workstation          CI/CD Pipeline
 │    32 hooks      │ ────────► │    checks (ruleset on main)       │
 │                  │           │                                   │
 │ 2. Pre-push      │           │ 4. Continuous Integration         │
-│    4 gates       │           │    10 parallel jobs (advisory)    │
+│    2 gates       │           │    9 parallel jobs (advisory)     │
 │                  │           │                                   │
 │                  │           │ 5. Compliance (nightly)           │
 │                  │           │    own suites + Eclipse TCKs      │
@@ -35,8 +55,8 @@ Developer Workstation          CI/CD Pipeline
 required status checks in the `main` ruleset, so they are the only ones GitHub
 itself will refuse a merge over. E2E has no path filter either: it runs the
 Playwright specs a change can break and reports on every pull request
-([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)). Stages 4 and 5 run, are visible on the PR, and are read
-before merging — but every one of them is path-filtered, and a required check
+([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)). Stage 5 runs at night, not on the PR. Stage 4 runs on the PR and is read
+before merging — but its jobs are path-filtered, and a required check
 that never starts leaves a PR pending forever, so requiring them would break
 more than it protects. See
 [SDLC §4.1](./SDLC.md#41-branch-protection-on-main) for the ruleset and the
@@ -62,7 +82,7 @@ Run automatically before every `git commit`. Configured in
 | 9   | Shell script linting   | ShellCheck v0.11 | **Blocks** | `--severity=error`                                                               |
 | 10  | Code formatting        | Prettier v3.1    | Auto-fix   | JS, TS, JSON, YAML, MD                                                           |
 | 11  | TypeScript type-check  | `tsc --noEmit`   | **Blocks** | Strict mode, `tsconfig.build.json`                                               |
-| 12  | ESLint                 | Next.js lint     | **Blocks** | Max 55 warnings threshold                                                        |
+| 12  | ESLint                 | ESLint 9         | **Blocks** | Max 55 warnings threshold                                                        |
 | 13  | Secret scan            | Gitleaks (local) | **Blocks** | Staged diff only (optional install)                                              |
 | 14  | Static analysis        | Semgrep CE       | **Blocks** | Staged files; registry TS/Next.js/React/secrets + `.semgrep/` (optional install) |
 
@@ -71,7 +91,7 @@ knows the registry rule sets plus `.semgrep/cypher.yml`: request input must reac
 a parameter, never as query text (`.semgrep/cypher.ts` is its test, run by the
 `semgrep-rule-tests` hook). Semgrep CE cannot follow data across files, so CodeQL runs on
 GitHub, free on a public repo, results in the Security tab: `codeql.yml` analyses
-JavaScript/TypeScript, Python and the workflows on every PR and weekly. The iPhone app has its
+JavaScript/TypeScript, Python and the workflows on every PR that changes more than documentation, and weekly. The iPhone app has its
 own analysis, [`codeql-swift.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/.github/workflows/codeql-swift.yml), in its own repository. Suppress a Semgrep finding with `// nosemgrep: <rule-id> -- <reason>` on the line
 above; the reason is not optional.
 
@@ -125,7 +145,7 @@ cost nothing on changes they cannot affect.
 
 ## Stage 4 — CI Pipeline (GitHub Actions)
 
-Triggered on push to any branch (when `ui/**`, `services/**`, or workflow files
+Triggered on push to `main` and on pull requests (when `ui/**`, `services/**`, or workflow files
 change) and on pull requests to main. Workflow: `.github/workflows/test.yml`.
 
 ### 4.1 Unit & Integration Tests
@@ -152,8 +172,8 @@ the GitHub job summary.
 
 **Supply-chain hardening:**
 
-- Gitleaks and Trivy binaries are pinned to exact versions with SHA-256
-  checksum verification.
+- Gitleaks and Trivy are pinned to exact versions. Trivy and the nightly Gitleaks
+  are also checked against SHA-256 checksums.
 - Trivy v0.69.3 is used explicitly — versions 0.69.4–0.69.6 were compromised
   (CVE-2026-33634).
 - Proven false positives are allowlisted in `.gitleaksignore`, each with its
@@ -180,7 +200,7 @@ a JAD stack run on 2026-04-11:
 
 ### 4.4 Security Headers (Runtime)
 
-Configured in `ui/next.config.js` (BSI C5 DEV-07 / OWASP A05):
+Configured in `ui/next.config.js`, the Content-Security-Policy in `ui/src/middleware.ts` (BSI C5 DEV-07 / OWASP A05):
 
 | Header                    | Value                                                          |
 | ------------------------- | -------------------------------------------------------------- |
@@ -201,8 +221,8 @@ Workflow: `.github/workflows/compliance.yml`.
 | -------------------------------------- | ----------------------------- | ------------------------------------ |
 | **EHDS dataspace checks (DSP 2025-1)** | Dataspace Protocol            | Floor: at least 25 passed, 0 failed  |
 | **DCP v1.0**                           | Decentralised Claims Protocol | Floor: at least 35 passed, 0 failed  |
-| **EHDS Domain**                        | EHDS                          | Floor: at least 26 passed, 0 failed  |
-| **API collection (Bruno)**             | The hub's routes per persona  | Floor: at least 240 passed, 0 failed |
+| **EHDS Domain**                        | EHDS                          | Floor: at least 27 passed, 0 failed  |
+| **API collection (Bruno)**             | The hub's routes per persona  | Floor: at least 251 passed, 0 failed |
 | **Eclipse DSP TCK**                    | Dataspace Protocol            | Fails the run on any failure         |
 | **Eclipse DCP TCK**                    | Decentralised Claims Protocol | Fails the run on any failure         |
 
@@ -307,7 +327,7 @@ would create legal risk.
 **Status (2026-12-21):** in part. The `api-spec-drift` and `api-spec-shapes`
 hooks check `ui/public/openapi.yaml` against the routes and the fixtures.
 
-**What:** Add OpenAPI schema validation for all 107 API routes using
+**What:** Add OpenAPI schema validation for all 110 API routes using
 `@apidevtools/swagger-parser` or Prism.
 
 **Why:** API routes currently return `{ error: string }` on failure but there is
@@ -359,9 +379,9 @@ current gate catches performance regressions.
 responses respect the caller's ODRL scope (permitted datasets, temporal limits,
 re-identification prohibitions).
 
-**Why:** Currently, ODRL policies in the Neo4j graph are decorative. Any
-authenticated user can query any dataset. This is the single largest compliance
-gap for EHDS secondary use (Art. 44 data permits).
+**Why:** In part done: a transfer needs a data permit for its dataset, and the
+query routes check the caller's ODRL scope. Whether every other
+API route applies it (data permits, Art. 68) has not been checked.
 
 **Standard:** EHDS Art. 44, ODRL 2.2 §3 (policy enforcement).
 
@@ -404,7 +424,7 @@ policies, and pod security standards prevents production incidents.
 **What:** Add Renovate Bot or Dependabot with auto-merge for patch updates and
 weekly PR creation for minor/major updates.
 
-**Why:** The project currently has no automated dependency update mechanism.
+**Why:** Before Dependabot, the project had no automated dependency update mechanism.
 Stale dependencies accumulate CVEs and miss performance improvements. Trivy
 catches known CVEs but does not proactively update.
 
@@ -428,7 +448,7 @@ catches known CVEs but does not proactively update.
 | Mutation testing     | —               | Not implemented             | 60% mutation score             |
 | SBOM                 | CI              | CycloneDX                   | CycloneDX on release           |
 | API contracts        | Pre-commit      | Spec vs routes, fixtures    | OpenAPI per route              |
-| ODRL enforcement     | —               | Decorative                  | Runtime enforcement            |
+| ODRL enforcement     | —               | Transfers and queries       | Runtime enforcement            |
 | Licence compliance   | CI              | Allowlist checked           | Allowlist enforcement          |
 | IaC validation       | CI              | Kubescape (info)            | Blocking on critical           |
 | Dependency freshness | GitHub          | Dependabot                  | Renovate Bot                   |

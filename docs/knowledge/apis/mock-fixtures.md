@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [HDAB tasks](hdab-tasks.md) · Next: [Decisions](../decisions/index.md)
+
+<!-- docs-index:end -->
+
 `fetchApi()` routes GETs to `/mock/*.json` when
 `NEXT_PUBLIC_STATIC_EXPORT === "true"` and fakes `{ ok: true }` for mutations.
 **Invariant:** mock shape must match the live API response exactly — the

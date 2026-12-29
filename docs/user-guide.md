@@ -1,5 +1,28 @@
 # User Guide
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Next: [The full journey](FULL_USER_JOURNEY.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Purpose](#purpose)
+- [Static Demo vs Full Stack](#static-demo-vs-full-stack)
+- [Personas & Roles](#personas--roles)
+  - [Why These Roles? (EHDS Regulation)](#why-these-roles-ehds-regulation)
+  - [Patients: opting out of secondary use (Art. 71)](#patients-opting-out-of-secondary-use-art-71)
+  - [Persona Overview: one view per role](#persona-overview-one-view-per-role)
+- [Getting Started](#getting-started)
+  - [Features](#features)
+  - [Two secure processing environments](#two-secure-processing-environments)
+  - [An openEHR record system as a source (optional)](#an-openehr-record-system-as-a-source-optional)
+  - [EUDI Wallet and Klarbefund](#eudi-wallet-and-klarbefund)
+
+</details>
+
+<!-- docs-index:end -->
+
 A practical guide for business users, researchers, and data stewards working with the Health Dataspace platform.
 
 > **Rendered version:** [/docs/user-guide](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/user-guide) > **Full user journey:** [FULL_USER_JOURNEY.md](./FULL_USER_JOURNEY.md)
@@ -11,7 +34,7 @@ The Health Dataspace v2 is an **EHDS regulation reference implementation** demon
 - **DSP** (Dataspace Protocol) for contract negotiation and transfer
 - **FHIR R4** for clinical data exchange
 - **OMOP CDM** for research analytics
-- **Neo4j** knowledge graph (5 layers, 27 node labels, 5,300+ nodes)
+- **Neo4j** knowledge graph (5 layers, 91 node labels, 5,300+ nodes)
 - **127 synthetic patients** across 5 fictional organisations
 
 The platform demonstrates how European Health Data Space regulations translate into working software.
@@ -67,7 +90,7 @@ GDPR Art. 9(2)(a) that can be withdrawn at any time. How it works:
 ### Persona Overview: one view per role
 
 After sign-in every persona lands on `/overview`, opened at the tab for its role. The graph
-explorer at `/graph` is retired.
+explorer at `/graph` is no longer in the menu; some pages still link to it.
 
 | Tab         | Route                        | Primary question                                                                            | Regulation (EU) 2025/327    |
 | ----------- | ---------------------------- | ------------------------------------------------------------------------------------------- | --------------------------- |

@@ -1,5 +1,31 @@
 # E2E Test Report — Health Dataspace v2 (JAD Stack)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Test coverage](test-coverage-report.md) · Next: [Software bills of materials](sbom/README.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Summary](#summary)
+- [Test Suites by Journey](#test-suites-by-journey)
+- [WCAG 2.2 AA Compliance Results](#wcag-22-aa-compliance-results)
+  - [Unauthenticated Pages (Spec 27)](#unauthenticated-pages-spec-27)
+  - [Authenticated Pages (Spec 29)](#authenticated-pages-spec-29)
+  - [WCAG Fix Summary](#wcag-fix-summary)
+- [Security Penetration Test Results (Spec 28)](#security-penetration-test-results-spec-28)
+- [Authenticated Role Menu Tests (Spec 26)](#authenticated-role-menu-tests-spec-26)
+- [How to Run](#how-to-run)
+  - [Against JAD Stack (full services)](#against-jad-stack-full-services)
+  - [Against Local Dev Server](#against-local-dev-server)
+  - [Single Spec File](#single-spec-file)
+  - [Interactive UI](#interactive-ui)
+- [Environment Requirements](#environment-requirements)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **2026-12-21:** this run is from 2026-04-11. There are now 65 journey spec files (J001 to J1112); the nightly Playwright report is at [e2e-report](https://ma3u.github.io/MinimumViableHealthDataspacev2/e2e-report/).
 
 **Date:** 2026-04-11
@@ -183,4 +209,4 @@ npm run test:e2e:ui
 | Full JAD stack | Complete test coverage         |
 
 > **Note:** GitHub Pages static export runs a subset of these tests (spec 19).
-> Auth-dependent tests are skipped in CI since Keycloak is not available.
+> In CI, tests that need a session use forged ones, because Keycloak is not available there.

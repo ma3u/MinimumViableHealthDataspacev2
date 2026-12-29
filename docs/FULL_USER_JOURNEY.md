@@ -1,29 +1,40 @@
 # Full User Journey — EHDS Health Dataspace v2
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [User guide](user-guide.md) · Next: [Persona journeys](persona-journeys.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Overview](#overview)
+  - [Personas](#personas)
+  - [Login](#login)
+- [Sequence Diagram](#sequence-diagram)
+- [Journey Steps](#journey-steps)
+  - [Step 0 — Participant Onboarding](#step-0--participant-onboarding)
+  - [Step 1 — Data Provider Creates Metadata](#step-1--data-provider-creates-metadata)
+  - [Step 2 — Publish with Access & Usage Policies](#step-2--publish-with-access--usage-policies)
+  - [Step 3 — Consumer Discovers Assets](#step-3--consumer-discovers-assets)
+  - [Step 4 — Request Access to Datasets](#step-4--request-access-to-datasets)
+  - [Step 5 — Contract Negotiation & Approval](#step-5--contract-negotiation--approval)
+  - [Step 6 — Data Transfer & Access](#step-6--data-transfer--access)
+  - [Step 7 — Analytics & Compliance](#step-7--analytics--compliance)
+  - [Step 8 — Trust Center & Pseudonym Resolution](#step-8--trust-center--pseudonym-resolution)
+- [Cross-Border Federation (Art. 75)](#cross-border-federation-art-75)
+- [EHDS Regulation Mapping](#ehds-regulation-mapping)
+- [E2E Test Summary](#e2e-test-summary)
+- [Running the Full Journey](#running-the-full-journey)
+  - [Against mock data (no services required)](#against-mock-data-no-services-required)
+  - [Against live JAD stack](#against-live-jad-stack)
+- [Related Documentation](#related-documentation)
+
+</details>
+
+<!-- docs-index:end -->
+
 > End-to-end multi-user journey for the European Health Data Space (EHDS)
 > secondary-use data exchange, covering onboarding through analytics.
-
-## Contents
-
-1. [Overview](#overview) — Personas & Login
-2. [Sequence Diagram](#sequence-diagram)
-3. [Journey Steps](#journey-steps)
-   - [Step 0 — Participant Onboarding](#step-0--participant-onboarding)
-   - [Step 1 — Data Provider Creates Metadata](#step-1--data-provider-creates-metadata)
-   - [Step 2 — Publish with Access & Usage Policies](#step-2--publish-with-access--usage-policies)
-   - [Step 3 — Consumer Discovers Assets](#step-3--consumer-discovers-assets)
-   - [Step 4 — Request Access to Datasets](#step-4--request-access-to-datasets)
-   - [Step 5 — Contract Negotiation & Approval](#step-5--contract-negotiation--approval)
-   - [Step 6 — Data Transfer & Access](#step-6--data-transfer--access)
-   - [Step 7 — Analytics & Compliance](#step-7--analytics--compliance)
-   - [Step 8 — Trust Center & Pseudonym Resolution](#step-8--trust-center--pseudonym-resolution)
-4. [Cross-Border Federation (Art. 75)](#cross-border-federation-art-75)
-5. [EHDS Regulation Mapping](#ehds-regulation-mapping)
-6. [E2E Test Summary](#e2e-test-summary)
-7. [Running the Full Journey](#running-the-full-journey)
-8. [Related Documentation](#related-documentation)
-
----
 
 ## Overview
 
@@ -65,9 +76,10 @@ sequenceDiagram
     participant HDAB as HDAB<br/>(regulator)
     participant KC as Keycloak
     participant CP as EDC 1.0<br/>Control Plane
-    participant DP as DCore<br/>Data Plane
+    participant DP as siglet<br/>Data Plane
     participant IH as Identity Hub
     participant NEO as Neo4j
+    participant PX as Neo4j Proxy
     participant UI as UI<br/>(Next.js)
 
     Note over OP,IH: Step 0: Participant Onboarding (Art. 55, DCP §4)
@@ -135,8 +147,8 @@ sequenceDiagram
     CP-->>DU: State: REQUESTED
     CP->>DP: Provision EDR token
     DP-->>DU: State: STARTED (EDR token)
-    DU->>DP: GET FHIR bundles / OMOP cohort
-    DP-->>DU: Health data payload
+    DU->>PX: GET FHIR bundles / OMOP cohort (token)
+    PX-->>DU: Health data payload
     DU->>CP: TransferCompletionMessage
     CP-->>DU: State: COMPLETED
     CP->>NEO: Log audit event
@@ -173,11 +185,11 @@ sequenceDiagram
 
 1. Operator signs in via Keycloak SSO → lands on `/onboarding`.
 2. The onboarding wizard shows the 5-step participant registration:
-   - Identity verification (DID resolution)
-   - Credential issuance (MembershipCredential, EHDSParticipantCredential)
-   - Dataspace profile assignment
-   - Data-plane endpoint registration
-   - Compliance check
+   - Registered: the organisation is known to the hub
+   - Participant Context: its context exists on the control plane
+   - DID Provisioned: its `did:web` exists in the Identity Hub
+   - Credentials Issued: its EHDS credentials are available
+   - Active in Dataspace
 3. All 5 fictional participants are registered with valid DIDs.
 
 **E2E Coverage:**
@@ -438,7 +450,7 @@ sequenceDiagram
    `/data/transfer`.
 2. The **DSP Transfer Pipeline** shows the transfer stepper:
    - Request EDR token
-   - Retrieve data via DCore data plane
+   - Retrieve data from the Neo4j proxy with the token siglet issued
    - View FHIR bundles / OMOP cohort data
    - Confirm receipt
 3. Transfer states follow DSP Transfer Process Protocol:
@@ -700,7 +712,7 @@ Cross-border negotiations require:
 | `pages.spec.ts`          |    18 | —                |
 | `smoke.spec.ts`          |     5 | Neo4j (2 tests)  |
 
-**Total: 166 E2E tests** across 18 spec files.
+**Total on 2026-03-23: 166 E2E tests** across 18 spec files. There are 68 journey spec files today.
 
 ---
 
@@ -751,4 +763,4 @@ open playwright-report/index.html
 ---
 
 _Updated 2026-03-23: 166 E2E tests, 1492 unit tests, 12 user journey
-specs, Step 8 Trust Center planned_
+specs, Step 8 Trust Center done 2026-03-26_

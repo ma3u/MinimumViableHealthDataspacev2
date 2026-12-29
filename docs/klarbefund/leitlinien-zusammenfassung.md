@@ -1,5 +1,30 @@
 # Deutsche Leitlinien: was für Klarbefund auf dem Mac zählt
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-19 · [All documents](../README.md) · Previous: [Report for health insurers](report-for-health-insurers.md) · Next: [Roadmap and issue table](../planning-health-dataspace-v2.md)
+
+<details>
+<summary>Contents</summary>
+
+- [1. Was gelesen wurde](#1-was-gelesen-wurde)
+- [2. Wie aktuell sind die Leitlinien gegenüber den Studien?](#2-wie-aktuell-sind-die-leitlinien-gegenüber-den-studien)
+- [3. Herz-Kreislauf-Risiko insgesamt](#3-herz-kreislauf-risiko-insgesamt)
+- [4. Lipide und Statine](#4-lipide-und-statine)
+- [5. Blutdruck](#5-blutdruck)
+- [6. Glukose und HbA1c](#6-glukose-und-hba1c)
+- [7. Niere](#7-niere)
+- [8. Herzinsuffizienz](#8-herzinsuffizienz)
+- [9. Lebensstil, quer durch die Leitlinien](#9-lebensstil-quer-durch-die-leitlinien)
+- [10. Wo sich die Leitlinien widersprechen](#10-wo-sich-die-leitlinien-widersprechen)
+- [11. Was daraus für den Graph folgt](#11-was-daraus-für-den-graph-folgt)
+- [12. Rechte](#12-rechte)
+- [13. Die zitierten Studien: Status und Art](#13-die-zitierten-studien-status-und-art)
+
+</details>
+
+<!-- docs-index:end -->
+
 Stand 19.11.2026. Sechs deutsche Leitlinien, deren Messwerte im Gesundheitsgraph von Klarbefund vorkommen: Blutdruck, Lipide, Glukose und HbA1c, Nierenwerte, Herzmarker, Bewegung. Die Texte liegen lokal als Markdown vor und sind nicht Teil des Repositories, weil sie urheberrechtlich geschützt sind. Dieses Dokument gibt Zahlen und Fundstellen in eigenen Worten wieder.
 
 Keine medizinische Beratung. Eine Leitlinie beschreibt, was Ärztinnen und Ärzte im Regelfall tun sollen; sie ersetzt das Gespräch nicht, und sie ist rechtlich nicht bindend.

@@ -1,5 +1,25 @@
 # Persona Journeys — EHDS Health Dataspace v2
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [The full journey](FULL_USER_JOURNEY.md) · Next: [Registration, identification, exchange](persona-journeys/registration-identification-exchange.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Persona Overview](#persona-overview)
+- [1 — Hospital / Data Holder](#1--hospital--data-holder)
+- [2 — Researcher / Data User](#2--researcher--data-user)
+- [3 — HDAB Authority](#3--hdab-authority)
+- [4 — Trust Center Operator](#4--trust-center-operator)
+- [5 — EDC Admin / Dataspace Operator](#5--edc-admin--dataspace-operator)
+- [Missing Journeys — Extension Opportunities](#missing-journeys--extension-opportunities)
+- [Other User Journeys Not Yet in E2E Tests](#other-user-journeys-not-yet-in-e2e-tests)
+
+</details>
+
+<!-- docs-index:end -->
+
 Each EHDS participant type has a distinct role, different data access needs,
 and a specific entry point into the platform. This document maps each persona
 to their journey through the system, the graph view they see, and the EHDS
@@ -8,7 +28,7 @@ regulation articles that govern their actions.
 Related: [docs/graph-explorer.md](./graph-explorer.md) — graph structure,
 colors, filter presets.
 
-> **Scope of this document.** The five personas below are the **organisational** actors that
+> **Scope of this document.** The six personas below are the actors that
 > ship today. The full actor map — including the three primary-use human actors the platform
 > does not have yet (home doctor, insurer, patient community) and the registration /
 > identification / data-exchange flow for each — is
@@ -65,7 +85,7 @@ colors, filter presets.
 | ---------------------- | ------------------------------------------------------------ |
 | `Participant` (orange) | Your organisation's identity in the dataspace                |
 | `HealthDataset`        | Each dataset you've published with HealthDCAT-AP metadata    |
-| `Distribution`         | FHIR/OMOP endpoints served by DCore data planes              |
+| `Distribution`         | FHIR/OMOP endpoints served by the Neo4j proxy                |
 | `Contract`             | Active DSP contracts granting access to specific researchers |
 | `HDABApproval` (pink)  | HDAB decision authorising secondary use                      |
 | `AccessApplication`    | Researcher's application for your data                       |
@@ -76,11 +96,11 @@ colors, filter presets.
 
 | Step                          | EHDS Article | Action                                            |
 | ----------------------------- | ------------ | ------------------------------------------------- |
-| Publish dataset metadata      | Art. 55      | Register HealthDataset with HealthDCAT-AP         |
-| Attach access conditions      | Art. 34      | ODRL policy with EHDS purpose codes               |
-| Respond to access application | Art. 45      | HDAB reviews; data holder notified                |
-| Provide data to SPE           | Art. 50      | Data transferred to Secure Processing Environment |
-| Pseudonymisation              | Art. 37      | Patient data pseudonymised before leaving clinic  |
+| Publish dataset metadata      | Art. 77      | Register HealthDataset with HealthDCAT-AP         |
+| Attach access conditions      | Art. 53      | ODRL policy with EHDS purpose codes               |
+| Respond to access application | Art. 67      | HDAB reviews; data holder notified                |
+| Provide data to SPE           | Art. 73      | Data transferred to Secure Processing Environment |
+| Pseudonymisation              | Art. 66      | Patient data pseudonymised before leaving clinic  |
 
 ### Missing journeys (extension opportunities)
 
@@ -130,11 +150,11 @@ colors, filter presets.
 
 | Step                      | EHDS Article | Action                                          |
 | ------------------------- | ------------ | ----------------------------------------------- |
-| Discover datasets         | Art. 55      | Browse HealthDCAT-AP catalog                    |
-| Submit access application | Art. 45      | Apply to HDAB for secondary use permit          |
-| Receive data in SPE       | Art. 50      | Data loaded into TEE; pseudonyms resolved by TC |
-| Run analytics             | Art. 50 §3   | Aggregate-only output; k-anonymity ≥ 5          |
-| Cross-border data         | Art. 51      | NL+DE Trust Centres recognise each other        |
+| Discover datasets         | Art. 77      | Browse HealthDCAT-AP catalog                    |
+| Submit access application | Art. 67      | Apply to HDAB for secondary use permit          |
+| Receive data in SPE       | Art. 73      | Data loaded into TEE; pseudonyms resolved by TC |
+| Run analytics             | Art. 73(2)   | Aggregate-only output; k-anonymity ≥ 5          |
+| Cross-border data         | Art. 75      | NL+DE Trust Centres recognise each other        |
 
 ### Researcher-specific filter presets
 
@@ -170,25 +190,25 @@ Use the sidebar filter presets while in the `researcher` persona view:
 
 ### Key graph nodes
 
-| Node                   | What it means                                                    |
-| ---------------------- | ---------------------------------------------------------------- |
-| `HDABApproval` (pink)  | Your approval decision; links to application and dataset         |
-| `AccessApplication`    | Researcher's application — status: pending / approved / rejected |
-| `VerifiableCredential` | DCP v1.0 credential issued by IssuerService under HDAB authority |
-| `TrustCenter` (red)    | TC you govern; must have `GOVERNED_BY` link to an `HDABApproval` |
-| `SPESession` (amber)   | Active TEE sessions; you created them, not the researcher        |
-| `Contract`             | DSP contract; must have `APPROVED_BY` link to an `HDABApproval`  |
+| Node                   | What it means                                                     |
+| ---------------------- | ----------------------------------------------------------------- |
+| `HDABApproval` (pink)  | Your approval decision; links to application and dataset          |
+| `AccessApplication`    | Researcher's application — status: pending / approved / rejected  |
+| `VerifiableCredential` | DCP v1.0 credential issued by IssuerService under HDAB authority  |
+| `TrustCenter` (red)    | TC you govern; must have `GOVERNED_BY` link to an `HDABApproval`  |
+| `SPESession` (amber)   | Active TEE sessions; you created them, not the researcher         |
+| `Contract`             | DSP contract; must have an `APPROVED` link from an `HDABApproval` |
 
 ### EHDS regulation mapping
 
 | Step                       | EHDS Article | Action                                             |
 | -------------------------- | ------------ | -------------------------------------------------- |
-| Review access applications | Art. 45      | Approve or reject with stated reason               |
-| Issue approval             | Art. 45 §4   | Create `HDABApproval` node with `ehdsArticle`      |
-| Create SPE session         | Art. 50      | Provision TEE with approved code hash              |
-| Authorise TC               | Art. 50 §2   | `TrustCenter GOVERNED_BY HDABApproval` edge        |
-| Cross-border recognition   | Art. 51      | `TrustCenter MUTUALLY_RECOGNISES TrustCenter` edge |
-| Revoke pseudonym           | Art. 37      | `DELETE /trust-center/revoke/:rpsn`                |
+| Review access applications | Art. 68      | Approve or reject with stated reason               |
+| Issue approval             | Art. 68      | Create `HDABApproval` node with `ehdsArticle`      |
+| Create SPE session         | Art. 73      | Provision TEE with approved code hash              |
+| Authorise TC               | Art. 73      | `TrustCenter GOVERNED_BY HDABApproval` edge        |
+| Cross-border recognition   | Art. 75      | `TrustCenter MUTUALLY_RECOGNISES TrustCenter` edge |
+| Revoke pseudonym           | Art. 66      | `DELETE /trust-center/revoke/:rpsn`                |
 
 ---
 
@@ -235,14 +255,14 @@ Use the sidebar filter presets while in the `researcher` persona view:
 
 ### Trust Center API endpoints
 
-| Method   | Path                         | Auth       | Purpose                          |
-| -------- | ---------------------------- | ---------- | -------------------------------- |
-| `POST`   | `/trust-center/resolve`      | HDAB token | Map provider PSNs → research PSN |
-| `GET`    | `/trust-center/audit`        | HDAB token | Resolution audit log             |
-| `DELETE` | `/trust-center/revoke/:rpsn` | HDAB token | Revoke RPSN (key-managed only)   |
-| `GET`    | `/trust-center/status`       | Public     | TC status + governance chain     |
+| Method   | Path                         | Auth                       | Purpose                          |
+| -------- | ---------------------------- | -------------------------- | -------------------------------- |
+| `POST`   | `/trust-center/resolve`      | HDAB or trust centre token | Map provider PSNs → research PSN |
+| `GET`    | `/trust-center/audit`        | HDAB token                 | Resolution audit log             |
+| `DELETE` | `/trust-center/revoke/:rpsn` | HDAB token                 | Revoke RPSN (key-managed only)   |
+| `GET`    | `/trust-center/status`       | Public                     | TC status + governance chain     |
 
-### Cross-border flow (Art. 51)
+### Cross-border flow (Art. 75)
 
 ```
 DE Study (AlphaKlinik + Limburg MC)
@@ -265,9 +285,9 @@ DE Study (AlphaKlinik + Limburg MC)
 
 ```
 1. Login (edcadmin / Dataspace Operator)
-2. /admin       → Component health dashboard (EDC 1.0, DCore, CFM, etc.)
+2. /admin       → Component health dashboard (EDC 1.0, siglet, Identity Hub, etc.)
 3. /admin/policies → Review ODRL policies per participant
-4. /admin/tenants  → CFM tenant provisioning status
+4. /admin/tenants  → tenants, their roles and access levels
 5. /admin/audit    → Transfer event log
 6. /graph?persona=edc-admin
                 → See: Participant → DataProduct → Contract
@@ -287,19 +307,19 @@ DE Study (AlphaKlinik + Limburg MC)
 | `OdrlPolicy`           | ODRL access/usage policies                     |
 | `Contract`             | Agreed DSP contracts                           |
 | `ContractNegotiation`  | In-flight negotiations                         |
-| `DataTransfer`         | Active DCore transfer processes                |
+| `DataTransfer`         | Active transfer processes                      |
 | `TransferEvent`        | EHDS audit log entry (recorded by neo4j-proxy) |
 | `VerifiableCredential` | DCP v1.0 credentials across all participants   |
 
 ### Admin-specific views
 
-| Route                 | Purpose                                              |
-| --------------------- | ---------------------------------------------------- |
-| `/admin`              | Service health: EDC 1.0, DCore, CFM, IH, NATS, Vault |
-| `/admin/policies`     | Per-participant ODRL policies                        |
-| `/admin/tenants`      | CFM multi-tenant provisioning                        |
-| `/admin/audit`        | Transfer events and compliance log                   |
-| `/api/graph/validate` | Graph data integrity report                          |
+| Route                 | Purpose                                          |
+| --------------------- | ------------------------------------------------ |
+| `/admin`              | Service health: EDC 1.0, siglet, IH, NATS, Vault |
+| `/admin/policies`     | Per-participant ODRL policies                    |
+| `/admin/tenants`      | Tenants, their roles and access levels           |
+| `/admin/audit`        | Transfer events and compliance log               |
+| `/api/graph/validate` | Graph data integrity report                      |
 
 ---
 
@@ -333,6 +353,6 @@ The following interactions exist in the UI but lack dedicated E2E journey specs:
 | `/api/graph/validate`         | Returns zero orphans on clean seed       | `15-persona-graphs.spec.ts` ✅                      |
 | `/compliance#trust-center`    | Trust Center cards visible after seeding | `14-trust-center.spec.ts` ✅                        |
 | `/catalog`                    | HealthDCAT-AP editor saves changes       | needs `16-catalog-editor.spec.ts`                   |
-| `/data/share`                 | Data holder registers new asset          | needs `16-catalog-editor.spec.ts`                   |
+| `/data/share`                 | Data holder registers new asset          | `59-share-register-asset.spec.ts` ✅                |
 | `/eehrxf`                     | EEHRxF profile conformance scores        | partially in `10-eehrxf-compliance-content.spec.ts` |
 | `/onboarding`                 | New participant registers + gets VC      | partially in `01-identity-onboarding.spec.ts`       |

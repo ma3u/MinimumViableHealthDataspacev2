@@ -1,5 +1,25 @@
 # How We Use AI to Help Build This — In Plain Language
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-06-01 · [All documents](README.md) · Previous: [Quality gates](quality-gates.md) · Next: [Development with Claude Code](AGENTIC-DEVELOPMENT-WITH-CLAUDE-CODE.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The big idea, in one sentence](#the-big-idea-in-one-sentence)
+- [Why AI needs guard-rails: the "confident intern"](#why-ai-needs-guard-rails-the-confident-intern)
+- [The five guard-rails](#the-five-guard-rails)
+- [The most important part: the human stays in charge](#the-most-important-part-the-human-stays-in-charge)
+- [Honest about strengths and risks](#honest-about-strengths-and-risks)
+- [Why this matters for health data](#why-this-matters-for-health-data)
+- [Mini-glossary (plain definitions)](#mini-glossary-plain-definitions)
+- [Further reading (external links)](#further-reading-external-links)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Who this is for:** anyone wondering _"how can you trust software that an AI
 helped write?"_ — **no technical background needed.** Especially relevant if you
 work in governance, policy, ethics, clinical practice, or research.

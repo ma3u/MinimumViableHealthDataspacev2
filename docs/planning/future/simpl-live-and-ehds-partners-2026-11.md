@@ -1,5 +1,33 @@
 # Simpl-Live wave 1, the EHDS programmes and who to partner with, researched 2026-11-05
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-06 · [All documents](../../README.md) · Previous: [MII working group](mii-ag-interoperabilitaet-2026-11.md) · Next: [BSI C5 for production](issue-4-bsi-c5-production.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Answer in six lines](#answer-in-six-lines)
+- [1. Simpl-Live wave 1](#1-simpl-live-wave-1)
+- [2. EHTEL "Get involved in the future of the EHDS"](#2-ehtel-get-involved-in-the-future-of-the-ehds)
+- [3. TEHDAS, TEHDAS2, HealthData@EU, Xt-EHR and the implementing acts](#3-tehdas-tehdas2-healthdataeu-xt-ehr-and-the-implementing-acts)
+- [4. How the programmes fit together](#4-how-the-programmes-fit-together)
+- [5. Who is active](#5-who-is-active)
+- [6. Plan](#6-plan)
+- [7. Who to contact](#7-who-to-contact)
+- [8. What we can offer](#8-what-we-can-offer)
+- [9. GitHub Discussion (posted 2026-11-05, updated the same day with links and section 10's calls)](#9-github-discussion-posted-2026-11-05-updated-the-same-day-with-links-and-section-10s-calls)
+- [10. Tenders and calls with submission dates](#10-tenders-and-calls-with-submission-dates)
+  - [Open now](#open-now)
+  - [Announced, not yet published (trigger: publication on the portal or TED)](#announced-not-yet-published-trigger-publication-on-the-portal-or-ted)
+  - [Events with submission dates](#events-with-submission-dates)
+- [11. Funded projects, primary and secondary use: funding and partner analysis](#11-funded-projects-primary-and-secondary-use-funding-and-partner-analysis)
+- [Limits](#limits)
+
+</details>
+
+<!-- docs-index:end -->
+
 Desk research on public sources, to decide whether the hub can join
 Simpl-Live wave 1, and where else to look for a consortium. Every fact carries its source;
 **[I]** marks an inference, everything else is stated by the source. Real organisations and

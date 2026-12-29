@@ -816,13 +816,13 @@ the cost model and scheduling rationale. ADR-015 documents the single-VM fallbac
 
 ## Documentation
 
-Detailed reference documents live in the `docs/` directory. The UI documentation is also
+**[All documents, in reading order](docs/README.md)**. The table lists the main ones. The UI documentation is also
 available online at **[ma3u.github.io/MinimumViableHealthDataspacev2/docs](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs)**.
 
 | Document                                                                                | Description                                                                                                                                        |
 | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [Implementation Roadmap](docs/planning-health-dataspace-v2.md)                          | Full planning document: 12 phases, 9+ ADRs, architecture decisions.                                                                                |
-| [Architecture Decision Records](docs/ADRs/)                                             | Standalone ADRs (001–013): data storage, testing, Azure, WCAG, security.                                                                           |
+| [Architecture Decision Records](docs/ADRs/README.md)                                    | Every decision with its status and date.                                                                                                           |
 | [Azure Deployment Guide](docs/azure-deployment-guide.md)                                | Azure Container Apps setup, endpoints, post-deploy configuration.                                                                                  |
 | [Graph Schema Reference](docs/health-dataspace-graph-schema.md)                         | Full 5-layer Neo4j schema: node labels, properties, indexes, relationships.                                                                        |
 | [E2E Test Report](docs/e2e-test-report.md)                                              | Playwright E2E run on the JAD stack of 2026-04-11 (778 tests then; 1,145 listed today).                                                            |

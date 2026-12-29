@@ -1,5 +1,23 @@
 # Runbook: The graph's backup and restore
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-30 · [All documents](../../README.md) · Previous: [Logging and its cost](cost-efficient-logging.md) · Next: [Keycloak realm drift](keycloak-realm-drift.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What runs, and where](#what-runs-and-where)
+- [First setup on Azure (needs the maintainer's go)](#first-setup-on-azure-needs-the-maintainers-go)
+- [When the page says something](#when-the-page-says-something)
+- [Restore on Azure](#restore-on-azure)
+- [Compose](#compose)
+- [Restore drill](#restore-drill)
+
+</details>
+
+<!-- docs-index:end -->
+
 [ADR-107](../../ADRs/ADR-107-the-graph-is-dumped-after-the-evening-stop-and-restored-before-it-is-kept.md)
 (Proposed). Neo4j holds the audit hash chains (`AuditChain`, `AuditEvent`,
 [query-audit-chain](query-audit-chain.md)), the opt-outs and the grants. The

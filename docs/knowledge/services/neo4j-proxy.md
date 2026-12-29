@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-10-03 · [All documents](../../README.md) · Previous: [UI](ui.md) · Next: [Neo4j](neo4j.md)
+
+<!-- docs-index:end -->
+
 Port 9090. NLQ resolves in 4 tiers: template → fulltext → GraphRAG → LLM
 (source: ADR-020 baseline table). Federated `/federated/query` enforces
 dual-side k-anonymity + caller ODRL — rules in `docs/architecture/federation.md`.

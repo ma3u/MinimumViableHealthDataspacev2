@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-13 · [All documents](../../README.md) · Previous: [The CFM fork](cfm-fork.md) · Next: [HealthData@EU starter kit](healthdata-eu-starter-kit-local.md)
+
+<!-- docs-index:end -->
+
 **Onboard a participant:** `/admin/participants` (EDC_ADMIN) → add DID + DSP
 catalog URL → next crawler tick (≤5 min) publishes to NATS → enricher MERGEs
 `:HealthDataset {source:'federated'}` → visible in `/data/discover` and NLQ.

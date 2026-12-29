@@ -1,5 +1,26 @@
 # How We Build This Software — In Plain Language
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](README.md) · Previous: [Change log](knowledge/log.md) · Next: [Software development life cycle](SDLC.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The big idea, in one sentence](#the-big-idea-in-one-sentence)
+- [A quick analogy: the professional kitchen](#a-quick-analogy-the-professional-kitchen)
+- [How a change actually happens (step by step)](#how-a-change-actually-happens-step-by-step)
+- [The checkpoints (what the "automatic checks" actually check)](#the-checkpoints-what-the-automatic-checks-actually-check)
+- [Decision records: the project's long-term memory](#decision-records-the-projects-long-term-memory)
+- [Why this matters for health data](#why-this-matters-for-health-data)
+- ["But it's a one-person project?"](#but-its-a-one-person-project)
+- [Mini-glossary (plain definitions)](#mini-glossary-plain-definitions)
+- [Further reading (external links)](#further-reading-external-links)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Who this is for:** anyone curious how this project is built and kept
 trustworthy — **no software background needed.** If you work in policy,
 governance, clinical practice, or research, this is written for you.

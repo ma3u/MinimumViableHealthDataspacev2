@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [API routes](nextjs-api-routes.md) · Next: [Persona overview](persona-overview.md)
+
+<!-- docs-index:end -->
+
 Core (from `.claude/rules/api-conventions.md` + startup log):
 `GET /health` · `GET /fhir/Patient` · `GET /fhir/Patient/:id/$everything` ·
 `POST /omop/cohort` · `GET /catalog/datasets` · `POST /nlq` (4-tier resolver) ·

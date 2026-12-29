@@ -9,6 +9,29 @@ verified: { by: UNKNOWN, at: UNKNOWN }
 status: draft
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [Dashboards](../../operations/dashboards.md) · Next: [Backup of the graph](neo4j-backup.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [1. Baseline: what we pay for today](#1-baseline-what-we-pay-for-today)
+- [2. Principles](#2-principles)
+- [3. Log levels per service](#3-log-levels-per-service)
+- [4. Never log](#4-never-log)
+- [5. Retention by class](#5-retention-by-class)
+- [6. Volume budget](#6-volume-budget)
+- [7. Rollout](#7-rollout)
+  - [Phase A: stop the loops (no new infrastructure, biggest saving)](#phase-a-stop-the-loops-no-new-infrastructure-biggest-saving)
+  - [Phase B: structured logs and the collector (ADR-045 plane 1)](#phase-b-structured-logs-and-the-collector-adr-045-plane-1)
+  - [Phase C: keep it cheap](#phase-c-keep-it-cheap)
+- [8. Expected outcome](#8-expected-outcome)
+
+</details>
+
+<!-- docs-index:end -->
+
 Implements the cost part of [ADR-045](../../ADRs/ADR-045-observability-and-regulatory-audit-trail.md).
 Tracked in [#418](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/418).
 

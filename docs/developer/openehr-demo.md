@@ -1,5 +1,28 @@
 # The openEHR demo: a hospital's openEHR records in the EHDS hub
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-28 · [All documents](../README.md) · Previous: [Moving the SPE to Contrast](../spe-contrast-migration.md) · Next: [Post-quantum cryptography](post-quantum-cryptography.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Connect your own openEHR system](#connect-your-own-openehr-system)
+- [What runs](#what-runs)
+- [Run it](#run-it)
+- [1. The record in the hospital](#1-the-record-in-the-hospital)
+- [2. The patient sees where a diagnosis came from](#2-the-patient-sees-where-a-diagnosis-came-from)
+- [3. The researcher finds the dataset](#3-the-researcher-finds-the-dataset)
+- [4. The data holder sees what the validator says](#4-the-data-holder-sees-what-the-validator-says)
+- [What we measured](#what-we-measured)
+- [Limits](#limits)
+- [Stop it](#stop-it)
+- [Read more](#read-more)
+
+</details>
+
+<!-- docs-index:end -->
+
 Many hospitals keep their records in an [openEHR](https://specifications.openehr.org/)
 clinical data repository (CDR), not in FHIR. This demo shows what the hub does with
 such a hospital: it reads the repository through its own API, turns the records

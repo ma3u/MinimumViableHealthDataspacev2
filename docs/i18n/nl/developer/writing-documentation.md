@@ -1,6 +1,6 @@
 ---
 source: docs/developer/writing-documentation.md
-sourceHash: 960f623a940cade577dfd6967e8d64d917ac447dde0f91cb5a97679485b0b0c5
+sourceHash: a523a42bf6d94908efd52b50bc47c48788704ef7bcbe97667a75a52b9f34fe3a
 language: nl
 summary: "Hoe u een documentatiepagina schrijft: gepubliceerde Markdown of een React-pagina, diagrammen, schermafbeeldingen, gegenereerde feiten en vertalingen."
 ---
@@ -42,6 +42,10 @@ Die van Klarbefund komen uit een simulator via [`apps/ios/Scripts/capture-screen
 ## Feiten en datums
 
 Getallen op de met de hand geschreven pagina’s (routes, services, hooks, versies) komen uit [`ui/src/app/docs/docs-facts.json`](../../ui/src/app/docs/docs-facts.json), dat [`scripts/gen-docs-facts.py`](../../scripts/gen-docs-facts.py) uit de repository schrijft; hetzelfde script houdt de datum van de laatste wijziging van elke pagina bij, en de controle ervan laat een commit falen waarvan de pagina zonder die datum is gewijzigd. Voer `python3 scripts/gen-docs-facts.py` uit na het bewerken van een documentatiepagina.
+
+## Startpagina, datums en inhoud
+
+[`scripts/gen-docs-index.py`](../../scripts/gen-docs-index.py) houdt de [startpagina van `docs/`](../README.md) bij en schrijft in elk document wanneer de tekst voor het laatst is gewijzigd, het vorige en het volgende document en de inhoud. Geef een nieuw document zijn plaats en één regel in `SECTIONS`; zonder die regel faalt de commit. Bewerk de regels tussen de twee `docs-index`-opmerkingen niet. Aanvaarde besluiten en ingediende teksten krijgen deze regels niet.
 
 ## Vertalingen
 

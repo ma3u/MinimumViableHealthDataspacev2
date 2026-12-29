@@ -1,5 +1,30 @@
 # The secure processing environment (SPE) and its confidential containers
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Graph or relational](../graph-vs-relational-rag.md) · Next: [SPE tools and standards](spe-tools-and-standards.md)
+
+<details>
+<summary>Contents</summary>
+
+- [1. The idea in one paragraph](#1-the-idea-in-one-paragraph)
+- [2. The framework: CNCF Confidential Containers (CoCo)](#2-the-framework-cncf-confidential-containers-coco)
+- [3. Terms](#3-terms)
+- [4. Where it runs, and what each place proves](#4-where-it-runs-and-what-each-place-proves)
+- [5. The parts on Azure](#5-the-parts-on-azure)
+- [6. The chain of trust](#6-the-chain-of-trust)
+- [7. Inside a workspace](#7-inside-a-workspace)
+- [8. What a federated query goes through](#8-what-a-federated-query-goes-through)
+- [9. Running it on a laptop](#9-running-it-on-a-laptop)
+- [10. Deploying it on Azure](#10-deploying-it-on-azure)
+- [11. Zero trust instead of a copy per permit](#11-zero-trust-instead-of-a-copy-per-permit)
+- [12. What is not done yet](#12-what-is-not-done-yet)
+- [13. The decisions, in order](#13-the-decisions-in-order)
+
+</details>
+
+<!-- docs-index:end -->
+
 A data user never receives the patients' rows. They ask a question, the
 question runs inside a **secure processing environment** (SPE) next to the
 data, and only aggregates that pass the output checks come back (Regulation
@@ -156,7 +181,7 @@ Context):
 | ------------------------------------------------------ | --------- |
 | Another image digest                                   | changes   |
 | Another environment value                              | changes   |
-| The init container's `runAsGroup`                      | changes   |
+| Neo4j's Bolt `client_auth`, `OPTIONAL` to `REQUIRE`    | changes   |
 | The Neo4j bind address `127.0.0.1`, changed or removed | changes   |
 | Other contents of the secret volume                    | the same  |
 | Another exposed port                                   | the same  |
@@ -337,7 +362,7 @@ puts it.
 ## 10. Deploying it on Azure
 
 [`scripts/azure/21-aci-confidential-spe.sh`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/scripts/azure/21-aci-confidential-spe.sh)
-does it in phases, in this order: `--trustee`, `--extracts`, `--policy`,
+does it in phases, in this order: `--trustee`, `--extracts`, `--tls-keys`, `--policy`,
 `--workspaces`, `--wire-proxy`, `--check`. The runbook has the
 prerequisites (a [PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure) role activated before `az login`, the one-hour session)
 and what each phase prints; read it before the first run. Two phases protect

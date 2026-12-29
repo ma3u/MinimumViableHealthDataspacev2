@@ -9,6 +9,28 @@ status: draft
 
 # Runbook: moving Azure from EDC 0.18 to EDC 1.0 (#881)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [SPE attestation on Azure](spe-attestation-azure.md) · Next: [Data plane on Azure](dataplane-on-azure.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What happens to the data](#what-happens-to-the-data)
+- [Green locally before Azure](#green-locally-before-azure)
+- [Azure, in order](#azure-in-order)
+- [The control plane restarts when NATS loses its task streams (ADR-084)](#the-control-plane-restarts-when-nats-loses-its-task-streams-adr-084)
+- [Moving to the next release candidate (RC5 to RC6, RC6 to RC7, RC7 to RC8, #930)](#moving-to-the-next-release-candidate-rc5-to-rc6-rc6-to-rc7-rc7-to-rc8-930)
+- [Moving to 1.0.0 (RC9 to the final release, #930)](#moving-to-100-rc9-to-the-final-release-930)
+  - [What the RC moves taught us (RC6 2026-11-12, RC7 2026-11-17, RC8 2026-11-19)](#what-the-rc-moves-taught-us-rc6-2026-11-12-rc7-2026-11-17-rc8-2026-11-19)
+- [Rollback](#rollback)
+- [After a stable cutover](#after-a-stable-cutover)
+- [Known limits on 1.0, as on the local stack](#known-limits-on-10-as-on-the-local-stack)
+
+</details>
+
+<!-- docs-index:end -->
+
 It follows the 0.18 move ([edc-v018-on-azure](edc-v018-on-azure.md)): fresh databases beside the old ones, each app's definition saved first, rollback per app. [ADR-078](../../ADRs/ADR-078-edc-1-on-container-apps-without-cfm.md) decides the shape:
 
 - Container Apps stay.
@@ -209,12 +231,12 @@ The way back to 0.18 is closed since 2026-11-09 (#927): the CFM apps and the 0.1
 
 - Done 2026-11-09 (#927): retire the CFM apps (tenant manager, provision manager, the four agents, the shim) and the 0.18 data planes `mvhd-dp-fhir` and `mvhd-dp-omop` (ADR-078).
 - Done: remove the CFM views from `/api/admin/components` and `/topology`.
-- Drop the `_v018` databases once the final 1.0 runs: the guarded workflow `edc-retire-v018-azure.yml` (#927 step 6, PR #1048).
+- Done 2026-11-11: the `_v018` databases were dropped by the guarded workflow `edc-retire-v018-azure.yml` (#927 step 6, PR #1048).
 
 CFM itself stays, as eclipse-cfm releases ([ADR-085](../../ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)); until its step 3 the hub's own provisioning is the default.
 
 ## Known limits on 1.0, as on the local stack
 
-- siglet cannot renew an access token after its hour (#881 finding 23, #888). A pull after that needs a new transfer.
+- siglet renews an access token after its hour once each participant has a signing key mapping ([gotchas](../../gotchas.md), 2026-11-19; shown on Azure 2026-11-25, #888). On compose the mappings are in memory: run `./jad/seed-all.sh --only 5` after a siglet restart.
 - The EHDS policy constraints are declared, not enforced (finding 21), as on 0.18.
 - Upstream: the hidden key-alias error (finding 18), and whether 1.0 can log why an issuer is refused (TRUST-6.4).

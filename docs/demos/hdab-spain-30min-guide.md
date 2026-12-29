@@ -1,5 +1,36 @@
 # Demo Guide: Spanish HDAB Regulator
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-26 · [All documents](../README.md) · Previous: [NeDRex, 19 January 2027](nedrex-repo4eu-2027-01-19.md) · Next: [Secondary use, step by step](hdab-spain-secondary-use-journey.md)
+
+<details>
+<summary>Contents</summary>
+
+- [What an EHDS HDAB does](#what-an-ehds-hdab-does)
+  - [1. Permits & access decisions](#1-permits--access-decisions)
+  - [2. Secure processing & pseudonymisation](#2-secure-processing--pseudonymisation)
+  - [3. Catalogue, transparency, quality](#3-catalogue-transparency-quality)
+  - [4. Coordination & enforcement](#4-coordination--enforcement)
+  - [What this demo / integration hub covers](#what-this-demo--integration-hub-covers)
+  - [What this demo does not yet cover (post-demo backlog)](#what-this-demo-does-not-yet-cover-post-demo-backlog)
+- [Pre-flight checklist](#pre-flight-checklist)
+- [Walkthrough](#walkthrough)
+  - [Intro & dataspace topology](#intro--dataspace-topology)
+  - [HDAB persona graph & sign-in](#hdab-persona-graph--sign-in)
+  - [Data permit & approval workflow (Art. 46 to 49)](#data-permit--approval-workflow-art-46-to-49)
+  - [Audit & provenance (Art. 37, 38, 53)](#audit--provenance-art-37-38-53)
+  - [Trust Center & pseudonym resolution (Art. 50/51)](#trust-center--pseudonym-resolution-art-5051)
+  - [Catalogue, EEHRxF & data quality (Art. 55 to 56)](#catalogue-eehrxf--data-quality-art-55-to-56)
+  - [Protocol compliance (DSP / DCP / EHDS)](#protocol-compliance-dsp--dcp--ehds)
+- [Q&A talking points](#qa-talking-points)
+- [Backup links (if a tab fails to load)](#backup-links-if-a-tab-fails-to-load)
+- [After the demo](#after-the-demo)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Audience:** Spanish Health Data Access Body regulator. The visiting
 regulator is the peer to the seeded `MedReg DE` and `Institut de Recherche
 Santé` (FR) HDABs in this reference implementation.

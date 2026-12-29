@@ -1,5 +1,35 @@
 # Roadmap — Phases 1–10
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-18 · [All documents](../README.md) · Previous: [EUDI hackathon plan](eudi-wallet-hackathon-2026.md) · Next: [Roadmap, phases 11 to 20](roadmap-phases-11-20.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Phase 1: Infrastructure Migration (JAD-Based) ✅](#phase-1-infrastructure-migration-jad-based-)
+- [Phase 2: Identity and Trust (DCP v1.0) ✅](#phase-2-identity-and-trust-dcp-v10-)
+- [Phase 3: Health Knowledge Graph Layer ✅](#phase-3-health-knowledge-graph-layer-)
+- [Phase 3b: Real FHIR Data Pipeline ✅](#phase-3b-real-fhir-data-pipeline-)
+- [Phase 3c: HealthDCAT-AP Metadata Registration ✅](#phase-3c-healthdcat-ap-metadata-registration-)
+- [Phase 3d: README and UI Completeness Hardening ✅](#phase-3d-readme-and-ui-completeness-hardening-)
+- [Phase 3e: DSP Marketplace Registration + Compliance Chain ✅](#phase-3e-dsp-marketplace-registration--compliance-chain-)
+- [Phase 3f: OMOP Research Analytics View ✅](#phase-3f-omop-research-analytics-view-)
+- [Phase 3g: Procedure Pipeline + UI Polish ✅](#phase-3g-procedure-pipeline--ui-polish-)
+- [Phase 3h: EEHRxF FHIR Profile Alignment ✅](#phase-3h-eehrxf-fhir-profile-alignment-)
+- [Phase 4: Dataspace Integration (EDC-V ↔ Neo4j) ✅](#phase-4-dataspace-integration-edc-v--neo4j-)
+- [Phase 5: Federated Queries and GraphRAG ✅](#phase-5-federated-queries-and-graphrag-)
+- [Phase 6a: Graph Explorer UI ✅](#phase-6a-graph-explorer-ui-)
+- [Phase 6b: Unified Participant Portal (Next.js) ✅](#phase-6b-unified-participant-portal-nextjs-)
+- [Phase 7: TCK DCP & DSP Compliance Verification ✅](#phase-7-tck-dcp--dsp-compliance-verification-)
+- [Phase 8: Test Coverage Expansion + CI/CD ✅](#phase-8-test-coverage-expansion--cicd-)
+- [Phase 9: Documentation & Navigation Restructuring ✅](#phase-9-documentation--navigation-restructuring-)
+- [Phase 10: Tasks Dashboard & DPS Integration ✅](#phase-10-tasks-dashboard--dps-integration-)
+
+</details>
+
+<!-- docs-index:end -->
+
 > Archived detail from the [Planning index](../planning-health-dataspace-v2.md).
 > Infrastructure, identity, knowledge graph, dataspace integration, federated
 > queries, UI portal, compliance, testing and early operational phases.

@@ -1,5 +1,28 @@
 # Architecture Diagrams
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [An operating company](ehds-operating-company.md) · Next: [Federated catalogue](architecture/federation.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [5-Layer Knowledge Graph](#5-layer-knowledge-graph)
+- [Data Flow Pipeline](#data-flow-pipeline)
+- [Deployment Topology — Full JAD Stack on EDC 1.0 (15 Services)](#deployment-topology--full-jad-stack-on-edc-10-15-services)
+  - [Infrastructure Layer](#infrastructure-layer)
+  - [EDC 1.0 Layer](#edc-10-layer)
+  - [Identity (DCP) Layer](#identity-dcp-layer)
+  - [CFM Layer](#cfm-layer)
+  - [Application Layer](#application-layer)
+  - [Static Export](#static-export)
+- [DSP Contract Negotiation](#dsp-contract-negotiation)
+- [Identity & Trust Framework (DCP)](#identity--trust-framework-dcp)
+
+</details>
+
+<!-- docs-index:end -->
+
 Interactive diagrams of the Health Dataspace v2 architecture.
 
 > **Rendered version:** [/docs/architecture](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/architecture)
@@ -57,7 +80,7 @@ Each stage preserves full provenance through graph relationships (MAPPED_TO, COD
 | Provision Manager | :18182 | CFM resource provisioning                                                    | PG, KC, CP |
 | 6 CFM Agents      | —      | Background provisioning (jwtlet, EDCV, IH, registration, onboarding, siglet) | Various    |
 
-CFM 0.0.7 starts only with the `cfm` profile (ADR-085).
+CFM starts only with the `cfm` profile, from our two forks (ADR-102).
 
 ### Application Layer
 
@@ -76,7 +99,7 @@ CFM 0.0.7 starts only with the `cfm` profile (ADR-085).
 ## DSP Contract Negotiation
 
 1. Data User queries HealthDCAT-AP catalog
-2. Data User submits data permit application (EHDS Art. 45-49)
+2. Data User submits data permit application (EHDS Art. 67-68)
 3. HDAB Authority approves and issues the data permit (an `HDABApproval` node; no transfer starts without it)
 4. Data User sends Contract Negotiation Request (DSP Protocol)
 5. Data Holder's connector evaluates the policy against the Data User's credentials (DCP)

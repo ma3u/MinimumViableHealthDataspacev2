@@ -9,6 +9,12 @@ verified: { by: UNKNOWN, at: UNKNOWN }
 status: draft
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-17 · [All documents](../../README.md) · Previous: [Opt-out](secondary-use-opt-out.md) · Next: [API routes](../apis/nextjs-api-routes.md)
+
+<!-- docs-index:end -->
+
 A bonus programme is primary, person-directed sharing (EHDS Art. 2(2)(d) and
 7(3); GDPR Art. 9(2)(a)). Decision:
 [ADR-080](../../ADRs/ADR-080-a-bonus-programme-receives-a-yes-or-no-never-the-data.md).

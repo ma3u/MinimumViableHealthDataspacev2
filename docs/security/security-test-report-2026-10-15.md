@@ -1,5 +1,21 @@
 # Security test report, 2026-10-15
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Threat model of Klarbefund](threat-model-klarbefund.md) · Next: [BSI C5](bsi-c5-gap-analysis.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Method](#method)
+- [Results](#results)
+- [Findings](#findings)
+- [What an independent test would add](#what-an-independent-test-would-add)
+
+</details>
+
+<!-- docs-index:end -->
+
 A self-conducted security test of the Klarbefund app and the demo hub, by
 the project, with the tools the repository can run: static analysis,
 dependency and container scanning, secret scanning, configuration tests

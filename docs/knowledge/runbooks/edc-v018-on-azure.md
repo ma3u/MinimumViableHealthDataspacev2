@@ -1,5 +1,30 @@
 # Runbook: moving Azure to the EDC 0.18 build (ADR-055)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-10 · [All documents](../../README.md) · Previous: [Production readiness, March 2026](../../loadtest/2026-03-production-readiness.md) · Next: [Postgres recovery](aca-postgres-ephemeral-recovery.md)
+
+<details>
+<summary>Contents</summary>
+
+- [What differs, measured 2026-10-04](#what-differs-measured-2026-10-04)
+- [Phases](#phases)
+  - [0. Images (done 2026-10-04)](#0-images-done-2026-10-04)
+  - [1. Fresh databases](#1-fresh-databases)
+  - [2. Save every app's definition](#2-save-every-apps-definition)
+  - [3. Apps, one at a time](#3-apps-one-at-a-time)
+  - [4. The issuer's identity](#4-the-issuers-identity)
+  - [5. Agents, shim and UI](#5-agents-shim-and-ui)
+  - [6. Checks](#6-checks)
+- [Rollback](#rollback)
+- [A fresh install](#a-fresh-install)
+- [7. DSP: catalog, negotiation, transfer (#542)](#7-dsp-catalog-negotiation-transfer-542)
+- [8. Assets and data planes, for a transfer (#542)](#8-assets-and-data-planes-for-a-transfer-542)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **Historical.** EDC 0.18 left Azure on 2026-11-06
 > ([ADR-078](../../ADRs/ADR-078-edc-1-on-container-apps-without-cfm.md)), its
 > apps were deleted on 2026-11-09, and `edc-retire-v018-azure.yml` drops its

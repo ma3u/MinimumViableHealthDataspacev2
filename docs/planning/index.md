@@ -1,5 +1,20 @@
 # Planning index
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Roadmap and issue table](../planning-health-dataspace-v2.md) · Next: [Issue triage](current/issue-triage-2026-11-24.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [current/](#current)
+- [future/](#future)
+- [done/](#done)
+
+</details>
+
+<!-- docs-index:end -->
+
 Work items flow `future/ → current/ → done/` — files keep their dated record and
 are never deleted. Roadmap detail stays in `roadmap-phases-*.md`; the issue/ADR
 tables live in [`../planning-health-dataspace-v2.md`](../planning-health-dataspace-v2.md).
@@ -8,14 +23,14 @@ Groom with `/plan`. Token budget per ADR-026: keep this index small.
 ## current/
 
 - [issue-triage-2026-11-24](current/issue-triage-2026-11-24.md): all open issues by priority (P1 in work order) and epic; the taxonomy (epic, lane, priority, type); 7 closed
-- [issue-973-cfm-0-0-7-spike](current/issue-973-cfm-0-0-7-spike.md): ADR-085 step 1: a participant registered at `/onboarding` is provisioned through CFM 0.0.7 end to end (token proxy, two activities of our own) and fetches a catalogue over DSP; dispose fails upstream
+- [issue-973-cfm-0-0-7-spike](current/issue-973-cfm-0-0-7-spike.md): ADR-085 step 1: a participant registered at `/onboarding` is provisioned through CFM 0.0.7 end to end (token proxy, two activities of our own) and fetches a catalogue over DSP; dispose works since our fork; **closed 2026-12-26**
 - [Roadmap to 2035: EHDS, wallets and Simpl](../planning-health-dataspace-v2.md#roadmap-to-2035-ehds-wallets-and-simpl): the dates, P1 to P3, plan #725 over issues #708 to #724, from the [gap analysis](../simpl-ehds-gap-analysis.md)
 - [issue-182-german-national-wallet-integration](current/issue-182-german-national-wallet-integration.md) — German EUDI Wallet (RP contract, self-hosted verifier, wallet-provider backend) **+ the #72 citizen consent demo** it enables (W7–W9)
 - [persona-journeys/registration-identification-exchange](../persona-journeys/registration-identification-exchange.md) — the seven-actor map: registration · identification · data exchange, primary and secondary use
 - [sbom-and-component-updates](current/sbom-and-component-updates.md) — SBOM, automated CVE scanning, evidence-based update queue
 - [issue-20-leitlinien-ingestion](current/issue-20-leitlinien-ingestion.md) — AWMF Leitlinien Layer-6 ingestion (Docling)
-- [Issue #5 — completing the pentest checklist](current/issue-5-pentest-completion.md) — the five items that need a harness, not a probe
-- [issue-571-after-the-load-tests](current/issue-571-after-the-load-tests.md): the UI's size (ADR-061), the live runs left (`stress`, `spike`, `soak`, `signin`) and the decision on the trust centre register
+- [Issue #5 — completing the pentest checklist](current/issue-5-pentest-completion.md) — the five items that need a harness, not a probe; **closed 2026-10-28**
+- [issue-571-after-the-load-tests](current/issue-571-after-the-load-tests.md): the UI's size (ADR-061), the live runs left (`soak`, `signin`) and the decision on the trust centre register
 - [issue-1386-openehr-source](current/issue-1386-openehr-source.md): openEHR as an EHDS source (ADR-116); A0 to A6, A8 and A10 done apart from the points the file lists, the records reach the hub as a seed (ADR-127); A7 (DSP offer, optional) built, ADR-128 accepted
 - [eehrxf-epics-2026-11](current/eehrxf-epics-2026-11.md): seven EHRxF epics from the xShare procurement guidance; E1 (#1144) in progress, E7 is #1145, the rest wait on discussion [#1143](https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/1143)
 

@@ -9,6 +9,12 @@ verified: { by: UNKNOWN, at: UNKNOWN }
 status: draft
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-28 · [All documents](../../README.md) · Previous: [OMOP CDM](omop-cdm-nodes.md) · Next: [Participant directory](participant-directory.md)
+
+<!-- docs-index:end -->
+
 An optional source (#1386): EHRbase as the CDR of AlphaKlinik Berlin, read
 only through the openEHR REST API and AQL. Decisions:
 [ADR-116](../../ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md)

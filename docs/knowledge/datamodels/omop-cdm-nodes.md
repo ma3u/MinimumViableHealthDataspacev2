@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-23 · [All documents](../../README.md) · Previous: [FHIR R4](fhir-r4-nodes.md) · Next: [openEHR](openehr-source.md)
+
+<!-- docs-index:end -->
+
 ```
 (:OMOPPerson {personId, genderConceptId, yearOfBirth})
   -[:HAS_CONDITION_OCCURRENCE]-> (:OMOPConditionOccurrence {conditionConceptId, conditionStartDate})

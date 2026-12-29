@@ -7,6 +7,21 @@ issue: https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/571
 knowledge: ../../knowledge/runbooks/load-and-stress-test.md
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Onboarding through CFM](issue-973-cfm-0-0-7-spike.md) · Next: [German EUDI wallet](issue-182-german-national-wallet-integration.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Done on 2026-10-12](#done-on-2026-10-12)
+- [Open, on the live hub (office hours, az signed in, PIM for the job)](#open-on-the-live-hub-office-hours-az-signed-in-pim-for-the-job)
+- [Decision for Matthias](#decision-for-matthias)
+
+</details>
+
+<!-- docs-index:end -->
+
 The load and stress tests of 2026-10-05 and 2026-10-06 (#519) moved the
 platform's ceiling twice: `/api/graph` and the access log out of the graph
 views (#576, #580), then Neo4j to 2 vCPU and 4 GiB (ADR-056). `stress`
@@ -42,10 +57,10 @@ core, is what saturates from 200 users on.
 
 1. `scripts/azure/wire-keycloak-events.sh`, `scripts/azure/wire-ui-client-scope.sh`,
    then sign in as each persona once.
-2. `scripts/azure/size-ui.sh`, then `ABORT_ON=failures scripts/azure/run-load-test.sh stress`.
+2. Done 2026-12-21, to repeat since the fixes of 23 to 25 December: `scripts/azure/size-ui.sh`, then `ABORT_ON=failures scripts/azure/run-load-test.sh stress`.
    Put the per-stage p95 from Grafana into ADR-061's table; 200 users inside
    the SLOs is the target.
-3. `spike`, `soak` and `signin` (hypotheses 4 and 6), one per day; the Postgres
+3. `soak` and `signin` (`spike` ran 2026-12-29) (hypotheses 4 and 6), one per day; the Postgres
    burst credits are the "Postgres (Flexible Server B1ms)" panel of the Azure
    row. A General Purpose SKU if `soak` drains them.
 4. Cost per 1,000 requests from Cost Management over the `soak` window,

@@ -1,5 +1,27 @@
 # Threat model: Klarbefund, the iPhone app
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Threat model of the hub](threat-model.md) · Next: [Security test report](security-test-report-2026-10-15.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [System context](#system-context)
+- [Assets](#assets)
+- [STRIDE](#stride)
+  - [Spoofing](#spoofing)
+  - [Tampering](#tampering)
+  - [Repudiation](#repudiation)
+  - [Information disclosure](#information-disclosure)
+  - [Denial of service](#denial-of-service)
+  - [Elevation of privilege](#elevation-of-privilege)
+- [Residual risks and what closes them](#residual-risks-and-what-closes-them)
+
+</details>
+
+<!-- docs-index:end -->
+
 The hub's threat model is [`threat-model.md`](threat-model.md). This one is
 for the app in [`apps/ios`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios), which runs on a person's phone, holds their
 laboratory values and sends nothing anywhere unless they say so. Written

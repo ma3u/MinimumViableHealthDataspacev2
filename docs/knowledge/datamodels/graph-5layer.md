@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [catalog-enricher](../services/catalog-enricher.md) · Next: [Contract chain](dsp-contract-chain.md)
+
+<!-- docs-index:end -->
+
 L1 Dataspace Marketplace → L2 HealthDCAT-AP → L3 FHIR R4 → L4 OMOP CDM →
 L5 Biomedical Ontology. Layers connect via `CODED_BY` (L3/L4 → L5) and
 `MAPPED_TO` (L3 → L4). Layer accent colours are fixed in

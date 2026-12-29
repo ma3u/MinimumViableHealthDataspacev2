@@ -1,5 +1,27 @@
 # Audit Log Retention Policy
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](README.md) · Previous: [BSI C5](security/bsi-c5-gap-analysis.md) · Next: [Federation agreement](governance/federation-agreement.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [European Health Data Space (EHDS) Compliance](#european-health-data-space-ehds-compliance)
+- [1. What Must Be Logged](#1-what-must-be-logged)
+- [2. Retention Requirements](#2-retention-requirements)
+- [3. Implementation](#3-implementation)
+  - [3a. Neo4j: TransferEvent and DataTransfer nodes](#3a-neo4j-transferevent-and-datatransfer-nodes)
+  - [3b. Traefik: HTTP access logs](#3b-traefik-http-access-logs)
+  - [3c. Docker Compose: log driver](#3c-docker-compose-log-driver)
+- [4. Data Subject Rights (GDPR + EHDS)](#4-data-subject-rights-gdpr--ehds)
+- [5. Roles and Responsibilities](#5-roles-and-responsibilities)
+- [6. Verification](#6-verification)
+
+</details>
+
+<!-- docs-index:end -->
+
 ## European Health Data Space (EHDS) Compliance
 
 > Applies to: all deployments of the EHDS Integration Hub

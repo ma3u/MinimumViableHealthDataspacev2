@@ -1,5 +1,23 @@
 # Roadmap — Phases 21–24
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-05-17 · [All documents](../README.md) · Previous: [Roadmap, phases 11 to 20](roadmap-phases-11-20.md) · Next: [Cross-cutting concerns](cross-cutting-and-architecture.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Phase 21: Graph UX, Risk Scoring & Persona Polish ✅](#phase-21-graph-ux-risk-scoring--persona-polish-)
+- [Phase 22: Static Demo Personas for GitHub Pages ✅](#phase-22-static-demo-personas-for-github-pages-)
+- [Phase 23: Stitch Vitalis Blue — Full Design Alignment & New Features](#phase-23-stitch-vitalis-blue--full-design-alignment--new-features)
+- [Phase 21: Hospital-Grade Design System — Light/Dark Mode](#phase-21-hospital-grade-design-system--lightdark-mode)
+- [Phase 24: ODRL Policy Enforcement, Federated Search & GraphRAG](#phase-24-odrl-policy-enforcement-federated-search--graphrag)
+- [Phase 24 Test Plan — 120 Test Cases](#phase-24-test-plan--120-test-cases)
+
+</details>
+
+<!-- docs-index:end -->
+
 > Archived detail from the [Planning index](../planning-health-dataspace-v2.md).
 > Graph UX & risk scoring, static demo personas, design-system alignment,
 > ODRL policy enforcement & GraphRAG, plus the Phase 24 test plan.

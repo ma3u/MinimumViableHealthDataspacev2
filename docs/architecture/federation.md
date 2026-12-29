@@ -1,5 +1,24 @@
 # Federated Catalog Discovery — Architecture
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-25 · [All documents](../README.md) · Previous: [Architecture diagrams](../architecture-diagrams.md) · Next: [Graph schema](../health-dataspace-graph-schema.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Component flow](#component-flow)
+- [Freshness SLA](#freshness-sla)
+- [Privacy rules on the federated query path](#privacy-rules-on-the-federated-query-path)
+  - [Who belongs to the federation](#who-belongs-to-the-federation)
+  - [The same rules on every question](#the-same-rules-on-every-question)
+  - [Where the two SPEs run](#where-the-two-spes-run)
+- [Operational surfaces](#operational-surfaces)
+
+</details>
+
+<!-- docs-index:end -->
+
 **Tracks:** [ADR-020](../ADRs/ADR-020-cross-participant-dataset-discovery.md) ·
 [Issue #8](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/8) ·
 Phase 26 in [planning-health-dataspace-v2.md](../planning-health-dataspace-v2.md)

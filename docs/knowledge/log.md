@@ -1,5 +1,11 @@
 # Knowledge bundle change log
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-28 · [All documents](../README.md) · Previous: [Decisions](decisions/index.md) · Next: [How we build this, in plain language](../SDLC-explained.md)
+
+<!-- docs-index:end -->
+
 - 2026-07-15 — Initial OKF v0.1 bundle generated from CLAUDE.md,
   .claude/rules/\*, docs/architecture/federation.md, docs/gotchas.md,
   scripts/azure/env.sh, docker-compose files, and the 2026-07-15

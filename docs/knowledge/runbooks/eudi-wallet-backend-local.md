@@ -7,6 +7,28 @@ tags: [runbook, eudi-wallet, issue-182, backend, kotlin, spring-boot]
 timestamp: 2026-09-10T00:00:00Z
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-12 · [All documents](../../README.md) · Previous: [EUDI verifier](eudi-verifier-self-hosted.md) · Next: [German wallet for iPhone](eudi-wallet-ios-local.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Quickstart](#quickstart)
+- [The mirror does not ship a buildable project](#the-mirror-does-not-ship-a-buildable-project)
+- [Five things that stop it starting, in the order you hit them](#five-things-that-stop-it-starting-in-the-order-you-hit-them)
+- [The `build-docs` profile: booting with no HSM at all](#the-build-docs-profile-booting-with-no-hsm-at-all)
+- [The software HSM (SoftHSM2) — what makes it sign](#the-software-hsm-softhsm2--what-makes-it-sign)
+  - [The contract the provisioning has to satisfy](#the-contract-the-provisioning-has-to-satisfy)
+  - [Three traps worth knowing](#three-traps-worth-knowing)
+  - [What it is not](#what-it-is-not)
+- [What is actually served](#what-is-actually-served)
+- [Gotchas](#gotchas)
+
+</details>
+
+<!-- docs-index:end -->
+
 **What this gets you:** the German national wallet's WPB, RWSCA, MDVM, PNS and
 status-list services running in one process against a local Postgres, serving
 23 REST endpoints and an OpenAPI document. Wallet-**provider** side only — this

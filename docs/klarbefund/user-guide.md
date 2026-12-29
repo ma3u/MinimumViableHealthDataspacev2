@@ -1,5 +1,42 @@
 # Klarbefund user guide
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Overview](README.md) · Next: [Developer guide](developer-guide.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Getting started](#getting-started)
+- [Your reports](#your-reports)
+- [Getting a report in](#getting-a-report-in)
+- [Checking a report, value by value](#checking-a-report-value-by-value)
+- [The original pages](#the-original-pages)
+- [Trends](#trends)
+- [Reference values](#reference-values)
+- [Profile and earlier measurements](#profile-and-earlier-measurements)
+- [Asking what a value is](#asking-what-a-value-is)
+- [Consents](#consents)
+- [Connect to EHDS](#connect-to-ehds)
+  - [Your EUDI wallet, if you want one](#your-eudi-wallet-if-you-want-one)
+- [Exports and your data rights](#exports-and-your-data-rights)
+- [Your health graph on this iPhone](#your-health-graph-on-this-iphone)
+- [A copy on your own Mac (Relate)](#a-copy-on-your-own-mac-relate)
+  - [On the Mac, once](#on-the-mac-once)
+  - [Pair the phone with the Mac](#pair-the-phone-with-the-mac)
+  - [Send over Wi-Fi](#send-over-wi-fi)
+  - [Send over a USB cable](#send-over-a-usb-cable)
+  - [Ask Claude about your graph (optional)](#ask-claude-about-your-graph-optional)
+  - [Stop and forget](#stop-and-forget)
+- [Privacy and safety](#privacy-and-safety)
+- [Not a medical device](#not-a-medical-device)
+- [When something is read wrong](#when-something-is-read-wrong)
+- [How these screenshots are made](#how-these-screenshots-are-made)
+
+</details>
+
+<!-- docs-index:end -->
+
 Klarbefund turns a paper lab report into values you can read, check against
 the paper, and follow over time. Everything runs on the phone: the scan, the
 reading, the coding, the store and the exports. Nothing needs an account, and

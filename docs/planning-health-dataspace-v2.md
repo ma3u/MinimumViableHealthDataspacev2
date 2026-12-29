@@ -1,19 +1,47 @@
 # Planning: Health Dataspace v2
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Deutsche Leitlinien](klarbefund/leitlinien-zusammenfassung.md) · Next: [Planning index](planning/index.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Roadmap to 2035: EHDS, wallets and Simpl](#roadmap-to-2035-ehds-wallets-and-simpl)
+  - [Dates that set the work](#dates-that-set-the-work)
+  - [P1: now to 26 March 2027](#p1-now-to-26-march-2027)
+  - [Simpl interoperability, in order (#934)](#simpl-interoperability-in-order-934)
+  - [P2: by 26 March 2029](#p2-by-26-march-2029)
+  - [P3: comment, don't build](#p3-comment-dont-build)
+  - [Done for this roadmap (October 2026)](#done-for-this-roadmap-october-2026)
+  - [Not on this roadmap](#not-on-this-roadmap)
+- [Done](#done)
+  - [Releases](#releases)
+  - [Merged for v2.1.0, up to 2026-10-04](#merged-for-v210-up-to-2026-10-04)
+  - [Roadmap phases](#roadmap-phases)
+- [Planned for v2.1.0 (state of 2026-10-04)](#planned-for-v210-state-of-2026-10-04)
+- [Future releases](#future-releases)
+- [Planning documents](#planning-documents)
+- [Architecture Decisions](#architecture-decisions)
+
+</details>
+
+<!-- docs-index:end -->
+
 Open issues triaged on **2026-11-24**: every one has an epic, a lane, a
 priority and a type, and the full list in work order is in
 [`planning/current/issue-triage-2026-11-24.md`](planning/current/issue-triage-2026-11-24.md).
 Status checked against GitHub on **2026-10-28** (the release tables were
 written on 2026-10-04; on 2026-10-28 only whether each issue is open or closed
 was rechecked). The latest release is
-[v2.0.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v2.0.0)
-(2026-09-29); everything merged since then goes out with the next one. Work
+[v2.2.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v2.2.0)
+(2026-11-13); everything merged since then goes out with the next one. Work
 items flow `future/ → current/ → done/` in [`planning/index.md`](planning/index.md);
 live tracking is in [GitHub Issues](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues).
 
 - [Roadmap to 2035](#roadmap-to-2035-ehds-wallets-and-simpl): the EHDS dates, the EUDI and Business Wallets, Simpl-Open, and the work each one sets.
-- [Done](#done): the releases, what is on `main` since v2.0.0, and the roadmap phases.
-- [Next release](#next-release-v210): v2.1.0, the open work already under way.
+- [Done](#done): the releases, what v2.1.0 brought up to 2026-10-04, and the roadmap phases.
+- [Planned for v2.1.0](#planned-for-v210-state-of-2026-10-04): the plan of 2026-10-04; v2.1.0 came out on 2026-11-04.
 - [Future releases](#future-releases): planned, waiting on someone else, or not started.
 
 ---
@@ -143,16 +171,18 @@ EHDS items stay in
 
 ### Releases
 
-| Release                                                                                        | Date       | Headline                                                                                       |
-| ---------------------------------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| [v2.0.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v2.0.0)           | 2026-09-29 | Klarbefund iOS app, EHDS compliance, a view per persona, new graph visualisation (382 commits) |
-| [v1.5.0, v1.5.1](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.5.1)   | 2026-04-18 | Automated releases; GraphRAG deploy on Azure (Phase 25)                                        |
-| [v1.3.0 to v1.4.3](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.4.2) | 2026-04-17 | Patient timeline by month, Keycloak post-logout fix, Neo4j temporal fix                        |
-| [v1.2.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.2.0)           | 2026-04-12 | Azure Container Apps deployment and the ADR documents                                          |
-| [v1.1.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.1.0)           | 2026-04-11 | Hospital-grade design system, WCAG 2.2 AA, SIMPL-Open gap analysis                             |
-| [v1.0.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.0.0)           | 2026-03-30 | EHDS Health Dataspace reference implementation                                                 |
+| Release                                                                                        | Date       | Headline                                                                                                  |
+| ---------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------- |
+| [v2.2.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v2.2.0)           | 2026-11-13 | The hub on EDC 1.0, Simpl interoperability in a second data space, TEHDAS2 for the EHDS implementing acts |
+| [v2.1.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v2.1.0)           | 2026-11-04 | First monthly minor release (ADR-075)                                                                     |
+| [v2.0.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v2.0.0)           | 2026-09-29 | Klarbefund iOS app, EHDS compliance, a view per persona, new graph visualisation (382 commits)            |
+| [v1.5.0, v1.5.1](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.5.1)   | 2026-04-18 | Automated releases; GraphRAG deploy on Azure (Phase 25)                                                   |
+| [v1.3.0 to v1.4.3](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.4.2) | 2026-04-17 | Patient timeline by month, Keycloak post-logout fix, Neo4j temporal fix                                   |
+| [v1.2.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.2.0)           | 2026-04-12 | Azure Container Apps deployment and the ADR documents                                                     |
+| [v1.1.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.1.0)           | 2026-04-11 | Hospital-grade design system, WCAG 2.2 AA, SIMPL-Open gap analysis                                        |
+| [v1.0.0](https://github.com/ma3u/MinimumViableHealthDataspacev2/releases/tag/v1.0.0)           | 2026-03-30 | EHDS Health Dataspace reference implementation                                                            |
 
-### On `main` since v2.0.0 (not yet tagged)
+### Merged for v2.1.0, up to 2026-10-04
 
 107 merged pull requests between 2026-09-29 and 2026-10-04 (91 without Dependabot). Issues closed
 in that time:
@@ -194,7 +224,7 @@ Detail for every phase is in the archives below; this table is the status only.
 
 ---
 
-## Next release (v2.1.0)
+## Planned for v2.1.0 (state of 2026-10-04)
 
 Theme: Azure runs the same stack as compose and CI, onboarding works end to
 end, the audit trail is complete, and Klarbefund signs in by itself. Ordered

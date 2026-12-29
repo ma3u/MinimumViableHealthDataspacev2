@@ -1,5 +1,23 @@
 # Load test baseline, Azure, 2026-10-05 (#519)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-10-06 · [All documents](../README.md) · Previous: [Production readiness, October 2026](2026-10-production-readiness.md) · Next: [Baseline on a laptop](2026-10-05-local.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Runs](#runs)
+- [The platform during the 50-user run (11:40 to 11:56 UTC)](#the-platform-during-the-50-user-run-1140-to-1156-utc)
+- [Per endpoint, 50 users (p95 over the run)](#per-endpoint-50-users-p95-over-the-run)
+- [Findings](#findings)
+- [Not yet run live](#not-yet-run-live)
+- [Reproduce](#reproduce)
+
+</details>
+
+<!-- docs-index:end -->
+
 Four k6 runs against https://ehds.mabu.red from a laptop in Berlin, inside
 office hours, with the suite of `load-tests/` (persona mix, forged sessions, ten
 users per persona). Metrics streamed to the local Grafana ("Load and stress

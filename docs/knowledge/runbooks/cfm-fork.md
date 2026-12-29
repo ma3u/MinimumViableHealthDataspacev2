@@ -9,6 +9,25 @@ status: draft
 
 # Runbook: keeping the CFM fork in step with eclipse-cfm (#973)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Fewer hops per negotiation](fewer-hops-rollout.md) · Next: [Federated discovery](federated-discovery.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [What is where](#what-is-where)
+- [From v0.1.0: two repositories (#1285)](#from-v010-two-repositories-1285)
+- [Rules](#rules)
+- [Every week: the upstream watch](#every-week-the-upstream-watch)
+- [On a new upstream release](#on-a-new-upstream-release)
+- [When upstream fixes everything](#when-upstream-fixes-everything)
+- [Azure](#azure)
+
+</details>
+
+<!-- docs-index:end -->
+
 The hub's `cfm` compose profile runs [eclipse-cfm/cfm](https://github.com/eclipse-cfm/cfm)
 with seven fixes that make it work on EDC 1.0 runtimes outside Kubernetes
 ([ADR-085](../../ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md); the
@@ -47,7 +66,7 @@ eclipse-cfm v0.1.0 (2026-11-24) split CFM in two
 | Repository                                                                | What is in it                      | Images                                                                            | Our patches                                                                             |
 | ------------------------------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | [eclipse-cfm/cfm](https://github.com/eclipse-cfm/cfm)                     | the engine: `common/`, `pmanager`  | pmanager                                                                          | the token provider half of `fix/token-exchange-without-jwtlet` (`common/tokenexchange`) |
-| [eclipse-cfm/cfm-dataspace](https://github.com/eclipse-cfm/cfm-dataspace) | `tmanager`, `agent/`, `dataspace/` | tmanager and the six agents (plus keymanagementagent, which the hub does not run) | all six, the launcher half of the token exchange included                               |
+| [eclipse-cfm/cfm-dataspace](https://github.com/eclipse-cfm/cfm-dataspace) | `tmanager`, `agent/`, `dataspace/` | tmanager and the six agents (plus keymanagementagent, which the hub does not run) | all seven, the launcher half of the token exchange included                             |
 
 cfm-dataspace imports `github.com/eclipse-cfm/cfm` as a Go module. Its fork
 points that at ours with one commit on `mvhd/integration`:
@@ -87,7 +106,7 @@ What the port needed, for the next one:
 - `Test_VerifyE2E_LeastPrivilegeNatsUsers` (cfm-dataspace e2e) can fail on
   timing under a parallel run; it passes alone and in the full run.
 
-Compose runs `v0.1.0-mvhd.1` since 2026-11-28 (#1285, [ADR-102](../../ADRs/ADR-102-cfm-runs-from-two-forks.md)):
+Compose moved to `v0.1.0-mvhd.1` on 2026-11-28, and the Tenant Manager and agents to `v0.1.1-mvhd.1` on 2026-12-20 (#1285, [ADR-102](../../ADRs/ADR-102-cfm-runs-from-two-forks.md)):
 `scripts/build-cfm-fork-images.sh` reads both forks from `.github/upstream.json`
 and builds pmanager from ma3u/cfm and the rest from ma3u/cfm-dataspace;
 `check-cfm-onboarding.sh` 12 passed, 0 failed; the suites at identity 41/0/0, dataspace 37/0/1, health domain 29/0/1. Azure runs it
@@ -243,7 +262,7 @@ fork can be archived.
 
 ## Azure
 
-Deployed 2026-11-11 (ADR-085 step 4), on `v0.0.9-mvhd.2` since 2026-11-20 (`v0.0.9-mvhd.1` from 2026-11-18, `v0.0.8-mvhd.1` from 2026-11-12). Three Container Apps, as in compose:
+Deployed 2026-11-11 (ADR-085 step 4), on `v0.1.1-mvhd.1` (pmanager `v0.1.0-mvhd.1`) since 2026-12-21 (`v0.1.0-mvhd.1` from 2026-11-28, `v0.0.9-mvhd.2` from 2026-11-20, `v0.0.9-mvhd.1` from 2026-11-18, `v0.0.8-mvhd.1` from 2026-11-12). Three Container Apps, as in compose:
 `mvhd-cfm-tmanager` and `mvhd-cfm-pmanager` (internal ingress) and
 `mvhd-cfm-agents` (six containers, ports 8081 to 8086 because they share one
 network namespace). Each image runs at its own fork's tag, so from #1443 the Tenant

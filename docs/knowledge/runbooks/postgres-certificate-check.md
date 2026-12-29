@@ -7,6 +7,22 @@ tags: [runbook, azure, postgres, tls, vault, keycloak, issue-442, adr-131]
 timestamp: 2026-12-28T00:00:00Z
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Keycloak realm drift](keycloak-realm-drift.md) · Next: [TLS proxy](tls-proxy.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The setting per client](#the-setting-per-client)
+- [Before](#before)
+- [Switch](#switch)
+- [Go back](#go-back)
+
+</details>
+
+<!-- docs-index:end -->
+
 Why: `sslmode=require` encrypts but accepts any certificate, so whoever can
 redirect the connection reads the password
 ([#442](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/442)).

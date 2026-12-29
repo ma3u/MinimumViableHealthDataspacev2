@@ -1,5 +1,11 @@
 # Issue #206: HDAB tasks under Regulation (EU) 2025/327 (done 2026-09-25)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-25 · [All documents](../../README.md) · Previous: [EDC 0.16 to 0.18](issue-97-phase-b-analysis.md) · Next: [Fewer CI minutes](issue-847-ci-minutes.md)
+
+<!-- docs-index:end -->
+
 Plan: the access body can receive, assess, decide, supervise, publish and
 report, as Art. 57, 61 to 64, 67 to 69, 72 and 73 require, with the clocks
 those articles set. Seven milestones, shipped in PRs #207 to #212 (17 and 18

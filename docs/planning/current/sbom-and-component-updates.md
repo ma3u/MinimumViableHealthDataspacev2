@@ -7,6 +7,32 @@ adr: ../../ADRs/ADR-029-dependency-version-pinning.md
 knowledge: ../../knowledge/index.md
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Penetration test checklist](issue-5-pentest-completion.md) · Next: [NeDRex and REPO4EU](../future/nedrex-repo4eu-call-2027-01-19.md)
+
+<details>
+<summary>Contents</summary>
+
+- [Why this exists](#why-this-exists)
+- [What is now automated](#what-is-now-automated)
+- [Component inventory](#component-inventory)
+- [What is actually deployed — and it is not what compose says](#what-is-actually-deployed--and-it-is-not-what-compose-says)
+- [Measured CVEs](#measured-cves)
+  - [Container images (Trivy, CRITICAL/HIGH, fixed-only)](#container-images-trivy-criticalhigh-fixed-only)
+- [Update queue](#update-queue)
+  - [Wave 1 — DONE (2026-09-08), push gate unblocked](#wave-1--done-2026-09-08-push-gate-unblocked)
+  - [Wave 1b — non-npm findings, also DONE (2026-09-08)](#wave-1b--non-npm-findings-also-done-2026-09-08)
+  - [Wave 2 — patch/minor infra bumps, one PR each](#wave-2--patchminor-infra-bumps-one-pr-each)
+  - [Wave 3 — needs its own change window](#wave-3--needs-its-own-change-window)
+- [The scan workflow's own first run failed — three defects](#the-scan-workflows-own-first-run-failed--three-defects)
+- [Why the Security tab gets CRITICAL only, not HIGH+](#why-the-security-tab-gets-critical-only-not-high)
+- [Open items](#open-items)
+
+</details>
+
+<!-- docs-index:end -->
+
 Extends the issue #97 dependency refresh (Phase A done 2026-07-15) with a
 machine-generated SBOM, automated CVE scanning in CI, and an evidence-based
 update queue. Every version and CVE below was measured on 2026-09-08 with
@@ -36,6 +62,8 @@ image list (an Actions matrix cannot read a compose file). It caught the
 JAD/EDC images missing from the matrix on its first run.
 
 ## Component inventory
+
+> Measured on 2026-09-08. Current versions are in the compose files and `scripts/azure/env.sh`.
 
 Declared versions are from `scripts/azure/env.sh` and the compose files; the
 deployed images were read from ACA on 2026-09-08 (`rg-mvhd-dev`, subscription
@@ -298,8 +326,8 @@ Revert by putting `severity: CRITICAL,HIGH` back on the SARIF step in
   with vulnerability: a pinned digest is _fixed_, not _safe_. In practice this
   leaves `ghcr.io/eclipse-dataplane-core/dsdk-facet-rs/siglet` unscanned by the
   matrix, and it is not deployed on ACA either, so nothing covers it.
-- 7 apps still on `:latest` (issue **#116**). ACR holds no version tag for them,
-  so they need tagging with the upstream SHA in the build pipeline first.
+- Done: the EDC and CFM apps run pinned tags (issue **#116**, closed 2026-09-09). They had no version tag in ACR,
+  so they needed tagging with the upstream SHA in the build pipeline first.
 - ~~`npm audit` will keep failing pre-push until Wave 1 lands~~ — fixed
   2026-09-08; both production trees are at 0 advisories and the gate passes.
 - ~~Confirm live ACA image tags once an `az login` session is available~~ —

@@ -1,5 +1,25 @@
 # Production readiness assessment, October 2026
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-11-07 · [All documents](../README.md) · Previous: [EDC sizing](../developer/edc-sizing-under-load.md) · Next: [Baseline on Azure](2026-10-baseline.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [WAF pillar 1: Operational Excellence, 7/10](#waf-pillar-1-operational-excellence-710)
+- [WAF pillar 2: Security, 8/10](#waf-pillar-2-security-810)
+- [WAF pillar 3: Reliability, 6/10](#waf-pillar-3-reliability-610)
+- [WAF pillar 4: Performance Efficiency, 7/10](#waf-pillar-4-performance-efficiency-710)
+- [WAF pillar 5: Cost Optimization, 7/10](#waf-pillar-5-cost-optimization-710)
+- [Sustainability, 6/10 (separate guidance, not a WAF pillar)](#sustainability-610-separate-guidance-not-a-waf-pillar)
+- [CAF](#caf)
+- [What stands between the demonstrator and an operable platform](#what-stands-between-the-demonstrator-and-an-operable-platform)
+
+</details>
+
+<!-- docs-index:end -->
+
 [Well-Architected Framework (WAF)](https://learn.microsoft.com/en-us/azure/well-architected/pillars) and [Cloud Adoption Framework (CAF)](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/), applied
 to the EHDS Integration Hub as it runs on [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/overview) on 2026-10-16.
 Each pillar states what is in place, with the evidence, and what is still

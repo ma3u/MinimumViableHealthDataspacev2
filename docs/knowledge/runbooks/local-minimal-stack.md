@@ -9,6 +9,12 @@ verified: { by: human:ma3u, at: 2026-07-15T15:30:23Z }
 status: stable
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-09-13 · [All documents](../../README.md) · Previous: [Software bills of materials](../../sbom/README.md) · Next: [Start the full stack](jad-stack-seeding.md)
+
+<!-- docs-index:end -->
+
 1. `docker compose up -d`
 2. Seed schema + data (idempotent, re-runnable):
    `cat neo4j/init-schema.cypher | docker exec -i health-dataspace-neo4j cypher-shell -u neo4j -p healthdataspace`

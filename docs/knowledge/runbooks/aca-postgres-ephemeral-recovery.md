@@ -9,6 +9,20 @@ verified: { by: human:ma3u, at: 2026-07-17T13:12:25Z }
 status: deprecated
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-07-17 · [All documents](../../README.md) · Previous: [EDC 0.18 on Azure](edc-v018-on-azure.md) · Next: [Postgres 16 to 17](postgres-16-to-17-azure.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Recovery procedure (verified 2026-07-16/17)](#recovery-procedure-verified-2026-07-1617)
+- [Notes](#notes)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **Retired 2026-10-04.** The `mvhd-postgres` container app is deleted (ADR-041
 > phase 4); Azure runs Postgres on the Flexible Server `mvhd-pg-b53a0449`,
 > which keeps its data across restarts. Kept as the record of the 2026-07-16

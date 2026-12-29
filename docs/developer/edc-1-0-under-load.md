@@ -1,5 +1,20 @@
 # EDC 1.0.0 under load: bottlenecks and fixes
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Running a load test](../knowledge/runbooks/load-and-stress-test.md) · Next: [EDC 1.0 measurements](../loadtest/2026-12-edc-1-0-measurements.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [How to find a bottleneck](#how-to-find-a-bottleneck)
+- [What we found and fixed](#what-we-found-and-fixed)
+- [What is still open](#what-is-still-open)
+
+</details>
+
+<!-- docs-index:end -->
+
 Between 21 and 25 December 2026 we load-tested the hub on Azure, fixed the
 slowest part, and tested again, four times over. The same test, 50 users for
 15 minutes, before and after the last three fixes:

@@ -1,5 +1,32 @@
 # Load, stress and spike tests: results and dashboards
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [OIDC for GitHub and Azure](../knowledge/runbooks/claude-oidc-setup.md) · Next: [Running a load test](../knowledge/runbooks/load-and-stress-test.md)
+
+<details>
+<summary>Contents</summary>
+
+- [The live runs, newest first](#the-live-runs-newest-first)
+  - [2026-12-29: `spike` with sticky sessions off](#2026-12-29-spike-with-sticky-sessions-off)
+  - [2026-12-29: `spike` again, and nothing fails](#2026-12-29-spike-again-and-nothing-fails)
+  - [2026-12-23 to 2026-12-25: four fixes, and a run after each](#2026-12-23-to-2026-12-25-four-fixes-and-a-run-after-each)
+  - [2026-12-22: why negotiation stopped at 0.71 a second](#2026-12-22-why-negotiation-stopped-at-071-a-second)
+  - [2026-12-21: EDC 1.0.0, the whole suite and two scalability changes](#2026-12-21-edc-100-the-whole-suite-and-two-scalability-changes)
+  - [2026-11-11 evening: contracts with transfers](#2026-11-11-evening-contracts-with-transfers)
+  - [2026-11-11: contracts at the ADR-089 sizes](#2026-11-11-contracts-at-the-adr-089-sizes)
+  - [2026-10-06 evening: load and stress after the fixes of the day](#2026-10-06-evening-load-and-stress-after-the-fixes-of-the-day)
+  - [2026-10-06 afternoon: the first stress run to 400 users](#2026-10-06-afternoon-the-first-stress-run-to-400-users)
+  - [2026-10-05: the baseline](#2026-10-05-the-baseline)
+- [Where the platform stands](#where-the-platform-stands)
+- [What the dashboard shows](#what-the-dashboard-shows)
+- [The runs still to do](#the-runs-still-to-do)
+- [Reproduce](#reproduce)
+
+</details>
+
+<!-- docs-index:end -->
+
 What the live hub at <https://ehds.mabu.red> does under load, measured with the
 [k6](https://github.com/grafana/k6/releases/tag/v2.3.0) suite in [`load-tests/`](../../load-tests/) and recorded on the platform's
 Grafana. This page is the index: every run, what it found, what changed

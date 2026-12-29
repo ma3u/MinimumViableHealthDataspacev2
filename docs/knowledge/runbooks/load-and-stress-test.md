@@ -1,5 +1,28 @@
 # Runbook: load, stress and scalability test (#519)
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Before a run](#before-a-run)
+- [Run](#run)
+  - [Contracts and transfers (#571)](#contracts-and-transfers-571)
+- [Run inside Azure (metrics on grafana.ehds.mabu.red)](#run-inside-azure-metrics-on-grafanaehdsmabured)
+  - [Scale the UI (ADR-061)](#scale-the-ui-adr-061)
+  - [The runs still to do](#the-runs-still-to-do)
+- [Watch](#watch)
+- [Follow the logs for errors](#follow-the-logs-for-errors)
+- [After a live run](#after-a-live-run)
+- [Reading the result](#reading-the-result)
+- [Hypotheses and findings](#hypotheses-and-findings)
+
+</details>
+
+<!-- docs-index:end -->
+
 How to run k6 against the compose stack or the live hub, watch it on the
 Grafana dashboard, find the bottleneck, and keep what is needed for the report.
 The tools are the common ones: [k6](https://k6.io) for the load, Prometheus and
@@ -218,8 +241,8 @@ platform's side for 93.
   share its NATS task streams is untested.
 - **Postgres CPU credits falling:** the B1ms burst budget. Everything that shares
   the server slows down together; the next size up, or a General Purpose SKU.
-- **Replicas climbing on `mvhd-ui` or `mvhd-neo4j-proxy`:** ACA's default HTTP
-  rule (10 concurrent requests) is scaling them. Whether that helps shows in the
+- **Replicas climbing on `mvhd-ui`:** its HTTP rule (15 concurrent requests) is
+  scaling it. The proxy stays at one replica (ADR-099). Whether it helps shows in the
   p95 after the new replica is up.
 
 ## Hypotheses and findings

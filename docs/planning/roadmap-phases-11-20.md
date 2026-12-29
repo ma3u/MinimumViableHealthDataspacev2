@@ -1,5 +1,27 @@
 # Roadmap — Phases 11–20
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-05-17 · [All documents](../README.md) · Previous: [Roadmap, phases 1 to 10](roadmap-phases-01-10.md) · Next: [Roadmap, phases 21 to 24](roadmap-phases-21-24.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Phase 11: EDC Components — Per-Participant Topology & Info Layer ✅](#phase-11-edc-components--per-participant-topology--info-layer-)
+- [Phase 12: API QuerySpec Fix & EHDS Policy Seeding ✅](#phase-12-api-queryspec-fix--ehds-policy-seeding-)
+- [Phase 13: Operational Hardening & Persistent Task Management ✅](#phase-13-operational-hardening--persistent-task-management-)
+- [Phase 14: End-to-End Testing & Demonstration Verification ✅](#phase-14-end-to-end-testing--demonstration-verification-)
+- [Phase 15: Mock Fallback & Graph Deep-Linking ✅](#phase-15-mock-fallback--graph-deep-linking-)
+- [Phase 16: HealthDCAT-AP Display & Editor Integration ✅](#phase-16-healthdcat-ap-display--editor-integration-)
+- [Phase 17: 50 User Journey E2E Tests ✅](#phase-17-50-user-journey-e2e-tests-)
+- [Phase 18: Trust Center & Federated Pseudonym Resolution ✅](#phase-18-trust-center--federated-pseudonym-resolution-)
+- [Phase 19: Role-Aware UI — Persona-Specific Navigation & Graph ✅](#phase-19-role-aware-ui--persona-specific-navigation--graph-)
+- [Phase 20: Patient Portal — GDPR Art. 15-22 & EHDS Chapter II Primary Use ✅](#phase-20-patient-portal--gdpr-art-15-22--ehds-chapter-ii-primary-use-)
+
+</details>
+
+<!-- docs-index:end -->
+
 > Archived detail from the [Planning index](../planning-health-dataspace-v2.md).
 > EDC component topology, operational hardening, E2E testing, Trust Center,
 > role-aware UI and the patient portal. All ✅ complete.

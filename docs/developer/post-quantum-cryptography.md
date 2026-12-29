@@ -1,5 +1,24 @@
 # Post-quantum cryptography: what we use, and what new code may use
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [openEHR demo](openehr-demo.md) · Next: [Diagram sources](../diagrams/README.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [The warning in short](#the-warning-in-short)
+- [Which algorithm for what](#which-algorithm-for-what)
+  - [Which versions have ML-KEM](#which-versions-have-ml-kem)
+- [The TLS proxy](#the-tls-proxy)
+  - [Test it on your machine](#test-it-on-your-machine)
+- [Check a connection yourself](#check-a-connection-yourself)
+- [What comes next](#what-comes-next)
+
+</details>
+
+<!-- docs-index:end -->
+
 On 2 December 2026 the American security agencies warned that AI companies
 have found weaknesses in some cryptography in use today. Google, Microsoft,
 Apple and others back the warning. On 15 and 18 December the BSI added what to
@@ -95,8 +114,8 @@ flowchart LR
 - **What it does not do:** the second leg keeps the ingress's X25519. That leg
   runs inside the Azure region.
 
-State on 2026-12-22: the proxy runs on Azure, and no name points at it yet. The
-public names still end at the ingress. The steps are in the
+Since 2026-12-22 the proxy runs on Azure and all four public names point at it.
+The steps are in the
 [runbook](../knowledge/runbooks/tls-proxy.md).
 
 | File                                                                         | What it is                                                    |

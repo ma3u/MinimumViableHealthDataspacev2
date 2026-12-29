@@ -166,6 +166,23 @@ describe("gen-docs-content.py and the translations", () => {
     expect(gen("--check").code).toBe(0);
   });
 
+  it("leaves out the date, order and contents written for GitHub (gen-docs-index.py)", () => {
+    gen("--stamp", "docs/i18n/de/sbom/README.md");
+    gen();
+    const before = json("ui/src/content/published-docs.json");
+    put(
+      "docs/sbom/README.md",
+      ENGLISH.replace(
+        "materials\n",
+        "materials\n\n<!-- docs-index:start, written by a script -->\n\n**Last updated:** 2026-12-29\n\n<!-- docs-index:end -->\n",
+      ),
+    );
+
+    expect(gen("--check").code).toBe(0);
+    expect(json("ui/src/content/published-docs.json")).toEqual(before);
+    expect(json(INDEX).docs["security/sbom"].de.status).toBe("current");
+  });
+
   it("marks a translation stale when the English changes, without failing on it", () => {
     gen("--stamp", "docs/i18n/de/sbom/README.md");
     gen();

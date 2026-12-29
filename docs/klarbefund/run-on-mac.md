@@ -1,5 +1,23 @@
 # Klarbefund: running the evidence on a Mac
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-22 · [All documents](../README.md) · Previous: [Evidence](evidence.md) · Next: [Self-assessment](self-assessment.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Prerequisites](#prerequisites)
+- [1. Build and test](#1-build-and-test)
+- [2. Pilot on real reports (outside the repository)](#2-pilot-on-real-reports-outside-the-repository)
+- [3. Optional checks](#3-optional-checks)
+- [4. The Swift suite in CI](#4-the-swift-suite-in-ci)
+- [5. What to bring back](#5-what-to-bring-back)
+
+</details>
+
+<!-- docs-index:end -->
+
 The Swift package targets macOS 26 and iOS 26, and the scanning and benchmark
 tests need Apple's [Vision](https://developer.apple.com/documentation/vision/recognizing-text-in-images) framework, so they run only on a Mac. This is the
 checklist for producing the evidence in [`evidence.md`](evidence.md) and

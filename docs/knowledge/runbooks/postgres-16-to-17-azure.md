@@ -9,6 +9,20 @@ verified: { by: human:ma3u, at: 2026-07-17T13:12:25Z }
 status: deprecated
 ---
 
+<!-- docs-index:start, written by scripts/gen-docs-index.py -->
+
+**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [Postgres recovery](aca-postgres-ephemeral-recovery.md)
+
+<details open>
+<summary>Contents</summary>
+
+- [Preconditions](#preconditions)
+- [Procedure](#procedure)
+
+</details>
+
+<!-- docs-index:end -->
+
 > **Retired 2026-10-04.** The `mvhd-postgres` container app is deleted (ADR-041
 > phase 4). Azure runs Postgres 17 on the Flexible Server `mvhd-pg-b53a0449`
 > (`PG_FLEX_VERSION` in `scripts/azure/13-postgres-flexible-server.sh`), so this
