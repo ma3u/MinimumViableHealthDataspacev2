@@ -50,7 +50,7 @@
   <body>
     <h1>Health Dataspace demo hub, Privacy Notice</h1>
     <p class="updated">
-      Last updated 28 October 2026. Controller: Matthias Buchhorn. Contact:
+      Last updated 29 December 2026. Controller: Matthias Buchhorn. Contact:
       <a href="mailto:matthias.buchhorn@web.de">matthias.buchhorn@web.de</a>
       for anything personal, or the public issue tracker at
       <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues"
@@ -69,24 +69,25 @@
 
     <h2>Signing in with an EUDI Wallet</h2>
     <p>
-      When you sign in with a European Digital Identity Wallet, or connect it
-      to an account, the hub asks your wallet for three attributes of your
-      person identification data (PID) and nothing else: your
-      <strong>family name</strong>, your <strong>given name</strong> and your
-      <strong>birth date</strong>. Your wallet shows you this request, and
-      nothing is shared unless you confirm it there.
+      When you sign in with a European Digital Identity Wallet, or connect it to
+      an account, the hub asks your wallet for four attributes of your person
+      identification data (PID) and nothing else: your
+      <strong>family name</strong>, your <strong>given name</strong>, your
+      <strong>birth date</strong> and your <strong>place of birth</strong>. Your
+      wallet shows you this request, and nothing is shared unless you confirm it
+      there.
     </p>
     <p>
       The hub first compares the name with its two synthetic demo patients. If
-      one carries that name, you are signed in to that record. Otherwise the
-      hub computes a <strong>secure hash</strong> of your name and birth date
-      and looks for an account that carries the same hash: if one does, you
-      are signed in to it; if none does, the sign-in is refused and you may
-      create an account (see below). The name and the birth date are not
-      stored: they are held in the server's memory only while the hash is
-      computed. Your session carries a pseudonym and the record it opens, not
-      your name. A sign-in in progress is held in the server's memory for at
-      most five minutes and then discarded.
+      one carries that name, you are signed in to that record. Otherwise the hub
+      computes a <strong>secure hash</strong> of your name, birth date and place
+      of birth and looks for an account that carries the same hash: if one does,
+      you are signed in to it; if none does, the sign-in is refused and you may
+      create an account (see below). These four attributes are not stored: they
+      are held in the server's memory only while the hash is computed. Your
+      session carries a pseudonym and the record it opens, not your name. A
+      sign-in in progress is held in the server's memory for at most five
+      minutes and then discarded.
     </p>
 
     <h2>Connecting your wallet to an account</h2>
@@ -95,9 +96,9 @@
       <code>kb-…</code> with an empty sandbox record) can be connected to your
       wallet, so that you sign in to it with your wallet. When you connect it,
       or create an account from a wallet sign-in, the hub keeps
-      <strong>one secure hash per connected account</strong>, in the
-      account's entry in the hub's sign-in service (Keycloak), and nothing
-      else of your PID.
+      <strong>one secure hash per connected account</strong>, in the account's
+      entry in the hub's sign-in service (Keycloak), and nothing else of your
+      PID.
     </p>
     <table>
       <tr>
@@ -106,7 +107,7 @@
         <th>Why</th>
       </tr>
       <tr>
-        <td>Given name, family name, birth date</td>
+        <td>Given name, family name, birth date, place of birth</td>
         <td>No, in memory while the hash is computed</td>
         <td>Input of the hash only</td>
       </tr>
@@ -123,15 +124,16 @@
     </table>
     <p>
       The hash is a keyed one-way function (HMAC-SHA256): it cannot be turned
-      back into your name or birth date, and without the key it cannot even
-      be checked against a guess. It is still personal data, pseudonymised in
-      the sense of Art. 4(5) GDPR, because it lets the hub recognise you. Two
-      people with the same name and birth date would have the same hash; the
-      second one to connect is refused and told why.
+      back into your name, birth date or place of birth, and without the key it
+      cannot even be checked against a guess. It is still personal data,
+      pseudonymised in the sense of Art. 4(5) GDPR, because it lets the hub
+      recognise you. Two people with the same name, birth date and place of
+      birth would have the same hash; the second one to connect is refused and
+      told why.
     </p>
     <p>
-      Legal basis: your consent, given when you connect the wallet or create
-      the account (Art. 6(1)(a) GDPR). You withdraw it with
+      Legal basis: your consent, given when you connect the wallet or create the
+      account (Art. 6(1)(a) GDPR). You withdraw it with
       <strong>Disconnect wallet</strong> on the page where you connected it,
       which removes the hash at once. Deleting the account removes it too.
     </p>
@@ -139,16 +141,16 @@
       Your wallet does not send the attributes to the hub directly but to a
       verifier, which checks the wallet's signatures and hands the hub the
       result. Today that is the EU's EUDI Wallet reference verifier at
-      <code>verifier-backend.eudiw.dev</code>. Once the hub's own
-      registration is complete, it is the hub's own verifier at
-      <code>verifier.ehds.mabu.red</code>, run on the same Azure account as
-      the hub.
+      <code>verifier-backend.eudiw.dev</code>. Once the hub's own registration
+      is complete, it is the hub's own verifier at
+      <code>verifier.ehds.mabu.red</code>, run on the same Azure account as the
+      hub.
     </p>
     <p>
       Legal basis for a sign-in: your consent, given in the wallet for each
-      sign-in (Art. 6(1)(a) GDPR). You can withdraw it by not signing in
-      again; a sign-in stores nothing of your PID unless you connect your
-      wallet to an account, below.
+      sign-in (Art. 6(1)(a) GDPR). You can withdraw it by not signing in again;
+      a sign-in stores nothing of your PID unless you connect your wallet to an
+      account, below.
     </p>
 
     <h2>Demo accounts</h2>
@@ -184,26 +186,26 @@
     <h2>Hosting and logs</h2>
     <p>
       The hub runs on Microsoft Azure in the West Europe region (the
-      Netherlands). The documentation site runs on GitHub Pages. Both
-      providers may record technical access data, such as your IP address and
-      the time of a request, to operate and secure their service.
+      Netherlands). The documentation site runs on GitHub Pages. Both providers
+      may record technical access data, such as your IP address and the time of
+      a request, to operate and secure their service.
     </p>
     <p>
       The hub's own logs hold technical events and errors. They never contain
-      the attributes from your wallet, nor their hash. They are kept for at
-      most 90 days
-      (Art. 6(1)(f) GDPR: keeping the demo running and secure).
+      the attributes from your wallet, nor their hash. They are kept for at most
+      90 days (Art. 6(1)(f) GDPR: keeping the demo running and secure).
     </p>
 
     <h2>What the hub never does</h2>
     <ul>
       <li>
-        store your name, your birth date, or any other attribute from your
-        wallet; only their secure hash, and only on an account you connected;
+        store your name, your birth date, your place of birth, or any other
+        attribute from your wallet; only their secure hash, and only on an
+        account you connected;
       </li>
       <li>
-        ask your wallet for more than your family name, given name and birth
-        date;
+        ask your wallet for more than your family name, given name, birth date
+        and place of birth;
       </li>
       <li>hold real health data;</li>
       <li>share, sell or profile anything about you.</li>
@@ -214,11 +216,10 @@
       You have the rights under Arts. 15 to 21 GDPR: access, rectification,
       erasure, restriction, portability and objection. The hub keeps nothing
       that names you in clear; if you connected a wallet, it keeps the secure
-      hash on that account, which you remove yourself with Disconnect wallet
-      or by deleting the account. For anything else, write to the address
-      above. You also have the right to complain to a
-      data protection supervisory authority, in particular in the member
-      state where you live or work.
+      hash on that account, which you remove yourself with Disconnect wallet or
+      by deleting the account. For anything else, write to the address above.
+      You also have the right to complain to a data protection supervisory
+      authority, in particular in the member state where you live or work.
     </p>
 
     <h2>Changes</h2>

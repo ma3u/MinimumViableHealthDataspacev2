@@ -54,7 +54,7 @@ describe("WalletFlow with REGISTER_STEPS (d-you's PID presentation)", () => {
       screen.getByText(/These data will be transferred/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/3 out of 14 from Digital ID/i),
+      screen.getByText(/4 out of 14 from Digital ID/i),
     ).toBeInTheDocument();
     expect(screen.getByText("Date of birth")).toBeInTheDocument();
     expect(screen.queryByText(/Age over/i)).toBeNull();

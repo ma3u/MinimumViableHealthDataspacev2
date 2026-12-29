@@ -48,7 +48,7 @@ describe("the patient area knows every text of the simulated wallet", () => {
 
   it("the PID claims and the ePA's categories", () => {
     const texts = [...PID_CLAIMS, ...EHR_CATEGORIES];
-    expect(texts).toHaveLength(8);
+    expect(texts).toHaveLength(9);
     expect(missing(texts)).toEqual([]);
   });
 

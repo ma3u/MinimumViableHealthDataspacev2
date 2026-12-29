@@ -86,7 +86,7 @@ export function HomeRegisterCta() {
           mode="register"
           title={t("Register in the European Health Data Space")}
           subtitle={t(
-            "Create your EHDS patient account with {wallet}, the German EUDI wallet. You share only the claims requested: your name and date of birth, which the hub keeps only as a secure hash.",
+            "Create your EHDS patient account with {wallet}, the German EUDI wallet. You share only the claims requested: your name, date of birth and place of birth, which the hub keeps only as a secure hash.",
             { wallet: CITIZEN_WALLET.name },
           )}
           callbackUrl="/patient"

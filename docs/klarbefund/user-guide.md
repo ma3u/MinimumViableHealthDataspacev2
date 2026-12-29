@@ -312,8 +312,8 @@ the hub is registered as a relying party in the SPRIND sandbox, so the
 steps below work with the d-you sandbox (test) wallet app, not yet with the
 public d-you ([ADR-065](../ADRs/ADR-065-the-eudi-wallet-sign-in-identifies-the-person.md), [ADR-066](../ADRs/ADR-066-the-hub-runs-its-own-eudi-verifier-behind-a-wallet-only-gate.md)).
 
-The hub never keeps your name or birth date. It keeps one secure hash of
-them on the account, which only says "this PID belongs to this account"
+The hub never keeps your name, birth date or place of birth. It keeps one
+secure hash of them on the account, which only says "this PID belongs to this account"
 ([ADR-067](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-067-a-pid-links-to-an-account-by-a-keyed-fingerprint.md)).
 One PID belongs to one account, so decide where you start.
 
