@@ -109,6 +109,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The agreement the transfers below run under, as the connector holds it. */
+const AGREEMENT = { "@id": "agreement-live-1", assetId: "fhir-patient-search" };
+
 describe("GET /api/transfers, kept for a few seconds", () => {
   /** Transfer processes per participant context, as the control plane holds them. */
   let held: Record<string, { "@id": string }[]>;
@@ -148,6 +151,8 @@ describe("GET /api/transfers, kept for a few seconds", () => {
         held[created[1]] = [{ "@id": "tp-new" }, ...(held[created[1]] ?? [])];
         return { "@id": "tp-new" };
       }
+      if (path === "/v5/participants/ctx-1/contractagreements/agreement-live-1")
+        return AGREEMENT;
       throw new Error(`unexpected management call ${path}`);
     });
   });
@@ -234,6 +239,7 @@ describe("GET /api/transfers, kept for a few seconds", () => {
     await list();
     mockManagement.mockImplementation(async (path: string) => {
       if (path.endsWith("/transferprocesses")) throw new Error("504 timeout");
+      if (path.includes("/contractagreements/")) return AGREEMENT;
       return [{ "@id": "tp-maybe" }, { "@id": "tp-1" }];
     });
     expect((await start()).status).toBe(502);
@@ -242,7 +248,7 @@ describe("GET /api/transfers, kept for a few seconds", () => {
     expect(listCalls()).toHaveLength(2);
   });
 
-  it("keeps the page when the permit gate refuses: the control plane was never asked", async () => {
+  it("keeps the page when the permit gate refuses: the control plane was not asked to transfer", async () => {
     mockCheckPermit.mockResolvedValue({
       ...PERMITTED,
       allowed: false,
@@ -452,6 +458,8 @@ describe("GET /api/tasks, kept for a few seconds per participant", () => {
         held[started[1]][kind].unshift(row);
         return { "@id": row["@id"] };
       }
+      if (path === "/v5/participants/ctx-1/contractagreements/agreement-live-1")
+        return AGREEMENT;
       throw new Error(`unexpected management call ${path}`);
     });
     // The route hands what it read to the task store (lib/task-store-sync.ts).

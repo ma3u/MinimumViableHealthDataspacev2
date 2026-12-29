@@ -1,0 +1,354 @@
+{
+  "description": "One $everything answer of the FHIR facade and what leaves the hub of it. services/neo4j-proxy/src/pseudonymise.ts (a push) and ui/src/lib/transfer-data.ts (a pull through the UI) must both give `released` for `held`, with PATIENT_PSEUDONYM_KEY set to `key`.",
+  "key": "pseudonym-vectors",
+  "sourceIds": [
+    "P1",
+    "p1",
+    "Anna",
+    "Beispiel",
+    "1965-04",
+    "pr-weber",
+    "role-weber",
+    "org-ak",
+    "dev-ring"
+  ],
+  "held": {
+    "resourceType": "Bundle",
+    "type": "searchset",
+    "entry": [
+      {
+        "fullUrl": "http://hub/fhir/Patient/P1",
+        "resource": {
+          "resourceType": "Patient",
+          "id": "P1",
+          "name": [
+            {
+              "text": "Anna Beispiel"
+            }
+          ],
+          "gender": "female",
+          "birthDate": "1965-04-12"
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Practitioner/pr-weber",
+        "resource": {
+          "resourceType": "Practitioner",
+          "id": "pr-weber",
+          "identifier": [
+            {
+              "system": "urn:example:lanr",
+              "value": "123456601"
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Organization/org-ak",
+        "resource": {
+          "resourceType": "Organization",
+          "id": "org-ak",
+          "name": "AlphaKlinik Berlin"
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/PractitionerRole/role-weber",
+        "resource": {
+          "resourceType": "PractitionerRole",
+          "id": "role-weber",
+          "practitioner": {
+            "reference": "Practitioner/pr-weber"
+          },
+          "organization": {
+            "reference": "Organization/org-ak"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Device/dev-ring-p1",
+        "resource": {
+          "resourceType": "Device",
+          "id": "dev-ring-p1",
+          "patient": {
+            "reference": "Patient/P1"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Condition/cond-p1-38341003",
+        "resource": {
+          "resourceType": "Condition",
+          "id": "cond-p1-38341003",
+          "code": {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "38341003"
+              }
+            ]
+          },
+          "subject": {
+            "reference": "Patient/P1"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Observation/obs-p1-4548-4",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-p1-4548-4",
+          "meta": {
+            "profile": ["http://hl7.org/fhir/StructureDefinition/Observation"]
+          },
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "device"
+            }
+          ],
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+              "value": "obs-p1-4548-4"
+            }
+          ],
+          "subject": {
+            "reference": "Patient/P1"
+          },
+          "performer": [
+            {
+              "reference": "PractitionerRole/role-weber"
+            }
+          ],
+          "device": {
+            "reference": "Device/dev-ring-p1"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/DiagnosticReport/dr-ecg-p1-2026-03-04",
+        "resource": {
+          "resourceType": "DiagnosticReport",
+          "id": "dr-ecg-p1-2026-03-04",
+          "identifier": [
+            {
+              "system": "https://ehds.mabu.red/fhir/sid/graph-diagnostic-report",
+              "value": "dr-ecg-p1-2026-03-04"
+            }
+          ],
+          "subject": {
+            "reference": "http://hub/fhir/Patient/P1"
+          },
+          "result": [
+            {
+              "reference": "Observation/obs-p1-4548-4"
+            },
+            {
+              "reference": "http://hub/fhir/Observation/obs-p1-4548-4/_history/2"
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/MedicationRequest/med-p1-860975",
+        "resource": {
+          "resourceType": "MedicationRequest",
+          "id": "med-p1-860975",
+          "contained": [
+            {
+              "resourceType": "Medication",
+              "id": "medication",
+              "code": {
+                "text": "Metformin"
+              }
+            }
+          ],
+          "medicationReference": {
+            "reference": "#medication"
+          },
+          "subject": {
+            "reference": "Patient/P1"
+          },
+          "requester": {
+            "reference": "PractitionerRole/role-weber"
+          }
+        }
+      }
+    ]
+  },
+  "released": {
+    "resourceType": "Bundle",
+    "type": "searchset",
+    "entry": [
+      {
+        "fullUrl": "http://hub/fhir/Patient/p-e78ecf1c",
+        "resource": {
+          "resourceType": "Patient",
+          "id": "p-e78ecf1c",
+          "gender": "female",
+          "birthDate": "1965"
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Practitioner/r-51f82a046d656aca",
+        "resource": {
+          "resourceType": "Practitioner",
+          "id": "r-51f82a046d656aca",
+          "identifier": [
+            {
+              "system": "urn:example:lanr",
+              "value": "123456601"
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Organization/r-0c808626a566516f",
+        "resource": {
+          "resourceType": "Organization",
+          "id": "r-0c808626a566516f",
+          "name": "AlphaKlinik Berlin"
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/PractitionerRole/r-6b6d1af2e4952773",
+        "resource": {
+          "resourceType": "PractitionerRole",
+          "id": "r-6b6d1af2e4952773",
+          "practitioner": {
+            "reference": "Practitioner/r-51f82a046d656aca"
+          },
+          "organization": {
+            "reference": "Organization/r-0c808626a566516f"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Device/r-92f1880c5bec8793",
+        "resource": {
+          "resourceType": "Device",
+          "id": "r-92f1880c5bec8793",
+          "patient": {
+            "reference": "Patient/p-e78ecf1c"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Condition/r-90172b71a9ce4b70",
+        "resource": {
+          "resourceType": "Condition",
+          "id": "r-90172b71a9ce4b70",
+          "code": {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "38341003"
+              }
+            ]
+          },
+          "subject": {
+            "reference": "Patient/p-e78ecf1c"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/Observation/r-3229eed92d3bf4bd",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "r-3229eed92d3bf4bd",
+          "meta": {
+            "profile": ["http://hl7.org/fhir/StructureDefinition/Observation"]
+          },
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "device"
+            }
+          ],
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/graph-observation",
+              "value": "r-3229eed92d3bf4bd"
+            }
+          ],
+          "subject": {
+            "reference": "Patient/p-e78ecf1c"
+          },
+          "performer": [
+            {
+              "reference": "PractitionerRole/r-6b6d1af2e4952773"
+            }
+          ],
+          "device": {
+            "reference": "Device/r-92f1880c5bec8793"
+          }
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/DiagnosticReport/r-37894054d5a62cbb",
+        "resource": {
+          "resourceType": "DiagnosticReport",
+          "id": "r-37894054d5a62cbb",
+          "identifier": [
+            {
+              "system": "https://ehds.mabu.red/fhir/sid/graph-diagnostic-report",
+              "value": "r-37894054d5a62cbb"
+            }
+          ],
+          "subject": {
+            "reference": "http://hub/fhir/Patient/p-e78ecf1c"
+          },
+          "result": [
+            {
+              "reference": "Observation/r-3229eed92d3bf4bd"
+            },
+            {
+              "reference": "http://hub/fhir/Observation/r-3229eed92d3bf4bd/_history/2"
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "http://hub/fhir/MedicationRequest/r-8657b5a200c6877d",
+        "resource": {
+          "resourceType": "MedicationRequest",
+          "id": "r-8657b5a200c6877d",
+          "contained": [
+            {
+              "resourceType": "Medication",
+              "id": "medication",
+              "code": {
+                "text": "Metformin"
+              }
+            }
+          ],
+          "medicationReference": {
+            "reference": "#medication"
+          },
+          "subject": {
+            "reference": "Patient/p-e78ecf1c"
+          },
+          "requester": {
+            "reference": "PractitionerRole/r-6b6d1af2e4952773"
+          }
+        }
+      }
+    ]
+  }
+}

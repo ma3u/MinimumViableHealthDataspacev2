@@ -28,7 +28,7 @@ import {
   verifyDatasetReadToken,
 } from "../dataplane-token.js";
 import {
-  mentionsPatient,
+  needsPseudonyms,
   pseudonymiseFhir,
   pseudonymKey,
 } from "../pseudonymise.js";
@@ -156,16 +156,17 @@ function requirePseudonymKey(_req: Request, res: Response, next: NextFunction) {
 /**
  * Pseudonymises the dataset route's JSON answer before it leaves: every
  * Patient, and a Patient's id wherever it stands (a reference, an absolute
- * fullUrl, a link, a patient parameter), a window without the Patient too.
- * An answer that names no Patient goes out as the route made it; one that is
- * not JSON (res.send) is not touched. The routes write their links at the
+ * fullUrl, a link, a patient parameter), a window without the Patient too,
+ * and the id of every other record with the references to it. An answer
+ * without a FHIR record or a Patient's id goes out as the route made it; one
+ * that is not JSON (res.send) is not touched. The routes write their links at the
  * path the caller asked on, so they already lead back to push-source.
  */
 function pseudonymiseAnswer(_req: Request, res: Response, next: NextFunction) {
   const json = res.json.bind(res);
   res.json = ((body: unknown) =>
     json(
-      mentionsPatient(body)
+      needsPseudonyms(body)
         ? pseudonymiseFhir(body, { everywhere: true })
         : body,
     )) as typeof res.json;
