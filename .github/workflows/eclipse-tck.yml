@@ -1,0 +1,107 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# ---------------------------------------------------------------------------
+# Eclipse TCK: the official DSP and DCP test kits against the hub's runtimes
+# ---------------------------------------------------------------------------
+# Triggers (ADR-134, #1578):
+#   - a pull request that changes what the two kits test, below, so a break is
+#     seen before the merge and not by the next nightly;
+#   - compliance.yml, which the nightly calls: every night main changed.
+#
+# The list is what the two scripts read: the launchers and their versions, the
+# two compose files, the DSP kit's settings. Not the rest of jad/ and not
+# docker-compose.jad.yml: the kits run on stacks of their own, so a change
+# there cannot turn them red, and a green run would prove nothing about it.
+# scripts/check-workflow-paths.py keeps the list complete.
+# ---------------------------------------------------------------------------
+name: Eclipse TCK
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "runtimes/edc/**"
+      - "!runtimes/edc/README.md"
+      - "docker-compose.tck.yml"
+      - "docker-compose.dcp-tck.yml"
+      - "jad/dsp-tck/**"
+      - "scripts/run-eclipse-dsp-tck.sh"
+      - "scripts/run-eclipse-dcp-tck.sh"
+      - ".github/workflows/eclipse-tck.yml"
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Not github.workflow: called from the nightly it is the nightly's name, and
+# the two would share a group.
+concurrency:
+  group: eclipse-tck-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # -----------------------------------------------------------------------
+  # The Eclipse DSP TCK (#338 phase 1, #711)
+  # -----------------------------------------------------------------------
+  # scripts/run-ehds-dataspace-checks.sh is our own checks; this is the official TCK
+  # (eclipsedataspacetck/dsp-tck-runtime) as a protocol peer against the
+  # hub's control plane with EDC's connector-under-test pieces
+  # (runtimes/edc/controlplane-tck, docker-compose.tck.yml). 65 tests: catalog,
+  # metadata, negotiation and transfer, as provider and as consumer; all passed
+  # locally on 2026-11-08. No continue-on-error: a failure fails the run, so
+  # the nightly reports it (#951).
+  eclipse-dsp-tck:
+    name: Eclipse DSP TCK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run the TCK
+        run: REPORT_DIR=test-results/eclipse-dsp-tck ./scripts/run-eclipse-dsp-tck.sh
+
+      - name: Upload the TCK log
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eclipse-dsp-tck-results
+          path: test-results/eclipse-dsp-tck/
+          retention-days: 30
+
+  # -----------------------------------------------------------------------
+  # The Eclipse DCP TCK (#971)
+  # -----------------------------------------------------------------------
+  # scripts/run-ehds-identity-checks.sh is our own checks; this is the official TCK
+  # (eclipsedataspacetck/dcp-tck-runtime) as a protocol peer against the
+  # hub's IdentityHub, IssuerService and control plane, each with what EDC's
+  # own TCK tests set up (runtimes/edc/identity-hub-tck, issuerservice-tck and
+  # controlplane-dcp-tck, docker-compose.dcp-tck.yml). Four packages: the
+  # Credential Service's presentation (19 tests) and issuance (35), the Issuer
+  # Service's issuance (41), and the verifier's presentation flow (22); all
+  # passed locally on 2026-11-29 with dcp-tck 1.2.2, and on 2026-12-20 with
+  # 1.3.0 and 1.2.2 (VC 2.0 JOSE credentials and the plain VP JWT, see
+  # docker-compose.dcp-tck.yml).
+  # No continue-on-error.
+  eclipse-dcp-tck:
+    name: Eclipse DCP TCK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run the TCK
+        run: REPORT_DIR=test-results/eclipse-dcp-tck ./scripts/run-eclipse-dcp-tck.sh
+
+      - name: Upload the TCK logs
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eclipse-dcp-tck-results
+          path: test-results/eclipse-dcp-tck/
+          retention-days: 30

@@ -83,6 +83,18 @@ read_sts() {
   fi
 }
 
+# Only the runtime a package tests stays up. Every run of the TCK answers under
+# the same name, dcp-tck, and a runtime goes on retrying what an earlier run
+# left open: the IdentityHub's credential requests of issuance.cs reached the
+# TCK in the middle of presentation.verifier (#1578).
+only() {
+  local runtime
+  for runtime in "${RUNTIMES[@]}"; do
+    [ "$runtime" = "$1" ] || "${COMPOSE[@]}" stop "$runtime" >/dev/null 2>&1
+  done
+  "${COMPOSE[@]}" up -d --wait "$1" >/dev/null 2>&1 || { echo "$1 did not come up" >&2; exit 2; }
+}
+
 status=0
 for pkg in "${PACKAGES[@]}"; do
   log="$REPORT_DIR/$pkg.log"
@@ -92,6 +104,7 @@ for pkg in "${PACKAGES[@]}"; do
   # documents, its issuer or holder, and its Storage API.
   case "$pkg" in
     presentation.cs | issuance.cs)
+      only identityhub-tck
       read_sts identityhub-tck
       sut=(
         -e "dataspacetck.did.holder=did:web:identityhub-tck%3A7083:holder"
@@ -102,6 +115,7 @@ for pkg in "${PACKAGES[@]}"; do
         -e "dataspacetck.vc.scope.someothercredential=org.eclipse.dspace.dcp.vc.type:SomeOtherCredential:read"
       ) ;;
     issuance.issuer)
+      only issuerservice-tck
       read_sts issuerservice-tck
       sut=(
         -e "dataspacetck.did.issuer=did:web:issuerservice-tck%3A7083:issuer"
@@ -112,6 +126,7 @@ for pkg in "${PACKAGES[@]}"; do
       # v1.0.0-RC8): the TCK is the holder, its third party and the issuer,
       # and starts each flow with a DSP catalogue request to the verifier's
       # participant context. No STS: the TCK signs its own ID tokens.
+      only controlplane-dcp-tck
       STS_CLIENT_ID="unused"
       STS_CLIENT_SECRET="unused"
       sut=(
