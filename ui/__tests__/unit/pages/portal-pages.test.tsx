@@ -290,13 +290,11 @@ describe("SettingsPage", () => {
   it("renders profile details with organization and EHDS role", async () => {
     mockFetchApi.mockReturnValue(mockResponse({ tenants: [fullTenant] }));
     render(<SettingsPage />);
-    await waitFor(() => {
-      expect(screen.getByText("SPE-1 Hospital")).toBeInTheDocument();
-    });
-    // Organization is in an editable form input
+    // Wait for the form: the name is in the selector one render before it.
     expect(
-      screen.getByDisplayValue("University Medical Center"),
+      await screen.findByDisplayValue("University Medical Center"),
     ).toBeInTheDocument();
+    expect(screen.getByText("SPE-1 Hospital")).toBeInTheDocument();
     expect(screen.getByText("data-holder")).toBeInTheDocument();
     expect(screen.getByText("tenant-abc-123")).toBeInTheDocument();
     expect(screen.getByText("Identity")).toBeInTheDocument();

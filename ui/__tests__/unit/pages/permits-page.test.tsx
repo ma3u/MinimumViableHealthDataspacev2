@@ -57,11 +57,10 @@ describe("/permits", () => {
     mockFetchApi.mockImplementation(() => response(fixture));
     render(<PermitsRegisterPage />);
 
-    expect(
-      await screen.findByText("Data permits register"),
-    ).toBeInTheDocument();
+    // Wait for the data: the heading is there before it.
+    expect(await screen.findByText(/Decisions \(4\)/)).toBeInTheDocument();
+    expect(screen.getByText("Data permits register")).toBeInTheDocument();
     expect(mockFetchApi).toHaveBeenCalledWith("/api/permits");
-    expect(screen.getByText(/Decisions \(4\)/)).toBeInTheDocument();
     expect(screen.getByText(/awaiting a decision \(3\)/)).toBeInTheDocument();
     expect(screen.getAllByText("permit issued").length).toBeGreaterThan(0);
     expect(screen.getByText("request approved")).toBeInTheDocument();
