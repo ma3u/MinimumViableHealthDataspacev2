@@ -138,10 +138,11 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: |
-            ui/package-lock.json
-            services/neo4j-proxy/package-lock.json
-            services/spe-loader/package-lock.json
+          # The UI's lockfile alone, as pages.yml and the deploy use it on main:
+          # a pull request can read a cache of main, and with a key of its own
+          # each one stored another 314 MB (#1578). The two services install
+          # their few packages from the registry.
+          cache-dependency-path: ui/package-lock.json
 
       - name: Install dependencies
         run: npm ci
