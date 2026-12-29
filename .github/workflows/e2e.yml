@@ -243,10 +243,11 @@ jobs:
             # Playwright cuts the suite into shards by number of tests, and
             # the tests of the first files are the short ones. The weights are
             # the share of the tests each shard gets, so that the three finish
-            # together; every test still lands in exactly one shard. When one
+            # together (the first also validates the catalogue, about 40 s);
+            # every test still lands in exactly one shard. When one
             # shard runs much longer than the others, measure and set again
             # (docs/developer-guide.md, #1578).
-            export PWTEST_SHARD_WEIGHTS=50:28:22
+            export PWTEST_SHARD_WEIGHTS=42:33:25
             npx playwright test "${args[@]}"
           else
             read -r -a files <<<"$SPECS"
