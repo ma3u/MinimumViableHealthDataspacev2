@@ -11,13 +11,15 @@
     "raw": {
       "conditions": 16,
       "optedOutConditions": 1,
-      "persons": 6,
+      "persons": 5,
       "optedOutPersons": 1,
-      "optedOutFromOpenEhr": 2
+      "optedOutFromOpenEhr": 2,
+      "appAccountExcluded": 2,
+      "appAccountPersons": 0
     },
     "proxy": {
       "conditionTotal": 15,
-      "personTotal": 5,
+      "personTotal": 4,
       "optedOutTimeline": 404,
       "controlTimeline": 200,
       "optedOutEverything": 404,
@@ -33,7 +35,7 @@
     {
       "check": "Cohort figures leave out the opted-out person",
       "passed": true,
-      "observed": "proxy 5, graph 6 of which 1 opted out"
+      "observed": "proxy 4, graph 5 of which 1 opted out"
     },
     {
       "check": "The opted-out person's OMOP timeline is not found",
@@ -59,6 +61,11 @@
       "check": "The opted-out person's records came in through openEHR",
       "passed": true,
       "observed": "2 L3 records with sourceSystem openEHR and OptedOut"
+    },
+    {
+      "check": "The app account's openEHR records are kept out of OMOP (ADR-124)",
+      "passed": true,
+      "observed": "2 records marked 'app account', 0 OMOP persons"
     }
   ]
 }
