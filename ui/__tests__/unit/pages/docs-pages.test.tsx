@@ -132,7 +132,7 @@ describe("DocsPage (Hub)", () => {
     expect(screen.queryByText(/edc018/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "cfm profile" })).toHaveAttribute(
       "href",
-      "/docs/developer#compose-profiles",
+      "/docs/developer/stack-and-environment#compose-profiles",
     );
     expect(screen.getByRole("link", { name: "ADR-085" })).toHaveAttribute(
       "href",
@@ -144,67 +144,57 @@ describe("DocsPage (Hub)", () => {
 });
 
 describe("DeveloperPage", () => {
-  it("renders heading", () => {
-    render(<DeveloperPage />);
-    // Its own name also appears as a link, among the sections a published
-    // document can go in; the title is the level-1 heading.
+  it("answers a newcomer's questions in order: what, start, ship, find", () => {
+    const { container } = render(<DeveloperPage />);
     expect(
       screen.getByRole("heading", { level: 1, name: "Developer Guide" }),
     ).toBeInTheDocument();
-  });
-
-  it("lists the cfm profile as eclipse-cfm 0.0.7 (ADR-085) and no edc018 profile (#927)", () => {
-    render(<DeveloperPage />);
-    const profiles =
-      document.getElementById("compose-profiles")?.nextElementSibling
-        ?.nextElementSibling;
-    const names = [...(profiles?.querySelectorAll("li") ?? [])].map(
-      (li) => li.querySelector("code")?.textContent,
-    );
-    expect(names).toEqual([
-      "cfm",
-      "wellbeing",
-      "simpl",
-      "trust-check",
-      "federated",
+    expect([...container.querySelectorAll("h2")].map((h) => h.id)).toEqual([
+      "system",
+      "quick-start",
+      "lifecycle",
+      "checks",
+      "claude",
+      "project-structure",
+      "conventions",
+      "find",
+      "releases",
     ]);
-    expect(profiles?.textContent).not.toContain("edc018");
-    expect(
-      within(profiles as HTMLElement).getByRole("link", {
-        name: "scripts/seed-cfm.sh",
-      }),
-    ).toHaveAttribute("href", expect.stringContaining("scripts/seed-cfm.sh"));
-    expect(
-      within(profiles as HTMLElement).getByRole("link", { name: "ADR-085" }),
-    ).toHaveAttribute(
-      "href",
-      expect.stringContaining("ADR-085-cfm-stays-as-eclipse-cfm-releases.md"),
-    );
   });
 
-  it("shows its four diagrams from the hub, each opening at full size", () => {
-    render(<DeveloperPage />);
-    const figures = document.querySelectorAll("a.doc-figure");
-    expect([...figures].map((a) => a.getAttribute("href"))).toEqual([
-      "/published-docs/deployment.svg",
-      "/published-docs/graph-schema.svg",
-      "/published-docs/cicd-pipeline.svg",
-      "/published-docs/developer-data-flow.svg",
-    ]);
-    for (const a of figures) {
-      expect(
-        existsSync(join(__dirname, "../../../public", a.getAttribute("href")!)),
-        `${a.getAttribute("href")} is not copied to public/`,
-      ).toBe(true);
-    }
-    expect(screen.queryByTestId("mermaid-diagram")).not.toBeInTheDocument();
+  it("stays short enough to read in one go", () => {
+    const { container } = render(<DeveloperPage />);
+    // It was 5,666 words once. Details belong in the documents it links to.
+    const words = (container.textContent ?? "").split(/\s+/).length;
+    expect(words).toBeLessThan(1200);
   });
 
-  it("renders key sections", () => {
+  it("says who does each step from idea to live, and a person merges", () => {
     render(<DeveloperPage />);
-    // "Quick Start" appears in both TOC link and section heading
-    const matches = screen.getAllByText(/Quick Start/i);
-    expect(matches.length).toBeGreaterThan(0);
+    const steps = within(
+      screen.getByRole("list", { name: "From idea to live" }),
+    )
+      .getAllByRole("listitem")
+      .map((li) => li.textContent);
+    expect(steps).toHaveLength(5);
+    expect(steps[3]).toMatch(/^Merge.*Person$/);
+    expect(steps[4]).toMatch(/^Live.*Automatic$/);
+  });
+
+  it("links only to repository files and folders that exist", () => {
+    const { container } = render(<DeveloperPage />);
+    const root = join(__dirname, "../../../..");
+    const paths = [...container.querySelectorAll("a[href]")]
+      .map((a) => a.getAttribute("href")!)
+      .map(
+        (h) =>
+          /MinimumViableHealthDataspacev2\/(?:blob|tree)\/main\/([^#]+)/.exec(
+            h,
+          )?.[1],
+      )
+      .filter((x): x is string => !!x);
+    expect(paths.length).toBeGreaterThan(15);
+    expect(paths.filter((x) => !existsSync(join(root, x)))).toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 ---
 source: docs/developer/stack-and-environment.md
-sourceHash: 62c6170795e7994cee308a42c6b905b5c544e464e7648ca147d2e95c49da46a8
+sourceHash: bcd46d4b22387955bb4c4556519c8bc2e7adc75c912a1c180ddb9fd3b48355d3
 language: es
 summary: Un glosario de la pila (EDC-V, JAD, CFM, DSP, DCP, IdentityHub, IssuerService, Vault, el proxy, los servicios de catálogo) y cómo encaja; requisitos previos, las dos pilas locales, las fases de carga, los puertos, las variables de entorno, la app de iPhone y los gotchas del primer día.
 ---
@@ -160,6 +160,19 @@ El runbook es [Carga de la pila JAD](../knowledge/runbooks/jad-stack-seeding.md)
 | 4222, 8222 | NATS, su monitorización            | 5432     | PostgreSQL                                            |
 
 Siglet no tiene puerto en el host. El perfil `cfm` añade 18181 y 18182 (los gestores de inquilinos y de aprovisionamiento de CFM).
+
+### Perfiles de Compose
+
+La pila por defecto deja fuera estos servicios. Inícielos con `--profile <name>`:
+
+| Perfil        | Contiene                                                                                                                                                                                                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cfm`         | el Connector Fabric Manager de nuestros forks ([ADR-102](../ADRs/ADR-102-cfm-runs-from-two-forks.md)), cargado por [`scripts/seed-cfm.sh`](../../scripts/seed-cfm.sh). Un ensayo ([ADR-085](../ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)): en la pila por defecto, el propio hub crea los participantes |
+| `wellbeing`   | `wellbeing-ga-issuer`, la autoridad de gobernanza del segundo espacio de datos                                                                                                                                                                                                                                   |
+| `simpl`       | `simpl-issuer` y `simpl-vault`, el emisor propio de Simpl-Open, para la comprobación de interoperabilidad                                                                                                                                                                                                        |
+| `trust-check` | `rogue-issuer`, el emisor no fiable que las comprobaciones de identidad deben rechazar                                                                                                                                                                                                                           |
+| `federated`   | `neo4j-spe2`, el segundo entorno de tratamiento seguro                                                                                                                                                                                                                                                           |
+| `streaming`   | `kafka`, el broker para las transferencias en streaming                                                                                                                                                                                                                                                          |
 
 ### Variables de entorno
 

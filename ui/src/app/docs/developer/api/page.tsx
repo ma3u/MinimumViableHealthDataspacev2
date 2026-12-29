@@ -16,13 +16,16 @@ import {
   ArrowLeft,
   ExternalLink,
   Download,
-  FileJson,
   AlertCircle,
   Loader2,
 } from "lucide-react";
 import { IS_STATIC } from "@/lib/static-export";
 import { DocsLastUpdated } from "@/components/docs/DocsLastUpdated";
 import { ApiSignInGuide } from "@/components/docs/ApiSignInGuide";
+import {
+  API_GROUP_DESCRIPTIONS,
+  groupApiRoutes,
+} from "@/components/docs/api-groups";
 import { T, useT } from "@/lib/i18n/translate";
 import { specForThisHub } from "@/lib/openapi-servers";
 import facts from "@/app/docs/docs-facts.json";
@@ -199,7 +202,7 @@ export default function ApiReferencePage() {
     <div className="min-h-screen bg-(--background) text-(--text-primary)">
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Link
-          href="/docs/developer#api-reference"
+          href="/docs/developer"
           className="inline-flex items-center gap-2 text-sm text-(--text-secondary) hover:text-(--text-primary) mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -260,13 +263,6 @@ export default function ApiReferencePage() {
             <Download className="w-4 h-4" />
             {t("Download openapi.yaml")}
           </a>
-          <Link
-            href="/docs/developer#api-reference"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-(--border) bg-(--surface-2) hover:bg-(--surface-3) transition-colors"
-          >
-            <FileJson className="w-4 h-4" />
-            {t("Route summary table")}
-          </Link>
           <a
             href="https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/bruno/MVHDv2"
             target="_blank"
@@ -277,6 +273,48 @@ export default function ApiReferencePage() {
             {t("Bruno Collection")}
           </a>
         </div>
+
+        <details className="mb-6 rounded-lg border border-(--border) p-4">
+          <summary className="cursor-pointer text-sm font-medium">
+            {t("Route summary table")}
+          </summary>
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-xs border border-(--border) rounded-lg">
+              <thead className="bg-(--surface-2)">
+                <tr>
+                  <th className="px-3 py-2 text-left">{t("Area")}</th>
+                  <th className="px-3 py-2 text-left">
+                    {t("Routes and methods")}
+                  </th>
+                  <th className="px-3 py-2 text-left">{t("What it is for")}</th>
+                </tr>
+              </thead>
+              <tbody className="text-(--text-secondary)">
+                {groupApiRoutes(facts.apiRoutes).map(([group, routes]) => (
+                  <tr
+                    key={group}
+                    className="border-t border-(--border) align-top"
+                  >
+                    <td className="px-3 py-2 font-mono text-(--text-primary) whitespace-nowrap">
+                      /api/{group}
+                    </td>
+                    <td className="px-3 py-2 font-mono">
+                      {routes.map((r) => (
+                        <div key={r.path}>
+                          {r.path.slice(`/api/${group}`.length) || "/"}{" "}
+                          {r.methods.join(" ")}
+                        </div>
+                      ))}
+                    </td>
+                    <td className="px-3 py-2">
+                      {t(API_GROUP_DESCRIPTIONS[group])}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         {status === "loading" && (
           <div className="rounded-lg border border-(--border) bg-(--surface-2) p-10 flex flex-col items-center gap-3 text-(--text-secondary)">

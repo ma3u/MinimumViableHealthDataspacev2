@@ -9,7 +9,7 @@
  */
 
 /** What each /api/<group> is for, shown beside the generated route list in
- *  the developer guide. A test fails when a group has no entry here, so a new
+ *  the API page. A test fails when a group has no entry here, so a new
  *  route area cannot reach the docs undescribed. */
 export const API_GROUP_DESCRIPTIONS: Record<string, string> = {
   "activity-report":

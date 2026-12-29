@@ -154,6 +154,19 @@ The runbook is [JAD stack seeding](../knowledge/runbooks/jad-stack-seeding.md).
 
 Siglet has no host port. The `cfm` profile adds 18181 and 18182 (CFM's tenant and provision managers).
 
+### Compose profiles
+
+The default stack leaves these services out. Start them with `--profile <name>`:
+
+| Profile       | Holds                                                                                                                                                                                                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cfm`         | the Connector Fabric Manager from our forks ([ADR-102](../ADRs/ADR-102-cfm-runs-from-two-forks.md)), seeded by [`scripts/seed-cfm.sh`](../../scripts/seed-cfm.sh). A trial ([ADR-085](../ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)): on the default stack the hub creates participants itself |
+| `wellbeing`   | `wellbeing-ga-issuer`, the Governance Authority of the second data space                                                                                                                                                                                                                               |
+| `simpl`       | `simpl-issuer` and `simpl-vault`, Simpl-Open’s own issuer, for the interoperability check                                                                                                                                                                                                              |
+| `trust-check` | `rogue-issuer`, the untrusted issuer the identity checks must refuse                                                                                                                                                                                                                                   |
+| `federated`   | `neo4j-spe2`, the second secure processing environment                                                                                                                                                                                                                                                 |
+| `streaming`   | `kafka`, the broker for streaming transfers                                                                                                                                                                                                                                                            |
+
 ### Environment variables
 
 The UI reads its configuration from the environment; [`ui/.env.example`](../../ui/.env.example) and

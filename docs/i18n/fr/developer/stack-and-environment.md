@@ -1,6 +1,6 @@
 ---
 source: docs/developer/stack-and-environment.md
-sourceHash: 62c6170795e7994cee308a42c6b905b5c544e464e7648ca147d2e95c49da46a8
+sourceHash: bcd46d4b22387955bb4c4556519c8bc2e7adc75c912a1c180ddb9fd3b48355d3
 language: fr
 summary: Un glossaire de la pile (EDC-V, JAD, CFM, DSP, DCP, IdentityHub, IssuerService, Vault, le proxy, les services de catalogue) et la manière dont ses éléments s’assemblent ; les prérequis, les deux piles locales, les phases d’amorçage, les ports, les variables d’environnement, l’app iPhone et les pièges du premier jour.
 ---
@@ -161,6 +161,19 @@ Le runbook est [Amorçage de la pile JAD](../knowledge/runbooks/jad-stack-seedin
 | 4222, 8222 | NATS, sa supervision               | 5432     | PostgreSQL                                  |
 
 Siglet n’a pas de port sur l’hôte. Le profil `cfm` ajoute 18181 et 18182 (les gestionnaires de locataires et de provisionnement de CFM).
+
+### Profils Compose
+
+La pile par défaut laisse ces services de côté. Démarrez-les avec `--profile <name>` :
+
+| Profil        | Contient                                                                                                                                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cfm`         | le Connector Fabric Manager issu de nos forks ([ADR-102](../ADRs/ADR-102-cfm-runs-from-two-forks.md)), alimenté par [`scripts/seed-cfm.sh`](../../scripts/seed-cfm.sh). Un essai ([ADR-085](../ADRs/ADR-085-cfm-stays-as-eclipse-cfm-releases.md)) : sur la pile par défaut, le hub crée lui-même les participants |
+| `wellbeing`   | `wellbeing-ga-issuer`, l’autorité de gouvernance du second espace de données                                                                                                                                                                                                                                       |
+| `simpl`       | `simpl-issuer` et `simpl-vault`, l’émetteur propre à Simpl-Open, pour le contrôle d’interopérabilité                                                                                                                                                                                                               |
+| `trust-check` | `rogue-issuer`, l’émetteur non fiable que les contrôles d’identité doivent refuser                                                                                                                                                                                                                                 |
+| `federated`   | `neo4j-spe2`, le second environnement de traitement sécurisé                                                                                                                                                                                                                                                       |
+| `streaming`   | `kafka`, le broker des transferts en flux                                                                                                                                                                                                                                                                          |
 
 ### Variables d’environnement
 
