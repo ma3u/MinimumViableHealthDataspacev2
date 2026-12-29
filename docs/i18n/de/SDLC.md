@@ -234,7 +234,7 @@ pre-commit run --all-files     # optional: everything, once
 Die meisten Hooks sind per Dateimuster eingegrenzt, sodass ein reiner Docs-Commit die
 TypeScript-Hooks überspringt. Hooks, die ein nicht installiertes Werkzeug brauchen ([gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.29.0),
 [Semgrep](https://semgrep.dev/docs/), [lychee](https://github.com/lycheeverse/lychee), [actionlint](https://github.com/rhysd/actionlint)), geben eine Warnung aus und bestehen; das PR Gate installiert
-gitleaks und actionlint und führt sie trotzdem aus. Überspringen Sie einen Hook einmalig mit
+alle vier und führt sie trotzdem aus. Überspringen Sie einen Hook einmalig mit
 `SKIP=<id> git commit`, nie den ganzen Satz mit `--no-verify`: Das PR Gate
 führt dieselben Hooks auf dem Diff des PR aus, eine Umgehung verschiebt den Fehlschlag also nur.
 

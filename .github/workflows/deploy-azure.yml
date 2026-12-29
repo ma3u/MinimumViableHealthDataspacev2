@@ -303,9 +303,10 @@ jobs:
       # The home page returning 200 is not the same as the deployment working.
       # On 2026-09-30 this job was green, and so was "E2E Tests (Azure)", over
       # a stack where every sign-in had been returning 500 for an hour: the
-      # home page renders for an anonymous visitor, and all three E2E steps
-      # below carry continue-on-error, so the job reports success whatever the
-      # tests do. That is the shape ADR-031 exists to prevent.
+      # home page renders for an anonymous visitor, and the E2E steps below
+      # carried continue-on-error (the smoke and WCAG steps still do), so the
+      # job reported success whatever the tests did. That is the shape ADR-031
+      # exists to prevent.
       #
       # This step carries no continue-on-error on purpose. It asks the one
       # question the others do not: can anybody actually log in. Exit 2 means
@@ -457,8 +458,9 @@ jobs:
           # #404 (ADR-044): /graph needs a session; the specs forge one with it.
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
 
+      # No continue-on-error: SEC-40 failed here in run after run and the
+      # job stayed green (#1578, ADR-031).
       - name: Security tests (Azure)
-        continue-on-error: true
         run: npx playwright test __tests__/e2e/journeys/28-security-pentest.spec.ts --project=chromium --grep-invert "SEC-4[1-9]|SEC-50"
         env:
           CI: true

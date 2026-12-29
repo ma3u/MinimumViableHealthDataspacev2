@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [How we build this, in plain language](SDLC-explained.md) · Next: [Quality gates](quality-gates.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [How we build this, in plain language](SDLC-explained.md) · Next: [Quality gates](quality-gates.md)
 
 <details>
 <summary>Contents</summary>
@@ -257,7 +257,7 @@ pre-commit run --all-files     # optional: everything, once
 Most hooks are scoped by file pattern, so a docs-only commit skips the
 TypeScript ones. Hooks that need a tool you have not installed ([gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.29.0),
 [Semgrep](https://semgrep.dev/docs/), [lychee](https://github.com/lycheeverse/lychee), [actionlint](https://github.com/rhysd/actionlint)) print a warning and pass; the PR Gate installs
-gitleaks and actionlint and runs them anyway. Skip one hook once with
+all four and runs them anyway. Skip one hook once with
 `SKIP=<id> git commit`, never the whole set with `--no-verify`: the PR Gate
 runs the same hooks on the PR's diff, so a bypass only moves the failure.
 
