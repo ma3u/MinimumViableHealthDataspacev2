@@ -15,6 +15,7 @@ import {
   ANTHROPIC_MODEL,
   AZURE_OPENAI_API_KEY,
   AZURE_OPENAI_GPT4O_URL,
+  MIN_COHORT_SIZE,
   OLLAMA_MODEL,
   OLLAMA_URL,
   OPENAI_API_KEY,
@@ -1620,6 +1621,11 @@ interface DataQualityResult {
   cohortMedicationRequests?: number;
   cohortSnomedCoveragePct?: number;
   cohortRxnormCoveragePct?: number;
+  /**
+   * Set in place of every cohort figure when the cohort, or the records
+   * counted for it, number fewer than this (k-anonymity).
+   */
+  cohortWithheldBelow?: number;
 }
 
 export async function computeCohortDataQuality(
@@ -1722,9 +1728,23 @@ export async function computeCohortDataQuality(
     );
     const cRec = cohortResult.records[0];
     if (cRec) {
-      out.cohortSize = toNum(cRec.get("cohortSize"));
-      out.cohortConditions = toNum(cRec.get("cohortConditions"));
-      out.cohortMedicationRequests = toNum(cRec.get("cohortMeds"));
+      const cohortSize = toNum(cRec.get("cohortSize"));
+      const cohortConditions = toNum(cRec.get("cohortConditions"));
+      const cohortMeds = toNum(cRec.get("cohortMeds"));
+      // The answer beside this panel masks counts below k; the panel gave the
+      // same cohort's size exactly. All of its figures go, not the size
+      // alone: the records and coverage of three patients describe them.
+      if (
+        [cohortSize, cohortConditions, cohortMeds].some(
+          (n) => n > 0 && n < MIN_COHORT_SIZE,
+        )
+      ) {
+        out.cohortWithheldBelow = MIN_COHORT_SIZE;
+        return out;
+      }
+      out.cohortSize = cohortSize;
+      out.cohortConditions = cohortConditions;
+      out.cohortMedicationRequests = cohortMeds;
       out.cohortSnomedCoveragePct =
         Number(cRec.get("cohortSnomedCoveragePct")) || 0;
       out.cohortRxnormCoveragePct =

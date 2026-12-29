@@ -89,6 +89,8 @@ interface NlqDataQuality {
   cohortMedicationRequests?: number;
   cohortSnomedCoveragePct?: number;
   cohortRxnormCoveragePct?: number;
+  /** Set in place of the cohort figures when the cohort is below k. */
+  cohortWithheldBelow?: number;
 }
 
 type GraphLayerId = "L1" | "L2" | "L3" | "L4" | "L5";
@@ -990,6 +992,19 @@ export default function NlqPage() {
                       </div>
                     </div>
                   </div>
+                )}
+
+                {result.dataQuality.cohortWithheldBelow !== undefined && (
+                  <p
+                    className="mb-4 text-xs text-(--text-secondary) flex items-start gap-1.5"
+                    data-testid="cohort-withheld-note"
+                  >
+                    <Shield size={12} className="mt-0.5 shrink-0" />
+                    {t(
+                      "This cohort, or its records, number fewer than {k}, so its figures are withheld: they could identify people (k-anonymity).",
+                      { k: result.dataQuality.cohortWithheldBelow },
+                    )}
+                  </p>
                 )}
 
                 {/* Global graph coverage — baseline */}
