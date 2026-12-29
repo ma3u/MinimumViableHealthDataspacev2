@@ -123,6 +123,29 @@ class DocsIndex(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("docs/a.md changed on 2026-03-03 but is dated 2026-01-02", err)
 
+        # A run with the same base writes the date the check asked for.
+        self.assertEqual(self.run_it("--base", "HEAD~1")[0], 0)
+        self.assertIn("**Last updated:** 2026-03-03", self.text("docs/a.md"))
+
+    def test_the_check_does_not_count_a_chore_either(self):
+        self.run_it()
+        self.commit("docs: index", "2026-02-02")
+        self.put("docs/a.md", self.text("docs/a.md") + "\nReworded.\n")
+        self.commit("chore: reword", "2026-03-03")
+        self.assertEqual(self.run_it("--check", "--base", "HEAD~1"), (0, ""))
+
+    def test_text_from_a_merge_keeps_the_day_it_was_changed_on(self):
+        self.git("branch", "other")
+        self.run_it()
+        self.commit("docs: index", "2026-02-02")
+        self.git("checkout", "-q", "other")
+        self.put("docs/a.md", self.text("docs/a.md") + "\nFrom the other side.\n")
+        self.commit("feat: more", "2026-03-03")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "--no-commit", "--no-ff", "other")
+        self.assertEqual(self.run_it()[0], 0)
+        self.assertIn("**Last updated:** 2026-03-03", self.text("docs/a.md"))
+
     def test_an_unlisted_document_fails(self):
         self.put("docs/new.md", "# New\n")
         self.git("add", "docs/new.md")

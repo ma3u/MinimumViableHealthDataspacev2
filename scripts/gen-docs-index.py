@@ -386,23 +386,28 @@ def insert(text, new):
     return text[:at] + "\n" + new + "\n" + text[at:]
 
 
-def date_from_git(rel):
+# A chore or a reformat moves no date, neither when it is written nor when it
+# is checked.
+HOUSEKEEPING = re.compile(r"(chore|style)(\(|:|!)")
+
+
+def date_from_git(rel, ref="HEAD"):
     """The day of the newest commit that changed the text; chores do not count."""
-    log = git("log", "--format=%ad\t%s", "--date=short", "--", rel) or ""
+    log = git("log", "--format=%ad\t%s", "--date=short", ref, "--", rel) or ""
     days = [line.partition("\t") for line in log.splitlines()]
     for day, _, subject in days:
-        if not re.match(r"(chore|style)(\(|:|!)", subject):
+        if not HOUSEKEEPING.match(subject):
             return day
     return days[0][0] if days else ""
 
 
-def changed(rel, body):
-    """Whether the text differs from HEAD (in a merge, from both sides)."""
+def same_text_in(rel, body):
+    """The side whose text this is: HEAD, in a merge also MERGE_HEAD, or none."""
     for ref in ("HEAD", "MERGE_HEAD"):
         old = git("show", f"{ref}:{rel}")
         if old is not None and strip_block(old) == body:
-            return False
-    return True
+            return ref
+    return ""
 
 
 def status_of(text):
@@ -471,7 +476,7 @@ def main():
     global ROOT
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--base", default="", help="with --check: a page changed since this ref needs a new date")
+    ap.add_argument("--base", default="", help="a page changed since this ref needs a new date: --check says so, a run writes it")
     ap.add_argument("--root", help=argparse.SUPPRESS)
     args = ap.parse_args()
     if args.root:
@@ -500,13 +505,16 @@ def main():
         old = DATE.search(m.group(0)) if (m := BLOCK.search(text)) else None
         if old is None:
             date = (date_from_git(rel) if git("cat-file", "-e", f"HEAD:{rel}") is not None else "") or today
-        elif args.check or not changed(rel, body):
+        elif args.check or (side := same_text_in(rel, body)) == "HEAD":
             date = old.group(1)
         else:
-            date = today
-        if args.check and args.base:
+            # Text a merge brings in keeps the day it was changed on.
+            date = max(old.group(1), date_from_git(rel, side)) if side else today
+        if args.base:
             newest = newest_change(rel, args.base)
-            if newest and date < newest:
+            if newest and date < newest and not args.check:
+                date = newest
+            elif newest and date < newest:
                 problems.append(f"{rel} changed on {newest} but is dated {date}")
         want[rel] = insert(body, block(rel, date, body, pages[i - 1] if i else None,
                                        pages[i + 1] if i + 1 < len(pages) else None))
@@ -514,8 +522,9 @@ def main():
     stale = [rel for rel, text in want.items() if read(rel) != text]
     if args.check:
         problems += [f"{rel} is stale" for rel in stale]
+        fix = f" --base {args.base}" if args.base else ""
         for p in problems:
-            print(f"gen-docs-index: {p}: run python3 scripts/gen-docs-index.py", file=sys.stderr)
+            print(f"gen-docs-index: {p}: run python3 scripts/gen-docs-index.py{fix}", file=sys.stderr)
         return 1 if problems else 0
     for rel in stale:
         with open(os.path.join(ROOT, rel), "w", encoding="utf-8") as f:
@@ -527,8 +536,10 @@ def main():
 
 def newest_change(rel, base):
     """The day of the newest commit since base that changed the page's text."""
-    for line in (git("log", "--no-merges", "--format=%H %ad", "--date=short", f"{base}..HEAD", "--", rel) or "").splitlines():
-        commit, day = line.split()
+    for line in (git("log", "--no-merges", "--format=%H %ad %s", "--date=short", f"{base}..HEAD", "--", rel) or "").splitlines():
+        commit, day, subject = line.split(" ", 2)
+        if HOUSEKEEPING.match(subject):
+            continue
         new, old = git("show", f"{commit}:{rel}"), git("show", f"{commit}^:{rel}")
         if new is not None and (old is None or strip_block(new) != strip_block(old)):
             return day
