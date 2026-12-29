@@ -27,6 +27,11 @@ the `/tck` endpoint the TCK uses to start a negotiation or a transfer). EDC
 builds its TCK connector the same way, in
 `system-tests/tck/dsp-tck-virtual-connector-under-test`.
 
+One part of `tasks-tck-extension` is replaced: its guard saves a test's next
+step and the state that step leads to in two transactions, and a step read in
+between is lost, so a test timed out in about one run of three on GitHub.
+`StepGuardExtension` saves both in one (#1578, ADR-134).
+
 ```bash
 ./scripts/run-eclipse-dsp-tck.sh      # build, run eclipsedataspacetck/dsp-tck-runtime, report, clean up
 ```

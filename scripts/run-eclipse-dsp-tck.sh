@@ -30,8 +30,7 @@
 #   KEEP=1 ./scripts/run-eclipse-dsp-tck.sh               # leave the stack up to look at it
 #
 # Exit code: 0 when every test passed, 1 when any failed, 2 when the TCK never
-# finished (the log has no "Test run complete"). One known fault in EDC gets a
-# second run, see the end of this file; the first report is kept in first-run/.
+# finished (the log has no "Test run complete").
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
@@ -144,23 +143,4 @@ grep '] FAILED: ' "$LOG" | sed 's/.*FAILED: //' >"$REPORT_DIR/failures.txt" || t
   fi
 } | tee "$REPORT_DIR/summary.txt"
 echo "Report: $REPORT_DIR"
-[ "$failed" -eq 0 ] && exit 0
-
-# EDC 1.0.0 publishes the next step of a negotiation or transfer to NATS before
-# the transaction that saves its state has committed (NatsTaskPublisher, called
-# inside TaskServiceImpl.create). A step read faster than that is dropped, with
-# this warning, and the process never moves on: one test times out (2026-12-19,
-# #1578). Only with that warning in the connector's log is the kit run once
-# more, on a new database, and that second run decides. Any other failure is
-# red at once.
-lost="$(grep -hoE "Skipping (contract negotiation|transfer process) with id .* is in state .*, expected .*" \
-  "$REPORT_DIR/$CUT.log" | head -1 || true)"
-if [ "$MODE" = "hub" ] && [ -n "$lost" ] && [ "${DSP_TCK_SECOND_RUN:-0}" != "1" ]; then
-  echo "::warning title=DSP TCK repeated::EDC dropped a step before its state was saved (known fault, #1578): $lost"
-  mkdir -p "$REPORT_DIR/first-run"
-  mv "$LOG" "$REPORT_DIR/$CUT.log" "$REPORT_DIR/failures.txt" "$REPORT_DIR/summary.txt" "$REPORT_DIR/first-run/"
-  KEEP=0 cleanup
-  trap - EXIT
-  DSP_TCK_SECOND_RUN=1 REPORT_DIR="$REPORT_DIR" exec "$0"
-fi
-exit 1
+[ "$failed" -eq 0 ]
