@@ -171,6 +171,7 @@ describe("POST /api/transfers: the data permit gate", () => {
       consumerDid: "did:web:pharmaco.de:research",
       datasetId: "dataset:synthea-fhir-r4-mvd",
       assetId: "fhir-cohort-bundle",
+      provider: null,
     });
   });
 
@@ -312,7 +313,11 @@ describe("POST /api/transfers: the data permit gate", () => {
 
   it("checks the asset the agreement releases, not the one the caller names (ADR-130)", async () => {
     mockCheckPermit.mockResolvedValue(REFUSED);
-    mockManagement.mockResolvedValue({ assetId: "fhir-cohort-bundle" });
+    const provider = "did:web:identityhub%3A7083:alpha-klinik";
+    mockManagement.mockResolvedValue({
+      assetId: "fhir-cohort-bundle",
+      providerId: provider,
+    });
     const res = await POST(
       postTransfer({
         contractId: "3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28",
@@ -321,7 +326,10 @@ describe("POST /api/transfers: the data permit gate", () => {
       }),
     );
     expect(res.status).toBe(403);
-    expect(mockCheckPermit.mock.calls[0][0].assetId).toBe("fhir-cohort-bundle");
+    expect(mockCheckPermit.mock.calls[0][0]).toMatchObject({
+      assetId: "fhir-cohort-bundle",
+      provider,
+    });
     expect(mockManagement.mock.calls.map((c) => c[0])).toEqual([
       "/v5/participants/pharmaco-ctx/contractagreements/3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28",
     ]);

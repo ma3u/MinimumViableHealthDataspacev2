@@ -233,6 +233,7 @@ describe("GET /api/agreements/reusable", () => {
     expect(mockCheckPermit).toHaveBeenCalledWith({
       consumerDid: "did:web:pharmaco.de:research",
       assetId: "fhir-patient-search",
+      provider: PROVIDER,
     });
   });
 
@@ -246,6 +247,7 @@ describe("GET /api/agreements/reusable", () => {
     expect(mockCheckPermit).toHaveBeenCalledWith({
       consumerDid: "did:web:pharmaco.de:research",
       assetId: "fhir-patient-search",
+      provider: PROVIDER,
     });
   });
 

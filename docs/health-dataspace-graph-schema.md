@@ -539,6 +539,9 @@ A specific representation/format of a dataset (`dcat:Distribution`).
   Dataspace Protocol; the permit gate reads it (ADR-130), the catalogue export does not.
   The seed links the hub's own offers; an asset a holder registers on `/data/share` gets a
   Distribution of its own, `dist:asset:<asset id>`, on the dataset the holder picked
+- `linkedBy: String`: the participant DID of the holder that made that link; the gate counts
+  the link only for offers this holder provides, because holders may use the same asset id.
+  Absent on a seeded link
 - `createdAt: DateTime`
 
 **Indexes:**

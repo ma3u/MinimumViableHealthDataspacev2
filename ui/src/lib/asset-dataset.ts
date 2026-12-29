@@ -21,6 +21,8 @@
  * - An asset has one dataset. The gate looks an asset up by its id alone, and
  *   holders may use the same id, so a second link would stop every holder's
  *   transfers of that id, not only the new one's.
+ * - The link names the holder that made it (`linkedBy`), and the gate counts it
+ *   only for that holder's offers: another's asset of the same id stays unlinked.
  * - Each registered asset gets a Distribution of its own. The seed sets its
  *   Distribution's `assetIds` whole, so an id added there would be gone after
  *   the next run. The unique distributionId also keeps two requests at the
@@ -77,7 +79,7 @@ export async function linkRefusal(link: {
     };
   }
   const linked = await datasetsOfAsset(assetId);
-  if (linked.some((id) => id !== datasetId)) {
+  if (linked.some((link) => link.datasetId !== datasetId)) {
     return {
       status: 409,
       error: `The asset id "${assetId}" is already linked to another dataset`,
@@ -111,7 +113,8 @@ export async function linkAssetToDataset(link: {
        MATCH (other:HealthDataset)-[:HAS_DISTRIBUTION]->(y:Distribution)
        WHERE $assetId IN y.assetIds AND other <> ds
      }
-     SET x.title = $name,
+     SET x.linkedBy = $organisationDid,
+         x.title = $name,
          x.format = $format,
          x.mediaType = $contentType,
          x.conformsTo = $conformsTo,

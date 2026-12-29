@@ -65,9 +65,10 @@ function consumerFor(
 async function permitFor(
   consumerDid: string | null,
   assetId: string,
+  provider: string,
 ): Promise<PermitAnswer> {
   try {
-    const check = await checkPermit({ consumerDid, assetId });
+    const check = await checkPermit({ consumerDid, assetId, provider });
     if (!check.allowed || !check.permitId) {
       return { state: "refused", reason: check.reason };
     }
@@ -244,7 +245,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   let consumerPermit: Promise<PermitAnswer> | undefined;
   const permitOf = () =>
     (consumerPermit ??= consumerFor(auth.session, participantId).then(
-      (consumer) => permitFor(consumer, assetId),
+      (consumer) => permitFor(consumer, assetId, providerDid),
     ));
 
   let reusable: ReusableAgreement | null = null;

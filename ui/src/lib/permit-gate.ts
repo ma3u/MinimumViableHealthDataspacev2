@@ -29,7 +29,8 @@
  * lib/asset-dataset.ts for those a holder registers). An asset is held to a permit for
  * its own dataset, whatever dataset the caller names; an asset that has a
  * dataset's id is that dataset (ADR-128); an asset no dataset lists is
- * refused. Only the catalogue assets, which release metadata and no dataset,
+ * refused. Holders may use the same asset id, so a link a holder made counts
+ * only for what that holder provides (`linkedBy`); a seeded link names none. Only the catalogue assets, which release metadata and no dataset,
  * pass under any valid permit. A caller with no asset at all, a query, is
  * held to the dataset it names, or to any valid permit when it names none.
  */
@@ -110,15 +111,20 @@ export const CATALOGUE_ASSETS = [
   "federated-healthdcatap-catalog",
 ];
 
+export interface AssetLink {
+  datasetId: string;
+  /** The organisation that linked it on the share page; null when seeded. */
+  linkedBy: string | null;
+}
+
 /** The datasets an asset releases, as the graph's Distributions list it. */
-export async function datasetsOfAsset(assetId: string): Promise<string[]> {
-  const rows = await runQuery<{ datasetId: string }>(
+export async function datasetsOfAsset(assetId: string): Promise<AssetLink[]> {
+  return runQuery<AssetLink>(
     `MATCH (ds:HealthDataset)-[:HAS_DISTRIBUTION]->(dist:Distribution)
      WHERE $assetId IN dist.assetIds
-     RETURN DISTINCT ds.datasetId AS datasetId`,
+     RETURN DISTINCT ds.datasetId AS datasetId, dist.linkedBy AS linkedBy`,
     { assetId },
   );
-  return rows.map((r) => r.datasetId);
 }
 
 /**
@@ -128,6 +134,7 @@ export async function datasetsOfAsset(assetId: string): Promise<string[]> {
 async function datasetToCover(input: {
   datasetId?: string | null;
   assetId?: string | null;
+  provider?: string | null;
 }): Promise<{ datasetId: string | null } | { refusal: string }> {
   const { assetId } = input;
   if (assetId === undefined || assetId === null) {
@@ -140,7 +147,14 @@ async function datasetToCover(input: {
       refusal: "The transfer names no asset, so no data permit can cover it.",
     };
   }
-  const datasets = await datasetsOfAsset(assetId);
+  const provider = didFromCounterParty(input.provider);
+  const datasets = [
+    ...new Set(
+      (await datasetsOfAsset(assetId))
+        .filter((link) => !link.linkedBy || link.linkedBy === provider)
+        .map((link) => link.datasetId),
+    ),
+  ];
   if (datasets.length === 1) return { datasetId: datasets[0] };
   return {
     refusal: datasets.length
@@ -155,6 +169,8 @@ export async function checkPermit(input: {
   consumerDid: string | null;
   datasetId?: string | null;
   assetId?: string | null;
+  /** Who provides the asset, as the connector's agreement names it. */
+  provider?: string | null;
   /** Prefer a permit that names this person (#1236); any valid one otherwise. */
   person?: GatePerson;
   now?: Date;
