@@ -6,6 +6,16 @@
       "examplePatterns": ["how many patients"]
     },
     {
+      "name": "condition_count",
+      "description": "How many patients have a condition, by its name",
+      "examplePatterns": ["how many patients have rheumatoid arthritis"]
+    },
+    {
+      "name": "medication_count",
+      "description": "How many patients were prescribed a medication, by its name",
+      "examplePatterns": ["how many patients take lisinopril"]
+    },
+    {
       "name": "condition_medications",
       "description": "Most prescribed medications among the patients with a condition, by patients",
       "examplePatterns": [
