@@ -12,7 +12,7 @@ skinparam rectangle {
 
 rectangle "Developer workstation" as WS #C9E7B7 {
   Technology_Process(dev, "Local development\nnpm run dev, docker compose")
-  Technology_Process(hooks, "pre-commit\nPrettier, ESLint, tsc, shellcheck,\nthe docs and content checks")
+  Technology_Process(hooks, "pre-commit\nPrettier, Oxlint, tsc, shellcheck,\nthe docs and content checks")
   Technology_Process(push, "pre-push\nVitest, npm audit")
 }
 rectangle "Pull request" as PR #D9F0CB {

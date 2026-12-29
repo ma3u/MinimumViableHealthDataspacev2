@@ -36,4 +36,4 @@ Also flag static-export compatibility: new pages must guard
 `NEXT_PUBLIC_STATIC_EXPORT` and use `fetchApi()` (source: CLAUDE.md gotcha #3).
 
 End with a verdict: **merge-ready** or **needs-changes**, plus the pre-commit
-reality check: Prettier will reformat, ESLint budget is ≤ 55 warnings.
+reality check: Prettier will reformat, Oxlint budget is ≤ 55 warnings.

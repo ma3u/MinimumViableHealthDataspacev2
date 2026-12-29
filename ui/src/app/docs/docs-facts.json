@@ -609,8 +609,8 @@
       "stage": "pre-commit"
     },
     {
-      "id": "eslint-ui",
-      "name": "ESLint (UI)",
+      "id": "oxlint-ui",
+      "name": "Oxlint (UI)",
       "source": "local",
       "stage": "pre-commit"
     },

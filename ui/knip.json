@@ -12,14 +12,7 @@
   ],
   "ignore": ["public/**"],
   "ignoreBinaries": ["ffmpeg"],
-  "ignoreDependencies": [
-    "swagger-ui-dist",
-    "@typescript-eslint/typescript-estree",
-    "@typescript-eslint/eslint-plugin",
-    "@typescript-eslint/parser",
-    "eslint-config-next",
-    "prettier"
-  ],
+  "ignoreDependencies": ["swagger-ui-dist", "prettier"],
   "rules": {
     "types": "off"
   }

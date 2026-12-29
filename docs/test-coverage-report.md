@@ -271,7 +271,7 @@ Test runs are automated via GitHub Actions (`.github/workflows/test.yml`):
   - `ui-tests` — Runs all UI tests with coverage
   - `proxy-tests` — Runs all proxy tests with coverage
   - E2E: the Playwright suite runs in `nightly.yml` against a seeded Neo4j
-  - Lint: ESLint runs in PR Gate (`pr-gate.yml`), not here
+  - Lint: Oxlint runs in PR Gate (`pr-gate.yml`), not here
 - **Artifacts:** Coverage HTML reports uploaded for 30 days
 - **Summary:** Coverage tables written to GitHub job summary
 - **GitHub Pages:** Test reports published at

@@ -203,7 +203,7 @@ The full process, with every hook and workflow, is [the SDLC](SDLC.md).
 
 [`.pre-commit-config.yaml`](../.pre-commit-config.yaml) runs 32 hooks at
 commit, among them [Prettier](https://prettier.io/),
-[ESLint](https://eslint.org/) (at most 55 warnings), `tsc` on
+[Oxlint](https://oxc.rs/docs/guide/usage/linter.html) (at most 55 warnings), `tsc` on
 [`ui/tsconfig.build.json`](../ui/tsconfig.build.json),
 [shellcheck](https://www.shellcheck.net/),
 [gitleaks](https://github.com/gitleaks/gitleaks),
@@ -363,7 +363,7 @@ the latest reports: [unit coverage](test-coverage-report.md),
 | `ECONNREFUSED` on token exchange              | `wellKnown` resolves Keycloak to container-internal localhost              | Never use `wellKnown`; set the endpoints explicitly ([`ui/src/lib/auth.ts`](../ui/src/lib/auth.ts), [runbook](knowledge/runbooks/keycloak-realm-drift.md)) |
 | Keycloak `invalid_request` error              | Missing PKCE `code_challenge_method`                                       | Keep the NextAuth checks at `["pkce", "state"]`; the UI client is confidential with PKCE S256                                                              |
 | Type errors only in tests                     | `tsconfig.build.json` excludes `__tests__/`                                | `npx tsc --noEmit` (the full config) checks the tests too                                                                                                  |
-| ESLint fails with more than 55 warnings       | The warning budget of the `eslint-ui` hook                                 | Fix the new warnings; the budget only goes down                                                                                                            |
+| Oxlint fails with more than 55 warnings       | The warning budget of the `oxlint-ui` hook                                 | Fix the new warnings; the budget only goes down                                                                                                            |
 
 Everything else that cost someone a day, dated: [`docs/gotchas.md`](gotchas.md).
 

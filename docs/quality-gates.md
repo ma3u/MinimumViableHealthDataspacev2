@@ -82,7 +82,7 @@ Run automatically before every `git commit`. Configured in
 | 9   | Shell script linting   | ShellCheck v0.11 | **Blocks** | `--severity=error`                                                               |
 | 10  | Code formatting        | Prettier v3.1    | Auto-fix   | JS, TS, JSON, YAML, MD                                                           |
 | 11  | TypeScript type-check  | `tsc --noEmit`   | **Blocks** | Strict mode, `tsconfig.build.json`                                               |
-| 12  | ESLint                 | ESLint 9         | **Blocks** | Max 55 warnings threshold                                                        |
+| 12  | Oxlint                 | Oxlint 1         | **Blocks** | Max 55 warnings threshold                                                        |
 | 13  | Secret scan            | Gitleaks (local) | **Blocks** | Staged diff only (optional install)                                              |
 | 14  | Static analysis        | Semgrep CE       | **Blocks** | Staged files; registry TS/Next.js/React/secrets + `.semgrep/` (optional install) |
 
@@ -97,7 +97,7 @@ above; the reason is not optional.
 
 **Key rules:**
 
-- `prefer-const` and `no-var` are ESLint **errors** (not warnings)
+- `prefer-const` and `no-var` are lint **errors** (not warnings)
 - `eqeqeq` enforces strict equality (`===`)
 - `no-console` allows only `console.warn` and `console.error`
 - TypeScript `strict: true` enables all strict type-checking options
@@ -460,7 +460,7 @@ catches known CVEs but does not proactively update.
 | Quality Gate        | BSI C5 | OWASP | EHDS      | WCAG   |
 | ------------------- | ------ | ----- | --------- | ------ |
 | TypeScript strict   | DEV-01 | —     | —         | —      |
-| ESLint              | DEV-02 | A03   | —         | —      |
+| Oxlint              | DEV-02 | A03   | —         | —      |
 | Unit tests          | DEV-03 | —     | —         | —      |
 | Coverage thresholds | DEV-03 | —     | —         | —      |
 | Secret scan         | DEV-08 | A07   | —         | —      |

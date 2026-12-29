@@ -20,7 +20,7 @@ const chart: ChartVariants = {
   subgraph "Stage 1 — Pre-commit (${facts.preCommitHooks.length} hooks)"
     PC1["Prettier<br/>Auto-format"]
     PC2["TypeScript<br/>tsc --noEmit"]
-    PC3["ESLint<br/>max 55 warnings"]
+    PC3["Oxlint<br/>max 55 warnings"]
     PC4["Semgrep<br/>Cypher injection rule"]
     PC5["ShellCheck + Hadolint"]
     PC6["Gitleaks<br/>Secret scan"]
@@ -56,7 +56,7 @@ const chart: ChartVariants = {
   subgraph "Stufe 1: Pre-commit (${facts.preCommitHooks.length} Hooks)"
     PC1["Prettier<br/>Automatische Formatierung"]
     PC2["TypeScript<br/>tsc --noEmit"]
-    PC3["ESLint<br/>max. 55 Warnungen"]
+    PC3["Oxlint<br/>max. 55 Warnungen"]
     PC4["Semgrep<br/>Regel gegen Cypher-Injection"]
     PC5["ShellCheck + Hadolint"]
     PC6["Gitleaks<br/>Secret-Scan"]
@@ -92,7 +92,7 @@ const chart: ChartVariants = {
   subgraph "Étape 1 : pre-commit (${facts.preCommitHooks.length} hooks)"
     PC1["Prettier<br/>Formatage automatique"]
     PC2["TypeScript<br/>tsc --noEmit"]
-    PC3["ESLint<br/>55 avertissements max."]
+    PC3["Oxlint<br/>55 avertissements max."]
     PC4["Semgrep<br/>Règle contre l’injection Cypher"]
     PC5["ShellCheck + Hadolint"]
     PC6["Gitleaks<br/>Détection des secrets"]
@@ -128,7 +128,7 @@ const chart: ChartVariants = {
   subgraph "Fase 1: pre-commit (${facts.preCommitHooks.length} hooks)"
     PC1["Prettier<br/>Automatisch formatteren"]
     PC2["TypeScript<br/>tsc --noEmit"]
-    PC3["ESLint<br/>max. 55 waarschuwingen"]
+    PC3["Oxlint<br/>max. 55 waarschuwingen"]
     PC4["Semgrep<br/>Regel tegen Cypher-injectie"]
     PC5["ShellCheck + Hadolint"]
     PC6["Gitleaks<br/>Secretscan"]
@@ -164,7 +164,7 @@ const chart: ChartVariants = {
   subgraph "Etapa 1: pre-commit (${facts.preCommitHooks.length} hooks)"
     PC1["Prettier<br/>Formato automático"]
     PC2["TypeScript<br/>tsc --noEmit"]
-    PC3["ESLint<br/>máx. 55 avisos"]
+    PC3["Oxlint<br/>máx. 55 avisos"]
     PC4["Semgrep<br/>Regla contra la inyección de Cypher"]
     PC5["ShellCheck + Hadolint"]
     PC6["Gitleaks<br/>Búsqueda de secretos"]

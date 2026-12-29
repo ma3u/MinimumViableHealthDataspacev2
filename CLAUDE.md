@@ -9,9 +9,9 @@ Live deployment: https://ehds.mabu.red (Azure Container Apps, resource group `rg
 ```bash
 # UI (Next.js 15) — primary working area
 cd ui && npm install
-npm run dev            # http://localhost:3000
+npm run dev            # http://localhost:3000 (Turbopack; dev:webpack is the old way)
 npm run build          # production build
-npm run lint           # ESLint — pre-commit enforces --max-warnings 55
+npm run lint           # Oxlint, at most 55 warnings; pre-commit runs the same
 npx tsc --noEmit -p tsconfig.build.json   # pre-commit type-check (excludes tests)
 npm test               # Vitest unit suite (pre-push runs this with --bail)
 npm run test:e2e       # Playwright (needs running UI + Neo4j)
