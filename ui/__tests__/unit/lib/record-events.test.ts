@@ -9,45 +9,38 @@
  */
 
 /**
- * The overview reads the audit events the neo4j-proxy writes (#1386 A5), so
- * these are built by the proxy's own builder, not by hand: a change to the
- * stored shape breaks here.
+ * The overview reads the audit events the neo4j-proxy writes (#1386 A5). The
+ * fixture holds them as the chain stores them, and the proxy's
+ * record-audit.test.ts pins it to the proxy's own builder: a change to the
+ * stored shape breaks there first.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   RECORD_EVENTS_CYPHER,
   toRecordEvent,
 } from "@/lib/overview/record-events";
-import {
-  buildRecordAuditEvent,
-  type RecordAuditInput,
-} from "../../../../services/neo4j-proxy/src/record-audit";
-import { canonicalJson } from "../../../../services/neo4j-proxy/src/audit-chain";
 
-const META = { id: "e-1", recorded: "2026-12-20T10:00:00.000Z" };
-const stored = (over: Partial<RecordAuditInput>) =>
-  canonicalJson(
-    buildRecordAuditEvent(
-      {
-        event: "cdr-commit",
-        outcome: "success",
-        patientId: "P1",
-        actorId: "dr-weber",
-        actorRole: "DATA_HOLDER",
-        documentId: "https://ehds.mabu.red/fhir/sid/openehr-version|u::s::1",
-        documentType: "EPS Patient Summary",
-        occurred: "2026-12-01T00:30:00+01:00",
-        changeType: "249",
-        sourceSystem: "cdr.alpha-klinik",
-        ...over,
-      },
-      META,
+const { meta, events } = JSON.parse(
+  readFileSync(
+    path.resolve(
+      __dirname,
+      "../../../../services/neo4j-proxy/__tests__/fixtures/record-audit-events.json",
     ),
-  );
+    "utf8",
+  ),
+) as {
+  meta: { recorded: string };
+  events: Record<
+    "commit" | "commitOfP10" | "read" | "refusedImport",
+    { stored: string }
+  >;
+};
 
 describe("toRecordEvent", () => {
   it("reads a write copied from the CDR, at the time it happened there in UTC", () => {
-    expect(toRecordEvent(stored({}))).toEqual({
+    expect(toRecordEvent(events.commit.stored)).toEqual({
       event: "cdr-commit",
       at: "2026-11-30T23:30:00.000Z",
       outcome: "success",
@@ -60,24 +53,14 @@ describe("toRecordEvent", () => {
   });
 
   it("reads the hub's read, and a refused import at the time it was recorded", () => {
-    expect(
-      toRecordEvent(
-        stored({ event: "cdr-read", actorId: "hub", changeType: undefined }),
-      ),
-    ).toMatchObject({ event: "cdr-read", action: "R", actorId: "hub" });
-    expect(
-      toRecordEvent(
-        stored({
-          event: "document-import",
-          outcome: "refused",
-          actorRole: "PATIENT",
-          occurred: undefined,
-          sourceSystem: undefined,
-        }),
-      ),
-    ).toMatchObject({
+    expect(toRecordEvent(events.read.stored)).toMatchObject({
+      event: "cdr-read",
+      action: "R",
+      actorId: "hub",
+    });
+    expect(toRecordEvent(events.refusedImport.stored)).toMatchObject({
       event: "document-import",
-      at: META.recorded,
+      at: meta.recorded,
       outcome: "refused",
       system: null,
     });
@@ -95,7 +78,7 @@ describe("the query", () => {
       RECORD_EVENTS_CYPHER,
     )!;
     const marker = (id: string) => mark[1] + id + mark[2];
-    expect(stored({})).toContain(marker("P1"));
-    expect(stored({ patientId: "P10" })).not.toContain(marker("P1"));
+    expect(events.commit.stored).toContain(marker("P1"));
+    expect(events.commitOfP10.stored).not.toContain(marker("P1"));
   });
 });
