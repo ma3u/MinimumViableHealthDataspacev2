@@ -15,15 +15,19 @@
  */
 import { describe, it, expect } from "vitest";
 import {
+  DISCUSSIONS,
   EPICS,
+  ISSUE_PROGRESS,
   ITEMS,
   LANES,
   MILESTONES,
   ROADMAP_PLANNED_ON,
   ROADMAP_PROJECT,
   epicOf,
+  epicPercent,
   epicStatus,
   epicWindow,
+  issuePercent,
   roadmapTargets,
 } from "@/lib/docs/roadmap";
 
@@ -54,9 +58,9 @@ describe("the roadmap data", () => {
 
   it("carries the plan's P1 items and the Iceberg spike under #716", () => {
     const p1 = ITEMS.filter((i) => i.priority === "P1" && i.status !== "done");
-    // #710 is done (2026-10-28); #934 carries the Simpl use case to March 2027;
-    // #994 is the TEHDAS2 demo at its final conference (#990); #991 to #993 are done.
-    expect(p1.map((i) => i.issue).sort()).toEqual([708, 709, 711, 934, 994]);
+    expect(p1.map((i) => i.issue).sort((a, b) => a - b)).toEqual([
+      708, 709, 711, 934, 1285, 1386, 1451, 1465, 1581,
+    ]);
     const spike = ITEMS.find((i) => i.issue === 649);
     expect(spike?.lane).toBe("processing");
     expect(spike?.note).toContain("#716");
@@ -141,18 +145,19 @@ describe("the roadmap data", () => {
     expect(m("assurance-high").href).toBe(
       "https://eur-lex.europa.eu/eli/reg_impl/2026/2099/oj/eng#004.002",
     );
-    // eudi-wallet.gov.de says "ab Anfang 2027", no day: the marker sits at
-    // the start of the year and says so.
-    expect(m("d-you").date).toBe("2027-01-01");
-    expect(m("d-you").label).toBe("d-you early 2027");
-    // No source gives a Council position on COM(2025) 838.
-    expect(m("business-wallet").detail).not.toMatch(/Council's position/);
-    expect(m("business-wallet").href).toContain("2025/0358(COD)");
+    // The Digital Ministry: "Zum Launch am 2. Januar 2027".
+    expect(m("d-you").date).toBe("2027-01-02");
+    expect(m("d-you").href).toContain("bmds.bund.de");
+    // A provisional agreement is not an adoption.
+    expect(m("business-wallet").date).toBe("2026-12-11");
+    expect(m("business-wallet").detail).toContain("Formal adoption");
     expect(m("ehds-2027").detail).not.toMatch(/with the EUDI Wallet/);
-    // The Hamburg page: "planned to be made available in GitLab in the second
-    // half of October 2026". The Innsbruck page has its own roadmap items.
-    expect(m("hamburg").date).toBe("2026-10-16");
-    expect(m("innsbruck").href).toContain("roadmap-items-innsbruck-5.0");
+    // Hamburg by its release tag; Innsbruck has no tag and no new date.
+    expect(m("hamburg").date).toBe("2026-11-05");
+    expect(m("hamburg").href).toContain("v4.1.0");
+    expect(m("innsbruck").detail).toContain("this plan's assumption");
+    // Not adopted: the marker stands at the deadline of Art. 75(12).
+    expect(m("healthdata-eu-act").date).toBe("2027-03-26");
   });
 
   it("writes the tooltips without the link tags", () => {
@@ -184,35 +189,86 @@ describe("the roadmap data", () => {
     }
   });
 
-  it("draws an epic from its first issue to the deadline its issues set", () => {
+  it("draws an epic over its work, not to the legal deadline", () => {
     const e = (n: number) => EPICS.find((x) => x.issue === n)!;
-    // #960 has only dated issues: #723 starts first, #720 and #721 end last.
+    // #711 and #934 started first; #719 waits longest, for Innsbruck.
     expect(epicWindow(e(960))).toEqual({
-      start: "2026-10-28",
-      end: "2028-06-30",
+      start: "2026-11-08",
+      end: "2027-04-15",
     });
-    // #964 has none: from the planning date to the P2 deadline.
-    expect(epicWindow(e(964))).toEqual({
-      start: ROADMAP_PLANNED_ON,
-      end: "2029-03-26",
-    });
-    // #990 has undated issues (from the planning date); its undated P2 gaps
-    // (#1030 to #1033) end at the P2 deadline; its demo ends on the
-    // conference day.
-    expect(epicWindow(e(990))).toEqual({
-      start: ROADMAP_PLANNED_ON,
-      end: "2029-03-26",
-    });
-    expect(ITEMS.find((i) => i.issue === 994)?.end).toBe(
-      MILESTONES.find((m) => m.id === "tehdas2-final")?.date,
-    );
     for (const x of EPICS) {
       const w = epicWindow(x);
       expect(w.start <= w.end, `epic #${x.issue}`).toBe(true);
+      expect(w.end < "2027-07-01", `epic #${x.issue}`).toBe(true);
     }
-    // #708 is under way and #951 is done; nothing in #967 has moved yet.
+    // An epic without a dated issue falls back to its priority's deadline.
+    expect(
+      epicWindow({
+        ...e(964),
+        open: { P1: [], P2: [1120], P3: [] },
+        done: [],
+      }),
+    ).toEqual({ start: ROADMAP_PLANNED_ON, end: "2029-03-26" });
     expect(epicStatus(e(959))).toBe("in-progress");
-    expect(epicStatus(e(966))).toBe("in-progress");
-    expect(epicStatus(e(967))).toBe("planned");
+    expect(epicStatus({ ...e(959), open: { P1: [709], P2: [], P3: [] } })).toBe(
+      "planned",
+    );
+    expect(epicStatus({ ...e(959), open: { P1: [], P2: [], P3: [] } })).toBe(
+      "done",
+    );
+  });
+
+  it("gives every open issue one epic, and every epic's open issue its progress", () => {
+    const held = EPICS.flatMap((e) => [
+      ...e.open.P1,
+      ...e.open.P2,
+      ...e.open.P3,
+      ...Object.values(e.nested ?? {}).flat(),
+    ]);
+    expect(new Set(held).size).toBe(held.length);
+    expect([...held].sort((a, b) => a - b)).toEqual(
+      Object.keys(ISSUE_PROGRESS).map(Number),
+    );
+    for (const [n, p] of Object.entries(ISSUE_PROGRESS)) {
+      expect(p.total, `#${n}`).toBeGreaterThan(0);
+      expect(p.done <= p.total, `#${n}`).toBe(true);
+      if (p.status === "done") expect(p.done, `#${n}`).toBe(p.total);
+    }
+    // A bar says the same as the list.
+    for (const i of ITEMS)
+      if (i.status !== "done")
+        expect(ISSUE_PROGRESS[i.issue]?.status, `#${i.issue}`).toBe(i.status);
+  });
+
+  it("starts what is under way in the past and what is planned in the future", () => {
+    for (const i of ITEMS) {
+      if (i.status === "planned")
+        expect(i.start > ROADMAP_PLANNED_ON, `#${i.issue}`).toBe(true);
+      else expect(i.start <= ROADMAP_PLANNED_ON, `#${i.issue}`).toBe(true);
+      if (i.status === "done")
+        expect(i.end <= ROADMAP_PLANNED_ON, `#${i.issue}`).toBe(true);
+      else expect(i.end > ROADMAP_PLANNED_ON, `#${i.issue}`).toBe(true);
+    }
+  });
+
+  it("counts progress from tasks, a closed issue in full", () => {
+    expect(issuePercent(710)).toBe(100);
+    expect(issuePercent(709)).toBe(0);
+    const p = ISSUE_PROGRESS[1386];
+    expect(issuePercent(1386)).toBe(Math.round((100 * p.done) / p.total));
+    const e = EPICS.find((x) => x.issue === 959)!;
+    // One closed issue and one untouched issue: half done.
+    expect(
+      epicPercent({ ...e, open: { P1: [709], P2: [], P3: [] }, done: [710] }),
+    ).toBe(50);
+    expect(
+      epicPercent({ ...e, open: { P1: [], P2: [], P3: [] }, done: [] }),
+    ).toBe(0);
+  });
+
+  it("lists each open discussion once", () => {
+    const n = DISCUSSIONS.map((d) => d.number);
+    expect(new Set(n).size).toBe(n.length);
+    expect(DISCUSSIONS.find((d) => d.number === 1385)?.issues).toEqual([1386]);
   });
 });

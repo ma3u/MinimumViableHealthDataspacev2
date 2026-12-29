@@ -37,7 +37,7 @@ vi.mock("@/components/docs/RoadmapTimeline", () => ({
 }));
 
 import RoadmapDocsPage from "@/app/docs/roadmap/page";
-import { EPICS, ITEMS } from "@/lib/docs/roadmap";
+import { DISCUSSIONS, EPICS, ISSUE_PROGRESS, ITEMS } from "@/lib/docs/roadmap";
 
 describe("/docs/roadmap", () => {
   it("renders the timeline and links the GitHub Project the plan is edited in", () => {
@@ -135,6 +135,26 @@ describe("/docs/roadmap", () => {
     expect(order.slice(0, 4)).toEqual(["#991", "#992", "#994", "#993"]);
   });
 
+  it("lists every open issue with its progress, and every open discussion", () => {
+    render(<RoadmapDocsPage />);
+    for (const n of Object.keys(ISSUE_PROGRESS))
+      expect(
+        screen.getAllByRole("link", { name: `#${n}` }).length,
+        `#${n}`,
+      ).toBeGreaterThan(0);
+    const chapter = screen.getByRole("heading", {
+      level: 2,
+      name: "Discussions",
+    }).parentElement!;
+    for (const d of DISCUSSIONS)
+      expect(
+        within(chapter).getByRole("link", { name: d.title }),
+      ).toHaveAttribute(
+        "href",
+        `https://github.com/ma3u/MinimumViableHealthDataspacev2/discussions/${d.number}`,
+      );
+  });
+
   it("links what the texts cite to the article, the act or the file", () => {
     render(<RoadmapDocsPage />);
     expect(screen.getByRole("link", { name: "Art. 105" })).toHaveAttribute(
@@ -164,27 +184,28 @@ describe("/docs/roadmap", () => {
     ).toHaveAttribute("href", "/docs/ehds/article-numbering");
   });
 
-  it("says what the sources say: no wallet singled out, no day for d-you, no release number in 2026/2098", () => {
+  it("says what the sources say: no wallet singled out, no release number in 2026/2098", () => {
     render(<RoadmapDocsPage />);
     expect(
       screen.getByText(/it does not single out the EUDI Wallet/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/is to be available from early 2027/),
+      screen.getByText(/provisionally agreed on 11 December 2026/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
         /to the latest HealthDCAT-AP release without naming a number/,
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/2 January 2027/)).not.toBeInTheDocument();
     expect(screen.queryByText(/first wave/)).not.toBeInTheDocument();
   });
 
-  it("says the bars are planning windows and links the plan", () => {
+  it("says the bars show the work and links the plan", () => {
     render(<RoadmapDocsPage />);
     expect(
-      screen.getByText(/the bars are\s+planning windows set on 2026-11-08/),
+      screen.getByText(
+        /the bars show the work\s+itself, filled as far as it was done on 2026-12-29/,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "#725" })).toHaveAttribute(
       "href",

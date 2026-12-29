@@ -36,9 +36,11 @@ import {
   MILESTONES,
   ROADMAP_PROJECT,
   STATUS_LABEL,
+  epicPercent,
   epicStatus,
   epicTaskId,
   epicWindow,
+  issuePercent,
   issueUrl,
   itemTaskId,
   milestoneTaskId,
@@ -89,6 +91,9 @@ const esc = (s: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!,
   );
 
+/** The share done, after a bar's label. */
+const percent = (n: number) => `<span class="rt-percent">${n}%</span>`;
+
 /** What a filter leaves bright: the rest is dimmed, so the lanes keep their shape. */
 function matches(
   i: { issue: number; short: string; title: string; priority: Priority },
@@ -111,8 +116,8 @@ function matches(
 
 /**
  * The roadmap as an interactive timeline (vis-timeline): a lane per driver,
- * a hatched bar per epic at the top of its lane, a bar per dated issue, a
- * diamond per date set by law or by a programme. Drag to
+ * a hatched bar per epic at the top of its lane, a bar per dated issue, each
+ * filled as far as its work is done, a diamond per date set by law or by a programme. Drag to
  * pan, Ctrl or ⌘ and the wheel to zoom; a click shows the details with every
  * source the note cites, a double click opens the issue or the source, and
  * #i934 in the address selects #934. Full screen takes the whole block. The
@@ -190,9 +195,12 @@ export default function RoadmapTimeline() {
           ...epicWindow(e),
           type: "range" as const,
           className: `rt-epic rt-${epicStatus(e)}`,
+          style: `--rt-done: ${epicPercent(e)}%`,
           content: `<span class="rt-prio rt-${e.priority}">${
             e.priority
-          }</span>${esc(tr("Epic"))} ${e.issue} ${esc(tr(e.short))}`,
+          }</span>${esc(tr("Epic"))} ${e.issue} ${esc(tr(e.short))} ${percent(
+            epicPercent(e),
+          )}`,
           title: esc(tooltips.get(epicId(e)) ?? ""),
         })),
         ...ITEMS.map((i, order) => ({
@@ -203,9 +211,12 @@ export default function RoadmapTimeline() {
           end: i.end,
           type: "range" as const,
           className: `rt-${i.status}`,
+          style: `--rt-done: ${issuePercent(i.issue)}%`,
           content: `<span class="rt-prio rt-${i.priority}">${
             i.priority
-          }</span>${i.issue} ${esc(tr(i.short))}`,
+          }</span>${i.issue} ${esc(tr(i.short))} ${percent(
+            issuePercent(i.issue),
+          )}`,
           title: esc(tooltips.get(itemId(i)) ?? ""),
         })),
       ];
@@ -224,8 +235,9 @@ export default function RoadmapTimeline() {
         max: "2032-01-01",
         zoomMin: 14 * DAY,
         zoomMax: 6 * 365 * DAY,
-        start: new Date(now.getFullYear(), now.getMonth() - 2, 1),
-        end: new Date(now.getFullYear() + 2, now.getMonth(), 1),
+        // The work around today; "To 2031" shows the legal dates.
+        start: new Date(now.getFullYear(), now.getMonth() - 3, 1),
+        end: new Date(now.getFullYear(), now.getMonth() + 8, 1),
         tooltip: { followMouse: true, overflowMethod: "cap", delay: 250 },
         groupOrder: "order",
         order: (a: DataItem, b: DataItem) =>
@@ -242,6 +254,13 @@ export default function RoadmapTimeline() {
       timeline = new Timeline(chartRef.current, items, groups, options);
       timelineRef.current = timeline;
       itemsRef.current = items;
+      // Stacked again once the labels have their final width, or a marker's
+      // text can run under the next bar.
+      const stack = () => {
+        if (!cancelled) timeline?.redraw();
+      };
+      void document.fonts?.ready.then(stack);
+      setTimeout(stack, 300);
       timeline.on("select", (p: { items: string[] }) =>
         select(p.items[0] ?? null),
       );
@@ -514,6 +533,9 @@ export default function RoadmapTimeline() {
                     {tr(STATUS_LABEL[shown.item.status])}
                   </span>
                   <span className="rounded-full border border-(--border-ui) px-2">
+                    {issuePercent(shown.item.issue)}%
+                  </span>
+                  <span className="rounded-full border border-(--border-ui) px-2">
                     {tr("{start} to {end}", {
                       start: shown.item.start,
                       end: shown.item.end,
@@ -609,6 +631,9 @@ function EpicDetail({ epic, tr }: { epic: RoadmapEpic; tr: Translate }) {
             done: epic.done.length,
             total: open.length + epic.done.length,
           })}
+        </span>
+        <span className="rounded-full border border-(--border-ui) px-2">
+          {epicPercent(epic)}%
         </span>
         <span className="rounded-full border border-(--border-ui) px-2">
           {tr("{start} to {end}", w)}

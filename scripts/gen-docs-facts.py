@@ -124,7 +124,7 @@ PAGES = {
         "facts": [],
     },
     "/docs/roadmap": {
-        "sources": ["ui/src/app/docs/roadmap/page.tsx", "ui/src/components/docs/RoadmapGantt.tsx",
+        "sources": ["ui/src/app/docs/roadmap/page.tsx", "ui/src/components/docs/RoadmapTimeline.tsx",
                     "ui/src/lib/docs/roadmap.ts"],
         "facts": [],
     },
