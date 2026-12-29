@@ -1,0 +1,124 @@
+/*
+ * Copyright (c) 2026 Sopra Steria SE and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Apache License, Version 2.0 which is available at
+ * https://www.apache.org/licenses/LICENSE-2.0.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/**
+ * Questions with known answers (#1581).
+ *
+ * Each question goes to POST /nlq of the real app over a real Neo4j, and the
+ * whole answer is compared: the opt-out rewrite, the Cypher and the masks for
+ * small groups together. The numbers in fixtures/question-set.json are counted
+ * by hand from fixtures/question-set.cypher, never copied from an answer.
+ *
+ * The database must be an empty one of its own: the test loads the patients,
+ * and refuses a database that holds anything else. For example:
+ *
+ *   docker run -d --rm --name question-set -p 127.0.0.1:17688:7687 \
+ *     -e NEO4J_AUTH=neo4j/healthdataspace neo4j:5.26.35-community
+ *   QUESTION_SET_IT_BOLT=bolt://localhost:17688 npm run test:questions
+ */
+import { readFileSync } from "node:fs";
+import neo4j from "neo4j-driver";
+import supertest from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { QUERY_TEMPLATES, matchTemplate } from "../src/nlq/engine.js";
+
+interface Question {
+  question: string;
+  template: string;
+  rows: Record<string, unknown>[];
+  cohortQuality?: Record<string, number>;
+  why: string;
+}
+
+const fixture = (name: string) =>
+  readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+const QUESTIONS = JSON.parse(fixture("question-set.json")) as Question[];
+
+/** Templates without a question here, and why. */
+const NOT_ASKED: Record<string, string> = {
+  spe_access: "needs the workspaces, see the federated tests",
+  patient_journey: "about one person, not a count",
+  omop_cohort_stats: "counts the OMOP copy, which the fixture does not have",
+  federated_dataset_search: "finds datasets, not patients",
+  participant_count_by_theme: "counts organisations, not patients",
+  dataset_with_credential: "finds datasets, not patients",
+};
+
+// Without a database, on every run.
+describe("the question set", () => {
+  it("asks every template that counts patients", () => {
+    const asked = new Set(QUESTIONS.map((q) => q.template));
+    const missing = QUERY_TEMPLATES.map((t) => t.name).filter(
+      (name) => !asked.has(name) && !(name in NOT_ASKED),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it.each(QUESTIONS)(
+    "$question goes to $template",
+    ({ question, template }) => {
+      expect(matchTemplate(question)?.template.name).toBe(template);
+    },
+  );
+});
+
+const BOLT = process.env.QUESTION_SET_IT_BOLT;
+
+// Each query is planned for the first time here, so five seconds can be short.
+describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
+  const driver = neo4j.driver(
+    BOLT ?? "bolt://localhost:17688",
+    neo4j.auth.basic(
+      process.env.NEO4J_USER ?? "neo4j",
+      process.env.NEO4J_PASSWORD ?? "healthdataspace",
+    ),
+  );
+  let ask: (question: string) => Promise<supertest.Response>;
+
+  beforeAll(async () => {
+    const session = driver.session();
+    try {
+      const found = await session.run(
+        `OPTIONAL MATCH (f:QuestionSetFixture) WITH count(f) AS loaded
+         OPTIONAL MATCH (n) RETURN loaded, count(n) AS nodes`,
+      );
+      if (found.records[0].get("loaded").toNumber() === 0) {
+        if (found.records[0].get("nodes").toNumber() > 0) {
+          throw new Error(
+            "QUESTION_SET_IT_BOLT holds other data. Give the question set an empty database of its own.",
+          );
+        }
+        const statements = fixture("question-set.cypher")
+          .replace(/^\s*\/\/.*$/gm, "")
+          .split(/;\s*$/m)
+          .filter((s) => s.trim());
+        for (const statement of statements) await session.run(statement);
+      }
+    } finally {
+      await session.close();
+    }
+    const { app } = await import("../src/index.js");
+    const { setDriver } = await import("../src/db.js");
+    setDriver(driver);
+    ask = (question) => supertest(app).post("/nlq").send({ question });
+  }, 60_000);
+
+  afterAll(() => driver.close());
+
+  it.each(QUESTIONS)("$question", async (q) => {
+    const res = await ask(q.question);
+    expect(res.status).toBe(200);
+    expect(res.body.templateName).toBe(q.template);
+    expect(res.body.results, q.why).toEqual(q.rows);
+    if (q.cohortQuality) {
+      expect(res.body.dataQuality, q.why).toMatchObject(q.cohortQuality);
+    }
+  });
+});
