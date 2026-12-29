@@ -88,6 +88,24 @@ describe("/api/admin/audit GET", () => {
     );
   });
 
+  // The hub's answer went from 7 s to 102 s in eight days while each record
+  // was matched with every audit event before LIMIT cut the list (#1578).
+  it.each(["transfers", "negotiations"])(
+    "limits the %s before it looks anything up for them",
+    async (type) => {
+      mockRunQuery.mockResolvedValue([]);
+      await AuditGET(
+        new NextRequest(`http://localhost/api/admin/audit?type=${type}`),
+      );
+
+      const cypher = mockRunQuery.mock.calls[0][0];
+      const firstLimit = cypher.indexOf("LIMIT $limit");
+      expect(firstLimit).toBeGreaterThan(-1);
+      expect(firstLimit).toBeLessThan(cypher.indexOf("OPTIONAL MATCH"));
+      expect(firstLimit).toBeLessThan(cypher.indexOf("TransferEvent"));
+    },
+  );
+
   it("returns participants list for type=participants", async () => {
     mockRunQuery.mockResolvedValueOnce([
       {

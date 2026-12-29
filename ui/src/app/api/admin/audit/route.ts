@@ -11,6 +11,7 @@
 import neo4j from "neo4j-driver";
 import { NextRequest, NextResponse } from "next/server";
 
+import { negotiationsCypher, transfersCypher } from "@/lib/audit-trail";
 import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { normaliseSpeEvent } from "@/lib/spe-audit";
@@ -152,28 +153,7 @@ export async function GET(request: NextRequest) {
     if (type === "all" || type === "transfers") {
       const { clause: where, params: filterParams } = buildWhere("t", filters);
       const transfers = await runQuery<{ transfer: Row }>(
-        `MATCH (t:DataTransfer)
-         ${where}
-         OPTIONAL MATCH (consumer:Participant {participantId: t.consumerDid})
-         OPTIONAL MATCH (provider:Participant {participantId: t.providerDid})
-         OPTIONAL MATCH (t)-[:TRANSFERS]->(a)
-         OPTIONAL MATCH (te:TransferEvent {contractId: t.contractId})
-         WITH t, consumer, provider, a, count(te) AS logCount
-         RETURN t {
-           .*,
-           consumerName:             consumer.name,
-           consumerCountryCode:      consumer.country,
-           consumerComplianceName:   consumer.complianceOfficerName,
-           consumerComplianceEmail:  consumer.complianceOfficerEmail,
-           providerName:             provider.name,
-           providerCountryCode:      provider.country,
-           providerComplianceName:   provider.complianceOfficerName,
-           providerComplianceEmail:  provider.complianceOfficerEmail,
-           asset:                    coalesce(a.name, a.title),
-           accessLogCount:           logCount
-         } AS transfer
-         ORDER BY transfer.timestamp DESC
-         LIMIT $limit`,
+        transfersCypher(where),
         { limit: limitParam, ...filterParams },
       );
       results.transfers = transfers.map((r) => r.transfer);
@@ -183,30 +163,7 @@ export async function GET(request: NextRequest) {
     if (type === "all" || type === "negotiations") {
       const { clause: where, params: filterParams } = buildWhere("n", filters);
       const negotiations = await runQuery<{ negotiation: Row }>(
-        `MATCH (n:ContractNegotiation)
-         ${where}
-         OPTIONAL MATCH (consumer:Participant {participantId: n.consumerDid})
-         OPTIONAL MATCH (provider:Participant {participantId: n.providerDid})
-         OPTIONAL MATCH (n)-[:FOR_ASSET]->(a)
-         OPTIONAL MATCH (te:TransferEvent {contractId: n.contractId})
-         WITH n, consumer, provider, a, count(te) AS logCount
-         RETURN n {
-           .*,
-           consumerName:             consumer.name,
-           consumerCountryCode:      consumer.country,
-           consumerComplianceName:   consumer.complianceOfficerName,
-           consumerComplianceEmail:  consumer.complianceOfficerEmail,
-           consumerEdcEndpoint:      consumer.edcEndpoint,
-           providerName:             provider.name,
-           providerCountryCode:      provider.country,
-           providerComplianceName:   provider.complianceOfficerName,
-           providerComplianceEmail:  provider.complianceOfficerEmail,
-           providerEdcEndpoint:      provider.edcEndpoint,
-           asset:                    coalesce(a.name, a.title),
-           accessLogCount:           logCount
-         } AS negotiation
-         ORDER BY negotiation.timestamp DESC
-         LIMIT $limit`,
+        negotiationsCypher(where),
         { limit: limitParam, ...filterParams },
       );
       results.negotiations = negotiations.map((r) => r.negotiation);

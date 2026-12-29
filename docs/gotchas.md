@@ -7,6 +7,7 @@
 <details>
 <summary>Contents</summary>
 
+- [2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work](#2026-12-29-limit-at-the-end-of-a-cypher-list-limits-the-answer-not-the-work)
 - [2026-12-29: the API collection counted its loud skips as passes](#2026-12-29-the-api-collection-counted-its-loud-skips-as-passes)
 - [2026-12-28: npx installed a bru whose dependency did not exist yet](#2026-12-28-npx-installed-a-bru-whose-dependency-did-not-exist-yet)
 - [2026-12-28: `sslmode=verify-full` is spelled differently by every driver](#2026-12-28-sslmodeverify-full-is-spelled-differently-by-every-driver)
@@ -118,6 +119,26 @@
 
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
+
+## 2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work
+
+`GET /api/admin/audit?limit=20` took 7 s on the hub on 2026-12-21, 40 s a day
+later and 102 s on 2026-12-29. On 2026-12-23 it answered 502 and Demo Smoke went
+red (#1578). The query matched each transfer with its parties, its asset and
+every audit event of its contract, counted those, and only then sorted and cut
+the list to 20. Each load test adds transfers, negotiations and audit events, so
+the time grew with their product: on a laptop 20.5 million database accesses at
+1,000 transfers and 10,000 events, 180 million at three times both.
+
+The queries (`ui/src/lib/audit-trail.ts`) now sort and limit the records first
+and look the rest up for those only: 1.2 million accesses at the larger size,
+and 12,500 with the new index on `TransferEvent.contractId`. The hub gets the
+index with its next schema run; the queries do not need it.
+
+The activity report had the same fault with another shape (#1593). Before
+merging a query that lists records of a label load tests write to
+(`DataTransfer`, `ContractNegotiation`, `TransferEvent`), read its `PROFILE`:
+no step may return a row for each pair of two such labels.
 
 ## 2026-12-29: the API collection counted its loud skips as passes
 
