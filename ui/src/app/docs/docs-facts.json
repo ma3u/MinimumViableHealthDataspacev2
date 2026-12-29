@@ -1721,7 +1721,7 @@
       "id": "ADR-134",
       "file": "ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md",
       "title": "The Eclipse TCKs run on the pull requests that can break them",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

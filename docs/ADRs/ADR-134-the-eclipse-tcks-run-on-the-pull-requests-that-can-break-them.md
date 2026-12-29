@@ -2,15 +2,14 @@
 
 Date: 2026-12-29
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-29)
 **Supersedes:** decision 1 of [ADR-074](ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md) for the two Eclipse TCK jobs, as [ADR-079](ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md) did for the Playwright suite
 **Relates to:** [ADR-031](ADR-031-checks-must-assert.md), [ADR-076](ADR-076-edc-1-runtimes-are-built-here.md)
 **Tracks:** [#1578](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1578)
 
 ## Status
 
-Accepted when the pull request that adds `.github/workflows/eclipse-tck.yml`
-is merged.
+Accepted on 2026-12-29.
 
 ## Context
 
