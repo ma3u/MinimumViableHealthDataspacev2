@@ -132,9 +132,14 @@ def verdicts(seen: dict, expected: dict) -> list[dict]:
             f"{len(d['templates'])} of {expected['templates']}",
         ),
         (
-            "Its people are those with a record from openEHR, without the one who opted out",
+            "Its people are those with a record from openEHR, without the opt-out and the app account",
             d["people"] == expected["people"],
             f"{d['people']} described, {expected['people']} expected",
+        ),
+        (
+            "The app account has records from openEHR and is not linked to the dataset",
+            expected["appAccountRecords"] > 0 and expected["appAccountLinks"] == 0,
+            f"{expected['appAccountRecords']} records, {expected['appAccountLinks']} links",
         ),
         (
             "Its ages come from people with a birth date",
@@ -161,7 +166,8 @@ def markdown(report: dict) -> str:
         "",
         f"- Standards: {', '.join(d['standards'])}",
         f"- Templates on the distribution: {', '.join(t.rsplit('/', 1)[-1] for t in d['templates'])}",
-        f"- People: {d['people']}, aged {d['minAge']} to {d['maxAge']}; `{OPTED_OUT}` opted out",
+        f"- People: {d['people']}, aged {d['minAge']} to {d['maxAge']}; `{OPTED_OUT}` opted out, "
+        f"`{path1.APP_ACCOUNT}` is an app account (ADR-124)",
         f"- Publisher: {d['publisher']}",
         "",
         "| Check | Result | Observed |",
@@ -192,6 +198,7 @@ def check(container: str, proxy: str) -> dict:
         "WITH 1 AS one MATCH (m:Participant {participantId: 'did:web:medreg.de:hdab'}) SET m.name = 'MedReg DE';",
     )
     path1.patients_only(uri, OPTED_OUT)
+    path1.mark_app_account(uri)
     known = export.demographics(json.loads(export.SAMPLES.read_text()))
     driver = path1.connect(uri)
     try:
@@ -205,8 +212,15 @@ def check(container: str, proxy: str) -> dict:
         "templates": scalar(container, "MATCH (t:OpenEhrTemplate) RETURN count(t);"),
         "people": scalar(
             container,
-            "MATCH (p:Patient) WHERE NOT p:OptedOut AND EXISTS { MATCH (p)--(n) WHERE n.sourceSystem = 'openEHR' } "
+            "MATCH (p:Patient) WHERE NOT p:OptedOut AND coalesce(p.sandbox, false) = false AND EXISTS { MATCH (p)--(n) WHERE n.sourceSystem = 'openEHR' } "
             "RETURN count(p);",
+        ),
+        "appAccountRecords": scalar(
+            container,
+            "MATCH (p:Patient {sandbox: true})--(n) WHERE n.sourceSystem = 'openEHR' RETURN count(DISTINCT n);",
+        ),
+        "appAccountLinks": scalar(
+            container, "MATCH (:Patient {sandbox: true})-[r:FROM_DATASET]->() RETURN count(r);"
         ),
     }
     with urllib.request.urlopen(f"{proxy}/catalog/datasets", timeout=60) as response:

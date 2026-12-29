@@ -24,7 +24,15 @@ GOOD = {
     "control": "fhir-pat-1002",
     "cdr": {"listedBefore": 1, "listedWhileNotQueryable": 1, "compositionWhileNotQueryable": 200, "restored": True},
     "hub": {
-        "raw": {"conditions": 16, "optedOutConditions": 1, "persons": 6, "optedOutPersons": 1, "optedOutFromOpenEhr": 2},
+        "raw": {
+            "conditions": 16,
+            "optedOutConditions": 1,
+            "persons": 6,
+            "optedOutPersons": 1,
+            "optedOutFromOpenEhr": 2,
+            "appAccountExcluded": 2,
+            "appAccountPersons": 0,
+        },
         "proxy": {
             "conditionTotal": 15,
             "personTotal": 5,
@@ -73,6 +81,12 @@ class Verdicts(unittest.TestCase):
         bad = copy.deepcopy(GOOD)
         bad["hub"]["raw"]["optedOutFromOpenEhr"] = 0
         self.assertEqual(failing(bad), ["The opted-out person's records came in through openEHR"])
+
+    def test_an_app_account_in_omop_or_without_a_record_fails(self):
+        for field, value in (("appAccountPersons", 1), ("appAccountExcluded", 0)):
+            bad = copy.deepcopy(GOOD)
+            bad["hub"]["raw"][field] = value
+            self.assertEqual(failing(bad), ["The app account's openEHR records are kept out of OMOP (ADR-124)"])
 
 
 class Report(unittest.TestCase):
