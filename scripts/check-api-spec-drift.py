@@ -92,6 +92,15 @@ def documented(spec):
 ROLE_CONSTANTS = {
     "SPE_POWER_ROLES": ["EDC_ADMIN", "HDAB_AUTHORITY"],
     "IMPORT_REVIEW_ROLES": ["HDAB_AUTHORITY", "EDC_ADMIN"],
+    # lib/edc/own-context.ts: every role but PATIENT (ADR-129).
+    "EXCHANGE_ROLES": [
+        "EDC_ADMIN",
+        "EDC_USER_PARTICIPANT",
+        "DATA_HOLDER",
+        "DATA_USER",
+        "HDAB_AUTHORITY",
+        "TRUST_CENTER_OPERATOR",
+    ],
 }
 ANY_SESSION = "any session"
 

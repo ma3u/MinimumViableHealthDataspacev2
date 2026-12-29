@@ -37,8 +37,25 @@ vi.mock("fs", () => ({
 }));
 
 vi.mock("@/lib/auth-guard", () => ({
-  requireAuth: vi.fn().mockResolvedValue({ user: { name: "test" } }),
+  requireAuth: vi.fn().mockResolvedValue({
+    session: {
+      user: { id: "test-admin", name: "test" },
+      roles: ["EDC_ADMIN"],
+      accessToken: "",
+    },
+  }),
   isAuthError: () => false,
+}));
+
+// The context the operator acts as is AlphaKlinik's (lib/edc/own-context.ts);
+// looked up here without the control plane, which these tests count as the
+// connector.
+vi.mock("@/lib/edc/context-lookup", () => ({
+  identityOfContext: vi
+    .fn()
+    .mockResolvedValue("did:web:identityhub%3A7083:alpha-klinik"),
+  contextIdForDid: vi.fn(),
+  forgetContexts: vi.fn(),
 }));
 
 // The data permit gate (issue #206) is exercised in transfers-permit-gate.test.ts;

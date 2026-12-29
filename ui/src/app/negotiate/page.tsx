@@ -35,6 +35,7 @@ import RowSourceBadge from "@/components/RowSourceBadge";
 import type { RowSource } from "@/lib/row-provenance";
 import { T, useT } from "@/lib/i18n/translate";
 import { DEFAULT_PAGE_SIZE } from "@/lib/list-page";
+import { actableContexts } from "@/lib/actable-contexts";
 import {
   offerable,
   termsFingerprint,
@@ -49,6 +50,8 @@ interface ParticipantCtx {
   participantId?: string;
   displayName?: string;
   role?: string;
+  /** Whether the session may act as this context (ADR-129). */
+  mayActAs?: boolean;
 }
 
 /** A HealthDCAT-AP dataset the catalog page sent here (`?dataset=`). */
@@ -511,8 +514,10 @@ function NegotiateContent() {
         // requester itself, which the dropdown could not show (it leaves the
         // requester out), so it displayed the next entry while the catalog
         // request asked the requester for its own offers. #876
+        // Only a context the session may act as can be the requester.
+        const own = actableContexts(list);
         const consumer =
-          list.find((p) => p.role === "DATA_USER") ?? list[0] ?? undefined;
+          own.find((p) => p.role === "DATA_USER") ?? own[0] ?? undefined;
         if (consumer) setSelectedCtx(consumer["@id"]);
         if (consumer && !preProviderId) {
           chooseProvider(defaultProvider(list, consumer["@id"]));
@@ -954,7 +959,7 @@ function NegotiateContent() {
             }}
             className="w-full max-w-md px-3 py-2 bg-(--surface-2) border border-(--border-ui) rounded-sm text-sm"
           >
-            {participants.map((p) => (
+            {actableContexts(participants).map((p) => (
               <option key={p["@id"]} value={p["@id"]}>
                 {displayId(p)}
                 {p.role ? ` [${p.role}]` : ""}

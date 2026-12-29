@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { EXCHANGE_ROLES, actsAs } from "@/lib/edc/own-context";
 import { PROVISIONING_HOURS } from "@/lib/provisioning";
 import { provisionParticipant, ProvisioningError } from "@/lib/edc/provision";
 import {
@@ -32,10 +33,15 @@ export const dynamic = "force-dynamic";
  * GET /api/participants — List all participant contexts (EDC-V Management API)
  * with their display names: the context's own properties for a participant
  * onboarded through the hub, the seeded five's names otherwise (ADR-078).
+ * Every context is listed, as the counterparties a session negotiates with;
+ * `mayActAs` says which of them the session may act as (ADR-129), and the
+ * pages offer only those as "your participant".
  */
 export async function GET() {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
+  const mayActAs = (identity: unknown) =>
+    actsAs(auth.session, typeof identity === "string" ? identity : null);
 
   try {
     const participants = await listContexts();
@@ -83,6 +89,7 @@ export async function GET() {
         role,
         slug,
         identity: did,
+        mayActAs: mayActAs(did),
         ...(cfm ? { cfm: (did && cfm.get(did)) || null } : {}),
       };
     });
@@ -133,7 +140,14 @@ export async function GET() {
     const raw = await fs.readFile(mockPath, "utf-8");
     const mock = JSON.parse(raw);
     console.warn("Serving mock participants");
-    return NextResponse.json(mock);
+    return NextResponse.json(
+      Array.isArray(mock)
+        ? mock.map((m: Record<string, unknown>) => ({
+            ...m,
+            mayActAs: mayActAs(m.identity),
+          }))
+        : mock,
+    );
   } catch {
     // Mock file not available either
   }

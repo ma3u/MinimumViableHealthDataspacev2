@@ -11,6 +11,10 @@
 /**
  * POST /api/transfers runs the data permit gate first (Regulation (EU)
  * 2025/327, Art. 61(1)): no permit, no transfer. Issue #206, M3.
+ *
+ * The permit checked is the one of the organisation the session acts for
+ * in the context that starts the transfer (ADR-129): a participant's own, the
+ * context's for an operator. Neither the request nor the agreement names it.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
@@ -29,9 +33,29 @@ vi.mock("fs", () => ({
 vi.mock("@/lib/permit-gate", () => ({
   PERMIT_ARTICLE: "Regulation (EU) 2025/327, Art. 61(1) and Art. 68",
   checkPermit: vi.fn(),
-  didFromCounterParty: (id?: string) =>
-    id && id.includes("pharmaco") ? "did:web:pharmaco.de:research" : null,
+  didFromCounterParty: (id?: string | null) =>
+    !id
+      ? null
+      : id.includes("pharmaco")
+        ? "did:web:pharmaco.de:research"
+        : id.includes("alpha-klinik")
+          ? "did:web:alpha-klinik.de:participant"
+          : null,
   recordPermittedTransfer: vi.fn().mockResolvedValue(undefined),
+}));
+
+// Whose context an id is: the control plane's answer, kept a minute in
+// production. Here a fixed map, so the management mock sees only transfers.
+const IDENTITIES: Record<string, string> = {
+  "pharmaco-ctx": "did:web:identityhub%3A7083:pharmaco",
+  "alpha-ctx": "did:web:identityhub%3A7083:alpha-klinik",
+  "3386f049-185a-4b5c-a24a-e5719df88412":
+    "did:web:mvhd-identityhub.internal%3A7083:pharmaco",
+};
+vi.mock("@/lib/edc/context-lookup", () => ({
+  identityOfContext: vi.fn(async (id: string) => IDENTITIES[id] ?? null),
+  contextIdForDid: vi.fn(),
+  forgetContexts: vi.fn(),
 }));
 
 import { edcClient } from "@/lib/edc";
@@ -61,6 +85,17 @@ const ADMIN = {
   session: {
     user: { id: "test-admin", name: "Test Admin", email: "admin@test.example" },
     roles: ["EDC_ADMIN"],
+    accessToken: "",
+  },
+};
+const CLINIC = {
+  session: {
+    user: {
+      id: "clinicuser",
+      name: "Clinic User",
+      email: "clinic@health-dataspace.local",
+    },
+    roles: ["EDC_USER_PARTICIPANT", "DATA_HOLDER"],
     accessToken: "",
   },
 };
@@ -157,7 +192,10 @@ describe("POST /api/transfers: the data permit gate", () => {
     );
   });
 
-  it("resolves the consumer from the agreement when a data holder transfers", async () => {
+  it("checks the acting organisation's permit, not the counterparty an agreement names", async () => {
+    // An operator acting as AlphaKlinik, on an agreement where AlphaKlinik is
+    // the provider and PharmaCo the counterparty: the transfer is AlphaKlinik's,
+    // so AlphaKlinik's permit counts, not PharmaCo's.
     mockRequireAuth.mockResolvedValue(ADMIN as never);
     mockReadFile.mockResolvedValue(
       JSON.stringify([
@@ -170,8 +208,10 @@ describe("POST /api/transfers: the data permit gate", () => {
         },
       ]),
     );
-    mockCheckPermit.mockResolvedValue(ALLOWED);
-    mockManagement.mockResolvedValue({ "@id": "tp-1", state: "STARTED" });
+    mockCheckPermit.mockResolvedValue({
+      ...REFUSED,
+      consumerDid: "did:web:alpha-klinik.de:participant",
+    });
     const res = await POST(
       postTransfer({
         participantId: "alpha-ctx",
@@ -179,13 +219,47 @@ describe("POST /api/transfers: the data permit gate", () => {
         assetId: "fhir-patient-search",
       }),
     );
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(403);
+    expect(mockCheckPermit.mock.calls[0][0].consumerDid).toBe(
+      "did:web:alpha-klinik.de:participant",
+    );
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
+
+  it("ignores a consumer the request names: a data user's own permit counts", async () => {
+    mockCheckPermit.mockResolvedValue(ALLOWED);
+    await POST(postTransfer({ consumerDid: "did:web:lmc.nl:clinic" }));
     expect(mockCheckPermit.mock.calls[0][0].consumerDid).toBe(
       "did:web:pharmaco.de:research",
     );
-    expect(mockRecord).toHaveBeenCalledWith(
-      expect.objectContaining({ transferId: "tp-1", demo: false }),
+  });
+
+  it("ignores a consumer the request names: a data holder transfers under its own permit", async () => {
+    mockRequireAuth.mockResolvedValue(CLINIC as never);
+    mockCheckPermit.mockResolvedValue({
+      ...REFUSED,
+      consumerDid: "did:web:alpha-klinik.de:participant",
+    });
+    const res = await POST(
+      postTransfer({
+        participantId: "alpha-ctx",
+        consumerDid: "did:web:pharmaco.de:research",
+      }),
     );
+    expect(res.status).toBe(403);
+    expect(mockCheckPermit.mock.calls[0][0].consumerDid).toBe(
+      "did:web:alpha-klinik.de:participant",
+    );
+    expect(mockRecord).not.toHaveBeenCalled();
+  });
+
+  it("refuses a context of another organisation before the gate is asked", async () => {
+    mockCheckPermit.mockResolvedValue(ALLOWED);
+    const res = await POST(postTransfer({ participantId: "alpha-ctx" }));
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toBe("Forbidden");
+    expect(mockCheckPermit).not.toHaveBeenCalled();
+    expect(mockManagement).not.toHaveBeenCalled();
   });
 
   it("checks the permit of the participant the operator acts as, not the login's (live agreement)", async () => {

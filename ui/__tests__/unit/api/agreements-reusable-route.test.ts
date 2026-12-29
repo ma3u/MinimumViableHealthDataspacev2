@@ -240,7 +240,9 @@ describe("GET /api/agreements/reusable", () => {
     mockRequireAuth.mockResolvedValueOnce(RESEARCHER);
     connector([agreement("agr-new", 30)]);
     await get(QUERY);
-    expect(mockIdentity).not.toHaveBeenCalled();
+    // Asked once, whether the context is PharmaCo's (ADR-129); the permit is
+    // then the session's own organisation's.
+    expect(mockIdentity).toHaveBeenCalledTimes(1);
     expect(mockCheckPermit).toHaveBeenCalledWith({
       consumerDid: "did:web:pharmaco.de:research",
       assetId: "fhir-patient-search",

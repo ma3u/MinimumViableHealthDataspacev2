@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { edcClient } from "@/lib/edc";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
 import { seesPatientIdentity } from "@/lib/patient-identity";
 import {
   isPlainId,
@@ -36,7 +37,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const { id } = await params;
@@ -47,6 +48,9 @@ export async function GET(
       { status: 400 },
     );
   }
+  // The session's own context, or any for an operator (ADR-129).
+  const foreign = await refuseForeignContext(auth.session, participantId);
+  if (foreign) return foreign;
 
   let transfer: Record<string, unknown>;
   try {

@@ -1,0 +1,54 @@
+meta {
+  name: 54 A data user cannot change another organisation's details (403)
+  type: http
+  seq: 54
+}
+
+patch {
+  url: {{baseUrl}}/api/participants/{{alphaKlinikCtx}}
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  // AlphaKlinik Berlin's context, found here by its DID in the list the
+  // researcher reads, never by a variable another folder set.
+  const axios = require("axios");
+  const headers = { Cookie: `${bru.getEnvVar("cookieName")}=${bru.getEnvVar("sessionTokenResearcher") || bru.getVar("sessionTokenResearcher")}` };
+  const rows = (await axios.get(`${bru.getEnvVar("baseUrl")}/api/participants`, { headers, validateStatus: () => true })).data;
+  const alpha = Array.isArray(rows) ? rows.find((r) => /:alpha-klinik$/.test(r.identity || "")) : null;
+  bru.setVar("alphaKlinikCtx", alpha ? alpha["@id"] || alpha.participantId : "no-alpha-klinik-context");
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+tests {
+  if (bru.getVar("alphaKlinikCtx") === "no-alpha-klinik-context") {
+    test("SKIPPED: the participant list names no alpha-klinik context on this stack", function () {});
+  } else {
+    test("the researcher is told it may not change AlphaKlinik's context", function () {
+      expect(res.getBody().reason).to.contain("its own organisation");
+      expect(JSON.stringify(res.getBody())).to.not.contain(bru.getVar("alphaKlinikCtx"));
+    });
+  }
+}
+
+docs {
+  A context's display name and contact details live on its control plane context, which the hub
+  changes with its own token (ADR-129): a session changes its own organisation's contexts,
+  EDC_ADMIN any. The body is empty on purpose. The route refuses another organisation's context
+  before it reads the body; a server without that check answers 400 for the missing properties
+  and still changes nothing.
+}

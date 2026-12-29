@@ -1,0 +1,51 @@
+meta {
+  name: 52 A data user cannot act as another organisation's context (403)
+  type: http
+  seq: 52
+}
+
+get {
+  url: {{baseUrl}}/api/transfers?participantId={{alphaKlinikCtx}}
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  // AlphaKlinik Berlin's context, found here by its DID in the list the
+  // researcher reads, never by a variable another folder set.
+  const axios = require("axios");
+  const headers = { Cookie: `${bru.getEnvVar("cookieName")}=${bru.getEnvVar("sessionTokenResearcher") || bru.getVar("sessionTokenResearcher")}` };
+  const rows = (await axios.get(`${bru.getEnvVar("baseUrl")}/api/participants`, { headers, validateStatus: () => true })).data;
+  const alpha = Array.isArray(rows) ? rows.find((r) => /:alpha-klinik$/.test(r.identity || "")) : null;
+  bru.setVar("alphaKlinikCtx", alpha ? alpha["@id"] || alpha.participantId : "no-alpha-klinik-context");
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+tests {
+  if (bru.getVar("alphaKlinikCtx") === "no-alpha-klinik-context") {
+    test("SKIPPED: the participant list names no alpha-klinik context on this stack", function () {});
+  } else {
+    test("the researcher is told it may not act as AlphaKlinik's context", function () {
+      expect(res.getBody().reason).to.contain("its own organisation");
+    });
+    test("no transfer comes back, and the id is not repeated", function () {
+      expect(res.getBody()).to.not.be.an("array");
+      expect(JSON.stringify(res.getBody())).to.not.contain(bru.getVar("alphaKlinikCtx"));
+    });
+  }
+}
+
+docs {
+  The hub calls the management API with its own service token, which reaches every participant
+  context, so the hub decides which context a session acts as (ADR-129): its own organisation's, or
+  any for EDC_ADMIN. The researcher acts for PharmaCo Research AG; AlphaKlinik Berlin's context is
+  another organisation's, and the route refuses it before the connector is asked.
+}

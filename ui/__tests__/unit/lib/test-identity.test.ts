@@ -71,7 +71,7 @@ describe("the forged sessions", () => {
     }
   });
 
-  it("the API collection's personas are tests, the researcher acts for PharmaCo", () => {
+  it("the API collection's personas are tests, the researcher and the clinic act for their organisations", () => {
     const src = read("scripts/forge-bruno-session.mjs");
     const mails = [...src.matchAll(/email: "([^"]+)"/g)].map((m) => m[1]);
     expect(mails.length).toBe(6);
@@ -80,7 +80,9 @@ describe("the forged sessions", () => {
     );
     expect(dids).toEqual({
       edcadmin: "did:web:ci.test:edcadmin",
-      clinicuser: "did:web:ci.test:clinicuser",
+      // A session acts only as its own organisation's context (ADR-129): the
+      // Data Holder folder acts as AlphaKlinik Berlin.
+      clinic: "did:web:alpha-klinik.de:participant",
       lmcuser: "did:web:ci.test:lmcuser",
       // The permit journey applies and answers findings as PharmaCo.
       researcher: "did:web:pharmaco.de:research",

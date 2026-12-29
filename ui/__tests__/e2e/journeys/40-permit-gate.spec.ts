@@ -30,13 +30,14 @@
  *     npx playwright test __tests__/e2e/journeys/40-permit-gate.spec.ts
  */
 import { test, expect, type Browser, type Page } from "@playwright/test";
-import { apiGet, loginAs, skipIfKeycloakDown } from "./helpers";
+import { apiGet, loginAs, ownContextId, skipIfKeycloakDown } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
 const DATASET = `dataset:journey40-${Date.now().toString(36)}`;
+// The participantId is PharmaCo's own context, looked up as the researcher:
+// a session acts only as its own organisation's (ADR-129).
 const TRANSFER = {
-  participantId: "pharmaco-ctx",
   contractId: `demo-agreement:${DATASET}`,
   // The dataset offered under its own id: the gate checks the asset's dataset,
   // not one the caller names beside it (ADR-128, ADR-130).
@@ -104,7 +105,10 @@ test.describe("Issue #206 · the data permit gates the transfer", () => {
 
     const researcher = await signedInAs(browser, "researcher");
     const transfer = await researcher.request.post("/api/transfers", {
-      data: TRANSFER,
+      data: {
+        ...TRANSFER,
+        participantId: await ownContextId(researcher, "pharmaco"),
+      },
     });
     expect(transfer.status(), await transfer.text()).toBe(403);
     const body = await transfer.json();
@@ -162,7 +166,10 @@ test.describe("Issue #206 · the data permit gates the transfer", () => {
 
     const researcher = await signedInAs(browser, "researcher");
     const transfer = await researcher.request.post("/api/transfers", {
-      data: TRANSFER,
+      data: {
+        ...TRANSFER,
+        participantId: await ownContextId(researcher, "pharmaco"),
+      },
     });
     expect(transfer.status(), await transfer.text()).toBe(201);
     const body = await transfer.json();
@@ -187,10 +194,12 @@ test.describe("Issue #206 · the data permit gates the transfer", () => {
   }) => {
     test.setTimeout(90_000);
     const researcher = await signedInAs(browser, "researcher");
+    const participantId = await ownContextId(researcher, "pharmaco");
     const transfer = (assetId: string) =>
       researcher.request.post("/api/transfers", {
         data: {
           ...TRANSFER,
+          participantId,
           contractId: `demo-agreement:${assetId}`,
           assetId,
         },

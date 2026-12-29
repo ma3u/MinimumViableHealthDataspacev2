@@ -9,7 +9,8 @@
     "participantId": "24be78bf13fc4873b503844d908fcbd2",
     "displayName": "AlphaKlinik Berlin",
     "role": "DATA_HOLDER",
-    "slug": "alpha-klinik"
+    "slug": "alpha-klinik",
+    "mayActAs": true
   },
   {
     "@type": "ParticipantContext",
@@ -21,7 +22,8 @@
     "participantId": "772f6576b2a6472cb2e373dabc928517",
     "displayName": "PharmaCo Research AG",
     "role": "DATA_USER",
-    "slug": "pharmaco"
+    "slug": "pharmaco",
+    "mayActAs": true
   },
   {
     "@type": "ParticipantContext",
@@ -33,7 +35,8 @@
     "participantId": "14b071f958e941cfbe04ebb339ef4375",
     "displayName": "MedReg DE",
     "role": "HDAB",
-    "slug": "medreg"
+    "slug": "medreg",
+    "mayActAs": true
   },
   {
     "@type": "ParticipantContext",
@@ -45,7 +48,8 @@
     "participantId": "c6ac1eb17d3342e29c726589ad85bace",
     "displayName": "Limburg Medical Centre",
     "role": "DATA_HOLDER",
-    "slug": "lmc"
+    "slug": "lmc",
+    "mayActAs": true
   },
   {
     "@type": "ParticipantContext",
@@ -57,6 +61,7 @@
     "participantId": "09f8face6982493d82c9c997079c2b4e",
     "displayName": "Institut de Recherche Santé",
     "role": "HDAB",
-    "slug": "irs"
+    "slug": "irs",
+    "mayActAs": true
   }
 ]

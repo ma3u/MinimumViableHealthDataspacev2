@@ -39,6 +39,7 @@ import {
   apiGet,
   forgedSessions,
   loginAs,
+  ownContextId,
   skipIfKeycloakDown,
   skipIfNeo4jDown,
 } from "./helpers";
@@ -48,8 +49,9 @@ test.describe.configure({ mode: "serial" });
 const DATASET = "dataset:alphaklinik-openehr-cdr";
 const TITLE = "AlphaKlinik Berlin openEHR records";
 const HYPERTENSION = "38341003";
+// The participantId is PharmaCo's own context, looked up as the researcher:
+// a session acts only as its own organisation's (ADR-129).
 const TRANSFER = {
-  participantId: "pharmaco-ctx",
   contractId: `demo-agreement:${DATASET}`,
   // The dataset offered under its own id: the gate checks the asset's dataset,
   // not one the caller names beside it (ADR-128, ADR-130).
@@ -111,9 +113,15 @@ async function revoke(page: Page) {
 
 async function expectRefused(page: Page) {
   const transfer = await page.request.post("/api/transfers", {
-    data: TRANSFER,
+    data: {
+      ...TRANSFER,
+      participantId: await ownContextId(page, "pharmaco"),
+    },
   });
   expect(transfer.status(), await transfer.text()).toBe(403);
+  expect((await transfer.json()).error).toBe(
+    "No data permit covers this transfer",
+  );
   const query = await page.request.post("/api/nlq", { data: QUESTION });
   expect(query.status(), await query.text()).toBe(403);
   const body = await query.json();
@@ -301,7 +309,10 @@ test.describe("Issue #1386 · openEHR CDR to EEHRxF, permit and SPE", () => {
 
     await as(browser, "researcher", async (page) => {
       const transfer = await page.request.post("/api/transfers", {
-        data: TRANSFER,
+        data: {
+          ...TRANSFER,
+          participantId: await ownContextId(page, "pharmaco"),
+        },
       });
       expect(transfer.status(), await transfer.text()).toBe(201);
       expect(await transfer.json()).toMatchObject({

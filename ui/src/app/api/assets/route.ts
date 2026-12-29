@@ -13,6 +13,11 @@ import { edcClient, EDC_CONTEXT } from "@/lib/edc";
 import { EdcApiError } from "@/lib/edc/client";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import {
+  EXCHANGE_ROLES,
+  actsAs,
+  refuseForeignContext,
+} from "@/lib/edc/own-context";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -48,6 +53,25 @@ function normaliseAsset(raw: any): Record<string, unknown> {
     "edc:description": props.description ?? raw["edc:description"] ?? "",
     "edc:contenttype": props.contenttype ?? raw["edc:contenttype"] ?? "",
   };
+}
+
+/**
+ * An asset as another participant sees it in the list of every context: its
+ * name and description, which the discover page shows, without the address
+ * of the provider's backend or the properties the provider keeps private.
+ * Those are for the context that holds the asset, and for the operator.
+ */
+function withoutBackend(
+  asset: Record<string, unknown>,
+): Record<string, unknown> {
+  const {
+    dataAddress: _dataAddress,
+    privateProperties: _privateProperties,
+    "edc:dataAddress": _edcDataAddress,
+    "edc:privateProperties": _edcPrivateProperties,
+    ...rest
+  } = asset;
+  return rest;
 }
 
 /** Load demo assets from the bundled mock JSON file. */
@@ -92,7 +116,7 @@ function httpDataAddress(baseUrl: string) {
  */
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   const participantId = req.nextUrl.searchParams.get("participantId");
@@ -100,7 +124,17 @@ export async function GET(req: NextRequest) {
   if (participantId) {
     const refused = refuseNonPlainIds({ participantId });
     if (refused) return refused;
+    // The session's own context, or any for an operator (ADR-129).
+    const foreign = await refuseForeignContext(auth.session, participantId);
+    if (foreign) return foreign;
   }
+  // Every context's assets, each as this session may see it.
+  const shown = (list: ParticipantAssets[]): ParticipantAssets[] =>
+    list.map((p) =>
+      actsAs(auth.session, p.identity)
+        ? p
+        : { ...p, assets: p.assets.map(withoutBackend) },
+    );
 
   try {
     if (participantId) {
@@ -172,17 +206,17 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    return NextResponse.json(allAssets);
+    return NextResponse.json(shown(allAssets));
   } catch (err) {
     console.warn("Controlplane assets unavailable, using demo data:", err);
     // Fall back to mock data entirely
     const mockAssets = await loadMockAssets();
-    return NextResponse.json(mockAssets);
+    return NextResponse.json(shown(mockAssets));
   }
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   let body;
@@ -209,6 +243,9 @@ export async function POST(req: NextRequest) {
   }
   const refused = refuseNonPlainIds({ participantId });
   if (refused) return refused;
+  // An asset goes into the session's own context, or any for an operator.
+  const foreign = await refuseForeignContext(auth.session, participantId);
+  if (foreign) return foreign;
 
   // A whole dataAddress wins; a baseUrl is the form's shorthand for one.
   let address = dataAddress;
