@@ -23,7 +23,6 @@ import { getSession } from "../db.js";
 import { FHIR_JSON, sendOutcome } from "../fhir-outcome.js";
 import { fhirIdOf, toFhirEntry, toFhirResource } from "../fhir-resource.js";
 import { releasable, secondaryUseSession } from "../opt-out.js";
-import { recordPseudonym } from "../pseudonymise.js";
 
 /**
  * GET /openehr/records
@@ -33,9 +32,8 @@ import { recordPseudonym } from "../pseudonymise.js";
  * transfer only, as /programmes/answers does, and only while the consumer
  * holds a data permit for this dataset (EHDS Art. 68): a contract and a
  * running transfer outlive a revoked permit, the data must not. Persons who
- * opted out are left out (Art. 71). The records' ids are pseudonyms already
- * here; routes/dataspace.ts pseudonymises the patients before the answer
- * leaves.
+ * opted out are left out (Art. 71). routes/dataspace.ts pseudonymises the
+ * patients and the records' ids before the answer leaves.
  */
 app.get(
   "/openehr/records",
@@ -94,8 +92,7 @@ app.get(
             const type = RECORD_TYPES.find((t) => n.labels.includes(t));
             const id = fhirIdOf(n.properties);
             if (!type || !id) return [];
-            const props = { ...n.properties, fhirId: recordPseudonym(id) };
-            return [toFhirEntry(toFhirResource(type, props, pid), base)];
+            return [toFhirEntry(toFhirResource(type, n.properties, pid), base)];
           }),
         ];
       });

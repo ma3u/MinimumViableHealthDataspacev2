@@ -20,8 +20,10 @@ import { createHmac } from "node:crypto";
 // delivers into an SPE, which is secondary use whoever the consumer is. So
 // the holder's side, this proxy, pseudonymises what push-source answers.
 // This is a port of the UI's functions, kept the same on purpose:
-// patientPseudonym and birthYear from ui/src/lib/patient-identity.ts,
-// pseudonymiseFhir from ui/src/lib/transfer-data.ts.
+// patientPseudonym, recordPseudonym and birthYear from
+// ui/src/lib/patient-identity.ts, pseudonymiseFhir from
+// ui/src/lib/transfer-data.ts. __tests__/fixtures/pseudonym-vectors.json holds
+// the two together: both suites run it.
 //
 // The key must equal the UI's (its PATIENT_PSEUDONYM_KEY, or the
 // NEXTAUTH_SECRET it falls back to): the pseudonym is an HMAC of the record
@@ -60,11 +62,15 @@ export function patientPseudonym(recordKey: string): string {
   return `Patient ${tag}`;
 }
 
+const RECORD_TAG = /^r-[0-9a-f]{16}$/;
+
 /**
- * A stable label for one record. The hub's seeds put the patient's id into the
- * record's (cond-p1-38341003), so a record id is as telling as the patient's.
+ * A stable label for one record, and the same as the UI gives it. The hub's
+ * seeds put the patient's id into the record's (cond-p1-38341003), so a record
+ * id is as telling as the patient's.
  */
 export function recordPseudonym(recordId: string): string {
+  if (RECORD_TAG.test(recordId)) return recordId;
   const tag = createHmac("sha256", requireKey())
     .update(`record-id:${recordId}`)
     .digest("hex")
@@ -125,23 +131,53 @@ function everywhere(text: string, pseudonymOf: (id: string) => string) {
 }
 
 /**
- * True when the data holds a Patient resource or names a Patient anywhere
- * in a string: what push-source must pseudonymise. Anything else leaves as
- * the route made it.
+ * True when the data holds a FHIR resource with an id or names a Patient
+ * anywhere in a string: what push-source must pseudonymise. Anything else
+ * leaves as the route made it.
  */
-export function mentionsPatient(data: unknown): boolean {
+export function needsPseudonyms(data: unknown): boolean {
   if (typeof data === "string") return MENTIONS_PATIENT.test(data);
-  if (Array.isArray(data)) return data.some(mentionsPatient);
+  if (Array.isArray(data)) return data.some(needsPseudonyms);
   if (!data || typeof data !== "object") return false;
   const r = data as Record<string, unknown>;
-  return r.resourceType === "Patient" || Object.values(r).some(mentionsPatient);
+  if (typeof r.resourceType === "string" && ID_KEYS.some((k) => r[k])) {
+    return true;
+  }
+  return r.resourceType === "Patient" || Object.values(r).some(needsPseudonyms);
+}
+
+// A holder that pseudonymised already (ADR-128) used the same key: its
+// pseudonyms stay, or one person or record would have two.
+const PATIENT_TAG = /^p-[0-9a-f]{8}$/;
+const patientTag = (id: string) =>
+  PATIENT_TAG.test(id) ? id : patientPseudonym(id).replace("Patient ", "p-");
+
+/** Where a resource carries its id: FHIR's, a loaded node's, a seeded one's. */
+const ID_KEYS = ["id", "fhirId", "resourceId"];
+/** The elements that name a resource as `Type/<id>`; elsewhere that is a URL. */
+const REFERENCE_KEYS = ["reference", "fullUrl"];
+/** `Type/<id>`, relative or absolute, with or without a version after it. */
+const REFERENCE =
+  /^((?:.*\/)?([A-Z][A-Za-z]+)\/)([^/?#]+)(\/_history\/[^/?#]+)?$/;
+
+function pseudonymiseReference(text: string): string {
+  return text.replace(
+    REFERENCE,
+    (_m, path: string, type: string, id: string, version = "") =>
+      `${path}${
+        type === "Patient" ? patientTag(id) : recordPseudonym(id)
+      }${version}`,
+  );
 }
 
 /**
  * FHIR data as a role without identity may see it (#475): every Patient
  * resource keeps gender and birth year; name, contact details, address and
  * identifiers go, and its id becomes the hub's pseudonym, in the resource and
- * in every `Patient/<id>` reference that points at it.
+ * in every `Patient/<id>` reference that points at it. Every other resource
+ * keeps its content under a pseudonymous id, in its `id`, in an `identifier`
+ * that repeats it, and in every reference and fullUrl, so they still resolve.
+ * A contained resource keeps its id, which means nothing outside its parent.
  */
 export function pseudonymiseFhir(
   data: unknown,
@@ -161,23 +197,24 @@ export function pseudonymiseFhir(
     const r = node as Record<string, unknown>;
     const own = idOf(r);
     if (r.resourceType === "Patient" && own) {
-      ids.set(own, patientPseudonym(own).replace("Patient ", "p-"));
+      ids.set(own, patientTag(own));
     }
     Object.values(r).forEach(collect);
   };
   collect(data);
 
-  const pseudonymOf = (id: string) =>
-    ids.get(id) ?? patientPseudonym(id).replace("Patient ", "p-");
-
-  const rewrite = (node: unknown): unknown => {
+  const rewrite = (node: unknown, key?: string): unknown => {
     if (typeof node === "string") {
-      if (opts.everywhere) return everywhere(node, pseudonymOf);
+      if (key && REFERENCE_KEYS.includes(key)) {
+        const text = pseudonymiseReference(node);
+        if (text !== node) return text;
+      }
+      if (opts.everywhere) return everywhere(node, patientTag);
       // A relative reference or a fullUrl ending in one.
       const m = /^(.*\bPatient\/)([^/?#]+)$/.exec(node);
       return m && ids.has(m[2]) ? `${m[1]}${ids.get(m[2])}` : node;
     }
-    if (Array.isArray(node)) return node.map(rewrite);
+    if (Array.isArray(node)) return node.map((v) => rewrite(v, key));
     if (!node || typeof node !== "object") return node;
     const r = node as Record<string, unknown>;
     if (r.resourceType === "Patient") {
@@ -189,8 +226,26 @@ export function pseudonymiseFhir(
       if (year) out.birthDate = year;
       return out;
     }
+    const ownIds =
+      typeof r.resourceType === "string" && key !== "contained"
+        ? ID_KEYS.map((k) => r[k]).filter((v) => typeof v === "string")
+        : [];
+    const own = (v: unknown): v is string => ownIds.includes(v as string);
     return Object.fromEntries(
-      Object.entries(r).map(([k, v]) => [k, rewrite(v)]),
+      Object.entries(r).map(([k, v]) => {
+        if (ID_KEYS.includes(k) && own(v)) return [k, recordPseudonym(v)];
+        if (k === "identifier" && ownIds.length && Array.isArray(v)) {
+          return [
+            k,
+            v.map((i) =>
+              own(i?.value)
+                ? { ...i, value: recordPseudonym(i.value) }
+                : rewrite(i),
+            ),
+          ];
+        }
+        return [k, rewrite(v, k)];
+      }),
     );
   };
   return rewrite(data);
