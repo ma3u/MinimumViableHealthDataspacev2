@@ -265,9 +265,6 @@ SECTIONS = [
 # Listed on the start page, but left as they are.
 NO_BLOCK = re.compile(r"^docs/(submissions/|adr/|design/|poc/)")
 
-# Not listed anywhere, because the page itself says no page links to it.
-UNLISTED = {"docs/submissions/simpl-live-partners-2026/internal-notes.md"}
-
 
 def git(*args):
     r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
@@ -486,7 +483,7 @@ def main():
     listed = [("docs/" + p, label) for _, _, docs in SECTIONS for p, label, _ in docs]
     known, there = {p for p, _ in listed}, all_documents()
     problems = [f"{p} is not in SECTIONS of scripts/gen-docs-index.py: give it a place and one line"
-                for p in sorted(there - known - UNLISTED)]
+                for p in sorted(there - known)]
     problems += [f"{p} is in SECTIONS of scripts/gen-docs-index.py but does not exist"
                  for p in sorted(known - there - {ADR_README})]
     problems += [f"{p} is in SECTIONS twice" for p in sorted(known) if [q for q, _ in listed].count(p) > 1]
