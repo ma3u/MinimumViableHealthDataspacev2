@@ -97,11 +97,91 @@ describe("questions about the patients with a condition (#1167)", () => {
     expect(m?.params).toEqual({ condition: term });
   });
 
+  it.each([
+    "How many patients?",
+    "How many patients are there?",
+    "how many patients are in the database",
+    "How many patients do we have in total?",
+    "What is the total number of patients?",
+    "patient count",
+    "Total patients",
+  ])("counts everyone for %j", (q) => {
+    expect(route(q)?.name).toBe("patient_count");
+  });
+
+  it.each([
+    ["How many patients have rheumatoid arthritis?", "rheumatoid arthritis"],
+    ["How many patients with type 2 diabetes?", "type 2 diabetes"],
+    ["How many people suffer from asthma", "asthma"],
+    ["Number of patients diagnosed with COVID-19", "COVID-19"],
+    ["How many patients with diabetes are there?", "diabetes"],
+    ["How many patients have a stroke in the database?", "stroke"],
+    ["How many patients have carcinoma in situ?", "carcinoma in situ"],
+  ])("counts the patients with the condition for %j", (q, condition) => {
+    expect(route(q)).toEqual({
+      name: "condition_count",
+      params: { condition },
+    });
+  });
+
+  it.each([
+    ["How many patients take lisinopril?", "lisinopril"],
+    ["How many patients are treated with digoxin?", "digoxin"],
+    ["how many people are on insulin", "insulin"],
+  ])("counts the patients with the medication for %j", (q, medication) => {
+    expect(route(q)).toEqual({
+      name: "medication_count",
+      params: { medication },
+    });
+  });
+
+  // An answer that drops part of the question is wrong and does not look it.
+  it.each([
+    "How many patients treated with digoxin for hypertension developed cough?",
+    "How many patients have diabetes and hypertension?",
+    "How many patients with diabetes are over 60?",
+    "How many patients have no diabetes?",
+    "How many patients have more than 3 conditions?",
+    "How many patients have HbA1c above 7?",
+    "How many patients live in Berlin?",
+    "How many patients are older than 60?",
+    "How many patients died?",
+  ])("gives no count that ignores part of %j", (q) => {
+    expect([
+      "patient_count",
+      "condition_count",
+      "medication_count",
+    ]).not.toContain(route(q)?.name);
+  });
+
+  it.each([
+    ["How many patients with asthma by gender?", "condition_by_gender"],
+    ["How many patients are female?", "patient_by_gender"],
+  ])("answers %j with %s", (q, name) => {
+    expect(route(q)?.name).toBe(name);
+  });
+
+  it("looks for a term where a word starts: prediabetes is not diabetes", () => {
+    for (const name of [
+      "condition_count",
+      "condition_medications",
+      "condition_by_gender",
+    ]) {
+      const { cypher } = QUERY_TEMPLATES.find((x) => x.name === name)!;
+      expect(cypher).toContain(
+        "' ' + toLower(coalesce(c.display, c.name, ''))",
+      );
+      expect(cypher).toContain("' ' + toLower($condition)");
+    }
+  });
+
   it("counts patients, never lists them", () => {
     for (const name of [
       "condition_medications",
       "condition_by_gender",
       "condition_prevalence",
+      "condition_count",
+      "medication_count",
       "top_conditions",
       "top_medications",
     ]) {
@@ -113,7 +193,7 @@ describe("questions about the patients with a condition (#1167)", () => {
       expect(t.cypher).not.toMatch(/count\((?:DISTINCT )?(?:c|m|\*)\)/);
       // The condition is a parameter, never spliced into the text.
       if (!name.startsWith("top_"))
-        expect(t.cypher).toContain("toLower($condition)");
+        expect(t.cypher).toMatch(/toLower\(\$(?:condition|medication)\)/);
     }
   });
 
