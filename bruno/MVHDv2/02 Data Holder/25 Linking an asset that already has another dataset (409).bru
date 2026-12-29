@@ -1,0 +1,37 @@
+meta {
+  name: 25 Linking an asset that already has another dataset (409)
+  type: http
+  seq: 25
+}
+
+put {
+  url: {{baseUrl}}/api/assets/{{linkedAssetId}}/dataset
+  body: json
+  auth: inherit
+}
+
+vars:pre-request {
+  linkedAssetId: fhir-patient-search
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+body:json {
+  {
+    "participantId": "{{uiParticipantId}}",
+    "datasetId": "dataset:alphaklinik-openehr-cdr"
+  }
+}
+
+assert {
+  res.status: eq 409
+  res.body.error: contains already linked to another dataset
+}
+
+docs {
+  An asset has one dataset. The permit gate refuses an asset linked to two, so the hub refuses the
+  second link before it asks the connector.
+}

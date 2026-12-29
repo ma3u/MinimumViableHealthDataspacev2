@@ -26,6 +26,7 @@ import {
   Network,
   Activity,
 } from "lucide-react";
+import AssetDatasetLink from "@/components/AssetDatasetLink";
 import PageIntro from "@/components/PageIntro";
 import FhirResourceViewer from "@/components/FhirResourceViewer";
 import { T, useT } from "@/lib/i18n/translate";
@@ -155,7 +156,14 @@ function JsonNode({ data, depth = 0 }: { data: unknown; depth?: number }) {
 
 /* ── Asset Detail Panel ── */
 
-function AssetDetailPanel({ asset }: { asset: Asset }) {
+function AssetDetailPanel({
+  asset,
+  holder,
+}: {
+  asset: Asset;
+  /** The context that holds it, when the session may act as that context. */
+  holder?: string;
+}) {
   const t = useT("holder");
   const tc = useT("catalog");
   const [viewMode, setViewMode] = useState<"details" | "json" | "fhir">(
@@ -288,6 +296,10 @@ function AssetDetailPanel({ asset }: { asset: Asset }) {
           </div>
         </div>
       </div>
+
+      {holder && asset["@id"] && (
+        <AssetDatasetLink participantId={holder} assetId={asset["@id"]} />
+      )}
 
       {/* Description */}
       {desc && (
@@ -425,6 +437,7 @@ const assetLabel = (a: Asset) =>
 /** An asset and its list key, which names the holder too. */
 interface HeldAsset {
   key: string;
+  participantId?: string;
   asset: Asset;
 }
 
@@ -452,7 +465,11 @@ async function loadAssets(): Promise<HeldAsset[]> {
     if (!Array.isArray(p.assets)) return;
     p.assets.forEach((asset, i) => {
       const holder = p.participantId ?? `holder-${g}`;
-      all.push({ key: `${holder}/${asset["@id"] ?? i}`, asset });
+      all.push({
+        key: `${holder}/${asset["@id"] ?? i}`,
+        participantId: p.participantId,
+        asset,
+      });
     });
   });
   return all;
@@ -633,7 +650,7 @@ export default function DataSharePage() {
             </div>
           ) : (
             <div className="grid gap-3">
-              {assets.map(({ key, asset: a }) => {
+              {assets.map(({ key, participantId, asset: a }) => {
                 const isOpen = expanded === key;
                 return (
                   <div
@@ -695,7 +712,16 @@ export default function DataSharePage() {
                         </div>
                       </div>
                     </button>
-                    {isOpen && <AssetDetailPanel asset={a} />}
+                    {isOpen && (
+                      <AssetDetailPanel
+                        asset={a}
+                        holder={
+                          participants.find(
+                            (p) => p["@id"] === participantId,
+                          )?.["@id"]
+                        }
+                      />
+                    )}
                   </div>
                 );
               })}

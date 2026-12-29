@@ -74,6 +74,10 @@
       "methods": ["POST"]
     },
     {
+      "path": "/api/assets/[id]/dataset",
+      "methods": ["GET", "PUT"]
+    },
+    {
       "path": "/api/assets/datasets",
       "methods": ["GET"]
     },
@@ -1760,8 +1764,8 @@
   },
   "openapi": {
     "version": "3.1.0",
-    "paths": 109,
-    "operations": 140
+    "paths": 110,
+    "operations": 142
   },
   "workflowJobs": {
     "test.yml": [
@@ -1813,6 +1817,14 @@
     "next": "15.5.31",
     "gitleaks": "8.27.2",
     "trivy": "0.69.3"
+  },
+  "stackVersions": {
+    "next": "15",
+    "react": "18",
+    "express": "5",
+    "neo4j": "5.26",
+    "keycloak": "26",
+    "edc": "1.0"
   },
   "lastUpdated": {
     "/docs": "2026-12-29",

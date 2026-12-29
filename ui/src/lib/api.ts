@@ -152,6 +152,16 @@ const STATIC_MOCK_PREFIX: [string, string][] = [
     "/mock/assets_datasets_lmc.json",
   ],
   ["/api/assets/datasets?", "/mock/assets_datasets_none.json"],
+  // The dataset one asset releases, as neo4j/register-dataspace-assets.cypher
+  // links the bundled ones.
+  ["/api/assets/fhir-", "/mock/asset_dataset_fhir.json"],
+  ["/api/assets/omop-cohort-statistics/", "/mock/asset_dataset_omop.json"],
+  ["/api/assets/healthdcatap-catalog/", "/mock/asset_dataset_catalogue.json"],
+  [
+    "/api/assets/federated-healthdcatap-catalog/",
+    "/mock/asset_dataset_catalogue.json",
+  ],
+  ["/api/assets/", "/mock/asset_dataset_none.json"],
   ["/api/tasks", "/mock/tasks.json"],
   ["/api/admin/audit", "/mock/admin_audit.json"],
   ["/api/participants/", "/mock/credentials.json"],

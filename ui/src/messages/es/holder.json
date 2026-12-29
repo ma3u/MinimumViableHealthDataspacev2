@@ -253,5 +253,10 @@
   "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.": "Una transferencia de esta oferta requiere un permiso de datos para este conjunto de datos. El vínculo no se puede cambiar aquí tras el registro.",
   "An offer without a dataset cannot be transferred, because no data permit can cover it.": "Una oferta sin conjunto de datos no se puede transferir, porque ningún permiso de datos puede cubrirla.",
   "Your datasets could not be loaded.": "No se han podido cargar sus conjuntos de datos.",
-  "This participant publishes no dataset in the catalogue yet.": "Este participante aún no publica ningún conjunto de datos en el catálogo."
+  "This participant publishes no dataset in the catalogue yet.": "Este participante aún no publica ningún conjunto de datos en el catálogo.",
+  "A transfer of this offer needs a data permit for its dataset.": "Una transferencia de esta oferta requiere un permiso de datos para su conjunto de datos.",
+  "This asset releases no dataset and cannot be linked to one.": "Este activo no da acceso a ningún conjunto de datos y no se puede vincular a ninguno.",
+  "The dataset of this asset could not be loaded.": "No se ha podido cargar el conjunto de datos de este activo.",
+  "The dataset could not be linked.": "No se ha podido vincular el conjunto de datos.",
+  "Link dataset": "Vincular conjunto de datos"
 }

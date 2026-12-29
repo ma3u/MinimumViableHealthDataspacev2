@@ -32,6 +32,10 @@ import { runQuery } from "@/lib/neo4j";
 import { organisationActingAs } from "@/lib/edc/own-context";
 import { POST } from "@/app/api/assets/route";
 import { GET } from "@/app/api/assets/datasets/route";
+import {
+  GET as GET_LINK,
+  PUT as PUT_LINK,
+} from "@/app/api/assets/[id]/dataset/route";
 
 const management = vi.mocked(edcClient.management);
 const query = vi.mocked(runQuery);
@@ -50,6 +54,7 @@ const BODY = {
 /** The graph: what ALPHA publishes, what the asset is linked to, the write. */
 function graph(g: {
   linked?: string[];
+  linkedBy?: string;
   write?: () => Promise<unknown[]>;
 }): void {
   query.mockImplementation((async (
@@ -59,10 +64,19 @@ function graph(g: {
     if (cypher.includes("MERGE")) {
       return g.write ? g.write() : [{ datasetId: OWN.datasetId }];
     }
+    if (cypher.includes("IN $ids")) {
+      return (params.ids as string[]).map((datasetId) => ({
+        datasetId,
+        title: datasetId,
+      }));
+    }
     if (cypher.includes("PUBLISHED_BY")) {
       return params.organisationDid === ALPHA ? [OWN] : [];
     }
-    return (g.linked ?? []).map((datasetId) => ({ datasetId }));
+    return (g.linked ?? []).map((datasetId) => ({
+      datasetId,
+      linkedBy: g.linkedBy ?? null,
+    }));
   }) as never);
 }
 const writes = () => query.mock.calls.filter(([c]) => c.includes("MERGE"));
@@ -233,5 +247,141 @@ describe("GET /api/assets/datasets", () => {
   it("answers 503 when the graph does not", async () => {
     query.mockRejectedValue(new Error("ServiceUnavailable"));
     expect((await list()).status).toBe(503);
+  });
+});
+
+describe("GET /api/assets/[id]/dataset", () => {
+  const read = async (id = "cohort") => {
+    const res = await GET_LINK(
+      new NextRequest(
+        `http://localhost/api/assets/${id}/dataset?participantId=ctx-alpha`,
+      ),
+      { params: Promise.resolve({ id }) },
+    );
+    return { status: res.status, body: await res.json() };
+  };
+
+  it.each([
+    ["an asset without a dataset", {}, [], true],
+    ["a seeded link", { linked: [OWN.datasetId] }, [OWN.datasetId], false],
+    [
+      "the holder's own link",
+      { linked: [OWN.datasetId], linkedBy: ALPHA },
+      [OWN.datasetId],
+      false,
+    ],
+    // The gate counts it for the other holder only.
+    [
+      "another holder's link of the same id",
+      { linked: ["dataset:other"], linkedBy: "did:web:lmc.nl:clinic" },
+      [],
+      false,
+    ],
+  ])("reads %s", async (_l, links, ids, linkable) => {
+    graph(links);
+    const { status, body } = await read();
+    expect(status).toBe(200);
+    expect(body.linkable).toBe(linkable);
+    expect(
+      body.datasets.map((d: { datasetId: string }) => d.datasetId),
+    ).toEqual(ids);
+  });
+
+  it("knows the ids the gate reads without a link", async () => {
+    graph({});
+    expect((await read("dataset:cardiology")).body).toEqual({
+      datasets: [
+        { datasetId: "dataset:cardiology", title: "dataset:cardiology" },
+      ],
+      linkable: false,
+    });
+    expect((await read("healthdcatap-catalog")).body).toEqual({
+      datasets: [],
+      linkable: false,
+    });
+  });
+
+  it("answers 503 when the graph does not", async () => {
+    query.mockRejectedValue(new Error("ServiceUnavailable"));
+    expect((await read()).status).toBe(503);
+  });
+});
+
+describe("PUT /api/assets/[id]/dataset", () => {
+  const link = (body: unknown = {}, id = "cohort") =>
+    PUT_LINK(
+      new NextRequest(`http://localhost/api/assets/${id}/dataset`, {
+        method: "PUT",
+        body: JSON.stringify({
+          participantId: "ctx-alpha",
+          datasetId: OWN.datasetId,
+          ...(body as object),
+        }),
+      }),
+      { params: Promise.resolve({ id }) },
+    );
+
+  it("links an asset the connector holds, as the connector describes it", async () => {
+    graph({});
+    management.mockResolvedValue({
+      properties: { name: "Cohort", contenttype: "text/csv" },
+    });
+    const res = await link();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      assetId: "cohort",
+      datasetId: OWN.datasetId,
+    });
+    expect(management.mock.calls).toEqual([
+      ["/v5/participants/ctx-alpha/assets/cohort"],
+    ]);
+    expect(writes()[0][1]).toMatchObject({
+      organisationDid: ALPHA,
+      assetId: "cohort",
+      name: "Cohort",
+      format: "CSV",
+    });
+  });
+
+  it.each([
+    ["an asset the connector does not hold", new EdcApiError("404", 404), 404],
+    ["any asset while the connector is down", new Error("timeout"), 502],
+  ])("does not link %s", async (_l, failure, status) => {
+    graph({});
+    management.mockRejectedValue(failure);
+    expect((await link()).status).toBe(status);
+    expect(writes()).toHaveLength(0);
+  });
+
+  it.each([
+    [
+      "a dataset the holder does not publish",
+      { datasetId: "dataset:x" },
+      {},
+      403,
+    ],
+    ["an id linked to another dataset", {}, { linked: ["dataset:x"] }, 409],
+    [
+      "an id another holder linked to the same dataset",
+      {},
+      { linked: [OWN.datasetId], linkedBy: "did:web:lmc.nl:clinic" },
+      409,
+    ],
+    ["no dataset", { datasetId: "" }, {}, 400],
+  ])(
+    "refuses %s before asking the connector",
+    async (_l, body, links, status) => {
+      graph(links);
+      expect((await link(body)).status).toBe(status);
+      expect(management).not.toHaveBeenCalled();
+    },
+  );
+
+  it("never deletes the asset when the link fails", async () => {
+    graph({ write: async () => [] });
+    expect((await link()).status).toBe(409);
+    graph({ write: () => Promise.reject(new Error("down")) });
+    expect((await link()).status).toBe(503);
+    expect(management.mock.calls.flat()).not.toContain("DELETE");
   });
 });

@@ -23,6 +23,7 @@
   - [The task list without its store](#the-task-list-without-its-store)
   - [The spike, again](#the-spike-again)
   - [The spike with sticky sessions off](#the-spike-with-sticky-sessions-off)
+  - [The stress run, again](#the-stress-run-again)
 - [What follows](#what-follows)
 - [Grafana](#grafana)
 - [Reproduce](#reproduce)
@@ -101,6 +102,12 @@ still misses its latency targets while 200 users are on
 `spike` run then reached all six UI replicas, made 40 % more requests with none
 failed, and its API p95 fell from 7.13 s to 1.35 s, still over the 1 s target
 ([the spike with sticky sessions off](#the-spike-with-sticky-sessions-off)).
+
+**The same evening** `stress` ran to 400 users with none of its 95,599 requests
+failed, and its throughput rose with every step to 167 requests a second. It
+stays inside the API, page and NLQ targets over the run. The first limit is
+contract negotiation, from 200 users on; at 400 Neo4j and the control plane
+reach their CPU limits ([the stress run, again](#the-stress-run-again)).
 
 ## What ran
 
@@ -773,6 +780,57 @@ longer than its 60 s.
 **The audit receiver kept up.** All 1,028 callbacks to `/audit/dsp` were
 accepted, at a median of 45 ms and a p95 of 0.2 s.
 
+### The stress run, again
+
+`stress` climbs to 50, 100, 200 and 400 users and holds each step for three
+minutes. [`20261229-1726-stress-aca-nosticky`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261229-1726-stress-aca-nosticky&from=1798565220000&to=1798566780000)
+started at 17:29 UTC on 2026-12-29 with the live code at 95eed4ed, sticky
+sessions off, the image `mvhd-k6:fd225e33` and the same `ABORT_ON=failures` and
+runner size as on 2026-12-21, while deploys waited. The last three minutes of
+each step, against [the run of 2026-12-21](#stress-step-by-step):
+
+| Users | req/s, 21 Dec | req/s, 29 Dec | Failed, 21 Dec | Failed, 29 Dec | API p95, 21 Dec | API p95, 29 Dec | Page p95, 29 Dec | NLQ p95, 21 Dec | NLQ p95, 29 Dec |
+| ----: | ------------: | ------------: | -------------: | -------------: | --------------: | --------------: | ---------------: | --------------: | --------------: |
+|    50 |          19.8 |          24.8 |         0.12 % |              0 |          4.38 s |          0.27 s |           0.04 s |          0.28 s |          0.21 s |
+|   100 |          33.2 |          49.2 |         0.73 % |              0 |         10.59 s |          0.34 s |           0.04 s |          0.81 s |          0.34 s |
+|   200 |          52.2 |          90.2 |         0.36 % |              0 |         35.00 s |          0.53 s |           0.04 s |          4.79 s |          0.24 s |
+|   400 |          33.6 |         166.9 |         2.78 % |              0 |         27.15 s |          1.95 s |           0.04 s |         40.26 s |          0.63 s |
+
+Over the whole run the p95 was 724 ms for the API, 40 ms for the pages and
+435 ms for NLQ, all inside their targets. k6 still reports the run as failed:
+98.82 % of the checks passed, and the target is 99 %. The misses are 1,909 API
+calls over 1 s and 290 negotiations over 60 s. The slowest routes were
+`/api/tasks` and `/api/overview`, both with a p95 of about 4 s.
+
+The difference is the sum of the changes since 2026-12-21, among them ADR-120,
+ADR-061, the catalogue query, the task list and sticky sessions. No run
+measured one of them alone at 400 users.
+
+**Negotiations are the first limit.** All 769 were finalized. The later they
+started, the longer they waited:
+
+| Users | Started in the last three minutes | Agreed after, median |   p95 |
+| ----: | --------------------------------: | -------------------: | ----: |
+|    50 |                                52 |                1.9 s | 3.6 s |
+|   100 |                                94 |                3.4 s | 5.5 s |
+|   200 |                               119 |                 33 s |  46 s |
+|   400 |                               187 |                261 s | 285 s |
+
+**At 400 users two CPUs are full.** The highest one-minute values:
+
+| App                             |    CPU, at most |
+| ------------------------------- | --------------: |
+| Neo4j                           |  98 % of 2 vCPU |
+| Control plane                   | 100 % of 1 vCPU |
+| UI, the busiest of six replicas |  49 % of 1 vCPU |
+| Postgres                        |            45 % |
+
+**The UI is not a limit.** It scaled from two replicas to six, and the busiest
+took 22 % of the requests. Neither the UI nor the control plane restarted.
+
+**The audit receiver kept up.** All 7,687 callbacks to `/audit/dsp` were
+accepted, at a median of 44 ms and a p95 of 0.2 s.
+
 ## What follows
 
 - **The catalogue query.** Done in
@@ -786,7 +844,8 @@ accepted, at a median of 45 ms and a p95 of 0.2 s.
   on the live hub `contracts-stress` agreed 655, against 367 at 0.5 vCPU with
   one worker ([above](#adr-120-on-the-live-hub)). At 40 users the connector
   sends its callbacks up to 21 s late, a sign that the two workers are the
-  limit now. More than two workers needs a pool above the workers together,
+  limit now. In `stress` negotiation is the first limit: a median of 33 s at 200
+  users and 261 s at 400 ([above](#the-stress-run-again)). More than two workers needs a pool above the workers together,
   and on Azure a larger Postgres tier.
   On compose, `OFFER_ASSET=fhir-patient-search` makes a contracts run
   negotiate an offer the researcher can get (the first offer there needs a
@@ -820,14 +879,16 @@ accepted, at a median of 45 ms and a p95 of 0.2 s.
 - **Neo4j.** 2 vCPU were the ceiling of the catalogue and NLQ from about 100
   users in `stress` on 2026-12-21, and on 2026-12-23 the catalogue query alone
   held them at 100 % with 50. With the query fixed, 50 users kept Neo4j at most
-  22 % busy; a `stress` run would show where its ceiling is now.
+  22 % busy. In `stress` on 2026-12-29 its ceiling came at 400 users, at 98 %
+  ([above](#the-stress-run-again)).
   `size-neo4j.sh` can give Neo4j more, with the restart it needs.
 - **The UI.** It runs at ADR-061's size since 2026-12-24, 1 vCPU and 2 GiB
   per replica: in `load` pages took 86 ms at the p95 instead of 1.46 s
   ([above](#the-ui-on-whole-cores)). Sticky sessions are off since 2026-12-29,
   so the replicas it scales out to get requests
   ([above](#the-spike-with-sticky-sessions-off)). A sudden jump still waits for
-  them to start; a `stress` run shows how far the UI scales.
+  them to start. At 400 users in `stress` no replica was more than half busy
+  ([above](#the-stress-run-again)).
 - **The proxy's replicas.** `scripts/azure/offhours.sh` scales
   `mvhd-neo4j-proxy` to 1 to 2 replicas at every morning start, against
   [ADR-099](../ADRs/ADR-099-the-proxy-runs-one-replica-while-spe-inboxes-are-in-memory.md),
