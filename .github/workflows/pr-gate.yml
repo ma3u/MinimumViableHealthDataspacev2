@@ -178,6 +178,14 @@ jobs:
           set -euo pipefail
           python3 scripts/check-bruno-coverage.py
 
+      # The image build of the EDC launchers: a 429 from Maven Central moves it
+      # to the mirror, a failing unit test still fails it on the first try
+      # (#1578, ADR-031). No network and no Gradle: the test brings a stand-in.
+      - name: EDC launcher build script
+        run: |
+          set -euo pipefail
+          python3 -m unittest scripts/test_edc_build_launcher.py -v
+
       # The catalogue's JSON-LD is HealthDCAT-AP Release 9 (#700): the
       # serialiser's golden output, pinned by a proxy unit test, must pass the
       # official SHACL for non-public health data (scripts/healthdcat-ap/).

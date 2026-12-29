@@ -1726,6 +1726,12 @@
       "file": "ADR-133-app-accounts-stay-out-of-every-research-read.md",
       "title": "App accounts stay out of every research read",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-134",
+      "file": "ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md",
+      "title": "The Eclipse TCKs run on the pull requests that can break them",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1783,8 +1789,7 @@
       "Image platforms",
       "edc-images",
       "EHDS dataspace checks (DSP 2025-1)",
-      "Eclipse DSP TCK",
-      "Eclipse DCP TCK",
+      "Eclipse TCK",
       "DCP v1.0 Compliance",
       "EHDS Health Domain",
       "EHDS API Collection (Bruno)",

@@ -120,6 +120,15 @@ services:
       args:
         RUNTIME: controlplane-dcp-tck
         EDC_VERSION: 1.0.0
+    # DEBUG: the control plane answers a refused request with a bare 401 and
+    # names the reason only at this level. Three nightlies failed on a wrong
+    # 401 with nothing in the report to say why (2026-12-20, -21, -29; #1578).
+    command:
+      [
+        "sh",
+        "-c",
+        "exec java -Djava.security.egd=file:/dev/urandom $${JAVA_OPTS:-} -jar edc-runtime.jar --log-level=DEBUG",
+      ]
     environment:
       edc.hostname: "controlplane-dcp-tck"
       edc.component.id: "DCP-verifier-compatibility-test"
