@@ -169,6 +169,40 @@ describe("DeveloperPage", () => {
     expect(words).toBeLessThan(1200);
   });
 
+  it("draws both ways to share data, with and without the connector", () => {
+    render(<DeveloperPage />);
+    const ways = within(
+      screen.getByRole("list", { name: "Two ways to share data" }),
+    );
+    const [without, withIt] = [
+      "Without a connector",
+      /^With the connector/,
+    ].map((name) => ways.getByText(name).closest("li") as HTMLElement);
+    expect(without).toHaveTextContent(/catalogue.*access body.*secure/);
+    expect(without).not.toHaveTextContent(/DCP|Dataspace Protocol/);
+    expect(withIt).toHaveTextContent(/DCP.*Dataspace Protocol.*permit/);
+  });
+
+  it("cites the articles behind the claim that no connector is required", () => {
+    render(<DeveloperPage />);
+    for (const [name, article] of [
+      ["Art. 60", 60],
+      ["Art. 73", 73],
+      ["Art. 75(12)", 75],
+    ] as const) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        `https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#art_${article}`,
+      );
+    }
+  });
+
+  it("says which app does not send to the hub", () => {
+    render(<DeveloperPage />);
+    const android = screen.getByRole("link", { name: "Android app" });
+    expect(android.closest("li")).toHaveTextContent(/not to the hub/);
+  });
+
   it("says who does each step from idea to live, and a person merges", () => {
     render(<DeveloperPage />);
     const steps = within(
