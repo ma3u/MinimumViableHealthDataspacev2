@@ -13,6 +13,10 @@ docker compose -f docker-compose.yml -f docker-compose.jad.yml build controlplan
 build runs inside the Gradle image, so no local JDK or Gradle is needed. CI
 builds them once per run (`compliance.yml`, job `edc-images`).
 
+The build asks Maven Central first. When it answers 429, which some of GitHub's
+runners get for minutes on end, `build-launcher.sh` goes on with Google's copy
+of it (`MAVEN_MIRROR`, read by `settings.gradle.kts`).
+
 ## The official DSP TCK (#338, #711)
 
 `controlplane-tck` is a fourth launcher, never deployed: the same virtual
@@ -23,14 +27,20 @@ the `/tck` endpoint the TCK uses to start a negotiation or a transfer). EDC
 builds its TCK connector the same way, in
 `system-tests/tck/dsp-tck-virtual-connector-under-test`.
 
+One part of `tasks-tck-extension` is replaced: its guard saves a test's next
+step and the state that step leads to in two transactions, and a step read in
+between is lost, so a test timed out in about one run of three on GitHub.
+`StepGuardExtension` saves both in one (#1578, ADR-134).
+
 ```bash
 ./scripts/run-eclipse-dsp-tck.sh      # build, run eclipsedataspacetck/dsp-tck-runtime, report, clean up
 ```
 
 `docker-compose.tck.yml` is standalone (own project, network and database), so
 it runs next to the JAD stack. On 2026-11-08 the TCK 1.0.2 passed all 65 tests
-against EDC 1.0.0-RC5. The nightly runs it (`compliance.yml`, job
-`eclipse-dsp-tck`).
+against EDC 1.0.0-RC5. `eclipse-tck.yml` runs it and the DCP TCK below: every
+night `main` changed, and on a pull request that changes this directory
+(ADR-134).
 
 ### The same TCK against Simpl-Open's connector
 

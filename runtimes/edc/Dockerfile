@@ -18,20 +18,10 @@ FROM --platform=$BUILDPLATFORM gradle:9.8.2-jdk21-alpine AS build
 ARG RUNTIME
 WORKDIR /src
 COPY . .
-# Maven Central answers 429 when several builds on GitHub's runners fetch at once
-# (the nightly's four launchers and the DCP TCK, 2026-12-02). Only that is
-# retried, after a pause; what was fetched stays in the cache mount. A failing
-# test or any other error still fails the build at once.
+# Tests, then packs. When Maven Central refuses the builder's address (429) the
+# script goes on with a mirror; what was fetched stays in the cache mount.
 RUN --mount=type=cache,target=/home/gradle/.gradle/caches \
-    for attempt in 1 2 3 4; do \
-      if gradle --no-daemon -q ":${RUNTIME}:test" ":${RUNTIME}:shadowJar" > /tmp/gradle.log 2>&1; then \
-        cat /tmp/gradle.log; exit 0; \
-      fi; \
-      cat /tmp/gradle.log; \
-      if [ "$attempt" -eq 4 ] || ! grep -q "status code 429" /tmp/gradle.log; then exit 1; fi; \
-      echo "Maven Central rate limit (429), attempt $attempt; retrying in $((attempt * 60)) s"; \
-      sleep $((attempt * 60)); \
-    done
+    sh build-launcher.sh "${RUNTIME}"
 
 FROM eclipse-temurin:21.0.13_9-jre-alpine
 ARG RUNTIME
@@ -55,11 +45,13 @@ COPY --from=build /src/${RUNTIME}/build/libs/${RUNTIME}.jar edc-runtime.jar
 # Pinned by version and SHA-256 (the same on Maven Central and the GitHub
 # release, 2026-12-19); a jar that does not match fails the build. curl and
 # sha256sum rather than ADD --checksum, which needs a newer BuildKit than
-# every builder here may have.
+# every builder here may have. The mirror of build-launcher.sh when Maven
+# Central refuses; the checksum holds for both.
 ARG OTEL_AGENT_VERSION=2.34.0
 ARG OTEL_AGENT_SHA256=da44154cea128257779c8a782b9651fd7c0c6aa177cd3810f9a867ac8509555d
-RUN curl -fsSL -o /app/opentelemetry-javaagent.jar \
-      "https://repo1.maven.org/maven2/io/opentelemetry/javaagent/opentelemetry-javaagent/${OTEL_AGENT_VERSION}/opentelemetry-javaagent-${OTEL_AGENT_VERSION}.jar" \
+RUN jar="io/opentelemetry/javaagent/opentelemetry-javaagent/${OTEL_AGENT_VERSION}/opentelemetry-javaagent-${OTEL_AGENT_VERSION}.jar"; \
+    { curl -fsSL -o /app/opentelemetry-javaagent.jar "https://repo1.maven.org/maven2/${jar}" \
+      || curl -fsSL -o /app/opentelemetry-javaagent.jar "https://maven-central.storage-download.googleapis.com/maven2/${jar}"; } \
     && echo "${OTEL_AGENT_SHA256}  /app/opentelemetry-javaagent.jar" > /tmp/otel-agent.sha256 \
     && sha256sum -c /tmp/otel-agent.sha256 \
     && rm /tmp/otel-agent.sha256 \
