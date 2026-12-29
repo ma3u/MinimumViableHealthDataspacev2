@@ -28,7 +28,14 @@ export default defineConfig({
     exclude: ["__tests__/e2e/**", "node_modules"],
     coverage: {
       provider: "v8",
-      reporter: ["text", "json", "json-summary", "html"],
+      // coverage.txt is the table of the workflow's summary (test.yml, #1578).
+      reporter: [
+        "text",
+        ["text", { file: "coverage.txt" }],
+        "json",
+        "json-summary",
+        "html",
+      ],
       include: ["src/**/*.{ts,tsx}"],
       exclude: [
         "src/**/*.d.ts",
