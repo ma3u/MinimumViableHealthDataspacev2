@@ -1,10 +1,17 @@
 ---
-description: API design patterns, protocols, and data models used in this project
-globs:
+paths:
   - "ui/src/app/api/**"
-  - "services/neo4j-proxy/src/**"
-  - "docs/**"
+  - "ui/src/lib/**"
+  - "ui/src/middleware.ts"
+  - "ui/public/mock/**"
+  - "ui/__tests__/unit/api/**"
+  - "services/**"
+  - "packages/**"
+  - "bruno/**"
   - "neo4j/**"
+  - "jad/**"
+  - "scripts/seed-*"
+  - "scripts/azure/05-*"
 ---
 
 # API Conventions
