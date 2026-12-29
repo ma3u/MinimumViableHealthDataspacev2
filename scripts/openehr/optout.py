@@ -103,6 +103,11 @@ def verdicts(observed: dict) -> list[dict]:
             raw["optedOutFromOpenEhr"] > 0,
             f"{raw['optedOutFromOpenEhr']} L3 records with sourceSystem openEHR and OptedOut",
         ),
+        (
+            "The app account's openEHR records are kept out of OMOP (ADR-124)",
+            raw["appAccountExcluded"] > 0 and raw["appAccountPersons"] == 0,
+            f"{raw['appAccountExcluded']} records marked 'app account', {raw['appAccountPersons']} OMOP persons",
+        ),
     ]
     return [{"check": name, "passed": bool(ok), "observed": seen} for name, ok, seen in checks]
 
@@ -113,7 +118,7 @@ def markdown(report: dict) -> str:
         "# Opt-out black-box test, openEHR source",
         "",
         "Written by `scripts/openehr/optout.py` (#1386 A5, Art. 71, ADR-062).",
-        f"Opted out: `{report['optedOut']}`. Control: `{report['control']}`.",
+        f"Opted out: `{report['optedOut']}`. Control: `{report['control']}`. App account: `{path1.APP_ACCOUNT}`.",
         "",
         "## The CDR (EHRbase 2.40.0)",
         "",
@@ -215,6 +220,7 @@ def hub_check(container: str, proxy: str, opted_out: str, control: str) -> dict:
     uri = f"bolt://{port}"
     path1.fresh_graph(container)
     path1.patients_only(uri, opted_out)
+    path1.mark_app_account(uri)
     path1.load(uri, "neo4j", "unused")
     path1.transform(container)
     raw = {
@@ -224,6 +230,14 @@ def hub_check(container: str, proxy: str, opted_out: str, control: str) -> dict:
         "optedOutPersons": scalar(container, "MATCH (p:OMOPPerson:OptedOut) RETURN count(p);"),
         "optedOutFromOpenEhr": scalar(
             container, "MATCH (n:OptedOut) WHERE n.sourceSystem = 'openEHR' RETURN count(n);"
+        ),
+        "appAccountExcluded": scalar(
+            container,
+            "MATCH (:Patient {sandbox: true})-->(n) WHERE n.sourceSystem = 'openEHR' "
+            "AND n.omopExcluded = 'app account' RETURN count(DISTINCT n);",
+        ),
+        "appAccountPersons": scalar(
+            container, "MATCH (:Patient {sandbox: true})-[:MAPPED_TO]->(op:OMOPPerson) RETURN count(op);"
         ),
     }
     _, by_concept = call("POST", f"{proxy}/omop/cohort", {"groupBy": "concept", "limit": 500})

@@ -50,11 +50,11 @@ migrate() {
   local component="$1" job="mvhd-edc-migrate-$1" db="$1${EDC_DB_SUFFIX}" exec_name status ws
   log "${component}: Flyway ${EDC_MIGRATIONS_VERSION} on ${db}"
   COMPONENT="$component" DB="$db" VERSION="$EDC_MIGRATIONS_VERSION" ENV_ID="$ENV_ID" \
-    LOCATION="$LOCATION" PG_HOST="$PG_HOST" PG_PORT="$PG_PORT" PG_SSLMODE="$PG_SSLMODE" \
+    LOCATION="$LOCATION" PG_HOST="$PG_HOST" PG_PORT="$PG_PORT" PG_TLS_JDBC="$PG_TLS_JDBC" \
     PG_ADMIN="$PG_ADMIN" PG_PW="$PG_PW" python3 - "${work}/job.yaml" <<'PY'
 import os, sys, yaml
 e = os.environ
-url = f"jdbc:postgresql://{e['PG_HOST']}:{e['PG_PORT']}/{e['DB']}?sslmode={e['PG_SSLMODE']}"
+url = f"jdbc:postgresql://{e['PG_HOST']}:{e['PG_PORT']}/{e['DB']}?{e['PG_TLS_JDBC']}"
 doc = {"location": e["LOCATION"], "properties": {"environmentId": e["ENV_ID"],
   "configuration": {"triggerType": "Manual", "replicaTimeout": 600, "replicaRetryLimit": 0,
     "manualTriggerConfig": {"parallelism": 1, "replicaCompletionCount": 1},

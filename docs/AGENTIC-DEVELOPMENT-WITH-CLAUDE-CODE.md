@@ -75,7 +75,7 @@ passes.
 
 ```mermaid
 flowchart TD
-    L0["🧭 L0 · Spec<br/>CLAUDE.md + .claude/rules/*<br/>(read every session)"]
+    L0["🧭 L0 · Spec<br/>CLAUDE.md + .claude/rules/*<br/>(every session, or by path)"]
     L1["🔑 L1 · Constrained tools<br/>settings.json allow-list<br/>(safe ops auto-run; rest needs approval)"]
     L2["📚 L2 · Durable memory<br/>ADRs + planning index<br/>(why decisions were made)"]
     L3["⚙️ L3 · Repeatable prompts<br/>slash commands"]
@@ -111,7 +111,7 @@ contributor.
 | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`CLAUDE.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/CLAUDE.md) (repo root)                                   | The operating manual the agent reads **every session**: build commands, the 5-layer architecture, key directories, coding conventions, and the **Top Gotchas** (the traps that waste an hour if you don't know them). Kept short on purpose. |
 | [`.claude/settings.json`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/settings.json)                       | **Permission allow-list** — which tool calls run without asking (see §4).                                                                                                                                                                    |
-| [`.claude/rules/code-style.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/code-style.md)           | TypeScript/Next.js + Cypher + Bash + Prettier conventions, scoped to source paths.                                                                                                                                                           |
+| [`.claude/rules/code-style.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/code-style.md)           | TypeScript/Next.js + Cypher + Bash + Prettier conventions, in every session.                                                                                                                                                                 |
 | [`.claude/rules/testing.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/testing.md)                 | Test frameworks, locations, commands, what _not_ to mock.                                                                                                                                                                                    |
 | [`.claude/rules/api-conventions.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/api-conventions.md) | Protocols (DSP/DCP/FHIR/OMOP/EHDS/GDPR), data models, route patterns, role/access matrix, mock-fixture mapping.                                                                                                                              |
 | [`.claude/commands/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/commands)                                | **Slash commands** — repeatable, parameterised prompts (§5).                                                                                                                                                                                 |
@@ -194,20 +194,19 @@ any other code.
 For deep reasoning in one domain, the project ships **specialist sub-agents**
 under [`.claude/agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents). Each is deliberately constrained:
 
-| Agent                   | When to use it                                                                                                                              | Model  | Tools                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------- |
-| **architect**           | Reason about the 5-layer Neo4j graph, DSP/FHIR/OMOP/DCAT-AP interactions, service topology, cross-cutting trade-offs.                       | Opus   | `Read, Grep, Glob, Bash, Write` (its brief says read-only) |
-| **compliance-reviewer** | Verify EHDS conformance, DSP/DCP protocol correctness, GDPR patient-rights, audit-trail integrity.                                          | Opus   | read-only                                                  |
-| **reviewer**            | Read-only review of a diff or PR: correctness, conventions, security, test coverage.                                                        | Sonnet | read-only                                                  |
-| **tester**              | Audit coverage, triage test failures, plan new [Playwright](https://playwright.dev/) journeys, assess [Vitest](https://vitest.dev/) health. | Sonnet | read-only                                                  |
-| **security**            | Review auth flows, RBAC, [Keycloak](https://www.keycloak.org/) config, credential/secret handling, vulnerabilities.                         | Sonnet | read-only                                                  |
-| **implementer**         | Implement an agreed plan (code, tests, fixtures) within the ADRs and rules; design questions go back to the architect.                      | Opus   | `Read, Grep, Glob, Bash, Write, Edit`                      |
+| Agent                   | When to use it                                                                                                                              | Model  | Tools                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------- |
+| **architect**           | Reason about the 5-layer Neo4j graph, DSP/FHIR/OMOP/DCAT-AP interactions, service topology, cross-cutting trade-offs.                       | Opus   | read-only                             |
+| **compliance-reviewer** | Verify EHDS conformance, DSP/DCP protocol correctness, GDPR patient-rights, audit-trail integrity.                                          | Opus   | read-only                             |
+| **reviewer**            | Read-only review of a diff or PR: correctness, conventions, security, test coverage.                                                        | Sonnet | read-only                             |
+| **tester**              | Audit coverage, triage test failures, plan new [Playwright](https://playwright.dev/) journeys, assess [Vitest](https://vitest.dev/) health. | Sonnet | read-only                             |
+| **security**            | Review auth flows, RBAC, [Keycloak](https://www.keycloak.org/) config, credential/secret handling, vulnerabilities.                         | Sonnet | read-only                             |
+| **implementer**         | Implement an agreed plan (code, tests, fixtures) within the ADRs and rules; design questions go back to the architect.                      | Opus   | `Read, Grep, Glob, Bash, Write, Edit` |
 
 Two deliberate constraints make these safe:
 
 1. **Read-only toolset for the reviewers.** They reason and advise; they don't
-   write. (The architect agent's brief says _"You are **read-only**: you analyse
-   and advise but do not write or edit files."_) Only the implementer edits, and
+   write. Only the implementer edits, and
    only to an agreed plan. A wrong opinion is cheap; a wrong edit is not.
 2. **The model fits the task.** Sonnet for the focused reviewers (reviewer,
    tester, security); Opus where the reasoning is harder (architect,
@@ -325,7 +324,7 @@ repo_ and generate a complete `.claude/` folder:
 7. **[`fix-issue.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/fix-issue.md)** — an Issue-investigation workflow with `gh` CLI.
 8. **[`deploy-check.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/commands/deploy-check.md)** — pre-deploy validation using the real build command.
 9. **[`SKILL.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/skills)**: domain skill packs, auto-triggered by task type.
-10. **[`agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents)** — specialist read-only agents (architect, compliance, tester, security) on Sonnet.
+10. **[`agents/`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/.claude/agents)** — specialist agents, read-only except the implementer.
 
 The one constraint that makes it trustworthy:
 

@@ -102,12 +102,18 @@ describe("questions about the patients with a condition (#1167)", () => {
       "condition_medications",
       "condition_by_gender",
       "condition_prevalence",
+      "top_conditions",
+      "top_medications",
     ]) {
       const t = QUERY_TEMPLATES.find((x) => x.name === name)!;
       expect(t.cypher).toMatch(/count\((?:DISTINCT )?p\) AS patients/);
       expect(t.cypher).not.toMatch(/p\.(?:name|birthDate|city|resourceId)/);
+      // The masks see a count of persons, not of their records.
+      expect(answerShape(t.cypher).kind).toBe("aggregate");
+      expect(t.cypher).not.toMatch(/count\((?:DISTINCT )?(?:c|m|\*)\)/);
       // The condition is a parameter, never spliced into the text.
-      expect(t.cypher).toContain("toLower($condition)");
+      if (!name.startsWith("top_"))
+        expect(t.cypher).toContain("toLower($condition)");
     }
   });
 
@@ -124,5 +130,24 @@ describe("questions about the patients with a condition (#1167)", () => {
       kind: "aggregate",
       derived: ["prevalencePercent"],
     });
+  });
+
+  it("names a prescription without a name in words, not as an empty row", () => {
+    for (const name of ["condition_medications", "top_medications"]) {
+      const { cypher } = QUERY_TEMPLATES.find((x) => x.name === name)!;
+      expect(cypher).toContain("(no name recorded)");
+    }
+  });
+
+  it("shows the drug step it runs", () => {
+    const t = QUERY_TEMPLATES.find(
+      (x) => x.name === "adverse_event_in_cohort",
+    )!;
+    const shown = t.cypherSections!.find((s) =>
+      s.label.startsWith("Drug sub-cohort"),
+    )!.cypher;
+    expect(t.cypher).toContain(shown);
+    expect(shown).toContain("HAS_MEDICATION|HAS_MEDICATION_REQUEST");
+    expect(shown).toContain("m.code = $drugCode");
   });
 });

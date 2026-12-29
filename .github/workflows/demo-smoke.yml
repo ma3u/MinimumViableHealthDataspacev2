@@ -44,7 +44,9 @@ jobs:
         run: |
           body=$(curl -s --max-time 60 "$DEMO_URL/api/graph" -w '\n%{http_code}' || true)
           code=$(echo "$body" | tail -n1)
-          if [ "$code" = "503" ] && echo "$body" | grep -q '"staticSite"'; then
+          # A here-string, not a pipe: under the runner's pipefail, grep -q
+          # quitting at the first match can fail the echo with SIGPIPE (SC2337).
+          if [ "$code" = "503" ] && grep -q '"staticSite"' <<< "$body"; then
             echo "up=false" >> "$GITHUB_OUTPUT"
             echo "::notice::$DEMO_URL is offline outside office hours (ADR-053); smoke skipped"
             echo "**Skipped:** $DEMO_URL is offline outside office hours (ADR-053)." >> "$GITHUB_STEP_SUMMARY"
@@ -64,12 +66,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      # ui/node_modules, for the session forge (next-auth's own encode()).
+      # ui/node_modules, for the session forge (next-auth's own encode()), and
+      # the npm cache for bru, which the runner installs from
+      # bruno/package-lock.json.
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: ui/package-lock.json
+          cache-dependency-path: |
+            ui/package-lock.json
+            bruno/package-lock.json
       - name: Install UI dependencies
         working-directory: ui
         run: npm ci
@@ -107,14 +113,16 @@ jobs:
           mkdir -p "$BRUNO_REPORT_DIR"
           ./scripts/run-api-tests.sh Azure-Dev
       # The floor lives in scripts/compliance-baseline.json under
-      # bruno-api-azure-results, armed at 123/0 on 2026-09-28: the demo
-      # answers every request in the collection, so any red is a regression.
+      # bruno-api-azure-results. --require: a run that produced no report
+      # measured nothing and fails. On 2026-12-28 bru could not be installed,
+      # no request ran, and this step printed "no report produced" and then
+      # "no regression" (run 52325964684).
       - name: Compliance baseline (Azure demo)
         if: always()
         run: |
           set -euo pipefail
           python3 scripts/check-compliance-baseline.py --results test-results \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+            --require bruno-api-azure-results | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v7
         if: always()

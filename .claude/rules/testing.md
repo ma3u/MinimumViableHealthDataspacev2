@@ -1,11 +1,12 @@
 ---
-description: Testing standards, frameworks, and commands for this project
-globs:
-  - "ui/__tests__/**"
-  - "services/**/__tests__/**"
-  - "**/*.test.ts"
-  - "**/*.test.tsx"
-  - "**/*.spec.ts"
+paths:
+  - "**/__tests__/**"
+  - "ui/vitest.config.ts"
+  - "ui/playwright.config.ts"
+  - "bruno/**"
+  - "scripts/run-*"
+  - "scripts/select-e2e-specs.sh"
+  - ".github/workflows/**"
 ---
 
 # Testing Standards

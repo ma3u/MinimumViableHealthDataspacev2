@@ -23,7 +23,10 @@
  */
 import neo4j from "neo4j-driver";
 import { afterAll, describe, it, expect, vi } from "vitest";
-import { computeCohortDataQuality } from "../src/nlq/engine.js";
+import {
+  computeCohortDataQuality,
+  QUERY_TEMPLATES,
+} from "../src/nlq/engine.js";
 
 type Session = Parameters<typeof computeCohortDataQuality>[0];
 
@@ -93,6 +96,18 @@ describe("computeCohortDataQuality", () => {
     expect(cohortCypher).toContain("count(DISTINCT cm) AS cpMeds");
     expect(cohortCypher).toContain("sum(cpConditions) AS cohortConditions");
     expect(cohortCypher).toContain("sum(cpMeds) AS cohortMeds");
+  });
+
+  it("builds the cohort the pharmacovigilance answer is about", async () => {
+    const { session, run } = fakeSession();
+    await computeCohortDataQuality(session, COHORT);
+    const cohortCypher = run.mock.calls[1][0] as string;
+    const shown = QUERY_TEMPLATES.find(
+      (t) => t.name === "adverse_event_in_cohort",
+    )!.cypherSections!.find((s) => s.label.startsWith("Drug sub-cohort"))!;
+    expect(cohortCypher).toContain(shown.cypher);
+    // No step sees the rarer relationship alone.
+    expect(cohortCypher).not.toContain("[:HAS_MEDICATION_REQUEST]");
   });
 });
 

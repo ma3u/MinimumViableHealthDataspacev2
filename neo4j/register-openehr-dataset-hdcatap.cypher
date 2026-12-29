@@ -27,7 +27,8 @@
 //     confirmed by the import (FROM_DATASET),
 //     so register-healthdcat-ap-r9.cypher derives the population, ages,
 //     period and codes from them, without anyone who opted out (Art. 71,
-//     ADR-062), and adds what Release 9 makes mandatory.
+//     ADR-062), and adds what Release 9 makes mandatory. An app account is not
+//     one of them: it is a real person's, who gave no study consent (ADR-124).
 //
 // path1.py load runs this file and then register-healthdcat-ap-r9.cypher
 // after an import; neo4j/seed.sh runs both after seed-openehr-records.cypher,
@@ -76,12 +77,20 @@ MERGE (x)-[:CONFORMS_TO]->(t);
 
 // Its people: every patient with a record path 1 imported from openEHR, or
 // confirmed (the hub had it already; the import's Provenance points at it).
+// The same accounts stay out as in fhir-to-omop-transform.cypher.
 MATCH (d:HealthDataset {datasetId: 'dataset:alphaklinik-openehr-cdr'})
 MATCH (p:Patient)
 WHERE EXISTS { MATCH (p)--(n) WHERE n.sourceSystem = 'openEHR' }
+  AND coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
 MERGE (p)-[:FROM_DATASET]->(d);
 
 MATCH (d:HealthDataset {datasetId: 'dataset:alphaklinik-openehr-cdr'})
 MATCH (:Provenance {activity: 'openehr-import'})-[:TARGET]->(n)
 MATCH (p:Patient)-[:HAS_CONDITION|HAS_OBSERVATION|HAS_MEDICATION|HAS_MEDICATION_REQUEST|HAS_PROCEDURE|HAS_ENCOUNTER]->(n)
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
 MERGE (p)-[:FROM_DATASET]->(d);
+
+// A link an earlier run wrote for such an account goes.
+MATCH (p:Patient)-[link:FROM_DATASET]->(:HealthDataset {datasetId: 'dataset:alphaklinik-openehr-cdr'})
+WHERE p.sandbox = true OR p.appAccount IS NOT NULL
+DELETE link;

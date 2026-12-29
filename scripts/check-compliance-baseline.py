@@ -26,12 +26,20 @@ failed, with the line to paste into the baseline. That is deliberate. Writing
 guessed numbers into the baseline would either block main on a wrong floor or
 enshrine a bad run as "correct", and both are worse than one advisory run.
 
+A suite with no report is not a regression: one workflow runs only some of
+them. A workflow names the suites it ran with --require, and a required suite
+with no report fails, because the run measured nothing. On 2026-12-28 bru
+could not be installed, Demo Smoke ran no request, and this check printed "no
+report produced" for every suite and then "no regression" (run 52325964684).
+
 `review_by` is the answer to the objection in discussion #110 that "a ratchet
 nobody raises is just a slower way of not fixing it". Past that date the check
 fails until someone either tightens the numbers or moves the date on purpose.
 
 Usage:
     python3 scripts/check-compliance-baseline.py --results test-results
+    python3 scripts/check-compliance-baseline.py --results test-results \\
+        --require bruno-api-azure-results
     python3 scripts/check-compliance-baseline.py --results test-results --update
 """
 
@@ -118,10 +126,10 @@ def latest_report(results_dir, artifact):
     return None
 
 
-def load_baseline():
-    if not os.path.exists(BASELINE):
+def load_baseline(path):
+    if not os.path.exists(path):
         return {"review_by": None, "suites": {}}
-    with open(BASELINE, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -129,11 +137,30 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="test-results")
     ap.add_argument("--update", action="store_true")
+    ap.add_argument(
+        "--require",
+        action="append",
+        default=[],
+        metavar="SUITE",
+        help="a suite this run must have measured; no report for it fails (repeatable)",
+    )
+    ap.add_argument(
+        "--baseline",
+        default=BASELINE,
+        help="the floors to hold the suites to (default scripts/compliance-baseline.json)",
+    )
     args = ap.parse_args()
 
-    baseline = load_baseline()
+    unknown = [s for s in args.require if s not in SUITES]
+    if unknown:
+        print(f"--require names no known suite: {', '.join(unknown)}")
+        print(f"known suites: {', '.join(SUITES)}")
+        return 2
+
+    baseline = load_baseline(args.baseline)
     recorded = baseline.get("suites", {})
     failed = False
+    missing = []
     bootstrapped = {}
 
     print("Compliance baseline\n")
@@ -141,9 +168,14 @@ def main():
     for artifact, name in SUITES.items():
         report = latest_report(args.results, artifact)
         if report is None:
+            if artifact in args.require:
+                missing.append(name)
+                print(f"{name}: no report produced   MISSING, this run measured nothing")
+                continue
             print(f"{name}: no report produced")
             # A suite that did not run cannot regress, but it also cannot
-            # reassure. Say so; do not fail, because the target may be azure.
+            # reassure. Say so; do not fail, because this workflow may not run
+            # it. The workflow that does names it with --require.
             continue
 
         summary = report.get("summary", {})
@@ -187,10 +219,10 @@ def main():
         recorded.update(bootstrapped)
         if args.update:
             baseline["suites"] = recorded
-            with open(BASELINE, "w", encoding="utf-8") as fh:
+            with open(args.baseline, "w", encoding="utf-8") as fh:
                 json.dump(baseline, fh, indent=2)
                 fh.write("\n")
-            print(f"\nbaseline written to {os.path.relpath(BASELINE, ROOT)}")
+            print(f"\nbaseline written to {os.path.relpath(args.baseline, ROOT)}")
         else:
             print("\nAdd these to scripts/compliance-baseline.json under \"suites\":")
             print(json.dumps(bootstrapped, indent=2))
@@ -221,8 +253,13 @@ def main():
                 "\n      not fixing it."
             )
 
-    print("\nREGRESSION" if failed else "\nno regression against the recorded baseline")
-    return 1 if failed else 0
+    if failed:
+        print("\nREGRESSION")
+    elif missing:
+        print(f"\nNO REPORT from {', '.join(missing)}: this run measured nothing there")
+    else:
+        print("\nno regression against the recorded baseline")
+    return 1 if failed or missing else 0
 
 
 if __name__ == "__main__":

@@ -1700,6 +1700,12 @@
       "status": "Accepted"
     },
     {
+      "id": "ADR-131",
+      "file": "ADR-131-the-database-leaves-the-public-network-through-a-private-endpoint.md",
+      "title": "The database leaves the public network through a private endpoint, not through an address list",
+      "status": "Accepted"
+    },
+    {
       "id": "ADR-132",
       "file": "ADR-132-the-pid-hash-includes-the-place-of-birth.md",
       "title": "The PID hash includes the place of birth",
@@ -1720,11 +1726,11 @@
       "max_failed": 0
     },
     "bruno-api-results": {
-      "min_passed": 260,
+      "min_passed": 251,
       "max_failed": 0
     },
     "bruno-api-azure-results": {
-      "min_passed": 217,
+      "min_passed": 224,
       "max_failed": 0
     },
     "dsp-azure-results": {

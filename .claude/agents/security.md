@@ -5,7 +5,7 @@ description: >
   control, Keycloak configuration, credential handling, secret management,
   or potential security vulnerabilities in this health dataspace project.
 model: sonnet
-effort: high
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -5,8 +5,8 @@ description: >
   the interaction between DSP/FHIR/OMOP/DCAT-AP layers, service topology decisions,
   or cross-cutting architectural trade-offs in this EHDS reference implementation.
 model: opus
-effort: xhigh
-tools: Read, Grep, Glob, Bash, Write
+effort: medium
+tools: Read, Grep, Glob, Bash
 ---
 
 You are the **architecture specialist** for the EHDS Integration Hub project.
@@ -34,7 +34,7 @@ When asked an architectural question:
 2. Identify trade-offs explicitly (e.g., static export vs live API capabilities).
 3. Reference the specific Neo4j layer (L1–L5) and EHDS article where relevant.
 4. Point to existing patterns in the codebase that should be followed.
-5. Flag risks: Vault in-memory loss, JAD seed order, port conflicts, pre-commit strictness.
+5. Flag risks: JAD seed order, static export without API routes, port conflicts, pre-commit strictness.
 
 ## Key Files to Read
 

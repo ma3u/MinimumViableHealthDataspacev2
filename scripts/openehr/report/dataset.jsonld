@@ -192,15 +192,15 @@
         "@type": "xsd:boolean"
       },
       "healthdcatap:numberOfRecords": {
-        "@value": "5",
+        "@value": "4",
         "@type": "xsd:nonNegativeInteger"
       },
       "healthdcatap:numberOfUniqueIndividuals": {
-        "@value": "5",
+        "@value": "4",
         "@type": "xsd:nonNegativeInteger"
       },
       "healthdcatap:minTypicalAge": {
-        "@value": "42",
+        "@value": "47",
         "@type": "xsd:nonNegativeInteger"
       },
       "healthdcatap:maxTypicalAge": {
