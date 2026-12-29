@@ -9,7 +9,9 @@ Date: 2026-12-29
 
 ## Status
 
-Accepted on 2026-12-29.
+Accepted on 2026-12-29. A first text, accepted earlier that day, gave the DSP kit a
+second run in decision 4. That rested on a wrong cause; decision 4 was replaced and
+accepted again before the merge.
 
 ## Context
 
@@ -26,13 +28,13 @@ runs failed:
   refuses the runner's address, not a burst: on 4, 22 and 23 December four
   tries over six minutes were all refused, from the first file on. Waiting,
   which the build did, does not help.
-- **Once the DSP TCK timed out in one test** (19 December). EDC 1.0.0
-  publishes the next step of a negotiation to NATS inside the transaction that
-  saves its state (`TaskServiceImpl.create`, `NatsTaskPublisher.created`). When
-  the subscriber is faster than the commit, `ContractNegotiationTaskExecutorImpl`
-  finds the old state, logs "is in state 'REQUESTED', expected 'OFFERING'" and
-  acknowledges the step. The negotiation then never moves on. None of 13 green
-  reports has that line.
+- **Once the DSP TCK timed out in one test** (19 December). The kit's helper
+  in EDC, `tasks-tck-extension`, plays the test's next step: its
+  `DelayedActionGuard` creates the step's task in one transaction and saves the
+  negotiation's new state in a second one. A subscriber that reads the task in
+  between finds the old state, logs "is in state 'REQUESTED', expected
+  'OFFERING'" and drops the task. The negotiation then never moves on. In 20
+  full runs on GitHub's runners on 29 December this hit 6, once or twice each.
 - **Three times the DCP TCK got a 401** where the verifier should accept (20,
   21 and 29 December), each time in another test. The four packages run one
   after another, each in a new TCK under the same name, `dcp-tck`. The
@@ -56,10 +58,11 @@ runs failed:
 3. **After a 429 the launcher build uses a mirror of Maven Central at once**
    (`runtimes/edc/build-launcher.sh`). The first try always asks Maven Central
    alone, and only a 429 is tried again.
-4. **The DSP kit gets one second run for the fault in EDC, and only for it.**
-   The script looks for the warning above in the connector's log. The second
-   run decides, the first report is kept, and the run carries a warning. Any
-   other failure is red at once.
+4. **The DSP launcher saves a step and its state in one transaction.**
+   `StepGuardExtension` in `runtimes/edc/controlplane-tck` takes the place of
+   EDC's guard extension; the steps per test stay EDC's own. On GitHub's
+   runners the kit failed in 6 of 48 full runs with EDC's guard and in none of
+   48 with ours. There is no second run: any failure is red at once.
 5. **Between two DCP packages the runtimes that are done stop**
    (`scripts/run-eclipse-dcp-tck.sh`), so nothing of an earlier package reaches
    a later one. On GitHub's runners the old script failed in 5 of 48 full runs,
@@ -78,8 +81,10 @@ runs failed:
 - **Caching the Gradle dependencies.** The repository's Actions cache is full
   (10.96 of 10 GB on 29 December), so a new large entry would be evicted or
   evict the others.
-- **Repeating every red run.** It would hide a real fault that shows only now
-  and then ([ADR-031](ADR-031-checks-must-assert.md)).
+- **Repeating a red run**, always or only after a dropped step. It would hide a
+  real fault that shows only now and then
+  ([ADR-031](ADR-031-checks-must-assert.md)). The second kind was built first:
+  on this decision's own pull request the race hit both runs.
 
 ## Consequences
 
@@ -90,7 +95,8 @@ runs failed:
   itself. Whoever merges has to look at it.
 - A break that comes from outside these paths is still found by the nightly.
   When that happens, its path joins the list in `eclipse-tck.yml`.
-- The fault in EDC itself remains: a negotiation or transfer whose step was
-  dropped stays where it is. The live hub runs the same release with NATS and
-  Postgres, so it can happen there too. It was seen in the test kit only; the
-  hub's logs were not searched for it. Only EDC can repair it.
+- The race is in EDC's test helper, which no deployed launcher contains. EDC's
+  own code creates a step and saves its state in one transaction, and its
+  subscriber waits for a step that is not committed yet
+  (`AbstractTaskSubscriber`). The helper on EDC's `main` still has the race; when
+  a release repairs it, `StepGuardExtension` can go.
