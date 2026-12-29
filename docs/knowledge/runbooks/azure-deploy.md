@@ -13,6 +13,17 @@ status: stable
 the UI + neo4j-proxy images, pushes to ACR, updates ACA apps in `rg-mvhd-dev`.
 Watch: `gh run list --workflow=deploy-azure.yml --limit 1`.
 
+**Only a merge that changes what is shipped deploys** (#1578): `ui/` and
+`services/neo4j-proxy/` without their tests, `packages/query-rules/`,
+`services/matchbox/`, `scripts/azure/`, the Keycloak realm file and the workflow
+itself. So the commit on the hub's build badge can be older than `main`, and
+the next docs merge no longer repairs a failed deploy. Repair it by hand:
+
+```bash
+gh run rerun <run-id> --failed                    # the same commit again
+gh workflow run deploy-azure.yml --ref main       # or main as it is now
+```
+
 **Matchbox, the FHIR validator (ADR-097).** The same workflow builds
 `mvhd-matchbox:<git tree hash of services/matchbox>` only when that
 directory changes (the bake fetches the IG packages, about five minutes) and
