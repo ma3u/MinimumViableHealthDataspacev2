@@ -234,7 +234,7 @@ pre-commit run --all-files     # optional: everything, once
 La mayoría de los hooks se limitan por patrón de archivo, de modo que un commit solo de documentación omite los
 de TypeScript. Los hooks que necesitan una herramienta que usted no ha instalado ([gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.29.0),
 [Semgrep](https://semgrep.dev/docs/), [lychee](https://github.com/lycheeverse/lychee), [actionlint](https://github.com/rhysd/actionlint)) muestran un aviso y pasan; el PR Gate instala
-gitleaks y actionlint y los ejecuta de todos modos. Omita un hook una vez con
+las cuatro y las ejecuta de todos modos. Omita un hook una vez con
 `SKIP=<id> git commit`, nunca el conjunto entero con `--no-verify`: el PR Gate
 ejecuta los mismos hooks sobre el diff del PR, así que saltárselos solo desplaza el fallo.
 
