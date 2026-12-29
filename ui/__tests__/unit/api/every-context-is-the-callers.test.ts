@@ -458,6 +458,25 @@ const HANDLERS: [string, (ctx: string) => Promise<Response>][] = [
       ),
   ],
   [
+    "GET /api/assets/[id]/dataset",
+    async (ctx) =>
+      (await import("@/app/api/assets/[id]/dataset/route")).GET(
+        get(`/api/assets/a/dataset?participantId=${ctx}`),
+        params("a"),
+      ),
+  ],
+  [
+    "PUT /api/assets/[id]/dataset",
+    async (ctx) =>
+      (await import("@/app/api/assets/[id]/dataset/route")).PUT(
+        new NextRequest(url("/api/assets/a/dataset"), {
+          method: "PUT",
+          body: JSON.stringify({ participantId: ctx, datasetId: "dataset:a" }),
+        }),
+        params("a"),
+      ),
+  ],
+  [
     "POST /api/assets",
     async (ctx) =>
       (await import("@/app/api/assets/route")).POST(

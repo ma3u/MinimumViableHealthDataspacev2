@@ -51,6 +51,45 @@ export async function publishedDatasets(
   );
 }
 
+/**
+ * True for an id the gate reads without a link: a dataset's own id (ADR-128),
+ * and the assets that release the catalogue's metadata.
+ */
+function isReserved(assetId: string): boolean {
+  return assetId.startsWith("dataset:") || CATALOGUE_ASSETS.includes(assetId);
+}
+
+export interface AssetDatasets {
+  /** What the asset releases when this holder provides it. */
+  datasets: LinkableDataset[];
+  /** Whether the holder can still link it to a dataset. */
+  linkable: boolean;
+}
+
+/** What a holder's asset releases, for the holder's own page. */
+export async function datasetsOfOwnAsset(
+  organisationDid: string | null,
+  assetId: string,
+): Promise<AssetDatasets> {
+  const ids = assetId.startsWith("dataset:") ? [assetId] : [];
+  const links = isReserved(assetId) ? [] : await datasetsOfAsset(assetId);
+  for (const link of links) {
+    if (!link.linkedBy || link.linkedBy === organisationDid) {
+      ids.push(link.datasetId);
+    }
+  }
+  const datasets = ids.length
+    ? await runQuery<LinkableDataset>(
+        `MATCH (d:HealthDataset) WHERE d.datasetId IN $ids
+         RETURN DISTINCT d.datasetId AS datasetId,
+                coalesce(d.title, d.name, d.datasetId) AS title
+         ORDER BY title, datasetId`,
+        { ids },
+      )
+    : [];
+  return { datasets, linkable: !isReserved(assetId) && links.length === 0 };
+}
+
 export interface LinkRefusal {
   status: 400 | 403 | 409;
   error: string;
@@ -63,9 +102,7 @@ export async function linkRefusal(link: {
   datasetId: string;
 }): Promise<LinkRefusal | null> {
   const { organisationDid, assetId, datasetId } = link;
-  // The gate reads neither from a Distribution: the first is its own dataset
-  // (ADR-128), the second releases the catalogue's metadata.
-  if (assetId.startsWith("dataset:") || CATALOGUE_ASSETS.includes(assetId)) {
+  if (isReserved(assetId)) {
     return {
       status: 400,
       error: `The asset id "${assetId}" is reserved and cannot be linked to a dataset`,
@@ -79,7 +116,13 @@ export async function linkRefusal(link: {
     };
   }
   const linked = await datasetsOfAsset(assetId);
-  if (linked.some((link) => link.datasetId !== datasetId)) {
+  if (
+    linked.some(
+      (link) =>
+        link.datasetId !== datasetId ||
+        (link.linkedBy && link.linkedBy !== organisationDid),
+    )
+  ) {
     return {
       status: 409,
       error: `The asset id "${assetId}" is already linked to another dataset`,

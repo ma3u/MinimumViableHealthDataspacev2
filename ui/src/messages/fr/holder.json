@@ -253,5 +253,10 @@
   "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.": "Un transfert de cette offre nécessite une autorisation de traitement de données pour cet ensemble de données. Le lien n’est plus modifiable ici après l’enregistrement.",
   "An offer without a dataset cannot be transferred, because no data permit can cover it.": "Une offre sans ensemble de données ne peut pas être transférée, car aucune autorisation de traitement de données ne peut la couvrir.",
   "Your datasets could not be loaded.": "Vos ensembles de données n’ont pas pu être chargés.",
-  "This participant publishes no dataset in the catalogue yet.": "Ce participant ne publie encore aucun ensemble de données dans le catalogue."
+  "This participant publishes no dataset in the catalogue yet.": "Ce participant ne publie encore aucun ensemble de données dans le catalogue.",
+  "A transfer of this offer needs a data permit for its dataset.": "Un transfert de cette offre nécessite une autorisation de traitement de données pour son ensemble de données.",
+  "This asset releases no dataset and cannot be linked to one.": "Cet actif ne donne accès à aucun ensemble de données et ne peut être lié à aucun.",
+  "The dataset of this asset could not be loaded.": "L’ensemble de données de cet actif n’a pas pu être chargé.",
+  "The dataset could not be linked.": "L’ensemble de données n’a pas pu être lié.",
+  "Link dataset": "Lier l’ensemble de données"
 }
