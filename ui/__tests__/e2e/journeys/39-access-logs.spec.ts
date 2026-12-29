@@ -122,7 +122,18 @@ test.describe("Issue #205 · access logs are recorded and shown", () => {
 
   test("J911 the Access Logs tab lists the researcher", async ({ page }) => {
     await loginAsAdmin(page);
+    // The overview answers before the click, always. In that order the page
+    // drew the tab from the overview's answer, which carries no access logs,
+    // and this test read "Data Access Logs (0)" every time (2026-12-29).
+    // Clicking at once hid it, except on a busy machine.
+    const overview = page.waitForResponse((r) =>
+      r.url().includes("/api/admin/audit?type=all"),
+    );
     await page.goto("/admin/audit");
+    await overview;
+    await expect(page.getByText("Querying Neo4j…")).toHaveCount(0, {
+      timeout: 15_000,
+    });
     await page.getByRole("button", { name: /Access Logs/ }).click();
 
     const heading = page.getByText(/Data Access Logs \(\d+\)/);

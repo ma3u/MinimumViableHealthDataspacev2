@@ -61,6 +61,11 @@ In the same `load` run `/api/tasks` took a median of 252 ms instead of 934 ms,
 the API p95 fell from 717 ms to 280 ms, and 111 API calls took more than 1 s
 instead of 283 ([the task list without its store](#the-task-list-without-its-store)).
 
+**On 2026-12-29** `spike` ran again and finished with none of its 8,955
+requests failed, where the run of 2026-12-21 was aborted after 2 minutes. It
+still misses its latency targets while 200 users are on
+([the spike, again](#the-spike-again)).
+
 ## What ran
 
 | Part            | Version or size                                                                                                                                                                                                                                          |
@@ -646,6 +651,45 @@ still sends the page to the store
 ([#1515](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1515)),
 and a call whose 5 s keep has run out reads each context's two lists again.
 Which of the two the slow calls wait for needs timings on the route.
+
+### The spike, again
+
+`spike` jumps from 10 to 200 users in 10 seconds, holds them for 2 minutes and
+goes back to 10. It ran on 2026-12-29 at 13:10 UTC on `main` at aca90f94, with
+the same `ABORT_ON=failures` and runner size as on 2026-12-21, while deploys
+waited:
+
+|                              | [`20261221-1623-spike-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261221-1623-spike-aca&from=1797870180000&to=1797870420000) | [`20261229-1307-spike-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261229-1307-spike-aca&from=1798549680000&to=1798550220000) |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Requests                     | 2,694, aborted after 2 min                                                                                                                                              | 8,955 (37.1/s), ran to the end                                                                                                                                          |
+| Failed                       | 30, all `GET /api/catalog`                                                                                                                                              | 0                                                                                                                                                                       |
+| `/api/catalog`, median / p95 | 60.5 / 63.6 s                                                                                                                                                           | 0.77 / 20.1 s                                                                                                                                                           |
+| API p95                      | 9.71 s                                                                                                                                                                  | 7.13 s                                                                                                                                                                  |
+| Page p95                     | 0.57 s                                                                                                                                                                  | 3.36 s                                                                                                                                                                  |
+| NLQ p95                      | not reached                                                                                                                                                             | 5.51 s                                                                                                                                                                  |
+| UI CPU, at most              | 65 % of 0.5 vCPU                                                                                                                                                        | 98 % of 1 vCPU                                                                                                                                                          |
+| Neo4j CPU, at most           | 100 % of 2 vCPU                                                                                                                                                         | 78 % of 2 vCPU                                                                                                                                                          |
+| Control plane CPU, at most   | 6 % of 0.5 vCPU                                                                                                                                                         | 78 % of 1 vCPU                                                                                                                                                          |
+
+k6 still reports the run as failed: the API, page and NLQ latency targets were
+missed, and 88.77 % of the checks passed. The page times do not compare one to
+one, since the first run stopped before it had served as many pages.
+
+**One UI replica carried the run.** The UI scaled from one replica to six, but
+one of them took 7,249 of 8,973 requests, 81 %, and reached 98 % of its core.
+Sticky sessions were still on for this run. Since
+[#1552](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1552) the
+replicas can share wallet sign-ins, so `size-ui.sh` can turn them off.
+
+**Negotiations queue.** 65 were started and all 65 were finalized. The 60
+started within 35 seconds took a median of 87 s and at most 91 s, about 0.7
+agreements per second, and k6 counts them as missed because it waits 60 s. The
+5 started after the peak took a median of 2.0 s. The control plane was not at
+its CPU limit, which fits the queue in front of its two workers
+([ADR-120 on the live hub](#adr-120-on-the-live-hub)); this run was not traced.
+
+**The audit receiver kept up.** All 480 callbacks to `/audit/dsp` were
+accepted, at a median of 76 ms and a p95 of 1.1 s.
 
 ## What follows
 

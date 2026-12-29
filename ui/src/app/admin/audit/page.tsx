@@ -51,6 +51,12 @@ export default function AdminAuditPage() {
   const [activeTab, setActiveTab] = useState<AuditType>("all");
   const [filters, setFilters] = useState<AuditFilters>(EMPTY_FILTERS);
   const [data, setData] = useState<AuditData | null>(null);
+  // The tab `data` (or `error`) answers. The render right after a click on a
+  // tab comes before that tab's request, and it drew the tab from the
+  // previous tab's answer: Access Logs from the overview, which carries no
+  // access logs, as "No access logs recorded" (2026-12-29, J911). Until the
+  // active tab's own answer is in, the spinner shows.
+  const [answeredTab, setAnsweredTab] = useState<AuditType | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [participants, setParticipants] = useState<Participant[]>([]);
@@ -93,12 +99,14 @@ export default function AdminAuditPage() {
         .then((d) => {
           if (!isCurrent()) return;
           setData(d);
+          setAnsweredTab(activeTab);
           setError(null);
           setLoading(false);
         })
         .catch((e: unknown) => {
           if (!isCurrent()) return;
           setData(null);
+          setAnsweredTab(activeTab);
           setError(e instanceof Error ? e.message : String(e));
           setLoading(false);
         });
@@ -181,7 +189,7 @@ export default function AdminAuditPage() {
           />
         )}
 
-        {loading ? (
+        {loading || answeredTab !== activeTab ? (
           <div className="flex items-center gap-2 text-(--text-secondary) mt-6">
             <Loader2 size={16} className="animate-spin" />
             {t("Querying Neo4j…")}

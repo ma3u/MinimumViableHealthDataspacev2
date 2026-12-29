@@ -1694,6 +1694,12 @@
       "file": "ADR-130-a-dataspace-offer-is-held-to-the-permit-for-its-own-dataset.md",
       "title": "A dataspace offer is held to the permit for its own dataset",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-132",
+      "file": "ADR-132-the-pid-hash-includes-the-place-of-birth.md",
+      "title": "The PID hash includes the place of birth",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

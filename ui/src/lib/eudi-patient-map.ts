@@ -43,6 +43,11 @@ export interface VerifiedPid {
    * day. Read only to compute the secure hash of ADR-067, never stored.
    */
   birthDate?: string;
+  /**
+   * The locality of birth, "" when the document says it has none, undefined
+   * when the wallet did not share it. Read only for the hash of ADR-132.
+   */
+  birthPlace?: string;
 }
 
 /** The persons a PID can belong to: the realm's patient personas and their records. */
