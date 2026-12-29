@@ -44,6 +44,8 @@ const PAGES = "https://ma3u.github.io/MinimumViableHealthDataspacev2";
 const EHDS = "https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng";
 const SETUP_PROMPT =
   "https://gist.github.com/ma3u/09e76d3b604d132673bc4a59b092709a";
+const ARTICLE =
+  "https://www.linkedin.com/pulse/my-coding-agents-ship-fast-cicd-pipeline-does-matthias-buchhorn-roth-b0ypf/";
 
 const COMMIT_HOOKS = facts.preCommitHooks.filter(
   (h) => h.stage === "pre-commit",
@@ -578,6 +580,11 @@ scripts/run-e2e-local.sh --changed`}</Code>
             <T area="docsDeveloper" tags={{ a: to(SETUP_PROMPT) }}>
               {
                 "<a>The setup prompt</a> brings this way of working to your own project."
+              }
+            </T>{" "}
+            <T area="docsDeveloper" tags={{ a: to(ARTICLE) }}>
+              {
+                "Why we work this way: <a>My coding agents ship fast. The CI/CD pipeline does not.</a> (LinkedIn article)"
               }
             </T>
           </li>

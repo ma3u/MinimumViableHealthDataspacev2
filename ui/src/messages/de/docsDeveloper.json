@@ -222,6 +222,7 @@
   "Merge, ask for changes, or stop.": "Mergen, Änderungen verlangen oder stoppen.",
   "<a>CLAUDE.md</a> is what Claude reads first. <r>The rules</r> cover tests, the API, code style and languages.": "<a>CLAUDE.md</a> liest Claude zuerst. <r>Die Regeln</r> behandeln Tests, die API, den Codestil und die Sprachen.",
   "<a>The setup prompt</a> brings this way of working to your own project.": "<a>Der Setup-Prompt</a> bringt diese Arbeitsweise in Ihr eigenes Projekt.",
+  "Why we work this way: <a>My coding agents ship fast. The CI/CD pipeline does not.</a> (LinkedIn article)": "Warum wir so arbeiten: <a>My coding agents ship fast. The CI/CD pipeline does not.</a> (LinkedIn-Artikel, Englisch)",
   "<a>Agentic development with Claude Code</a> explains why it is set up like this, and where it falls short.": "<a>Agentic development with Claude Code</a> erklärt auf Englisch, warum es so eingerichtet ist und wo es an Grenzen stößt.",
   "Where things live": "Wo was liegt",
   "Six rules to know": "Sechs Regeln, die Sie kennen sollten",
