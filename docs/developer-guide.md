@@ -153,7 +153,7 @@ open http://traefik.localhost        # Traefik Dashboard
 
 ## Neo4j Graph Schema
 
-The 5-layer knowledge graph spans **91 node labels** with **91 constraints** and **70 indexes** (64 property, 3 full-text, 3 vector). GraphRAG uses two more vector indexes: `node_semantic_index` (1536 dimensions) and `node_fastrp_index` (256). Schema: `neo4j/init-schema.cypher` (idempotent).
+The 5-layer knowledge graph spans **91 node labels** with **91 constraints** and **71 indexes** (65 property, 3 full-text, 3 vector). GraphRAG uses two more vector indexes: `node_semantic_index` (1536 dimensions) and `node_fastrp_index` (256). Schema: `neo4j/init-schema.cypher` (idempotent).
 
 | Layer            | Colour  | Node Labels                                                   |
 | ---------------- | ------- | ------------------------------------------------------------- |

@@ -315,7 +315,7 @@ The critical difference: **GraphRAG returns answers with provenance**. When a re
 ## References
 
 - [ADR-001: PostgreSQL vs Neo4j Split](ADRs/ADR-001-postgresql-neo4j-split.md)
-- [Neo4j Schema](../neo4j/init-schema.cypher): 91 labels, 91 constraints, 64 property indexes, 3 full-text indexes, 3 vector indexes
+- [Neo4j Schema](../neo4j/init-schema.cypher): 91 labels, 91 constraints, 65 property indexes, 3 full-text indexes, 3 vector indexes
 - [NLQ API Route](../ui/src/app/api/nlq/route.ts) — Natural language query with ODRL scope
 - [SIMPL-Open Gap Analysis](simpl-ehds-gap-analysis.md) — EU programme alignment
 - Neo4j Vector Index docs: `CREATE VECTOR INDEX ... OPTIONS {vector.dimensions: 384}`

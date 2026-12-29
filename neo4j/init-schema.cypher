@@ -280,6 +280,8 @@ CREATE INDEX transfer_event_endpoint IF NOT EXISTS FOR (te:TransferEvent) ON (te
 CREATE INDEX transfer_event_participant IF NOT EXISTS FOR (te:TransferEvent) ON (te.participant);
 // The permit an access event ran under (Art. 73(1)(e) logs, issue #206)
 CREATE INDEX transfer_event_permit IF NOT EXISTS FOR (te:TransferEvent) ON (te.permitId);
+// The audit trail counts a contract's events (ui/src/lib/audit-trail.ts).
+CREATE INDEX transfer_event_contract IF NOT EXISTS FOR (te:TransferEvent) ON (te.contractId);
 
 // ============================================================
 // Phase 24: ODRL Policy Enforcement & GraphRAG
