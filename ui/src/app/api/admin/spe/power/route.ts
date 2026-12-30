@@ -150,8 +150,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         { status: 404 },
       );
     }
+    // What ARM said stays in the log; the operator gets its status
+    // (ADR-137).
+    console.error(
+      `SPE power: ${action} of ${failed.group} failed:`,
+      failed.message,
+    );
     return NextResponse.json(
-      { error: `ARM refused to ${action} ${failed.group}: ${failed.message}` },
+      { error: `Could not ${action} ${failed.group}: ${failed.summary}` },
       { status: 502 },
     );
   }

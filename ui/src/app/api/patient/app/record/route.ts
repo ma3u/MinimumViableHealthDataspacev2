@@ -19,6 +19,7 @@ import {
   storeReportRows,
 } from "@/lib/patient/app-observations";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -56,13 +57,7 @@ export async function GET(request: Request) {
     }
     return NextResponse.json(bundle);
   } catch (err) {
-    return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: err instanceof Error ? err.message : String(err),
-      },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/patient/app/record");
   }
 }
 

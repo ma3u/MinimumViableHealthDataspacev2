@@ -30,10 +30,12 @@ import { newDidSlug } from "@/lib/cfm-participant";
 import { updateContextProperties } from "@/lib/edc/participants";
 import {
   ProvisioningError,
+  stepErrorDetail,
   type Provisioned,
   type ProvisionStep,
   type Registration,
 } from "@/lib/edc/provision";
+import { ServiceAnswerError } from "@/lib/backend-error";
 
 // The data plane siglet serves for every participant, as jad/siglet-edc1.toml
 // declares it; CFM's siglet agent configures and registers it per context.
@@ -108,7 +110,12 @@ function tenantManager(s: Settings, token: string): TenantManager {
       cache: "no-store",
     });
     const text = await res.text();
-    if (!res.ok) throw new Error(`Tenant Manager ${res.status}: ${text}`);
+    if (!res.ok) {
+      throw new ServiceAnswerError(
+        `Tenant Manager ${res.status}: ${text}`,
+        res.status,
+      );
+    }
     return (text ? JSON.parse(text) : {}) as T;
   };
 }
@@ -134,7 +141,7 @@ export async function provisionThroughCfm(
   try {
     tm = tenantManager(s, await cfmToken(s));
   } catch (err) {
-    throw fail("CFM token", err instanceof Error ? err.message : String(err));
+    throw fail("CFM token", stepErrorDetail("CFM token", err));
   }
 
   let dataspaceProfileId = process.env.CFM_DATASPACE_PROFILE_ID || "";
@@ -147,11 +154,11 @@ export async function provisionThroughCfm(
     }
     if (!dataspaceProfileId) throw new Error("no dataspace profile");
   } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err);
+    const said = err instanceof Error ? err.message : String(err);
     throw fail(
       "CFM dataspace profile",
-      detail,
-      !detail.includes("Tenant Manager"),
+      stepErrorDetail("CFM dataspace profile", err),
+      !said.includes("Tenant Manager"),
     );
   }
 
@@ -205,7 +212,7 @@ export async function provisionThroughCfm(
   } catch (err) {
     throw fail(
       "CFM participant profile",
-      err instanceof Error ? err.message : String(err),
+      stepErrorDetail("CFM participant profile", err),
     );
   }
 
@@ -218,7 +225,11 @@ export async function provisionThroughCfm(
     const vpaStates = (p.vpas || []).map((v) => v.state);
     states = (p.vpas || []).map((v) => `${v.type}: ${v.state}`).join(", ");
     if (p.error || vpaStates.includes("error")) {
-      throw fail("CFM orchestration", p.errorDetail || states);
+      // The agent's own report stays in the log (ADR-137).
+      if (p.errorDetail) {
+        console.error("CFM orchestration failed:", p.errorDetail);
+      }
+      throw fail("CFM orchestration", `an agent failed: ${states}`);
     }
     if (vpaStates.length > 0 && vpaStates.every((v) => v === "active")) break;
     if (Date.now() > deadline) {
@@ -252,7 +263,7 @@ export async function provisionThroughCfm(
     steps.push({
       step: "context properties",
       ok: false,
-      detail: err instanceof Error ? err.message.split("\n")[0] : String(err),
+      detail: stepErrorDetail("context properties", err),
     });
   }
   return { contextId, did, steps };
@@ -268,6 +279,25 @@ export interface CfmState {
    */
   state: "active" | "pending" | "disposed" | "error";
   detail?: string;
+}
+
+/**
+ * Which agents failed, by type and state; the agent's own report goes to the
+ * log, never into the participant list (ADR-137).
+ */
+function failedAgents(p: ParticipantProfile): { detail?: string } {
+  if (!p.error && !(p.vpas ?? []).some((v) => v.state === "error")) return {};
+  if (p.errorDetail) {
+    console.error(`CFM profile ${p.id} reports an error:`, p.errorDetail);
+  }
+  const failed = (p.vpas ?? [])
+    .filter((v) => v.state === "error")
+    .map((v) => v.type);
+  return {
+    detail: failed.length
+      ? `failed: ${failed.join(", ")}`
+      : "the profile reports an error",
+  };
 }
 
 function profileState(p: ParticipantProfile): CfmState["state"] {
@@ -301,7 +331,7 @@ export async function cfmStatesByDid(): Promise<Map<string, CfmState>> {
         tenantId: tenant.id,
         profileId: p.id,
         state: profileState(p),
-        ...(p.errorDetail ? { detail: p.errorDetail } : {}),
+        ...failedAgents(p),
       };
       const known = byDid.get(p.identifier);
       if (!known || known.state === "disposed") byDid.set(p.identifier, state);
@@ -321,13 +351,17 @@ export async function cfmStatesByDid(): Promise<Map<string, CfmState>> {
 export async function removeFromCfm(did: string): Promise<ProvisionStep[]> {
   const s = settings();
   const steps: ProvisionStep[] = [];
-  const detail = (err: unknown) =>
-    err instanceof Error ? err.message : String(err);
   let tm: TenantManager;
   try {
     tm = tenantManager(s, await cfmToken(s));
   } catch (err) {
-    return [{ step: "CFM token", ok: false, detail: detail(err) }];
+    return [
+      {
+        step: "CFM token",
+        ok: false,
+        detail: stepErrorDetail("CFM token", err),
+      },
+    ];
   }
   let found = false;
   try {
@@ -349,7 +383,7 @@ export async function removeFromCfm(did: string): Promise<ProvisionStep[]> {
           steps.push({
             step: "CFM participant profile",
             ok: false,
-            detail: detail(err),
+            detail: stepErrorDetail("CFM participant profile", err),
           });
         }
       }
@@ -358,12 +392,20 @@ export async function removeFromCfm(did: string): Promise<ProvisionStep[]> {
           await tm(`/v1alpha1/tenants/${tenant.id}`, { method: "DELETE" });
           steps.push({ step: "CFM tenant", ok: true });
         } catch (err) {
-          steps.push({ step: "CFM tenant", ok: false, detail: detail(err) });
+          steps.push({
+            step: "CFM tenant",
+            ok: false,
+            detail: stepErrorDetail("CFM tenant", err),
+          });
         }
       }
     }
   } catch (err) {
-    steps.push({ step: "CFM tenants", ok: false, detail: detail(err) });
+    steps.push({
+      step: "CFM tenants",
+      ok: false,
+      detail: stepErrorDetail("CFM tenants", err),
+    });
   }
   if (!found && steps.length === 0) {
     steps.push({

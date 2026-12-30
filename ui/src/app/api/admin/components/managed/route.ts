@@ -33,6 +33,16 @@ import { pickNeo4jBackup, readNeo4jBackup } from "@/lib/neo4j-backup";
 import { cached } from "@/lib/server-cache";
 import { presentedCertificateEnd } from "@/lib/tls-certificate";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { serviceErrorSummary } from "@/lib/backend-error";
+
+/**
+ * A warning for the operator: which read failed and Azure's status. What
+ * Azure said goes to the log (ADR-137).
+ */
+function armWarning(what: string, err: unknown): string {
+  console.error(`Managed services: ${what}:`, err);
+  return `${what}: ${serviceErrorSummary("Azure", err)}`;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -168,9 +178,7 @@ async function describe(
           );
           s.details = [`${found.length} file shares, ${total} GiB quota`];
         } catch (err) {
-          warnings.push(
-            `file shares of ${r.name}: ${String(err).slice(0, 200)}`,
-          );
+          warnings.push(armWarning(`file shares of ${r.name}`, err));
         }
         // The graph's dumps: a blob container in this account (ADR-107).
         neo4jBackups.push(await readNeo4jBackup(r.name));
@@ -243,9 +251,7 @@ async function describe(
               else warnings.push(`certificate ${c.subject}: no end date`);
             }
           } catch (err) {
-            warnings.push(
-              `${child} of ${r.name}: ${String(err).slice(0, 200)}`,
-            );
+            warnings.push(armWarning(`${child} of ${r.name}`, err));
           }
         }
         return base(r, N.environment, "platform", listed);
@@ -287,7 +293,7 @@ async function describe(
         };
     }
   } catch (err) {
-    warnings.push(`${r.name}: ${String(err).slice(0, 200)}`);
+    warnings.push(armWarning(r.name, err));
     return base(r, r.type.split("/").pop() ?? r.type, "platform", listed);
   }
 }
@@ -323,7 +329,7 @@ async function buildManagedResponse(): Promise<ManagedServicesResponse> {
       fileShares: [],
       certificates: [],
       backups: [],
-      warnings: [`ARM list of ${resourceGroup}: ${String(err)}`],
+      warnings: [armWarning(`ARM list of ${resourceGroup}`, err)],
     };
   }
 

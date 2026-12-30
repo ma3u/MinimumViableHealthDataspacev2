@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { edcClient } from "@/lib/edc";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export async function GET() {
       {
         definitions: [],
         error: "Could not reach IssuerService",
-        detail: err instanceof Error ? err.message : String(err),
+        detail: serviceErrorSummary("the issuer service", err),
       },
       { status: 502 },
     );

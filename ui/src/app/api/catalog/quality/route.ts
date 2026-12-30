@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { NEO4J_PROXY_URL, loadTestHeaders } from "@/lib/proxy";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -64,8 +65,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
     return NextResponse.json(body);
   } catch (err) {
+    // The cause can name the proxy's address: it stays in the log (ADR-137).
+    console.error("GET /api/catalog/quality:", err);
     return NextResponse.json(
-      { error: "Quality score unavailable", detail: String(err) },
+      {
+        error: "Quality score unavailable",
+        detail: serviceErrorSummary("the catalogue service", err),
+      },
       { status: 502 },
     );
   }

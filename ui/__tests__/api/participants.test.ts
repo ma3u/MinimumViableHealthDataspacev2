@@ -241,8 +241,11 @@ describe("/api/participants", () => {
       expect(data.error).toMatch(/not running/i);
       expect(data.detail).toMatch(/nothing was registered/i);
       expect(data.detail).toMatch(/07:00 to 20:00 Europe\/Berlin/);
-      // The cause travels with the answer, which is the whole point of #203.
-      expect(data.upstreamError).toContain("fetch failed");
+      // Which step got no answer travels with it (#203); what the connector
+      // said stays in the server log (ADR-137).
+      expect(data.upstreamError).toBe(
+        "control plane context failed: the service could not be reached",
+      );
       expect(mockIdentity).not.toHaveBeenCalled();
 
       // Nothing appears in the list the page reloads either.

@@ -19,6 +19,7 @@ import {
   type ResultKind,
   type ResultRow,
 } from "@/lib/results";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -204,9 +205,6 @@ export async function GET() {
         "Regulation (EU) 2025/327, Art. 61(4); published under Art. 57(1)(j)(v)",
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Neo4j unavailable", detail: String(err) },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/compliance/results");
   }
 }

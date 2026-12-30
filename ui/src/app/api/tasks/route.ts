@@ -22,6 +22,7 @@ import {
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
 import { syncTaskStore } from "@/lib/task-store-sync";
 import { startServerTiming } from "@/lib/server-timing";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -376,12 +377,19 @@ export async function GET(request: Request) {
           }),
         );
       }
+      // What the store said can be the database's own message: it stays in
+      // the log, the caller gets the status (ADR-137).
       const body = (await storeRes.json().catch(() => ({}))) as {
         error?: string;
       };
-      storeError = body.error ?? `HTTP ${storeRes.status}`;
+      console.error(
+        `The task store answered ${storeRes.status}:`,
+        body.error ?? "",
+      );
+      storeError = `the task store answered ${storeRes.status}`;
     } catch (storeErr) {
-      storeError = errorText(storeErr);
+      console.error("The task store did not answer:", errorText(storeErr));
+      storeError = serviceErrorSummary("the task store", storeErr);
     }
 
     return timing.stamp(
