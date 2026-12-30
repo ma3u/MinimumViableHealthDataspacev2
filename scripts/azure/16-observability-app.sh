@@ -57,6 +57,13 @@ GRAFANA_HOST="grafana.${CUSTOM_DOMAIN}"
 ENV_DOMAIN="$(az containerapp env show --name "$ACA_ENV" --resource-group "$RG" \
   --query properties.defaultDomain -o tsv)"
 APP_FQDN="${OBS_APP}.${ENV_DOMAIN}"
+KC_OIDC="${KEYCLOAK_URL}/realms/edcv/protocol/openid-connect"
+# Where Grafana's "Sign out" leads: it ends the Keycloak session and comes back
+# to Grafana at $1. Without it Keycloak signs the same user in again at once.
+signout_url() {
+  printf '%s/logout?client_id=mvhd-grafana&post_logout_redirect_uri=%s' \
+    "$KC_OIDC" "$(jq -rn --arg u "$1/login" '$u | @uri')"
+}
 
 app_exists() {
   az containerapp show --name "$OBS_APP" --resource-group "$RG" --query name -o tsv >/dev/null 2>&1
@@ -132,7 +139,8 @@ if [[ "$MODE" == "--bind-domain" ]]; then
   az containerapp hostname bind --name "$OBS_APP" --resource-group "$RG" \
     --hostname "$GRAFANA_HOST" --environment "$ACA_ENV" --validation-method CNAME -o none
   az containerapp update --name "$OBS_APP" --resource-group "$RG" \
-    --set-env-vars "GF_SERVER_ROOT_URL=https://${GRAFANA_HOST}" "GF_SERVER_DOMAIN=${GRAFANA_HOST}" -o none
+    --set-env-vars "GF_SERVER_ROOT_URL=https://${GRAFANA_HOST}" "GF_SERVER_DOMAIN=${GRAFANA_HOST}" \
+    "GF_AUTH_GENERIC_OAUTH_SIGNOUT_REDIRECT_URL=$(signout_url "https://${GRAFANA_HOST}")" -o none
   ok "Grafana at https://${GRAFANA_HOST}"
   exit 0
 fi
@@ -198,9 +206,13 @@ ENV_VARS=(
   # enforce_domain compares the request's host with [server] domain, which
   # defaults to localhost: without this every request redirects to itself.
   "GF_SERVER_DOMAIN=${ROOT_URL#https://}"
-  "GF_AUTH_GENERIC_OAUTH_AUTH_URL=${KEYCLOAK_URL}/realms/edcv/protocol/openid-connect/auth"
-  "GF_AUTH_GENERIC_OAUTH_TOKEN_URL=${KEYCLOAK_URL}/realms/edcv/protocol/openid-connect/token"
-  "GF_AUTH_GENERIC_OAUTH_API_URL=${KEYCLOAK_URL}/realms/edcv/protocol/openid-connect/userinfo"
+  # prompt=login: Keycloak always shows who is signing in and offers "Change
+  # user". Without it a hub user with no Grafana role (researcher) was refused,
+  # and every new try silently reused that session (2026-12-30).
+  "GF_AUTH_GENERIC_OAUTH_AUTH_URL=${KC_OIDC}/auth?prompt=login"
+  "GF_AUTH_GENERIC_OAUTH_SIGNOUT_REDIRECT_URL=$(signout_url "$ROOT_URL")"
+  "GF_AUTH_GENERIC_OAUTH_TOKEN_URL=${KC_OIDC}/token"
+  "GF_AUTH_GENERIC_OAUTH_API_URL=${KC_OIDC}/userinfo"
   "GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET=secretref:grafana-oauth-secret"
   "GF_SECURITY_ADMIN_PASSWORD=secretref:grafana-admin-password"
   # The proxy's read-only audit endpoints, by app name inside the environment.
