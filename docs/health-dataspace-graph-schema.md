@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
 
 <details>
 <summary>Contents</summary>

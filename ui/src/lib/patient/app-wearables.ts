@@ -92,6 +92,30 @@ export interface WearableRow {
   devices: string | null;
 }
 
+/**
+ * What a device may be stored as: its kind, never its name. Apple Health calls
+ * a watch "Apple Watch von <first name>", so the name says whose it is (#760).
+ * neo4j/mark-own-use-records.cypher does the same to what is stored already.
+ */
+export const DEVICE_KINDS = [
+  "Apple Watch",
+  "iPhone",
+  "iPad",
+  "Fitbit",
+  "Garmin",
+  "Oura",
+  "Polar",
+  "WHOOP",
+  "Withings",
+];
+export const OTHER_DEVICE = "Health app or device";
+
+export function deviceKinds(names: string): string {
+  const text = names.toLowerCase();
+  const kinds = DEVICE_KINDS.filter((k) => text.includes(k.toLowerCase()));
+  return kinds.join(", ") || OTHER_DEVICE;
+}
+
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {};
@@ -167,7 +191,7 @@ export function parseWearableBundle(
         start: start!,
         end: end!,
         category: metric.category,
-        devices: devices || null,
+        devices: devices ? deviceKinds(devices) : null,
       });
     });
   return { rows, skipped };

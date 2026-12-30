@@ -1766,6 +1766,12 @@
       "file": "ADR-140-every-clinical-record-says-where-and-when-it-was-imported.md",
       "title": "Every clinical record says where it came from and when it was imported",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-142",
+      "file": "ADR-142-only-the-person-and-the-operator-see-an-app-account.md",
+      "title": "Only the person and the operator see an app account",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1870,8 +1876,8 @@
     "/docs/user-guide": "2026-12-22",
     "/docs/developer": "2026-12-30",
     "/docs/developer/quality-gates": "2026-12-30",
-    "/docs/developer/api": "2026-12-30",
-    "/docs/developer/reference": "2026-12-30",
+    "/docs/developer/api": "2026-12-31",
+    "/docs/developer/reference": "2026-12-31",
     "/docs/developer/[slug]": "2026-12-30",
     "/docs/architecture": "2026-12-30",
     "/docs/security": "2026-12-30",

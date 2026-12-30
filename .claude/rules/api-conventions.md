@@ -153,6 +153,13 @@ parameter such as `persona`:
   header says, and a node with no label counts as a possible patient (#1236):
   a count masks a small group, not the name it groups by.
 
+An app account (`KB-…`, label `OwnUseOnly`) is a real person's record. Only that
+person, on their own record's pages, and `EDC_ADMIN` see it: no clinic, no other
+patient, no research role, and nobody in the graph overview (ADR-142). A route
+that reads person-level nodes runs its query through `forRoles()`, one that reads
+by element id asks `shownTo()` (`ui/src/lib/opt-out.ts`).
+`bruno/MVHDv2/09 Access control/69` asserts it for the clinic's patient list.
+
 A new route that returns Patient fields asks `seesPatientIdentity()` first.
 `bruno/MVHDv2/09 Access control/28` to `/30` assert it against a real server.
 

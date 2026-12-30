@@ -335,7 +335,8 @@ export async function GET(req: Request) {
       { nodeId },
     );
 
-    // For research, a person who opted out or an app account is not there.
+    // For research, a person who opted out is not there; an app account is
+    // there for the operator only (ADR-142).
     if (rows.length === 0 || !shownTo(rows[0].labels, auth.session.roles)) {
       return NextResponse.json({ error: "Node not found" }, { status: 404 });
     }

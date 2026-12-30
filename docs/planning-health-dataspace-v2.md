@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Deutsche Leitlinien](klarbefund/leitlinien-zusammenfassung.md) · Next: [Planning index](planning/index.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [Deutsche Leitlinien](klarbefund/leitlinien-zusammenfassung.md) · Next: [Planning index](planning/index.md)
 
 <details>
 <summary>Contents</summary>
@@ -465,8 +465,9 @@ Planned without an issue: [BSI C5 production audit](planning/future/issue-4-bsi-
 | [138](ADRs/ADR-138-the-discharge-report-is-built-from-the-coded-stay.md)                           | The hub writes a hospital discharge report from the coded facts of a finished stay; the clinician's free text stays out of the graph and the document says so                                                                                                                                                                                                                                                                                       | 2026-12-30            | Accepted                                                                       |
 | [139](ADRs/ADR-139-discharge-medication-is-what-the-source-marks-so.md)                            | A discharge report lists a prescription only when its source marks it as discharge medication; results are those linked to the stay, and an empty section says the record has none                                                                                                                                                                                                                                                                  | 2026-12-30            | Accepted                                                                       |
 | [140](ADRs/ADR-140-every-clinical-record-says-where-and-when-it-was-imported.md)                   | Every importer writes the source and the import time on each clinical record; a bulk load names its run in a property, not a relationship, and the assistant shows how recently records were read in (#1581)                                                                                                                                                                                                                                        | 2026-12-30            | Accepted                                                                       |
+| [142](ADRs/ADR-142-only-the-person-and-the-operator-see-an-app-account.md)                         | An app account is shown to the person it belongs to and to the operator only, no demo clinic and no other patient; the hub stores a device's kind, never its name (#760)                                                                                                                                                                                                                                                                            | 2026-12-30            | Accepted                                                                       |
 
-Numbers taken by open work, so a new ADR starts at **142**: 051 (#475), 113 (#1432), 137 and 141. 050
+Numbers taken by open work, so a new ADR starts at **143**: 051 (#475), 113 (#1432), 137 and 141. 050
 (#477), 054 (#520) and 055 (#517) are merged.
 
 ADR-045 to ADR-049 accepted on 2026-10-04.
