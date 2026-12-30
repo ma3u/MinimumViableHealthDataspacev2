@@ -1,6 +1,6 @@
 ---
 source: docs/developer/api-integration-tests.md
-sourceHash: 0367043d7487f01912d6553af1519b396aaa727692440c7b99590d3323686d3e
+sourceHash: a49c025a9c98455c39d659d72a2b4e11f750c7ec42505a68749940f1e253a2a4
 language: es
 summary: "La colección de Bruno y las comprobaciones del espacio de datos, de identidad y del dominio: qué cubre cada una, cómo ejecutarla y si está al día, con cifras medidas."
 ---
@@ -32,7 +32,7 @@ Los TCK de Eclipse se ejecutan como jobs propios en `compliance.yml`, cada uno f
 lugar ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)): "Eclipse DSP TCK" ejecuta [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) contra el plano
 de control ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), y "Eclipse DCP TCK" ejecuta [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
 contra IdentityHub, IssuerService y el plano de control como verificador ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
-El [SDLC](../SDLC.md#63-protocol-compliance) recoge la historia del porqué.
+El [SDLC](../SDLC.md#63-cumplimiento-de-los-protocolos) recoge la historia del porqué.
 
 ## La colección de Bruno
 
@@ -61,6 +61,7 @@ la utiliza para ensayar contra el hub.
 | **Total**                 |    **227** |                                      |
 
 Así, una ejecución Local envía 192 peticiones, una Azure-Dev 166 y una Static-mock 32.
+El 2026-12-29, la colección contiene 306 peticiones, 35 de ellas en la carpeta Static.
 
 ### Cómo ejecutarla
 
@@ -147,7 +148,7 @@ con las fases de carga 1 a 7 terminadas.
 
 Leen `EDC_MANAGEMENT_URL`, `EDC_IDENTITY_URL` y `EDC_ISSUER_URL`, y
 usan por defecto los puertos de compose. Las comprobaciones de identidad inician y detienen el
-contenedor [`rogue-issuer`](../../docker-compose.jad.yml#L808) (perfil de compose `trust-check`) para demostrar que se rechaza una
+contenedor [`rogue-issuer`](../../docker-compose.jad.yml#L887) (perfil de compose `trust-check`) para demostrar que se rechaza una
 credencial de un emisor que no figura en ninguna lista de confianza. En Azure los mismos
 conjuntos se ejecutan desde un job de [ACA](https://learn.microsoft.com/en-us/azure/container-apps/jobs) ([`scripts/azure/08-compliance-runner.sh`](../../scripts/azure/08-compliance-runner.sh),
 [`compliance.yml`](../../.github/workflows/compliance.yml) lanzado con `target: azure`), donde se omiten las comprobaciones que necesitan
