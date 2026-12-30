@@ -11,7 +11,7 @@
 "use client";
 import Link from "next/link";
 
-import { signIn, signOut } from "next-auth/react";
+import { signOut } from "next-auth/react";
 import {
   LogIn,
   LogOut,
@@ -35,6 +35,7 @@ import {
 } from "@/lib/use-demo-persona";
 import { useTabSession, markSessionSwitch } from "@/lib/use-tab-session";
 import { BuildInfo } from "@/components/BuildInfo";
+import { signInAs } from "@/lib/sign-in-as";
 import { IS_STATIC } from "@/lib/static-export";
 import { useT } from "@/lib/i18n/translate";
 
@@ -137,8 +138,7 @@ function keycloakLogout(logoutUrl: string): void {
  * Must sign out from BOTH NextAuth AND Keycloak itself — otherwise Keycloak's
  * SSO session cookie auto-authenticates the same user on the next signIn().
  *
- * After logout, redirects to NextAuth's signIn with login_hint so Keycloak
- * pre-fills the username field for the target user.
+ * After logout, /auth/switch starts the sign-in for the target user.
  */
 function switchPersona(
   username: string,
@@ -148,26 +148,27 @@ function switchPersona(
   idToken?: string | null,
 ) {
   onClose();
-  // Fall back to same-origin "/" if the runtime config hasn't loaded yet —
-  // never bake in localhost since this code runs in the browser against the
-  // production deployment.
-  const keycloakPublicUrl = keycloakConfig?.publicUrl;
-  const clientId = keycloakConfig?.clientId ?? "health-dataspace-ui";
-  if (!keycloakPublicUrl) {
-    // Config not loaded yet — fall back to plain NextAuth signOut.
-    signOut({ callbackUrl: "/auth/switch" });
-    return;
-  }
-  // Store the target username so we can pass it as login_hint after logout
+  // For /auth/switch, which signs in as this user after the logout
   sessionStorage.setItem("switch_to_user", username);
   // Mark this tab as intentionally switching — clears the session snapshot
   // so the new Keycloak session is accepted after redirect.
   markSessionSwitch();
   // Re-show the demo password warning for the new user
   sessionStorage.removeItem("demo-password-banner-dismissed");
+  // Fall back to same-origin "/" if the runtime config hasn't loaded yet —
+  // never bake in localhost since this code runs in the browser against the
+  // production deployment.
+  const keycloakPublicUrl = keycloakConfig?.publicUrl;
+  const clientId = keycloakConfig?.clientId ?? "health-dataspace-ui";
+  if (!keycloakPublicUrl) {
+    // Config not loaded yet — fall back to plain NextAuth signOut. Keycloak's
+    // own session lives on; signInAs makes it ask who is signing in.
+    signOut({ callbackUrl: "/auth/switch" });
+    return;
+  }
   // Sign out from NextAuth first, then redirect to Keycloak's logout endpoint.
   // The post_logout_redirect_uri sends the user to /auth/switch which triggers
-  // a new sign-in with login_hint.
+  // a new sign-in for the target user.
   const returnUrl = window.location.origin + "/auth/switch";
   keycloakLogout(
     buildKeycloakLogoutUrl(keycloakPublicUrl, clientId, returnUrl, idToken),
@@ -363,10 +364,9 @@ export default function UserMenu() {
                     key={persona.username}
                     onClick={() => {
                       setOpen(false);
-                      signIn(
-                        "keycloak",
-                        { callbackUrl: landingFor(persona.personaId) },
-                        { login_hint: persona.username },
+                      void signInAs(
+                        persona.username,
+                        landingFor(persona.personaId),
                       );
                     }}
                     className="flex items-center gap-2 w-full px-2 py-1.5 rounded-sm text-left hover:bg-(--surface-2) cursor-pointer transition-colors"
