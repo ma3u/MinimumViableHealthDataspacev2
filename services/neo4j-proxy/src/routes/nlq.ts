@@ -60,7 +60,7 @@ import {
   resolveAdverseEventContext,
 } from "../nlq/engine.js";
 import { logger } from "../logger.js";
-import { forSecondaryUse, secondaryUseSession } from "../opt-out.js";
+import { assistantSession, forAssistant } from "../opt-out.js";
 import {
   anonymiseAnswer,
   federatedAnswer,
@@ -374,8 +374,10 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
 
     // Art. 71 (ADR-062): whoever wrote the query, it runs without the persons
     // who opted out of secondary use, unless the permit carries an approved
-    // Art. 71(4) exception. The audit and the answer show the query as run.
-    cypher = forSecondaryUse(cypher, scope);
+    // Art. 71(4) exception. Nor does it count a record whose status says the
+    // event did not happen or was not confirmed (ADR-135). The audit and the
+    // answer show the query as run.
+    cypher = forAssistant(cypher, scope);
 
     // Execute query
     const toRow = (r: neo4j.Record, source?: string) => {
@@ -485,16 +487,13 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
       const dqSession = driver.session({ database: "neo4j" });
       try {
         dataQuality =
-          (await computeCohortDataQuality(
-            secondaryUseSession(dqSession, scope),
-            {
-              drugCode: interpretation?.drug?.code ?? null,
-              drugText: interpretation?.raw.drugText?.toLowerCase() ?? null,
-              indicationCode: interpretation?.indication?.code ?? null,
-              indicationText:
-                interpretation?.raw.indicationText?.toLowerCase() ?? null,
-            },
-          )) ?? undefined;
+          (await computeCohortDataQuality(assistantSession(dqSession, scope), {
+            drugCode: interpretation?.drug?.code ?? null,
+            drugText: interpretation?.raw.drugText?.toLowerCase() ?? null,
+            indicationCode: interpretation?.indication?.code ?? null,
+            indicationText:
+              interpretation?.raw.indicationText?.toLowerCase() ?? null,
+          })) ?? undefined;
       } finally {
         await dqSession.close();
       }

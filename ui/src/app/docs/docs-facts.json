@@ -1734,6 +1734,12 @@
       "status": "Accepted"
     },
     {
+      "id": "ADR-135",
+      "file": "ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md",
+      "title": "The question assistant leaves out records that did not happen",
+      "status": "Accepted"
+    },
+    {
       "id": "ADR-136",
       "file": "ADR-136-the-hub-writes-its-own-openehr-discharge-report.md",
       "title": "The hub writes its own openEHR discharge report",
@@ -1852,7 +1858,7 @@
     "/docs/ehds": "2026-12-30",
     "/docs/ehds/glossary": "2026-12-18",
     "/docs/ehds/[slug]": "2026-12-30",
-    "/docs/roadmap": "2026-12-29",
+    "/docs/roadmap": "2026-12-30",
     "/docs/operations": "2026-12-30",
     "/docs/operations/[slug]": "2026-12-30",
     "/docs/klarbefund/[slug]": "2026-12-30"

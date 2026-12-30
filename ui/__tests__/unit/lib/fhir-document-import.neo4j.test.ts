@@ -23,7 +23,10 @@ import path from "path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildLabReportDocument } from "@/lib/fhir-documents/lab-report";
 import { buildPatientSummaryDocument } from "@/lib/fhir-documents/patient-summary";
-import { parseDocument } from "@/lib/fhir-documents/import";
+import {
+  parseDocument,
+  type ParsedDocument,
+} from "@/lib/fhir-documents/import";
 import {
   loadDocumentPatient,
   loadLabReports,
@@ -228,6 +231,40 @@ describe.skipIf(!BOLT)("importing FHIR documents into the graph", () => {
       { id: stored!.provenanceId },
     );
     expect(labels).toEqual([true]);
+  });
+
+  it("marks a diagnosis that is not confirmed at once (ADR-135)", async () => {
+    const condition = (id: string, verificationStatus: string | null) => ({
+      id,
+      code: id,
+      system: "http://snomed.info/sct",
+      display: id,
+      clinicalStatus: "active",
+      verificationStatus,
+      onset: null,
+    });
+    await storeDocument(
+      "P1",
+      {
+        ...parseDocument(LAB, "P1"),
+        summary: {
+          conditions: [
+            condition("it-status-refuted", "refuted"),
+            condition("it-status-confirmed", "confirmed"),
+            condition("it-status-none", null),
+          ],
+        } as unknown as ParsedDocument["summary"],
+      },
+      JSON.stringify(LAB),
+      ADMIN,
+      run,
+    );
+    expect(
+      await one(
+        `MATCH (c:Condition) WHERE c.resourceId STARTS WITH 'it-status-' AND c:NotRealised
+         RETURN collect(c.resourceId)`,
+      ),
+    ).toEqual(["it-status-refuted"]);
   });
 
   it("reaches OMOP through neo4j/fhir-to-omop-transform.cypher, unchanged", async () => {

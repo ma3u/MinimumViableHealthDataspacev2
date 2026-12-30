@@ -32,6 +32,22 @@ export const OPTED_OUT_LABEL = "OptedOut";
  */
 export const OWN_USE_LABEL = "OwnUseOnly";
 
+/**
+ * The marker label of a record that describes no realised event: refuted,
+ * entered in error, cancelled, planned, not done (ADR-122, ADR-135). The
+ * status rules live in neo4j/fhir-to-omop-transform.cypher, which sets it.
+ */
+export const NOT_REALISED_LABEL = "NotRealised";
+
+/** The records ADR-122 has a status rule for. */
+export const STATUS_LABELS: readonly string[] = [
+  "Encounter",
+  "Condition",
+  "Observation",
+  "MedicationRequest",
+  "Procedure",
+];
+
 /** Labels that hold data about one person: FHIR R4 resources and OMOP CDM rows. */
 export const PERSON_LABELS: readonly string[] = [
   "Patient",
@@ -57,6 +73,7 @@ const MARKERS: readonly string[] = [OPTED_OUT_LABEL, OWN_USE_LABEL];
 
 // A pattern on a marker alone, `(n:OptedOut)`, asks for persons too.
 const PERSON = new Set([...PERSON_LABELS, ...MARKERS]);
+const STATUS = new Set([...STATUS_LABELS, NOT_REALISED_LABEL]);
 
 /** The label names in a label expression such as `Patient`, `A:B` or `(A|B)&C`. */
 function labelNames(expr: string): string[] {
@@ -94,6 +111,15 @@ function alreadyExcludes(expr: string, exclusions: string): boolean {
 export function secondaryUseView(
   cypher: string,
   exclude: readonly string[] = MARKERS,
+): string {
+  return withoutMarked(cypher, PERSON, exclude);
+}
+
+/** Every node pattern on one of `labels` without the nodes marked `exclude`. */
+function withoutMarked(
+  cypher: string,
+  labels: ReadonlySet<string>,
+  exclude: readonly string[],
 ): string {
   const exclusions = exclude.map((l) => `&!${l}`).join("");
   let out = "";
@@ -160,7 +186,7 @@ export function secondaryUseView(
     const names = labelNames(expr);
     if (
       expr &&
-      names.some((l) => PERSON.has(l)) &&
+      names.some((l) => labels.has(l)) &&
       !alreadyExcludes(expr, exclusions)
     ) {
       const joined = expr.replace(/:/g, "&");
@@ -187,5 +213,20 @@ export function forSecondaryUse(cypher: string, scope?: OptOutScope): string {
   return secondaryUseView(
     cypher,
     scope?.art71Exception ? [OWN_USE_LABEL] : MARKERS,
+  );
+}
+
+/**
+ * The Cypher the question assistant runs (ADR-135): for secondary use, and
+ * without the records of events that did not happen or were not confirmed.
+ * `(c:Condition)` becomes
+ * `(c:((Condition)&!NotRealised)&!OptedOut&!OwnUseOnly)`. The status rule goes
+ * innermost, so a workspace's gateway recognises the opt-out filter it adds
+ * itself and leaves the query alone.
+ */
+export function forAssistant(cypher: string, scope?: OptOutScope): string {
+  return forSecondaryUse(
+    withoutMarked(cypher, STATUS, [NOT_REALISED_LABEL]),
+    scope,
   );
 }

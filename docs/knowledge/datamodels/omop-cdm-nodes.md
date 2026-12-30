@@ -11,7 +11,7 @@ status: stable
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-23 · [All documents](../../README.md) · Previous: [FHIR R4](fhir-r4-nodes.md) · Next: [openEHR](openehr-source.md)
+**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [FHIR R4](fhir-r4-nodes.md) · Next: [openEHR](openehr-source.md)
 
 <!-- docs-index:end -->
 
@@ -33,7 +33,7 @@ Only records of realised events are mapped
 a cancelled result or a procedure that was not done gets no OMOP row, and its FHIR node says why in
 `omopExcluded` (`verificationStatus: refuted`). A record without a status is mapped. A Klarbefund app account and
 every record the app sent stay out as well, with the reason `app account`
-([ADR-124](../../ADRs/ADR-124-app-accounts-stay-out-of-the-omop-layer.md)). What the last run left
+([ADR-124](../../ADRs/ADR-124-app-accounts-stay-out-of-the-omop-layer.md)). A record left out for its status also carries the label `NotRealised`, which the question assistant's queries exclude ([ADR-135](../../ADRs/ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)). What the last run left
 out:
 
 ```cypher

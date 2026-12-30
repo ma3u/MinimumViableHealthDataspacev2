@@ -198,6 +198,19 @@ WHERE coalesce(r.omopExcluded, '') <> coalesce(reason, '')
 SET r.omopExcluded = reason
 RETURN count(r) AS records_reclassified;
 
+// The same finding as a label, which the question assistant's queries exclude
+// (ADR-135, packages/query-rules/src/opt-out.ts). An app account's record has
+// OwnUseOnly instead: its reason above says nothing about its status.
+MATCH (r:Encounter|Condition|Observation|MedicationRequest|Procedure)
+WHERE NOT r:NotRealised AND r.omopExcluded <> 'app account'
+SET r:NotRealised
+RETURN count(r) AS records_marked_not_realised;
+
+MATCH (r:NotRealised)
+WHERE r.omopExcluded IS NULL OR r.omopExcluded = 'app account'
+REMOVE r:NotRealised
+RETURN count(r) AS records_realised_again;
+
 // A row an earlier run wrote for such a record goes. Only this path's rows: a
 // row with `omopPath` is another path's.
 MATCH (r:Encounter|Condition|Observation|MedicationRequest|Procedure)-[:MAPPED_TO]->(x)
