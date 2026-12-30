@@ -108,6 +108,9 @@ describe("runGraphRag", () => {
     expect(result?.cypher).toMatch(
       /MATCH \(n\) WHERE elementId\(n\) IN \$topIds/,
     );
+    // Neither the match nor its neighbours (ADR-062, ADR-133, ADR-135).
+    expect(result?.cypher).toContain("NOT n:OptedOut|OwnUseOnly|NotRealised");
+    expect(result?.cypher).toContain("NOT m:OptedOut|OwnUseOnly|NotRealised");
     const stages = result?.trace.map((t) => t.stage) ?? [];
     expect(stages).toContain("embed");
     expect(stages).toContain("vector-search");

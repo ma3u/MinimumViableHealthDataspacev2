@@ -23,6 +23,7 @@ import {
 } from "../config.js";
 import { driver } from "../db.js";
 import { logger } from "../logger.js";
+import { forAssistant } from "../opt-out.js";
 
 // ---- Phase 5c: Natural Language Query (Text2Cypher) -------------------------
 
@@ -764,6 +765,10 @@ Layer 3 - FHIR R4 Clinical:
   (:MedicationRequest {resourceId, code, display, date, status})
     A few records have the code as medicationCode: use coalesce(m.code, m.medicationCode).
   (:Procedure {resourceId, code, display, performedStart, status})
+    A record of an event that did not happen or was not confirmed (refuted, entered in error,
+    cancelled, planned, not done) is left out of every pattern that names its label. So always
+    write the label, (c:Condition) and never (c), and add no filter of your own for it.
+    A record without a status counts. 'stopped' is a past prescription and counts.
 
 Layer 4 - OMOP CDM Research:
   (:OMOPPerson {personId, yearOfBirth, genderConceptId})
@@ -816,6 +821,10 @@ Fulltext indexes (use CALL db.index.fulltext.queryNodes):
   catalog_search — HealthDataset.title, HealthDataset.description, DataProduct.name
   ontology_search — SnomedConcept.display, LoincCode.display, ICD10Code.display, RxNormConcept.display
 `;
+
+// What the clinical full-text index holds. The search names the labels, so
+// forAssistant() narrows a hit like any other pattern.
+const CLINICAL = "Condition|Observation|MedicationRequest|Procedure";
 
 // Trailing ?.!,;: off a word. A loop, because /[?.!,;:]+$/ backtracks
 // quadratically on a long run of punctuation not at the end (CodeQL
@@ -1238,6 +1247,7 @@ export async function fulltextSearch(
         name: "clinical_search",
         query: `CALL db.index.fulltext.queryNodes('clinical_search', $term)
                 YIELD node, score WHERE score > 0.5
+                MATCH (node:${CLINICAL})
                 WITH labels(node)[0] AS label, node, score
                 RETURN label, coalesce(node.display, node.name, node.code) AS name,
                        node.code AS code, score
@@ -1265,7 +1275,9 @@ export async function fulltextSearch(
     for (const idx of indexes) {
       try {
         // nosemgrep: cypher-built-from-request-input -- fixed full-text query; the term is a parameter
-        const result = await session.run(idx.query, { term: escaped });
+        const result = await session.run(forAssistant(idx.query), {
+          term: escaped,
+        });
         if (result.records.length > 0) {
           const topLabel = result.records[0].get("label");
           const topName = result.records[0].get("name");
@@ -1278,9 +1290,8 @@ export async function fulltextSearch(
             // Same trick for ICD-10 via the :ICD10Code label.
             return {
               cypher: `CALL db.index.fulltext.queryNodes('clinical_search', $term)
-                       YIELD node, score WHERE score > 0.5 AND 'Condition' IN labels(node)
-                       WITH node AS c, score
-                       MATCH (p:Patient)-[:HAS_CONDITION]->(c)
+                       YIELD node AS c, score WHERE score > 0.5
+                       MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition)
                        OPTIONAL MATCH (c)-[:CODED_BY]->(s:SnomedConcept)
                        OPTIONAL MATCH (sByCode:SnomedConcept)
                          WHERE s IS NULL AND sByCode.conceptId = c.code
@@ -1304,6 +1315,7 @@ export async function fulltextSearch(
             return {
               cypher: `CALL db.index.fulltext.queryNodes('clinical_search', $term)
                        YIELD node, score WHERE score > 0.5
+                       MATCH (node:${CLINICAL})
                        WITH node, score, labels(node)[0] AS label
                        RETURN label AS resourceType, coalesce(node.display, node.name) AS name,
                               node.code AS code, score

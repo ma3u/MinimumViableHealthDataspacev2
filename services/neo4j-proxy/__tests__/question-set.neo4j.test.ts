@@ -39,6 +39,22 @@ interface Question {
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
+const statementsOf = (cypher: string) =>
+  cypher
+    .replace(/^\s*\/\/.*$/gm, "")
+    .split(/;\s*$/m)
+    .filter((s) => s.trim());
+
+/** Step 0b of the OMOP transform: which records describe no realised event. */
+function statusRules(): string {
+  const transform = readFileSync(
+    new URL("../../../neo4j/fhir-to-omop-transform.cypher", import.meta.url),
+    "utf8",
+  );
+  const step = transform.match(/^\/\/ ── 0b\.[\s\S]*?(?=^\/\/ ── 0c\.)/m);
+  if (!step) throw new Error("step 0b is not in the OMOP transform");
+  return step[0];
+}
 const QUESTIONS = JSON.parse(fixture("question-set.json")) as Question[];
 
 /** Templates without a question here, and why. */
@@ -95,10 +111,11 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
             "QUESTION_SET_IT_BOLT holds other data. Give the question set an empty database of its own.",
           );
         }
-        const statements = fixture("question-set.cypher")
-          .replace(/^\s*\/\/.*$/gm, "")
-          .split(/;\s*$/m)
-          .filter((s) => s.trim());
+        // The status mark comes from the transform itself (ADR-122), so the
+        // answers change if its rules do. Before the fixture's last
+        // statement, the marker of a complete load.
+        const statements = statementsOf(fixture("question-set.cypher"));
+        statements.splice(-1, 0, ...statementsOf(statusRules()));
         for (const statement of statements) await session.run(statement);
       }
     } finally {
@@ -111,6 +128,45 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
   }, 60_000);
 
   afterAll(() => driver.close());
+
+  it("marks the records of events that did not happen", async () => {
+    const session = driver.session();
+    try {
+      const marked = await session.run(
+        `MATCH (r:NotRealised) RETURN r.omopExcluded AS reason, count(r) AS n ORDER BY reason`,
+      );
+      expect(
+        marked.records.map((r) => [r.get("reason"), r.get("n").toNumber()]),
+      ).toEqual([
+        ["status: cancelled", 1],
+        ["status: draft", 4],
+        ["status: planned", 1],
+        ["verificationStatus: entered-in-error", 1],
+        ["verificationStatus: provisional", 6],
+        ["verificationStatus: refuted", 1],
+      ]);
+    } finally {
+      await session.close();
+    }
+  });
+
+  it("finds the same patients through full-text search", async () => {
+    const cough = await ask("cough");
+    expect(cough.body.method).toBe("fulltext");
+    expect(cough.body.results).toMatchObject([
+      { condition: "Cough (finding)", patients: 6 },
+    ]);
+    // All six gout records are provisional, so there is nothing to find.
+    const gout = await ask("gout");
+    expect(gout.body.results ?? []).toEqual([]);
+  });
+
+  it("applies the small-group rule to records full-text search lists", async () => {
+    const res = await ask("digoxin");
+    expect(res.body.method).toBe("fulltext");
+    expect(res.body.minKApplied).toBe(5);
+    expect(res.body.cypher).toContain("&!NotRealised");
+  });
 
   it.each(QUESTIONS)("$question", async (q) => {
     const res = await ask(q.question);

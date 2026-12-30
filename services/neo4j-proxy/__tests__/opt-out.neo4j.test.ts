@@ -20,7 +20,7 @@
 import { readFileSync } from "node:fs";
 import neo4j from "neo4j-driver";
 import { afterAll, describe, it, expect } from "vitest";
-import { secondaryUseView } from "../src/opt-out.js";
+import { forAssistant } from "../src/opt-out.js";
 import { QUERY_TEMPLATES } from "../src/nlq/engine.js";
 
 const BOLT = process.env.OPT_OUT_IT_BOLT;
@@ -44,7 +44,7 @@ describe.skipIf(!BOLT)("rewritten queries parse on Neo4j", () => {
   const queries = [
     ...vectors.map((v) => [`vector: ${v.name}`, v.out] as const),
     ...QUERY_TEMPLATES.map(
-      (t) => [`template: ${t.name}`, secondaryUseView(t.cypher)] as const,
+      (t) => [`template: ${t.name}`, forAssistant(t.cypher)] as const,
     ),
   ];
 
