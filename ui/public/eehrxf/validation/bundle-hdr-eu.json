@@ -5,9 +5,9 @@
   "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
   "igPackage": "hl7.fhir.eu.hdr#1.0.0",
   "baseResource": "Bundle",
-  "tested": 2,
-  "passed": 2,
-  "warnings": 30,
+  "tested": 3,
+  "passed": 3,
+  "warnings": 46,
   "resources": [
     {
       "source": "documents",
@@ -156,6 +156,81 @@
                       "reference": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897"
                     }
                   ]
+                },
+                {
+                  "title": "Laboratory results",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "30954-2",
+                        "display": "Relevant diagnostic tests/laboratory data note"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record links no laboratory result to the stay; that is not a statement that there was none.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "title": "Discharge medication",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "75311-1",
+                        "display": "Discharge medications Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record marks no prescription as discharge medication; that is not a statement that there was none.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "title": "Allergies and intolerances",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "48765-2",
+                        "display": "Allergies and adverse reactions Document"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record holds no information on allergies or intolerances; that is not a statement that there are none.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
                 },
                 {
                   "title": "Hospital course",
@@ -582,6 +657,81 @@
                   ]
                 },
                 {
+                  "title": "Laboratory results",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "30954-2",
+                        "display": "Relevant diagnostic tests/laboratory data note"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record links no laboratory result to the stay; that is not a statement that there was none.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "title": "Discharge medication",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "75311-1",
+                        "display": "Discharge medications Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record marks no prescription as discharge medication; that is not a statement that there was none.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "title": "Allergies and intolerances",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "48765-2",
+                        "display": "Allergies and adverse reactions Document"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record holds no information on allergies or intolerances; that is not a statement that there are none.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                },
+                {
                   "title": "Hospital course",
                   "code": {
                     "coding": [
@@ -846,6 +996,758 @@
               "encounter": {
                 "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
               }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/ccbf7df2-0fac-8e2b-8146-17b371782547*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/ccbf7df2-0fac-8e2b-8146-17b371782547*/.language",
+          "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[1].resource/*Patient/b03b1fa7-440f-8d1c-b8ce-66cab10da8ec*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[2].resource/*Encounter/7b56c5be-3374-8a33-bc0e-8f890205e394*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[3].resource/*Organization/d7c54550-0216-8aa5-a082-852deab6c2d4*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[4].resource/*Organization/68e1eecc-8bcc-8049-b2d2-550efc6c587e*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[5].resource/*Condition/77ee7c08-a2f3-862a-911f-30f1bad875ae*/.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[6].resource/*Procedure/42e0087a-fae7-8ee3-992a-b7046aba19ce*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/.identifier[0].type",
+          "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/.referenceRange[0].high",
+          "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/.value.ofType(Quantity)",
+          "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[8].resource/*MedicationRequest/5cf81bbb-01f6-87a7-afdd-08c4dd8c80db*/.requester",
+          "message": "A Reference without an actual reference or identifier should have a display"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[9].resource/*AllergyIntolerance/1375ba52-0582-8896-90a9-34d553e4eb29*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[9].resource/*AllergyIntolerance/1375ba52-0582-8896-90a9-34d553e4eb29*/.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIAllergenNoDrug' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.language",
+          "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+          ]
+        },
+        "language": "en",
+        "identifier": {
+          "system": "urn:ietf:rfc:3986",
+          "value": "urn:uuid:24d3eda9-5f81-8bd1-830b-1faf91098874"
+        },
+        "type": "document",
+        "timestamp": "2026-11-20T09:00:00Z",
+        "entry": [
+          {
+            "fullUrl": "urn:uuid:ccbf7df2-0fac-8e2b-8146-17b371782547",
+            "resource": {
+              "resourceType": "Composition",
+              "id": "ccbf7df2-0fac-8e2b-8146-17b371782547",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
+                ]
+              },
+              "language": "en",
+              "identifier": {
+                "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
+                "value": "sandbox-demo-stay-1"
+              },
+              "status": "final",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "34105-7",
+                    "display": "Hospital Discharge summary"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+              },
+              "encounter": {
+                "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
+              },
+              "date": "2026-11-20T09:00:00Z",
+              "author": [
+                {
+                  "reference": "urn:uuid:d7c54550-0216-8aa5-a082-852deab6c2d4",
+                  "display": "EHDS Integration Hub (demo)"
+                }
+              ],
+              "title": "Hospital discharge report",
+              "custodian": {
+                "reference": "urn:uuid:d7c54550-0216-8aa5-a082-852deab6c2d4",
+                "display": "EHDS Integration Hub (demo)"
+              },
+              "section": [
+                {
+                  "title": "Hospital discharge diagnoses",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "11535-2",
+                        "display": "Hospital discharge Dx Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Pneumonia, 2026-03-01</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:77ee7c08-a2f3-862a-911f-30f1bad875ae"
+                    }
+                  ]
+                },
+                {
+                  "title": "Significant procedures",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "10185-7",
+                        "display": "Hospital discharge procedures Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2026-03-02</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:42e0087a-fae7-8ee3-992a-b7046aba19ce"
+                    }
+                  ]
+                },
+                {
+                  "title": "Laboratory results",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "30954-2",
+                        "display": "Relevant diagnostic tests/laboratory data note"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>C reactive protein [Mass/volume] in Serum or Plasma: 96 mg/L (range &lt; 5), 2026-03-02</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:382123a0-35e0-82b8-9c52-eb8e55091356"
+                    }
+                  ]
+                },
+                {
+                  "title": "Discharge medication",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "75311-1",
+                        "display": "Discharge medications Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Amoxicillin 250 mg oral capsule, 2026-03-09</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:5cf81bbb-01f6-87a7-afdd-08c4dd8c80db"
+                    }
+                  ]
+                },
+                {
+                  "title": "Allergies and intolerances",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "48765-2",
+                        "display": "Allergies and adverse reactions Document"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Latex allergy</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:1375ba52-0582-8896-90a9-34d553e4eb29"
+                    }
+                  ]
+                },
+                {
+                  "title": "Hospital course",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "8648-8",
+                        "display": "Hospital course Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>The hub does not keep the clinician's text about the stay; the hospital's own report has it.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec",
+            "resource": {
+              "resourceType": "Patient",
+              "id": "b03b1fa7-440f-8d1c-b8ce-66cab10da8ec",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/patient-record",
+                  "value": "sandbox-demo"
+                }
+              ],
+              "name": [
+                {
+                  "text": "Klarbefund sandbox (fictional)"
+                }
+              ],
+              "gender": "female",
+              "birthDate": "1984-05-17"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394",
+            "resource": {
+              "resourceType": "Encounter",
+              "id": "7b56c5be-3374-8a33-bc0e-8f890205e394",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "sandbox-demo-stay-1"
+                }
+              ],
+              "status": "finished",
+              "class": {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                "code": "IMP",
+                "display": "inpatient encounter"
+              },
+              "type": [
+                {
+                  "text": "Hospital admission"
+                }
+              ],
+              "subject": {
+                "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+              },
+              "period": {
+                "start": "2026-03-02T08:00:00+01:00",
+                "end": "2026-03-09T11:00:00+01:00"
+              },
+              "reasonCode": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "386661006",
+                      "display": "Fever"
+                    }
+                  ],
+                  "text": "Fever"
+                }
+              ],
+              "diagnosis": [
+                {
+                  "condition": {
+                    "reference": "urn:uuid:77ee7c08-a2f3-862a-911f-30f1bad875ae"
+                  },
+                  "use": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                        "code": "DD",
+                        "display": "Discharge diagnosis"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "hospitalization": {
+                "admitSource": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                      "code": "emd",
+                      "display": "From accident/emergency department"
+                    }
+                  ],
+                  "text": "From accident/emergency department"
+                },
+                "dischargeDisposition": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                      "code": "home",
+                      "display": "Home"
+                    }
+                  ],
+                  "text": "Home"
+                }
+              },
+              "serviceProvider": {
+                "reference": "urn:uuid:68e1eecc-8bcc-8049-b2d2-550efc6c587e",
+                "display": "AlphaKlinik Berlin (fictional)"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:d7c54550-0216-8aa5-a082-852deab6c2d4",
+            "resource": {
+              "resourceType": "Organization",
+              "id": "d7c54550-0216-8aa5-a082-852deab6c2d4",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+                ]
+              },
+              "name": "EHDS Integration Hub (demo)"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:68e1eecc-8bcc-8049-b2d2-550efc6c587e",
+            "resource": {
+              "resourceType": "Organization",
+              "id": "68e1eecc-8bcc-8049-b2d2-550efc6c587e",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+                ]
+              },
+              "name": "AlphaKlinik Berlin (fictional)"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:77ee7c08-a2f3-862a-911f-30f1bad875ae",
+            "resource": {
+              "resourceType": "Condition",
+              "id": "77ee7c08-a2f3-862a-911f-30f1bad875ae",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "sandbox-demo-stay-1-condition"
+                }
+              ],
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "resolved"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                      "code": "encounter-diagnosis",
+                      "display": "Encounter Diagnosis"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "233604007",
+                    "display": "Pneumonia"
+                  }
+                ],
+                "text": "Pneumonia"
+              },
+              "subject": {
+                "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+              },
+              "onsetDateTime": "2026-03-01",
+              "_recordedDate": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                    "valueCode": "unknown"
+                  }
+                ]
+              },
+              "encounter": {
+                "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:42e0087a-fae7-8ee3-992a-b7046aba19ce",
+            "resource": {
+              "resourceType": "Procedure",
+              "id": "42e0087a-fae7-8ee3-992a-b7046aba19ce",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "sandbox-demo-stay-1-procedure"
+                }
+              ],
+              "status": "completed",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "399208008",
+                    "display": "Plain chest X-ray"
+                  }
+                ],
+                "text": "Plain chest X-ray"
+              },
+              "subject": {
+                "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+              },
+              "performedDateTime": "2026-03-02T10:30:00+01:00",
+              "encounter": {
+                "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:382123a0-35e0-82b8-9c52-eb8e55091356",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "382123a0-35e0-82b8-9c52-eb8e55091356",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/medicalTestResult-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "sandbox-demo-stay-1-crp",
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                        "code": "OBI",
+                        "display": "Observation Instance Identifier"
+                      }
+                    ]
+                  },
+                  "assigner": {
+                    "display": "EHDS Integration Hub (demo)"
+                  }
+                }
+              ],
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                      "code": "laboratory",
+                      "display": "Laboratory"
+                    },
+                    {
+                      "system": "http://loinc.org",
+                      "code": "26436-6",
+                      "display": "Laboratory studies (set)"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "1988-5",
+                    "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+                  }
+                ],
+                "text": "C reactive protein [Mass/volume] in Serum or Plasma"
+              },
+              "subject": {
+                "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+              },
+              "effectiveDateTime": "2026-03-02T09:10:00+01:00",
+              "issued": "2026-11-20T09:00:00Z",
+              "performer": [
+                {
+                  "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
+                }
+              ],
+              "valueQuantity": {
+                "value": 96,
+                "unit": "mg/L",
+                "system": "http://unitsofmeasure.org",
+                "code": "mg/L"
+              },
+              "referenceRange": [
+                {
+                  "high": {
+                    "value": 5,
+                    "unit": "mg/L",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "mg/L"
+                  },
+                  "text": "< 5"
+                }
+              ],
+              "encounter": {
+                "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:5cf81bbb-01f6-87a7-afdd-08c4dd8c80db",
+            "resource": {
+              "resourceType": "MedicationRequest",
+              "id": "5cf81bbb-01f6-87a7-afdd-08c4dd8c80db",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "sandbox-demo-stay-1-prescription"
+                }
+              ],
+              "status": "active",
+              "intent": "order",
+              "contained": [
+                {
+                  "resourceType": "Medication",
+                  "id": "medication",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                        "code": "308182",
+                        "display": "Amoxicillin 250 mg oral capsule"
+                      }
+                    ],
+                    "text": "Amoxicillin 250 mg oral capsule"
+                  },
+                  "ingredient": [
+                    {
+                      "itemCodeableConcept": {
+                        "coding": [
+                          {
+                            "extension": [
+                              {
+                                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                                "valueCode": "unknown"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "medicationReference": {
+                "reference": "#medication",
+                "display": "Amoxicillin 250 mg oral capsule"
+              },
+              "subject": {
+                "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec",
+                "identifier": {
+                  "system": "http://fhir.de/sid/gkv/kvid-10",
+                  "_value": {
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                        "valueCode": "unknown"
+                      }
+                    ]
+                  }
+                }
+              },
+              "authoredOn": "2026-03-09",
+              "requester": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                    "valueCode": "unknown"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                      "code": "discharge",
+                      "display": "Discharge"
+                    }
+                  ]
+                }
+              ],
+              "encounter": {
+                "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:1375ba52-0582-8896-90a9-34d553e4eb29",
+            "resource": {
+              "resourceType": "AllergyIntolerance",
+              "id": "1375ba52-0582-8896-90a9-34d553e4eb29",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/allergyIntolerance-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "sandbox-demo-stay-1-allergy"
+                }
+              ],
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "verificationStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+                    "code": "confirmed"
+                  }
+                ]
+              },
+              "type": "allergy",
+              "category": ["environment"],
+              "criticality": "high",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "300916003",
+                    "display": "Latex allergy"
+                  }
+                ],
+                "text": "Latex allergy"
+              },
+              "patient": {
+                "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+              },
+              "onsetDateTime": "2002-07-01"
             }
           }
         ]

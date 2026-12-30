@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-**Status:** Proposed
+**Status:** Accepted (2026-12-30)
 **Relates to:** [ADR-138](ADR-138-the-discharge-report-is-built-from-the-coded-stay.md) (the discharge report is built from the coded stay)
 
 ## Context

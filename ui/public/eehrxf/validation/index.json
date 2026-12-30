@@ -38,10 +38,11 @@
         "scripts/eehrxf/samples/documents/P2-patient-summary.json",
         "scripts/eehrxf/samples/documents/fhir-pat-1002-patient-summary.json",
         "scripts/eehrxf/samples/documents/patient-2000-patient-summary.json",
+        "scripts/eehrxf/samples/documents/sandbox-discharge-report.json",
         "scripts/eehrxf/samples/documents/sandbox-klarbefund-lab-report.json",
         "scripts/eehrxf/samples/documents/sandbox-patient-summary-with-allergy.json"
       ],
-      "resources": 144
+      "resources": 155
     },
     {
       "sourceId": "facade",
@@ -124,9 +125,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "Patient",
-      "tested": 40,
-      "passed": 40,
-      "warnings": 54
+      "tested": 41,
+      "passed": 41,
+      "warnings": 55
     },
     {
       "profileId": "practitioner-eu-core",
@@ -146,9 +147,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "Organization",
-      "tested": 32,
-      "passed": 32,
-      "warnings": 33
+      "tested": 34,
+      "passed": 34,
+      "warnings": 35
     },
     {
       "profileId": "practitioner-role-eu-core",
@@ -201,9 +202,9 @@
       "canonical": "http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd",
       "igPackage": "hl7.fhir.eu.mpd#1.0.0",
       "baseResource": "MedicationRequest",
-      "tested": 47,
-      "passed": 47,
-      "warnings": 51
+      "tested": 48,
+      "passed": 48,
+      "warnings": 52
     },
     {
       "profileId": "medication-dispense-eu",
@@ -267,9 +268,9 @@
       "canonical": "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab",
       "igPackage": "hl7.fhir.eu.laboratory#2.1.0",
       "baseResource": "Observation",
-      "tested": 49,
-      "passed": 29,
-      "warnings": 186
+      "tested": 50,
+      "passed": 30,
+      "warnings": 190
     },
     {
       "profileId": "bundle-lab-report-eu",
@@ -289,9 +290,9 @@
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr",
       "igPackage": "hl7.fhir.eu.hdr#1.0.0",
       "baseResource": "Composition",
-      "tested": 2,
-      "passed": 2,
-      "warnings": 6
+      "tested": 3,
+      "passed": 3,
+      "warnings": 8
     },
     {
       "profileId": "bundle-hdr-eu",
@@ -300,9 +301,9 @@
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
       "igPackage": "hl7.fhir.eu.hdr#1.0.0",
       "baseResource": "Bundle",
-      "tested": 2,
-      "passed": 2,
-      "warnings": 30
+      "tested": 3,
+      "passed": 3,
+      "warnings": 46
     },
     {
       "profileId": "encounter-hdr-eu",
@@ -311,9 +312,9 @@
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
       "igPackage": "hl7.fhir.eu.hdr#1.0.0",
       "baseResource": "Encounter",
-      "tested": 33,
-      "passed": 33,
-      "warnings": 55
+      "tested": 34,
+      "passed": 34,
+      "warnings": 56
     },
     {
       "profileId": "kds-patient-de",
@@ -322,9 +323,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Patient",
-      "tested": 28,
-      "passed": 28,
-      "warnings": 17
+      "tested": 29,
+      "passed": 29,
+      "warnings": 18
     },
     {
       "profileId": "kds-condition-de",
@@ -344,9 +345,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Procedure",
-      "tested": 9,
-      "passed": 8,
-      "warnings": 14
+      "tested": 10,
+      "passed": 9,
+      "warnings": 15
     },
     {
       "profileId": "kds-encounter-de",
@@ -355,9 +356,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Encounter",
-      "tested": 13,
-      "passed": 13,
-      "warnings": 6
+      "tested": 14,
+      "passed": 14,
+      "warnings": 7
     },
     {
       "profileId": "kds-lab-observation-de",
@@ -366,9 +367,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.laborbefund#2026.0.3",
       "baseResource": "Observation",
-      "tested": 29,
-      "passed": 28,
-      "warnings": 130
+      "tested": 30,
+      "passed": 29,
+      "warnings": 134
     },
     {
       "profileId": "kds-lab-diagnostic-report-de",
@@ -388,9 +389,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationRequest",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.medikation#2026.0.1",
       "baseResource": "MedicationRequest",
-      "tested": 27,
-      "passed": 27,
-      "warnings": 29
+      "tested": 28,
+      "passed": 28,
+      "warnings": 30
     },
     {
       "profileId": "kds-medication-statement-de",
