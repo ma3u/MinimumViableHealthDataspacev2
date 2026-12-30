@@ -26,6 +26,7 @@ import glob
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -230,6 +231,42 @@ FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
                   s.description = row.display
     ON MATCH SET s.code = coalesce(s.code, row.code)
   MERGE (pr)-[:CODED_BY]->(s))
+"""
+
+
+# ── Where a record came from and when (#1581, ADR-139) ─────────────────────────
+#
+# One Provenance per run; the records name it in `importRun`. A relationship
+# to each of 150,000 records would make the node one no query can pass. The
+# first source keeps `sourceSystem` and `importedAt`, so a record the openEHR
+# import wrote stays openEHR's; `lastImportedAt` moves with every run.
+
+RECORD_IMPORT_RUN = """
+MERGE (prov:Provenance {provenanceId: $runId})
+  ON CREATE SET prov.recorded = datetime(), prov.activity = 'fhir-load',
+    prov.agentRole = 'loader', prov.agentId = 'scripts/load_fhir_neo4j.py',
+    prov.name = 'FHIR load of ' + $datasetId, prov.datasetId = $datasetId,
+    prov.bundles = $bundles
+"""
+
+RECORD_KINDS = {
+    "patients": "Patient",
+    "encounters": "Encounter",
+    "conditions": "Condition",
+    "observations": "Observation",
+    "medications": "MedicationRequest",
+    "procedures": "Procedure",
+}
+
+
+def import_time_cypher(label: str) -> str:
+    return f"""
+UNWIND $ids AS id
+MATCH (n:{label} {{id: id}})
+SET n.sourceSystem = coalesce(n.sourceSystem, 'fhir-load'),
+    n.importedAt = coalesce(n.importedAt, datetime()),
+    n.lastImportedAt = datetime(),
+    n.importRun = $runId
 """
 
 
@@ -713,7 +750,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
     }
 
 
-def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
+def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict, run_id: str):
     data = parse_bundle(bundle_path, dataset_id)
     if data is None:
         return
@@ -757,6 +794,10 @@ def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
                 if data["actors"]["devices"]:
                     tx.run(UPSERT_DEVICES, rows=data["actors"]["devices"])
                     stats["Device"] = stats.get("Device", 0) + len(data["actors"]["devices"])
+            for kind, label in RECORD_KINDS.items():
+                if data[kind]:
+                    tx.run(import_time_cypher(label), ids=[row["id"] for row in data[kind]],
+                           runId=run_id)
             load_links(tx, data["links"], stats)
             for label, rows in data["stay_rows"].items():
                 if rows:
@@ -855,11 +896,14 @@ def main():
     driver = GraphDatabase.driver(uri, auth=(user, password))
     stats: dict = {}
 
+    run_id = f"fhir-load-{datetime.now(timezone.utc).isoformat(timespec='seconds')}"
     with driver.session() as session:
+        session.run(RECORD_IMPORT_RUN, runId=run_id, datasetId=args.dataset_id,
+                    bundles=len(bundles)).consume()
         for i, path in enumerate(bundles, 1):
             label = os.path.basename(path)
             print(f"  [{i:3d}/{len(bundles)}] {label}", end="\r", flush=True)
-            load_bundle(session, path, args.dataset_id, stats)
+            load_bundle(session, path, args.dataset_id, stats, run_id)
 
     driver.close()
 

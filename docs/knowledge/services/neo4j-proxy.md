@@ -28,7 +28,8 @@ records whose status says the event did not happen (`NotRealised`,
 [ADR-135](../../ADRs/ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)).
 
 Every answer of `/nlq` carries `basis` (`src/nlq/basis.ts`, #1581): for each kind of record the query
-reads, the latest month from which at least five people have one and the share that carries a code, for
+reads, the latest month from which at least five people have one, the latest day from which at least five have one read from its source
+([ADR-139](../../ADRs/ADR-139-every-clinical-record-says-where-and-when-it-was-imported.md)) and the share that carries a code, for
 all such records on the hub; and how many people who opted out, app accounts and unrealised records
 were left out. The record figures are kept for ten minutes. A federated answer says `workspaces`: the
 workspaces do not report theirs yet.

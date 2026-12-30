@@ -21,6 +21,8 @@ interface RecordBasis {
   kind: string;
   /** "2026-12", or null when the records carry no date. */
   newest: string | null;
+  /** "2026-12-30", or null when the import time is not known (ADR-139). */
+  imported?: string | null;
   codedPct: number | null;
   withheldBelow?: number;
 }
@@ -62,6 +64,14 @@ function monthName(month: string, lang: string): string {
   });
 }
 
+/** "2026-12-30" as "December 30, 2026" in the interface language. */
+function dayName(day: string, lang: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(lang, {
+    dateStyle: "long",
+    timeZone: "UTC",
+  });
+}
+
 export function AnswerBasis({ basis }: { basis: AnswerBasisData }) {
   const t = useT("research");
   const lang = useLanguage();
@@ -84,6 +94,10 @@ export function AnswerBasis({ basis }: { basis: AnswerBasisData }) {
           : t("{pct}% carry a code", { pct }),
       );
     }
+    if (r.imported)
+      facts.push(
+        t("last read in on {date}", { date: dayName(r.imported, lang) }),
+      );
     return facts.join(", ");
   };
 

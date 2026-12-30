@@ -357,5 +357,6 @@
   "Measurements (OMOP)": "Messungen (OMOP)",
   "Drug exposures (OMOP)": "Arzneimittelexpositionen (OMOP)",
   "Procedures (OMOP)": "Prozeduren (OMOP)",
-  "Visits (OMOP)": "Besuche (OMOP)"
+  "Visits (OMOP)": "Besuche (OMOP)",
+  "last read in on {date}": "zuletzt eingelesen am {date}"
 }

@@ -217,3 +217,13 @@ SET ms.medicationCode = m.code,
     ms.source = 'Bundeseinheitlicher Medikationsplan (fictional)',
     ms.fictional = true
 MERGE (p)-[:HAS_MEDICATION_STATEMENT]->(ms);
+
+// Where these records came from and when (#1581, ADR-139).
+MATCH (p:Patient) WHERE p.resourceId IN ['P1', 'fhir-pat-1002', 'fhir-pat-1005']
+OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
+  WHERE n.fictional = true
+WITH collect(DISTINCT p) + collect(DISTINCT n) AS records
+UNWIND records AS r
+SET r.sourceSystem = coalesce(r.sourceSystem, 'demo-seed'),
+    r.importedAt = coalesce(r.importedAt, datetime()),
+    r.lastImportedAt = datetime();

@@ -195,6 +195,7 @@ export async function storeWearableRows(input: {
          o.category = r.category, o.status = 'final',
          o.sourceKind = $kind, o.performer = r.devices,
          o.sourceReport = $source, o.contributedBy = 'klarbefund-app',
+         o.sourceSystem = 'klarbefund-app', o.importedAt = datetime(),
          o:OwnUseOnly
      MERGE (p)-[:HAS_OBSERVATION]->(o)
      RETURN count(o) AS stored`,
