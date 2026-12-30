@@ -97,7 +97,7 @@ export async function GET(req: Request) {
     patientId
       ? runQuery<PatientCondition>(
           `MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition)
-           WHERE coalesce(p.id, p.resourceId, elementId(p)) = $patientId
+           WHERE coalesce(p.id, p.resourceId, elementId(p)) = '${patientId}'
            RETURN coalesce(c.code, '') AS code,
                   coalesce(c.display, '') AS display`,
           { patientId },
