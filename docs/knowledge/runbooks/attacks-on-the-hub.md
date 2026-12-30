@@ -70,8 +70,8 @@ ContainerAppConsoleLogs_CL
 - `user_temporarily_disabled`: the lockout refused the attempt.
 - `client_not_found`: the health probe. It does not count for the alert.
 
-The log holds neither the name that was tried nor the sign-ins that worked.
-Keycloak keeps both for seven days. The newest names that failed:
+The log often lacks the name that was tried, and it never has the sign-ins
+that worked. Keycloak keeps both for seven days. The newest names that failed:
 
 ```bash
 ./scripts/azure/wire-keycloak-events.sh --check
@@ -86,7 +86,8 @@ One account's sign-ins, good and bad, newest first:
 A `LOGIN` right after a row of `LOGIN_ERROR` that its owner cannot explain
 means the password is known. Set a new one, which also ends every session of
 the account, then see what it did in the
-[query audit chain](query-audit-chain.md):
+[query audit chain](query-audit-chain.md). Not for a demo login: its password
+is published on purpose, so a success there proves nothing.
 
 ```bash
 ./scripts/azure/secure-accounts.sh <name>
