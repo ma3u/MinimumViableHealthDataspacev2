@@ -5,9 +5,9 @@
   "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure",
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
   "baseResource": "Procedure",
-  "tested": 9,
-  "passed": 8,
-  "warnings": 14,
+  "tested": 10,
+  "passed": 9,
+  "warnings": 15,
   "resources": [
     {
       "source": "documents",
@@ -228,6 +228,52 @@
           "reference": "urn:uuid:ddebefac-7d41-82d6-83ed-2e04ca55a4e2"
         },
         "performedDateTime": "2024-06-20"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[6]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Procedure",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "42e0087a-fae7-8ee3-992a-b7046aba19ce",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "sandbox-demo-stay-1-procedure"
+          }
+        ],
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "399208008",
+              "display": "Plain chest X-ray"
+            }
+          ],
+          "text": "Plain chest X-ray"
+        },
+        "subject": {
+          "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+        },
+        "performedDateTime": "2026-03-02T10:30:00+01:00",
+        "encounter": {
+          "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
+        }
       }
     },
     {

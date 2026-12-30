@@ -5,9 +5,9 @@
   "canonical": "http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd",
   "igPackage": "hl7.fhir.eu.mpd#1.0.0",
   "baseResource": "MedicationRequest",
-  "tested": 47,
-  "passed": 47,
-  "warnings": 51,
+  "tested": 48,
+  "passed": 48,
+  "warnings": 52,
   "resources": [
     {
       "source": "documents",
@@ -1430,6 +1430,109 @@
               "valueCode": "unknown"
             }
           ]
+        }
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[8]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "MedicationRequest.requester",
+          "message": "A Reference without an actual reference or identifier should have a display"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "5cf81bbb-01f6-87a7-afdd-08c4dd8c80db",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "sandbox-demo-stay-1-prescription"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "contained": [
+          {
+            "resourceType": "Medication",
+            "id": "medication",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                  "code": "308182",
+                  "display": "Amoxicillin 250 mg oral capsule"
+                }
+              ],
+              "text": "Amoxicillin 250 mg oral capsule"
+            },
+            "ingredient": [
+              {
+                "itemCodeableConcept": {
+                  "coding": [
+                    {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                          "valueCode": "unknown"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "medicationReference": {
+          "reference": "#medication",
+          "display": "Amoxicillin 250 mg oral capsule"
+        },
+        "subject": {
+          "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec",
+          "identifier": {
+            "system": "http://fhir.de/sid/gkv/kvid-10",
+            "_value": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "unknown"
+                }
+              ]
+            }
+          }
+        },
+        "authoredOn": "2026-03-09",
+        "requester": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "discharge",
+                "display": "Discharge"
+              }
+            ]
+          }
+        ],
+        "encounter": {
+          "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
         }
       }
     },
