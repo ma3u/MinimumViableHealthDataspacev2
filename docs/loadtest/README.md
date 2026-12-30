@@ -8,6 +8,7 @@
 <summary>Contents</summary>
 
 - [The live runs, newest first](#the-live-runs-newest-first)
+  - [2026-12-30: `signin`, 130 real sign-ins and none fails](#2026-12-30-signin-130-real-sign-ins-and-none-fails)
   - [2026-12-30: `soak`, two hours without slowing down](#2026-12-30-soak-two-hours-without-slowing-down)
   - [2026-12-29: `stress` to 400 users, and nothing fails](#2026-12-29-stress-to-400-users-and-nothing-fails)
   - [2026-12-29: `spike` with sticky sessions off](#2026-12-29-spike-with-sticky-sessions-off)
@@ -53,10 +54,35 @@ range; the raw k6 summaries are on the laptop that ran them
 | `stress`           | 50, 100, 200, 400 users, abort on failed requests           | 2026-12-29, 17:29 | **400 users, 0 of 95,599 failed**; 167 req/s at 400 users and still rising; API p95 724 ms, pages 40 ms, NLQ 435 ms; negotiations queue from 200 users ([report](2026-12-edc-1-0-measurements.md#the-stress-run-again))                                        |
 | `spike`            | a sudden jump to many users and back                        | 2026-12-29, 15:46 | 0 of 12,511 failed; API p95 1.35 s and pages 2.68 s, both over their targets; sticky sessions off, so the load reaches all six UI replicas ([report](2026-12-edc-1-0-measurements.md#the-spike-with-sticky-sessions-off))                                      |
 | `soak`             | a steady load for two hours                                 | 2026-12-30, 09:23 | **passes every threshold**: 50 users, 177,815 requests, 0.21 % failed in two short bursts of dropped connections; API p95 234 ms, pages 43 ms, NLQ 166 ms, no drift; Postgres keeps its burst credits ([report](2026-12-edc-1-0-measurements.md#the-soak-run)) |
-| `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | not yet live      | compose: 12 of 127 sign-ins over 3 s                                                                                                                                                                                                                           |
+| `signin`           | 5 to 50 sign-ins a minute against Keycloak                  | 2026-12-30, 22:41 | **passes every threshold**: all 130 sign-ins worked, median 212 ms, p95 448 ms, the slowest 1.3 s ([below](#2026-12-30-signin-130-real-sign-ins-and-none-fails))                                                                                               |
 | `proxy`            | the proxy alone, 5 to 25 users                              | not yet live      | needs a job inside the environment; compose passes                                                                                                                                                                                                             |
 
 ## The live runs, newest first
+
+### 2026-12-30: `signin`, 130 real sign-ins and none fails
+
+[`20261230-2240-signin-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261230-2240-signin-aca&from=1798670160000&to=1798671300000)
+signed a demo user in through Keycloak 130 times in seven minutes, rising
+from 5 to 50 times a minute. All of them worked. A whole sign-in is seven
+requests, from the hub's sign-in token to the finished session:
+
+|                    |     Result | Target |
+| ------------------ | ---------: | -----: |
+| Sign-ins that work | 130 of 130 |   99 % |
+| Median             |     212 ms |        |
+| p95                |     448 ms |        |
+| p99                |     664 ms |        |
+| Slowest            |      1.3 s |    3 s |
+
+77 % of the request time is the login itself, the password and the two redirects
+after it. Keycloak used at most 4 % of its one core and the web app 11 %; both
+stayed at one replica. Postgres ran at 13 % CPU and gained burst credits, from
+110 to 112.
+
+So Keycloak is a single point of failure, with its one replica, but not a
+bottleneck at 50 sign-ins a minute. The run does not show its limit: at less
+than one sign-in a second they hardly ever overlapped. k6 ran inside the Azure
+environment and loads no scripts or images, so a person's browser takes longer.
 
 ### 2026-12-30: `soak`, two hours without slowing down
 
@@ -258,9 +284,10 @@ How to read a result, hypothesis by hypothesis, is in the
 
 ## The runs still to do
 
-1. `signin` live: whether sign-in is a singleton (hypothesis 6).
-2. The cost per 1,000 requests, from [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over the window of
+1. The cost per 1,000 requests, from [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over the window of
    the `soak` run of 2026-12-30.
+2. Optional: many sign-ins at the same moment, to find Keycloak's limit. `signin`
+   stops at 50 a minute.
 
 Each run inside office hours, announced, one at a time; a deploy waits while a
 run is on. The procedure is the [runbook](../knowledge/runbooks/load-and-stress-test.md);
