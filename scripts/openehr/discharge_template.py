@@ -8,9 +8,9 @@
 
 """The openEHR template for a hospital discharge report (#1386, ADR-136).
 
-Nobody publishes one: the CKM lists none, freshEHR's EHDS set covers the
-patient summary and medication, and neither openFHIR nor the FHIRconnect
-library maps one. This builds it from published archetypes only and invents no
+There is none to take: the CKM lists none, freshEHR's EHDS set covers the
+patient summary and medication, neither openFHIR nor the FHIRconnect library
+maps one, and Slovenia's eKarton template states no licence. This builds it from published archetypes only and invents no
 clinical model:
 
     COMPOSITION.transfer_summary.v1        the report

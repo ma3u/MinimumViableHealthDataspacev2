@@ -10,10 +10,12 @@ Date: 2026-12-30
 The hospital discharge report is one of the six priority categories of EHDS
 [Art. 14(1)](https://eur-lex.europa.eu/eli/reg/2025/327/oj), and the only document of #1386's
 Level 1 an openEHR record could not be exchanged as. ADR-116 takes templates and mappings from
-others. For this one there is nothing to take: the openEHR CKM lists 306 templates and none for
+others. For this one there is no set to take: the openEHR CKM lists 306 templates and none for
 discharge, and neither openFHIR's tests, nor freshEHR's EHDS set, nor the
 [FHIRconnect library](https://github.com/SevKohler/FHIRconnect-mapping-lib) maps one
-(checked 2026-12-30).
+(checked 2026-12-30). Slovenia's [eKarton discharge summary](https://discourse.openehr.org/t/ehds-compliant-openehr-templates/17457)
+is a national template, shared as a link to a sandbox viewer, with no licence stated and no
+FHIRconnect mapping.
 
 ## Decision
 
@@ -41,4 +43,6 @@ discharge, and neither openFHIR's tests, nor freshEHR's EHDS set, nor the
 ## Alternatives considered
 
 - **Wait for upstream.** No one has announced one.
+- **Take the eKarton template.** Without a licence it cannot be copied here, and its mapping would
+  still have to be written. It stays the first candidate for a joint European template.
 - **Reuse the patient summary template.** It has no place for the stay or the hospital course.
