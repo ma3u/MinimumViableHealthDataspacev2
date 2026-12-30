@@ -128,6 +128,12 @@ def api(path: str, method: str = "GET", body: dict | None = None) -> dict:
     return json.loads(out) if out.strip() else {}
 
 
+def author() -> dict:
+    """The committer this checkout is set up for."""
+    return {key: subprocess.run(["git", "config", f"user.{key}"], capture_output=True, text=True,
+                                check=True).stdout.strip() for key in ("name", "email")}
+
+
 def planted(fault: Fault, text: str) -> str:
     found = text.count(fault.old)
     if found != 1:
@@ -218,6 +224,7 @@ def run(repo: str, name: str) -> int:
     main_sha = api(f"repos/{repo}/git/ref/heads/main")["object"]["sha"]
     text, blob = read_main(repo, fault, main_sha)
     changed = planted(fault, text)
+    who = author()
 
     gh("label", "create", LABEL, "--repo", repo, "--force", "--color", "FBCA04",
        "--description", "A fault on purpose, to see a check turn red. Never merge")
@@ -226,8 +233,6 @@ def run(repo: str, name: str) -> int:
     result = "unclear"
     api(f"repos/{repo}/git/refs", "POST", {"ref": f"refs/heads/{branch}", "sha": main_sha})
     try:
-        who = {key: subprocess.run(["git", "config", f"user.{key}"], capture_output=True, text=True,
-                                   check=True).stdout.strip() for key in ("name", "email")}
         sha = api(f"repos/{repo}/contents/{fault.path}", "PUT", {
             "message": f"test: a planted {name} fault, never merged (#1578)", "branch": branch, "sha": blob,
             "content": base64.b64encode(changed.encode()).decode(), "author": who, "committer": who,

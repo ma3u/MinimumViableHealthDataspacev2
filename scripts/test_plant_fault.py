@@ -122,8 +122,9 @@ class Plant(unittest.TestCase):
                     {"id": 3, "status": "in_progress", "head_branch": "somebody-else"}]})
             return ""
 
-        with mock.patch.object(pf, "gh", gh), contextlib.redirect_stdout(io.StringIO()) as out, \
-                contextlib.redirect_stderr(io.StringIO()):
+        who = {"name": "n", "email": "e"}  # a runner has no git identity
+        with mock.patch.object(pf, "gh", gh), mock.patch.object(pf, "author", lambda: who), \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):
             try:
                 code = pf.run("o/r", "unit")
             except KeyboardInterrupt:
