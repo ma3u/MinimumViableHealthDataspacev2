@@ -2,11 +2,12 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Stack and environment](developer/stack-and-environment.md) · Next: [What the hub implements](ehds/regulation-implementation.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Stack and environment](developer/stack-and-environment.md) · Next: [What the hub implements](ehds/regulation-implementation.md)
 
 <details>
 <summary>Contents</summary>
 
+- [2026-12-30: a second `az login` in a workflow keeps the old access token](#2026-12-30-a-second-az-login-in-a-workflow-keeps-the-old-access-token)
 - [2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work](#2026-12-29-limit-at-the-end-of-a-cypher-list-limits-the-answer-not-the-work)
 - [2026-12-29: the API collection counted its loud skips as passes](#2026-12-29-the-api-collection-counted-its-loud-skips-as-passes)
 - [2026-12-28: npx installed a bru whose dependency did not exist yet](#2026-12-28-npx-installed-a-bru-whose-dependency-did-not-exist-yet)
@@ -119,6 +120,18 @@
 
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
+
+## 2026-12-30: a second `az login` in a workflow keeps the old access token
+
+`hold-deploys.sh wait` logged in to Azure again every 30 minutes, and the deploy
+that waited for the soak test still failed after 51 minutes with `AADSTS700024:
+Client assertion is not within its valid time range`. The Azure CLI takes an
+access token from its cache as long as one is valid, also right after a new
+`az login --service-principal --federated-token`. The login therefore only
+replaced the GitHub token (valid for five minutes) and not the access token
+(valid for an hour). When the access token ran out, the CLI tried the GitHub
+token, 15 minutes too late. Run `az account clear` before the new login; it
+deletes the cache, so each login starts a new hour.
 
 ## 2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work
 
