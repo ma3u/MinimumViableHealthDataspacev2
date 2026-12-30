@@ -2,13 +2,14 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Running a load test](../knowledge/runbooks/load-and-stress-test.md) · Next: [EDC 1.0 measurements](../loadtest/2026-12-edc-1-0-measurements.md)
+**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [Running a load test](../knowledge/runbooks/load-and-stress-test.md) · Next: [EDC 1.0 measurements](../loadtest/2026-12-edc-1-0-measurements.md)
 
 <details open>
 <summary>Contents</summary>
 
 - [How to find a bottleneck](#how-to-find-a-bottleneck)
 - [What we found and fixed](#what-we-found-and-fixed)
+- [Does it stay fast?](#does-it-stay-fast)
 - [What is still open](#what-is-still-open)
 
 </details>
@@ -61,6 +62,15 @@ With them, the negotiation test reached 655 contracts.
 **What did not help:** four workers. The hub stalled at 10 users, most likely
 because the workers held all eight database connections.
 
+## Does it stay fast?
+
+Yes, at 50 users. On 30 December `soak` held them for two hours and met every
+target: 177,815 requests, 95 % of the API calls answered within 234 ms, and the
+last quarter of an hour as fast as the first. All 1,981 contracts were agreed,
+at a median of 3.0 s. The connector's database (Postgres) ended with the CPU
+credits it started with, so 50 users are about what its size carries for long
+([the soak run](../loadtest/2026-12-edc-1-0-measurements.md#the-soak-run)).
+
 ## What is still open
 
 - **A sudden jump in users.** Sticky sessions are off on Azure since 29
@@ -72,6 +82,9 @@ because the workers held all eight database connections.
   29 December all 769 contracts were agreed, but after a median of 33 s with
   200 users and more than 4 minutes with 400. The connector's two workers look
   like the cause; more of them need a larger database.
+- **Two short bursts of dropped connections.** In `soak` on 30 December 375 of
+  177,815 requests failed (0.21 %), within 15 and 10 seconds. No app restarted
+  and the web app returned no error; the cause is not known.
 - **More than 400 mixed users.** `stress` ran to 400 users with no failed
   request, at 167 requests a second. On 21 December it peaked at 52. At 400
   users the database behind the graph (Neo4j) and the control plane are at
