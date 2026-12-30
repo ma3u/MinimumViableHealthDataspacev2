@@ -322,7 +322,7 @@ the compose stack: `docker compose up -d`, then `cd ui && npm run test:e2e`.
 
 ## 6. The checks on GitHub
 
-[`.github/workflows/`](../.github/workflows) holds 49 workflows. Only the **PR Gate** and **E2E** block a merge.
+[`.github/workflows/`](../.github/workflows) holds 52 workflows. Only the **PR Gate** and **E2E** block a merge.
 
 ### 6.1 PR Gate: a required check
 
@@ -363,7 +363,7 @@ origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L71)), which catche
 | [`cache-cleanup.yml`](../.github/workflows/cache-cleanup.yml)                                                                          | daily, dispatch                                                                                                                   | deletes Actions caches nothing restores again: those of closed PRs and all but the newest CodeQL, Next.js, Playwright and Trivy entry ([`scripts/prune-actions-caches.py`](../scripts/prune-actions-caches.py), [#847](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/847))                                                                                                                                                                                                                                                                                                                                                               | n/a           |
 | [`aca-schedule.yml`](../.github/workflows/aca-schedule.yml)                                                                            | twice a day, dispatch                                                                                                             | fallback for the off-hours stop and start ([ADR-053](./ADRs/ADR-053-everything-stops-off-hours.md), [ADR-058](./ADRs/ADR-058-azure-triggers-the-off-hours-schedule.md))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | n/a           |
 
-Seven more run on their own triggers: [`e2e.yml`](../.github/workflows/e2e.yml) (the required E2E check, section 4.2), `cfm-fork.yml`, `eehrxf-validation.yml`, `fhir-omop.yml`, `guidelines-watch.yml`, `site-links.yml` and `upstream-watch.yml`. The remaining 25 are **operations workflows run by hand** (`workflow_dispatch`)
+Ten more run on their own triggers: [`e2e.yml`](../.github/workflows/e2e.yml) (the required E2E check, section 4.2), `cfm-fork.yml`, `eehrxf-validation.yml`, `fhir-omop.yml`, `guidelines-watch.yml`, `openehr-roundtrip.yml`, `site-links.yml`, `tls-proxy.yml`, `upstream-watch.yml` and [`weekly-ci-numbers.yml`](../.github/workflows/weekly-ci-numbers.yml), which posts time to green and job-minutes every Monday on the issue "CI numbers, week by week" ([#1578](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1578)). The remaining 25 are **operations workflows run by hand** (`workflow_dispatch`)
 against Azure: seeding Neo4j, EDC participants, data assets and CFM; the
 Vault bootstrap; the FHIR loader; GraphRAG; the EUDI verifier; the Keycloak
 domain; cost guards; one-off repairs and retirements, each named after its
