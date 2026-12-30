@@ -157,22 +157,57 @@ jobs:
           fi
 
       - name: Start loader execution
+        id: start
         run: |
-          az containerapp job start \
+          EXEC=$(az containerapp job start \
             --name "${{ env.JOB_NAME }}" \
-            --resource-group "${{ env.RESOURCE_GROUP }}" -o none
-          echo "Job started — waiting 20s for execution to register..."
-          sleep 20
+            --resource-group "${{ env.RESOURCE_GROUP }}" \
+            --query name -o tsv)
+          echo "execution=$EXEC" >> "$GITHUB_OUTPUT"
+          echo "execution $EXEC"
 
       - name: Wait for execution to finish
         id: wait
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
         run: |
+          EXEC="${{ steps.start.outputs.execution }}"
+          # The access token of the OIDC login lasts about an hour, a load can
+          # take three. On 2026-12-30 a failed status call ended this step after
+          # 54 minutes while the job was still going. So a failed call logs in
+          # again, as neo4j-seed.yml does.
+          relogin() {
+            local token
+            token=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=api://AzureADTokenExchange" | jq -r .value) || return 1
+            az login --service-principal --username "$AZURE_CLIENT_ID" --tenant "$AZURE_TENANT_ID" \
+              --federated-token "$token" -o none >/dev/null 2>&1 \
+              && az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+          }
           prev=""
-          for i in $(seq 1 210); do  # 210 × 60s = 3.5h budget
-            st=$(az containerapp job execution list \
-              --name "${{ env.JOB_NAME }}" \
-              --resource-group "${{ env.RESOURCE_GROUP }}" \
-              --query "[0].properties.status" -o tsv 2>/dev/null)
+          misses=0
+          for _ in $(seq 1 210); do  # 210 × 60s = 3.5h budget
+            if ! st=$(az containerapp job execution show \
+                --name "${{ env.JOB_NAME }}" \
+                --resource-group "${{ env.RESOURCE_GROUP }}" \
+                --job-execution-name "$EXEC" \
+                --query "properties.status" -o tsv 2>/dev/null); then
+              st=""
+              misses=$((misses + 1))
+              if relogin; then
+                echo "$(date -u +%H:%M:%S) Azure login renewed"
+              else
+                echo "::warning::$(date -u +%H:%M:%S) could not read the job status or renew the login"
+              fi
+              if [ "$misses" -ge 5 ]; then
+                echo "::error::Could not read the loader's status five times in a row"
+                exit 1
+              fi
+            else
+              misses=0
+            fi
             if [ "$st" != "$prev" ] && [ -n "$st" ]; then
               echo "$(date -u +%H:%M:%S) status=$st"
               prev="$st"
@@ -188,6 +223,15 @@ jobs:
           done
           echo "::error::Timed out waiting for execution terminal state"
           exit 1
+
+      # Without it the next step says the job does not exist.
+      - name: Azure Login again, after the long wait
+        if: always()
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       # reset-demo.yml starts the same job on an empty graph, where no patient
       # is known, and expects :latest.
