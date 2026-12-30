@@ -1101,6 +1101,40 @@ describe("NegotiatePage", () => {
     });
   });
 
+  it("names an offer after the asset's name in an EDC 1.0 catalogue, not after its id", async () => {
+    // As the compose stack's connector answers: the asset's own properties as
+    // edc:name and edc:contenttype, next to an empty description.
+    setupDefaultMocks({
+      "catalog=true": () =>
+        mockResponse({
+          "@type": "Catalog",
+          dataset: [
+            {
+              "@id": "adr-141-check-cohort",
+              "@type": "Dataset",
+              hasPolicy: [{ "@id": "off-adr", assigner: "did:web:x" }],
+              description: "",
+              "edc:contenttype": "application/fhir+json",
+              "edc:name": "ADR-141 check cohort",
+            },
+          ],
+        }),
+    });
+    const user = userEvent.setup();
+    render(<NegotiatePage />);
+    await waitFor(() => {
+      expect(screen.getByText("Discover Offers")).toBeTruthy();
+    });
+
+    await user.click(screen.getByText("Discover Offers"));
+
+    await waitFor(() => {
+      expect(screen.getByText("ADR-141 check cohort")).toBeTruthy();
+    });
+    expect(screen.getByText("application/fhir+json")).toBeTruthy();
+    expect(screen.queryByText("Adr 141 Check Cohort")).toBeNull();
+  });
+
   it("handles single dataset object (not wrapped in array)", async () => {
     setupDefaultMocks({
       "catalog=true": () =>
@@ -1480,6 +1514,172 @@ describe("NegotiatePage", () => {
         expect(screen.getByText("Discover Offers")).toBeTruthy();
       });
       expect(screen.queryByTestId("requested-dataset")).toBeNull();
+    });
+  });
+
+  // Found in the ADR-141 browser check (2026-12-30): on the EDC 1.0 stack a
+  // context id is a UUID that says nothing about the context's DID, so a DID
+  // built from it named no context and the catalogue answered 502.
+  describe("arriving from Discover Data's Negotiate Access (?providerId=)", () => {
+    const ALPHA_CTX = "d734274e-81f1-4e27-9276-0854f40a1534";
+    const ALPHA_DID = "did:web:identityhub%3A7083:alpha-klinik";
+    const participants = [
+      {
+        "@id": "c6ac1eb1-7d33-42e2-9c72-6589ad85bace",
+        identity: "did:web:identityhub%3A7083:lmc",
+        displayName: "Limburg Medical Centre",
+        role: "DATA_HOLDER",
+      },
+      {
+        "@id": ALPHA_CTX,
+        identity: ALPHA_DID,
+        displayName: "AlphaKlinik Berlin",
+        role: "DATA_HOLDER",
+      },
+      {
+        "@id": "5692bcf4-769d-48c0-97be-b6bd487ea431",
+        identity: "did:web:identityhub%3A7083:pharmaco",
+        displayName: "PharmaCo Research AG",
+        role: "DATA_USER",
+      },
+    ];
+    const catalog = {
+      "@type": "Catalog",
+      dataset: [
+        {
+          "@id": "cohort-2025",
+          hasPolicy: [{ "@id": "offer-cohort", assigner: ALPHA_DID }],
+          "edc:name": "Cohort 2025",
+        },
+        {
+          "@id": "lab-results-2026",
+          hasPolicy: [{ "@id": "offer-lab", assigner: ALPHA_DID }],
+          "edc:name": "Lab results 2026",
+        },
+      ],
+    };
+
+    function providerSelect() {
+      return screen.getAllByRole("combobox")[1] as HTMLSelectElement;
+    }
+
+    function catalogRequest(): string | undefined {
+      return mockFetchApi.mock.calls
+        .map((c: unknown[]) => c[0])
+        .find(
+          (url): url is string =>
+            typeof url === "string" && url.includes("catalog=true"),
+        );
+    }
+
+    async function discoverOffers() {
+      const user = userEvent.setup();
+      await waitFor(() => {
+        expect(
+          (screen.getByText("Discover Offers") as HTMLButtonElement).disabled,
+        ).toBe(false);
+      });
+      await user.click(screen.getByText("Discover Offers"));
+      await waitFor(() => expect(catalogRequest()).toBeDefined());
+    }
+
+    beforeEach(() => {
+      setupDefaultMocks({
+        "/api/participants": () => mockResponse(participants),
+        "catalog=true": () => mockResponse(catalog),
+      });
+    });
+
+    it("asks the linked provider by its identity, without choosing it again", async () => {
+      query.value = `assetId=lab-results-2026&providerId=${ALPHA_CTX}`;
+      render(<NegotiatePage />);
+      // Not the first data holder in the list: the one the link names
+      await waitFor(() => expect(providerSelect().value).toBe(ALPHA_CTX));
+
+      await discoverOffers();
+
+      expect(catalogRequest()).toContain(
+        `providerDid=${encodeURIComponent(ALPHA_DID)}`,
+      );
+      expect(catalogRequest()).not.toContain(ALPHA_CTX);
+      // The offer for the asset the link names is selected
+      await waitFor(() => {
+        expect(screen.getByText("Selected:").parentElement?.textContent).toBe(
+          "Selected: Lab results 2026",
+        );
+      });
+    });
+
+    it("finds the linked provider by its DID as well", async () => {
+      query.value = `providerDid=${encodeURIComponent(ALPHA_DID)}`;
+      render(<NegotiatePage />);
+      await waitFor(() => expect(providerSelect().value).toBe(ALPHA_CTX));
+
+      await discoverOffers();
+
+      expect(catalogRequest()).toContain(
+        `providerDid=${encodeURIComponent(ALPHA_DID)}`,
+      );
+    });
+
+    it("asks by the link's DID for a provider the list does not hold", async () => {
+      query.value = `providerId=ctx-gone&providerDid=${encodeURIComponent(
+        "did:web:alpha-klinik.de:participant",
+      )}`;
+      render(<NegotiatePage />);
+
+      await discoverOffers();
+
+      expect(catalogRequest()).toContain(
+        `providerDid=${encodeURIComponent(
+          "did:web:alpha-klinik.de:participant",
+        )}`,
+      );
+    });
+
+    it("builds the DID from the context id only as the last resort", async () => {
+      query.value = "providerId=ctx-gone";
+      render(<NegotiatePage />);
+
+      await discoverOffers();
+
+      expect(catalogRequest()).toContain(
+        `providerDid=${encodeURIComponent(
+          "did:web:identityhub%3A7083:ctx-gone",
+        )}`,
+      );
+    });
+
+    it("lists the linked provider's demo offers on GitHub Pages", async () => {
+      // The fixtures' context ids say nothing about their DIDs either, and the
+      // demo catalogue finds the provider's assets by its DID.
+      staticMode.on = true;
+      query.value = "providerId=ctx-alpha";
+      setupDefaultMocks({
+        "/api/assets": () =>
+          mockResponse([
+            {
+              participantId: "ctx-alpha",
+              identity: "did:web:alpha-klinik.de:participant",
+              assets: [
+                {
+                  "@id": "fhir-patient-search",
+                  properties: { name: "FHIR Patient Search" },
+                },
+              ],
+            },
+          ]),
+      });
+      const user = userEvent.setup();
+      render(<NegotiatePage />);
+      await waitFor(() => expect(providerSelect().value).toBe("ctx-alpha"));
+
+      await user.click(screen.getByText("Discover Offers"));
+
+      await waitFor(() => {
+        expect(screen.getByText("FHIR Patient Search")).toBeTruthy();
+      });
+      expect(screen.queryByText(/No datasets with offers found/)).toBeNull();
     });
   });
 });

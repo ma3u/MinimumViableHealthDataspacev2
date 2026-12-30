@@ -387,6 +387,37 @@ describe("DataDiscoverPage", () => {
     });
   });
 
+  it("sends the provider's DID with its context id, intact", async () => {
+    // On the EDC 1.0 stack the context id is a UUID, and the DID carries an
+    // encoded port that a raw query string would decode into another DID.
+    setupDefaultMocks({
+      assets: [
+        {
+          participantId: "d734274e-81f1-4e27-9276-0854f40a1534",
+          identity: "did:web:identityhub%3A7083:alpha-klinik",
+          assets: [{ "@id": "lab-results-2026", name: "Lab results 2026" }],
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    render(<DiscoverPage />);
+    await user.click(
+      (await screen.findByText("Lab results 2026")).closest("button")!,
+    );
+
+    const href = (await screen.findByText("Negotiate Access"))
+      .closest("a")!
+      .getAttribute("href")!;
+    const params = new URL(href, "http://localhost").searchParams;
+    expect(params.get("assetId")).toBe("lab-results-2026");
+    expect(params.get("providerId")).toBe(
+      "d734274e-81f1-4e27-9276-0854f40a1534",
+    );
+    expect(params.get("providerDid")).toBe(
+      "did:web:identityhub%3A7083:alpha-klinik",
+    );
+  });
+
   it("collapses asset detail on second click", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();
