@@ -150,6 +150,24 @@ if [ "${1:-}" = "--live" ]; then
   done
 fi
 
+# Last, because it stops the proxy: a request that stays open, as an event
+# stream does, must not hold up the shutdown. All names are away meanwhile.
+{ printf 'GET / HTTP/1.1\r\n'; sleep 25; } | "$OPENSSL" s_client -quiet \
+  -connect "127.0.0.1:${HTTPS_PORT}" -servername ehds.mabu.red -groups X25519MLKEM768 \
+  >/dev/null 2>&1 &
+OPEN=$!
+sleep 2
+start="$(date +%s)"
+if [ -n "$IMAGE" ]; then docker stop -t 20 mvhd-tls-proxy-test >/dev/null
+else
+  kill "$PID"
+  for _ in $(seq 1 100); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
+fi
+took=$(($(date +%s) - start))
+kill "$OPEN" 2>/dev/null || true
+if [ "$took" -le 7 ]; then ok "stops within ${took} s with a request still open"
+else bad "needs ${took} s to stop with a request open, wanted 7 at most"; fi
+
 if [ "$FAILED" = 1 ] && [ -z "$IMAGE" ]; then tail -20 "$WORK/log"; fi
 if [ "$FAILED" = 1 ] && [ -n "$IMAGE" ]; then docker logs mvhd-tls-proxy-test 2>&1 | tail -20; fi
 if [ "${KEEP_LOG:-}" ] && [ -z "$IMAGE" ]; then cp "$WORK/log" "$KEEP_LOG"; fi
