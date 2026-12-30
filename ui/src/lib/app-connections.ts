@@ -69,6 +69,8 @@ export async function registerConnection(input: {
                                         THEN datetime() ELSE a.lastSeenAt END,
                     a.deviceName = CASE WHEN a.username = $username
                                         THEN $deviceName ELSE a.deviceName END
+     // The phone's name can say whose it is: hidden like the record (ADR-142).
+     SET a:OwnUseOnly
      WITH a
      OPTIONAL MATCH (p:Patient)
        WHERE $patientId IS NOT NULL

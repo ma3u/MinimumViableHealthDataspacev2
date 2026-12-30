@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { OWN_USE_LABEL, PERSON_LABELS } from "@/lib/opt-out";
+import { DEVICE_KINDS, OTHER_DEVICE } from "@/lib/patient/app-wearables";
 
 const ROOT = path.resolve(__dirname, "../../../..");
 const read = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
@@ -26,6 +27,7 @@ describe("app accounts are marked for own use", () => {
     ["ui/src/lib/app-accounts.ts", `p:${OWN_USE_LABEL}`, 3],
     ["ui/src/lib/patient/app-observations.ts", `o:${OWN_USE_LABEL}`, 1],
     ["ui/src/lib/patient/app-wearables.ts", `o:${OWN_USE_LABEL}`, 1],
+    ["ui/src/lib/app-connections.ts", `SET a:${OWN_USE_LABEL}`, 1],
     ["ui/src/lib/fhir-documents/store.ts", `SET n:${OWN_USE_LABEL}`, 1],
     ["ui/src/lib/fhir-documents/store.ts", `SET d:${OWN_USE_LABEL}`, 1],
   ])("%s writes %s", (file, label, times) => {
@@ -35,6 +37,14 @@ describe("app accounts are marked for own use", () => {
   it("the seed marks older ones, through the labels the filter covers", () => {
     const seed = read("neo4j/mark-own-use-records.cypher");
     expect(seed).toContain(`x:${PERSON_LABELS.join("|")})`);
+  });
+
+  it("the seed names an older device by the kinds the hub knows (ADR-142)", () => {
+    const seed = read("neo4j/mark-own-use-records.cypher");
+    expect(seed).toContain(
+      `[k IN [${DEVICE_KINDS.map((k) => `'${k}'`).join(", ")}]`,
+    );
+    expect(seed).toContain(`THEN '${OTHER_DEVICE}'`);
   });
 
   it("the full and the demo-only phase mark them before a dataset counts people", () => {
