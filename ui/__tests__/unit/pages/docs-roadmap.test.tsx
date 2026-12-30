@@ -137,11 +137,12 @@ describe("/docs/roadmap", () => {
 
   it("lists every open issue with its progress, and every open discussion", () => {
     render(<RoadmapDocsPage />);
+    // One query for the page: a query per issue took over 5 s on a busy runner.
+    const linked = new Set(
+      screen.getAllByRole("link", { name: /^#\d+$/ }).map((a) => a.textContent),
+    );
     for (const n of Object.keys(ISSUE_PROGRESS))
-      expect(
-        screen.getAllByRole("link", { name: `#${n}` }).length,
-        `#${n}`,
-      ).toBeGreaterThan(0);
+      expect(linked, `#${n}`).toContain(`#${n}`);
     const chapter = screen.getByRole("heading", {
       level: 2,
       name: "Discussions",
