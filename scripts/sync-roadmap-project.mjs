@@ -115,14 +115,20 @@ function deadlines(createMissing) {
 
 /** Issues whose GitHub milestone is not their priority's deadline. */
 function milestoneDrift() {
-  return ITEMS.map((i) => {
-    const issue = rest("GET", `repos/${OWNER}/${REPO_NAME}/issues/${i.issue}`);
-    return {
-      issue: i.issue,
-      want: DEADLINES[i.priority].title,
-      have: issue.milestone?.title ?? null,
-    };
-  }).filter((r) => r.want !== r.have);
+  // P3's milestone is about Simpl-Open; any other P3 issue has no deadline.
+  return ITEMS.filter((i) => i.priority !== "P3" || i.lane === "simpl")
+    .map((i) => {
+      const issue = rest(
+        "GET",
+        `repos/${OWNER}/${REPO_NAME}/issues/${i.issue}`,
+      );
+      return {
+        issue: i.issue,
+        want: DEADLINES[i.priority].title,
+        have: issue.milestone?.title ?? null,
+      };
+    })
+    .filter((r) => r.want !== r.have);
 }
 
 /** Each epic's sub-issues as GitHub and the Project hold them: the open ones

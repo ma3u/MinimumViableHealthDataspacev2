@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Roadmap and issue table](../planning-health-dataspace-v2.md) · Next: [Issue triage](current/issue-triage-2026-11-24.md)
+**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [Roadmap and issue table](../planning-health-dataspace-v2.md) · Next: [Issue triage](current/issue-triage-2026-11-24.md)
 
 <details open>
 <summary>Contents</summary>
@@ -22,6 +22,7 @@ Groom with `/plan`. Token budget per ADR-026: keep this index small.
 
 ## current/
 
+- [Next, in this order](../planning-health-dataspace-v2.md#next-in-this-order): the ten issues to work on next, and what each waits for (2026-12-30)
 - [issue-triage-2026-11-24](current/issue-triage-2026-11-24.md): all open issues by priority (P1 in work order) and epic; the taxonomy (epic, lane, priority, type); 7 closed
 - [issue-973-cfm-0-0-7-spike](current/issue-973-cfm-0-0-7-spike.md): ADR-085 step 1: a participant registered at `/onboarding` is provisioned through CFM 0.0.7 end to end (token proxy, two activities of our own) and fetches a catalogue over DSP; dispose works since our fork; **closed 2026-12-26**
 - [Roadmap to 2035: EHDS, wallets and Simpl](../planning-health-dataspace-v2.md#roadmap-to-2035-ehds-wallets-and-simpl): the dates, P1 to P3, plan #725 over issues #708 to #724, from the [gap analysis](../simpl-ehds-gap-analysis.md)
