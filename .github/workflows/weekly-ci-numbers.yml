@@ -1,0 +1,55 @@
+# ---------------------------------------------------------------------------
+# Weekly CI numbers: does a pull request wait longer, does CI cost more? (#1578)
+# ---------------------------------------------------------------------------
+# #847 planned to measure again after a week and nobody did. Every Monday this
+# measures the seven days before and posts time to green and job-minutes, beside
+# the week before, on the issue "CI numbers, week by week"
+# (scripts/measure-ci.py --post).
+#
+# The script needs one API call per run, about 1,300 a week. This workflow's
+# token has 1,000 an hour, shared with every other workflow here, so the script
+# waits for the next hour before the last 200 are used. That is why the job may
+# take over an hour, and why it starts after the other Monday jobs.
+#
+# By hand it only reports, unless `post` is on. The script's tests run in the
+# PR Gate (scripts/test_measure_ci.py).
+# ---------------------------------------------------------------------------
+name: Weekly CI numbers
+
+on:
+  schedule:
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      post:
+        description: "Post the numbers on the issue (off: only report)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-ci-numbers
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Measure and post
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Measure the last seven days
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POST: ${{ github.event_name == 'schedule' || inputs.post }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$POST" = "true" ]; then flags+=(--post); fi
+          python3 scripts/measure-ci.py "${flags[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

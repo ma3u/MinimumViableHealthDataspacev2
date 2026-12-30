@@ -10,6 +10,7 @@
 
 import { createHash, randomUUID } from "crypto";
 import { runQuery } from "@/lib/neo4j";
+import { markNotRealised } from "@/lib/record-status";
 import {
   LOINC,
   RXNORM,
@@ -313,6 +314,7 @@ CALL (p, prov, d) {
   MERGE (prov)-[:TARGET]->(n)
   FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
   FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly)
+  ${markNotRealised(b.label, "n")}
   WITH p, prov, d, r, n
   ${b.after ?? ""}
   RETURN count(DISTINCT n) AS ${b.param},

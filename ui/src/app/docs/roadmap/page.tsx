@@ -19,11 +19,13 @@ import {
   ISSUE_PROGRESS,
   ITEMS,
   LANES,
+  NEXT,
   REPO,
   ROADMAP_PLANNED_ON,
   ROADMAP_PROJECT,
   SRC,
   STATUS_LABEL,
+  WAITING,
   ehdsArt,
   epicPercent,
   epicStatus,
@@ -218,6 +220,30 @@ function Progress({ value }: { value: number }) {
       </span>
       {value}%
     </span>
+  );
+}
+
+/** One line of the "What comes next" lists: the issue, what it is and why now. */
+function NextIssue({ issue, why }: { issue: number; why: string }) {
+  const item = ITEMS.find((i) => i.issue === issue)!;
+  return (
+    <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
+      <div className="min-w-0 flex-1 basis-72">
+        <a
+          href={issueUrl(issue)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-(--accent) underline"
+        >
+          #{issue}
+        </a>{" "}
+        <LinkedText area="docsCommon" text={item.title} links={item.links} />
+        <span className="block text-(--text-secondary)">
+          <T area="docsCommon">{why}</T>
+        </span>
+      </div>
+      <Progress value={issuePercent(issue)} />
+    </div>
   );
 }
 
@@ -512,6 +538,45 @@ export default function RoadmapDocsPage() {
           </li>
         </ul>
         <RoadmapTimeline />
+      </section>
+
+      <section aria-labelledby="next" className="mt-10">
+        <h2 id="next" className="text-xl font-semibold mb-2">
+          <T area="docsCommon">{"What comes next"}</T>
+        </h2>
+        <p className="text-(--text-secondary) mb-3">
+          <T area="docsCommon">
+            {
+              "The next issues, in the order to work on them. First what has a date, then what the later ones build on."
+            }
+          </T>
+        </p>
+        <ol className="text-sm">
+          {NEXT.map((n, k) => (
+            <li
+              key={n.issue}
+              className="flex gap-3 border-b border-(--border) py-2"
+            >
+              <span aria-hidden="true" className="w-5 shrink-0 font-semibold">
+                {k + 1}
+              </span>
+              <NextIssue {...n} />
+            </li>
+          ))}
+        </ol>
+        <h3 className="font-semibold mt-5 mb-1">
+          <T area="docsCommon">{"Waiting for others"}</T>
+        </h3>
+        <ul className="text-sm">
+          {WAITING.map((n) => (
+            <li
+              key={n.issue}
+              className="flex border-b border-(--border) py-2 pl-8"
+            >
+              <NextIssue {...n} />
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="drivers" className="mt-10">
