@@ -2,13 +2,14 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Deutsche Leitlinien](klarbefund/leitlinien-zusammenfassung.md) · Next: [Planning index](planning/index.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Deutsche Leitlinien](klarbefund/leitlinien-zusammenfassung.md) · Next: [Planning index](planning/index.md)
 
 <details>
 <summary>Contents</summary>
 
 - [Roadmap to 2035: EHDS, wallets and Simpl](#roadmap-to-2035-ehds-wallets-and-simpl)
   - [Dates that set the work](#dates-that-set-the-work)
+  - [Next, in this order](#next-in-this-order)
   - [P1: now to 26 March 2027](#p1-now-to-26-march-2027)
   - [Simpl interoperability, in order (#934)](#simpl-interoperability-in-order-934)
   - [P2: by 26 March 2029](#p2-by-26-march-2029)
@@ -82,11 +83,36 @@ build.
 | 26 March 2031 | Further Art. 51(1) categories; Chapter III for EHR systems in service                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Out of scope until then                                                                                                                                                                                                   |
 | 26 March 2035 | Third countries in HealthData@EU                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Out of scope                                                                                                                                                                                                              |
 
+### Next, in this order
+
+State of 2026-12-30. First what has a date, then what later work builds on. The
+same list is on the [roadmap page](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/roadmap#next), drawn from `NEXT` in
+`ui/src/lib/docs/roadmap.ts`.
+
+|     | Issue                                                                       | What                                        | Why now                                                                                                                      | Waits for                                                                                                                                                |
+| --- | --------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | [#1451](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1451) | Load test of EDC 1.0.0                      | The two-hour soak test completes the measurements; other Azure changes wait for it                                           | Its slot on Azure                                                                                                                                        |
+| 2   | [#708](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/708)   | EUDI Wallet sign-in                         | The German wallet starts on 2 January 2027, the live environment of the EUDI Hub opens on 4 January                          | The maintainer: a registration certificate that names the place of birth, then [#1575](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1575) |
+| 3   | [#1581](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1581) | Data fit for the AI assistant               | Each answer says how recent its data is and what was left out                                                                | Nothing; a short ADR on provenance first                                                                                                                 |
+| 4   | [#1167](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1167) | NeDRex call                                 | The call is on 19 January 2027, agenda and questions go out by 12 January                                                    | The maintainer sends the agenda                                                                                                                          |
+| 5   | [#442](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/442)   | Database certificates                       | Prepared in [#1569](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1569); service by service, Keycloak last     | The end of the soak test                                                                                                                                 |
+| 6   | [#928](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/928)   | Purpose and permit checked by the connector | A permit counts in the connector too; [#720](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/720) builds on it | Nothing                                                                                                                                                  |
+| 7   | [#1386](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1386) | openEHR offer on Azure                      | The last open part of the DSP offer; new control plane and data plane images                                                 | The maintainer's go for the Azure rollout                                                                                                                |
+| 8   | [#709](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/709)   | Business Wallet mandate                     | A person applies for an organisation; the ADR and a test mandate first                                                       | [#708](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/708)                                                                                |
+| 9   | [#995](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/995)   | Information page without sign-in            | People can read what happens with health data (EHDS Art. 58)                                                                 | An ADR that supersedes [ADR-044](ADRs/ADR-044-every-api-route-needs-a-session.md) for this page                                                          |
+| 10  | [#1465](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465) | Longer keys for signing                     | Service by service, by 26 March 2027                                                                                         | Nothing                                                                                                                                                  |
+
+Waiting for others: [#1285](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1285) (our CFM fixes, to be offered upstream on the maintainer's go), [#711](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/711) and
+[#934](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/934) (a Simpl connector that passes the compatibility kit), [#713](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/713) (access to the
+Commission's acceptance environment).
+
+To close or confirm: [#888](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/888) (its tasks are done in the code) and [#891](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/891) (the participant
+contexts on Azure are all active since 2026-12-30).
+
 ### P1: now to 26 March 2027
 
-The table holds the roadmap's P1 items. Every P1 issue, bugs and security gaps
-included, in the order to work on them, is in the
-[triage of 2026-11-24](planning/current/issue-triage-2026-11-24.md#open-issues-by-priority).
+The table holds the roadmap's P1 items; the order to work on them is above. The [triage of
+2026-11-24](planning/current/issue-triage-2026-11-24.md) keeps the state of that day.
 
 | Issue                                                                       | What                                                                                                                               | Where it stands (2026-12-29)                                                                                                                                                                                                                                                |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
