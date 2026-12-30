@@ -1,10 +1,10 @@
 {
   "manifest": {
-    "ids": 9,
-    "codes": 33
+    "ids": 10,
+    "codes": 35
   },
   "subset": {
-    "concepts": 39,
+    "concepts": 42,
     "relationships": 6,
     "unknown": [
       [
@@ -34,14 +34,14 @@
   "eos": {
     "person": {
       "status": 200,
-      "count": 6
+      "count": 7
     },
     "ehr": {
       "status": 200,
       "body": {
-        "amount of ehrs mapped": 6,
-        "amount of clinical data table rows added": 9,
-        "amount of compositions mapped": 9
+        "amount of ehrs mapped": 7,
+        "amount of clinical data table rows added": 10,
+        "amount of compositions mapped": 10
       }
     },
     "errors": []
@@ -52,71 +52,71 @@
   },
   "counts": {
     "person": {
-      "_rows": 6,
+      "_rows": 7,
       "gender_concept_id": {
-        "rows": 6,
-        "zero": 6
+        "rows": 7,
+        "zero": 7
       },
       "race_concept_id": {
-        "rows": 6,
-        "zero": 6
+        "rows": 7,
+        "zero": 7
       },
       "ethnicity_concept_id": {
-        "rows": 6,
-        "zero": 6
+        "rows": 7,
+        "zero": 7
       },
       "gender_source_concept_id": {
-        "rows": 6,
-        "zero": 6
+        "rows": 7,
+        "zero": 7
       },
       "race_source_concept_id": {
-        "rows": 6,
-        "zero": 6
+        "rows": 7,
+        "zero": 7
       },
       "ethnicity_source_concept_id": {
-        "rows": 6,
+        "rows": 7,
         "zero": 0
       }
     },
     "visit_occurrence": {
-      "_rows": 9,
+      "_rows": 11,
       "visit_concept_id": {
-        "rows": 9,
+        "rows": 11,
         "zero": 0
       },
       "visit_type_concept_id": {
-        "rows": 9,
+        "rows": 11,
         "zero": 0
       },
       "visit_source_concept_id": {
-        "rows": 9,
+        "rows": 11,
         "zero": 0
       },
       "admitted_from_concept_id": {
-        "rows": 9,
-        "zero": 9
+        "rows": 11,
+        "zero": 10
       },
       "discharged_to_concept_id": {
-        "rows": 9,
-        "zero": 9
+        "rows": 11,
+        "zero": 10
       }
     },
     "condition_occurrence": {
-      "_rows": 33,
+      "_rows": 35,
       "condition_concept_id": {
-        "rows": 33,
+        "rows": 35,
         "zero": 0
       },
       "condition_type_concept_id": {
-        "rows": 33,
+        "rows": 35,
         "zero": 0
       },
       "condition_status_concept_id": {
-        "rows": 33,
+        "rows": 35,
         "zero": 0
       },
       "condition_source_concept_id": {
-        "rows": 33,
+        "rows": 35,
         "zero": 0
       }
     },
@@ -187,21 +187,21 @@
       }
     },
     "procedure_occurrence": {
-      "_rows": 2,
+      "_rows": 8,
       "procedure_concept_id": {
-        "rows": 2,
+        "rows": 8,
         "zero": 0
       },
       "procedure_type_concept_id": {
-        "rows": 2,
+        "rows": 8,
         "zero": 0
       },
       "modifier_concept_id": {
-        "rows": 2,
+        "rows": 8,
         "zero": 0
       },
       "procedure_source_concept_id": {
-        "rows": 2,
+        "rows": 8,
         "zero": 0
       }
     },
@@ -290,7 +290,7 @@
     {
       "check": "Eos converts the compositions (POST /ehr answers 200)",
       "passed": true,
-      "observed": "{'amount of ehrs mapped': 6, 'amount of clinical data table rows added': 9, 'amount of compositions mapped': 9}"
+      "observed": "{'amount of ehrs mapped': 7, 'amount of clinical data table rows added': 10, 'amount of compositions mapped': 10}"
     },
     {
       "check": "Every concept Eos asked for is in the manifest",
@@ -300,12 +300,12 @@
     {
       "check": "Clinical rows reach the OMOP tables",
       "passed": true,
-      "observed": "person 6, visit_occurrence 9, condition_occurrence 33, measurement 12, observation 2, procedure_occurrence 2"
+      "observed": "person 7, visit_occurrence 11, condition_occurrence 35, measurement 12, observation 2, procedure_occurrence 8"
     },
     {
       "check": "Every condition, measurement, observation and procedure gets a standard concept",
       "passed": true,
-      "observed": "condition_occurrence 0 of 33 at 0, measurement 0 of 12 at 0, observation 0 of 2 at 0, procedure_occurrence 0 of 2 at 0"
+      "observed": "condition_occurrence 0 of 35 at 0, measurement 0 of 12 at 0, observation 0 of 2 at 0, procedure_occurrence 0 of 8 at 0"
     }
   ]
 }

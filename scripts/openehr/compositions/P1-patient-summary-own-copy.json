@@ -1292,73 +1292,6 @@
           "_type": "EVALUATION",
           "name": {
             "_type": "DV_TEXT",
-            "value": "Absence of information"
-          },
-          "archetype_details": {
-            "archetype_id": {
-              "value": "openEHR-EHR-EVALUATION.absence.v2"
-            },
-            "rm_version": "1.0.4"
-          },
-          "language": {
-            "_type": "CODE_PHRASE",
-            "terminology_id": {
-              "_type": "TERMINOLOGY_ID",
-              "value": "ISO_639-1"
-            },
-            "code_string": "en"
-          },
-          "encoding": {
-            "_type": "CODE_PHRASE",
-            "terminology_id": {
-              "_type": "TERMINOLOGY_ID",
-              "value": "IANA_character-sets"
-            },
-            "code_string": "UTF-8"
-          },
-          "subject": {
-            "_type": "PARTY_SELF"
-          },
-          "data": {
-            "_type": "ITEM_TREE",
-            "name": {
-              "_type": "DV_TEXT",
-              "value": "Tree"
-            },
-            "items": [
-              {
-                "_type": "ELEMENT",
-                "name": {
-                  "_type": "DV_TEXT",
-                  "value": "Absence statement"
-                },
-                "value": {
-                  "_type": "DV_TEXT",
-                  "value": "No information about past history of procedures"
-                },
-                "archetype_node_id": "at0002"
-              },
-              {
-                "_type": "ELEMENT",
-                "name": {
-                  "_type": "DV_TEXT",
-                  "value": "Reason for absence"
-                },
-                "value": {
-                  "_type": "DV_TEXT",
-                  "value": "Unavailable"
-                },
-                "archetype_node_id": "at0005"
-              }
-            ],
-            "archetype_node_id": "at0001"
-          },
-          "archetype_node_id": "openEHR-EHR-EVALUATION.absence.v2"
-        },
-        {
-          "_type": "EVALUATION",
-          "name": {
-            "_type": "DV_TEXT",
             "value": "Container"
           },
           "archetype_details": {
@@ -1414,7 +1347,7 @@
                     },
                     "value": {
                       "_type": "DV_PARSABLE",
-                      "value": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>No procedure is recorded in this record.</p></div>",
+                      "value": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>",
                       "formalism": "text/html"
                     },
                     "archetype_node_id": "at0002"
@@ -1438,6 +1371,112 @@
             "archetype_node_id": "at0001"
           },
           "archetype_node_id": "openEHR-EHR-EVALUATION.container.v0"
+        },
+        {
+          "_type": "ACTION",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "Procedure"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-ACTION.procedure.v1"
+            },
+            "rm_version": "1.0.4"
+          },
+          "language": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "ISO_639-1"
+            },
+            "code_string": "en"
+          },
+          "encoding": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "IANA_character-sets"
+            },
+            "code_string": "UTF-8"
+          },
+          "subject": {
+            "_type": "PARTY_SELF"
+          },
+          "time": {
+            "_type": "DV_DATE_TIME",
+            "value": "<time of the run>"
+          },
+          "description": {
+            "_type": "ITEM_TREE",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "Tree"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Procedure name"
+                },
+                "value": {
+                  "_type": "DV_CODED_TEXT",
+                  "value": "Plain chest X-ray",
+                  "defining_code": {
+                    "_type": "CODE_PHRASE",
+                    "terminology_id": {
+                      "_type": "TERMINOLOGY_ID",
+                      "value": "http://snomed.info/sct"
+                    },
+                    "code_string": "399208008"
+                  }
+                },
+                "archetype_node_id": "at0002"
+              },
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "End datetime"
+                },
+                "value": {
+                  "_type": "DV_DATE_TIME",
+                  "value": "2021-03-08T10:30:00+01:00"
+                },
+                "archetype_node_id": "at0060"
+              }
+            ],
+            "archetype_node_id": "at0001"
+          },
+          "ism_transition": {
+            "_type": "ISM_TRANSITION",
+            "current_state": {
+              "_type": "DV_CODED_TEXT",
+              "value": "completed",
+              "defining_code": {
+                "_type": "CODE_PHRASE",
+                "terminology_id": {
+                  "_type": "TERMINOLOGY_ID",
+                  "value": "openehr"
+                },
+                "code_string": "532"
+              }
+            },
+            "careflow_step": {
+              "_type": "DV_CODED_TEXT",
+              "value": "Procedure completed",
+              "defining_code": {
+                "_type": "CODE_PHRASE",
+                "terminology_id": {
+                  "_type": "TERMINOLOGY_ID",
+                  "value": "local"
+                },
+                "code_string": "at0043"
+              }
+            }
+          },
+          "archetype_node_id": "openEHR-EHR-ACTION.procedure.v1"
         }
       ],
       "archetype_node_id": "openEHR-EHR-SECTION.adhoc.v1"

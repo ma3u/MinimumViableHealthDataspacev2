@@ -28,7 +28,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Composition",
-        "id": "e0fa164d-dd4b-8bf9-a7df-04233ad55b56",
+        "id": "bfbfd177-6c77-86e6-a898-debbc1bc3995",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
@@ -37,7 +37,7 @@
         "language": "en",
         "identifier": {
           "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
-          "value": "enc-p1-stay-2026-03-02"
+          "value": "enc-p1-stay-2021-03-08"
         },
         "status": "final",
         "type": {
@@ -50,21 +50,21 @@
           ]
         },
         "subject": {
-          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
         },
         "encounter": {
-          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+          "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
         },
         "date": "2026-11-20T09:00:00Z",
         "author": [
           {
-            "reference": "urn:uuid:f9da19a4-e71a-8e7c-9e20-6b111549b706",
+            "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
             "display": "EHDS Integration Hub (demo)"
           }
         ],
         "title": "Hospital discharge report",
         "custodian": {
-          "reference": "urn:uuid:f9da19a4-e71a-8e7c-9e20-6b111549b706",
+          "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
           "display": "EHDS Integration Hub (demo)"
         },
         "section": [
@@ -81,11 +81,11 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Pneumonia, 2026-03-01</li></ul></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Respiratory distress, 2021-03-08</li></ul></div>"
             },
             "entry": [
               {
-                "reference": "urn:uuid:df5216cd-760e-8d4e-a3e7-0485b1f2a688"
+                "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
               }
             ]
           },
@@ -102,11 +102,11 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2026-03-02</li></ul></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>"
             },
             "entry": [
               {
-                "reference": "urn:uuid:35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8"
+                "reference": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897"
               }
             ]
           },
@@ -157,7 +157,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Composition",
-        "id": "e0fa164d-dd4b-8bf9-a7df-04233ad55b56",
+        "id": "bfbfd177-6c77-86e6-a898-debbc1bc3995",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
@@ -166,7 +166,7 @@
         "language": "en",
         "identifier": {
           "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
-          "value": "enc-p1-stay-2026-03-02"
+          "value": "enc-p1-stay-2021-03-08"
         },
         "status": "final",
         "type": {
@@ -179,21 +179,21 @@
           ]
         },
         "subject": {
-          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
         },
         "encounter": {
-          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+          "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
         },
         "date": "2026-11-20T09:00:00Z",
         "author": [
           {
-            "reference": "urn:uuid:f9da19a4-e71a-8e7c-9e20-6b111549b706",
+            "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
             "display": "EHDS Integration Hub (demo)"
           }
         ],
         "title": "Hospital discharge report",
         "custodian": {
-          "reference": "urn:uuid:f9da19a4-e71a-8e7c-9e20-6b111549b706",
+          "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
           "display": "EHDS Integration Hub (demo)"
         },
         "section": [
@@ -210,11 +210,11 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Pneumonia, 2026-03-01</li></ul></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Respiratory distress, 2021-03-08</li></ul></div>"
             },
             "entry": [
               {
-                "reference": "urn:uuid:df5216cd-760e-8d4e-a3e7-0485b1f2a688"
+                "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
               }
             ]
           },
@@ -231,11 +231,11 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2026-03-02</li></ul></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>"
             },
             "entry": [
               {
-                "reference": "urn:uuid:35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8"
+                "reference": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897"
               }
             ]
           },

@@ -25,10 +25,10 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   loadDocumentPatient,
+  loadHospitalStays,
   loadLabReports,
   loadPatientSummaryInput,
 } from "../src/lib/fhir-documents/load";
-import type { HospitalStay } from "../src/lib/fhir-documents/discharge-report";
 import type { LabReportInput } from "../src/lib/fhir-documents/lab-report";
 import {
   SAMPLE_TIMESTAMP,
@@ -101,50 +101,6 @@ const KLARBEFUND_REPORT: LabReportInput = {
       sourceKind: "ocr-transcribed",
       sourceLine: "Cholesterin gesamt 212 mg/dl < 200",
       sourceRegion: "1@0.08,0.44,0.84,0.02",
-    },
-  ],
-};
-
-/**
- * A hospital stay as the FHIR loader and the openEHR path keep one (#1386).
- * No seeded persona has been in hospital, so its rows are written here,
- * fictional, in the shape loadHospitalStays reads.
- */
-const HOSPITAL_STAY: HospitalStay = {
-  id: "enc-p1-stay-2026-03-02",
-  class: "IMP",
-  type: "Hospital admission",
-  start: "2026-03-02T08:00:00+01:00",
-  end: "2026-03-09T11:00:00+01:00",
-  reasonCode: "386661006",
-  reasonSystem: "http://snomed.info/sct",
-  reason: "Fever",
-  admitSource: "emd",
-  admitSourceSystem: "http://terminology.hl7.org/CodeSystem/admit-source",
-  admitSourceDisplay: "From accident/emergency department",
-  dischargeDisposition: "home",
-  dischargeDispositionSystem:
-    "http://terminology.hl7.org/CodeSystem/discharge-disposition",
-  dischargeDispositionDisplay: "Home",
-  hospital: "AlphaKlinik Berlin (fictional)",
-  conditions: [
-    {
-      id: "cond-p1-233604007",
-      code: "233604007",
-      system: "http://snomed.info/sct",
-      display: "Pneumonia",
-      clinicalStatus: "active",
-      onset: "2026-03-01",
-    },
-  ],
-  procedures: [
-    {
-      id: "proc-p1-399208008",
-      code: "399208008",
-      system: "http://snomed.info/sct",
-      display: "Plain chest X-ray",
-      status: "completed",
-      performed: "2026-03-02T10:30:00+01:00",
     },
   ],
 };
@@ -233,6 +189,9 @@ async function main() {
     },
   });
 
+  // Her stay comes from neo4j/seed-study-results.cypher (ADR-138).
+  const stays = await loadHospitalStays("P1");
+  if (!stays[0]) throw new Error("P1 has no finished hospital stay");
   for (const [file, identity] of [
     ["P1-discharge-report.json", { kind: "identified" }],
     ["P1-discharge-report-own-copy.json", p1OwnCopy],
@@ -242,7 +201,7 @@ async function main() {
       kind: "discharge-report",
       identity,
       patient: p1.patient,
-      stay: HOSPITAL_STAY,
+      stay: stays[0],
     });
   }
 
@@ -273,7 +232,7 @@ async function main() {
   };
   mock(
     "patient_documents.json",
-    documentIndex("P1", await loadLabReports("P1"), [HOSPITAL_STAY]),
+    documentIndex("P1", await loadLabReports("P1"), stays),
   );
   mock(
     "patient_document_patient_summary.json",
