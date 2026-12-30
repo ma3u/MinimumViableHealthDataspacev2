@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [EDC 1.0 under load](../developer/edc-1-0-under-load.md) · Next: [EDC sizing](../developer/edc-sizing-under-load.md)
+**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [EDC 1.0 under load](../developer/edc-1-0-under-load.md) · Next: [EDC sizing](../developer/edc-sizing-under-load.md)
 
 <details>
 <summary>Contents</summary>
@@ -24,6 +24,7 @@
   - [The spike, again](#the-spike-again)
   - [The spike with sticky sessions off](#the-spike-with-sticky-sessions-off)
   - [The stress run, again](#the-stress-run-again)
+  - [The soak run](#the-soak-run)
 - [What follows](#what-follows)
 - [Grafana](#grafana)
 - [Reproduce](#reproduce)
@@ -108,6 +109,11 @@ failed, and its throughput rose with every step to 167 requests a second. It
 stays inside the API, page and NLQ targets over the run. The first limit is
 contract negotiation, from 200 users on; at 400 Neo4j and the control plane
 reach their CPU limits ([the stress run, again](#the-stress-run-again)).
+
+**On 2026-12-30** `soak` held 50 users for two hours and met every target,
+with no slowdown from start to end. 0.21 % of its 177,815 requests failed, in
+two bursts of reset connections whose cause is not known
+([the soak run](#the-soak-run)).
 
 ## What ran
 
@@ -830,6 +836,50 @@ took 22 % of the requests. Neither the UI nor the control plane restarted.
 
 **The audit receiver kept up.** All 7,687 callbacks to `/audit/dsp` were
 accepted, at a median of 44 ms and a p95 of 0.2 s.
+
+### The soak run
+
+`soak` holds 50 users for two hours. [`20261230-0922-soak-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261230-0922-soak-aca&from=1798622580000&to=1798629900000)
+ran from 09:23 to 11:23 UTC on 2026-12-30 with the live code at 501e854f and
+sticky sessions off, while deploys waited:
+
+|                              |                               Result |    Target |
+| ---------------------------- | -----------------------------------: | --------: |
+| Requests                     |          177,815 (about 25 a second) |           |
+| Failed                       |                               0.21 % | under 1 % |
+| API p95                      |                               234 ms |       1 s |
+| Page p95                     |                                43 ms |       2 s |
+| NLQ p95                      |                               166 ms |       3 s |
+| Checks passed                |                              99.83 % |      99 % |
+| Contracts agreed within 60 s | 1,981 of 1,981, at a median of 3.0 s |           |
+
+**Nothing slows down.** The p95 of each quarter of an hour:
+
+| Minutes    | Requests/s | Failed |  Page |    API |    NLQ |
+| ---------- | ---------: | -----: | ----: | -----: | -----: |
+| 0 to 15    |       23.6 |      0 | 49 ms | 265 ms | 245 ms |
+| 15 to 30   |       24.8 |      0 | 38 ms | 230 ms | 163 ms |
+| 30 to 45   |       24.8 |      0 | 46 ms | 253 ms | 158 ms |
+| 45 to 60   |       24.8 |      0 | 42 ms | 227 ms | 146 ms |
+| 60 to 75   |       24.8 |      0 | 39 ms | 219 ms | 150 ms |
+| 75 to 90   |       24.5 |    192 | 42 ms | 220 ms | 163 ms |
+| 90 to 105  |       24.7 |      0 | 52 ms | 234 ms | 205 ms |
+| 105 to 120 |       24.6 |    172 | 44 ms | 225 ms | 156 ms |
+
+This table comes from Prometheus, which counts 11 failures fewer than the k6
+summary. The UI, the proxy, Neo4j and the control plane did not restart. Neo4j's
+memory grew by about 95 MB to 2.8 of 4 GiB, more slowly towards the end.
+
+**Postgres keeps its burst credits at 50 users.** It started with 45 and ended
+with 46, at 20 to 24 % CPU. In the hour before the run, at about 9 % CPU, the
+credits rose by 5. So 50 users are about the load at which a B1ms breaks even;
+a longer load above that would use its credits up.
+
+**The failed requests** came in two bursts, at 10:42:46 UTC for 15 seconds and
+at 11:17:32 for 10. All of them are `connection reset by peer` at the hub's
+public address. The UI returned no 5xx in either burst, no app restarted, and no
+UI replica was started or stopped in those seconds. The cause is not known; this
+points to the network in front of the app rather than to the app.
 
 ## What follows
 

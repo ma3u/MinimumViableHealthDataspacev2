@@ -82,6 +82,7 @@ baked in.
 | Grafana     | `https://grafana.ehds.mabu.red` once DNS is bound; before that the app's ACA address |
 | Sign-in     | Keycloak only, realm `edcv`, client `mvhd-grafana`                                   |
 | Who gets in | EDC_ADMIN (Admin), HDAB_AUTHORITY and TRUST_CENTER_OPERATOR (Viewer); nobody else    |
+| Change user | Keycloak asks at every sign-in; signing out of Grafana ends its session too          |
 | OTLP in     | `http://mvhd-observability:4318`, inside the environment only                        |
 | Deploy      | `scripts/azure/16-observability-app.sh`, then `--wire-proxy`, then `--bind-domain`   |
 | Off hours   | Stopped and started with the rest (ADR-053, `.github/workflows/aca-schedule.yml`)    |

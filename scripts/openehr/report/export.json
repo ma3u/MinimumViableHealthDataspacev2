@@ -5,7 +5,7 @@
       "MedicationRequest": 0,
       "MedicationStatement": 0,
       "Immunization": 0,
-      "Procedure": 0,
+      "Procedure": 1,
       "AllergyIntolerance": 0
     },
     "P1": {
@@ -13,7 +13,7 @@
       "MedicationRequest": 0,
       "MedicationStatement": 0,
       "Immunization": 0,
-      "Procedure": 0,
+      "Procedure": 1,
       "AllergyIntolerance": 0
     },
     "P2": {
@@ -49,7 +49,7 @@
       "AllergyIntolerance": 0
     }
   },
-  "importedRecords": 17,
+  "importedRecords": 19,
   "missing": {
     "9fcadfa3-8101-830a-b36f-0c0f274143d4": {},
     "P1": {},
@@ -102,10 +102,25 @@
       ]
     }
   },
+  "dischargeReport": {
+    "documents": 1,
+    "facts": 6,
+    "different": [],
+    "lost": [
+      "the author's name",
+      "the hospital course (free text)",
+      "the hospital's name"
+    ]
+  },
   "profiles": {
     "bundle-eps-eu": {
       "tested": 6,
       "passed": 6,
+      "errors": {}
+    },
+    "bundle-hdr-eu": {
+      "tested": 1,
+      "passed": 1,
       "errors": {}
     },
     "bundle-lab-report-eu": {
@@ -118,14 +133,24 @@
       "passed": 6,
       "errors": {}
     },
+    "composition-hdr-eu": {
+      "tested": 1,
+      "passed": 1,
+      "errors": {}
+    },
     "condition-eu-core": {
-      "tested": 16,
-      "passed": 16,
+      "tested": 17,
+      "passed": 17,
       "errors": {}
     },
     "diagnostic-report-lab-eu": {
       "tested": 3,
       "passed": 3,
+      "errors": {}
+    },
+    "encounter-hdr-eu": {
+      "tested": 1,
+      "passed": 1,
       "errors": {}
     },
     "observation-results-lab-eu": {
@@ -134,13 +159,13 @@
       "errors": {}
     },
     "organization-eu-core": {
-      "tested": 12,
-      "passed": 12,
+      "tested": 13,
+      "passed": 13,
       "errors": {}
     },
     "patient-eu-core": {
-      "tested": 9,
-      "passed": 9,
+      "tested": 10,
+      "passed": 10,
       "errors": {}
     }
   },
@@ -148,7 +173,7 @@
     {
       "check": "Every record path 1 imported is in the person's Patient Summary",
       "passed": true,
-      "observed": "17 records, all in a document"
+      "observed": "19 records, all in a document"
     },
     {
       "check": "Each document is tested as an EPS Bundle",
@@ -171,9 +196,19 @@
       "observed": "12 of 12 results"
     },
     {
+      "check": "The stay is one discharge report, tested as an EU HDR Bundle",
+      "passed": true,
+      "observed": "1 tested, 1 from the graph"
+    },
+    {
+      "check": "Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given",
+      "passed": true,
+      "observed": "6 of 6 facts"
+    },
+    {
       "check": "Every document and entry passes its EEHRxF profile",
       "passed": true,
-      "observed": "bundle-eps-eu 6/6, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, condition-eu-core 16/16, diagnostic-report-lab-eu 3/3, observation-results-lab-eu 12/12, organization-eu-core 12/12, patient-eu-core 9/9"
+      "observed": "bundle-eps-eu 6/6, bundle-hdr-eu 1/1, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, composition-hdr-eu 1/1, condition-eu-core 17/17, diagnostic-report-lab-eu 3/3, encounter-hdr-eu 1/1, observation-results-lab-eu 12/12, organization-eu-core 13/13, patient-eu-core 10/10"
     }
   ]
 }

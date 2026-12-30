@@ -591,10 +591,9 @@
     "template": "EPS Patient Summary",
     "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::9fcadfa3-8101-830a-b36f-0c0f274143d4",
-    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1\"}'",
     "adapted": [
       "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
-      "History of procedures: emptyReason.text = 'No information about past history of procedures'",
       "Medical devices: emptyReason.text = 'No information about medical devices'"
     ],
     "per_type": {
@@ -1169,12 +1168,60 @@
             ]
           }
         }
+      },
+      "Procedure": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.text": {
+            "kept": 1,
+            "example": null
+          },
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/graph-node",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "proc-p1-399208008-2021-03-08",
+              null
+            ]
+          },
+          "performedDateTime": {
+            "kept": 1,
+            "example": null
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "status": {
+            "kept": 1,
+            "example": null
+          }
+        }
       }
     },
     "totals": {
-      "kept": 59,
+      "kept": 66,
       "changed": 12,
-      "lost": 223,
+      "lost": 225,
       "added": 8
     }
   },
@@ -1183,10 +1230,9 @@
     "template": "EPS Patient Summary",
     "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::P1",
-    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1\"}'",
     "adapted": [
       "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
-      "History of procedures: emptyReason.text = 'No information about past history of procedures'",
       "Medical devices: emptyReason.text = 'No information about medical devices'"
     ],
     "per_type": {
@@ -1768,12 +1814,60 @@
             ]
           }
         }
+      },
+      "Procedure": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.text": {
+            "kept": 1,
+            "example": null
+          },
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/graph-node",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "proc-p1-399208008-2021-03-08",
+              null
+            ]
+          },
+          "performedDateTime": {
+            "kept": 1,
+            "example": null
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "status": {
+            "kept": 1,
+            "example": null
+          }
+        }
       }
     },
     "totals": {
-      "kept": 59,
+      "kept": 66,
       "changed": 12,
-      "lost": 224,
+      "lost": 226,
       "added": 8
     }
   },
@@ -4797,6 +4891,476 @@
       "changed": 6,
       "lost": 13,
       "added": 3
+    }
+  },
+  {
+    "document": "hospital-discharge-report.json",
+    "template": "Hospital Discharge Report",
+    "template_in_ehrbase": true,
+    "subject": "reference-examples::P1",
+    "as_received": "committed",
+    "per_type": {
+      "Composition": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "author.display": {
+            "lost": 1,
+            "example": [
+              "Dr. Lena Vogt",
+              null
+            ]
+          },
+          "date": {
+            "kept": 1,
+            "example": null
+          },
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/discharge-report",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "HDR-0001",
+              null
+            ]
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "section.code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "section.code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "section.code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "section.title": {
+            "kept": 1,
+            "example": null
+          },
+          "status": {
+            "kept": 1,
+            "example": null
+          },
+          "title": {
+            "changed": 1,
+            "example": [
+              "Hospital discharge report (fictional)",
+              "Hospital discharge report"
+            ]
+          },
+          "type.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "type.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "type.coding.system": {
+            "kept": 1,
+            "example": null
+          }
+        }
+      },
+      "Condition": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "category.coding.code": {
+            "lost": 1,
+            "example": [
+              "encounter-diagnosis",
+              null
+            ]
+          },
+          "category.coding.display": {
+            "lost": 1,
+            "example": [
+              "Encounter Diagnosis",
+              null
+            ]
+          },
+          "category.coding.system": {
+            "lost": 1,
+            "example": [
+              "http://terminology.hl7.org/CodeSystem/condition-category",
+              null
+            ]
+          },
+          "clinicalStatus.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "clinicalStatus.coding.display": {
+            "added": 1,
+            "example": [
+              null,
+              "Active"
+            ]
+          },
+          "clinicalStatus.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.text": {
+            "added": 1,
+            "example": [
+              null,
+              "Pneumonia"
+            ]
+          },
+          "onsetDateTime": {
+            "changed": 1,
+            "example": [
+              "2026-03-01",
+              "2026-03-01T00:00:00"
+            ]
+          },
+          "recordedDate": {
+            "lost": 1,
+            "example": [
+              "2026-03-02",
+              null
+            ]
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "verificationStatus.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "verificationStatus.coding.display": {
+            "added": 1,
+            "example": [
+              null,
+              "Confirmed"
+            ]
+          },
+          "verificationStatus.coding.system": {
+            "kept": 1,
+            "example": null
+          }
+        }
+      },
+      "Encounter": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "class.code": {
+            "kept": 1,
+            "example": null
+          },
+          "class.display": {
+            "kept": 1,
+            "example": null
+          },
+          "class.system": {
+            "kept": 1,
+            "example": null
+          },
+          "hospitalization.admitSource.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "hospitalization.admitSource.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "hospitalization.admitSource.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "hospitalization.admitSource.text": {
+            "added": 1,
+            "example": [
+              null,
+              "From accident/emergency department"
+            ]
+          },
+          "hospitalization.dischargeDisposition.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "hospitalization.dischargeDisposition.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "hospitalization.dischargeDisposition.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "hospitalization.dischargeDisposition.text": {
+            "added": 1,
+            "example": [
+              null,
+              "Home"
+            ]
+          },
+          "identifier.system": {
+            "kept": 1,
+            "example": null
+          },
+          "identifier.value": {
+            "kept": 1,
+            "example": null
+          },
+          "period.end": {
+            "kept": 1,
+            "example": null
+          },
+          "period.start": {
+            "kept": 1,
+            "example": null
+          },
+          "reasonCode.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "reasonCode.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "reasonCode.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "reasonCode.text": {
+            "added": 1,
+            "example": [
+              null,
+              "Fever"
+            ]
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "status": {
+            "kept": 1,
+            "example": null
+          }
+        }
+      },
+      "Organization": {
+        "in": 1,
+        "out": 0,
+        "fields": {
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/organization",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "ALPHA-KLINIK",
+              null
+            ]
+          },
+          "name": {
+            "lost": 1,
+            "example": [
+              "AlphaKlinik Berlin (fictional)",
+              null
+            ]
+          },
+          "resourceType": {
+            "lost": 1,
+            "example": [
+              "Organization",
+              null
+            ]
+          }
+        }
+      },
+      "Patient": {
+        "in": 1,
+        "out": 0,
+        "fields": {
+          "birthDate": {
+            "lost": 1,
+            "example": [
+              "1968-04-02",
+              null
+            ]
+          },
+          "gender": {
+            "lost": 1,
+            "example": [
+              "female",
+              null
+            ]
+          },
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/patient",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "P1",
+              null
+            ]
+          },
+          "name.family": {
+            "lost": 1,
+            "example": [
+              "Schmidt",
+              null
+            ]
+          },
+          "name.given": {
+            "lost": 1,
+            "example": [
+              "Maria",
+              null
+            ]
+          },
+          "resourceType": {
+            "lost": 1,
+            "example": [
+              "Patient",
+              null
+            ]
+          }
+        }
+      },
+      "Practitioner": {
+        "in": 1,
+        "out": 0,
+        "fields": {
+          "active": {
+            "lost": 1,
+            "example": [
+              "true",
+              null
+            ]
+          },
+          "gender": {
+            "lost": 1,
+            "example": [
+              "female",
+              null
+            ]
+          },
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/practitioner",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "PRAC-0001",
+              null
+            ]
+          },
+          "name.family": {
+            "lost": 1,
+            "example": [
+              "Vogt",
+              null
+            ]
+          },
+          "name.given": {
+            "lost": 1,
+            "example": [
+              "Lena",
+              null
+            ]
+          },
+          "name.prefix": {
+            "lost": 1,
+            "example": [
+              "Dr.",
+              null
+            ]
+          },
+          "resourceType": {
+            "lost": 1,
+            "example": [
+              "Practitioner",
+              null
+            ]
+          }
+        }
+      },
+      "Procedure": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.text": {
+            "added": 1,
+            "example": [
+              null,
+              "Plain chest X-ray"
+            ]
+          },
+          "performedDateTime": {
+            "kept": 1,
+            "example": null
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "status": {
+            "kept": 1,
+            "example": null
+          }
+        }
+      }
+    },
+    "totals": {
+      "kept": 42,
+      "changed": 2,
+      "lost": 26,
+      "added": 7
     }
   }
 ]

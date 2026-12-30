@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+grammar: FHIRConnect/v1.0.0
+type: model
+metadata:
+  name: SECTION.adhoc.v1_hospital_course
+  version: 0.0.1-alpha
+spec:
+  system: FHIR
+  version: R4
+  openEhrConfig:
+    archetype: openEHR-EHR-SECTION.adhoc.v1
+  fhirConfig:
+    structureDefinition: http://hl7.org/fhir/StructureDefinition/BackboneElement
+
+mappings:
+  - name: "synopsis"
+    with:
+      fhir: "text"
+      openehr: "$archetype/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]"
+    slotArchetype: "EVALUATION.clinical_synopsis.v1"
+
+  - name: "title"
+    with:
+      fhir: "$fhirRoot"
+      openehr: "$composition"
+    manual:
+      - name: "manualTitle"
+        fhir:
+          - path: "title"
+            value: "Hospital course"
+
+  - name: "code"
+    with:
+      fhir: "code.coding"
+      openehr: "$composition"
+    manual:
+      - name: "loinc"
+        fhir:
+          - path: "system"
+            value: "http://loinc.org"
+          - path: "code"
+            value: "8648-8"
+          - path: "display"
+            value: "Hospital course Narrative"

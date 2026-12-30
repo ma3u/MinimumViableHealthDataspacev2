@@ -18,14 +18,14 @@ results are findings, because they measure openFHIR's mapping as much as the CDR
 | Check | Result | Detail |
 | --- | --- | --- |
 | system: OPTIONS on the REST base | pass | EHRbase v2.40.0, REST 1.0.3 |
-| templates: upload and read back | pass | EPS Patient Summary, KDS_Laborbericht |
+| templates: upload and read back | pass | EPS Patient Summary, Hospital Discharge Report, KDS_Laborbericht |
 | round trip: commit and read back | pass | 9 documents committed and read back |
 | aql: path 1's compositions | pass | 9 compositions of 6 subjects, each with its template |
 | aql: the Eos loader's EHRs | pass | one queryable EHR for each of 6 subjects |
 
 ## Round trip fields
 
-Kept 436, changed 69, lost 1187, added 39 (fields counted once per resource). Totals per document are in the JSON; the field-by-field detail is `roundtrip.py`'s report, with `OPENEHR_REST_URL` set to this CDR.
+Kept 450, changed 69, lost 1191, added 39 (fields counted once per resource). Totals per document are in the JSON; the field-by-field detail is `roundtrip.py`'s report, with `OPENEHR_REST_URL` set to this CDR.
 
 ## EEHRxF profiles (findings)
 

@@ -21,7 +21,9 @@ import {
   ITEMS,
   LANES,
   MILESTONES,
+  NEXT,
   ROADMAP_PLANNED_ON,
+  WAITING,
   ROADMAP_PROJECT,
   epicOf,
   epicPercent,
@@ -59,7 +61,7 @@ describe("the roadmap data", () => {
   it("carries the plan's P1 items and the Iceberg spike under #716", () => {
     const p1 = ITEMS.filter((i) => i.priority === "P1" && i.status !== "done");
     expect(p1.map((i) => i.issue).sort((a, b) => a - b)).toEqual([
-      708, 709, 711, 934, 1285, 1386, 1451, 1465, 1581,
+      442, 708, 709, 711, 928, 934, 1167, 1285, 1386, 1451, 1465, 1581,
     ]);
     const spike = ITEMS.find((i) => i.issue === 649);
     expect(spike?.lane).toBe("processing");
@@ -264,6 +266,20 @@ describe("the roadmap data", () => {
     expect(
       epicPercent({ ...e, open: { P1: [], P2: [], P3: [] }, done: [] }),
     ).toBe(0);
+  });
+
+  it("orders the next issues: open, dated, and each once", () => {
+    const n = [...NEXT, ...WAITING].map((x) => x.issue);
+    expect(new Set(n).size).toBe(n.length);
+    for (const x of n) {
+      const i = ITEMS.find((y) => y.issue === x);
+      expect(i, `#${x} has a bar`).toBeDefined();
+      expect(i!.status, `#${x}`).not.toBe("done");
+    }
+    // Every open P1 item is either next or waiting.
+    for (const i of ITEMS)
+      if (i.priority === "P1" && i.status !== "done")
+        expect(n, `#${i.issue}`).toContain(i.issue);
   });
 
   it("lists each open discussion once", () => {

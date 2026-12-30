@@ -221,7 +221,7 @@ def keyed_bundle(fhir: dict, patient_key: str, uid: str) -> tuple[dict, Counter,
     times = report_times(fhir)
     laboratory = laboratory_results(fhir)
     dated = 0
-    for entry in fhir.get("entry", []):
+    for entry in in_stay(fhir).get("entry", []):
         resource = dict(entry.get("resource") or {})
         rtype = resource.get("resourceType")
         if not rtype or rtype in WRAPPER_TYPES:
@@ -236,8 +236,31 @@ def keyed_bundle(fhir: dict, patient_key: str, uid: str) -> tuple[dict, Counter,
             resource["category"] = [LABORATORY_CATEGORY]
         resource["id"] = record_key(uid, rtype, positions[rtype])
         positions[rtype] += 1
-        entries.append({"resource": resource})
+        # The fullUrl stays, so a record still finds the encounter it names.
+        entries.append({**({"fullUrl": entry["fullUrl"]} if entry.get("fullUrl") else {}), "resource": resource})
     return {"resourceType": "Bundle", "type": "collection", "entry": entries}, skipped, dated
+
+
+def in_stay(fhir: dict) -> dict:
+    """The document with each section's record naming the document's stay.
+
+    A discharge report says which stay it is about once, on the Composition,
+    and openFHIR leaves `encounter` off the Condition and the Procedure. Both
+    are entries of a document about one stay, so the graph can link them to it
+    as the loader links any record that names its encounter."""
+    entries = fhir.get("entry", [])
+    composition = next((e["resource"] for e in entries if (e.get("resource") or {}).get("resourceType") == "Composition"), {})
+    stay = (composition.get("encounter") or {}).get("reference")
+    if not stay or stay not in {e.get("fullUrl") for e in entries}:
+        return fhir
+    listed = {ref.get("reference") for s in composition.get("section") or [] for ref in s.get("entry") or []}
+    out = []
+    for entry in entries:
+        resource = entry.get("resource") or {}
+        if entry.get("fullUrl") in listed and resource.get("resourceType") in ("Condition", "Procedure"):
+            resource = {**resource, "encounter": resource.get("encounter") or {"reference": stay}}
+        out.append({**entry, "resource": resource})
+    return {**fhir, "entry": out}
 
 
 def composition_codes(composition: dict) -> Counter:
@@ -323,7 +346,7 @@ def only(rows: list[dict], ids: set[str]) -> list[dict]:
 # ── the CDR ───────────────────────────────────────────────────────────────
 
 
-def compositions() -> list[dict]:
+def compositions(of: str = SUBJECT_NAMESPACE) -> list[dict]:
     """Every composition in an EHR the hub's holder keeps, through AQL."""
     aql = (
         "SELECT e/ehr_id/value, e/ehr_status/subject/external_ref/id/value,"
@@ -335,7 +358,7 @@ def compositions() -> list[dict]:
         raise StepError(f"AQL: HTTP {status} {raw[:300]!r}")
     found = []
     for ehr_id, subject, namespace, uid, template_id in json.loads(raw).get("rows", []):
-        if namespace == SUBJECT_NAMESPACE:
+        if namespace == of:
             found.append({"ehrId": ehr_id, "subject": subject, "uid": uid, "templateId": template_id})
     return sorted(found, key=lambda c: (c["subject"], c["templateId"], c["uid"]))
 
@@ -386,6 +409,16 @@ FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly)
 RETURN collect(elementId(n)) AS elements"""
 
 
+def stay_link_cypher(label: str, rel: str) -> str:
+    """A record to its stay; the record may be another node that confirmed it."""
+    return f"""
+UNWIND $rows AS row
+MATCH (:Patient {{id: $patientId}})-[:HAS_ENCOUNTER]->(e:Encounter {{resourceId: row.encounter}})
+MATCH (:Patient {{id: $patientId}})--(n:{label})
+  WHERE elementId(n) = row.element OR (row.element IS NULL AND n.resourceId = row.id)
+MERGE (n)-[:{rel}]->(e)"""
+
+
 PROVENANCE_CYPHER = """
 MATCH (p:Patient {id: $patientId})
 MERGE (prov:Provenance {provenanceId: $provenanceId})
@@ -423,6 +456,7 @@ def import_composition(session, loader, composition: dict) -> dict:
         return result
     data = loader.parse_bundle_data(bundle, "")
     targets: list[str] = []
+    elements: dict[str, str] = {}
     params = {
         "patientId": composition["subject"],
         "uid": composition["uid"],
@@ -448,8 +482,13 @@ def import_composition(session, loader, composition: dict) -> dict:
                         tx.run(getattr(loader, statement), rows=linked)
                 targets += tx.run(tag_cypher(kind["label"]), ids=sorted(ids), **params).single()["elements"]
             targets += list(confirmed.values())
+            elements.update(confirmed)
             result["written"][kind["label"]] += len(write)
             result["confirmed"][kind["label"]] += len(confirmed)
+        for label, rows in data["stay_rows"].items():
+            if rows:
+                rows = [{**r, "element": elements.get(r["id"])} for r in rows]
+                tx.run(stay_link_cypher(label, loader.STAY_LINKS[label]), rows=rows, **params).consume()
         tx.run(
             PROVENANCE_CYPHER,
             provenanceId=provenance_id(composition["uid"]),

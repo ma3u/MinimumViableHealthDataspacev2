@@ -67,3 +67,27 @@
   text-transform: uppercase;
   opacity: 0.75;
 }
+
+/* The parent theme's button beside the user name is an icon only; show its
+   label, so that somebody signed in as the wrong user finds the way out. */
+#reset-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+#reset-login .kc-tooltip-text {
+  position: static;
+  visibility: visible;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  opacity: 1;
+}
+
+#reset-login .kc-tooltip-text::after {
+  content: none;
+}

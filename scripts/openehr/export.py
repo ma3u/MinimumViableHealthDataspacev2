@@ -25,6 +25,10 @@ answer end to end, for records that came only from the CDR:
 5. Each laboratory report is compared with the hub's document the CDR's
    composition was made from: the values must be the same, and what the way
    through openEHR and back lost is listed.
+6. The reference discharge report (ADR-136) is imported for a person of its
+   own, REFERENCE_PERSON, and the hub's discharge report about that stay is
+   compared and validated the same way (ADR-138). It is on this throwaway
+   graph only: path 1 never takes the reference example in.
 
     python3 scripts/openehr/export.py check
 
@@ -66,6 +70,8 @@ SECTION_LABELS = ["Condition", "MedicationRequest", "MedicationStatement", "Immu
 LAB_LABELS = ["Observation"]
 LAB_TEMPLATE = "KDS_Laborbericht"
 LAB_PROFILE = "bundle-lab-report-eu"
+STAY_PROFILE = "bundle-hdr-eu"
+REFERENCE_PERSON = "reference-discharge"
 
 
 # ── pure helpers (unit-tested) ─────────────────────────────────────────────
@@ -153,6 +159,56 @@ def lab_comparison(original: dict, exported: list[dict]) -> dict:
     }
 
 
+def _codes(concept: dict | None) -> list[str]:
+    return [c.get("code", "") for c in (concept or {}).get("coding") or []][:1]
+
+
+def stay_facts(document: dict) -> dict[str, object]:
+    """What a discharge report says about the stay, by name."""
+    resources = [e["resource"] for e in document["entry"]]
+
+    def of(rtype: str) -> list[dict]:
+        return [r for r in resources if r["resourceType"] == rtype]
+
+    stay = of("Encounter")[0]
+    details = stay.get("hospitalization") or {}
+    return {
+        "admission and discharge": stay.get("period"),
+        "reason": [c for r in stay.get("reasonCode") or [] for c in _codes(r)],
+        "admitted from": _codes(details.get("admitSource")),
+        "discharged to": _codes(details.get("dischargeDisposition")),
+        "diagnoses": sorted((*_codes(r.get("code")), (r.get("onsetDateTime") or "")[:10]) for r in of("Condition")),
+        "procedures": sorted((*_codes(r.get("code")), r.get("performedDateTime") or "") for r in of("Procedure")),
+    }
+
+
+def stay_extras(document: dict) -> set[str]:
+    """The parts of a discharge report that are not coded facts of the stay."""
+    resources = [e["resource"] for e in document["entry"]]
+    found = set()
+    if any(r["resourceType"] == "Practitioner" for r in resources):
+        found.add("the author's name")
+    if any(r.get("serviceProvider") for r in resources if r["resourceType"] == "Encounter"):
+        found.add("the hospital's name")
+    for section in resources[0].get("section") or []:
+        if _codes(section.get("code")) == ["8648-8"] and not section.get("emptyReason"):
+            found.add("the hospital course (free text)")
+    return found
+
+
+def stay_comparison(original: dict, exported: list[dict]) -> dict:
+    """The reference discharge report beside the hub's own, from the graph."""
+    before = stay_facts(original)
+    after = stay_facts(exported[0]) if exported else {}
+    has = stay_extras(exported[0]) if exported else set()
+    return {
+        "documents": len(exported),
+        "facts": len(before),
+        "different": [k for k, v in before.items() if after.get(k) != v],
+        "lost": sorted(stay_extras(original) - has),
+    }
+
+
 def tally(index: dict, outcomes: dict) -> dict[str, dict]:
     """{profileId: {tested, passed, errors: {message: count}}}."""
     out: dict[str, dict] = {}
@@ -173,6 +229,8 @@ def verdicts(report: dict) -> list[dict]:
     eps = report["profiles"].get("bundle-eps-eu", {"tested": 0})
     lab = report["profiles"].get(LAB_PROFILE, {"tested": 0})
     reports = report["labReports"]
+    stay = report["dischargeReport"]
+    hdr = report["profiles"].get(STAY_PROFILE, {"tested": 0})
     lab_gaps = {p: m for p, m in report["labMissing"].items() if m}
     values = sum(r["results"] for r in reports.values())
     different = {p: r["different"] for p, r in reports.items() if r["different"]}
@@ -203,6 +261,16 @@ def verdicts(report: dict) -> list[dict]:
             "Value, unit, day and status are the ones the CDR was given",
             bool(values) and not different,
             "; ".join(f"{p}: {', '.join(codes)}" for p, codes in different.items()) or f"{values} of {values} results",
+        ),
+        (
+            "The stay is one discharge report, tested as an EU HDR Bundle",
+            stay["documents"] == 1 and hdr["tested"] == 1,
+            f"{hdr['tested']} tested, {stay['documents']} from the graph",
+        ),
+        (
+            "Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given",
+            stay["documents"] == 1 and not stay["different"],
+            "differs: " + ", ".join(stay["different"]) if stay["different"] else f"{stay['facts']} of {stay['facts']} facts",
         ),
         (
             "Every document and entry passes its EEHRxF profile",
@@ -243,6 +311,18 @@ def markdown(report: dict) -> str:
     for person, r in report["labReports"].items():
         same = r["results"] - len(r["different"])
         lines.append(f"| `{person}` | {r['results']} | {same} | {', '.join(r['lost']) or 'nothing'} |")
+    stay = report["dischargeReport"]
+    lines += [
+        "",
+        "## Hospital discharge report",
+        "",
+        "The reference example (ADR-136), imported on this throwaway graph only and written",
+        "again by the hub's builder (ADR-138).",
+        "",
+        "| Facts of the stay | The same | Lost on the way |",
+        "| ----------------- | -------- | --------------- |",
+        f"| {stay['facts']} | {stay['facts'] - len(stay['different'])} | {', '.join(stay['lost']) or 'nothing'} |",
+    ]
     lines += ["", "## Validation"]
     lines += ["", "| Profile | Passed |", "| ------- | ------ |"]
     for profile_id, r in report["profiles"].items():
@@ -300,12 +380,45 @@ def lab_originals() -> dict[str, dict]:
     return out
 
 
+def stay_documents(person: str) -> list[Path]:
+    """The person's hospital discharge reports among the exported documents."""
+    return sorted(DOCUMENTS.glob(f"{person}.stay-*.json"))
+
+
+def import_reference(uri: str) -> dict:
+    """The reference discharge report into the graph, for REFERENCE_PERSON.
+    Returns the document it was made from."""
+    import load_fhir_neo4j as loader
+
+    found = path1.compositions(roundtrip.REFERENCE_NAMESPACE)
+    if len(found) != 1:
+        raise path1.StepError(f"{len(found)} reference compositions in the CDR, expected 1; run roundtrip.py")
+    original = json.loads(roundtrip.REFERENCES[0].read_text())
+    patient = next(e["resource"] for e in original["entry"] if e["resource"]["resourceType"] == "Patient")
+    row = {
+        "id": REFERENCE_PERSON,
+        "name": " ".join([*patient["name"][0].get("given", []), patient["name"][0].get("family", "")]),
+        "gender": patient.get("gender"),
+        "birthDate": patient.get("birthDate"),
+    }
+    driver = path1.connect(uri)
+    try:
+        with driver.session() as session:
+            session.run("MERGE (p:Patient {id: $row.id}) SET p += $row, p.resourceId = $row.id", row=row).consume()
+            path1.import_composition(session, loader, {**found[0], "subject": REFERENCE_PERSON})
+    finally:
+        driver.close()
+    return original
+
+
 def validated(people: list[str]) -> dict[str, dict]:
     cfg = validate.load_config()
     resources = []
     for person in people:
         for path in [DOCUMENTS / f"{person}.json", *lab_documents(person)]:
             resources += validate.with_entries(path.name, json.loads(path.read_text()))
+    for path in stay_documents(REFERENCE_PERSON):
+        resources += validate.with_entries(path.name, json.loads(path.read_text()))
     sources = {"export": {"resources": resources}}
     jar = validate.ensure_validator(cfg)
     work = Path(tempfile.mkdtemp(prefix="openehr-export-"))
@@ -340,7 +453,13 @@ def check(container: str) -> dict:
     results = path1.load(uri, "neo4j", "unused")
     imported = {person: imported_ids(container, person, SECTION_LABELS) for person in people}
     lab_imported = {person: imported_ids(container, person, LAB_LABELS) for person in people}
-    export_documents(uri, people)
+    reference = import_reference(uri)
+    export_documents(uri, [*people, REFERENCE_PERSON])
+    # Its Patient Summary says nothing the check is about.
+    (DOCUMENTS / f"{REFERENCE_PERSON}.json").unlink()
+    # A stay's id comes from the composition's, new in every CDR; the file name must not.
+    for n, path in enumerate(stay_documents(REFERENCE_PERSON), 1):
+        path.rename(DOCUMENTS / f"{REFERENCE_PERSON}.stay-{n}.json")
     documents = {p: json.loads((DOCUMENTS / f"{p}.json").read_text()) for p in people}
     labs = {p: [json.loads(path.read_text()) for path in lab_documents(p)] for p in people}
     originals = lab_originals()
@@ -352,6 +471,9 @@ def check(container: str) -> dict:
         "importedLabValues": sum(len(ids) for p in people for ids in lab_imported[p].values()),
         "labMissing": {p: missing(lab_imported[p], {"entry": labs[p]}) for p in people if any(lab_imported[p].values())},
         "labReports": {p: lab_comparison(originals[p], labs[p]) for p in sorted(originals)},
+        "dischargeReport": stay_comparison(
+            reference, [json.loads(path.read_text()) for path in stay_documents(REFERENCE_PERSON)]
+        ),
         "profiles": validated(people),
     }
     report["verdicts"] = verdicts(report)

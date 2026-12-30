@@ -69,25 +69,25 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:e32d32de-9647-8ec3-b71b-388f37306aa4"
+                "reference": "urn:uuid:ce0f414f-c3d1-8765-ac2c-4765b99106e1"
               },
               {
-                "reference": "urn:uuid:e608c795-8a8f-87cb-9f40-ea2bd13a6920"
+                "reference": "urn:uuid:7af767fd-7ee6-84fe-a802-015627afcf9e"
               },
               {
-                "reference": "urn:uuid:855375c5-78b7-820a-b4d7-8b71af9093f4"
+                "reference": "urn:uuid:ca835336-5209-8040-9f7d-f0b407814fb0"
               },
               {
-                "reference": "urn:uuid:1517d6d5-1f71-8dd1-a970-1a4d81189fe5"
+                "reference": "urn:uuid:70b8256d-6e6a-8493-88aa-82dda2c07c56"
               },
               {
-                "reference": "urn:uuid:fdc7c8ae-e527-8d29-8e69-965d57cd87ef"
+                "reference": "urn:uuid:9b93fb62-50a4-82e6-ae70-2ff30849fbdd"
               },
               {
-                "reference": "urn:uuid:e498b7ba-dc87-8a9c-96a1-37300c1ae862"
+                "reference": "urn:uuid:6bb68f41-9277-8d8b-a335-e4c4ab94df1c"
               },
               {
-                "reference": "urn:uuid:33dfc007-2e91-8e16-b5f3-5444f49bb19b"
+                "reference": "urn:uuid:35d6b266-ee0d-8de1-9bc2-5f269a9e37ec"
               }
             ]
           },
@@ -179,17 +179,13 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>No procedure is recorded in this record.</p></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>"
             },
-            "emptyReason": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
-                  "code": "unavailable",
-                  "display": "Unavailable"
-                }
-              ]
-            }
+            "entry": [
+              {
+                "reference": "urn:uuid:7a143de9-b574-8cb9-8910-13fc0b8c93ca"
+              }
+            ]
           },
           {
             "title": "Medical devices",
@@ -258,10 +254,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:e32d32de-9647-8ec3-b71b-388f37306aa4",
+      "fullUrl": "urn:uuid:ce0f414f-c3d1-8765-ac2c-4765b99106e1",
       "resource": {
         "resourceType": "Condition",
-        "id": "e32d32de-9647-8ec3-b71b-388f37306aa4",
+        "id": "ce0f414f-c3d1-8765-ac2c-4765b99106e1",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -270,7 +266,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-ed008ab0-29dc-5689-a071-52baab016c7b"
+            "value": "openehr-3c2c102b-8efe-525e-ab68-e28ce928b13e"
           }
         ],
         "clinicalStatus": {
@@ -317,10 +313,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:e608c795-8a8f-87cb-9f40-ea2bd13a6920",
+      "fullUrl": "urn:uuid:7af767fd-7ee6-84fe-a802-015627afcf9e",
       "resource": {
         "resourceType": "Condition",
-        "id": "e608c795-8a8f-87cb-9f40-ea2bd13a6920",
+        "id": "7af767fd-7ee6-84fe-a802-015627afcf9e",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -329,7 +325,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-e2366c33-4d37-5ca0-a11b-d3400bf49407"
+            "value": "openehr-0665a37e-caed-57e3-9dd5-eb55aa5453a0"
           }
         ],
         "clinicalStatus": {
@@ -376,10 +372,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:855375c5-78b7-820a-b4d7-8b71af9093f4",
+      "fullUrl": "urn:uuid:ca835336-5209-8040-9f7d-f0b407814fb0",
       "resource": {
         "resourceType": "Condition",
-        "id": "855375c5-78b7-820a-b4d7-8b71af9093f4",
+        "id": "ca835336-5209-8040-9f7d-f0b407814fb0",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -388,7 +384,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-f0567d2d-d2bd-5d32-870e-88dd665f5399"
+            "value": "openehr-7a370b1f-b759-540d-a932-5d5a4093fae9"
           }
         ],
         "clinicalStatus": {
@@ -435,10 +431,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:1517d6d5-1f71-8dd1-a970-1a4d81189fe5",
+      "fullUrl": "urn:uuid:70b8256d-6e6a-8493-88aa-82dda2c07c56",
       "resource": {
         "resourceType": "Condition",
-        "id": "1517d6d5-1f71-8dd1-a970-1a4d81189fe5",
+        "id": "70b8256d-6e6a-8493-88aa-82dda2c07c56",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -447,7 +443,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-be058d9d-5a92-5a4b-87f7-ed94bf592639"
+            "value": "openehr-97ee5430-56a1-55f5-a564-c8d224649cdd"
           }
         ],
         "clinicalStatus": {
@@ -494,10 +490,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:fdc7c8ae-e527-8d29-8e69-965d57cd87ef",
+      "fullUrl": "urn:uuid:9b93fb62-50a4-82e6-ae70-2ff30849fbdd",
       "resource": {
         "resourceType": "Condition",
-        "id": "fdc7c8ae-e527-8d29-8e69-965d57cd87ef",
+        "id": "9b93fb62-50a4-82e6-ae70-2ff30849fbdd",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -506,7 +502,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-dc610b45-130e-5532-ad1e-752fd6858cfe"
+            "value": "openehr-20f9a044-346b-582d-a6b4-298e19db24d9"
           }
         ],
         "clinicalStatus": {
@@ -553,10 +549,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:e498b7ba-dc87-8a9c-96a1-37300c1ae862",
+      "fullUrl": "urn:uuid:6bb68f41-9277-8d8b-a335-e4c4ab94df1c",
       "resource": {
         "resourceType": "Condition",
-        "id": "e498b7ba-dc87-8a9c-96a1-37300c1ae862",
+        "id": "6bb68f41-9277-8d8b-a335-e4c4ab94df1c",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -565,7 +561,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-342acb7c-c417-52ef-94b9-66e3222b0d27"
+            "value": "openehr-699972ba-fd5d-514b-9851-13dd678e5c40"
           }
         ],
         "clinicalStatus": {
@@ -612,10 +608,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:33dfc007-2e91-8e16-b5f3-5444f49bb19b",
+      "fullUrl": "urn:uuid:35d6b266-ee0d-8de1-9bc2-5f269a9e37ec",
       "resource": {
         "resourceType": "Condition",
-        "id": "33dfc007-2e91-8e16-b5f3-5444f49bb19b",
+        "id": "35d6b266-ee0d-8de1-9bc2-5f269a9e37ec",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -624,7 +620,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-a0baadd8-807a-581c-833a-d7f95ea140cd"
+            "value": "openehr-e7a45017-30d4-5d43-a8ca-fb688fc656fe"
           }
         ],
         "clinicalStatus": {
@@ -668,6 +664,39 @@
             }
           ]
         }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:7a143de9-b574-8cb9-8910-13fc0b8c93ca",
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "7a143de9-b574-8cb9-8910-13fc0b8c93ca",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/procedure-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-1a0900c9-096b-5200-9add-6a1727b0e938"
+          }
+        ],
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "399208008",
+              "display": "Plain chest X-ray"
+            }
+          ],
+          "text": "Plain chest X-ray"
+        },
+        "subject": {
+          "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+        },
+        "performedDateTime": "2021-03-08T10:30:00+01:00"
       }
     }
   ]

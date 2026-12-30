@@ -115,6 +115,11 @@
      },
      {
       "severity": "warning",
+      "expression": "Bundle.entry[22].resource/*Procedure/ce5209c1-751b-8249-8260-f5651aa7b3b4*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
       "expression": "Bundle.entry[2].resource/*Organization/b57b1d56-6938-8042-a23d-3d8d7dd39c5f*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
@@ -270,6 +275,11 @@
       "severity": "warning",
       "expression": "Bundle.entry[21].resource/*Immunization/a1d85431-8d60-875e-aa3a-6121242f3c6c*/.vaccineCode",
       "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIVaccine' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[22].resource/*Procedure/ce5209c1-751b-8249-8260-f5651aa7b3b4*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
@@ -732,6 +742,11 @@
       "message": "If a date has a time, it must have a timezone"
      },
      {
+      "severity": "error",
+      "expression": "Bundle.entry[8].resource/*Procedure/null*/",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
       "severity": "warning",
       "expression": "Bundle.entry[0].resource/*Composition/null*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
@@ -769,6 +784,11 @@
      {
       "severity": "warning",
       "expression": "Bundle.entry[7].resource",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[8].resource",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
      }
     ]
@@ -905,6 +925,11 @@
       "message": "If a date has a time, it must have a timezone"
      },
      {
+      "severity": "error",
+      "expression": "Bundle.entry[8].resource/*Procedure/null*/",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
       "severity": "warning",
       "expression": "Bundle.entry[0].resource/*Composition/null*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
@@ -942,6 +967,11 @@
      {
       "severity": "warning",
       "expression": "Bundle.entry[7].resource",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[8].resource",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
      }
     ]
@@ -1455,6 +1485,270 @@
       "severity": "warning",
       "expression": "Bundle.entry[1].resource",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
+     }
+    ]
+   }
+  ],
+  "bundle-hdr-eu": [
+   {
+    "file": "bundle-hdr-eu__documents__000.json",
+    "source": "documents",
+    "origin": "P1-discharge-report-own-copy.json",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[2].resource/*Encounter/0e3fab03-998a-8fa0-9775-b6d8b6eefbb9*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[3].resource/*Organization/c8943bd3-245e-8cae-9f4c-cd978b895fb4*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[4].resource/*Organization/a747d1a0-d3f8-843b-9135-4449e7f8206d*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[5].resource/*Condition/b402e42a-8122-8d8d-b812-a4101dd19353*/.code",
+      "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[6].resource/*Procedure/6232078c-8ec6-8d05-9fd6-302280b1a897*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     }
+    ]
+   },
+   {
+    "file": "bundle-hdr-eu__documents__001.json",
+    "source": "documents",
+    "origin": "P1-discharge-report.json",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[1].resource/*Patient/2f355e21-9802-8172-a764-068ea2e15460*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[2].resource/*Encounter/0e3fab03-998a-8fa0-9775-b6d8b6eefbb9*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[3].resource/*Organization/c8943bd3-245e-8cae-9f4c-cd978b895fb4*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[4].resource/*Organization/a747d1a0-d3f8-843b-9135-4449e7f8206d*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[5].resource/*Condition/b402e42a-8122-8d8d-b812-a4101dd19353*/.code",
+      "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[6].resource/*Procedure/6232078c-8ec6-8d05-9fd6-302280b1a897*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     }
+    ]
+   },
+   {
+    "file": "bundle-hdr-eu__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Bundle",
+      "message": "Bundle.language: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle",
+      "message": "Slice 'Bundle.entry:composition': a matching slice is required, but not found (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle",
+      "message": "Slice 'Bundle.entry:encounter': a matching slice is required, but not found (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle",
+      "message": "Slice 'Bundle.entry:patient': a matching slice is required, but not found (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0]",
+      "message": "Bundle entry missing fullUrl"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0]",
+      "message": "Bundle.entry.fullUrl: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0]",
+      "message": "Except for transactions and batches, each entry in a Bundle must have a fullUrl which is the identity of the resource in the entry"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/",
+      "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/",
+      "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Composition|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/",
+      "message": "Composition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/.encounter",
+      "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000002 among choices: http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/.section[0].entry[0]",
+      "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000003 among choices: http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/.section[1].entry[0]",
+      "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000004 among choices: http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[2].resource/*Condition/null*/",
+      "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[2].resource/*Condition/null*/.onset.ofType(dateTime)",
+      "message": "If a date has a time, it must have a timezone"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[3].resource/*Procedure/null*/",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[1].resource/*Encounter/null*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[2].resource/*Condition/null*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[3].resource/*Procedure/null*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "bundle-hdr-eu__reference__000.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/ref-composition-hdr-1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[1].resource/*Patient/P1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[2].resource/*Encounter/ref-encounter-1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[3].resource/*Condition/ref-condition-1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[3].resource/*Condition/ref-condition-1*/.code",
+      "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[4].resource/*Procedure/ref-procedure-1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[5].resource/*Practitioner/ref-practitioner-1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[6].resource/*Organization/alpha-klinik*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
      }
     ]
    }
@@ -2468,6 +2762,70 @@
   ],
   "composition-hdr-eu": [
    {
+    "file": "composition-hdr-eu__documents__000.json",
+    "source": "documents",
+    "origin": "P1-discharge-report-own-copy.json#entry[0]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Composition",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Composition.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     }
+    ]
+   },
+   {
+    "file": "composition-hdr-eu__documents__001.json",
+    "source": "documents",
+    "origin": "P1-discharge-report.json#entry[0]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Composition",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Composition.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     }
+    ]
+   },
+   {
+    "file": "composition-hdr-eu__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[0]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Composition",
+      "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Composition",
+      "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Composition|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Composition",
+      "message": "Composition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Composition",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "composition-hdr-eu__reference__000.json",
     "source": "reference",
     "origin": "hospital-discharge-report.json#entry[0]",
@@ -2485,7 +2843,7 @@
    {
     "file": "condition-eu-core__documents__000.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[3]",
+    "origin": "P1-discharge-report-own-copy.json#entry[5]",
     "passed": true,
     "issues": [
      {
@@ -2498,7 +2856,7 @@
    {
     "file": "condition-eu-core__documents__001.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[4]",
+    "origin": "P1-discharge-report.json#entry[5]",
     "passed": true,
     "issues": [
      {
@@ -2511,7 +2869,7 @@
    {
     "file": "condition-eu-core__documents__002.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[5]",
+    "origin": "P1-patient-summary-own-copy.json#entry[3]",
     "passed": true,
     "issues": [
      {
@@ -2524,7 +2882,7 @@
    {
     "file": "condition-eu-core__documents__003.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[6]",
+    "origin": "P1-patient-summary-own-copy.json#entry[4]",
     "passed": true,
     "issues": [
      {
@@ -2537,7 +2895,7 @@
    {
     "file": "condition-eu-core__documents__004.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[7]",
+    "origin": "P1-patient-summary-own-copy.json#entry[5]",
     "passed": true,
     "issues": [
      {
@@ -2550,7 +2908,7 @@
    {
     "file": "condition-eu-core__documents__005.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[8]",
+    "origin": "P1-patient-summary-own-copy.json#entry[6]",
     "passed": true,
     "issues": [
      {
@@ -2563,7 +2921,7 @@
    {
     "file": "condition-eu-core__documents__006.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[9]",
+    "origin": "P1-patient-summary-own-copy.json#entry[7]",
     "passed": true,
     "issues": [
      {
@@ -2576,7 +2934,7 @@
    {
     "file": "condition-eu-core__documents__007.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[3]",
+    "origin": "P1-patient-summary-own-copy.json#entry[8]",
     "passed": true,
     "issues": [
      {
@@ -2589,7 +2947,7 @@
    {
     "file": "condition-eu-core__documents__008.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[4]",
+    "origin": "P1-patient-summary-own-copy.json#entry[9]",
     "passed": true,
     "issues": [
      {
@@ -2602,7 +2960,7 @@
    {
     "file": "condition-eu-core__documents__009.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[5]",
+    "origin": "P1-patient-summary.json#entry[3]",
     "passed": true,
     "issues": [
      {
@@ -2615,7 +2973,7 @@
    {
     "file": "condition-eu-core__documents__010.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[6]",
+    "origin": "P1-patient-summary.json#entry[4]",
     "passed": true,
     "issues": [
      {
@@ -2628,7 +2986,7 @@
    {
     "file": "condition-eu-core__documents__011.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[7]",
+    "origin": "P1-patient-summary.json#entry[5]",
     "passed": true,
     "issues": [
      {
@@ -2641,7 +2999,7 @@
    {
     "file": "condition-eu-core__documents__012.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[8]",
+    "origin": "P1-patient-summary.json#entry[6]",
     "passed": true,
     "issues": [
      {
@@ -2654,7 +3012,7 @@
    {
     "file": "condition-eu-core__documents__013.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[9]",
+    "origin": "P1-patient-summary.json#entry[7]",
     "passed": true,
     "issues": [
      {
@@ -2667,7 +3025,7 @@
    {
     "file": "condition-eu-core__documents__014.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[10]",
+    "origin": "P1-patient-summary.json#entry[8]",
     "passed": true,
     "issues": [
      {
@@ -2680,7 +3038,7 @@
    {
     "file": "condition-eu-core__documents__015.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[11]",
+    "origin": "P1-patient-summary.json#entry[9]",
     "passed": true,
     "issues": [
      {
@@ -2693,7 +3051,7 @@
    {
     "file": "condition-eu-core__documents__016.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[12]",
+    "origin": "P2-patient-summary.json#entry[10]",
     "passed": true,
     "issues": [
      {
@@ -2706,7 +3064,7 @@
    {
     "file": "condition-eu-core__documents__017.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[13]",
+    "origin": "P2-patient-summary.json#entry[11]",
     "passed": true,
     "issues": [
      {
@@ -2719,7 +3077,7 @@
    {
     "file": "condition-eu-core__documents__018.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[14]",
+    "origin": "P2-patient-summary.json#entry[12]",
     "passed": true,
     "issues": [
      {
@@ -2732,7 +3090,7 @@
    {
     "file": "condition-eu-core__documents__019.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[3]",
+    "origin": "P2-patient-summary.json#entry[13]",
     "passed": true,
     "issues": [
      {
@@ -4276,6 +4634,32 @@
   ],
   "encounter-hdr-eu": [
    {
+    "file": "encounter-hdr-eu__documents__000.json",
+    "source": "documents",
+    "origin": "P1-discharge-report-own-copy.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "encounter-hdr-eu__documents__001.json",
+    "source": "documents",
+    "origin": "P1-discharge-report.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "encounter-hdr-eu__facade__000.json",
     "source": "facade",
     "origin": "facade-sample.json#entry[100]",
@@ -4414,6 +4798,24 @@
       "severity": "warning",
       "expression": "Encounter.class",
       "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSyst"
+     }
+    ]
+   },
+   {
+    "file": "encounter-hdr-eu__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[1]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Encounter",
+      "message": "Encounter.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      }
     ]
    },
@@ -19243,140 +19645,140 @@
    {
     "file": "kds-condition-de__documents__000.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[3]",
+    "origin": "P1-discharge-report-own-copy.json#entry[5]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__001.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[4]",
+    "origin": "P1-discharge-report.json#entry[5]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__002.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[5]",
+    "origin": "P1-patient-summary-own-copy.json#entry[3]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__003.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[6]",
+    "origin": "P1-patient-summary-own-copy.json#entry[4]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__004.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[7]",
+    "origin": "P1-patient-summary-own-copy.json#entry[5]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__005.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[8]",
+    "origin": "P1-patient-summary-own-copy.json#entry[6]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__006.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[9]",
+    "origin": "P1-patient-summary-own-copy.json#entry[7]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__007.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[3]",
+    "origin": "P1-patient-summary-own-copy.json#entry[8]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__008.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[4]",
+    "origin": "P1-patient-summary-own-copy.json#entry[9]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__009.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[5]",
+    "origin": "P1-patient-summary.json#entry[3]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__010.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[6]",
+    "origin": "P1-patient-summary.json#entry[4]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__011.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[7]",
+    "origin": "P1-patient-summary.json#entry[5]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__012.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[8]",
+    "origin": "P1-patient-summary.json#entry[6]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__013.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[9]",
+    "origin": "P1-patient-summary.json#entry[7]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__014.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[10]",
+    "origin": "P1-patient-summary.json#entry[8]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__015.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[11]",
+    "origin": "P1-patient-summary.json#entry[9]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__016.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[12]",
+    "origin": "P2-patient-summary.json#entry[10]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__017.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[13]",
+    "origin": "P2-patient-summary.json#entry[11]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__018.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[14]",
+    "origin": "P2-patient-summary.json#entry[12]",
     "passed": true,
     "issues": []
    },
    {
     "file": "kds-condition-de__documents__019.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[3]",
+    "origin": "P2-patient-summary.json#entry[13]",
     "passed": true,
     "issues": []
    },
@@ -20259,6 +20661,32 @@
   ],
   "kds-encounter-de": [
    {
+    "file": "kds-encounter-de__documents__000.json",
+    "source": "documents",
+    "origin": "P1-discharge-report-own-copy.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-encounter-de__documents__001.json",
+    "source": "documents",
+    "origin": "P1-discharge-report.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "kds-encounter-de__facade__000.json",
     "source": "facade",
     "origin": "facade-sample.json#entry[100]",
@@ -20345,6 +20773,24 @@
     "origin": "facade-sample.json#entry[92]",
     "passed": true,
     "issues": []
+   },
+   {
+    "file": "kds-encounter-de__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[1]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Encounter",
+      "message": "Encounter.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
    },
    {
     "file": "kds-encounter-de__reference__000.json",
@@ -22102,7 +22548,14 @@
    {
     "file": "kds-patient-de__documents__000.json",
     "source": "documents",
-    "origin": "P1-lab-report.json#entry[1]",
+    "origin": "P1-discharge-report-own-copy.json#entry[1]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "kds-patient-de__documents__001.json",
+    "source": "documents",
+    "origin": "P1-discharge-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -22113,16 +22566,9 @@
     ]
    },
    {
-    "file": "kds-patient-de__documents__001.json",
-    "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[1]",
-    "passed": true,
-    "issues": []
-   },
-   {
     "file": "kds-patient-de__documents__002.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[1]",
+    "origin": "P1-lab-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -22135,20 +22581,14 @@
    {
     "file": "kds-patient-de__documents__003.json",
     "source": "documents",
-    "origin": "P2-lab-report.json#entry[1]",
+    "origin": "P1-patient-summary-own-copy.json#entry[1]",
     "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Patient",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     }
-    ]
+    "issues": []
    },
    {
     "file": "kds-patient-de__documents__004.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[1]",
+    "origin": "P1-patient-summary.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -22161,7 +22601,7 @@
    {
     "file": "kds-patient-de__documents__005.json",
     "source": "documents",
-    "origin": "fhir-pat-1002-patient-summary.json#entry[1]",
+    "origin": "P2-lab-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -22174,7 +22614,7 @@
    {
     "file": "kds-patient-de__documents__006.json",
     "source": "documents",
-    "origin": "patient-2000-patient-summary.json#entry[1]",
+    "origin": "P2-patient-summary.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -22187,7 +22627,7 @@
    {
     "file": "kds-patient-de__documents__007.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "origin": "fhir-pat-1002-patient-summary.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -22199,6 +22639,32 @@
    },
    {
     "file": "kds-patient-de__documents__008.json",
+    "source": "documents",
+    "origin": "patient-2000-patient-summary.json#entry[1]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Patient",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-patient-de__documents__009.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Patient",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-patient-de__documents__010.json",
     "source": "documents",
     "origin": "sandbox-patient-summary-with-allergy.json#entry[1]",
     "passed": true,
@@ -22389,6 +22855,58 @@
    {
     "file": "kds-procedure-de__documents__000.json",
     "source": "documents",
+    "origin": "P1-discharge-report-own-copy.json#entry[6]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__documents__001.json",
+    "source": "documents",
+    "origin": "P1-discharge-report.json#entry[6]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__documents__002.json",
+    "source": "documents",
+    "origin": "P1-patient-summary-own-copy.json#entry[22]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__documents__003.json",
+    "source": "documents",
+    "origin": "P1-patient-summary.json#entry[22]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__documents__004.json",
+    "source": "documents",
     "origin": "patient-2000-patient-summary.json#entry[5]",
     "passed": true,
     "issues": [
@@ -22469,6 +22987,75 @@
    {
     "file": "kds-procedure-de__openehr__000.json",
     "source": "openehr",
+    "origin": "P1-patient-summary-own-copy.json#entry[8]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__openehr__001.json",
+    "source": "openehr",
+    "origin": "P1-patient-summary.json#entry[8]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__openehr__002.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[3]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__openehr__003.json",
+    "source": "openehr",
     "origin": "patient-2000-patient-summary.json#entry[2]",
     "passed": false,
     "issues": [
@@ -22492,6 +23079,19 @@
       "expression": "Procedure.performed.ofType(dateTime)",
       "message": "If a date has a time, it must have a timezone"
      },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__reference__000.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[4]",
+    "passed": true,
+    "issues": [
      {
       "severity": "warning",
       "expression": "Procedure",
@@ -37010,7 +37610,7 @@
    {
     "file": "organization-eu-core__documents__000.json",
     "source": "documents",
-    "origin": "P1-lab-report.json#entry[8]",
+    "origin": "P1-discharge-report-own-copy.json#entry[3]",
     "passed": true,
     "issues": [
      {
@@ -37023,7 +37623,7 @@
    {
     "file": "organization-eu-core__documents__001.json",
     "source": "documents",
-    "origin": "P1-lab-report.json#entry[9]",
+    "origin": "P1-discharge-report-own-copy.json#entry[4]",
     "passed": true,
     "issues": [
      {
@@ -37036,7 +37636,7 @@
    {
     "file": "organization-eu-core__documents__002.json",
     "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[2]",
+    "origin": "P1-discharge-report.json#entry[3]",
     "passed": true,
     "issues": [
      {
@@ -37049,7 +37649,7 @@
    {
     "file": "organization-eu-core__documents__003.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[2]",
+    "origin": "P1-discharge-report.json#entry[4]",
     "passed": true,
     "issues": [
      {
@@ -37062,7 +37662,7 @@
    {
     "file": "organization-eu-core__documents__004.json",
     "source": "documents",
-    "origin": "P2-lab-report.json#entry[8]",
+    "origin": "P1-lab-report.json#entry[8]",
     "passed": true,
     "issues": [
      {
@@ -37075,7 +37675,7 @@
    {
     "file": "organization-eu-core__documents__005.json",
     "source": "documents",
-    "origin": "P2-lab-report.json#entry[9]",
+    "origin": "P1-lab-report.json#entry[9]",
     "passed": true,
     "issues": [
      {
@@ -37088,7 +37688,7 @@
    {
     "file": "organization-eu-core__documents__006.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[2]",
+    "origin": "P1-patient-summary-own-copy.json#entry[2]",
     "passed": true,
     "issues": [
      {
@@ -37101,7 +37701,7 @@
    {
     "file": "organization-eu-core__documents__007.json",
     "source": "documents",
-    "origin": "fhir-pat-1002-patient-summary.json#entry[2]",
+    "origin": "P1-patient-summary.json#entry[2]",
     "passed": true,
     "issues": [
      {
@@ -37114,7 +37714,7 @@
    {
     "file": "organization-eu-core__documents__008.json",
     "source": "documents",
-    "origin": "patient-2000-patient-summary.json#entry[2]",
+    "origin": "P2-lab-report.json#entry[8]",
     "passed": true,
     "issues": [
      {
@@ -37127,7 +37727,7 @@
    {
     "file": "organization-eu-core__documents__009.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[5]",
+    "origin": "P2-lab-report.json#entry[9]",
     "passed": true,
     "issues": [
      {
@@ -37140,7 +37740,7 @@
    {
     "file": "organization-eu-core__documents__010.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[6]",
+    "origin": "P2-patient-summary.json#entry[2]",
     "passed": true,
     "issues": [
      {
@@ -37152,6 +37752,58 @@
    },
    {
     "file": "organization-eu-core__documents__011.json",
+    "source": "documents",
+    "origin": "fhir-pat-1002-patient-summary.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__documents__012.json",
+    "source": "documents",
+    "origin": "patient-2000-patient-summary.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__documents__013.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[5]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__documents__014.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[6]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__documents__015.json",
     "source": "documents",
     "origin": "sandbox-patient-summary-with-allergy.json#entry[2]",
     "passed": true,
@@ -37374,7 +38026,7 @@
    {
     "file": "organization-eu-core__reference__000.json",
     "source": "reference",
-    "origin": "hospital-discharge-report.json#entry[5]",
+    "origin": "hospital-discharge-report.json#entry[6]",
     "passed": true,
     "issues": [
      {
@@ -37389,7 +38041,14 @@
    {
     "file": "patient-eu-core__documents__000.json",
     "source": "documents",
-    "origin": "P1-lab-report.json#entry[1]",
+    "origin": "P1-discharge-report-own-copy.json#entry[1]",
+    "passed": true,
+    "issues": []
+   },
+   {
+    "file": "patient-eu-core__documents__001.json",
+    "source": "documents",
+    "origin": "P1-discharge-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -37400,16 +38059,9 @@
     ]
    },
    {
-    "file": "patient-eu-core__documents__001.json",
-    "source": "documents",
-    "origin": "P1-patient-summary-own-copy.json#entry[1]",
-    "passed": true,
-    "issues": []
-   },
-   {
     "file": "patient-eu-core__documents__002.json",
     "source": "documents",
-    "origin": "P1-patient-summary.json#entry[1]",
+    "origin": "P1-lab-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -37422,20 +38074,14 @@
    {
     "file": "patient-eu-core__documents__003.json",
     "source": "documents",
-    "origin": "P2-lab-report.json#entry[1]",
+    "origin": "P1-patient-summary-own-copy.json#entry[1]",
     "passed": true,
-    "issues": [
-     {
-      "severity": "warning",
-      "expression": "Patient",
-      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
-     }
-    ]
+    "issues": []
    },
    {
     "file": "patient-eu-core__documents__004.json",
     "source": "documents",
-    "origin": "P2-patient-summary.json#entry[1]",
+    "origin": "P1-patient-summary.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -37448,7 +38094,7 @@
    {
     "file": "patient-eu-core__documents__005.json",
     "source": "documents",
-    "origin": "fhir-pat-1002-patient-summary.json#entry[1]",
+    "origin": "P2-lab-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -37461,7 +38107,7 @@
    {
     "file": "patient-eu-core__documents__006.json",
     "source": "documents",
-    "origin": "patient-2000-patient-summary.json#entry[1]",
+    "origin": "P2-patient-summary.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -37474,7 +38120,7 @@
    {
     "file": "patient-eu-core__documents__007.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "origin": "fhir-pat-1002-patient-summary.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -37486,6 +38132,32 @@
    },
    {
     "file": "patient-eu-core__documents__008.json",
+    "source": "documents",
+    "origin": "patient-2000-patient-summary.json#entry[1]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Patient",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "patient-eu-core__documents__009.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Patient",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "patient-eu-core__documents__010.json",
     "source": "documents",
     "origin": "sandbox-patient-summary-with-allergy.json#entry[1]",
     "passed": true,
@@ -38009,7 +38681,7 @@
    {
     "file": "practitioner-eu-core__reference__000.json",
     "source": "reference",
-    "origin": "hospital-discharge-report.json#entry[4]",
+    "origin": "hospital-discharge-report.json#entry[5]",
     "passed": true,
     "issues": [
      {

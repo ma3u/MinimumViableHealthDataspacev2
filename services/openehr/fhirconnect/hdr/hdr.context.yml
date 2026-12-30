@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+grammar: FHIRConnect/v1.0.0
+type: context
+metadata:
+  name: hospital-discharge-report
+  version: 0.0.1-alpha
+spec:
+  system: FHIR
+  version: R4
+
+context:
+  profile:
+    url: "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
+    version: "1.0.0"
+    _bundleMetadata:
+      type: "document"
+      profile: "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+      identifier_system: "https://ehds.mabu.red/fhir/sid/openehr-document"
+  template:
+    id: "Hospital Discharge Report"
+  archetypes:
+    - "COMPOSITION.transfer_summary.v1"
+    - "ADMIN_ENTRY.episode_institution.v0"
+    - "SECTION.adhoc.v1_discharge_diagnoses"
+    - "SECTION.adhoc.v1_significant_procedures"
+    - "SECTION.adhoc.v1_hospital_course"
+    - "EVALUATION.problem_diagnosis.v1"
+    - "CLUSTER.clinical_evidence.v1-evidence"
+    - "CLUSTER.clinical_evidence.v1-stage"
+    - "CLUSTER.anatomical_location.v1"
+    - "CLUSTER.problem_qualifier.v2"
+    - "ACTION.procedure.v1"
+    - "CLUSTER.device.v1"
+    - "EVALUATION.clinical_synopsis.v1"
+  start: "COMPOSITION.transfer_summary.v1"

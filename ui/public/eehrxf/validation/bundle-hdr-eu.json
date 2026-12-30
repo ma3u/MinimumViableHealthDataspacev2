@@ -1,0 +1,1604 @@
+{
+  "profileId": "bundle-hdr-eu",
+  "name": "Bundle (EU HDR)",
+  "section": "eehrxf",
+  "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
+  "igPackage": "hl7.fhir.eu.hdr#1.0.0",
+  "baseResource": "Bundle",
+  "tested": 2,
+  "passed": 2,
+  "warnings": 30,
+  "resources": [
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report-own-copy.json",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/.language",
+          "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[2].resource/*Encounter/0e3fab03-998a-8fa0-9775-b6d8b6eefbb9*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[3].resource/*Organization/c8943bd3-245e-8cae-9f4c-cd978b895fb4*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[4].resource/*Organization/a747d1a0-d3f8-843b-9135-4449e7f8206d*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[5].resource/*Condition/b402e42a-8122-8d8d-b812-a4101dd19353*/.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[6].resource/*Procedure/6232078c-8ec6-8d05-9fd6-302280b1a897*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.language",
+          "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+          ]
+        },
+        "language": "en",
+        "identifier": {
+          "system": "urn:ietf:rfc:3986",
+          "value": "urn:uuid:38e66d4f-c3ac-85c1-8556-40d577da8eaf"
+        },
+        "type": "document",
+        "timestamp": "2026-11-20T09:00:00Z",
+        "entry": [
+          {
+            "fullUrl": "urn:uuid:bfbfd177-6c77-86e6-a898-debbc1bc3995",
+            "resource": {
+              "resourceType": "Composition",
+              "id": "bfbfd177-6c77-86e6-a898-debbc1bc3995",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
+                ]
+              },
+              "language": "en",
+              "identifier": {
+                "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
+                "value": "enc-p1-stay-2021-03-08"
+              },
+              "status": "final",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "34105-7",
+                    "display": "Hospital Discharge summary"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "encounter": {
+                "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
+              },
+              "date": "2026-11-20T09:00:00Z",
+              "author": [
+                {
+                  "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+                  "display": "EHDS Integration Hub (demo)"
+                }
+              ],
+              "title": "Hospital discharge report",
+              "custodian": {
+                "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+                "display": "EHDS Integration Hub (demo)"
+              },
+              "section": [
+                {
+                  "title": "Hospital discharge diagnoses",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "11535-2",
+                        "display": "Hospital discharge Dx Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Respiratory distress, 2021-03-08</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
+                    }
+                  ]
+                },
+                {
+                  "title": "Significant procedures",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "10185-7",
+                        "display": "Hospital discharge procedures Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897"
+                    }
+                  ]
+                },
+                {
+                  "title": "Hospital course",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "8648-8",
+                        "display": "Hospital course Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>The hub does not keep the clinician's text about the stay; the hospital's own report has it.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460",
+            "resource": {
+              "resourceType": "Patient",
+              "id": "2f355e21-9802-8172-a764-068ea2e15460",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
+                ]
+              },
+              "name": [
+                {
+                  "text": "Patient 0a1b2c3d"
+                }
+              ],
+              "gender": "female",
+              "_birthDate": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                    "valueCode": "masked"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
+            "resource": {
+              "resourceType": "Encounter",
+              "id": "0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "enc-p1-stay-2021-03-08"
+                }
+              ],
+              "status": "finished",
+              "class": {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                "code": "IMP",
+                "display": "inpatient encounter"
+              },
+              "type": [
+                {
+                  "text": "Hospital admission"
+                }
+              ],
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "period": {
+                "start": "2021-03-08T08:00:00+01:00",
+                "end": "2021-03-12T11:00:00+01:00"
+              },
+              "reasonCode": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "267036007",
+                      "display": "Dyspnea"
+                    }
+                  ],
+                  "text": "Dyspnea"
+                }
+              ],
+              "diagnosis": [
+                {
+                  "condition": {
+                    "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
+                  },
+                  "use": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                        "code": "DD",
+                        "display": "Discharge diagnosis"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "hospitalization": {
+                "admitSource": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                      "code": "emd",
+                      "display": "From accident/emergency department"
+                    }
+                  ],
+                  "text": "From accident/emergency department"
+                },
+                "dischargeDisposition": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                      "code": "home",
+                      "display": "Home"
+                    }
+                  ],
+                  "text": "Home"
+                }
+              },
+              "serviceProvider": {
+                "reference": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
+                "display": "AlphaKlinik Berlin (fictional)"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+            "resource": {
+              "resourceType": "Organization",
+              "id": "c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+                ]
+              },
+              "name": "EHDS Integration Hub (demo)"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
+            "resource": {
+              "resourceType": "Organization",
+              "id": "a747d1a0-d3f8-843b-9135-4449e7f8206d",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+                ]
+              },
+              "name": "AlphaKlinik Berlin (fictional)"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353",
+            "resource": {
+              "resourceType": "Condition",
+              "id": "b402e42a-8122-8d8d-b812-a4101dd19353",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "cond-p1-271825005"
+                }
+              ],
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                      "code": "encounter-diagnosis",
+                      "display": "Encounter Diagnosis"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "271825005",
+                    "display": "Respiratory distress"
+                  }
+                ],
+                "text": "Respiratory distress"
+              },
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "onsetDateTime": "2021-03-08",
+              "_recordedDate": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                    "valueCode": "unknown"
+                  }
+                ]
+              },
+              "encounter": {
+                "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897",
+            "resource": {
+              "resourceType": "Procedure",
+              "id": "6232078c-8ec6-8d05-9fd6-302280b1a897",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "proc-p1-399208008-2021-03-08"
+                }
+              ],
+              "status": "completed",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "399208008",
+                    "display": "Plain chest X-ray"
+                  }
+                ],
+                "text": "Plain chest X-ray"
+              },
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "performedDateTime": "2021-03-08T10:30:00+01:00",
+              "encounter": {
+                "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report.json",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/.language",
+          "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[1].resource/*Patient/2f355e21-9802-8172-a764-068ea2e15460*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[2].resource/*Encounter/0e3fab03-998a-8fa0-9775-b6d8b6eefbb9*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[3].resource/*Organization/c8943bd3-245e-8cae-9f4c-cd978b895fb4*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[4].resource/*Organization/a747d1a0-d3f8-843b-9135-4449e7f8206d*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[5].resource/*Condition/b402e42a-8122-8d8d-b812-a4101dd19353*/.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[6].resource/*Procedure/6232078c-8ec6-8d05-9fd6-302280b1a897*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.language",
+          "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+          ]
+        },
+        "language": "en",
+        "identifier": {
+          "system": "urn:ietf:rfc:3986",
+          "value": "urn:uuid:38e66d4f-c3ac-85c1-8556-40d577da8eaf"
+        },
+        "type": "document",
+        "timestamp": "2026-11-20T09:00:00Z",
+        "entry": [
+          {
+            "fullUrl": "urn:uuid:bfbfd177-6c77-86e6-a898-debbc1bc3995",
+            "resource": {
+              "resourceType": "Composition",
+              "id": "bfbfd177-6c77-86e6-a898-debbc1bc3995",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
+                ]
+              },
+              "language": "en",
+              "identifier": {
+                "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
+                "value": "enc-p1-stay-2021-03-08"
+              },
+              "status": "final",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "34105-7",
+                    "display": "Hospital Discharge summary"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "encounter": {
+                "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
+              },
+              "date": "2026-11-20T09:00:00Z",
+              "author": [
+                {
+                  "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+                  "display": "EHDS Integration Hub (demo)"
+                }
+              ],
+              "title": "Hospital discharge report",
+              "custodian": {
+                "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+                "display": "EHDS Integration Hub (demo)"
+              },
+              "section": [
+                {
+                  "title": "Hospital discharge diagnoses",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "11535-2",
+                        "display": "Hospital discharge Dx Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Respiratory distress, 2021-03-08</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
+                    }
+                  ]
+                },
+                {
+                  "title": "Significant procedures",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "10185-7",
+                        "display": "Hospital discharge procedures Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897"
+                    }
+                  ]
+                },
+                {
+                  "title": "Hospital course",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "8648-8",
+                        "display": "Hospital course Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>The hub does not keep the clinician's text about the stay; the hospital's own report has it.</p></div>"
+                  },
+                  "emptyReason": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
+                        "code": "unavailable",
+                        "display": "Unavailable"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460",
+            "resource": {
+              "resourceType": "Patient",
+              "id": "2f355e21-9802-8172-a764-068ea2e15460",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/patient-record",
+                  "value": "P1"
+                }
+              ],
+              "name": [
+                {
+                  "text": "Maria Schmidt"
+                }
+              ],
+              "gender": "female",
+              "birthDate": "1979-03-15"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
+            "resource": {
+              "resourceType": "Encounter",
+              "id": "0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "enc-p1-stay-2021-03-08"
+                }
+              ],
+              "status": "finished",
+              "class": {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                "code": "IMP",
+                "display": "inpatient encounter"
+              },
+              "type": [
+                {
+                  "text": "Hospital admission"
+                }
+              ],
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "period": {
+                "start": "2021-03-08T08:00:00+01:00",
+                "end": "2021-03-12T11:00:00+01:00"
+              },
+              "reasonCode": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "267036007",
+                      "display": "Dyspnea"
+                    }
+                  ],
+                  "text": "Dyspnea"
+                }
+              ],
+              "diagnosis": [
+                {
+                  "condition": {
+                    "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
+                  },
+                  "use": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                        "code": "DD",
+                        "display": "Discharge diagnosis"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "hospitalization": {
+                "admitSource": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                      "code": "emd",
+                      "display": "From accident/emergency department"
+                    }
+                  ],
+                  "text": "From accident/emergency department"
+                },
+                "dischargeDisposition": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                      "code": "home",
+                      "display": "Home"
+                    }
+                  ],
+                  "text": "Home"
+                }
+              },
+              "serviceProvider": {
+                "reference": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
+                "display": "AlphaKlinik Berlin (fictional)"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+            "resource": {
+              "resourceType": "Organization",
+              "id": "c8943bd3-245e-8cae-9f4c-cd978b895fb4",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+                ]
+              },
+              "name": "EHDS Integration Hub (demo)"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
+            "resource": {
+              "resourceType": "Organization",
+              "id": "a747d1a0-d3f8-843b-9135-4449e7f8206d",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+                ]
+              },
+              "name": "AlphaKlinik Berlin (fictional)"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353",
+            "resource": {
+              "resourceType": "Condition",
+              "id": "b402e42a-8122-8d8d-b812-a4101dd19353",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "cond-p1-271825005"
+                }
+              ],
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                      "code": "encounter-diagnosis",
+                      "display": "Encounter Diagnosis"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "271825005",
+                    "display": "Respiratory distress"
+                  }
+                ],
+                "text": "Respiratory distress"
+              },
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "onsetDateTime": "2021-03-08",
+              "_recordedDate": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                    "valueCode": "unknown"
+                  }
+                ]
+              },
+              "encounter": {
+                "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897",
+            "resource": {
+              "resourceType": "Procedure",
+              "id": "6232078c-8ec6-8d05-9fd6-302280b1a897",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+                  "value": "proc-p1-399208008-2021-03-08"
+                }
+              ],
+              "status": "completed",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "399208008",
+                    "display": "Plain chest X-ray"
+                  }
+                ],
+                "text": "Plain chest X-ray"
+              },
+              "subject": {
+                "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+              },
+              "performedDateTime": "2021-03-08T10:30:00+01:00",
+              "encounter": {
+                "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "openehr",
+      "origin": "hospital-discharge-report.json",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Bundle",
+          "message": "Bundle.language: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0)"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle",
+          "message": "Slice 'Bundle.entry:composition': a matching slice is required, but not found (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0). Note that other slices are allowed in addition to this required slice"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle",
+          "message": "Slice 'Bundle.entry:encounter': a matching slice is required, but not found (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0). Note that other slices are allowed in addition to this required slice"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle",
+          "message": "Slice 'Bundle.entry:patient': a matching slice is required, but not found (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0). Note that other slices are allowed in addition to this required slice"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0]",
+          "message": "Bundle entry missing fullUrl"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0]",
+          "message": "Bundle.entry.fullUrl: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr|1.0.0)"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0]",
+          "message": "Except for transactions and batches, each entry in a Bundle must have a fullUrl which is the identity of the resource in the entry"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0].resource/*Composition/null*/",
+          "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0].resource/*Composition/null*/",
+          "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Composition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0].resource/*Composition/null*/",
+          "message": "Composition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0].resource/*Composition/null*/.encounter",
+          "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000002 among choices: http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0].resource/*Composition/null*/.section[0].entry[0]",
+          "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000003 among choices: http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[0].resource/*Composition/null*/.section[1].entry[0]",
+          "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000004 among choices: http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[2].resource/*Condition/null*/",
+          "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[2].resource/*Condition/null*/.onset.ofType(dateTime)",
+          "message": "If a date has a time, it must have a timezone"
+        },
+        {
+          "severity": "error",
+          "expression": "Bundle.entry[3].resource/*Procedure/null*/",
+          "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/null*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[1].resource/*Encounter/null*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[2].resource/*Condition/null*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[3].resource/*Procedure/null*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+          ]
+        },
+        "identifier": {
+          "system": "https://ehds.mabu.red/fhir/sid/openehr-document",
+          "value": "00000000-0000-4000-8000-000000000001"
+        },
+        "type": "document",
+        "timestamp": "2026-03-09T12:00:00+01:00",
+        "entry": [
+          {
+            "resource": {
+              "resourceType": "Composition",
+              "meta": {
+                "profile": [
+                  "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
+                ]
+              },
+              "status": "final",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "34105-7",
+                    "display": "Hospital Discharge summary"
+                  }
+                ]
+              },
+              "encounter": {
+                "reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+              },
+              "date": "2026-03-09T12:00:00+01:00",
+              "title": "Hospital discharge report",
+              "section": [
+                {
+                  "title": "Hospital discharge diagnoses",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "11535-2",
+                        "display": "Hospital discharge Dx Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h5>Problem List</h5><table class=\"hapiPropertyTable\"><thead><tr><th>Condition</th><th>Clinical Status</th><th>Verification Status</th><th>Severity</th><th>Onset</th><th>Abatement</th><th>Notes</th></tr></thead><tbody><tr>  <!-- Condition code: prefer text, fall back to first coding display --><td><span>Pneumonia</span></td>  <!-- Clinical status: first coding code --><td><span>active</span><br/></td>  <!-- Verification status: first coding code --><td><span>confirmed</span><br/></td>  <!-- Severity: first coding display --><td/>  <!-- Onset --><td><span>2026-03-01T00:00:00</span></td>  <!-- Abatement --><td/>  <!-- Notes --><td/></tr></tbody></table></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:00000000-0000-4000-8000-000000000003"
+                    }
+                  ]
+                },
+                {
+                  "title": "Significant procedures",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "10185-7",
+                        "display": "Hospital discharge procedures Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h5>Procedures</h5><table class=\"hapiPropertyTable\"><thead><tr><th>Procedure</th><th>Status</th><th>Body Site</th><th>Performed</th><th>Outcome</th><th>Notes</th></tr></thead><tbody><tr>  <!-- Procedure code: prefer text, fall back to first coding display --><td><span>Plain chest X-ray</span></td>  <!-- Status --><td/>  <!-- Body site --><td/>  <!-- Performed --><td><span>2026-03-02T10:30:00+01:00</span></td>  <!-- Outcome: prefer text, fall back to codings --><td/>  <!-- Notes --><td/></tr></tbody></table></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:00000000-0000-4000-8000-000000000004"
+                    }
+                  ]
+                },
+                {
+                  "title": "Hospital course",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "8648-8",
+                        "display": "Hospital course Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Admitted with fever and cough; seven days of antibiotics; discharged home in good condition.</p></div>"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000002",
+            "resource": {
+              "resourceType": "Encounter",
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/encounter",
+                  "value": "ENC-0001"
+                }
+              ],
+              "status": "finished",
+              "class": {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                "code": "IMP",
+                "display": "inpatient encounter"
+              },
+              "period": {
+                "start": "2026-03-02T08:00:00+01:00",
+                "end": "2026-03-09T11:00:00+01:00"
+              },
+              "reasonCode": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "386661006",
+                      "display": "Fever"
+                    }
+                  ],
+                  "text": "Fever"
+                }
+              ],
+              "hospitalization": {
+                "admitSource": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                      "code": "emd",
+                      "display": "From accident/emergency department"
+                    }
+                  ],
+                  "text": "From accident/emergency department"
+                },
+                "dischargeDisposition": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                      "code": "home",
+                      "display": "Home"
+                    }
+                  ],
+                  "text": "Home"
+                }
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000003",
+            "resource": {
+              "resourceType": "Condition",
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active",
+                    "display": "Active"
+                  }
+                ]
+              },
+              "verificationStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+                    "code": "confirmed",
+                    "display": "Confirmed"
+                  }
+                ]
+              },
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "233604007",
+                    "display": "Pneumonia"
+                  }
+                ],
+                "text": "Pneumonia"
+              },
+              "onsetDateTime": "2026-03-01T00:00:00"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000004",
+            "resource": {
+              "resourceType": "Procedure",
+              "status": "completed",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "399208008",
+                    "display": "Plain chest X-ray"
+                  }
+                ],
+                "text": "Plain chest X-ray"
+              },
+              "performedDateTime": "2026-03-02T10:30:00+01:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "source": "reference",
+      "origin": "hospital-discharge-report.json",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[0].resource/*Composition/ref-composition-hdr-1*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[1].resource/*Patient/P1*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[2].resource/*Encounter/ref-encounter-1*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[3].resource/*Condition/ref-condition-1*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[3].resource/*Condition/ref-condition-1*/.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[4].resource/*Procedure/ref-procedure-1*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[5].resource/*Practitioner/ref-practitioner-1*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.entry[6].resource/*Organization/alpha-klinik*/",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Bundle.language",
+          "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Bundle",
+        "id": "ref-hdr-document-1",
+        "meta": {
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ],
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+          ]
+        },
+        "language": "en",
+        "identifier": {
+          "system": "https://ehds.mabu.red/fhir/sid/document",
+          "value": "HDR-DOC-0001"
+        },
+        "type": "document",
+        "timestamp": "2026-03-09T12:00:00+01:00",
+        "entry": [
+          {
+            "fullUrl": "urn:uuid:1a9bf4da-e0fb-5da8-ba1d-314ad06921c0",
+            "resource": {
+              "resourceType": "Composition",
+              "id": "ref-composition-hdr-1",
+              "meta": {
+                "tag": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+                    "code": "HTEST",
+                    "display": "test health data"
+                  }
+                ]
+              },
+              "identifier": {
+                "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
+                "value": "HDR-0001"
+              },
+              "status": "final",
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "34105-7",
+                    "display": "Hospital Discharge summary"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9"
+              },
+              "encounter": {
+                "reference": "urn:uuid:18feeb35-0097-56d4-9bb7-8170a99702cf"
+              },
+              "date": "2026-03-09T12:00:00+01:00",
+              "author": [
+                {
+                  "reference": "urn:uuid:01866220-b2b1-5998-984f-2b70f2e1e04a",
+                  "display": "Dr. Lena Vogt"
+                }
+              ],
+              "title": "Hospital discharge report (fictional)",
+              "custodian": {
+                "reference": "urn:uuid:299fca76-c5f8-544f-9d04-8b0decec34bf"
+              },
+              "section": [
+                {
+                  "title": "Hospital discharge diagnoses",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "11535-2",
+                        "display": "Hospital discharge Dx Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Pneumonia, confirmed, treated in hospital.</p></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:018c7c75-8a2f-5cc7-ab10-6d00075ee1ff"
+                    }
+                  ]
+                },
+                {
+                  "title": "Significant procedures",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "10185-7",
+                        "display": "Hospital discharge procedures Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Plain chest X-ray on admission.</p></div>"
+                  },
+                  "entry": [
+                    {
+                      "reference": "urn:uuid:321bb7d6-c614-5b34-a778-dd8666b6cf71"
+                    }
+                  ]
+                },
+                {
+                  "title": "Hospital course",
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "8648-8",
+                        "display": "Hospital course Narrative"
+                      }
+                    ]
+                  },
+                  "text": {
+                    "status": "generated",
+                    "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Admitted with fever and cough; seven days of antibiotics; discharged home in good condition.</p></div>"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9",
+            "resource": {
+              "resourceType": "Patient",
+              "id": "P1",
+              "meta": {
+                "tag": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+                    "code": "HTEST",
+                    "display": "test health data"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/patient",
+                  "value": "P1"
+                }
+              ],
+              "name": [
+                {
+                  "family": "Schmidt",
+                  "given": ["Maria"]
+                }
+              ],
+              "gender": "female",
+              "birthDate": "1968-04-02"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:18feeb35-0097-56d4-9bb7-8170a99702cf",
+            "resource": {
+              "resourceType": "Encounter",
+              "id": "ref-encounter-1",
+              "meta": {
+                "tag": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+                    "code": "HTEST",
+                    "display": "test health data"
+                  }
+                ]
+              },
+              "status": "finished",
+              "class": {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+                "code": "IMP",
+                "display": "inpatient encounter"
+              },
+              "subject": {
+                "reference": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9"
+              },
+              "period": {
+                "start": "2026-03-02T08:00:00+01:00",
+                "end": "2026-03-09T11:00:00+01:00"
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/encounter",
+                  "value": "ENC-0001"
+                }
+              ],
+              "reasonCode": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://snomed.info/sct",
+                      "code": "386661006",
+                      "display": "Fever"
+                    }
+                  ]
+                }
+              ],
+              "serviceProvider": {
+                "reference": "urn:uuid:299fca76-c5f8-544f-9d04-8b0decec34bf"
+              },
+              "hospitalization": {
+                "admitSource": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                      "code": "emd",
+                      "display": "From accident/emergency department"
+                    }
+                  ]
+                },
+                "dischargeDisposition": {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                      "code": "home",
+                      "display": "Home"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:018c7c75-8a2f-5cc7-ab10-6d00075ee1ff",
+            "resource": {
+              "resourceType": "Condition",
+              "id": "ref-condition-1",
+              "meta": {
+                "tag": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+                    "code": "HTEST",
+                    "display": "test health data"
+                  }
+                ]
+              },
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "verificationStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+                    "code": "confirmed"
+                  }
+                ]
+              },
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                      "code": "encounter-diagnosis",
+                      "display": "Encounter Diagnosis"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "233604007",
+                    "display": "Pneumonia"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9"
+              },
+              "encounter": {
+                "reference": "urn:uuid:18feeb35-0097-56d4-9bb7-8170a99702cf"
+              },
+              "onsetDateTime": "2026-03-01",
+              "recordedDate": "2026-03-02"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:321bb7d6-c614-5b34-a778-dd8666b6cf71",
+            "resource": {
+              "resourceType": "Procedure",
+              "id": "ref-procedure-1",
+              "meta": {
+                "tag": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+                    "code": "HTEST",
+                    "display": "test health data"
+                  }
+                ]
+              },
+              "status": "completed",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://snomed.info/sct",
+                    "code": "399208008",
+                    "display": "Plain chest X-ray"
+                  }
+                ]
+              },
+              "subject": {
+                "reference": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9"
+              },
+              "encounter": {
+                "reference": "urn:uuid:18feeb35-0097-56d4-9bb7-8170a99702cf"
+              },
+              "performedDateTime": "2026-03-02T10:30:00+01:00"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:01866220-b2b1-5998-984f-2b70f2e1e04a",
+            "resource": {
+              "resourceType": "Practitioner",
+              "id": "ref-practitioner-1",
+              "meta": {
+                "tag": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+                    "code": "HTEST",
+                    "display": "test health data"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/practitioner",
+                  "value": "PRAC-0001"
+                }
+              ],
+              "active": true,
+              "name": [
+                {
+                  "family": "Vogt",
+                  "given": ["Lena"],
+                  "prefix": ["Dr."]
+                }
+              ],
+              "gender": "female"
+            }
+          },
+          {
+            "fullUrl": "urn:uuid:299fca76-c5f8-544f-9d04-8b0decec34bf",
+            "resource": {
+              "resourceType": "Organization",
+              "id": "alpha-klinik",
+              "meta": {
+                "tag": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+                    "code": "HTEST",
+                    "display": "test health data"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://ehds.mabu.red/fhir/sid/organization",
+                  "value": "ALPHA-KLINIK"
+                }
+              ],
+              "name": "AlphaKlinik Berlin (fictional)"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

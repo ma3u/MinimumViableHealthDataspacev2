@@ -8,6 +8,8 @@
 <summary>Contents</summary>
 
 - [2026-12-30: an element passed to a client component can arrive without a type](#2026-12-30-an-element-passed-to-a-client-component-can-arrive-without-a-type)
+- [2026-12-30: the public names were away for seconds, and no app showed it](#2026-12-30-the-public-names-were-away-for-seconds-and-no-app-showed-it)
+- [2026-12-30: a second `az login` in a workflow keeps the old access token](#2026-12-30-a-second-az-login-in-a-workflow-keeps-the-old-access-token)
 - [2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work](#2026-12-29-limit-at-the-end-of-a-cypher-list-limits-the-answer-not-the-work)
 - [2026-12-29: the API collection counted its loud skips as passes](#2026-12-29-the-api-collection-counted-its-loud-skips-as-passes)
 - [2026-12-28: npx installed a bru whose dependency did not exist yet](#2026-12-28-npx-installed-a-bru-whose-dependency-did-not-exist-yet)
@@ -140,6 +142,43 @@ client component, do not read `type` or `props` of an element that a server
 component passed, and do not call `cloneElement` on it directly. Rendering it is
 safe. Vitest runs React 18 and the app router the React that Next.js bundles, so
 `ui/__tests__/unit/lib/i18n-tags-lazy.test.tsx` loads the bundled one.
+
+## 2026-12-30: the public names were away for seconds, and no app showed it
+
+The soak test lost 375 of 177,815 requests in two bursts of `connection reset by
+peer`, while no app restarted and none returned a 5xx. The public names do not
+point at the apps: they point at `mvhd-tls-proxy` (ADR-115), a single container
+group in front of them, and that restarted. `az container show` gave the end of
+its previous run as SIGKILL at 11:17:43Z, the end of the second burst. Its memory
+curve shows 13 restarts that day, ten of them before the test and at almost no
+load.
+
+- Azure's events for the group say `Liveness probe failed` and `Killing`. The
+  probe set neither `timeoutSeconds` nor `failureThreshold`, and Container
+  Instances probes [behave like those of Kubernetes](https://learn.microsoft.com/azure/container-instances/container-instances-liveness-probe),
+  where the [defaults](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes)
+  are one second and three misses. That a slow moment of the host ran into this
+  limit is likely, not proven.
+- Caddy's [`grace_period`](https://caddyserver.com/docs/caddyfile/options#grace-period)
+  is unlimited by default: on SIGTERM it takes no new connection and waits for
+  the open ones until it is killed.
+- The group's events are merged and its log holds only the last lines, so
+  neither could show the earlier restarts. Both go to `mvhd-logs` now.
+
+When a client sees resets and the apps see nothing, look up where the public name
+points (`dig +short ehds.mabu.red`) before you suspect the network.
+
+## 2026-12-30: a second `az login` in a workflow keeps the old access token
+
+`hold-deploys.sh wait` logged in to Azure again every 30 minutes, and the deploy
+that waited for the soak test still failed after 51 minutes with `AADSTS700024:
+Client assertion is not within its valid time range`. The Azure CLI takes an
+access token from its cache as long as one is valid, also right after a new
+`az login --service-principal --federated-token`. The login therefore only
+replaced the GitHub token (valid for five minutes) and not the access token
+(valid for an hour). When the access token ran out, the CLI tried the GitHub
+token, 15 minutes too late. Run `az account clear` before the new login; it
+deletes the cache, so each login starts a new hour.
 
 ## 2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work
 
@@ -1030,7 +1069,9 @@ the Neo4j proxy started before Neo4j and crash-looped until a restart caught
 up; and the Postgres "probe" pointed curl at port 5432, which never answers
 HTTP. Write `code=$(curl ...) || code=000`, or compare with `= 200`, which a
 doubled code cannot fake. `scripts/azure/05-edc-seed.sh` still has the
-pattern.
+pattern. `scripts/azure/check-keycloak-health.sh` had it until 2026-12-30: one
+lost request on 2026-12-29 was reported as a realm that is not served, and its
+"did not answer" (exit 3) could never happen.
 
 ## 2026-11-06: the compose stack is EDC 1.0, and an old volume lacks its databases
 

@@ -27,6 +27,7 @@ import type { Session, QueryResult } from "neo4j-driver";
 import {
   OPTED_OUT_LABEL,
   OWN_USE_LABEL,
+  forAssistant,
   forSecondaryUse,
   type OptOutScope,
 } from "@health-dataspace/query-rules";
@@ -35,10 +36,12 @@ import {
 // too (packages/query-rules, ADR-100 decision 2); this file adds what needs a
 // Neo4j session, and the check before release.
 export {
+  NOT_REALISED_LABEL,
   OPTED_OUT_LABEL,
   OWN_USE_LABEL,
   PERSON_LABELS,
   secondaryUseView,
+  forAssistant,
   forSecondaryUse,
   type OptOutScope,
 } from "@health-dataspace/query-rules";
@@ -64,6 +67,21 @@ export function secondaryUseSession(
   session: Session,
   scope?: OptOutScope,
 ): Session {
+  return rewritingSession(session, (cypher) => forSecondaryUse(cypher, scope));
+}
+
+/** The same for the question assistant's own queries (ADR-135). */
+export function assistantSession(
+  session: Session,
+  scope?: OptOutScope,
+): Session {
+  return rewritingSession(session, (cypher) => forAssistant(cypher, scope));
+}
+
+function rewritingSession(
+  session: Session,
+  rewrite: (cypher: string) => string,
+): Session {
   return new Proxy(session, {
     get(target, prop, receiver) {
       if (prop === "run") {
@@ -73,8 +91,8 @@ export function secondaryUseSession(
           config?: TransactionConfig,
         ) =>
           config === undefined
-            ? target.run(forSecondaryUse(cypher, scope), params)
-            : target.run(forSecondaryUse(cypher, scope), params, config);
+            ? target.run(rewrite(cypher), params)
+            : target.run(rewrite(cypher), params, config);
       }
       const v = Reflect.get(target, prop, receiver);
       return typeof v === "function" ? v.bind(target) : v;

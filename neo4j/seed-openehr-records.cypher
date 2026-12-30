@@ -24,7 +24,7 @@
 // and register-healthdcat-ap-r9.cypher. Idempotent: MERGE and SET only.
 // ============================================================
 
-// Records: 16 Condition, 12 Observation, 1 Procedure.
+// Records: 16 Condition, 12 Observation, 3 Procedure.
 
 
 // ── P1: KDS_Laborbericht (scripts/openehr/compositions/P1-lab-report.json)
@@ -193,6 +193,56 @@ FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: '9fcadfa3-8101-830a-b36f-0c0f274143d4'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND [
+  {id: 'openehr-235846a2-c64f-5663-9a1e-b29a71661703', name: 'Plain chest X-ray', performedStart: '2021-03-08T10:30:00+01:00', performedEnd: '', code: '399208008', display: 'Plain chest X-ray', system: 'http://snomed.info/sct', status: 'completed', patientId: '9fcadfa3-8101-830a-b36f-0c0f274143d4'}
+] AS r
+OPTIONAL MATCH (p)-[:HAS_PROCEDURE]->(same:Procedure)
+  WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code AND left(toString(coalesce(same.performedStart, same.date, '')), 10) = left(coalesce(r.performedStart, ''), 10))
+WITH p, r, collect(DISTINCT same) AS candidates
+WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
+WHERE same IS NULL OR coalesce(same.resourceId, same.id) = r.id
+WITH collect(r) AS rows
+UNWIND rows AS row
+MERGE (pr:Procedure {id: row.id})
+SET pr.resourceId = row.id,
+    pr.name            = row.name,
+    pr.performedStart  = row.performedStart,
+    pr.performedEnd    = row.performedEnd,
+    pr.code            = row.code,
+    pr.display         = row.display,
+    pr.system          = row.system,
+    pr.status          = row.status
+WITH pr, row WHERE row.patientId <> ''
+MATCH (p:Patient {resourceId: row.patientId})
+MERGE (p)-[:HAS_PROCEDURE]->(pr);
+
+UNWIND [
+  {id: 'openehr-235846a2-c64f-5663-9a1e-b29a71661703', code: '399208008', display: 'Plain chest X-ray'}
+] AS row
+MATCH (pr:Procedure {id: row.id})
+OPTIONAL MATCH (known:SnomedConcept)
+  WHERE known.conceptId = toString(row.code)
+WITH pr, row, head(collect(known)) AS known
+FOREACH (k IN CASE WHEN known IS NULL THEN [] ELSE [known] END |
+  MERGE (pr)-[:CODED_BY]->(k))
+FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
+  MERGE (s:SnomedConcept {conceptId: toString(row.code)})
+    ON CREATE SET s.code = row.code, s.name = row.display,
+                  s.description = row.display
+    ON MATCH SET s.code = coalesce(s.code, row.code)
+  MERGE (pr)-[:CODED_BY]->(s));
+
+MATCH (p:Patient {resourceId: '9fcadfa3-8101-830a-b36f-0c0f274143d4'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND ['openehr-235846a2-c64f-5663-9a1e-b29a71661703'] AS id
+MATCH (n:Procedure {id: id})
+SET n.sourceSystem = 'openEHR', n.compositionUid = '93351106-8b98-51ad-9623-e4bf676e7d42::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
+    n.ehrId = '7ed5d865-1755-551e-8094-fe7e7677d465', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
+
+MATCH (p:Patient {resourceId: '9fcadfa3-8101-830a-b36f-0c0f274143d4'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
 MERGE (prov:Provenance {provenanceId: 'openehr-import-9118b69d-3273-57cb-9618-89d17eb1066e'})
   ON CREATE SET prov.recorded = datetime(), prov.activity = 'openehr-import',
     prov.agentRole = 'CDR', prov.agentId = 'ehrbase.alpha-klinik.local',
@@ -216,6 +266,19 @@ UNWIND [
 ] AS r
 OPTIONAL MATCH (p)-[:HAS_CONDITION]->(same:Condition)
   WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code)
+WITH p, r, collect(DISTINCT same) AS candidates
+WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
+WHERE same IS NOT NULL
+MATCH (prov:Provenance {provenanceId: 'openehr-import-9118b69d-3273-57cb-9618-89d17eb1066e'})
+MERGE (prov)-[:TARGET]->(same);
+
+MATCH (p:Patient {resourceId: '9fcadfa3-8101-830a-b36f-0c0f274143d4'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND [
+  {id: 'openehr-235846a2-c64f-5663-9a1e-b29a71661703', name: 'Plain chest X-ray', performedStart: '2021-03-08T10:30:00+01:00', performedEnd: '', code: '399208008', display: 'Plain chest X-ray', system: 'http://snomed.info/sct', status: 'completed', patientId: '9fcadfa3-8101-830a-b36f-0c0f274143d4'}
+] AS r
+OPTIONAL MATCH (p)-[:HAS_PROCEDURE]->(same:Procedure)
+  WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code AND left(toString(coalesce(same.performedStart, same.date, '')), 10) = left(coalesce(r.performedStart, ''), 10))
 WITH p, r, collect(DISTINCT same) AS candidates
 WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
 WHERE same IS NOT NULL
@@ -289,6 +352,56 @@ FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
 
 MATCH (p:Patient {resourceId: 'P1'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND [
+  {id: 'openehr-7dca726d-c42d-560d-977c-aeef6400d75e', name: 'Plain chest X-ray', performedStart: '2021-03-08T10:30:00+01:00', performedEnd: '', code: '399208008', display: 'Plain chest X-ray', system: 'http://snomed.info/sct', status: 'completed', patientId: 'P1'}
+] AS r
+OPTIONAL MATCH (p)-[:HAS_PROCEDURE]->(same:Procedure)
+  WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code AND left(toString(coalesce(same.performedStart, same.date, '')), 10) = left(coalesce(r.performedStart, ''), 10))
+WITH p, r, collect(DISTINCT same) AS candidates
+WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
+WHERE same IS NULL OR coalesce(same.resourceId, same.id) = r.id
+WITH collect(r) AS rows
+UNWIND rows AS row
+MERGE (pr:Procedure {id: row.id})
+SET pr.resourceId = row.id,
+    pr.name            = row.name,
+    pr.performedStart  = row.performedStart,
+    pr.performedEnd    = row.performedEnd,
+    pr.code            = row.code,
+    pr.display         = row.display,
+    pr.system          = row.system,
+    pr.status          = row.status
+WITH pr, row WHERE row.patientId <> ''
+MATCH (p:Patient {resourceId: row.patientId})
+MERGE (p)-[:HAS_PROCEDURE]->(pr);
+
+UNWIND [
+  {id: 'openehr-7dca726d-c42d-560d-977c-aeef6400d75e', code: '399208008', display: 'Plain chest X-ray'}
+] AS row
+MATCH (pr:Procedure {id: row.id})
+OPTIONAL MATCH (known:SnomedConcept)
+  WHERE known.conceptId = toString(row.code)
+WITH pr, row, head(collect(known)) AS known
+FOREACH (k IN CASE WHEN known IS NULL THEN [] ELSE [known] END |
+  MERGE (pr)-[:CODED_BY]->(k))
+FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
+  MERGE (s:SnomedConcept {conceptId: toString(row.code)})
+    ON CREATE SET s.code = row.code, s.name = row.display,
+                  s.description = row.display
+    ON MATCH SET s.code = coalesce(s.code, row.code)
+  MERGE (pr)-[:CODED_BY]->(s));
+
+MATCH (p:Patient {resourceId: 'P1'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND ['openehr-7dca726d-c42d-560d-977c-aeef6400d75e'] AS id
+MATCH (n:Procedure {id: id})
+SET n.sourceSystem = 'openEHR', n.compositionUid = 'd6be4e59-abf6-5ba7-b544-b211bec19551::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
+    n.ehrId = '6a3eef06-2c69-51ee-a52a-4c23cd78ec5f', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
+
+MATCH (p:Patient {resourceId: 'P1'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
 MERGE (prov:Provenance {provenanceId: 'openehr-import-e627f3b4-2669-5a95-972a-0a1f122db298'})
   ON CREATE SET prov.recorded = datetime(), prov.activity = 'openehr-import',
     prov.agentRole = 'CDR', prov.agentId = 'ehrbase.alpha-klinik.local',
@@ -312,6 +425,19 @@ UNWIND [
 ] AS r
 OPTIONAL MATCH (p)-[:HAS_CONDITION]->(same:Condition)
   WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code)
+WITH p, r, collect(DISTINCT same) AS candidates
+WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
+WHERE same IS NOT NULL
+MATCH (prov:Provenance {provenanceId: 'openehr-import-e627f3b4-2669-5a95-972a-0a1f122db298'})
+MERGE (prov)-[:TARGET]->(same);
+
+MATCH (p:Patient {resourceId: 'P1'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND [
+  {id: 'openehr-7dca726d-c42d-560d-977c-aeef6400d75e', name: 'Plain chest X-ray', performedStart: '2021-03-08T10:30:00+01:00', performedEnd: '', code: '399208008', display: 'Plain chest X-ray', system: 'http://snomed.info/sct', status: 'completed', patientId: 'P1'}
+] AS r
+OPTIONAL MATCH (p)-[:HAS_PROCEDURE]->(same:Procedure)
+  WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code AND left(toString(coalesce(same.performedStart, same.date, '')), 10) = left(coalesce(r.performedStart, ''), 10))
 WITH p, r, collect(DISTINCT same) AS candidates
 WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
 WHERE same IS NOT NULL

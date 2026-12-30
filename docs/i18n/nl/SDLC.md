@@ -1,6 +1,6 @@
 ---
 source: docs/SDLC.md
-sourceHash: 767c9983190d626a5e041999ef652ffec0188b5ec1fbb7bd08fae366c3f6a5c0
+sourceHash: 27c10524ae6564c59a9bca2f6f901d2362303a4841a8c7e0a4959cd180300d7a
 language: nl
 summary: "Hoe een wijziging de live hub bereikt: discussies en issues, branches en pull requests, elke pre-commit- en pre-push-hook met de oplossing ervan, de PR Gate en de andere workflows, de deploys naar Azure en GitHub Pages, releases, hoe u van buitenaf bijdraagt, en hoe u een SDLC definieert voor een DevSecOps- en AI-project, met de tools voor elke fase."
 ---
@@ -79,10 +79,10 @@ flowchart TD
     B -- no --> D["Kortlevende branch"]
     C --> D
     D --> E["Wijziging<br/>mens + Claude Code"]
-    E --> F["pre-commit-hooks<br/>(31, op uw machine)"]
+    E --> F["pre-commit-hooks<br/>(33, op uw machine)"]
     F --> P["pre-push-hooks<br/>(2: Vitest, npm audit)"]
     P --> G["Pull request"]
-    G --> H["PR Gate (verplicht)<br/>+ adviserende workflows"]
+    G --> H["PR Gate + E2E (verplicht)<br/>+ adviserende workflows"]
     H -- "red: fix and push again" --> E
     H -- "green" --> M["Squash merge naar main"]
     M --> K["Deploy: Azure Container Apps<br/>+ GitHub Pages"]
@@ -95,10 +95,10 @@ flowchart TD
 2. **ADR** wanneer de beslissing duur is om terug te draaien of doorsnijdend is.
 3. **Branch** vanaf `main`, kortlevend.
 4. **Wijziging**, door een mens, Claude Code of beide.
-5. **Hooks** op uw machine: 31 bij het committen, 4 bij het pushen (sectie 5).
-6. **Pull request.** De **PR Gate** is de enige verplichte controle; de andere
-   workflows zijn adviserend (sectie 6).
-7. **Squash merge** zodra de PR Gate groen is en elke reviewthread is
+5. **Hooks** op uw machine: 33 bij het committen, 2 bij het pushen (sectie 5).
+6. **Pull request.** De **PR Gate** en **E2E** zijn de verplichte controles; de
+   andere workflows zijn adviserend (sectie 6).
+7. **Squash merge** zodra de PR Gate en E2E groen zijn en elke reviewthread is
    afgehandeld.
 8. **Op `main`:** de live hub en de statische demo worden opnieuw uitgerold, de smoke- en
    compliance-runs starten, en er wordt een release gemaakt wanneer de versie is veranderd
@@ -175,8 +175,11 @@ elke API-route die een sessie nodig heeft ([ADR-044](./ADRs/ADR-044-every-api-ro
 - **[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)** met een
   scope: `feat(spe): workspaces start on demand (ADR-072)`. Alle laatste 40
   commits op `main` volgen die conventie; nog geen hook dwingt haar af.
-- **Commits dragen de naam van de auteur.** Er wordt geen AI-co-auteurtrailer toegevoegd; hoe
-  de AI in dit project werkt, staat in het begeleidende document.
+- **Commits dragen de naam van de auteur.** Er wordt geen AI-co-auteurtrailer toegevoegd. Sinds
+  2026-12-18 eindigt een commit die met hulp van AI is gemaakt met
+  `Assisted-by: Anthropic Claude (<model id>)`, volgens de Eclipse-richtlijnen
+  voor generatieve AI ([`NOTICE.md`](../NOTICE.md)); hoe de AI in
+  dit project werkt, staat in het begeleidende document.
 - **Een PR linkt naar zijn issue en zijn ADR's** en zegt hoe hij is getest; het
   [PR-sjabloon](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/pull_request_template.md)
   vraagt om beide. [`CODEOWNERS`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/CODEOWNERS)
@@ -192,7 +195,7 @@ Een ruleset van de repository op de standaardbranch:
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | **Een pull request vereisen**                | Geen directe pushes naar `main`. Nul goedkeuringen vereist (zie hieronder).                                          |
 | **Afhandeling van gesprekken vereisen**      | Elke reviewthread is afgehandeld vóór de merge, zodat reviewbevindingen worden beantwoord in plaats van weggescrold. |
-| **Statuscontroles vereisen**                 | **PR Gate** moet groen zijn. Het is de enige verplichte controle.                                                    |
+| **Statuscontroles vereisen**                 | **PR Gate** en **E2E** moeten groen zijn.                                                                            |
 | **Lineaire geschiedenis vereisen**           | Alleen squash of rebase; mergecommits zijn uitgeschakeld.                                                            |
 | **Force pushes en verwijderingen blokkeren** | `main` kan niet worden herschreven of verwijderd.                                                                    |
 
@@ -207,14 +210,16 @@ gaat dit naar één goedkeuring.
 op een PR worden overruled, wat beter is dan geen hotfix op een live demo kunnen landen; een
 directe push naar `main` wordt voor iedereen geweigerd.
 
-### 4.2 Waarom precies één verplichte controle
+### 4.2 Waarom de verplichte controles geen padfilter hebben
 
 Elke andere workflow heeft een padfilter, wat goed is voor de kosten en verkeerd voor
 branchbeveiliging: een verplichte controle die nooit start, blijft in afwachting, en de
 PR kan nooit worden gemerged ([#303](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/303) verzamelde 28 controles, [#305](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/305) geen). Daarom
 heeft [`pr-gate.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/pr-gate.yml)
-geen padfilter en is het de enige verplichte controle. Sectie 6.1 somt op wat het
-uitvoert.
+geen padfilter en is het een verplichte controle. Sectie 6.1 somt op wat het
+uitvoert. [`e2e.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/e2e.yml)
+heeft er ook geen: de job `E2E` rapporteert op elke pull request en is de
+tweede verplichte controle ([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)).
 
 ---
 
@@ -287,8 +292,10 @@ opnieuw, en controleer daarna of `HEAD` is verschoven: een mislukte commit laat 
 [pagina over de kwaliteitspoorten](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/developer/quality-gates)
 bevatten de dekkingscijfers en de poorten die nog moeten komen.
 
-E2E, de WCAG-audit en de pentest-specs draaien niet meer bij elke push, maar
-één keer per nacht wanneer `main` veranderd is
+E2E, de WCAG-audit en de pentest-specs draaien niet meer bij elke push. Een pull
+request voert de specs uit die het kan breken ([`e2e.yml`](../.github/workflows/e2e.yml),
+[ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)), en
+elke spec draait één keer per nacht wanneer `main` veranderd is
 ([ADR-074](./ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)).
 Voordat u een wijziging aan UI-pagina's of hun API-routes merget, draait u ze
 tegen de compose-stack: `docker compose up -d`, dan `cd ui && npm run test:e2e`.
@@ -297,38 +304,40 @@ tegen de compose-stack: `docker compose up -d`, dan `cd ui && npm run test:e2e`.
 
 ## 6. De controles op GitHub
 
-[`.github/workflows/`](../.github/workflows) bevat 40 workflows. Alleen de **PR Gate** blokkeert een merge.
+[`.github/workflows/`](../.github/workflows) bevat 52 workflows. Alleen de **PR Gate** en **E2E** blokkeren een merge.
 
-### 6.1 PR Gate: de verplichte controle
+### 6.1 PR Gate: een verplichte controle
 
 Bij elke pull request en elke merge-queue-run, geen padfilter, hooguit ongeveer 15
 minuten:
 
 1. de pre-commit-hooks op de diff van de PR ([`pre-commit run --from-ref
-origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L69)), wat een commit onderschept die is gemaakt met
+origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L71)), wat een commit onderschept die is gemaakt met
    `--no-verify` of vanuit een clone zonder de hooks;
-2. drift van de API-spec ([`scripts/check-api-spec-drift.py`](../.github/workflows/pr-gate.yml#L80));
+2. drift van de API-spec ([`scripts/check-api-spec-drift.py`](../.github/workflows/pr-gate.yml#L82));
 3. actuele docs facts, met de datum van elke gewijzigde documentatiepagina verschoven
-   ([`scripts/gen-docs-facts.py --check`](../.github/workflows/pr-gate.yml#L88));
-4. de API-collectie dekt elke route ([`scripts/check-bruno-coverage.py`](../.github/workflows/pr-gate.yml#L95));
-5. conformiteit met [HealthDCAT-AP Release 9](../.github/workflows/pr-gate.yml#L102-L107) van de golden files van de catalogus
+   ([`scripts/gen-docs-facts.py --check`](../.github/workflows/pr-gate.yml#L90));
+4. de unittests van de terminologiesleutels van de FHIR-loader, de NeDRex-importer, de seed voor de codemapping en de controle van de sitelinks ([L95-L125](../.github/workflows/pr-gate.yml#L95-L125));
+5. de API-collectie dekt elke route ([`scripts/check-bruno-coverage.py`](../.github/workflows/pr-gate.yml#L129));
+6. conformiteit met [HealthDCAT-AP Release 9](../.github/workflows/pr-gate.yml#L136-L147) van de golden files van de catalogus
    ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) tegen de [officiële shapes](https://data.health.europa.eu/healthdcat-ap/releases/release-9/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl));
-6. geen ongebruikte bestanden, exports of afhankelijkheden ([`npm run --prefix ui knip`](../.github/workflows/pr-gate.yml#L115));
-7. [gitleaks](../.github/workflows/pr-gate.yml#L123) over de commits van de PR, omdat de lokale hook die alleen gestagede bestanden ziet,
+7. geen ongebruikte bestanden, exports of afhankelijkheden ([`npm run --prefix ui knip`](../.github/workflows/pr-gate.yml#L154));
+8. [gitleaks](../.github/workflows/pr-gate.yml#L158) over de commits van de PR, omdat de lokale hook die alleen gestagede bestanden ziet,
    in CI niets ziet.
 
 ### 6.2 De andere workflows
 
 | Workflow                                                                                                                               | Draait bij                                                                                                                                     | Wat hij doet                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Blokkeert        |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| [`test.yml`](../.github/workflows/test.yml) Test Suite                                                                                 | push naar elke branch, PR naar `main` (paden: `ui/`, de diensten, de documentatie van Klarbefund)                                              | 7 jobs: Vitest voor de UI, de proxy, de SPE-loader en ePA-ingest; [OPA](https://www.openpolicyagent.org/docs/policy-testing)-beleidstests; één job met scans ([Trivy](https://github.com/aquasecurity/trivy/releases/tag/v0.69.3), [Kubescape](https://kubescape.io/), [npm audit](https://docs.npmjs.com/cli/v10/commands/npm-audit), SBOM, licenties). Lint en gitleaks draaien in de PR Gate                                                                                                                                                                                                      | nee (adviserend) |
+| [`test.yml`](../.github/workflows/test.yml) Test Suite                                                                                 | push naar elke branch, PR naar `main` (paden: `ui/`, de diensten, de documentatie van Klarbefund)                                              | 9 jobs: Vitest voor de UI, de proxy, de SPE-loader, ePA-ingest en de Claude-federatie; [OPA](https://www.openpolicyagent.org/docs/policy-testing)-beleidstests; de meting van het SPE-beleid (confcom); één job met scans ([Trivy](https://github.com/aquasecurity/trivy/releases/tag/v0.69.3), [Kubescape](https://kubescape.io/), [npm audit](https://docs.npmjs.com/cli/v10/commands/npm-audit), SBOM, licenties). Lint en gitleaks draaien in de PR Gate                                                                                                                                         | nee (adviserend) |
 | [`codeql.yml`](../.github/workflows/codeql.yml)                                                                                        | push en PR naar `main`, behalve als alleen `docs/` of Markdown is gewijzigd, wekelijks                                                         | [CodeQL](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql) voor JavaScript/TypeScript, Python en de workflows; resultaten in het tabblad Security                                                                                                                                                                                                                                                                                                                                                                                | nee              |
 | [`security-scan.yml`](../.github/workflows/security-scan.yml)                                                                          | PR, wekelijks, dispatch                                                                                                                        | SBOM en CVE's van de broncode, CVE's van images, CVE's van de uitgerolde images, een ernstpoort; een PR leest de Trivy-database die `main` heeft opgeslagen en slaat er zelf geen op                                                                                                                                                                                                                                                                                                                                                                                                                 | nee              |
 | [`bruno-smoke.yml`](../.github/workflows/bruno-smoke.yml)                                                                              | PR en `main` wanneer de collectie of [`ui/src/app/api/`](../ui/src/app/api) verandert                                                          | de API-collectie tegen de statische fixtures (Static-mock)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | nee              |
 | [`python-services-test.yml`](../.github/workflows/python-services-test.yml)                                                            | PR, push naar `main`                                                                                                                           | [pytest](https://docs.pytest.org/) voor de Python-diensten                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | nee              |
 | [`compliance.yml`](../.github/workflows/compliance.yml)                                                                                | aangeroepen door [`nightly.yml`](../.github/workflows/nightly.yml), dispatch                                                                   | DSP-, DCP- en EHDS-domeincontroles en de volledige API-collectie tegen een verse JAD-stack; de rapportjob faalt onder de vastgelegde ondergrens                                                                                                                                                                                                                                                                                                                                                                                                                                                      | nee (nachtelijk) |
+| [`eclipse-tck.yml`](../.github/workflows/eclipse-tck.yml)                                                                              | PR wanneer wat de twee kits testen verandert; aangeroepen door [`compliance.yml`](../.github/workflows/compliance.yml)                         | de Eclipse-TCK's voor DSP en DCP tegen de runtimes van de hub ([ADR-134](./ADRs/ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md))                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [`nightly.yml`](../.github/workflows/nightly.yml)                                                                                      | eenmaal per nacht wanneer `main` is gewijzigd, dispatch ([ADR-074](./ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)) | Playwright-E2E met [WCAG](https://www.w3.org/TR/WCAG22/) en de [OWASP](https://owasp.org/Top10/2021/)/[BSI](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/kriterienkatalog-c5_node.html)-controles tegen een geseede Neo4j (rapporten gaan naar de Pages-site), [Lighthouse](https://developer.chrome.com/docs/lighthouse), gitleaks over de hele geschiedenis, [`compliance.yml`](../.github/workflows/compliance.yml); een rode nacht opent een issue, een groene sluit het | nee              |
-| [`deploy-azure.yml`](../.github/workflows/deploy-azure.yml)                                                                            | push naar `main` die wijzigt wat wordt uitgerold, dispatch                                                                                     | bouwt de images van de UI en de proxy, rolt ze uit naar Azure Container Apps, controleert dat aanmelden werkt en voert daarna [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1) uit tegen de live hub                                                                                                                                                                                                                                                                                                                                                                       | alleen `main`    |
+| [`deploy-azure.yml`](../.github/workflows/deploy-azure.yml)                                                                            | push naar `main` die wijzigt wat wordt uitgerold, dispatch                                                                                     | bouwt de images van de UI en de proxy, rolt ze uit naar Azure Container Apps, controleert dat aanmelden werkt en voert daarna [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1) uit tegen de live hub                                                                                                                                                                                                                                                                                                                                                                       | alleen `main`    |
 | [`pages.yml`](../.github/workflows/pages.yml)                                                                                          | elke push naar `main`, een afgeronde nachtelijke run, dispatch                                                                                 | bouwt de statische export met de nieuwste nachtelijke testrapporten en publiceert die op GitHub Pages (6.4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | alleen `main`    |
 | [`release.yml`](../.github/workflows/release.yml)                                                                                      | push naar `main` die `ui/package.json` wijzigt, dispatch                                                                                       | tagt en publiceert een GitHub Release (sectie 8)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | alleen `main`    |
 | [`demo-smoke.yml`](../.github/workflows/demo-smoke.yml)                                                                                | dagelijks 06:00 UTC (start uren later), dispatch                                                                                               | is de live hub bereikbaar, de API-collectie ertegen (Azure-Dev), Playwright op openbare routes, een [ZAP](https://www.zaproxy.org/docs/docker/baseline-scan/)-baseline, en daarna verwijdert hij wat de collectie heeft aangemaakt                                                                                                                                                                                                                                                                                                                                                                   | alleen `main`    |
@@ -336,7 +345,7 @@ origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L69)), wat een comm
 | [`cache-cleanup.yml`](../.github/workflows/cache-cleanup.yml)                                                                          | dagelijks, dispatch                                                                                                                            | verwijdert Actions-caches die niets meer terugzet: die van gesloten PR's en alle behalve het nieuwste item van CodeQL, Next.js, Playwright en Trivy ([`scripts/prune-actions-caches.py`](../scripts/prune-actions-caches.py), [#847](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/847))                                                                                                                                                                                                                                                                                             | n/a              |
 | [`aca-schedule.yml`](../.github/workflows/aca-schedule.yml)                                                                            | twee keer per dag, dispatch                                                                                                                    | terugvaloptie voor het stoppen en starten buiten kantooruren ([ADR-053](./ADRs/ADR-053-everything-stops-off-hours.md), [ADR-058](./ADRs/ADR-058-azure-triggers-the-off-hours-schedule.md))                                                                                                                                                                                                                                                                                                                                                                                                           | n.v.t.           |
 
-De overige 23 zijn **operationele workflows die met de hand worden gestart** (`workflow_dispatch`)
+Nog tien andere draaien op hun eigen triggers: [`e2e.yml`](../.github/workflows/e2e.yml) (de verplichte E2E-controle, sectie 4.2), `cfm-fork.yml`, `eehrxf-validation.yml`, `fhir-omop.yml`, `guidelines-watch.yml`, `openehr-roundtrip.yml`, `site-links.yml`, `tls-proxy.yml`, `upstream-watch.yml` en [`weekly-ci-numbers.yml`](../.github/workflows/weekly-ci-numbers.yml), dat elke maandag de tijd tot groen en de job-minuten plaatst op het issue "CI numbers, week by week" ([#1578](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1578)). De overige 25 zijn **operationele workflows die met de hand worden gestart** (`workflow_dispatch`)
 tegen Azure: Neo4j, EDC-deelnemers, data-assets en CFM seeden; de
 bootstrap van Vault; de FHIR-loader; GraphRAG; de EUDI-verifier; het Keycloak-
 domein; kostenbewaking; eenmalige reparaties en uitfaseringen, elk genoemd naar zijn
@@ -353,6 +362,10 @@ elk resultaat met zijn ondergrens in [`scripts/compliance-baseline.json`](../scr
 achteruitgang. Hij beslist op een vastgelegde baseline, niet op groen, zodat een suite die
 nog niet slaagt toch niet slechter kan worden. De suites zijn van ons en sturen onze
 API's aan; het zijn niet de Eclipse-TCK's ([DSP](https://github.com/eclipse-dataspacetck/dsp-tck), [DCP](https://github.com/eclipse-dataspacetck/dcp-tck)) en ze bewijzen geen conformiteit ([#338](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/338)).
+De Eclipse-TCK's voor DSP en DCP ([#711](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/711), [#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)) zijn een eigen workflow, [`eclipse-tck.yml`](../.github/workflows/eclipse-tck.yml),
+zonder `continue-on-error`: een fout daarin is rood. Hij draait elke nacht waarin `main` is veranderd, en bij een pull request die
+de launchers, de twee compose-bestanden of de instellingen van de kits wijzigt
+([ADR-134](./ADRs/ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md)). Het is geen verplichte controle.
 De actuele getallen en hoe u ze uitvoert, staan in
 [Integratietests via de API's](developer/api-integration-tests.md).
 
@@ -363,7 +376,7 @@ De actuele getallen en hoe u ze uitvoert, staan in
 hij zet [`ui/src/app/api/`](../ui/src/app/api) opzij door de map te hernoemen, bouwt met
 `NEXT_PUBLIC_STATIC_EXPORT=true`, voegt de testrapporten van de laatste
 [`nightly.yml`](../.github/workflows/nightly.yml)-run toe en publiceert, bij elke push naar `main` en wanneer een nachtelijke run klaar is. De nachtelijke run seedt zijn eigen Neo4j en voert
-Vitest, [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1), de [WCAG](https://www.w3.org/TR/WCAG22/)-audit en de beveiligingscontroles uit; een fout maakt hem rood en opent een issue ([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)). Zonder API-routes leest elke
+Vitest, [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1), de [WCAG](https://www.w3.org/TR/WCAG22/)-audit en de beveiligingscontroles uit; een fout maakt hem rood en opent een issue ([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)). Zonder API-routes leest elke
 pagina [`ui/public/mock/*.json`](../ui/public/mock), de fixtures in de repository, dus een pagina die een `/api/...`-pad met GET opvraagt,
 heeft daar een fixture nodig, en [`static-mock-coverage.test.ts`](../ui/__tests__/unit/lib/static-mock-coverage.test.ts) faalt zonder die fixture. [`scripts/refresh-mocks.sh`](../scripts/refresh-mocks.sh) ververst ze met de hand vanuit een stack waarop je bent aangemeld.
 
@@ -383,7 +396,7 @@ voert [`deploy-azure.yml`](../.github/workflows/deploy-azure.yml) uit:
 4. beide uitrollen naar Container Apps in `rg-mvhd-dev` als nieuwe revisie (ACA
    cachet [`:latest`](../CLAUDE.md#L75), dus alleen een herstart zou de image niet ophalen);
 5. de revisies verifiëren, op de UI wachten en bewijzen dat aanmelden van begin tot eind werkt;
-6. als de hub live is (niet gestopt buiten kantooruren), [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1), de [WCAG](https://www.w3.org/TR/WCAG22/)-audit
+6. als de hub live is (niet gestopt buiten kantooruren), [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1), de [WCAG](https://www.w3.org/TR/WCAG22/)-audit
    en de beveiligingscontroles ertegen uitvoeren.
 
 **OIDC werkt alleen op `main`.** De gefedereerde credential noemt
@@ -402,19 +415,20 @@ werkt dan de revisie bij zonder die live te kunnen testen.
 [ADR-008](./ADRs/ADR-008-testing-strategy.md) legt de niveaus vast; de conventies
 staan in [`.claude/rules/testing.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/testing.md).
 
-| Niveau             | Framework                                                                                                                                        | Bereik                                                                                                                               | Wanneer het draait                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| **Unit**           | [Vitest](https://github.com/vitest-dev/vitest/releases/tag/v5.0.2)                                                                               | functies, componenten en handlers van API-routes; Neo4j gemockt op [`@/lib/neo4j`](../ui/src/lib/neo4j.ts), `fetch` per test gestubd | pre-push, elke push ([`test.yml`](../.github/workflows/test.yml)) |
-| **Dienst**         | Vitest, [pytest](https://docs.pytest.org/), [`opa test`](https://www.openpolicyagent.org/docs/policy-testing)                                    | de Neo4j-proxy, de SPE-loader, ePA-ingest, de Python-diensten, het Trustee-beleid                                                    | elke push die ze raakt                                            |
-| **iOS**            | [Swift Testing](https://developer.apple.com/documentation/testing), [XCUITest](https://developer.apple.com/documentation/xctest/xcuiapplication) | de parser en het model van de app; de schermen ervan met een vaste demo-seed                                                         | op de Mac; pariteitscontrole in CI                                |
-| **API-integratie** | [Bruno](https://www.usebruno.com/), shell-suites                                                                                                 | de routes van de hub per persona; DSP, DCP, het gezondheidsdomein                                                                    | PR (fixtures), `main`, wekelijks, live dagelijks                  |
-| **E2E**            | [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1)                                                                       | genummerde journeys in [`ui/__tests__/e2e/journeys/`](../ui/__tests__/e2e/journeys)                                                  | `main`, dispatch, na elke Azure-deploy                            |
+| Niveau             | Framework                                                                                                                                        | Bereik                                                                                                                               | Wanneer het draait                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| **Unit**           | [Vitest](https://github.com/vitest-dev/vitest/releases/tag/v5.0.2)                                                                               | functies, componenten en handlers van API-routes; Neo4j gemockt op [`@/lib/neo4j`](../ui/src/lib/neo4j.ts), `fetch` per test gestubd | pre-push, elke push ([`test.yml`](../.github/workflows/test.yml))              |
+| **Dienst**         | Vitest, [pytest](https://docs.pytest.org/), [`opa test`](https://www.openpolicyagent.org/docs/policy-testing)                                    | de Neo4j-proxy, de SPE-loader, ePA-ingest, de Python-diensten, het Trustee-beleid                                                    | elke push die ze raakt                                                         |
+| **iOS**            | [Swift Testing](https://developer.apple.com/documentation/testing), [XCUITest](https://developer.apple.com/documentation/xctest/xcuiapplication) | de parser en het model van de app; de schermen ervan met een vaste demo-seed                                                         | op de Mac; pariteitscontrole in CI                                             |
+| **API-integratie** | [Bruno](https://www.usebruno.com/), shell-suites                                                                                                 | de routes van de hub per persona; DSP, DCP, het gezondheidsdomein                                                                    | PR (fixtures), `main`, wekelijks, live dagelijks                               |
+| **E2E**            | [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1)                                                                       | genummerde journeys in [`ui/__tests__/e2e/journeys/`](../ui/__tests__/e2e/journeys)                                                  | PR's (de specs die een wijziging kan breken), nachtelijk, na elke Azure-deploy |
 
 Routetests draaien met de authenticatiewacht open gemockt, dus ze testen bedrijfslogica,
 niet de poort; een test die een poort wil vastleggen, sluit hem zelf, en de
 map `09 Access control` van de API-collectie controleert de poorten tegen een
-echte server. Dekking wordt verzameld en gepubliceerd, maar er wordt nog geen drempel
-afgedwongen.
+echte server. Dekking wordt verzameld en gepubliceerd; de UI-run faalt onder de
+drempels in [`ui/vitest.config.ts`](../ui/vitest.config.ts) (78% statements, 69% branches,
+79% functies, 80% regels).
 
 ---
 
@@ -449,7 +463,7 @@ afgedwongen.
 Klarbefund wordt apart geversioneerd, in
 [`apps/ios/project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml):
 [`MARKETING_VERSION`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml#L19) (nu `1.0`) en het buildnummer
-[`CURRENT_PROJECT_VERSION`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml#L22) (nu `11`). Elke upload naar [TestFlight](https://developer.apple.com/testflight/) is een eigen PR,
+[`CURRENT_PROJECT_VERSION`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml#L22) (nu `26`). Elke upload naar [TestFlight](https://developer.apple.com/testflight/) is een eigen PR,
 `chore(ios): build N for TestFlight, with its What to Test`, die het
 buildnummer verhoogt en de notities voor testers in het Engels en het Duits schrijft in
 [`apps/ios/appstore/texts.py`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/appstore/texts.py). De upload is
@@ -487,7 +501,7 @@ waarnaar GitHub linkt vanuit de formulieren voor issues en PR's.
    ([Synthea](https://synthetichealth.github.io/synthea/)).
 5. **Geen geheimen.** [gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.29.0) draait lokaal en in de PR Gate; de lokale
    standaardwaarden (`neo4j` / `healthdataspace`) zijn alleen voor ontwikkeling.
-6. **Open de PR.** De PR Gate moet groen zijn; Azure-stappen draaien niet voor een
+6. **Open de PR.** De PR Gate en E2E moeten groen zijn; Azure-stappen draaien niet voor een
    fork (6.5), en de beheerder voert uit wat de live hub nodig heeft. Beantwoord elke
    reviewthread; de beheerder doet de squash merge.
 
@@ -528,8 +542,8 @@ omdat dat de specificaties zijn die de AI-auteur leest.
    en `continue-on-error` laten vallen.
 5. De maandelijkse release-PR en de changelog automatiseren vanuit de commitgeschiedenis
    ([release-please](https://github.com/googleapis/release-please) of [semantic-release](https://semantic-release.gitbook.io/)), zodra Conventional Commits worden afgedwongen.
-6. De Eclipse-TCK's voor [DSP](https://github.com/eclipse-dataspacetck/dsp-tck) en [DCP](https://github.com/eclipse-dataspacetck/dcp-tck) invoeren en de compliance-ondergrenzen een PR-
-   signaal maken; herkomst ([SLSA](https://slsa.dev/)) toevoegen aan releases.
+6. De compliance-ondergrenzen, die nachtelijk draaien, een PR-signaal
+   maken; herkomst ([SLSA](https://slsa.dev/)) toevoegen aan releases.
 
 ---
 

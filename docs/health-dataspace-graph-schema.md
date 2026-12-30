@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
 
 <details>
 <summary>Contents</summary>
@@ -807,7 +807,7 @@ An openEHR template that a clinical data repository's records were made with. op
 
 **Properties:**
 
-- `templateId: String!`: The template id as the CDR knows it (e.g., `EPS Patient Summary`, `KDS_Laborbericht`)
+- `templateId: String!`: The template id as the CDR knows it (e.g., `EPS Patient Summary`, `Hospital Discharge Report`, `KDS_Laborbericht`)
 - `version: String`: The template's `sem_ver` (e.g., `1.1.0-alpha.5`)
 - `uid: String`: The template's uid
 - `language: String`: Its original language (ISO 639-1)
@@ -952,9 +952,13 @@ CREATE INDEX medication_code IF NOT EXISTS FOR (mr:MedicationRequest) ON (mr.med
 - `status: String!` — (planned, arrived, triaged, in-progress, onleave, finished, cancelled, entered-in-error, unknown)
 - `class: String!` — (ambulatory, emergency, field, home health, inpatient, observation, virtual)
 - `type: String[]` — Encounter type codes
-- `period_start: DateTime`
-- `period_end: DateTime`
+- `date: String`: start of the encounter
+- `endDate: String`: its end; an inpatient stay without one yields no discharge report (ADR-138)
+- `reasonCode`, `reasonSystem`, `reasonDisplay: String`: why the patient came
+- `admitSource`, `dischargeDisposition: String`: where the patient came from and went to, each with `...System` and `...Display`
 - `serviceProvider: String` — Organization reference
+
+The clinician's text about a stay is not stored (ADR-138).
 
 **Indexes:**
 

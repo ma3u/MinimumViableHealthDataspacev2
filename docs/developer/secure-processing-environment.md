@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Graph or relational](../graph-vs-relational-rag.md) · Next: [SPE tools and standards](spe-tools-and-standards.md)
+**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [Graph or relational](../graph-vs-relational-rag.md) · Next: [SPE tools and standards](spe-tools-and-standards.md)
 
 <details>
 <summary>Contents</summary>
@@ -315,7 +315,7 @@ the coordinator's word for what a workspace did.
   not allow). The checks: confidential hardware, the permit's software, the
   key released only after the check, where the key is kept (amber on Azure
   until the access body runs Trustee in a subscription of its own, see
-  section 11), and the audit chain. Each has an info tip; the raw evidence,
+  section 12), and the audit chain. Each has an info tip; the raw evidence,
   the chain and the audit events sit under "Technical evidence, for
   auditors" ([#1232](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1232),
   [#1233](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1233)).

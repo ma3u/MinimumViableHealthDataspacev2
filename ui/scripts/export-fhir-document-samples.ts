@@ -25,6 +25,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   loadDocumentPatient,
+  loadHospitalStays,
   loadLabReports,
   loadPatientSummaryInput,
 } from "../src/lib/fhir-documents/load";
@@ -119,11 +120,15 @@ async function main() {
   }
   // The patient's own copy: pseudonym, birth date masked (ownRecordView).
   const p1 = samples[0];
+  // patientPseudonym() is keyed by a secret, so the sample uses a fixed label.
+  const p1OwnCopy = {
+    kind: "pseudonymous",
+    pseudonym: "Patient 0a1b2c3d",
+  } as const;
   samples.push({
     ...p1,
     file: "P1-patient-summary-own-copy.json",
-    // patientPseudonym() is keyed by a secret, so the sample uses a fixed label.
-    identity: { kind: "pseudonymous", pseudonym: "Patient 0a1b2c3d" },
+    identity: p1OwnCopy,
   });
   for (const id of LAB_PATIENTS) {
     const patient = await loadDocumentPatient(id);
@@ -184,6 +189,22 @@ async function main() {
     },
   });
 
+  // Her stay comes from neo4j/seed-study-results.cypher (ADR-138).
+  const stays = await loadHospitalStays("P1");
+  if (!stays[0]) throw new Error("P1 has no finished hospital stay");
+  for (const [file, identity] of [
+    ["P1-discharge-report.json", { kind: "identified" }],
+    ["P1-discharge-report-own-copy.json", p1OwnCopy],
+  ] as const) {
+    samples.push({
+      file,
+      kind: "discharge-report",
+      identity,
+      patient: p1.patient,
+      stay: stays[0],
+    });
+  }
+
   mkdirSync(OUT, { recursive: true });
   for (const name of readdirSync(OUT)) rmSync(join(OUT, name));
   const set: SampleSet = {
@@ -211,7 +232,7 @@ async function main() {
   };
   mock(
     "patient_documents.json",
-    documentIndex("P1", await loadLabReports("P1")),
+    documentIndex("P1", await loadLabReports("P1"), stays),
   );
   mock(
     "patient_document_patient_summary.json",
@@ -221,6 +242,13 @@ async function main() {
     "patient_document_lab_report.json",
     buildSample(
       samples.find((s) => s.file === "P1-lab-report.json")!,
+      SAMPLE_TIMESTAMP,
+    ),
+  );
+  mock(
+    "patient_document_discharge_report.json",
+    buildSample(
+      samples.find((s) => s.file === "P1-discharge-report.json")!,
       SAMPLE_TIMESTAMP,
     ),
   );

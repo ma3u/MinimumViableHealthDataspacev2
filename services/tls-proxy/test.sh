@@ -34,7 +34,7 @@ grep -q 'ML-KEM-768' <<<"$("$OPENSSL" list -kem-algorithms 2>/dev/null)" ||
 WORK="$(mktemp -d)"
 PID=""
 cleanup() {
-  if [ -n "$IMAGE" ]; then docker rm -f mvhd-tls-proxy-test >/dev/null 2>&1 || true
+  if [ -n "$IMAGE" ]; then docker rm -f mvhd-tls-proxy-test mvhd-tls-proxy-stop >/dev/null 2>&1 || true
   elif [ -n "$PID" ]; then kill "$PID" 2>/dev/null || true; wait "$PID" 2>/dev/null || true; fi
   rm -r "$WORK"
 }
@@ -149,6 +149,28 @@ if [ "${1:-}" = "--live" ]; then
     else bad "https://${hp}: ${proxied} through the proxy, ${direct} direct"; fi
   done
 fi
+
+# A request that is still open, as an event stream is, must not hold up the
+# shutdown: all names are away meanwhile. A second container proxies to an app
+# that never answers. Needs the image, because it gives that app a name.
+if [ -n "$IMAGE" ]; then
+  docker stop -t 1 mvhd-tls-proxy-test >/dev/null
+  docker run -d --name mvhd-tls-proxy-stop --network host --add-host mvhd-ui.hang.test:127.0.0.1 \
+    -e HTTP_PORT -e HTTPS_PORT -e ACA_DOMAIN=hang.test:19443 -e TLS_PROXY_GLOBAL "$IMAGE" >/dev/null
+  docker exec -d mvhd-tls-proxy-stop sh -c 'sleep 60 | nc -l -p 19443'
+  for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:9180/" && break; sleep 0.2; done
+  # The first handshake orders the certificate; it is not part of the test.
+  handshake ehds.mabu.red X25519MLKEM768 >/dev/null
+  { printf 'GET / HTTP/1.1\r\nHost: ehds.mabu.red\r\n\r\n'; sleep 20; } | "$OPENSSL" s_client -quiet \
+    -connect "127.0.0.1:${HTTPS_PORT}" -servername ehds.mabu.red -groups X25519MLKEM768 >/dev/null 2>&1 &
+  sleep 1
+  start="$(date +%s)"
+  docker stop -t 20 mvhd-tls-proxy-stop >/dev/null
+  took=$(($(date +%s) - start))
+  # Caddy gives up on such an app after 10 seconds; grace_period is 3.
+  if [ "$took" -le 6 ]; then ok "stops within ${took} s with a request still open"
+  else bad "needs ${took} s to stop with a request open, wanted 6 at most"; fi
+else echo "skip  the shutdown with a request open: needs IMAGE="; fi
 
 if [ "$FAILED" = 1 ] && [ -z "$IMAGE" ]; then tail -20 "$WORK/log"; fi
 if [ "$FAILED" = 1 ] && [ -n "$IMAGE" ]; then docker logs mvhd-tls-proxy-test 2>&1 | tail -20; fi

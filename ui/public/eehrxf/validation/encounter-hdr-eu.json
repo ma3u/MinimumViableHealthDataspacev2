@@ -5,10 +5,210 @@
   "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
   "igPackage": "hl7.fhir.eu.hdr#1.0.0",
   "baseResource": "Encounter",
-  "tested": 31,
-  "passed": 31,
-  "warnings": 52,
+  "tested": 33,
+  "passed": 33,
+  "warnings": 55,
   "resources": [
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report-own-copy.json#entry[2]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Encounter",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "enc-p1-stay-2021-03-08"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "type": [
+          {
+            "text": "Hospital admission"
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+        },
+        "period": {
+          "start": "2021-03-08T08:00:00+01:00",
+          "end": "2021-03-12T11:00:00+01:00"
+        },
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "267036007",
+                "display": "Dyspnea"
+              }
+            ],
+            "text": "Dyspnea"
+          }
+        ],
+        "diagnosis": [
+          {
+            "condition": {
+              "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
+            },
+            "use": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                  "code": "DD",
+                  "display": "Discharge diagnosis"
+                }
+              ]
+            }
+          }
+        ],
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
+              }
+            ],
+            "text": "From accident/emergency department"
+          },
+          "dischargeDisposition": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                "code": "home",
+                "display": "Home"
+              }
+            ],
+            "text": "Home"
+          }
+        },
+        "serviceProvider": {
+          "reference": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
+          "display": "AlphaKlinik Berlin (fictional)"
+        }
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report.json#entry[2]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Encounter",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "enc-p1-stay-2021-03-08"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "type": [
+          {
+            "text": "Hospital admission"
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
+        },
+        "period": {
+          "start": "2021-03-08T08:00:00+01:00",
+          "end": "2021-03-12T11:00:00+01:00"
+        },
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "267036007",
+                "display": "Dyspnea"
+              }
+            ],
+            "text": "Dyspnea"
+          }
+        ],
+        "diagnosis": [
+          {
+            "condition": {
+              "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
+            },
+            "use": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                  "code": "DD",
+                  "display": "Discharge diagnosis"
+                }
+              ]
+            }
+          }
+        ],
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
+              }
+            ],
+            "text": "From accident/emergency department"
+          },
+          "dischargeDisposition": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                "code": "home",
+                "display": "Home"
+              }
+            ],
+            "text": "Home"
+          }
+        },
+        "serviceProvider": {
+          "reference": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
+          "display": "AlphaKlinik Berlin (fictional)"
+        }
+      }
+    },
     {
       "source": "facade",
       "origin": "facade-sample.json#entry[100]",
@@ -545,6 +745,82 @@
       }
     },
     {
+      "source": "openehr",
+      "origin": "hospital-discharge-report.json#entry[1]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Encounter",
+          "message": "Encounter.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr|1.0.0)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Encounter",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/encounter",
+            "value": "ENC-0001"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "period": {
+          "start": "2026-03-02T08:00:00+01:00",
+          "end": "2026-03-09T11:00:00+01:00"
+        },
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "386661006",
+                "display": "Fever"
+              }
+            ],
+            "text": "Fever"
+          }
+        ],
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
+              }
+            ],
+            "text": "From accident/emergency department"
+          },
+          "dischargeDisposition": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                "code": "home",
+                "display": "Home"
+              }
+            ],
+            "text": "Home"
+          }
+        },
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
+          ]
+        }
+      }
+    },
+    {
       "source": "reference",
       "origin": "hospital-discharge-report.json#entry[2]",
       "passed": true,
@@ -584,6 +860,23 @@
           "start": "2026-03-02T08:00:00+01:00",
           "end": "2026-03-09T11:00:00+01:00"
         },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/encounter",
+            "value": "ENC-0001"
+          }
+        ],
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "386661006",
+                "display": "Fever"
+              }
+            ]
+          }
+        ],
         "serviceProvider": {
           "reference": "urn:uuid:299fca76-c5f8-544f-9d04-8b0decec34bf"
         },

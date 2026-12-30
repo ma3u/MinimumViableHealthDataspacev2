@@ -1,6 +1,6 @@
 ---
 source: docs/klarbefund/user-guide.md
-sourceHash: d77cd491daa85c6a45713ac736362a23058fdb2f76c49b6a4d85ac95b87e51fc
+sourceHash: 1a696fdfc48df41ef9d6a517a971f2d84b87bfb89f94a2c7f0c7234a085cf0ab
 language: de
 summary: "Die App, wie eine Person sie nutzt, Bildschirm für Bildschirm mit Screenshots: einen Befund erfassen, einen Wert mit dem Papier abgleichen, Verläufe, Einwilligungen, die Verbindung zum EHDS, Exporte und Ihre Rechte an Ihren Daten."
 ---
@@ -21,17 +21,17 @@ Jeder Screenshot in diesem Handbuch zeigt erfundene Daten. Das Labor, die
 Praxis, die Patientin oder der Patient und jede Zahl stammen aus dem eigenen fiktiven
 Entwicklungsdatensatz der App, sodass ein Screenshot veröffentlicht werden kann, ohne dass je ein realer Befund
 beteiligt war. Wie sie entstehen, steht am
-[Ende dieses Handbuchs](#how-these-screenshots-are-made).
+[Ende dieses Handbuchs](#wie-diese-screenshots-entstehen).
 
-| App-Name     | Klarbefund, auf Englisch und Deutsch                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Läuft auf    | iPhone, iOS 26 oder neuer                                                                                                  |
-| Bezugsquelle | [Öffentliche TestFlight-Beta](https://testflight.apple.com/join/ssADSXX6), 200 Plätze                                      |
-| Website      | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund für iPhone und Mac auf einer Seite (englisch)              |
-| Sprachen     | Englisch und Deutsch, entsprechend der Sprache des Telefons                                                                |
-| Quellcode    | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                            |
-| Datenschutz  | [Datenschutzerklärung](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                      |
-| Kein         | Medizinprodukt: Die App erklärt, was ein Messwert ist, und beurteilt nie einen Wert ([siehe unten](#not-a-medical-device)) |
+| App-Name     | Klarbefund, auf Englisch und Deutsch                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Läuft auf    | iPhone, iOS 26 oder neuer                                                                                                 |
+| Bezugsquelle | [Öffentliche TestFlight-Beta](https://testflight.apple.com/join/ssADSXX6), 200 Plätze                                     |
+| Website      | [klarbefund.mabu.red](https://klarbefund.mabu.red/): Klarbefund für iPhone und Mac auf einer Seite (englisch)             |
+| Sprachen     | Englisch und Deutsch, entsprechend der Sprache des Telefons                                                               |
+| Quellcode    | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                           |
+| Datenschutz  | [Datenschutzerklärung](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                     |
+| Kein         | Medizinprodukt: Die App erklärt, was ein Messwert ist, und beurteilt nie einen Wert ([siehe unten](#kein-medizinprodukt)) |
 
 ## Erste Schritte
 
@@ -70,7 +70,7 @@ Oben in der Liste steht, was zum Betrachten Ihrer Befunde gehört: **Verlauf**,
 Doppelungen**, wenn zwei Befunde wie derselbe aussehen. Die Schaltfläche **+** startet
 einen Scan, einen Import oder **Frühere Messwerte**, die von Hand eingegeben werden. Die Schaltfläche **⋯**
 enthält die Einstellungen und Ihre Rechte an Ihren Daten, in drei Gruppen: _Über
-Sie_ (Profil, Referenzwerte), _Datenschutz und Weitergabe_ (Einwilligungen, Analyse-Anbieter, Datenschutz und Sicherheit) und _Ihre Daten_ (Export, Löschen und unter
+Sie_ (Profil, Referenzwerte), _Datenschutz und Weitergabe_ (Einwilligungen, Gesundheitsgraph, Export an Ihren Mac, Analyse-Anbieter, Datenschutz und Sicherheit) und _Ihre Daten_ (Export, Löschen und unter
 _Forschung und Support_ der OMOP-Export und die Diagnosedaten).
 
 ## Einen Befund hinzufügen
@@ -514,7 +514,7 @@ Referenzbereiche werden genau so angezeigt, wie Ihr Labor sie gedruckt hat, und 
 veröffentlichten Bereiche daneben sind Zitate mit Quelle, kein Urteil.
 
 Warum die App kein Medizinprodukt im Sinne der [MDR](https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng) und der Leitlinie
-[MDCG 2019-11](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en) ist, steht in der [Selbstbewertung](self-assessment.md#regulation).
+[MDCG 2019-11](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en) ist, steht in der [Selbstbewertung](self-assessment.md#regulierung).
 
 Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen.
 
@@ -559,6 +559,6 @@ LDL-Cholesterin, geöffnet aus `-MBShot graph`. Beide entstehen ebenso mit `-MBD
 Der Datensatz wird im Code erzeugt, im Arbeitsspeicher, und ist in einem Release-Build
 nicht enthalten. Jedes Labor und jede Praxis darin ist erfunden und jeder Wert
 ausgedacht, und das ist der einzige Grund, warum ein Screenshot überhaupt committet werden darf: Die Regel im
-[Entwicklerhandbuch](developer-guide.md#two-rules-that-are-not-negotiable) lautet,
+[Entwicklerhandbuch](developer-guide.md#zwei-regeln-die-nicht-verhandelbar-sind) lautet,
 dass keine realen Gesundheitsdaten in das Repository gelangen, nicht einmal als Bild, nicht
 einmal vorübergehend.

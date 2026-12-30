@@ -101,7 +101,7 @@ export const ehdsArt = (n: number | string) =>
 const untagged = (text: string) =>
   text.replace(/<(\w+)>([\s\S]*?)<\/\1>/g, "$2");
 
-export const ROADMAP_PLANNED_ON = "2026-12-29";
+export const ROADMAP_PLANNED_ON = "2026-12-30";
 
 /** The GitHub Project where the plan is edited: its Roadmap view draws the
  *  same bars. scripts/sync-roadmap-project.mjs carries edits between the two. */
@@ -848,6 +848,95 @@ export const ITEMS: readonly RoadmapItem[] = [
     end: "2027-03-26",
     note: "The proposal is in community review; the creation review follows.",
   },
+  {
+    issue: 442,
+    lane: "operations",
+    short: "Database certificates",
+    title: "The hub's services check the database's certificate",
+    priority: "P1",
+    status: "in-progress",
+    start: "2026-12-29",
+    end: "2027-01-15",
+    note: "Prepared per service; switching them over and a database role for each service are left.",
+  },
+  {
+    issue: 928,
+    lane: "processing",
+    short: "Permit checked by the connector",
+    title: "The connector checks purpose and permit itself",
+    priority: "P1",
+    status: "planned",
+    start: "2027-01-18",
+    end: "2027-02-26",
+    note: "Purpose first, then the data permit; the permits as agreements (#720) build on it.",
+  },
+  {
+    issue: 1167,
+    lane: "demos",
+    short: "NeDRex call",
+    title: "Disease and gene data from NeDRex, and the call with its team",
+    priority: "P1",
+    status: "in-progress",
+    start: "2026-11-30",
+    end: "2027-01-19",
+    note: "The test data is on the live hub; the demo and the agenda for the call are left.",
+  },
+];
+
+/** The next issues in the order to work on them, each with its reason. Kept
+ *  short: what follows is in each item's window. */
+export const NEXT: readonly { issue: number; why: string }[] = [
+  {
+    issue: 1451,
+    why: "The two-hour test with 50 users completes the measurements.",
+  },
+  {
+    issue: 708,
+    why: "The German wallet starts on 2 January 2027. A new registration certificate has to name the place of birth first.",
+  },
+  {
+    issue: 1581,
+    why: "Every answer of the assistant says how recent its data is and what was left out.",
+  },
+  {
+    issue: 1167,
+    why: "The call is on 19 January 2027; the agenda goes out a week before.",
+  },
+  {
+    issue: 442,
+    why: "Everything is prepared; the services switch over one by one.",
+  },
+  {
+    issue: 928,
+    why: "A permit then counts in the connector too, not only on the hub's pages.",
+  },
+  { issue: 1386, why: "The offer on Azure needs new images of the connector." },
+  {
+    issue: 709,
+    why: "A person applies for an organisation, first with a test mandate; it builds on the wallet sign-in.",
+  },
+  {
+    issue: 995,
+    why: "People can read what happens with health data without signing in.",
+  },
+  {
+    issue: 1465,
+    why: "Longer keys for signing, service by service, by 26 March 2027.",
+  },
+];
+
+/** Started or ready, but waiting for something outside the hub. */
+export const WAITING: readonly { issue: number; why: string }[] = [
+  {
+    issue: 1285,
+    why: "Our fixes are ready to be offered to the original project.",
+  },
+  {
+    issue: 711,
+    why: "Needs a Simpl connector that passes the protocol tests.",
+  },
+  { issue: 934, why: "Its last steps need the same Simpl connector." },
+  { issue: 713, why: "Needs access to the Commission's test environment." },
 ];
 
 export interface Milestone {
@@ -1085,8 +1174,8 @@ export const EPICS: readonly RoadmapEpic[] = [
     title: "Quality: tests, CI and documentation",
     priority: "P1",
     note: "Checks that can fail and say why: the end-to-end tests, API checks that pass on an empty answer, CI minutes and CodeQL, and the developer manual.",
-    open: { P1: [], P2: [375, 1578], P3: [338, 839, 1074] },
-    done: [765, 847, 951, 1222],
+    open: { P1: [], P2: [1578], P3: [338, 839, 1074] },
+    done: [375, 765, 847, 951, 1222],
   },
   {
     issue: 967,
@@ -1270,12 +1359,6 @@ export const ISSUE_PROGRESS: Readonly<
     status: "in-progress",
     done: 13,
     total: 28,
-  },
-  375: {
-    title: "55% of the successful-path API checks pass on an empty answer",
-    status: "in-progress",
-    done: 3,
-    total: 4,
   },
   413: {
     title:
@@ -1571,7 +1654,7 @@ export const ISSUE_PROGRESS: Readonly<
   928: {
     title:
       "Enforce the EHDS policy constraints in the connector, not only in the hub",
-    status: "in-progress",
+    status: "planned",
     done: 0,
     total: 4,
   },

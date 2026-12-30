@@ -52,14 +52,14 @@
     },
     {
       "repo": "eclipse-dataspacetck/dcp-tck",
-      "known": "v1.3.0",
+      "known": "v1.3.1",
       "prerelease": false,
       "where": "docker-compose.dcp-tck.yml",
       "issue": 971
     },
     {
       "repo": "eclipse-dataspacetck/dps-tck",
-      "known": "v1.3.4",
+      "known": "v1.4.0",
       "prerelease": false,
       "where": "runtimes/edc/gradle/libs.versions.toml",
       "issue": 971

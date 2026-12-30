@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [openEHR demo](openehr-demo.md) · Next: [Post-quantum cryptography](post-quantum-cryptography.md)
+**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [openEHR demo](openehr-demo.md) · Next: [Post-quantum cryptography](post-quantum-cryptography.md)
 
 <details open>
 <summary>Contents</summary>
@@ -39,9 +39,9 @@ into [EHRbase](https://github.com/ehrbase/ehrbase/tree/v2.40.0) and back to FHIR
 
 | Records      | Sent | Came back |
 | ------------ | ---: | --------: |
-| Diagnoses    |   28 |        28 |
+| Diagnoses    |   29 |        29 |
 | Lab values   |   12 |        12 |
-| Procedures   |    1 |         1 |
+| Procedures   |    4 |         4 |
 | Allergies    |    1 |         1 |
 | Medications  |   27 |         0 |
 | Vaccinations |   12 |         0 |
@@ -69,7 +69,7 @@ Both read the same repository. A record is _in both_ when patient, code and day 
 | ----------- | -------: | --: | ------: | ------------: | -------: |
 | Diagnoses   |       16 |  31 |      15 |             1 |       16 |
 | Lab values  |       12 |  10 |      10 |             2 |        0 |
-| Procedures  |        1 |   0 |       0 |             1 |        0 |
+| Procedures  |        3 |   4 |       2 |             1 |        2 |
 | Medications |        0 |   0 |       0 |             0 |        0 |
 
 <!-- paths:end -->

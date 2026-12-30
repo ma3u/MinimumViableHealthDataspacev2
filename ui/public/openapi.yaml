@@ -2354,6 +2354,40 @@ paths:
         "403": { description: A patient reads their own record only }
         "404": { description: Patient or report not found }
         "502": { description: Neo4j unavailable }
+  /api/patient/documents/discharge-report:
+    get:
+      tags: [Patient]
+      operationId: getDischargeReport
+      summary: One hospital stay as a FHIR document (EHDS Art. 14(1)(f))
+      x-required-roles: [EDC_ADMIN, PATIENT]
+      description: >
+        A FHIR R4 `document` Bundle, HL7 Europe Hospital Discharge Report
+        1.0.0: Composition, the inpatient Encounter, the diagnoses recorded
+        and the procedures performed during it (#1386). Only a finished stay
+        whose end the graph knows has one. The clinician's free text is not
+        in the graph, and the document says so (ADR-138). Without
+        `encounterId`, the stay that ended last; /api/patient/documents
+        lists the ids.
+      parameters:
+        - name: patientId
+          in: query
+          required: true
+          schema: { type: string }
+        - name: encounterId
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: FHIR R4 document Bundle
+          content:
+            application/fhir+json:
+              schema: { $ref: "#/components/schemas/FhirDocumentBundle" }
+        "400": { description: patientId is required }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: A patient reads their own record only }
+        "404": { description: Patient or finished hospital stay not found }
+        "502": { description: Neo4j unavailable }
   /api/patient/app/account:
     delete:
       tags: [Patient]

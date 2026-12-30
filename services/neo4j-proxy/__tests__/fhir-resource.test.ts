@@ -295,6 +295,23 @@ describe("toFhirResource", () => {
     ]);
   });
 
+  it("gives a finished encounter the end the graph knows, or says it is unknown (#1386)", () => {
+    const period = (endDate?: string) =>
+      toFhirResource("Encounter", {
+        id: "e1",
+        class: "IMP",
+        status: "finished",
+        date: "2026-03-02T08:00:00+01:00",
+        endDate,
+      }).period as Record<string, unknown>;
+    expect(period("2026-03-09T11:00:00+01:00")).toEqual({
+      start: "2026-03-02T08:00:00+01:00",
+      end: "2026-03-09T11:00:00+01:00",
+    });
+    expect(period()).toHaveProperty("_end");
+    expect(period()).not.toHaveProperty("end");
+  });
+
   it("maps every type's codes and statuses into R4's value sets", () => {
     const enc = toFhirResource(
       "Encounter",
