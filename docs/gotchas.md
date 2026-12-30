@@ -2,11 +2,12 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Stack and environment](developer/stack-and-environment.md) · Next: [What the hub implements](ehds/regulation-implementation.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Stack and environment](developer/stack-and-environment.md) · Next: [What the hub implements](ehds/regulation-implementation.md)
 
 <details>
 <summary>Contents</summary>
 
+- [2026-12-30: an element passed to a client component can arrive without a type](#2026-12-30-an-element-passed-to-a-client-component-can-arrive-without-a-type)
 - [2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work](#2026-12-29-limit-at-the-end-of-a-cypher-list-limits-the-answer-not-the-work)
 - [2026-12-29: the API collection counted its loud skips as passes](#2026-12-29-the-api-collection-counted-its-loud-skips-as-passes)
 - [2026-12-28: npx installed a bru whose dependency did not exist yet](#2026-12-28-npx-installed-a-bru-whose-dependency-did-not-exist-yet)
@@ -119,6 +120,26 @@
 
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
+
+## 2026-12-30: an element passed to a client component can arrive without a type
+
+`/docs/roadmap` answered 500 under `npm run dev` with "Element type is invalid:
+expected a string or a class/function but got: undefined". No import was missing.
+React cuts a server page into rows: once a row holds more than 3,200 bytes, it
+sends the next elements as lazy references (`$L…`). A client component gets such
+a reference in place of the element, and it has no `type`. `T`
+(`ui/src/lib/i18n/translate.tsx`) cloned the elements in its `tags`, and
+`cloneElement` on a reference makes an element of type undefined.
+
+Which element lands past the limit depends on the page's text and on the bundler,
+so the page worked with `npm run dev:webpack` and in the production build. The
+limit is the same there: a longer page could have failed on the hub.
+
+`T` now goes through `Children.map`, which resolves the reference first. In a
+client component, do not read `type` or `props` of an element that a server
+component passed, and do not call `cloneElement` on it directly. Rendering it is
+safe. Vitest runs React 18 and the app router the React that Next.js bundles, so
+`ui/__tests__/unit/lib/i18n-tags-lazy.test.tsx` loads the bundled one.
 
 ## 2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work
 
