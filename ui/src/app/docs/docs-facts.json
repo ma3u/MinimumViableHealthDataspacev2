@@ -1805,6 +1805,7 @@
       "SPE Policy Measurement (confcom)",
       "ePA Ingest Tests (Vitest)",
       "Claude Federation Tests (Vitest)",
+      "Unit Tests",
       "Supply-chain and posture scans"
     ],
     "compliance.yml": [

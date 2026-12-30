@@ -29,7 +29,7 @@ PLAYWRIGHT_BASE_URL=http://localhost:3003 npm run test:e2e   # JAD stack
   `setPersona()` localStorage helper rather than mocking `next-auth/react`.
 - New specs take the next free number in their range: J001 graph, J100 catalog,
   J140 compliance, J160 role nav, J180 Keycloak, J221 static Pages.
-- Pre-push runs `vitest run --bail 1`, so the first failure blocks the push.
+- Pre-push runs `vitest run --changed origin/main --bail 1`; the whole suite is the pull request's required check `Unit Tests`.
 - In `pages.yml` the E2E step is `continue-on-error: true` — a green Pages deploy
   does **not** mean the journeys passed. Read the logs.
 
