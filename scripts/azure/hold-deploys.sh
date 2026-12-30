@@ -184,6 +184,11 @@ cmd_deploying() {
 
 # A long wait outlives the Azure access token of the job's OIDC login; log in
 # again with a fresh GitHub OIDC token. Only in a workflow with id-token: write.
+#
+# The old login is cleared first. `az login` alone keeps the cached access token
+# until that runs out after an hour, and by then the GitHub token stored beside
+# it, valid for five minutes, is long dead: AADSTS700024, and the deploy waiting
+# for the soak of 2026-12-30 failed after 51 minutes (docs/gotchas.md).
 azure_relogin() {
   [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" && -n "${AZURE_CLIENT_ID:-}" ]] || return 0
   [[ "${AZURE_SIGNAL:-read}" != skip ]] || return 0
@@ -193,6 +198,7 @@ azure_relogin() {
     echo "::warning::could not fetch a GitHub OIDC token to renew the Azure login" >&2
     return 0
   }
+  az account clear >/dev/null 2>&1 || true
   az login --service-principal --username "$AZURE_CLIENT_ID" --tenant "$AZURE_TENANT_ID" \
     --federated-token "$token" -o none >/dev/null 2>&1 &&
     az account set --subscription "$AZURE_SUBSCRIPTION_ID" ||
@@ -221,6 +227,7 @@ cmd_wait() {
         return 1
       fi
       echo "::warning::read ${failures} of the load test hold failed; trying again"
+      azure_relogin
       sleep "$POLL_SECONDS"
       continue
     fi
