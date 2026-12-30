@@ -500,6 +500,23 @@ describe("DataSharePage", () => {
     expect(screen.getByText("Register Asset")).toBeInTheDocument();
   });
 
+  it("says where an empty data source points", async () => {
+    setupDefaultMocks();
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await user.click(await screen.findByText("Register New"));
+
+    const field = await screen.findByLabelText("Data Source URL");
+    expect(field).toHaveAttribute(
+      "placeholder",
+      "Leave empty for the hub's neo4j-proxy",
+    );
+    expect(field).toHaveAccessibleDescription(
+      "Left empty, the asset points at the hub's neo4j-proxy, at the address the hub's data plane reaches it on. The hub accepts only the data sources it is configured for.",
+    );
+  });
+
   /* Every clinic is seeded with the same asset ids (fhir-patient-search),
      and the list was keyed by the id alone. React could not tell the cards
      apart: they stayed inside the Register New box, and opening one opened

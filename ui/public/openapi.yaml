@@ -664,8 +664,10 @@ components:
           type: string
           format: uri
           description: >-
-            Where the data is, http or https. Without a dataAddress it becomes
-            one of type HttpData.
+            Where the data is, http or https. It becomes a data address of type
+            HttpData. Empty or left out, it is the hub's neo4j-proxy:
+            `NEO4J_PROXY_URL`, or `http://neo4j-proxy:9090` where that is a
+            localhost address (ADR-137).
         dataAddress:
           type: object
           properties:
@@ -4452,8 +4454,11 @@ paths:
         A health data holder or the operator registers an asset (ADR-137).
         The hub builds its data address from `baseUrl`, which must be on an
         origin the hub is configured for (`ASSET_BACKEND_ORIGINS`, by default
-        the neo4j-proxy); no `baseUrl` means the hub's own FHIR source. A
-        `dataAddress` in the body is refused.
+        the neo4j-proxy). No `baseUrl`, or an empty one, means the hub's
+        neo4j-proxy at the address the deployment gives it (`NEO4J_PROXY_URL`,
+        `http://mvhd-neo4j-proxy` on Azure), or the compose stack's
+        `http://neo4j-proxy:9090` where that address is on the UI's own
+        machine (localhost). A `dataAddress` in the body is refused.
       requestBody:
         required: true
         content:
