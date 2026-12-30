@@ -788,6 +788,11 @@ jobs:
           # (#375). Without them `03 Data User/05`, `05 Dataspace Operator/17`,
           # `06 Trust Centre/01` and `11 Platform/06` read empty lists here, and
           # passed only because an empty list was all they asked for.
+          # The three openEHR files are run_openehr_seed of neo4j/seed.sh, in
+          # its order (#1618). Without them AlphaKlinik publishes no
+          # `dataset:alphaklinik-openehr-cdr` here, and `02 Data Holder/25`
+          # got the 403 for a dataset its holder does not publish instead of
+          # the 409 for an asset that already has a dataset.
           for f in neo4j/insert-synthetic-schema-data.cypher \
                    neo4j/register-eehrxf-profiles.cypher \
                    neo4j/register-national-profiles.cypher \
@@ -798,6 +803,9 @@ jobs:
                    neo4j/seed-persona-overview.cypher \
                    neo4j/seed-study-results.cypher \
                    neo4j/register-omop-ig-catalogue.cypher \
+                   neo4j/register-openehr-templates.cypher \
+                   neo4j/seed-openehr-records.cypher \
+                   neo4j/register-openehr-dataset-hdcatap.cypher \
                    neo4j/register-dataspace-assets.cypher \
                    neo4j/seed-catalog-translations.cypher; do
             echo "== $f"
