@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
+**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
 
 <details open>
 <summary>Contents</summary>
@@ -157,11 +157,10 @@ to the range is a change to env.sh and the same number in offhours.sh.
 
 ### The runs still to do
 
-`soak` and `signin` on Azure (hypotheses 4 and 6), each inside office hours,
-one a day, with the deploy hold above in place (`spike` ran on 2026-12-21):
+`signin` on Azure (hypothesis 6), inside office hours, with the deploy hold
+above in place (`soak` ran on 2026-12-30):
 
 ```bash
-scripts/azure/run-load-test.sh soak                     # 50 users, 2 h: the burst credits
 KC_USER=researcher KC_PASSWORD=... scripts/azure/run-load-test.sh signin   # real Keycloak sign-ins
 ```
 
@@ -247,15 +246,15 @@ platform's side for 93.
 
 ## Hypotheses and findings
 
-| #   | Hypothesis (from the code)                       | Finding                                                                                                                                                                                                                                                                              |
-| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | The proxy's rate limits are shared by everyone   | Per IP: one bucket for the platform (86 of 202 queries 429 on compose). Per participant (#534): one organisation's 20 users, 4,071 of 4,871 429 live. Per user (#536): 50 users, 16,950 requests, no 429                                                                             |
-| 2   | Audited queries run one transaction at a time    | Not a ceiling: 434 ms p95 at about 16 audited queries a second live, batch writer deployed (#534)                                                                                                                                                                                    |
-| 3   | The UI's in-memory limiter scales with replicas  | Known; left as is (3× at 3 replicas)                                                                                                                                                                                                                                                 |
-| 4   | Postgres runs out of burst credit                | A first sign: 36 of the B1ms burst credits left at 08:45 Berlin, before any test load. Under `stress` to 400 users on 2026-12-21 the credits stayed at about 80 and CPU at 41 % at most. `soak` to measure                                                                           |
-| 5   | Neo4j is the ceiling for graph and patient pages | Yes, by memory: 97 % of 2 GiB and 45 % CPU at 50 users; `/api/graph` p95 10 s, `/api/compliance` 1.8 s, `/api/overview` 1.2 s, everything else under 0.7 s (2026-10-05 baseline, #540). At 2 vCPU and 4 GiB by CPU: 100 % from about 100 users in `stress`, memory 75 % (2026-12-21) |
-| 6   | Sign-in is a singleton                           | To measure with `signin`                                                                                                                                                                                                                                                             |
-| 7   | Contract negotiation scales with users           | No: at most 0.71 agreements a second at the control plane's 0.5 vCPU, 0.96 at 1 vCPU, flat from 10 to 40 users (2026-12-21, #1451)                                                                                                                                                   |
+| #   | Hypothesis (from the code)                       | Finding                                                                                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The proxy's rate limits are shared by everyone   | Per IP: one bucket for the platform (86 of 202 queries 429 on compose). Per participant (#534): one organisation's 20 users, 4,071 of 4,871 429 live. Per user (#536): 50 users, 16,950 requests, no 429                                                                                                                                                 |
+| 2   | Audited queries run one transaction at a time    | Not a ceiling: 434 ms p95 at about 16 audited queries a second live, batch writer deployed (#534)                                                                                                                                                                                                                                                        |
+| 3   | The UI's in-memory limiter scales with replicas  | Known; left as is (3× at 3 replicas)                                                                                                                                                                                                                                                                                                                     |
+| 4   | Postgres runs out of burst credit                | A first sign: 36 of the B1ms burst credits left at 08:45 Berlin, before any test load. Under `stress` to 400 users on 2026-12-21 the credits stayed at about 80 and CPU at 41 % at most. In `soak` on 2026-12-30, 50 users for two hours, they went from 45 to 46 at 20 to 24 % CPU: about break-even, so a longer load above 50 users would use them up |
+| 5   | Neo4j is the ceiling for graph and patient pages | Yes, by memory: 97 % of 2 GiB and 45 % CPU at 50 users; `/api/graph` p95 10 s, `/api/compliance` 1.8 s, `/api/overview` 1.2 s, everything else under 0.7 s (2026-10-05 baseline, #540). At 2 vCPU and 4 GiB by CPU: 100 % from about 100 users in `stress`, memory 75 % (2026-12-21)                                                                     |
+| 6   | Sign-in is a singleton                           | To measure with `signin`                                                                                                                                                                                                                                                                                                                                 |
+| 7   | Contract negotiation scales with users           | No: at most 0.71 agreements a second at the control plane's 0.5 vCPU, 0.96 at 1 vCPU, flat from 10 to 40 users (2026-12-21, #1451)                                                                                                                                                                                                                       |
 
 Related: [ADR-045](../../ADRs/ADR-045-observability-and-regulatory-audit-trail.md),
 [query audit chain](query-audit-chain.md), [`observability/README.md`](../../../observability/README.md).
