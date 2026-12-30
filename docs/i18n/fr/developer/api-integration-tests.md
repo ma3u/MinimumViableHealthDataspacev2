@@ -1,6 +1,6 @@
 ---
 source: docs/developer/api-integration-tests.md
-sourceHash: 0367043d7487f01912d6553af1519b396aaa727692440c7b99590d3323686d3e
+sourceHash: a49c025a9c98455c39d659d72a2b4e11f750c7ec42505a68749940f1e253a2a4
 language: fr
 summary: "La collection Bruno et les contrôles de l’espace de données, de l’identité et du domaine : ce que couvre chacun, comment l’exécuter et s’il est à jour, avec des chiffres mesurés."
 ---
@@ -32,7 +32,7 @@ Les TCK Eclipse s’exécutent comme jobs distincts dans `compliance.yml`, chacu
 endroit ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)) : "Eclipse DSP TCK" exécute [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) contre le plan
 de contrôle ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), et "Eclipse DCP TCK" exécute [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
 contre l’IdentityHub, l’IssuerService et le plan de contrôle comme vérificateur ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
-Le [SDLC](../SDLC.md#63-protocol-compliance) retrace l’historique de ce choix.
+Le [SDLC](../SDLC.md#63-conformité-aux-protocoles) retrace l’historique de ce choix.
 
 ## La collection Bruno
 
@@ -61,6 +61,7 @@ l’utilise pour s’exercer face au hub.
 | **Total**                 |  **227** |                                              |
 
 Une exécution Local envoie donc 192 requêtes, une exécution Azure-Dev 166 et une exécution Static-mock 32.
+Au décompte du 2026-12-29, la collection contient 306 requêtes, dont 35 dans le dossier Static.
 
 ### L’exécuter
 
@@ -147,7 +148,7 @@ avec les phases d’amorçage 1 à 7 terminées.
 
 Ils lisent `EDC_MANAGEMENT_URL`, `EDC_IDENTITY_URL` et `EDC_ISSUER_URL`, et
 utilisent par défaut les ports de compose. Les contrôles d’identité démarrent et arrêtent le
-conteneur [`rogue-issuer`](../../docker-compose.jad.yml#L808) (profil compose `trust-check`) pour montrer qu’une
+conteneur [`rogue-issuer`](../../docker-compose.jad.yml#L887) (profil compose `trust-check`) pour montrer qu’une
 attestation émise par un émetteur absent de toute liste de confiance est refusée. Sur Azure, les mêmes
 suites s’exécutent depuis un job [ACA](https://learn.microsoft.com/en-us/azure/container-apps/jobs) ([`scripts/azure/08-compliance-runner.sh`](../../scripts/azure/08-compliance-runner.sh),
 [`compliance.yml`](../../.github/workflows/compliance.yml) déclenché avec `target: azure`), où les contrôles qui doivent

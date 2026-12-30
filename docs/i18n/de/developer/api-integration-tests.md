@@ -1,6 +1,6 @@
 ---
 source: docs/developer/api-integration-tests.md
-sourceHash: 0367043d7487f01912d6553af1519b396aaa727692440c7b99590d3323686d3e
+sourceHash: a49c025a9c98455c39d659d72a2b4e11f750c7ec42505a68749940f1e253a2a4
 language: de
 summary: "Die Bruno-Sammlung und die Datenraum-, Identitäts- und Domänenprüfungen: was jede abdeckt, wie Sie sie ausführen und ob sie aktuell ist, mit gemessenen Zahlen."
 ---
@@ -18,7 +18,7 @@ am 2026-11-03 gemessenen Zahlen.
 | Suite                    | Was sie aufruft                                                                                                                                                                                             | Ausführen mit                                                                          | Läuft in CI                                                                                                                                                                                                   |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Bruno-Sammlung           | die `/api/*`-Routen des Hubs, dazu die EDC-Dienste und den Neo4j-Proxy                                                                                                                                      | [`./scripts/run-api-tests.sh <environment>`](../../scripts/run-api-tests.sh)           | [`bruno-smoke.yml`](../../.github/workflows/bruno-smoke.yml) (PRs), [`compliance.yml`](../../.github/workflows/compliance.yml) (nächtlich), [`demo-smoke.yml`](../../.github/workflows/demo-smoke.yml) (live) |
-| EHDS-Datenraumprüfungen  | die Management API und die DSP-2025-1-Endpunkte der EDC-Control-Plane                                                                                                                                       | [`./scripts/run-ehds-dataspace-checks.sh`](../../scripts/run-ehds-dataspace-checks.sh) | `compliance.yml`, Job "EHDS dataspace checks ([DSP 2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/))"                                                                     |
+| EHDS-Datenraumprüfungen  | die Management API und die [DSP-2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/)-Endpunkte der EDC-Control-Plane                                                        | [`./scripts/run-ehds-dataspace-checks.sh`](../../scripts/run-ehds-dataspace-checks.sh) | `compliance.yml`, Job "EHDS dataspace checks (DSP 2025-1)"                                                                                                                                                    |
 | EHDS-Identitätsprüfungen | [IdentityHub](https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0), IssuerService und die Control Plane ([DCP 1.0](https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/)) | [`./scripts/run-ehds-identity-checks.sh`](../../scripts/run-ehds-identity-checks.sh)   | `compliance.yml`, Job "DCP v1.0 Compliance"                                                                                                                                                                   |
 
 Eine vierte Suite, [`scripts/run-ehds-tests.sh`](../../scripts/run-ehds-tests.sh), prüft die Gesundheitsdomäne im
@@ -32,7 +32,7 @@ Die Eclipse-TCKs laufen als eigene Jobs in `compliance.yml`, jeweils an einer St
 ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)): "Eclipse DSP TCK" führt [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) gegen die Control
 Plane aus ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), und "Eclipse DCP TCK" führt [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
 gegen IdentityHub, IssuerService und die Control Plane als Verifizierer aus ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
-Der [SDLC](../SDLC.md#63-protocol-compliance) erläutert die Vorgeschichte.
+Der [SDLC](../SDLC.md#63-protokollkonformität) erläutert die Vorgeschichte.
 
 ## Die Bruno-Sammlung
 
@@ -61,6 +61,7 @@ nutzt sie, um gegen den Hub zu proben.
 | **Summe**                 |  **227** |                                      |
 
 Ein Local-Lauf sendet also 192 Anfragen, ein Azure-Dev-Lauf 166 und ein Static-mock-Lauf 32.
+Am 2026-12-29 gezählt, enthält die Sammlung 306 Anfragen, davon 35 im Ordner Static.
 
 ### Ausführen
 
@@ -147,7 +148,7 @@ mit abgeschlossenen Seed-Phasen 1 bis 7.
 
 Sie lesen `EDC_MANAGEMENT_URL`, `EDC_IDENTITY_URL` und `EDC_ISSUER_URL` und
 verwenden standardmäßig die Compose-Ports. Die Identitätsprüfungen starten und stoppen den
-Container [`rogue-issuer`](../../docker-compose.jad.yml#L808) (Compose-Profil `trust-check`), um zu zeigen, dass ein
+Container [`rogue-issuer`](../../docker-compose.jad.yml#L887) (Compose-Profil `trust-check`), um zu zeigen, dass ein
 Nachweis eines Ausstellers, der auf keiner Vertrauensliste steht, abgelehnt wird. Auf Azure laufen dieselben
 Suiten aus einem [ACA](https://learn.microsoft.com/en-us/azure/container-apps/jobs)-Job ([`scripts/azure/08-compliance-runner.sh`](../../scripts/azure/08-compliance-runner.sh),
 [`compliance.yml`](../../.github/workflows/compliance.yml) mit `target: azure` gestartet), wobei die Prüfungen übersprungen werden, die
