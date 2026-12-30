@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [Architecture decisions](../ADRs/README.md) · Next: [UI](services/ui.md)
+**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [Architecture decisions](../ADRs/README.md) · Next: [UI](services/ui.md)
 
 <details open>
 <summary>Contents</summary>
@@ -63,6 +63,7 @@ frontmatter. Spec:
 [jad-stack-seeding](runbooks/jad-stack-seeding.md) ·
 [azure-deploy](runbooks/azure-deploy.md) ·
 [keycloak-realm-drift](runbooks/keycloak-realm-drift.md) ·
+[attacks-on-the-hub](runbooks/attacks-on-the-hub.md) (#586) ·
 [federated-discovery](runbooks/federated-discovery.md) ·
 [postgres-16-to-17-azure](runbooks/postgres-16-to-17-azure.md) (retired) ·
 [aca-postgres-ephemeral-recovery](runbooks/aca-postgres-ephemeral-recovery.md) (retired) ·

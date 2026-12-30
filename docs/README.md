@@ -116,6 +116,7 @@ Every document of the EHDS Integration Hub, in reading order. The guides are eas
 - [Logging and its cost](knowledge/runbooks/cost-efficient-logging.md): what is logged and for how long
 - [Backup of the graph](knowledge/runbooks/neo4j-backup.md): and how to restore it
 - [Keycloak realm drift](knowledge/runbooks/keycloak-realm-drift.md): when sign-in fails
+- [Attacks on the hub](knowledge/runbooks/attacks-on-the-hub.md): what an alert means and what to do
 - [Database certificate check](knowledge/runbooks/postgres-certificate-check.md): turning it on, service by service
 - [TLS proxy](knowledge/runbooks/tls-proxy.md): deploy it, move the names, go back
 - [Query audit chain](knowledge/runbooks/query-audit-chain.md): checking that no entry was changed

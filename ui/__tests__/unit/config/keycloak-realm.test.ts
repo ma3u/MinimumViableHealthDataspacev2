@@ -141,3 +141,27 @@ describe("keycloak-realm.json — issuer client (#345)", () => {
     expect(issuer?.optionalClientScopes).toContain("issuer-admin-api:write");
   });
 });
+
+/**
+ * scripts/azure/wire-keycloak-lockout.sh writes these values to the live realm
+ * (#586). The demo logins are published, so anybody can lock one: the lock must
+ * stay short and must never need an administrator to open it.
+ */
+describe("keycloak-realm.json — lockout after wrong passwords (#586)", () => {
+  const lockout = realm as unknown as Record<string, number | boolean>;
+
+  it("is on", () => {
+    expect(lockout.bruteForceProtected).toBe(true);
+  });
+
+  it("opens by itself after five minutes at most", () => {
+    expect(lockout.permanentLockout).toBe(false);
+    expect(lockout.maxFailureWaitSeconds).toBeLessThanOrEqual(300);
+    expect(lockout.waitIncrementSeconds).toBeLessThanOrEqual(60);
+  });
+
+  it("does not lock after two quick typing errors", () => {
+    expect(lockout.failureFactor).toBeGreaterThanOrEqual(10);
+    expect(lockout.quickLoginCheckMilliSeconds).toBe(0);
+  });
+});

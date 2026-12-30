@@ -11,7 +11,7 @@ status: stable
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Backup of the graph](neo4j-backup.md) · Next: [Database certificate check](postgres-certificate-check.md)
+**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Backup of the graph](neo4j-backup.md) · Next: [Attacks on the hub](attacks-on-the-hub.md)
 
 <details open>
 <summary>Contents</summary>
