@@ -241,7 +241,7 @@ async function main() {
     },
     report: KLARBEFUND_REPORT,
   });
-  // No seed writes an allergy, but an imported Patient Summary can (#1173),
+  // None of these patients has an allergy, but an imported record can (#1173),
   // so the allergy entries are validated on a fictional record.
   samples.push({
     file: "sandbox-patient-summary-with-allergy.json",
