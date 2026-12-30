@@ -7,6 +7,7 @@
 <details>
 <summary>Contents</summary>
 
+- [2026-12-30: the public names were away for seconds, and no app showed it](#2026-12-30-the-public-names-were-away-for-seconds-and-no-app-showed-it)
 - [2026-12-30: a second `az login` in a workflow keeps the old access token](#2026-12-30-a-second-az-login-in-a-workflow-keeps-the-old-access-token)
 - [2026-12-29: LIMIT at the end of a Cypher list limits the answer, not the work](#2026-12-29-limit-at-the-end-of-a-cypher-list-limits-the-answer-not-the-work)
 - [2026-12-29: the API collection counted its loud skips as passes](#2026-12-29-the-api-collection-counted-its-loud-skips-as-passes)
@@ -120,6 +121,31 @@
 
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
+
+## 2026-12-30: the public names were away for seconds, and no app showed it
+
+The soak test lost 375 of 177,815 requests in two bursts of `connection reset by
+peer`, while no app restarted and none returned a 5xx. The public names do not
+point at the apps: they point at `mvhd-tls-proxy` (ADR-115), a single container
+group in front of them, and that restarted. `az container show` gave the end of
+its previous run as SIGKILL at 11:17:43Z, the end of the second burst. Its memory
+curve shows 13 restarts that day, ten of them before the test and at almost no
+load.
+
+- Azure's events for the group say `Liveness probe failed` and `Killing`. The
+  probe set neither `timeoutSeconds` nor `failureThreshold`, and Container
+  Instances probes [behave like those of Kubernetes](https://learn.microsoft.com/azure/container-instances/container-instances-liveness-probe),
+  where the [defaults](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes)
+  are one second and three misses. That a slow moment of the host ran into this
+  limit is likely, not proven.
+- Caddy's [`grace_period`](https://caddyserver.com/docs/caddyfile/options#grace-period)
+  is unlimited by default: on SIGTERM it takes no new connection and waits for
+  the open ones until it is killed.
+- The group's events are merged and its log holds only the last lines, so
+  neither could show the earlier restarts. Both go to `mvhd-logs` now.
+
+When a client sees resets and the apps see nothing, look up where the public name
+points (`dig +short ehds.mabu.red`) before you suspect the network.
 
 ## 2026-12-30: a second `az login` in a workflow keeps the old access token
 

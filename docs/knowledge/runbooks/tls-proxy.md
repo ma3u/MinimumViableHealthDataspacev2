@@ -9,7 +9,7 @@ timestamp: 2026-12-22T00:00:00Z
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-22 · [All documents](../../README.md) · Previous: [Database certificate check](postgres-certificate-check.md) · Next: [Query audit chain](query-audit-chain.md)
+**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [Database certificate check](postgres-certificate-check.md) · Next: [Query audit chain](query-audit-chain.md)
 
 <details open>
 <summary>Contents</summary>
@@ -17,6 +17,7 @@ timestamp: 2026-12-22T00:00:00Z
 - [First deploy](#first-deploy)
 - [Going back](#going-back)
 - [When something is wrong](#when-something-is-wrong)
+- [The proxy restarts](#the-proxy-restarts)
 - [Changing it](#changing-it)
 
 </details>
@@ -118,12 +119,32 @@ Delete the container group last, when no name points at it.
 
 | What you see                              | Likely cause                                                                                                                               |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| All four names are away                   | The container group restarts or is stopped. `az container logs -g rg-mvhd-dev -n mvhd-tls-proxy`                                           |
+| All four names are away                   | The container group restarts or is stopped. See [the restarts](#the-proxy-restarts)                                                        |
 | One name, "certificate" error             | DNS does not point at the proxy everywhere yet, or a CAA record forbids Let's Encrypt                                                      |
 | A name redirects to itself without end    | The app gets the wrong name in `Host`. `header_up Host {host}` must be in the Caddyfile (Grafana, 2026-12-22)                              |
 | `502`                                     | The app behind the name does not answer. The same address under `*.azurecontainerapps.io` tells which                                      |
 | `handshake failure` for one client        | It offers neither ML-KEM nor P-384. Update the client; do not add X25519 back                                                              |
 | Certificates are ordered at every restart | The share `tls-proxy-data` is not mounted. Let's Encrypt gives out [5 a week](https://letsencrypt.org/docs/rate-limits/) for the same name |
+
+## The proxy restarts
+
+Everything public goes through this one container, so a restart takes the hub,
+sign-in, the verifier and Grafana away together. A client sees `connection
+reset by peer`, and the apps behind the proxy show nothing at all.
+`25-tls-proxy.sh --check` prints how often it has restarted and since when it
+runs. What happened, and when, is in the workspace `mvhd-logs`:
+
+```bash
+W=$(az monitor log-analytics workspace show -g rg-mvhd-dev -n mvhd-logs --query customerId -o tsv)
+az monitor log-analytics query -w "$W" --analytics-query "ContainerEvent_CL | where ContainerGroup_s == 'mvhd-tls-proxy' and TimeGenerated > ago(1d) | project TimeGenerated, Count_d, Message | order by TimeGenerated asc" -o table
+```
+
+`Liveness probe failed` before `Killing` means that Azure stopped the proxy
+because its health check did not answer. The check asks Caddy inside the
+container every 30 seconds, has 10 seconds to answer, and may miss five times in
+a row. On 2026-12-30, with the defaults of one second and three misses, the
+proxy restarted 13 times, mostly while idle
+([gotchas](../../gotchas.md), 2026-12-30).
 
 ## Changing it
 
