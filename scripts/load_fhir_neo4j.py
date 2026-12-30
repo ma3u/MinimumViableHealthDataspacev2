@@ -67,7 +67,17 @@ SET e.resourceId = row.id,
     e.date   = row.date,
     e.class  = row.encClass,
     e.type   = row.type,
-    e.status = row.status
+    e.status = row.status,
+    e.endDate = row.endDate,
+    e.reasonCode    = row.reasonCode,
+    e.reasonSystem  = row.reasonSystem,
+    e.reasonDisplay = row.reasonDisplay,
+    e.admitSource        = row.admitSource,
+    e.admitSourceSystem  = row.admitSourceSystem,
+    e.admitSourceDisplay = row.admitSourceDisplay,
+    e.dischargeDisposition        = row.dischargeDisposition,
+    e.dischargeDispositionSystem  = row.dischargeDispositionSystem,
+    e.dischargeDispositionDisplay = row.dischargeDispositionDisplay
 WITH e, row WHERE row.patientId <> ''
 MATCH (p:Patient {id: row.patientId})
 MERGE (p)-[:HAS_ENCOUNTER]->(e)
@@ -383,6 +393,42 @@ def actor_rows(r: dict, patient_id: str) -> tuple[str, dict] | None:
     return None
 
 
+# ── The stay a record belongs to ──────────────────────────────────────────────
+
+# (record label, relationship): what was diagnosed and done during an
+# encounter, from the record's `encounter` reference. The hub's hospital
+# discharge report is built from these (#1386).
+STAY_LINKS = {"Condition": "RECORDED_DURING", "Procedure": "PERFORMED_DURING"}
+
+
+def stay_cypher(label: str) -> str:
+    return f"""
+UNWIND $rows AS row
+MATCH (n:{label} {{resourceId: row.id}})
+MATCH (e:Encounter {{resourceId: row.encounter}})
+MERGE (n)-[:{STAY_LINKS[label]}]->(e)
+"""
+
+
+def encounter_ids(entries: list) -> dict[str, str]:
+    """Every way the bundle may name an encounter -> the encounter's id."""
+    out = {}
+    for entry in entries:
+        r = entry.get("resource", {})
+        if r.get("resourceType") == "Encounter" and r.get("id"):
+            for name in (entry.get("fullUrl"), f"Encounter/{r['id']}", f"urn:uuid:{r['id']}"):
+                if name:
+                    out[name] = r["id"]
+    return out
+
+
+def _concept(concept) -> tuple[str | None, str | None, str | None]:
+    """(code, system, display) of a CodeableConcept's first coding, or its text."""
+    concept = concept or {}
+    c = (concept.get("coding") or [{}])[0]
+    return c.get("code"), c.get("system"), c.get("display") or concept.get("text")
+
+
 # ── Bundle parser ─────────────────────────────────────────────────────────────
 
 UCUM = "http://unitsofmeasure.org"
@@ -486,6 +532,8 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
     obs_snomed_rows = []
     actors = {"practitioners": [], "organizations": [], "roles": [], "devices": []}
     links: list[dict] = []
+    stays = encounter_ids(entries)
+    stay_rows: dict[str, list] = {label: [] for label in STAY_LINKS}
 
     for entry in entries:
         r = entry.get("resource", {})
@@ -503,6 +551,9 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 if target:
                     links.append({"source": source, "rel": rel, "target": ACTOR_LABEL[target[0]],
                                   "by": target[1], "id": r["id"], "ref": target[2]})
+        stay = stays.get((r.get("encounter") or {}).get("reference") or "")
+        if rtype in stay_rows and stay and r.get("id"):
+            stay_rows[rtype].append({"id": r["id"], "encounter": stay})
 
         if rtype == "Patient":
             pid = r["id"]
@@ -530,11 +581,21 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 enc_type_codings[0].get("display", enc_type_codings[0].get("code", ""))
                 if enc_type_codings else ""
             )
+            reason = _concept((r.get("reasonCode") or [None])[0])
+            stay_details = r.get("hospitalization") or {}
+            admitted = _concept(stay_details.get("admitSource"))
+            discharged = _concept(stay_details.get("dischargeDisposition"))
             encounters.append({
                 "id": eid,
                 "name": f"Encounter {date[:10] if date else eid}",
                 "date": date, "encClass": enc_class, "type": enc_type,
                 "status": r.get("status", ""), "patientId": patient_id,
+                "endDate": r.get("period", {}).get("end"),
+                "reasonCode": reason[0], "reasonSystem": reason[1], "reasonDisplay": reason[2],
+                "admitSource": admitted[0], "admitSourceSystem": admitted[1],
+                "admitSourceDisplay": admitted[2],
+                "dischargeDisposition": discharged[0], "dischargeDispositionSystem": discharged[1],
+                "dischargeDispositionDisplay": discharged[2],
             })
 
         elif rtype == "Condition" and patient_id:
@@ -648,7 +709,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
         "obs_snomed_rows": obs_snomed_rows,
         "medications": medications, "rxnorm_rows": rxnorm_rows,
         "procedures": procedures, "proc_snomed_rows": proc_snomed_rows,
-        "actors": actors, "links": links,
+        "actors": actors, "links": links, "stay_rows": stay_rows,
     }
 
 
@@ -697,6 +758,10 @@ def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
                     tx.run(UPSERT_DEVICES, rows=data["actors"]["devices"])
                     stats["Device"] = stats.get("Device", 0) + len(data["actors"]["devices"])
             load_links(tx, data["links"], stats)
+            for label, rows in data["stay_rows"].items():
+                if rows:
+                    tx.run(stay_cypher(label), rows=rows)
+                    stats[STAY_LINKS[label]] = stats.get(STAY_LINKS[label], 0) + len(rows)
             tx.commit()
     except Exception as e:
         print(f"\n  WARN [{os.path.basename(bundle_path)}]: {e}")

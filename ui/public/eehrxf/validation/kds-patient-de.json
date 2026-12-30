@@ -5,10 +5,75 @@
   "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
   "baseResource": "Patient",
-  "tested": 26,
-  "passed": 26,
-  "warnings": 16,
+  "tested": 28,
+  "passed": 28,
+  "warnings": 17,
   "resources": [
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report-own-copy.json#entry[1]",
+      "passed": true,
+      "issues": [],
+      "counted": true,
+      "resource": {
+        "resourceType": "Patient",
+        "id": "85127704-4dc7-8a4f-996e-c7d8528439e9",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient"
+          ]
+        },
+        "name": [
+          {
+            "text": "Patient 0a1b2c3d"
+          }
+        ],
+        "gender": "female",
+        "_birthDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "masked"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report.json#entry[1]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Patient",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Patient",
+        "id": "85127704-4dc7-8a4f-996e-c7d8528439e9",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/patient-record",
+            "value": "P1"
+          }
+        ],
+        "name": [
+          {
+            "text": "Maria Schmidt"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1979-03-15"
+      }
+    },
     {
       "source": "documents",
       "origin": "P1-lab-report.json#entry[1]",

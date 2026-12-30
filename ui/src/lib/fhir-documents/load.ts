@@ -15,6 +15,7 @@ import {
   type LabObservationRow,
   type LabReportInput,
 } from "./lab-report";
+import { INPATIENT_CLASSES, type HospitalStay } from "./discharge-report";
 import type {
   AllergyRow,
   ConditionRow,
@@ -25,7 +26,7 @@ import type {
 } from "./patient-summary";
 
 /**
- * The graph reads behind the two documents (#1171). Primary use only: a
+ * The graph reads behind the three documents (#1171, #1386). Primary use only: a
  * person's own record, read for that person or for the holder treating them.
  * Nothing here runs in a secondary-use session; research reads go through
  * the proxy, which drops Art. 71 opt-outs (ADR-062).
@@ -97,6 +98,67 @@ export async function loadLabReports(
     rows.filter((r) => r.effective && Number.isFinite(r.value)),
     patientId,
   );
+}
+
+/**
+ * The record's finished inpatient stays with a day of discharge, newest
+ * first, each with the diagnoses recorded and the procedures performed during
+ * it. A stay whose end the graph does not know yields no discharge report.
+ */
+export async function loadHospitalStays(
+  patientId: string,
+  run: Run = runQuery,
+): Promise<HospitalStay[]> {
+  const rows = await run<HospitalStay>(
+    `${PATIENT_MATCH}
+     MATCH (p)-[:HAS_ENCOUNTER]->(e:Encounter)
+     WHERE toUpper(e.class) IN $classes AND e.status = 'finished'
+       AND coalesce(e.endDate, '') <> ''
+     OPTIONAL MATCH (e)-[:SERVICE_PROVIDER]->(o:CareOrganization)
+     WITH p, e, head(collect(o.name)) AS hospital
+     RETURN coalesce(e.resourceId, e.id, elementId(e)) AS id,
+            e.class AS class,
+            coalesce(e.type, e.display) AS type,
+            toString(e.date) AS start,
+            toString(e.endDate) AS end,
+            e.reasonCode AS reasonCode,
+            e.reasonSystem AS reasonSystem,
+            e.reasonDisplay AS reason,
+            e.admitSource AS admitSource,
+            e.admitSourceSystem AS admitSourceSystem,
+            e.admitSourceDisplay AS admitSourceDisplay,
+            e.dischargeDisposition AS dischargeDisposition,
+            e.dischargeDispositionSystem AS dischargeDispositionSystem,
+            e.dischargeDispositionDisplay AS dischargeDispositionDisplay,
+            coalesce(hospital, e.serviceProvider) AS hospital,
+            [(p)-[:HAS_CONDITION]->(c:Condition)-[:RECORDED_DURING]->(e) | {
+              id: coalesce(c.resourceId, c.id, elementId(c)),
+              code: c.code,
+              system: coalesce(c.codeSystem, c.system),
+              display: coalesce(c.display, c.name, c.code, 'Condition'),
+              clinicalStatus: coalesce(c.clinicalStatus, c.status),
+              onset: toString(c.onsetDate)
+            }] AS conditions,
+            [(p)-[:HAS_PROCEDURE]->(x:Procedure)-[:PERFORMED_DURING]->(e) | {
+              id: coalesce(x.resourceId, x.id, elementId(x)),
+              code: x.code,
+              system: coalesce(x.codeSystem, x.system),
+              display: coalesce(x.display, x.name, x.code, 'Procedure'),
+              status: x.status,
+              performed: toString(coalesce(x.performedStart, x.performedDate, x.date))
+            }] AS procedures
+     ORDER BY end DESC, id
+     LIMIT 200`,
+    { patientId, classes: INPATIENT_CLASSES },
+  );
+  const byId = (a: { id: string }, b: { id: string }) =>
+    a.id.localeCompare(b.id);
+  return rows.map((stay) => ({
+    ...stay,
+    type: stay.type || null,
+    conditions: [...stay.conditions].sort(byId),
+    procedures: [...stay.procedures].sort(byId),
+  }));
 }
 
 export async function loadPatientSummaryInput(

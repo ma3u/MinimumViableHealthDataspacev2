@@ -462,6 +462,7 @@ function encounter(p: Props, subject: Resource | undefined): Resource {
     typeText,
   );
   const start = fhirDateTime(p.date ?? p.period);
+  const end = fhirDateTime(p.endDate);
   const status = pick(p.status, ENCOUNTER_STATUS, "unknown");
   return {
     status,
@@ -474,10 +475,13 @@ function encounter(p: Props, subject: Resource | undefined): Resource {
       : absent(),
     type: type ? [type] : undefined,
     subject,
-    // A finished contact has an end (MII Kerndatensatz mii-enc-1); the graph
-    // keeps the day it began, so the end is stated as unknown, not guessed.
+    // A finished contact has an end (MII Kerndatensatz mii-enc-1). Where the
+    // graph keeps only the day it began, the end is unknown, not guessed.
     period: start
-      ? { start, ...(status === "finished" ? { _end: absent() } : {}) }
+      ? {
+          start,
+          ...(end ? { end } : status === "finished" ? { _end: absent() } : {}),
+        }
       : undefined,
     hospitalization: EMERGENCY_CLASS.has(word)
       ? { admitSource: EMERGENCY_ADMIT_SOURCE }

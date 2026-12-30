@@ -19,7 +19,11 @@ import {
   type ParsedDocument,
 } from "@/lib/fhir-documents/import";
 import { importerFor } from "@/lib/fhir-documents/import-access";
-import { loadDocumentPatient, loadLabReports } from "@/lib/fhir-documents/load";
+import {
+  loadDocumentPatient,
+  loadHospitalStays,
+  loadLabReports,
+} from "@/lib/fhir-documents/load";
 import { foreignNodes, storeDocument } from "@/lib/fhir-documents/store";
 import {
   ValidatorUnavailableError,
@@ -37,8 +41,8 @@ export const dynamic = "force-dynamic";
  * GET /api/patient/documents?patientId=<id>
  *
  * The FHIR documents one record yields (#1171, EHDS Art. 7 and Art. 14): its
- * Patient Summary and one laboratory report per report in the graph, each
- * with the profile it validates against and the address to fetch it from.
+ * Patient Summary, one laboratory report per report and one hospital discharge
+ * report per finished inpatient stay in the graph (#1386), each with the profile it validates against and the address to fetch it from.
  * The documents themselves are built from the graph on request; no FHIR
  * server holds them (discussion #1169).
  *
@@ -54,8 +58,11 @@ export async function GET(req: Request) {
     if (!patient) {
       return NextResponse.json({ error: "Patient not found" }, { status: 404 });
     }
-    const reports = await loadLabReports(scope.patientId);
-    return NextResponse.json(documentIndex(scope.patientId, reports));
+    const [reports, stays] = await Promise.all([
+      loadLabReports(scope.patientId),
+      loadHospitalStays(scope.patientId),
+    ]);
+    return NextResponse.json(documentIndex(scope.patientId, reports, stays));
   } catch (err) {
     return neo4jUnavailable(err);
   }

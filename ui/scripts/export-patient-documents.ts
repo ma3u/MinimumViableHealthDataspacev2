@@ -10,10 +10,11 @@
 
 /**
  * Write the documents the hub serves (GET /api/patient/documents/
- * patient-summary and lab-report, #1171) for each patient named, from
+ * patient-summary, lab-report and discharge-report, #1171) for each patient named, from
  * whatever graph NEO4J_URI points at, with the same loaders and builders as
  * the routes: `<patientId>.json` is the Patient Summary, and every laboratory
- * report of the record is `<patientId>.<reportId>.json`.
+ * report of the record is `<patientId>.<reportId>.json`, every hospital
+ * discharge report `<patientId>.stay-<encounterId>.json`.
  * scripts/openehr/export.py uses it on a throwaway graph that holds only
  * records path 1 imported from an openEHR CDR (#1386 A5, #718). Run from ui/:
  *
@@ -26,8 +27,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildLabReportDocument } from "../src/lib/fhir-documents/lab-report";
+import { buildDischargeReportDocument } from "../src/lib/fhir-documents/discharge-report";
 import {
   loadDocumentPatient,
+  loadHospitalStays,
   loadLabReports,
   loadPatientSummaryInput,
 } from "../src/lib/fhir-documents/load";
@@ -68,6 +71,12 @@ async function main() {
       write(
         `${id}.${report.reportId}.json`,
         buildLabReportDocument(patient, report, options),
+      );
+    }
+    for (const stay of await loadHospitalStays(id)) {
+      write(
+        `${id}.stay-${stay.id}.json`,
+        buildDischargeReportDocument(patient, stay, options),
       );
     }
   }

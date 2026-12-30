@@ -26,9 +26,11 @@
       "sourceId": "documents",
       "label": "Hub FHIR documents",
       "role": "Hub output",
-      "data": "Patient Summaries and laboratory reports the hub builds from the graph for its seeded fictional personas.",
+      "data": "Patient Summaries and laboratory reports the hub builds from the graph for its seeded fictional personas, and a hospital discharge report built from a fictional stay.",
       "generatedBy": "ui/scripts/export-fhir-document-samples.ts",
       "files": [
+        "scripts/eehrxf/samples/documents/P1-discharge-report-own-copy.json",
+        "scripts/eehrxf/samples/documents/P1-discharge-report.json",
         "scripts/eehrxf/samples/documents/P1-lab-report.json",
         "scripts/eehrxf/samples/documents/P1-patient-summary-own-copy.json",
         "scripts/eehrxf/samples/documents/P1-patient-summary.json",
@@ -39,7 +41,7 @@
         "scripts/eehrxf/samples/documents/sandbox-klarbefund-lab-report.json",
         "scripts/eehrxf/samples/documents/sandbox-patient-summary-with-allergy.json"
       ],
-      "resources": 126
+      "resources": 142
     },
     {
       "sourceId": "facade",
@@ -122,9 +124,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "Patient",
-      "tested": 38,
-      "passed": 38,
-      "warnings": 53
+      "tested": 40,
+      "passed": 40,
+      "warnings": 54
     },
     {
       "profileId": "practitioner-eu-core",
@@ -144,9 +146,9 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
       "igPackage": "hl7.fhir.eu.base#2.0.1",
       "baseResource": "Organization",
-      "tested": 28,
-      "passed": 28,
-      "warnings": 29
+      "tested": 32,
+      "passed": 32,
+      "warnings": 33
     },
     {
       "profileId": "practitioner-role-eu-core",
@@ -287,9 +289,20 @@
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr",
       "igPackage": "hl7.fhir.eu.hdr#1.0.0",
       "baseResource": "Composition",
-      "tested": 0,
-      "passed": 0,
-      "warnings": 2
+      "tested": 2,
+      "passed": 2,
+      "warnings": 6
+    },
+    {
+      "profileId": "bundle-hdr-eu",
+      "name": "Bundle (EU HDR)",
+      "section": "eehrxf",
+      "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
+      "igPackage": "hl7.fhir.eu.hdr#1.0.0",
+      "baseResource": "Bundle",
+      "tested": 2,
+      "passed": 2,
+      "warnings": 30
     },
     {
       "profileId": "encounter-hdr-eu",
@@ -298,9 +311,9 @@
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
       "igPackage": "hl7.fhir.eu.hdr#1.0.0",
       "baseResource": "Encounter",
-      "tested": 31,
-      "passed": 31,
-      "warnings": 53
+      "tested": 33,
+      "passed": 33,
+      "warnings": 55
     },
     {
       "profileId": "kds-patient-de",
@@ -309,9 +322,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Patient",
-      "tested": 26,
-      "passed": 26,
-      "warnings": 16
+      "tested": 28,
+      "passed": 28,
+      "warnings": 17
     },
     {
       "profileId": "kds-condition-de",
@@ -331,9 +344,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Procedure",
-      "tested": 5,
-      "passed": 4,
-      "warnings": 8
+      "tested": 7,
+      "passed": 6,
+      "warnings": 10
     },
     {
       "profileId": "kds-encounter-de",
@@ -342,9 +355,9 @@
       "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
       "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
       "baseResource": "Encounter",
-      "tested": 11,
-      "passed": 11,
-      "warnings": 4
+      "tested": 13,
+      "passed": 13,
+      "warnings": 6
     },
     {
       "profileId": "kds-lab-observation-de",

@@ -230,7 +230,8 @@ interface Section {
   empty: string;
 }
 
-function section(s: Section) {
+/** A document section: its entries, or the reason it is empty. */
+export function section(s: Section) {
   return {
     title: s.title,
     code: { coding: [{ system: LOINC, code: s.code, display: s.display }] },
@@ -238,6 +239,86 @@ function section(s: Section) {
     ...(s.resources.length
       ? { entry: s.resources.map((r) => ref(r)) }
       : { emptyReason: EMPTY_REASON }),
+  };
+}
+
+const CONDITION_CATEGORY =
+  "http://terminology.hl7.org/CodeSystem/condition-category";
+const PROBLEM_LIST_ITEM = {
+  system: CONDITION_CATEGORY,
+  code: "problem-list-item",
+  display: "Problem List Item",
+};
+/** What a hospital discharge report calls a diagnosis (discharge-report.ts). */
+export const ENCOUNTER_DIAGNOSIS = {
+  system: CONDITION_CATEGORY,
+  code: "encounter-diagnosis",
+  display: "Encounter Diagnosis",
+};
+
+/** A diagnosis as the Patient Summary and the discharge report carry it. */
+export function conditionResource(
+  c: ConditionRow,
+  id: string,
+  subject: { reference: string },
+  category: typeof PROBLEM_LIST_ITEM,
+): FhirResource {
+  return {
+    resourceType: "Condition",
+    id,
+    meta: { profile: [EPS_PROFILES.condition] },
+    identifier: [graphIdentifier(c.id)],
+    clinicalStatus: {
+      coding: [
+        {
+          system: "http://terminology.hl7.org/CodeSystem/condition-clinical",
+          code: pick(c.clinicalStatus, CONDITION_CLINICAL, "active"),
+        },
+      ],
+    },
+    category: [{ coding: [category] }],
+    code: codeable(c.code, systemOr(c.system, c.code, SNOMED), c.display),
+    subject,
+    ...(c.onset ? { onsetDateTime: fhirDateTime(c.onset) } : {}),
+    // When the diagnosis was recorded (MII Kerndatensatz Diagnose). The graph
+    // keeps the onset, a different date, so this one is unknown.
+    _recordedDate: {
+      extension: [
+        {
+          url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+          valueCode: "unknown",
+        },
+      ],
+    },
+  };
+}
+
+/** A procedure as the Patient Summary and the discharge report carry it. */
+export function procedureResource(
+  p: ProcedureRow,
+  id: string,
+  subject: { reference: string },
+): FhirResource {
+  return {
+    resourceType: "Procedure",
+    id,
+    meta: { profile: [EPS_PROFILES.procedure] },
+    identifier: [graphIdentifier(p.id)],
+    status: pick(p.status, EVENT_STATUS, "completed"),
+    code: codeable(p.code, systemOr(p.system, p.code, SNOMED), p.display),
+    subject,
+    ...(p.performed
+      ? { performedDateTime: fhirDateTime(p.performed) }
+      : {
+          _performedDateTime: {
+            extension: [
+              {
+                url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                valueCode: "unknown",
+              },
+            ],
+          },
+        }),
   };
 }
 
@@ -261,44 +342,9 @@ export function buildPatientSummaryDocument(
     EPS_PROFILES.organization,
   );
 
-  const conditions: FhirResource[] = input.conditions.map((c) => ({
-    resourceType: "Condition",
-    id: uuid(`condition|${c.id}`),
-    meta: { profile: [EPS_PROFILES.condition] },
-    identifier: [graphIdentifier(c.id)],
-    clinicalStatus: {
-      coding: [
-        {
-          system: "http://terminology.hl7.org/CodeSystem/condition-clinical",
-          code: pick(c.clinicalStatus, CONDITION_CLINICAL, "active"),
-        },
-      ],
-    },
-    category: [
-      {
-        coding: [
-          {
-            system: "http://terminology.hl7.org/CodeSystem/condition-category",
-            code: "problem-list-item",
-            display: "Problem List Item",
-          },
-        ],
-      },
-    ],
-    code: codeable(c.code, systemOr(c.system, c.code, SNOMED), c.display),
-    subject,
-    ...(c.onset ? { onsetDateTime: fhirDateTime(c.onset) } : {}),
-    // When the diagnosis was recorded (MII Kerndatensatz Diagnose). The graph
-    // keeps the onset, a different date, so this one is unknown.
-    _recordedDate: {
-      extension: [
-        {
-          url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-          valueCode: "unknown",
-        },
-      ],
-    },
-  }));
+  const conditions = input.conditions.map((c) =>
+    conditionResource(c, uuid(`condition|${c.id}`), subject, PROBLEM_LIST_ITEM),
+  );
 
   const medications: FhirResource[] = input.medications.map((m) =>
     m.kind === "statement"
@@ -469,27 +515,9 @@ export function buildPatientSummaryDocument(
     ...(a.onset ? { onsetDateTime: fhirDateTime(a.onset) } : {}),
   }));
 
-  const procedures: FhirResource[] = input.procedures.map((p) => ({
-    resourceType: "Procedure",
-    id: uuid(`procedure|${p.id}`),
-    meta: { profile: [EPS_PROFILES.procedure] },
-    identifier: [graphIdentifier(p.id)],
-    status: pick(p.status, EVENT_STATUS, "completed"),
-    code: codeable(p.code, systemOr(p.system, p.code, SNOMED), p.display),
-    subject,
-    ...(p.performed
-      ? { performedDateTime: fhirDateTime(p.performed) }
-      : {
-          _performedDateTime: {
-            extension: [
-              {
-                url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                valueCode: "unknown",
-              },
-            ],
-          },
-        }),
-  }));
+  const procedures = input.procedures.map((p) =>
+    procedureResource(p, uuid(`procedure|${p.id}`), subject),
+  );
 
   const since = (d: string | null) =>
     datePart(d) ? `, since ${datePart(d)}` : "";

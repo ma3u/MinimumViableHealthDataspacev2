@@ -73,19 +73,19 @@
                 "reference": "urn:uuid:344a78a9-dc51-8dd7-b474-2120e26df30b"
               },
               {
-                "reference": "urn:uuid:7b9f8b58-9c9b-89a6-8923-097d5b64ef46"
+                "reference": "urn:uuid:1e89194c-ae72-8d43-be66-7a60e9e1fcda"
               },
               {
-                "reference": "urn:uuid:de92f961-c972-8fec-a9a3-f2c8bcb22c76"
+                "reference": "urn:uuid:4d9e4099-eaa2-8531-b47f-9ad952a3c689"
               },
               {
-                "reference": "urn:uuid:527b40e8-6e84-8aec-9e3b-48e84b9c5563"
+                "reference": "urn:uuid:eda1f3c5-7722-85a2-b5ac-eb33c6b1644b"
               },
               {
-                "reference": "urn:uuid:eaffb28a-cd20-8c5d-b0ec-18cfa40d2a20"
+                "reference": "urn:uuid:7450d05b-5fea-8cb8-a7e8-353fa4ebac1b"
               },
               {
-                "reference": "urn:uuid:f1a8f8eb-b56a-8079-abe8-050e445c263f"
+                "reference": "urn:uuid:d57793f6-c645-894b-a34c-3f11a24489bb"
               }
             ]
           }
@@ -203,28 +203,28 @@
         ],
         "result": [
           {
-            "reference": "urn:uuid:7b9f8b58-9c9b-89a6-8923-097d5b64ef46"
+            "reference": "urn:uuid:1e89194c-ae72-8d43-be66-7a60e9e1fcda"
           },
           {
-            "reference": "urn:uuid:de92f961-c972-8fec-a9a3-f2c8bcb22c76"
+            "reference": "urn:uuid:4d9e4099-eaa2-8531-b47f-9ad952a3c689"
           },
           {
-            "reference": "urn:uuid:527b40e8-6e84-8aec-9e3b-48e84b9c5563"
+            "reference": "urn:uuid:eda1f3c5-7722-85a2-b5ac-eb33c6b1644b"
           },
           {
-            "reference": "urn:uuid:eaffb28a-cd20-8c5d-b0ec-18cfa40d2a20"
+            "reference": "urn:uuid:7450d05b-5fea-8cb8-a7e8-353fa4ebac1b"
           },
           {
-            "reference": "urn:uuid:f1a8f8eb-b56a-8079-abe8-050e445c263f"
+            "reference": "urn:uuid:d57793f6-c645-894b-a34c-3f11a24489bb"
           }
         ]
       }
     },
     {
-      "fullUrl": "urn:uuid:7b9f8b58-9c9b-89a6-8923-097d5b64ef46",
+      "fullUrl": "urn:uuid:1e89194c-ae72-8d43-be66-7a60e9e1fcda",
       "resource": {
         "resourceType": "Observation",
-        "id": "7b9f8b58-9c9b-89a6-8923-097d5b64ef46",
+        "id": "1e89194c-ae72-8d43-be66-7a60e9e1fcda",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
@@ -233,7 +233,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-5f9858f5-ad9b-5605-85aa-344e876157a5",
+            "value": "openehr-6090da08-270e-5bab-80e2-3914900fa10f",
             "type": {
               "coding": [
                 {
@@ -295,10 +295,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:de92f961-c972-8fec-a9a3-f2c8bcb22c76",
+      "fullUrl": "urn:uuid:4d9e4099-eaa2-8531-b47f-9ad952a3c689",
       "resource": {
         "resourceType": "Observation",
-        "id": "de92f961-c972-8fec-a9a3-f2c8bcb22c76",
+        "id": "4d9e4099-eaa2-8531-b47f-9ad952a3c689",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
@@ -307,7 +307,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-c7c4c75a-9a04-5923-baf1-6074d255d7bb",
+            "value": "openehr-f638ae0e-1908-5820-94bc-ac10ba0761f9",
             "type": {
               "coding": [
                 {
@@ -369,10 +369,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:527b40e8-6e84-8aec-9e3b-48e84b9c5563",
+      "fullUrl": "urn:uuid:eda1f3c5-7722-85a2-b5ac-eb33c6b1644b",
       "resource": {
         "resourceType": "Observation",
-        "id": "527b40e8-6e84-8aec-9e3b-48e84b9c5563",
+        "id": "eda1f3c5-7722-85a2-b5ac-eb33c6b1644b",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
@@ -381,7 +381,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-b74ee9c0-d10e-5f85-9755-ba53af47065d",
+            "value": "openehr-cad15bd5-5047-5526-9e66-09f0dd7926dd",
             "type": {
               "coding": [
                 {
@@ -443,10 +443,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:eaffb28a-cd20-8c5d-b0ec-18cfa40d2a20",
+      "fullUrl": "urn:uuid:7450d05b-5fea-8cb8-a7e8-353fa4ebac1b",
       "resource": {
         "resourceType": "Observation",
-        "id": "eaffb28a-cd20-8c5d-b0ec-18cfa40d2a20",
+        "id": "7450d05b-5fea-8cb8-a7e8-353fa4ebac1b",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
@@ -455,7 +455,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-7e41dc24-7051-5532-ae2f-1ae816ea5fee",
+            "value": "openehr-4864c7b9-b1a3-5040-a86c-1a9c83d0a94e",
             "type": {
               "coding": [
                 {
@@ -517,10 +517,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:f1a8f8eb-b56a-8079-abe8-050e445c263f",
+      "fullUrl": "urn:uuid:d57793f6-c645-894b-a34c-3f11a24489bb",
       "resource": {
         "resourceType": "Observation",
-        "id": "f1a8f8eb-b56a-8079-abe8-050e445c263f",
+        "id": "d57793f6-c645-894b-a34c-3f11a24489bb",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
@@ -529,7 +529,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-2e1ae54d-f657-55dc-a100-87ca6b456bd5",
+            "value": "openehr-b09ac5bf-9b54-5dd8-9705-6f527605fc85",
             "type": {
               "coding": [
                 {
@@ -616,19 +616,19 @@
             "reference": "urn:uuid:344a78a9-dc51-8dd7-b474-2120e26df30b"
           },
           {
-            "reference": "urn:uuid:7b9f8b58-9c9b-89a6-8923-097d5b64ef46"
+            "reference": "urn:uuid:1e89194c-ae72-8d43-be66-7a60e9e1fcda"
           },
           {
-            "reference": "urn:uuid:de92f961-c972-8fec-a9a3-f2c8bcb22c76"
+            "reference": "urn:uuid:4d9e4099-eaa2-8531-b47f-9ad952a3c689"
           },
           {
-            "reference": "urn:uuid:527b40e8-6e84-8aec-9e3b-48e84b9c5563"
+            "reference": "urn:uuid:eda1f3c5-7722-85a2-b5ac-eb33c6b1644b"
           },
           {
-            "reference": "urn:uuid:eaffb28a-cd20-8c5d-b0ec-18cfa40d2a20"
+            "reference": "urn:uuid:7450d05b-5fea-8cb8-a7e8-353fa4ebac1b"
           },
           {
-            "reference": "urn:uuid:f1a8f8eb-b56a-8079-abe8-050e445c263f"
+            "reference": "urn:uuid:d57793f6-c645-894b-a34c-3f11a24489bb"
           }
         ],
         "recorded": "2026-11-20T09:00:00Z",

@@ -324,6 +324,7 @@ def discharge_report() -> dict:
         "resourceType": "Bundle",
         "id": "ref-hdr-document-1",
         "meta": meta(),
+        "language": "en",
         "identifier": {"system": f"{SID}/document", "value": "HDR-DOC-0001"},
         "type": "document",
         "timestamp": "2026-03-09T12:00:00+01:00",
