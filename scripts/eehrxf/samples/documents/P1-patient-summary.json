@@ -201,17 +201,13 @@
       },
       "text": {
        "status": "generated",
-       "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>No procedure is recorded in this record.</p></div>"
+       "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>"
       },
-      "emptyReason": {
-       "coding": [
-        {
-         "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
-         "code": "unavailable",
-         "display": "Unavailable"
-        }
-       ]
-      }
+      "entry": [
+       {
+        "reference": "urn:uuid:ce5209c1-751b-8249-8260-f5651aa7b3b4"
+       }
+      ]
      },
      {
       "title": "Medical devices",
@@ -1350,6 +1346,39 @@
       }
      }
     ]
+   }
+  },
+  {
+   "fullUrl": "urn:uuid:ce5209c1-751b-8249-8260-f5651aa7b3b4",
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "ce5209c1-751b-8249-8260-f5651aa7b3b4",
+    "meta": {
+     "profile": [
+      "http://hl7.eu/fhir/eps/StructureDefinition/procedure-eu-eps"
+     ]
+    },
+    "identifier": [
+     {
+      "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+      "value": "proc-p1-399208008-2021-03-08"
+     }
+    ],
+    "status": "completed",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "399208008",
+       "display": "Plain chest X-ray"
+      }
+     ],
+     "text": "Plain chest X-ray"
+    },
+    "subject": {
+     "reference": "urn:uuid:9fcadfa3-8101-830a-b36f-0c0f274143d4"
+    },
+    "performedDateTime": "2021-03-08T10:30:00+01:00"
    }
   }
  ]

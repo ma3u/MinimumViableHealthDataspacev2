@@ -8,7 +8,7 @@
   "loaded": {
     "condition_occurrence": 31,
     "measurement": 10,
-    "procedure_occurrence": 0,
+    "procedure_occurrence": 4,
     "drug_exposure": 0,
     "visit_occurrence": 6
   },
@@ -34,10 +34,12 @@
       }
     },
     "procedure_occurrence": {
-      "linked": 0,
-      "withoutPath1": 0,
+      "linked": 2,
+      "withoutPath1": 2,
       "path1Only": 1,
-      "lossOfDetail": {}
+      "lossOfDetail": {
+        "date": 2
+      }
     },
     "drug_exposure": {
       "linked": 0,
@@ -51,14 +53,14 @@
     "path1": {
       "OMOPConditionOccurrence": 16,
       "OMOPMeasurement": 10,
-      "OMOPProcedureOccurrence": 1,
+      "OMOPProcedureOccurrence": 3,
       "OMOPDrugExposure": 0,
       "OMOPVisitOccurrence": 0
     },
     "path2": {
       "condition_occurrence": 31,
       "measurement": 10,
-      "procedure_occurrence": 0,
+      "procedure_occurrence": 4,
       "drug_exposure": 0,
       "visit_occurrence": 6
     },
@@ -70,28 +72,28 @@
     "path1Before": {
       "OMOPConditionOccurrence": 16,
       "OMOPMeasurement": 10,
-      "OMOPProcedureOccurrence": 1,
+      "OMOPProcedureOccurrence": 3,
       "OMOPDrugExposure": 0,
       "OMOPVisitOccurrence": 0
     },
     "path1After": {
       "OMOPConditionOccurrence": 16,
       "OMOPMeasurement": 10,
-      "OMOPProcedureOccurrence": 1,
+      "OMOPProcedureOccurrence": 3,
       "OMOPDrugExposure": 0,
       "OMOPVisitOccurrence": 0
     },
     "path1Rerun": {
       "OMOPConditionOccurrence": 16,
       "OMOPMeasurement": 10,
-      "OMOPProcedureOccurrence": 1,
+      "OMOPProcedureOccurrence": 3,
       "OMOPDrugExposure": 0,
       "OMOPVisitOccurrence": 0
     },
     "datedAtConversion": {
       "condition_occurrence": 0,
       "measurement": 0,
-      "procedure_occurrence": 0,
+      "procedure_occurrence": 4,
       "drug_exposure": 0,
       "visit_occurrence": 4
     }
@@ -100,7 +102,7 @@
     {
       "check": "Every Eos row of a table L4 has is in L4",
       "passed": true,
-      "observed": "condition_occurrence 31 of 31, measurement 10 of 10, visit_occurrence 6 of 6"
+      "observed": "condition_occurrence 31 of 31, measurement 10 of 10, procedure_occurrence 4 of 4, visit_occurrence 6 of 6"
     },
     {
       "check": "One OMOP person per patient",
@@ -110,7 +112,7 @@
     {
       "check": "Path 1's L4 is the same with path 2 loaded and the transform run again",
       "passed": true,
-      "observed": "27 rows before, 27 after, 27 after a rerun"
+      "observed": "29 rows before, 29 after, 29 after a rerun"
     },
     {
       "check": "A second load gives the same keys",
@@ -130,7 +132,7 @@
     {
       "check": "Every path 2 row is linked from path 1 or counted as without a counterpart",
       "passed": true,
-      "observed": "condition_occurrence 15 linked, 16 without, measurement 10 linked, 0 without, procedure_occurrence 0 linked, 0 without, drug_exposure 0 linked, 0 without"
+      "observed": "condition_occurrence 15 linked, 16 without, measurement 10 linked, 0 without, procedure_occurrence 2 linked, 2 without, drug_exposure 0 linked, 0 without"
     }
   ]
 }

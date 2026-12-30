@@ -142,18 +142,13 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h5>Procedures</h5><table class=\"hapiPropertyTable\"><thead><tr><th>Procedure</th><th>Status</th><th>Body Site</th><th>Performed</th><th>Outcome</th><th>Notes</th></tr></thead><tbody/></table></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h5>Procedures</h5><table class=\"hapiPropertyTable\"><thead><tr><th>Procedure</th><th>Status</th><th>Body Site</th><th>Performed</th><th>Outcome</th><th>Notes</th></tr></thead><tbody><tr>  <!-- Procedure code: prefer text, fall back to first coding display --><td><span>Plain chest X-ray</span></td>  <!-- Status --><td/>  <!-- Body site --><td/>  <!-- Performed --><td><span>2021-03-08T10:30:00+01:00</span></td>  <!-- Outcome: prefer text, fall back to codings --><td/>  <!-- Notes --><td/></tr></tbody></table></div>"
             },
-            "emptyReason": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
-                  "code": "unavailable",
-                  "display": "Unavailable"
-                }
-              ],
-              "text": "No information about past history of procedures"
-            }
+            "entry": [
+              {
+                "reference": "urn:uuid:00000000-0000-4000-8000-000000000009"
+              }
+            ]
           }
         ]
       }
@@ -338,6 +333,24 @@
           "text": "Respiratory distress"
         },
         "onsetDateTime": "2021-03-08T00:00:00"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000009",
+      "resource": {
+        "resourceType": "Procedure",
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "399208008",
+              "display": "Plain chest X-ray"
+            }
+          ],
+          "text": "Plain chest X-ray"
+        },
+        "performedDateTime": "2021-03-08T10:30:00+01:00"
       }
     }
   ]

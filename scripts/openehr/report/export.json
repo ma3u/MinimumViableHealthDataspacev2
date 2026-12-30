@@ -5,7 +5,7 @@
       "MedicationRequest": 0,
       "MedicationStatement": 0,
       "Immunization": 0,
-      "Procedure": 0,
+      "Procedure": 1,
       "AllergyIntolerance": 0
     },
     "P1": {
@@ -13,7 +13,7 @@
       "MedicationRequest": 0,
       "MedicationStatement": 0,
       "Immunization": 0,
-      "Procedure": 0,
+      "Procedure": 1,
       "AllergyIntolerance": 0
     },
     "P2": {
@@ -49,7 +49,7 @@
       "AllergyIntolerance": 0
     }
   },
-  "importedRecords": 17,
+  "importedRecords": 19,
   "missing": {
     "9fcadfa3-8101-830a-b36f-0c0f274143d4": {},
     "P1": {},
@@ -173,7 +173,7 @@
     {
       "check": "Every record path 1 imported is in the person's Patient Summary",
       "passed": true,
-      "observed": "17 records, all in a document"
+      "observed": "19 records, all in a document"
     },
     {
       "check": "Each document is tested as an EPS Bundle",

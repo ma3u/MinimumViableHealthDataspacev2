@@ -206,7 +206,16 @@
       "performer": "Hausarztpraxis Musterstadt (fictional)"
      }
     ],
-    "procedures": []
+    "procedures": [
+     {
+      "id": "proc-p1-399208008-2021-03-08",
+      "code": "399208008",
+      "system": "http://snomed.info/sct",
+      "display": "Plain chest X-ray",
+      "status": "completed",
+      "performed": "2021-03-08T10:30:00+01:00"
+     }
+    ]
    }
   },
   {
@@ -763,7 +772,16 @@
       "performer": "Hausarztpraxis Musterstadt (fictional)"
      }
     ],
-    "procedures": []
+    "procedures": [
+     {
+      "id": "proc-p1-399208008-2021-03-08",
+      "code": "399208008",
+      "system": "http://snomed.info/sct",
+      "display": "Plain chest X-ray",
+      "status": "completed",
+      "performed": "2021-03-08T10:30:00+01:00"
+     }
+    ]
    }
   },
   {
@@ -1076,14 +1094,14 @@
     "birthDate": "1979-03-15"
    },
    "stay": {
-    "id": "enc-p1-stay-2026-03-02",
+    "id": "enc-p1-stay-2021-03-08",
     "class": "IMP",
     "type": "Hospital admission",
-    "start": "2026-03-02T08:00:00+01:00",
-    "end": "2026-03-09T11:00:00+01:00",
-    "reasonCode": "386661006",
+    "start": "2021-03-08T08:00:00+01:00",
+    "end": "2021-03-12T11:00:00+01:00",
+    "reasonCode": "267036007",
     "reasonSystem": "http://snomed.info/sct",
-    "reason": "Fever",
+    "reason": "Dyspnea",
     "admitSource": "emd",
     "admitSourceSystem": "http://terminology.hl7.org/CodeSystem/admit-source",
     "admitSourceDisplay": "From accident/emergency department",
@@ -1093,22 +1111,22 @@
     "hospital": "AlphaKlinik Berlin (fictional)",
     "conditions": [
      {
-      "id": "cond-p1-233604007",
-      "code": "233604007",
       "system": "http://snomed.info/sct",
-      "display": "Pneumonia",
+      "code": "271825005",
+      "display": "Respiratory distress",
+      "id": "cond-p1-271825005",
       "clinicalStatus": "active",
-      "onset": "2026-03-01"
+      "onset": "2021-03-08"
      }
     ],
     "procedures": [
      {
-      "id": "proc-p1-399208008",
-      "code": "399208008",
       "system": "http://snomed.info/sct",
+      "code": "399208008",
       "display": "Plain chest X-ray",
-      "status": "completed",
-      "performed": "2026-03-02T10:30:00+01:00"
+      "id": "proc-p1-399208008-2021-03-08",
+      "performed": "2021-03-08T10:30:00+01:00",
+      "status": "completed"
      }
     ]
    }
@@ -1127,14 +1145,14 @@
     "birthDate": "1979-03-15"
    },
    "stay": {
-    "id": "enc-p1-stay-2026-03-02",
+    "id": "enc-p1-stay-2021-03-08",
     "class": "IMP",
     "type": "Hospital admission",
-    "start": "2026-03-02T08:00:00+01:00",
-    "end": "2026-03-09T11:00:00+01:00",
-    "reasonCode": "386661006",
+    "start": "2021-03-08T08:00:00+01:00",
+    "end": "2021-03-12T11:00:00+01:00",
+    "reasonCode": "267036007",
     "reasonSystem": "http://snomed.info/sct",
-    "reason": "Fever",
+    "reason": "Dyspnea",
     "admitSource": "emd",
     "admitSourceSystem": "http://terminology.hl7.org/CodeSystem/admit-source",
     "admitSourceDisplay": "From accident/emergency department",
@@ -1144,22 +1162,22 @@
     "hospital": "AlphaKlinik Berlin (fictional)",
     "conditions": [
      {
-      "id": "cond-p1-233604007",
-      "code": "233604007",
       "system": "http://snomed.info/sct",
-      "display": "Pneumonia",
+      "code": "271825005",
+      "display": "Respiratory distress",
+      "id": "cond-p1-271825005",
       "clinicalStatus": "active",
-      "onset": "2026-03-01"
+      "onset": "2021-03-08"
      }
     ],
     "procedures": [
      {
-      "id": "proc-p1-399208008",
-      "code": "399208008",
       "system": "http://snomed.info/sct",
+      "code": "399208008",
       "display": "Plain chest X-ray",
-      "status": "completed",
-      "performed": "2026-03-02T10:30:00+01:00"
+      "id": "proc-p1-399208008-2021-03-08",
+      "performed": "2021-03-08T10:30:00+01:00",
+      "status": "completed"
      }
     ]
    }

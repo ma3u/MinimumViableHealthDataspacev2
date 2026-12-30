@@ -23,7 +23,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Condition",
-        "id": "df5216cd-760e-8d4e-a3e7-0485b1f2a688",
+        "id": "b402e42a-8122-8d8d-b812-a4101dd19353",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
@@ -32,7 +32,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "cond-p1-233604007"
+            "value": "cond-p1-271825005"
           }
         ],
         "clinicalStatus": {
@@ -58,16 +58,16 @@
           "coding": [
             {
               "system": "http://snomed.info/sct",
-              "code": "233604007",
-              "display": "Pneumonia"
+              "code": "271825005",
+              "display": "Respiratory distress"
             }
           ],
-          "text": "Pneumonia"
+          "text": "Respiratory distress"
         },
         "subject": {
-          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
         },
-        "onsetDateTime": "2026-03-01",
+        "onsetDateTime": "2021-03-08",
         "_recordedDate": {
           "extension": [
             {
@@ -77,7 +77,7 @@
           ]
         },
         "encounter": {
-          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+          "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
         }
       }
     },
@@ -95,7 +95,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Condition",
-        "id": "df5216cd-760e-8d4e-a3e7-0485b1f2a688",
+        "id": "b402e42a-8122-8d8d-b812-a4101dd19353",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
@@ -104,7 +104,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "cond-p1-233604007"
+            "value": "cond-p1-271825005"
           }
         ],
         "clinicalStatus": {
@@ -130,16 +130,16 @@
           "coding": [
             {
               "system": "http://snomed.info/sct",
-              "code": "233604007",
-              "display": "Pneumonia"
+              "code": "271825005",
+              "display": "Respiratory distress"
             }
           ],
-          "text": "Pneumonia"
+          "text": "Respiratory distress"
         },
         "subject": {
-          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
         },
-        "onsetDateTime": "2026-03-01",
+        "onsetDateTime": "2021-03-08",
         "_recordedDate": {
           "extension": [
             {
@@ -149,7 +149,7 @@
           ]
         },
         "encounter": {
-          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+          "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
         }
       }
     },

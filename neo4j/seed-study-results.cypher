@@ -14,7 +14,8 @@
 // report (medical images and reports), a vaccination record and a medication
 // plan (patient summary). Seeded for three fictional patients: the demo
 // patient P1 (seed-persona-overview.cypher) and two of the hand-seeded
-// records in insert-synthetic-schema-data.cypher.
+// records in insert-synthetic-schema-data.cypher. P1 also has one finished
+// hospital stay, for the discharge report (ADR-138).
 //
 // Fictional data only, every value invented. Idempotent MERGE throughout;
 // run after seed-persona-overview.cypher. Every LOINC code was checked
@@ -28,6 +29,7 @@
 //                                                        timeline and the FHIR Bundle see it
 //   (:Patient)-[:HAS_IMMUNIZATION]->(:Immunization)
 //   (:Patient)-[:HAS_MEDICATION_STATEMENT]->(:MedicationStatement)
+//   (:Condition)-[:RECORDED_DURING]->(:Encounter)<-[:PERFORMED_DURING]-(:Procedure)
 // ============================================================
 
 // ── 1. Resting ECG: one DiagnosticReport (LOINC 11524-6, category EC) with
@@ -217,6 +219,51 @@ SET ms.medicationCode = m.code,
     ms.source = 'Bundeseinheitlicher Medikationsplan (fictional)',
     ms.fictional = true
 MERGE (p)-[:HAS_MEDICATION_STATEMENT]->(ms);
+
+// ── 5. One finished hospital stay, so the hub has a discharge report to
+//       write (ADR-138, Art. 14(1)(f)) ───────────────────────────────────────
+// The diagnosis is one she already has, with its onset on the day she was
+// admitted (seed-persona-overview.cypher); the chest X-ray is new. SNOMED CT
+// 267036007 Dyspnea, 399208008 Plain chest X-ray.
+MATCH (p:Patient {resourceId: 'P1'})
+MERGE (enc:Encounter {resourceId: 'enc-p1-stay-2021-03-08'})
+SET enc.name = 'Hospital stay 2021-03-08',
+    enc.type = 'Hospital admission',
+    enc.display = 'Hospital stay, AlphaKlinik Berlin (fictional)',
+    enc.class = 'IMP',
+    enc.status = 'finished',
+    enc.date = '2021-03-08T08:00:00+01:00',
+    enc.endDate = '2021-03-12T11:00:00+01:00',
+    enc.reasonCode = '267036007',
+    enc.reasonSystem = 'http://snomed.info/sct',
+    enc.reasonDisplay = 'Dyspnea',
+    enc.admitSource = 'emd',
+    enc.admitSourceSystem = 'http://terminology.hl7.org/CodeSystem/admit-source',
+    enc.admitSourceDisplay = 'From accident/emergency department',
+    enc.dischargeDisposition = 'home',
+    enc.dischargeDispositionSystem = 'http://terminology.hl7.org/CodeSystem/discharge-disposition',
+    enc.dischargeDispositionDisplay = 'Home',
+    enc.serviceProvider = 'AlphaKlinik Berlin',
+    enc.fictional = true
+MERGE (p)-[:HAS_ENCOUNTER]->(enc)
+MERGE (pr:Procedure {resourceId: 'proc-p1-399208008-2021-03-08'})
+SET pr.code = '399208008',
+    pr.system = 'http://snomed.info/sct',
+    pr.display = 'Plain chest X-ray',
+    pr.name = 'Plain chest X-ray',
+    pr.status = 'completed',
+    pr.performedStart = '2021-03-08T10:30:00+01:00',
+    pr.performedEnd = '2021-03-08T10:45:00+01:00',
+    pr.fictional = true
+MERGE (p)-[:HAS_PROCEDURE]->(pr)
+MERGE (pr)-[:PERFORMED_DURING]->(enc)
+MERGE (sc:SnomedConcept {conceptId: '399208008'})
+  ON CREATE SET sc.code = '399208008', sc.name = 'Plain chest X-ray (procedure)', sc.description = 'Plain chest X-ray (procedure)'
+MERGE (pr)-[:CODED_BY]->(sc);
+
+MATCH (:Patient {resourceId: 'P1'})-[:HAS_CONDITION]->(c:Condition {resourceId: 'cond-p1-271825005'})
+MATCH (enc:Encounter {resourceId: 'enc-p1-stay-2021-03-08'})
+MERGE (c)-[:RECORDED_DURING]->(enc);
 
 // Where these records came from and when (#1581, ADR-139).
 MATCH (p:Patient) WHERE p.resourceId IN ['P1', 'fhir-pat-1002', 'fhir-pat-1005']

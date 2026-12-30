@@ -15,9 +15,9 @@ headers {
 }
 
 tests {
-  // HL7 Europe Hospital Discharge Report 1.0.0 (#1386). No seed gives a demo
-  // persona a hospital stay, so a stack without one answers 404 with the
-  // reason; anything else is a failure.
+  // HL7 Europe Hospital Discharge Report 1.0.0 (#1386).
+  // neo4j/seed-study-results.cypher gives P1 one finished stay. A stack seeded
+  // before that has none and answers 404 with the reason.
   if (res.getStatus() === 404) {
     test("SKIPPED: this record has no finished hospital stay (#1386)", function () {
       expect(res.getBody().reason).to.equal("no such finished hospital stay");

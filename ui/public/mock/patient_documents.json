@@ -69,12 +69,12 @@
     },
     {
       "type": "discharge-report",
-      "encounterId": "enc-p1-stay-2026-03-02",
-      "title": "Hospital discharge report 2026-03-09",
-      "date": "2026-03-09T11:00:00+01:00",
+      "encounterId": "enc-p1-stay-2021-03-08",
+      "title": "Hospital discharge report 2021-03-12",
+      "date": "2021-03-12T11:00:00+01:00",
       "performer": "AlphaKlinik Berlin (fictional)",
       "profile": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
-      "href": "/api/patient/documents/discharge-report?patientId=P1&encounterId=enc-p1-stay-2026-03-02"
+      "href": "/api/patient/documents/discharge-report?patientId=P1&encounterId=enc-p1-stay-2021-03-08"
     }
   ]
 }
