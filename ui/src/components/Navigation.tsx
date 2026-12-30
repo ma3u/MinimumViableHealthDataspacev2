@@ -675,10 +675,10 @@ export default function Navigation() {
       role="navigation"
       aria-label={t("Main navigation")}
     >
-      <div className="flex items-center gap-1 px-2 py-2 sm:px-4">
+      <div className="flex items-center gap-1 px-4 py-2">
         <Link
           href="/"
-          className="mr-1 shrink-0 whitespace-nowrap font-bold sm:mr-4 text-(--accent) tracking-wide text-sm hover:text-(--accent-hover) transition-colors"
+          className="mr-4 shrink-0 whitespace-nowrap font-bold text-(--accent) tracking-wide text-sm hover:text-(--accent-hover) transition-colors"
         >
           Health Dataspace
         </Link>
@@ -693,7 +693,7 @@ export default function Navigation() {
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
+        <div className="ml-auto flex items-center gap-2">
           {/* In the bar with the desktop nav; on a narrower screen the full
               language name made the bar too wide, so there it sits in the
               menu panel. */}

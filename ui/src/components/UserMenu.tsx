@@ -334,10 +334,9 @@ export default function UserMenu() {
       <div ref={ref} className="relative">
         <button
           onClick={() => setOpen(!open)}
-          className="flex items-center gap-1.5 px-1.5 py-1.5 whitespace-nowrap sm:px-3 rounded-sm text-sm text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-2) transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-sm text-(--text-secondary) hover:text-(--text-primary) hover:bg-(--surface-2) transition-colors"
         >
-          {/* French and Spanish need its width at 360 px. */}
-          <LogIn size={15} className="hidden sm:block" aria-hidden="true" />
+          <LogIn size={15} />
           {t("Sign in")}
         </button>
         {open && (
