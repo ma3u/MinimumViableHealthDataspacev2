@@ -536,19 +536,19 @@ dataset of the hub.
 
 ## What the vocabulary subset found (A9, path 2)
 
-**Eos converts all nine compositions with 39 concepts**
+**Eos converts all ten compositions with 42 concepts**
 ([`vocabulary.md`](../../scripts/openehr/report/vocabulary.md)). ADR-116
 decision 9 asked for a subset from the public OHDSI vocabulary service,
 never an Athena download. Rather than guess which concepts Eos needs,
 [`vocabulary.py`](../../scripts/openehr/vocabulary.py) `discover` lets Eos
 say it: it loads what is known, logs omop-db's statements while Eos converts
 every EHR, reads each concept query from that log, fetches what was missing
-and runs again. After four rounds Eos asked for nothing new: 9 concept ids
-and 33 codes, in
+and runs again until Eos asks for nothing new: 10 concept ids
+and 35 codes, in
 [`vocabulary/manifest.json`](vocabulary/manifest.json). `check` builds the
 subset from that manifest, loads it, runs Eos and counts what reached each
-OMOP table: 6 persons, 9 visits, 33 conditions, 12 measurements, 2
-observations and 2 procedures, every one with a standard concept. Two runs
+OMOP table: 7 persons, 11 visits, 35 conditions, 12 measurements, 2
+observations and 8 procedures, every one with a standard concept. Two runs
 write the same report.
 
 1. **The repository holds ids and codes, never the concepts.** The SNOMED
@@ -607,7 +607,7 @@ write the same report.
    the SPE release, the graph route and the NLQ schema read L4 the same way.
    That is why ADR-119 keeps path 2 on the comparison graph, and why the
    transform's "already mapped" checks now ignore a row with `omopPath`:
-   path 1's 27 L4 rows are the same before, after and after a rerun.
+   path 1's 29 L4 rows are the same before, after and after a rerun.
 2. **Every measurement matches, 3 of 10 without a unit concept.** The 10
    lab values of path 2 each pair with a path 1 Observation on the same day;
    the 3 losses are eGFR and INR, whose UCUM codes OHDSI does not have
@@ -624,7 +624,8 @@ write the same report.
    stands. Until 2026-12-28 this page and ADR-119 said Eos invents the date
    when it runs. That was wrong: both had run on the same day. A path 2 key
    includes the day, so it changes when the document is converted again, not
-   with every Eos run.
+   with every Eos run. Procedures are the same: all 4 carry the conversion time, although the
+   Patient Summary says when the X-ray was taken, and Eos writes each one twice.
 5. **Allergies have no place in L4.** Eos writes an allergy as `observation`
    rows and the hub's L4 has no `OMOPObservation` label. The only allergy in
    the test data is the app account's, which Eos no longer gets (7).

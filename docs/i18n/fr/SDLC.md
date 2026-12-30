@@ -1,6 +1,6 @@
 ---
 source: docs/SDLC.md
-sourceHash: 767c9983190d626a5e041999ef652ffec0188b5ec1fbb7bd08fae366c3f6a5c0
+sourceHash: 27c10524ae6564c59a9bca2f6f901d2362303a4841a8c7e0a4959cd180300d7a
 language: fr
 summary: "Comment une modification atteint le hub en production : discussions et tickets, branches et pull requests, chaque hook pre-commit et pre-push avec sa correction, le PR Gate et les autres workflows, les déploiements vers Azure et GitHub Pages, les versions publiées, la manière de contribuer de l’extérieur, et comment définir un SDLC pour un projet DevSecOps et IA, avec les outils de chaque étape."
 ---
@@ -79,10 +79,10 @@ flowchart TD
     B -- no --> D["Branche de courte durée"]
     C --> D
     D --> E["Modification<br/>humain + Claude Code"]
-    E --> F["Hooks pre-commit<br/>(31, sur votre machine)"]
+    E --> F["Hooks pre-commit<br/>(33, sur votre machine)"]
     F --> P["Hooks pre-push<br/>(2 : Vitest, npm audit)"]
     P --> G["Pull request"]
-    G --> H["PR Gate (obligatoire)<br/>+ workflows consultatifs"]
+    G --> H["PR Gate + E2E (obligatoires)<br/>+ workflows consultatifs"]
     H -- "red: fix and push again" --> E
     H -- "green" --> M["Squash merge vers main"]
     M --> K["Déploiement : Azure Container Apps<br/>+ GitHub Pages"]
@@ -95,10 +95,10 @@ flowchart TD
 2. **ADR** quand la décision est coûteuse à annuler ou transversale.
 3. **Branche** à partir de `main`, de courte durée.
 4. **Modification**, par un humain, par Claude Code ou par les deux.
-5. **Hooks** sur votre machine : 31 au commit, 4 au push (section 5).
-6. **Pull request.** Le **PR Gate** est le seul contrôle obligatoire ; les autres
-   workflows sont consultatifs (section 6).
-7. **Squash merge** une fois le PR Gate au vert et chaque fil de relecture
+5. **Hooks** sur votre machine : 33 au commit, 2 au push (section 5).
+6. **Pull request.** Le **PR Gate** et **E2E** sont les contrôles obligatoires ; les
+   autres workflows sont consultatifs (section 6).
+7. **Squash merge** une fois le PR Gate et E2E au vert et chaque fil de relecture
    résolu.
 8. **Sur `main` :** le hub en production et la démo statique sont redéployés, les exécutions smoke et de
    conformité démarrent, et une version est publiée quand le numéro de version a changé
@@ -175,8 +175,11 @@ chaque route d’API exigeant une session ([ADR-044](./ADRs/ADR-044-every-api-ro
 - **[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)** avec une
   portée : `feat(spe): workspaces start on demand (ADR-072)`. Les 40 derniers
   commits sur `main` le suivent tous ; aucun hook ne l’impose encore.
-- **Les commits portent le nom de l’auteur.** Aucune mention de co-auteur IA n’est ajoutée ; la manière
-  dont l’IA travaille dans ce projet est documentée dans le document complémentaire.
+- **Les commits portent le nom de l’auteur.** Aucune mention de co-auteur IA n’est ajoutée. Depuis le
+  2026-12-18, un commit réalisé avec l’assistance d’une IA se termine par
+  `Assisted-by: Anthropic Claude (<model id>)`, conformément aux lignes directrices
+  Eclipse sur l’IA générative ([`NOTICE.md`](../NOTICE.md)) ; la manière dont l’IA
+  travaille dans ce projet est documentée dans le document complémentaire.
 - **Une PR renvoie à son ticket et à ses ADR** et indique comment elle a été testée ; le
   [modèle de PR](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/pull_request_template.md)
   demande les deux. [`CODEOWNERS`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/CODEOWNERS)
@@ -192,7 +195,7 @@ Un ruleset du dépôt sur la branche par défaut :
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Exiger une pull request**                    | Aucun push direct vers `main`. Zéro approbation exigée (voir ci-dessous).                                                                   |
 | **Exiger la résolution des conversations**     | Chaque fil de relecture est résolu avant la fusion, de sorte que les remarques de relecture reçoivent une réponse au lieu d’être survolées. |
-| **Exiger des contrôles de statut**             | Le **PR Gate** doit être au vert. C’est le seul contrôle obligatoire.                                                                       |
+| **Exiger des contrôles de statut**             | Le **PR Gate** et **E2E** doivent être au vert.                                                                                             |
 | **Exiger un historique linéaire**              | Squash ou rebase uniquement ; les commits de fusion sont désactivés.                                                                        |
 | **Bloquer les force push et les suppressions** | `main` ne peut être ni réécrite ni supprimée.                                                                                               |
 
@@ -207,14 +210,16 @@ on passera à une approbation.
 sur une PR, ce qui vaut mieux que de ne pas pouvoir livrer un correctif urgent sur une démo en production ; un
 push direct vers `main` est refusé pour tout le monde.
 
-### 4.2 Pourquoi exactement un contrôle obligatoire
+### 4.2 Pourquoi les contrôles obligatoires n’ont pas de filtre de chemin
 
 Tous les autres workflows sont filtrés par chemin, ce qui est juste pour le coût et faux pour
 la protection de branche : un contrôle obligatoire qui ne démarre jamais reste en attente, et la
 PR ne peut jamais être fusionnée ([#303](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/303) a recueilli 28 contrôles, [#305](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/305) aucun). Ainsi
 [`pr-gate.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/pr-gate.yml)
-n’a pas de filtre de chemin et est le seul contrôle obligatoire. La section 6.1 liste ce qu’il
-exécute.
+n’a pas de filtre de chemin et est un contrôle obligatoire. La section 6.1 liste ce qu’il
+exécute. [`e2e.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/e2e.yml)
+n’en a pas non plus : son job `E2E` rend un résultat sur chaque pull request et constitue le
+second contrôle obligatoire ([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)).
 
 ---
 
@@ -288,7 +293,10 @@ font échouer le commit après avoir modifié le fichier. Indexez à nouveau le 
 présentent les chiffres de couverture et les contrôles encore à venir.
 
 Les tests E2E, l’audit WCAG et les specs de pentest ne s’exécutent plus à chaque
-push : ils tournent une fois par nuit quand `main` a changé
+push. Une pull request
+exécute les specs qu’elle peut casser ([`e2e.yml`](../.github/workflows/e2e.yml),
+[ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)), et
+toutes les specs tournent une fois par nuit quand `main` a changé
 ([ADR-074](./ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)).
 Avant de fusionner une modification des pages de l’UI ou de leurs routes d’API,
 exécutez-les contre la stack compose : `docker compose up -d`, puis `cd ui && npm run test:e2e`.
@@ -297,37 +305,39 @@ exécutez-les contre la stack compose : `docker compose up -d`, puis `cd ui && n
 
 ## 6. Les contrôles sur GitHub
 
-[`.github/workflows/`](../.github/workflows) contient 40 workflows. Seul le **PR Gate** bloque une fusion.
+[`.github/workflows/`](../.github/workflows) contient 52 workflows. Seuls le **PR Gate** et **E2E** bloquent une fusion.
 
-### 6.1 PR Gate : le contrôle obligatoire
+### 6.1 PR Gate : un contrôle obligatoire
 
 À chaque pull request et à chaque exécution de la file de fusion, sans filtre de chemin, environ 15 minutes au
 plus :
 
 1. les hooks pre-commit sur le diff de la PR ([`pre-commit run --from-ref
-origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L69)), ce qui détecte un commit fait avec
+origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L71)), ce qui détecte un commit fait avec
    `--no-verify` ou depuis un clone sans les hooks ;
-2. la dérive de la spécification d’API ([`scripts/check-api-spec-drift.py`](../.github/workflows/pr-gate.yml#L80)) ;
+2. la dérive de la spécification d’API ([`scripts/check-api-spec-drift.py`](../.github/workflows/pr-gate.yml#L82)) ;
 3. les docs facts à jour, avec la date de chaque page de documentation modifiée avancée
-   ([`scripts/gen-docs-facts.py --check`](../.github/workflows/pr-gate.yml#L88)) ;
-4. la collection d’API couvre chaque route ([`scripts/check-bruno-coverage.py`](../.github/workflows/pr-gate.yml#L95)) ;
-5. la conformité [HealthDCAT-AP Release 9](../.github/workflows/pr-gate.yml#L102-L107) des fichiers de référence du catalogue
+   ([`scripts/gen-docs-facts.py --check`](../.github/workflows/pr-gate.yml#L90)) ;
+4. les tests unitaires des clés de terminologie du chargeur FHIR, de l’importateur NeDRex, de l’amorçage des correspondances de codes et du vérificateur de liens du site ([L95-L125](../.github/workflows/pr-gate.yml#L95-L125)) ;
+5. la collection d’API couvre chaque route ([`scripts/check-bruno-coverage.py`](../.github/workflows/pr-gate.yml#L129)) ;
+6. la conformité [HealthDCAT-AP Release 9](../.github/workflows/pr-gate.yml#L136-L147) des fichiers de référence du catalogue
    ([pySHACL](https://github.com/RDFLib/pySHACL/releases/tag/v0.30.1) contre les [shapes officielles](https://data.health.europa.eu/healthdcat-ap/releases/release-9/html/shacl/HealthDCAT-AP_validator/config/rdf-validator/ehds/shapes/non-public-shapes.ttl)) ;
-6. aucun fichier, export ou dépendance inutilisé ([`npm run --prefix ui knip`](../.github/workflows/pr-gate.yml#L115)) ;
-7. [gitleaks](../.github/workflows/pr-gate.yml#L123) sur les commits de la PR, puisque le hook local, limité à l’index, ne voit
+7. aucun fichier, export ou dépendance inutilisé ([`npm run --prefix ui knip`](../.github/workflows/pr-gate.yml#L154)) ;
+8. [gitleaks](../.github/workflows/pr-gate.yml#L158) sur les commits de la PR, puisque le hook local, limité à l’index, ne voit
    rien en CI.
 
 ### 6.2 Les autres workflows
 
 | Workflow                                                                                                                               | Déclenché par                                                                                                                                        | Ce qu’il fait                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Bloque            |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| [`test.yml`](../.github/workflows/test.yml) Test Suite                                                                                 | push vers n’importe quelle branche, PR vers `main` (chemins : `ui/`, les services, la documentation de Klarbefund)                                   | 7 jobs : Vitest pour l’UI, le proxy, le chargeur SPE et l’ingestion ePA ; tests des politiques [OPA](https://www.openpolicyagent.org/docs/policy-testing) ; un job de scans ([Trivy](https://github.com/aquasecurity/trivy/releases/tag/v0.69.3), [Kubescape](https://kubescape.io/), [npm audit](https://docs.npmjs.com/cli/v10/commands/npm-audit), SBOM, licences). Le lint et gitleaks s’exécutent dans le PR Gate                                                                                                                                                                                                                                                  | non (consultatif) |
+| [`test.yml`](../.github/workflows/test.yml) Test Suite                                                                                 | push vers n’importe quelle branche, PR vers `main` (chemins : `ui/`, les services, la documentation de Klarbefund)                                   | 9 jobs : Vitest pour l’UI, le proxy, le chargeur SPE, l’ingestion ePA et la fédération Claude ; tests des politiques [OPA](https://www.openpolicyagent.org/docs/policy-testing) ; la mesure de la politique du SPE (confcom) ; un job de scans ([Trivy](https://github.com/aquasecurity/trivy/releases/tag/v0.69.3), [Kubescape](https://kubescape.io/), [npm audit](https://docs.npmjs.com/cli/v10/commands/npm-audit), SBOM, licences). Le lint et gitleaks s’exécutent dans le PR Gate                                                                                                                                                                               | non (consultatif) |
 | [`codeql.yml`](../.github/workflows/codeql.yml)                                                                                        | push et PR vers `main` sauf quand seuls `docs/` ou du Markdown ont changé, chaque semaine                                                            | [CodeQL](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql) pour JavaScript/TypeScript, Python et les workflows ; résultats dans l’onglet Security                                                                                                                                                                                                                                                                                                                                                                                                                                                   | non               |
 | [`security-scan.yml`](../.github/workflows/security-scan.yml)                                                                          | PR, chaque semaine, déclenchement manuel                                                                                                             | SBOM et CVE des sources, CVE des images, CVE des images déployées, un seuil de gravité ; une PR lit la base Trivy que `main` a enregistrée et n’en enregistre aucune                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | non               |
 | [`bruno-smoke.yml`](../.github/workflows/bruno-smoke.yml)                                                                              | PR et `main` quand la collection ou [`ui/src/app/api/`](../ui/src/app/api) changent                                                                  | la collection d’API contre les fixtures statiques (Static-mock)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | non               |
 | [`python-services-test.yml`](../.github/workflows/python-services-test.yml)                                                            | PR, push vers `main`                                                                                                                                 | [pytest](https://docs.pytest.org/) pour les services Python                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | non               |
 | [`compliance.yml`](../.github/workflows/compliance.yml)                                                                                | appelé par [`nightly.yml`](../.github/workflows/nightly.yml), déclenchement manuel                                                                   | les contrôles DSP, DCP et du domaine EEDS et la collection d’API complète contre une pile JAD neuve ; le job de rapport échoue sous le plancher enregistré                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | non (chaque nuit) |
-| [`nightly.yml`](../.github/workflows/nightly.yml)                                                                                      | une fois par nuit quand `main` a changé, déclenchement manuel ([ADR-074](./ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)) | [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1) E2E avec les contrôles [WCAG](https://www.w3.org/TR/WCAG22/) et [OWASP](https://owasp.org/Top10/2021/)/[BSI](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/kriterienkatalog-c5_node.html) contre un Neo4j amorcé (les rapports vont sur le site Pages), [Lighthouse](https://developer.chrome.com/docs/lighthouse), gitleaks sur tout l’historique, [`compliance.yml`](../.github/workflows/compliance.yml) ; une nuit rouge ouvre un ticket, une nuit verte le ferme | non               |
+| [`eclipse-tck.yml`](../.github/workflows/eclipse-tck.yml)                                                                              | PR quand ce que testent les deux kits change ; appelé par [`compliance.yml`](../.github/workflows/compliance.yml)                                    | les TCK Eclipse DSP et DCP contre les runtimes du hub ([ADR-134](./ADRs/ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [`nightly.yml`](../.github/workflows/nightly.yml)                                                                                      | une fois par nuit quand `main` a changé, déclenchement manuel ([ADR-074](./ADRs/ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)) | [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1) E2E avec les contrôles [WCAG](https://www.w3.org/TR/WCAG22/) et [OWASP](https://owasp.org/Top10/2021/)/[BSI](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/kriterienkatalog-c5_node.html) contre un Neo4j amorcé (les rapports vont sur le site Pages), [Lighthouse](https://developer.chrome.com/docs/lighthouse), gitleaks sur tout l’historique, [`compliance.yml`](../.github/workflows/compliance.yml) ; une nuit rouge ouvre un ticket, une nuit verte le ferme | non               |
 | [`deploy-azure.yml`](../.github/workflows/deploy-azure.yml)                                                                            | push vers `main` modifiant ce qui est livré, déclenchement manuel                                                                                    | construit les images de l’UI et du proxy, les déploie sur Azure Container Apps, vérifie que la connexion fonctionne, puis exécute Playwright contre le hub en production                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `main` uniquement |
 | [`pages.yml`](../.github/workflows/pages.yml)                                                                                          | chaque push vers `main`, une exécution nocturne terminée, déclenchement manuel                                                                       | construit l’export statique avec les derniers rapports de test nocturnes et le publie sur GitHub Pages (6.4)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `main` uniquement |
 | [`release.yml`](../.github/workflows/release.yml)                                                                                      | push vers `main` modifiant `ui/package.json`, déclenchement manuel                                                                                   | pose une étiquette et publie une GitHub Release (section 8)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `main` uniquement |
@@ -336,7 +346,7 @@ origin/main --to-ref HEAD`](../.github/workflows/pr-gate.yml#L69)), ce qui déte
 | [`cache-cleanup.yml`](../.github/workflows/cache-cleanup.yml)                                                                          | chaque jour, déclenchement manuel                                                                                                                    | supprime les caches Actions que plus rien ne restaure : ceux des PR fermées et tous sauf l’entrée la plus récente de CodeQL, Next.js, Playwright et Trivy ([`scripts/prune-actions-caches.py`](../scripts/prune-actions-caches.py), [#847](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/847))                                                                                                                                                                                                                                                                                                                                                          | n/a               |
 | [`aca-schedule.yml`](../.github/workflows/aca-schedule.yml)                                                                            | deux fois par jour, déclenchement manuel                                                                                                             | solution de repli pour l’arrêt et le redémarrage hors des heures ouvrées ([ADR-053](./ADRs/ADR-053-everything-stops-off-hours.md), [ADR-058](./ADRs/ADR-058-azure-triggers-the-off-hours-schedule.md))                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | sans objet        |
 
-Les 23 restants sont des **workflows d’exploitation lancés à la main** (`workflow_dispatch`)
+Dix autres ont leurs propres déclencheurs : [`e2e.yml`](../.github/workflows/e2e.yml) (le contrôle obligatoire E2E, section 4.2), `cfm-fork.yml`, `eehrxf-validation.yml`, `fhir-omop.yml`, `guidelines-watch.yml`, `openehr-roundtrip.yml`, `site-links.yml`, `tls-proxy.yml`, `upstream-watch.yml` et [`weekly-ci-numbers.yml`](../.github/workflows/weekly-ci-numbers.yml), qui publie chaque lundi le délai jusqu’au vert et les minutes de job dans le ticket « CI numbers, week by week » ([#1578](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1578)). Les 25 restants sont des **workflows d’exploitation lancés à la main** (`workflow_dispatch`)
 contre Azure : amorçage de Neo4j, des participants EDC, des data assets et de CFM ; l’amorçage de
 Vault ; le chargeur FHIR ; GraphRAG ; le vérificateur EUDI ; le domaine
 Keycloak ; les garde-fous de coût ; des réparations et des retraits ponctuels, chacun nommé d’après son
@@ -347,12 +357,16 @@ qui suppriment ou réécrivent ont un mode `plan` qui ne fait que lire.
 ### 6.3 Conformité aux protocoles
 
 [`compliance.yml`](../.github/workflows/compliance.yml) lance la pile JAD à l’intérieur du job, l’amorce et exécute
-les contrôles DSP, DCP et du domaine EEDS ainsi que la collection d’API. Chaque étape de suite
-peut échouer sans arrêter le job ; le job **Compliance Report** compare ensuite
+les contrôles DSP, DCP et du domaine EEDS ainsi que la collection d’API. Ces étapes de suite
+peuvent échouer sans arrêter le job ; le job **Compliance Report** compare ensuite
 chaque résultat à son plancher dans [`scripts/compliance-baseline.json`](../scripts/compliance-baseline.json) et échoue en cas de
 régression. Il se fonde sur une référence enregistrée, pas sur le vert, si bien qu’une suite qui
 ne réussit pas encore ne peut tout de même pas se dégrader. Les suites sont les nôtres et pilotent nos
 API ; ce ne sont pas les TCK Eclipse ([DSP](https://github.com/eclipse-dataspacetck/dsp-tck), [DCP](https://github.com/eclipse-dataspacetck/dcp-tck)) et elles ne prouvent pas la conformité ([#338](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/338)).
+Les TCK Eclipse DSP et DCP ([#711](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/711), [#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)) forment un workflow à part, [`eclipse-tck.yml`](../.github/workflows/eclipse-tck.yml),
+sans `continue-on-error` : un échec y est rouge. Il s’exécute chaque nuit où `main` a changé, et sur une pull request qui
+modifie les lanceurs, les deux fichiers compose ou les réglages des kits
+([ADR-134](./ADRs/ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md)). Ce n’est pas un contrôle obligatoire.
 Les chiffres actuels et la manière de les exécuter se trouvent dans
 [Tests d’intégration par les API](developer/api-integration-tests.md).
 
@@ -363,7 +377,7 @@ Les chiffres actuels et la manière de les exécuter se trouvent dans
 il met [`ui/src/app/api/`](../ui/src/app/api) de côté en le renommant, construit avec
 `NEXT_PUBLIC_STATIC_EXPORT=true`, ajoute les rapports de test de la dernière
 exécution de [`nightly.yml`](../.github/workflows/nightly.yml) et publie, à chaque push vers `main` et quand une exécution nocturne se termine. L’exécution nocturne amorce son propre Neo4j et exécute
-Vitest, [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1), l’audit [WCAG](https://www.w3.org/TR/WCAG22/) et les contrôles de sécurité ; un échec la passe au rouge et ouvre un ticket ([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)). Sans routes d’API, chaque
+Vitest, [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1), l’audit [WCAG](https://www.w3.org/TR/WCAG22/) et les contrôles de sécurité ; un échec la passe au rouge et ouvre un ticket ([ADR-079](./ADRs/ADR-079-e2e-runs-on-pull-requests-and-fails-visibly.md)). Sans routes d’API, chaque
 page lit [`ui/public/mock/*.json`](../ui/public/mock), les fixtures du dépôt, si bien qu’une page qui fait un GET sur un chemin `/api/...`
 a besoin d’une fixture à cet endroit, et [`static-mock-coverage.test.ts`](../ui/__tests__/unit/lib/static-mock-coverage.test.ts) échoue sans elle. [`scripts/refresh-mocks.sh`](../scripts/refresh-mocks.sh) les actualise à la main depuis une pile à laquelle vous êtes connecté.
 
@@ -383,7 +397,7 @@ comptent pas) exécute [`deploy-azure.yml`](../.github/workflows/deploy-azure.ym
 4. déploiement des deux sur Container Apps dans `rg-mvhd-dev` sous forme de nouvelle révision (ACA
    met [`:latest`](../CLAUDE.md#L75) en cache, si bien qu’un simple redémarrage ne récupérerait pas l’image) ;
 5. vérification des révisions, attente de l’UI, et preuve que la connexion fonctionne de bout en bout ;
-6. si le hub est en service (pas arrêté hors des heures ouvrées), exécution de [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1), de l’audit [WCAG](https://www.w3.org/TR/WCAG22/)
+6. si le hub est en service (pas arrêté hors des heures ouvrées), exécution de [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1), de l’audit [WCAG](https://www.w3.org/TR/WCAG22/)
    et des contrôles de sécurité contre lui.
 
 **OIDC ne fonctionne que sur `main`.** L’identifiant fédéré désigne
@@ -402,19 +416,20 @@ met alors à jour la révision sans pouvoir la tester en production.
 L’[ADR-008](./ADRs/ADR-008-testing-strategy.md) fixe les niveaux ; les conventions
 se trouvent dans [`.claude/rules/testing.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/testing.md).
 
-| Niveau                | Framework                                                                                                                                        | Périmètre                                                                                                                                                     | Quand il s’exécute                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Unitaire**          | [Vitest](https://github.com/vitest-dev/vitest/releases/tag/v5.0.2)                                                                               | fonctions, composants et gestionnaires de routes d’API ; Neo4j simulé au niveau de [`@/lib/neo4j`](../ui/src/lib/neo4j.ts), `fetch` remplacé dans chaque test | pre-push, chaque push ([`test.yml`](../.github/workflows/test.yml)) |
-| **Service**           | Vitest, [pytest](https://docs.pytest.org/), [`opa test`](https://www.openpolicyagent.org/docs/policy-testing)                                    | le proxy Neo4j, le chargeur SPE, l’ingestion ePA, les services Python, les politiques Trustee                                                                 | chaque push qui les touche                                          |
-| **iOS**               | [Swift Testing](https://developer.apple.com/documentation/testing), [XCUITest](https://developer.apple.com/documentation/xctest/xcuiapplication) | le parseur et le modèle de l’application ; ses écrans avec un jeu de démonstration fixe                                                                       | sur le Mac ; contrôle de parité en CI                               |
-| **Intégration d’API** | [Bruno](https://www.usebruno.com/), suites shell                                                                                                 | les routes du hub par persona ; DSP, DCP, le domaine de la santé                                                                                              | PR (fixtures), `main`, chaque semaine, en production chaque jour    |
-| **E2E**               | [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.64.1)                                                                       | parcours numérotés dans [`ui/__tests__/e2e/journeys/`](../ui/__tests__/e2e/journeys)                                                                          | `main`, déclenchement manuel, après chaque déploiement Azure        |
+| Niveau                | Framework                                                                                                                                        | Périmètre                                                                                                                                                     | Quand il s’exécute                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Unitaire**          | [Vitest](https://github.com/vitest-dev/vitest/releases/tag/v5.0.2)                                                                               | fonctions, composants et gestionnaires de routes d’API ; Neo4j simulé au niveau de [`@/lib/neo4j`](../ui/src/lib/neo4j.ts), `fetch` remplacé dans chaque test | pre-push, chaque push ([`test.yml`](../.github/workflows/test.yml))                         |
+| **Service**           | Vitest, [pytest](https://docs.pytest.org/), [`opa test`](https://www.openpolicyagent.org/docs/policy-testing)                                    | le proxy Neo4j, le chargeur SPE, l’ingestion ePA, les services Python, les politiques Trustee                                                                 | chaque push qui les touche                                                                  |
+| **iOS**               | [Swift Testing](https://developer.apple.com/documentation/testing), [XCUITest](https://developer.apple.com/documentation/xctest/xcuiapplication) | le parseur et le modèle de l’application ; ses écrans avec un jeu de démonstration fixe                                                                       | sur le Mac ; contrôle de parité en CI                                                       |
+| **Intégration d’API** | [Bruno](https://www.usebruno.com/), suites shell                                                                                                 | les routes du hub par persona ; DSP, DCP, le domaine de la santé                                                                                              | PR (fixtures), `main`, chaque semaine, en production chaque jour                            |
+| **E2E**               | [Playwright](https://github.com/microsoft/playwright/releases/tag/v1.66.1)                                                                       | parcours numérotés dans [`ui/__tests__/e2e/journeys/`](../ui/__tests__/e2e/journeys)                                                                          | PR (les specs qu’une modification peut casser), chaque nuit, après chaque déploiement Azure |
 
 Les tests de routes s’exécutent avec le garde d’authentification simulé ouvert, ils testent donc la logique métier,
 pas le contrôle d’accès ; un test destiné à verrouiller un contrôle d’accès le ferme lui-même, et le
 dossier `09 Access control` de la collection d’API vérifie les contrôles d’accès contre un
-vrai serveur. La couverture est collectée et publiée, mais aucun seuil n’est encore
-imposé.
+vrai serveur. La couverture est collectée et publiée ; l’exécution de l’UI échoue sous les
+seuils de [`ui/vitest.config.ts`](../ui/vitest.config.ts) (78% statements, 69% branches,
+79% functions, 80% lines).
 
 ---
 
@@ -449,7 +464,7 @@ imposé.
 Klarbefund est versionnée séparément, dans
 [`apps/ios/project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml) :
 [`MARKETING_VERSION`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml#L19) (actuellement `1.0`) et le numéro de build
-[`CURRENT_PROJECT_VERSION`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml#L22) (actuellement `11`). Chaque envoi vers [TestFlight](https://developer.apple.com/testflight/) est sa propre PR,
+[`CURRENT_PROJECT_VERSION`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml#L22) (actuellement `26`). Chaque envoi vers [TestFlight](https://developer.apple.com/testflight/) est sa propre PR,
 `chore(ios): build N for TestFlight, with its What to Test`, qui augmente le
 numéro de build et rédige les notes pour les testeurs en anglais et en allemand dans
 [`apps/ios/appstore/texts.py`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/appstore/texts.py). L’envoi se fait avec
@@ -487,7 +502,7 @@ que GitHub lie depuis les formulaires de ticket et de PR.
    ([Synthea](https://synthetichealth.github.io/synthea/)).
 5. **Pas de secrets.** [gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.29.0) s’exécute en local et dans le PR Gate ; les valeurs locales
    par défaut (`neo4j` / `healthdataspace`) sont réservées au développement.
-6. **Ouvrez la PR.** Le PR Gate doit être au vert ; les étapes Azure ne s’exécutent pas pour un
+6. **Ouvrez la PR.** Le PR Gate et E2E doivent être au vert ; les étapes Azure ne s’exécutent pas pour un
    fork (6.5), et le mainteneur exécute ce qui nécessite le hub en production. Répondez à chaque
    fil de relecture ; le mainteneur effectue le squash merge.
 
@@ -528,7 +543,7 @@ car ce sont les spécifications que lit l’auteur IA.
    et supprimer `continue-on-error`.
 5. Automatiser la PR de version mensuelle et le journal des modifications à partir de l’historique des commits
    ([release-please](https://github.com/googleapis/release-please) ou [semantic-release](https://semantic-release.gitbook.io/)), dès que les Conventional Commits seront imposés.
-6. Adopter les TCK Eclipse [DSP](https://github.com/eclipse-dataspacetck/dsp-tck) et [DCP](https://github.com/eclipse-dataspacetck/dcp-tck) et faire des planchers de conformité un signal
+6. Faire des planchers de conformité, qui s’exécutent chaque nuit, un signal
    sur les PR ; ajouter la provenance ([SLSA](https://slsa.dev/)) aux versions publiées.
 
 ---
@@ -555,7 +570,7 @@ charge, et comment ce dépôt le fait. Une idée la porte :
 | **Construire avec l’IA** | ce que lit l’agent, ce qu’il peut exécuter, quels contrôles s’exécutent à chaque modification, comment les commits sont nommés                  | [hooks de Claude Code](https://docs.anthropic.com/en/docs/claude-code/hooks), [sous-agents](https://docs.anthropic.com/en/docs/claude-code/sub-agents), [pre-commit](https://pre-commit.com/), [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), [commitlint](https://commitlint.js.org/)                                                                                                                                                                                                                                                                                                           | `CLAUDE.md`, les hooks et agents de `.claude/`, 33 + 2 hooks (section 5)                                                                                                                                                                                                          |
 | **Sécuriser**            | secrets, analyse statique, dépendances, images, SBOM ; la gravité qui bloque                                                                    | [gitleaks](https://github.com/gitleaks/gitleaks), [analyse des secrets](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning), [Semgrep](https://semgrep.dev/docs/), [CodeQL](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql), [Dependabot](https://docs.github.com/en/code-security/dependabot), [Renovate](https://docs.renovatebot.com/), [Trivy](https://trivy.dev/), [CycloneDX](https://cyclonedx.org/)                                                                                                | gitleaks, Semgrep et npm audit en local ; CodeQL, Trivy, SBOM et Dependabot sur GitHub (sections 5 et 6)                                                                                                                                                                          |
 | **Tester**               | les niveaux et où chacun s’exécute ; que chaque contrôle puisse échouer                                                                         | [Vitest](https://vitest.dev/), [Playwright](https://playwright.dev/), [Bruno](https://www.usebruno.com/)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | section 7, [ADR-031](./ADRs/ADR-031-checks-must-assert.md)                                                                                                                                                                                                                        |
-| **Relire et fusionner**  | contrôles obligatoires, approbations, propriétaires du code, méthode de fusion                                                                  | [pull requests](https://docs.github.com/en/pull-requests), [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners), [file de fusion](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue), [Claude Code GitHub Actions](https://docs.anthropic.com/en/docs/claude-code/github-actions) | un contrôle obligatoire, fils de relecture résolus, squash merge (section 4)                                                                                                                                                                                                      |
+| **Relire et fusionner**  | contrôles obligatoires, approbations, propriétaires du code, méthode de fusion                                                                  | [pull requests](https://docs.github.com/en/pull-requests), [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners), [file de fusion](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue), [Claude Code GitHub Actions](https://docs.anthropic.com/en/docs/claude-code/github-actions) | deux contrôles obligatoires, fils de relecture résolus, squash merge (section 4)                                                                                                                                                                                                  |
 | **Livrer**               | comment la CI atteint le cloud sans mots de passe stockés ; comment les constructions et les versions publiées sont prouvées                    | [GitHub Actions](https://docs.github.com/en/actions), [OIDC](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect), [attestations d’artefacts](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds), [SLSA](https://slsa.dev/), [release-please](https://github.com/googleapis/release-please), [semantic-release](https://semantic-release.gitbook.io/)                                                                 | OIDC sur `main`, `release.yml` ; attestations et SLSA pas encore (sections 6.5 et 8)                                                                                                                                                                                              |
 | **Mesurer le processus** | le cadre auquel vous confrontez le SDLC, et à quelle fréquence                                                                                  | [NIST SSDF (SP 800-218)](https://csrc.nist.gov/pubs/sp/800/218/final), [OWASP SAMM](https://owaspsamm.org/), [OpenSSF Scorecard](https://scorecard.dev/)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | les [contrôles qualité](./quality-gates.md) et les rapports de sécurité                                                                                                                                                                                                           |
 | **Gouverner l’IA**       | quelle IA contient le produit et quelle IA écrit le code ; les risques de chacune                                                               | [AI Act de l’UE (règlement (UE) 2024/1689)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj), [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework), [ISO/IEC 42001](https://www.iso.org/standard/42001), [OWASP Top 10 pour les applications LLM](https://genai.owasp.org/llm-top-10/)                                                                                                                                                                                                                                                                                                                     | la requête en langage naturel refuse de lire l’identité d’un patient sauf si l’UI l’autorise ([`api-conventions.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.claude/rules/api-conventions.md)) ; l’auteur IA est couvert par le document complémentaire |

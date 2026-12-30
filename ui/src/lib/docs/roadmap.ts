@@ -1945,7 +1945,7 @@ export const ISSUE_PROGRESS: Readonly<
       "Make the hub's data fit for the AI assistant: record status, basis of the answer, provenance, data checks",
     status: "in-progress",
     done: 6,
-    total: 10,
+    total: 12,
   },
 };
 

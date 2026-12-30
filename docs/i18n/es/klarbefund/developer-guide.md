@@ -1,6 +1,6 @@
 ---
 source: docs/klarbefund/developer-guide.md
-sourceHash: 6789a3d05981809fb20a7746a513b48f8afc847a07723a7603fabad1c480dd7f
+sourceHash: 47f6304a5137f1b885d71436b8f0c47345f54b5ef9d41afdb28716a5aebda67e
 language: es
 summary: "Compilar, ejecutar y probar la app: el proceso desde la cámara hasta el almacén sellado, el diccionario compartido, la estructura del almacén, el conjunto de datos de desarrollo, los dos conjuntos de pruebas, el diagnóstico y TestFlight."
 ---
@@ -15,7 +15,7 @@ en la [incidencia #186](https://github.com/ma3u/MinimumViableHealthDataspacev2/i
 
 Cada captura de pantalla y cada número de esta guía proceden del conjunto de datos de desarrollo
 ficticio de la propia aplicación. En ninguna parte del repositorio interviene un informe real,
-y [las dos reglas del final](#two-rules-that-are-not-negotiable)
+y [las dos reglas del final](#dos-reglas-que-no-son-negociables)
 explican por qué esto no es negociable.
 
 ## Lo que necesita
@@ -51,19 +51,19 @@ punteada con punta hueca significa «realiza». Tres cosas que se desprenden de 
 - **[`Sources/MeinBefund`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Sources/MeinBefund)** es la aplicación: las vistas SwiftUI, el escaneo con [VisionKit](https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller), el
   almacenamiento sellado, la hoja de compartir de las exportaciones, la conexión con el EEDS, el bloqueo de la aplicación,
   los proveedores de análisis, y los datos de demostración y la autoprueba que solo existen en depuración.
-- **[`Tools/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools)** son cuatro programas de línea de comandos sobre el paquete Shared:
+- **[`Tools/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools)** son cinco programas de línea de comandos:
   [`LabFile`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/LabFile) importa un PDF o una imagen exactamente como lo haría la aplicación, [`ScanReplay`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/ScanReplay)
   vuelve a pasar una exportación de diagnósticos por el analizador actual, [`AnalyteParity`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/AnalyteParity)
-  demuestra que el diccionario generado es igual a su fuente TypeScript, e [`IconGen`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/IconGen)
-  dibuja el icono de la aplicación.
+  demuestra que el diccionario generado es igual a su fuente TypeScript, [`IconGen`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/IconGen)
+  dibuja el icono de la aplicación y [`SampleSheet`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/SampleSheet) dibuja los informes sintéticos que importan las pruebas.
 
 ```
 apps/ios/
   project.yml                    XcodeGen spec: the Shared framework and the MeinBefund app
-  Package.swift                  SwiftPM: Shared, the four tools, SharedTests
+  Package.swift                  SwiftPM: Shared, the five tools, SharedTests
   Sources/Shared/                parser, provenance model, formats; *.generated.swift are generated
   Sources/MeinBefund/            the app; en.lproj and de.lproj hold the strings
-  Tools/{LabFile,ScanReplay,AnalyteParity,IconGen}/
+  Tools/{LabFile,ScanReplay,AnalyteParity,IconGen,SampleSheet}/
   Tests/SharedTests/             Swift Testing: what the app computes
   Tests/UITests/                 XCUITest: what it shows, and what a tap does
   Scripts/                       build, install, upload, screenshots, localisation, CodeQL
@@ -107,16 +107,17 @@ Cada uno de los argumentos de arranque siguientes existe solo en una compilació
 `#if DEBUG`, no solo un indicador: un indicador puede descubrirse, el código que no está
 compilado no.
 
-| Argumento              | Qué hace                                                                                                                                                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `-MBDemoSeed`          | Dos informes ficticios, solo en memoria. Suficiente para una captura de pantalla; es con lo que arranca cada prueba de interfaz.                                                                                 |
-| `-MBDevData`           | Siete informes ficticios a lo largo de tres años y cuatro fuentes, construidos en el código: una tendencia tiene forma, la lista de filas no asignadas tiene filas, cada informe tiene páginas.                  |
-| `-MBShot <screen>`     | Abre una pantalla directamente una vez cargados los informes: `list detail scan trends reference history profile consent settings privacy consents connect`.                                                     |
-| `-MBSelfTest`          | Hace pasar un informe sintético por todo el pipeline en el target de la aplicación y registra 27 comprobaciones (véase [La autoprueba](#the-self-test)).                                                         |
-| `-MBExportDiagnostics` | Genera el archivo de diagnósticos en el directorio temporal de la aplicación para [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh). |
+| Argumento              | Qué hace                                                                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-MBDemoSeed`          | Dos informes ficticios, solo en memoria. Suficiente para una captura de pantalla; es con lo que arranca cada prueba de interfaz.                                                                                          |
+| `-MBDevData`           | Siete informes ficticios a lo largo de tres años y cuatro fuentes, construidos en el código: una tendencia tiene forma, la lista de filas no asignadas tiene filas, cada informe tiene páginas.                           |
+| `-MBShot <screen>`     | Abre una pantalla directamente una vez cargados los informes: `list detail scan trends reference history profile consent settings privacy consents connect programmes graph relate relatePaired relateUSB relateUSBDone`. |
+| `-MBSelfTest`          | Hace pasar un informe sintético por todo el pipeline en el target de la aplicación y registra 35 comprobaciones (véase [La autoprueba](#la-autoprueba)).                                                                  |
+| `-MBUSBSelfTest`       | Escucha al Mac por el cable USB con un token de prueba fijo y envía solo la trama final ([Relate](#relate-el-grafo-en-el-teléfono-y-en-el-mac)).                                                                          |
+| `-MBExportDiagnostics` | Genera el archivo de diagnósticos en el directorio temporal de la aplicación para [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh).          |
 
 El conjunto de datos de desarrollo se **construye, no se almacena**. Una fila indica la etiqueta, el valor,
-la unidad y el rango que imprimió el laboratorio, y [`Analytes.lookup`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L2775) la codifica
+la unidad y el rango que imprimió el laboratorio, y [`Analytes.lookup`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L3270) la codifica
 exactamente como codifica un escaneo. Ningún código del conjunto de datos puede ser erróneo, una fila que el
 diccionario no sabe codificar acaba por sí sola en la lista de filas no asignadas, y el
 conjunto de datos sigue al diccionario cuando este cambia. Las páginas las
@@ -124,7 +125,9 @@ dibuja [`SyntheticSheet`](https://github.com/ma3u/relate-hackathon-team/blob/mai
 
 Un arranque de demostración nunca se bloquea: el bloqueo de la aplicación lee el indicador de seed y permanece abierto,
 de modo que las pruebas de interfaz y el script de capturas de pantalla se ejecutan donde nadie puede responder a una
-solicitud de código. En una compilación de producción no existen ni el indicador ni la excepción.
+solicitud de código. `-MBAppLockTest` vuelve a activar el bloqueo para
+[`AppLockUITests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/UITests/AppLockUITests.swift), con Unlock en lugar de la solicitud del sistema.
+En una compilación de producción no existen ni los indicadores ni las excepciones.
 
 Las capturas de pantalla para la documentación y el App Store proceden de un único script,
 que abre cada pantalla mediante un argumento en lugar de toques programados, de modo que
@@ -155,12 +158,30 @@ El orden es fijo y cada paso tiene un único responsable
    coma decimal es claramente perjudicial. [`DocumentReconciler`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DocumentReconciler.swift) fusiona las pasadas
    y [`TableRoles`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/TableRoles.swift) deduce, para cada tabla, qué columna contiene la etiqueta, el valor, la unidad
    y el rango.
+   Cuando la tabla muestra una celda de la que el reconocimiento de texto volvió con las manos vacías,
+   el nombre junto a un resultado o la unidad de una fila, esa única celda se recorta
+   de la imagen, se amplía y se vuelve a leer (`VisionDocumentReader.secondLook`,
+   ADR-109 decisión 9). Un nombre encontrado allí pasa por el diccionario como
+   cualquier otro, una unidad se conserva solo si el diccionario la conoce, y un resultado
+   nunca se busca de esta manera.
+   Un segundo lector examina la misma página: [`SheetLayout`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/SheetLayout.swift) encuentra las columnas
+   a partir de los huecos entre los fragmentos de texto reconocidos, y dice qué es cada
+   columna según su encabezado y según lo que hay en ella, de modo que el orden de las
+   columnas y la posición de la unidad no importan. Un sistema de consulta que
+   imprime nombre, rango y resultado en ese orden se lee como cualquier otra hoja.
+   [`PageExtraction`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/PageExtraction.swift) conserva la lectura que explique más de la página, y la que
+   indique el encabezado cuando ambas leen columnas distintas, como en un informe acumulativo con una
+   columna para cada visita. Tres reglas impiden que un número caiga en el nombre equivocado: el
+   rango de una fila cuya celda de resultado está vacía no es su resultado, una columna de
+   resultados que la pasada de tabla juntó en una sola celda no es un resultado, y un
+   paréntesis que nombra una fracción, `Bilirubin (direkt)`, forma parte del nombre
+   ([ADR-109](../ADRs/ADR-109-a-lab-table-is-read-by-its-columns.md), decisión 8).
 3. **Análisis.** [`LabLineParser`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/LabLineParser.swift) lee cada fila. Cuando el análisis ordinario no encuentra
    nada, entran en juego los lectores de hojas: presión arterial ambulatoria,
    ECG en reposo y de esfuerzo, Holter, prueba de esfuerzo cardiopulmonar, lactato,
    perfil de glucosa CGM, DXA y la pantalla de una báscula de composición corporal, que es
    un panel y no un informe, y de la que solo se lee el valor principal.
-4. **Codificación.** [`Analytes.lookup(label, unit)`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L2775) elige el código LOINC. La unidad
+4. **Codificación.** [`Analytes.lookup(label, unit)`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L3270) elige el código LOINC. La unidad
    decide, nunca el nombre por sí solo. Una magnitud que LOINC no codifica (la grasa visceral
    como masa, una proporción de agua) se conserva con su unidad, sin código y con un
    motivo obligatorio; un organismo de un análisis de heces lleva su identificador de [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy),
@@ -206,7 +227,12 @@ El bloqueo de la aplicación ([ADR-060](../ADRs/ADR-060-the-app-locks-with-face-
 consta de dos tipos. [`AppLockPolicy`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/AppLockPolicy.swift), en Shared, decide _si_ corresponde una comprobación
 y es puro, de modo que [`AppLockPolicyTests`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Tests/SharedTests/AppLockPolicyTests.swift) se ejecuta en un Mac; [`AppLock`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/AppLock.swift), en la aplicación, pregunta
 a [LocalAuthentication](https://developer.apple.com/documentation/localauthentication) _cómo_, con Face ID, Touch ID o el código, y
-[`PrivacyCover`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/PrivacyCover.swift) dibuja la cubierta que ve el selector de aplicaciones. El mismo ADR explica por qué
+[`PrivacyCover`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/PrivacyCover.swift) dibuja la cubierta que ve el selector de aplicaciones. Mientras el bloqueo está activo,
+la cubierta oculta las ventanas propias de la aplicación en lugar de superponerse a ellas, de modo que nada
+bajo ella se dibuja ni es accesible para VoiceOver o un teclado. Un enlace `klarbefund://`
+pasa por `AppLock.open`: uno que llega bajo el bloqueo espera al
+desbloqueo ([`LockedLinks`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/AppLockPolicy.swift)) y se descarta si la aplicación sale del primer plano aún
+bloqueada, de modo que un enlace no puede emparejar un Mac ni iniciar una conexión detrás de la cubierta. El mismo ADR explica por qué
 se descartaron el anclaje de certificados y la detección de jailbreak.
 
 ## El diccionario se genera, nunca se copia
@@ -266,7 +292,7 @@ toque sintetizado, así que hay botones reales sobre las marcas.
 
 Todo lo que viene después de la cámara se ejecuta en el target de la aplicación y, por tanto, no en
 `swift test`: el almacenamiento sellado, el PDF de las páginas, la exportación. `-MBSelfTest`
-hace pasar un informe sintético por toda la cadena y registra cada una de sus 27
+hace pasar un informe sintético por toda la cadena y registra cada una de sus 35
 comprobaciones: reconocimiento y codificación, una cita por valor, la fecha de laboratorio leída del
 encabezado, las páginas como PDF, el descifrado de los tres archivos sellados, la reproducción
 del registro de diagnósticos que reproduce exactamente la extracción, la generación del archivo,
@@ -363,9 +389,151 @@ se registra en el hub
 Las tablas OMOP llevan `measurement_concept_id = 0` en todas partes, deliberadamente:
 asignar LOINC a un concepto OMOP requiere el vocabulario [Athena](https://athena.ohdsi.org/), que no está en
 un teléfono, e inventar un identificador pondría un identificador erróneo en una medición
-real. El rango impreso se conserva literalmente en [`RawLabValue.referenceText`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Provenance.swift#L67)
+real. El rango impreso se conserva literalmente en [`RawLabValue.referenceText`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Provenance.swift#L92)
 y viaja como [`referenceRange.text`](https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.text); un rango sin ningún número solo sobrevive
 ahí, y la regla [obs-3](https://hl7.org/fhir/R4/observation.html#invs) de FHIR lo permite: un rango de referencia debe tener al menos un límite inferior, uno superior o un texto.
+
+## Relate: el grafo en el teléfono y en el Mac
+
+<img src="img/graph.png" width="300" alt="Grafo de salud en este iPhone, construido a partir del conjunto de datos de desarrollo ficticio: los recuentos de informes, valores, códigos LOINC y valores sin codificar"> <img src="img/relatePaired.png" width="300" alt="Exportar a mi Mac, emparejado con el Demo-Mac ficticio que usan las capturas de pantalla">
+
+Dos funciones introducen los valores de la persona en un grafo [Relate](https://github.com/relatedb/relate)
+(una base de datos openCypher embebida): una en el teléfono y otra en el
+propio Mac de la persona. Ambas pasan por la misma biblioteca, `HealthGraph`, de
+[ma3u/relate-hackathon-team](https://github.com/ma3u/relate-hackathon-team),
+de modo que un informe se convierte en los mismos nodos en el teléfono, en el Mac y en la
+referencia en Python de ese repositorio. La parte del usuario está en la
+[guía del usuario](user-guide.md#su-grafo-de-salud-en-este-iphone).
+
+| Pieza                       | Dónde                                                                                                                                                                                                                                                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| La biblioteca               | `HealthGraph` en [`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml), del mismo repositorio que la aplicación; trae `RelateFFI.xcframework` de Relate (iOS 16+, macOS 13+)                                               |
+| Grafo en este iPhone        | [`OnDeviceGraph`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/OnDeviceGraph.swift), [`OnDeviceGraphView`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/OnDeviceGraphView.swift)     |
+| Exportar a mi Mac           | [`LocalRelateExport`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/LocalRelateExport.swift), [`LocalRelateView`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/LocalRelateView.swift) |
+| El enlace de emparejamiento | [`LocalRelateLink`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/LocalRelateLink.swift): `klarbefund://relate?url=…&token=…&fp=…&name=…&store=…`                                                                                |
+| El receptor en el Mac       | [`swift/mac`](https://github.com/ma3u/relate-hackathon-team/tree/main/swift/mac) y [`scripts/health_vault.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/scripts/health_vault.sh) en relate-hackathon-team                                           |
+
+<img src="img/klarbefund-relate-claude.gif" width="640" alt="Animación de todo el recorrido: Klarbefund se empareja con el receptor, envía 34 informes ficticios, el grafo de Relate del Mac los contiene y Claude Desktop lo lee por MCP">
+
+Las animaciones de esta sección y de la guía del usuario las crea
+[`scripts/flow_gifs.py`](https://github.com/ma3u/relate-hackathon-team/blob/main/scripts/flow_gifs.py)
+a partir de una grabación del simulador con `-MBDevData` y un receptor de pruebas arrancado con
+`--config <scratch folder> --name Demo-Mac`, de modo que ni la bóveda ni el emparejamiento real
+intervienen nunca; la docstring del script enumera los pasos.
+
+### El grafo en el teléfono
+
+[`OnDeviceGraph`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/OnDeviceGraph.swift) es
+una proyección, nunca una fuente: se reconstruye desde cero a partir de los mismos bundles FHIR
+que envía la exportación al Mac, cada vez que cambian los informes, y desactivarlo
+lo elimina. El almacén está en Application Support bajo `HealthGraph`
+(`HealthGraphDemo` para un arranque de demostración, de modo que los datos ficticios nunca se encuentran con un grafo
+real), con `FileProtectionType.complete` y excluido de la copia de seguridad. Cada
+lista de la pantalla es una consulta Cypher con nombre de la biblioteca, ejecutada sobre un
+manejador de solo lectura. Relate permite un manejador por almacén y por proceso, así que el
+de escritura se cierra antes de abrir el de lectura.
+
+Cada compilación siembra además la capa de conocimiento (`seedKnowledge()`): los riesgos
+para la salud, los marcadores que las guías nombran para ellos, los rangos de las guías, estudios y
+guías. Es la misma para todos y va incluida en la biblioteca, así que
+no se descarga nada. Sobre ella,
+[`Graph3DPhoneView`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/MeinBefund/Graph3DPhoneView.swift)
+muestra el grafo en 3D: la página del Mac (`scripts/graph3d.html` de relate-hackathon-team,
+construida por la misma `graph3DPage`) con un diseño para teléfono.
+La página y 3d-force-graph 1.80.1 (MIT, con three.js dentro, byte a byte el
+archivo `dist` del paquete npm) van en el bundle bajo `Graph3D/`, así que la vista
+no carga nada de la red y no guarda nada en disco. Cuando se mueva la fijación de la biblioteca
+en `project.yml`, copie `scripts/graph3d.html` de ese commit en
+`Graph3D/`.
+La página habla alemán cuando lo hace la aplicación: la URL base lleva `?lang=de`,
+que la página lee; los valores y nombres del grafo conservan sus propias palabras.
+
+A partir de esta versión, el grafo está activado por defecto. En el primer arranque de una versión
+que lo incluye, `migrateIfNeeded(reports:)` (llamado desde `ContentView` una vez
+cargados los informes) incorpora una sola vez los informes que ya están en el teléfono: un
+grafo que estaba desactivado se activa y se construye, uno que estaba activado se reconstruye para obtener
+la capa de conocimiento. El `ReportStore` sellado sigue siendo la fuente; el grafo sigue
+siendo una proyección de él. La etiqueta `red.mabu.meinbefund.graph.migrated.2`
+(`.demo` en los arranques de demostración) registra que se ha ejecutado, de modo que quien desactive el
+grafo después lo mantiene desactivado. Una versión posterior que necesite otra
+migración aumenta el número de la etiqueta.
+
+### Exportar por Wi-Fi
+
+1. El receptor del Mac (`health-graph receive`) crea una sola vez un certificado P-256 y
+   un token de 256 bits, y los muestra como un código QR: el enlace de emparejamiento.
+2. La aplicación acepta el enlace solo con `https`, una dirección privada, de bucle local o `.local`
+   y una huella digital de 64 caracteres hexadecimales, y lo guarda en el llavero.
+3. Cada petición fija el SHA-256 del certificado del receptor y envía el token como
+   bearer. `GET /v1/status` responde con el número de valores; `POST /v1/record`
+   recibe el bundle FHIR de un informe (con el identificador del informe en `X-Klarbefund-Report`, de modo que
+   reenviarlo lo sustituye); `POST /v1/wearables` recibe las medias semanales de Apple Health.
+4. Antes de un lote, una llamada de estado de 4 segundos comprueba que el Mac está accesible,
+   para que un teléfono fuera de la Wi-Fi del Mac no agote un tiempo de espera por cada informe.
+
+### Exportar por un cable USB
+
+```
+Mac: health-graph usb ──usbmuxd──▶ iPhone 127.0.0.1:8788 / ::1:8788   (Klarbefund, while waiting)
+  Mac → phone   {"token": "…"}                              the pairing token, first
+  phone → Mac   {"type": "record", "report": "…", "bundle": {…}}   one per report
+  phone → Mac   {"type": "wearables", "bundle": {…}}              if the person sends them
+  phone → Mac   {"type": "end"}
+  Mac → phone   {"stored": n, "reports": n, "weekly": n, "skipped": n}
+```
+
+Cada trama es una longitud de 4 bytes en big-endian y un objeto JSON. El teléfono escucha
+solo después de **Enviar por cable USB**, solo en sus direcciones de bucle local (a las que ninguna
+red puede llegar; [usbmuxd](https://github.com/libimobiledevice/usbmuxd)
+tuneliza el cable hasta ellas), compara el token en tiempo constante antes de
+enviar nada, atiende a un solo Mac y cierra el puerto. Empieza a escuchar
+antes de reunir un año de datos de Apple Health y mantiene una tarea en segundo plano,
+de modo que cambiar de aplicación no interrumpe la transferencia.
+
+### Probarlo, paso a paso
+
+En el simulador, con datos ficticios y un grafo de pruebas:
+
+1. En relate-hackathon-team: `swift test` (la biblioteca) y `swift test --package-path swift/mac` (el receptor).
+2. Arranque un receptor sobre un almacén de pruebas, nunca la bóveda (añada `--port 8799` cuando el real esté en ejecución):
+   ```bash
+   swift run --package-path swift/mac health-graph receive --db /tmp/dev-graph/health.rl --config /tmp/dev-graph/identity \
+     --name Demo-Mac --host 127.0.0.1 --print-link
+   ```
+3. Arranque la aplicación en el simulador con `-MBDevData` y pegue el enlace
+   mostrado en **Exportar a mi Mac (Relate)**. Un arranque de demostración guarda
+   su emparejamiento bajo su propia clave del llavero, así que nunca puede enviar a un emparejamiento real.
+4. Envíe por Wi-Fi con **Enviar todo ahora** y después compruebe el grafo de pruebas:
+   ```bash
+   swift run --package-path swift/mac health-graph query --db /tmp/dev-graph/health.rl reports
+   ```
+5. Para la vía USB en el simulador (su bucle local es el del Mac): toque
+   **Enviar por cable USB** y después
+   `swift run --package-path swift/mac health-graph usb --simulator --config /tmp/dev-graph/identity --db /tmp/dev-graph/health.rl`.
+
+En un iPhone real por cable, sin los valores de una persona ni un toque: una compilación
+Debug arrancada con `-MBUSBSelfTest` escucha con un token de prueba fijo y envía
+solo la trama final.
+
+```bash
+xcrun devicectl device process launch --device <udid> --console red.mabu.meinbefund -- -MBUSBSelfTest
+swift run --package-path swift/mac health-graph usb --db /tmp/dev-graph/health.rl \
+  --test-token usb-self-test-token-0000000000000000
+```
+
+### Actualizar la biblioteca
+
+El paquete `HealthGraph` está en el repositorio propio de la aplicación ([`project.yml`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/project.yml)
+lo nombra por ruta), así que una compilación siempre contiene la biblioteca de su propio commit.
+El binario de Relate es un zip de 311 MB que SwiftPM descarga una vez en su caché;
+la CI lo obtiene en el paso "Resolve Swift packages" antes de que CodeQL trace la compilación.
+
+### Capturas de pantalla de estas pantallas
+
+`graph`, `relate`, `relatePaired`, `relateUSB` y `relateUSBDone` son
+pantallas de `-MBShot`. Las emparejadas usan un Mac ficticio llamado Demo-Mac en una
+dirección [TEST-NET](https://www.rfc-editor.org/rfc/rfc5737), solo en memoria:
+con él no se envía nada, no se comprueba nada y nada escucha.
 
 ## Idiomas
 
