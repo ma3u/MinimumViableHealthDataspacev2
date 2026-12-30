@@ -1753,7 +1753,7 @@
       "id": "ADR-138",
       "file": "ADR-138-the-discharge-report-is-built-from-the-coded-stay.md",
       "title": "The discharge report is built from the coded stay, not the clinician's text",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

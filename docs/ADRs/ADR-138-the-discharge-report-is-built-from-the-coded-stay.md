@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-**Status:** Proposed (2026-12-30)
+**Status:** Accepted (2026-12-30)
 **Relates to:** [ADR-136](ADR-136-the-hub-writes-its-own-openehr-discharge-report.md) (the openEHR template and mappings)
 
 ## Context
