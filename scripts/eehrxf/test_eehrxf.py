@@ -325,9 +325,8 @@ class OpenEhrSource(unittest.TestCase):
     def test_one_sample_per_hub_document(self):
         documents = {p.name for p in (validate.ROOT / validate.DOCUMENTS_DIR).glob("*.json") if p.name != "graph-rows.json"}
         samples = {p.name for p in (validate.ROOT / validate.OPENEHR_DIR).glob("*.json")}
-        # openEHR gets the reference discharge report (ADR-136), not the hub's
-        # own sample of one, which is of a stay no persona had (ADR-138).
-        own = {"P1-discharge-report.json", "P1-discharge-report-own-copy.json"}
+        # openEHR gets the reference discharge report (ADR-136), not the hub's own.
+        own = {"P1-discharge-report.json", "P1-discharge-report-own-copy.json", "sandbox-discharge-report.json"}
         self.assertLessEqual(own, documents)
         self.assertEqual(samples, (documents - own) | {"hospital-discharge-report.json"})
 

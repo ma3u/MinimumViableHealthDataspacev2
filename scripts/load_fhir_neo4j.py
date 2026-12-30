@@ -178,7 +178,8 @@ SET m.resourceId = row.id,
     m.display = row.display,
     m.system  = row.system,
     m.status  = row.status,
-    m.intent  = row.intent
+    m.intent  = row.intent,
+    m.category = row.category
 WITH m, row WHERE row.patientId <> ''
 MATCH (p:Patient {id: row.patientId})
 MERGE (p)-[:HAS_MEDICATION]->(m)
@@ -398,7 +399,12 @@ def actor_rows(r: dict, patient_id: str) -> tuple[str, dict] | None:
 # (record label, relationship): what was diagnosed and done during an
 # encounter, from the record's `encounter` reference. The hub's hospital
 # discharge report is built from these (#1386).
-STAY_LINKS = {"Condition": "RECORDED_DURING", "Procedure": "PERFORMED_DURING"}
+STAY_LINKS = {"Condition": "RECORDED_DURING", "Procedure": "PERFORMED_DURING",
+              "Observation": "PART_OF", "MedicationRequest": "PRESCRIBED_DURING"}
+# Results and prescriptions are linked to an inpatient stay only: nothing reads
+# the link of an office visit, and Synthea names a visit on every one of them.
+INPATIENT_ONLY = {"Observation", "MedicationRequest"}
+INPATIENT_CLASSES = {"IMP", "ACUTE", "NONAC"}
 
 
 def stay_cypher(label: str) -> str:
@@ -420,6 +426,21 @@ def encounter_ids(entries: list) -> dict[str, str]:
                 if name:
                     out[name] = r["id"]
     return out
+
+
+def inpatient_ids(entries: list) -> set[str]:
+    """The ids of the bundle's hospital stays (v3-ActCode)."""
+    return {
+        e["resource"].get("id") for e in entries
+        if e.get("resource", {}).get("resourceType") == "Encounter"
+        and (e["resource"].get("class") or {}).get("code") in INPATIENT_CLASSES
+    }
+
+
+def _medication_category(categories: list | None) -> str | None:
+    """`discharge` when the source says so in any category, else its first (ADR-139)."""
+    codes = [c["code"] for cat in categories or [] for c in cat.get("coding") or [] if c.get("code")]
+    return "discharge" if "discharge" in codes else next(iter(codes), None)
 
 
 def _concept(concept) -> tuple[str | None, str | None, str | None]:
@@ -533,6 +554,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
     actors = {"practitioners": [], "organizations": [], "roles": [], "devices": []}
     links: list[dict] = []
     stays = encounter_ids(entries)
+    inpatient = inpatient_ids(entries)
     stay_rows: dict[str, list] = {label: [] for label in STAY_LINKS}
 
     for entry in entries:
@@ -552,7 +574,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                     links.append({"source": source, "rel": rel, "target": ACTOR_LABEL[target[0]],
                                   "by": target[1], "id": r["id"], "ref": target[2]})
         stay = stays.get((r.get("encounter") or {}).get("reference") or "")
-        if rtype in stay_rows and stay and r.get("id"):
+        if rtype in stay_rows and stay and r.get("id") and (rtype not in INPATIENT_ONLY or stay in inpatient):
             stay_rows[rtype].append({"id": r["id"], "encounter": stay})
 
         if rtype == "Patient":
@@ -672,6 +694,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 "date": r.get("authoredOn", ""),
                 "code": code, "display": display, "system": system,
                 "status": r.get("status", ""), "intent": r.get("intent", ""),
+                "category": _medication_category(r.get("category")),
                 "patientId": patient_id,
             }
             medications.append(row)

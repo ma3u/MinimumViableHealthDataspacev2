@@ -1754,6 +1754,12 @@
       "file": "ADR-138-the-discharge-report-is-built-from-the-coded-stay.md",
       "title": "The discharge report is built from the coded stay, not the clinician's text",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-139",
+      "file": "ADR-139-discharge-medication-is-what-the-source-marks-so.md",
+      "title": "Discharge medication is what the source marks as such",
+      "status": "Proposed"
     }
   ],
   "complianceFloors": {
