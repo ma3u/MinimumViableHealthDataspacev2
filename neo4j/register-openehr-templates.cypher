@@ -21,7 +21,7 @@
 // ============================================================
 
 // Templates the folder no longer holds, and their bindings
-MATCH (t:OpenEhrTemplate) WHERE NOT t.templateId IN ['EPS Patient Summary', 'KDS_Laborbericht']
+MATCH (t:OpenEhrTemplate) WHERE NOT t.templateId IN ['EPS Patient Summary', 'Hospital Discharge Report', 'KDS_Laborbericht']
 OPTIONAL MATCH (t)-[:BINDS]->(cm:CodeMapping)
 DETACH DELETE t, cm;
 
@@ -68,6 +68,55 @@ SET cm.sourceSystem = 'openehr-local', cm.sourceVersion = m.archetype,
     cm.targetCode = m.target, cm.targetDisplay = null,
     cm.equivalence = 'equivalent',
     cm.mappedBy = 'term binding in ' + m.archetype + ', template ' + 'EPS Patient Summary 1.1.0-alpha.5',
+    cm.validatedBy = null, cm.validatedOn = null, cm.reviewStatus = 'unreviewed'
+MERGE (t)-[:BINDS]->(cm)
+WITH cm, m
+OPTIONAL MATCH (c:SnomedConcept {conceptId: m.target})
+FOREACH (_ IN CASE WHEN c IS NULL THEN [] ELSE [1] END | MERGE (cm)-[:TO_CODE]->(c));
+
+MERGE (t:OpenEhrTemplate {templateId: 'Hospital Discharge Report'})
+SET t.version = '0.1.0-alpha',
+    t.uid = '0c0f1d3e-6a53-4d53-9d0e-1386a2000003',
+    t.language = 'en',
+    t.publisher = 'EHDS Integration Hub',
+    t.licence = 'This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License. To view a copy of this license, visit http://creativecommons.org/licenses/by-sa/4.0/.',
+    t.file = 'services/openehr/templates/Hospital Discharge Report.opt',
+    t.sourceUrl = 'https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/scripts/openehr/discharge_template.py',
+    t.archetypeIds = ['openEHR-EHR-ACTION.procedure.v1', 'openEHR-EHR-ADMIN_ENTRY.episode_institution.v0', 'openEHR-EHR-CLUSTER.clinical_evidence.v1', 'openEHR-EHR-CLUSTER.device.v1', 'openEHR-EHR-CLUSTER.fhir_narrative.v0', 'openEHR-EHR-CLUSTER.problem_qualifier.v2', 'openEHR-EHR-EVALUATION.clinical_synopsis.v1', 'openEHR-EHR-EVALUATION.problem_diagnosis.v1', 'openEHR-EHR-SECTION.adhoc.v1'];
+
+MATCH (t:OpenEhrTemplate {templateId: 'Hospital Discharge Report'})
+MATCH (p:EEHRxFProfile {profileId: 'composition-hdr-eu'})
+MERGE (t)-[m:MAPS_TO]->(p)
+SET m.mappingFile = 'services/openehr/fhirconnect/hdr/hdr.context.yml',
+    m.mappingName = 'hospital-discharge-report',
+    m.mappingVersion = '0.0.1-alpha',
+    m.mappingProfileUrl = 'http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr',
+    m.mappingProfileVersion = '1.0.0',
+    m.engine = 'openFHIR 3.0.8',
+    m.validated = false,
+    m.note = 'The hub\'s own mapping (ADR-136); openEHR holds no demographics, so the patient is missing.';
+
+UNWIND [
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0001->snomed:288526004@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0001', sourceDisplay: 'Episodicity', target: '288526004'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0004->snomed:106229004@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0004', sourceDisplay: 'Diagnostic status', target: '106229004'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0016->snomed:148006@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0016', sourceDisplay: 'Preliminary', target: '148006'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0017->snomed:5558000@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0017', sourceDisplay: 'Working', target: '5558000'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0018->snomed:14657009@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0018', sourceDisplay: 'Established', target: '14657009'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0060->snomed:410511007@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0060', sourceDisplay: 'Current/Past?', target: '410511007'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0061->snomed:410513005@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0061', sourceDisplay: 'Past', target: '410513005'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0062->snomed:15240007@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0062', sourceDisplay: 'Current', target: '15240007'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0064->snomed:8319008@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0064', sourceDisplay: 'Principal diagnosis', target: '8319008'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0066->snomed:85097005@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0066', sourceDisplay: 'Secondary diagnosis', target: '85097005'},
+  {mappingId: 'openehr:openEHR-EHR-CLUSTER.problem_qualifier.v2::at0077->snomed:288524001@Hospital Discharge Report 0.1.0-alpha', archetype: 'openEHR-EHR-CLUSTER.problem_qualifier.v2', source: 'at0077', sourceDisplay: 'Course label', target: '288524001'}
+] AS m
+MATCH (t:OpenEhrTemplate {templateId: 'Hospital Discharge Report'})
+MERGE (cm:CodeMapping {mappingId: m.mappingId})
+SET cm.sourceSystem = 'openehr-local', cm.sourceVersion = m.archetype,
+    cm.sourceCode = m.source, cm.sourceDisplay = m.sourceDisplay,
+    cm.targetSystem = 'http://snomed.info/sct', cm.targetVersion = null,
+    cm.targetCode = m.target, cm.targetDisplay = null,
+    cm.equivalence = 'equivalent',
+    cm.mappedBy = 'term binding in ' + m.archetype + ', template ' + 'Hospital Discharge Report 0.1.0-alpha',
     cm.validatedBy = null, cm.validatedOn = null, cm.reviewStatus = 'unreviewed'
 MERGE (t)-[:BINDS]->(cm)
 WITH cm, m

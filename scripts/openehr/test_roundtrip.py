@@ -55,8 +55,18 @@ class Routing(unittest.TestCase):
     def test_lab_report_goes_to_the_kds_template(self):
         self.assertEqual(roundtrip.template_for(document("11502-2"))[0], "KDS_Laborbericht")
 
+    def test_discharge_report_goes_to_the_hubs_own_template(self):
+        self.assertEqual(roundtrip.template_for(document("34105-7"))[0], "Hospital Discharge Report")
+
+    def test_references_exist_and_are_not_the_hubs_documents(self):
+        # Path 1, the export and the hub seed read documents(); none may take a reference example.
+        for path in roundtrip.REFERENCES:
+            self.assertTrue(path.is_file(), path)
+            self.assertNotIn(path.name, [p.name for p in roundtrip.documents()])
+        self.assertNotEqual(roundtrip.REFERENCE_NAMESPACE, roundtrip.SUBJECT_NAMESPACE)
+
     def test_other_documents_have_no_template(self):
-        self.assertIsNone(roundtrip.template_for(document("34105-7")))
+        self.assertIsNone(roundtrip.template_for(document("57133-1")))
         self.assertIsNone(roundtrip.template_for({"resourceType": "Bundle", "entry": []}))
 
     def test_subject_is_the_hub_record_id_not_the_resource_id(self):

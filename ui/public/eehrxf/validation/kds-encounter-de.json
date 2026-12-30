@@ -7,7 +7,7 @@
   "baseResource": "Encounter",
   "tested": 11,
   "passed": 11,
-  "warnings": 3,
+  "warnings": 4,
   "resources": [
     {
       "source": "facade",
@@ -491,6 +491,82 @@
       }
     },
     {
+      "source": "openehr",
+      "origin": "hospital-discharge-report.json#entry[1]",
+      "passed": false,
+      "issues": [
+        {
+          "severity": "error",
+          "expression": "Encounter",
+          "message": "Encounter.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung|2026.0.1)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Encounter",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": false,
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/encounter",
+            "value": "ENC-0001"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "period": {
+          "start": "2026-03-02T08:00:00+01:00",
+          "end": "2026-03-09T11:00:00+01:00"
+        },
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "386661006",
+                "display": "Fever"
+              }
+            ],
+            "text": "Fever"
+          }
+        ],
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
+              }
+            ],
+            "text": "From accident/emergency department"
+          },
+          "dischargeDisposition": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                "code": "home",
+                "display": "Home"
+              }
+            ],
+            "text": "Home"
+          }
+        },
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
+          ]
+        }
+      }
+    },
+    {
       "source": "reference",
       "origin": "hospital-discharge-report.json#entry[2]",
       "passed": true,
@@ -530,6 +606,23 @@
           "start": "2026-03-02T08:00:00+01:00",
           "end": "2026-03-09T11:00:00+01:00"
         },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/encounter",
+            "value": "ENC-0001"
+          }
+        ],
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "386661006",
+                "display": "Fever"
+              }
+            ]
+          }
+        ],
         "serviceProvider": {
           "reference": "urn:uuid:299fca76-c5f8-544f-9d04-8b0decec34bf"
         },

@@ -61,8 +61,8 @@ Resource types openFHIR returned that `load_fhir_neo4j.py` does not write:
 
 ## L2 and L5 (openEHR alone)
 
-- 2 `OpenEhrTemplate` nodes, 2 `MAPS_TO` an EEHRxF profile (0 validated; #1386 A5 validates).
-- 11 term bindings as `CodeMapping` (ADR-103), 0 of them with `TO_CODE` to a concept the graph holds.
+- 3 `OpenEhrTemplate` nodes, 3 `MAPS_TO` an EEHRxF profile (0 validated; #1386 A5 validates).
+- 22 term bindings as `CodeMapping` (ADR-103), 0 of them with `TO_CODE` to a concept the graph holds.
 - 8 imports `USED` their template; 29 of 29 records from openEHR are `CODED_BY` a concept.
 
 ## Provenance

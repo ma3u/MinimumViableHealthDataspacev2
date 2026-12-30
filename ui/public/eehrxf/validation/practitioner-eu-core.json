@@ -162,7 +162,7 @@
     },
     {
       "source": "reference",
-      "origin": "hospital-discharge-report.json#entry[4]",
+      "origin": "hospital-discharge-report.json#entry[5]",
       "passed": true,
       "issues": [
         {

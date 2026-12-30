@@ -22,7 +22,7 @@
     {
       "check": "templates: upload and read back",
       "passed": true,
-      "detail": "EPS Patient Summary, KDS_Laborbericht"
+      "detail": "EPS Patient Summary, Hospital Discharge Report, KDS_Laborbericht"
     },
     {
       "check": "round trip: commit and read back",
