@@ -1681,5 +1681,205 @@ describe("NegotiatePage", () => {
       });
       expect(screen.queryByText(/No datasets with offers found/)).toBeNull();
     });
+
+    // A link can name a provider the list does not offer. The list used to
+    // show its first entry then, while Discover Offers asked the linked
+    // provider: the page showed one provider and asked another.
+    describe("the Data Provider list shows the provider the page asks", () => {
+      const LMC_CTX = "c6ac1eb1-7d33-42e2-9c72-6589ad85bace";
+      const LMC_DID = "did:web:identityhub%3A7083:lmc";
+      const PHARMACO_CTX = "5692bcf4-769d-48c0-97be-b6bd487ea431";
+      const PHARMACO_DID = "did:web:identityhub%3A7083:pharmaco";
+      // The graph layer's AlphaKlinik Berlin (public/mock/assets.json): an
+      // asset group /api/assets merges in, and no participant context.
+      const GRAPH_ALPHA_ID = "a1b2c3d4e5f647a0b1c2d3e4f5a6b7c8";
+      const GRAPH_ALPHA_DID = "did:web:alpha-klinik.de:participant";
+
+      function catalogCalls(): string[] {
+        return mockFetchApi.mock.calls
+          .map((c: unknown[]) => c[0])
+          .filter(
+            (url): url is string =>
+              typeof url === "string" && url.includes("catalog=true"),
+          );
+      }
+
+      /** The provider the latest catalogue request asks, by its DID. */
+      function askedDid(): string | null {
+        const url = catalogCalls().pop() ?? "";
+        return new URLSearchParams(url.slice(url.indexOf("?"))).get(
+          "providerDid",
+        );
+      }
+
+      /** The provider the list shows. */
+      function shown(): string {
+        return providerSelect().selectedOptions[0]?.textContent ?? "";
+      }
+
+      async function askForOffers() {
+        const before = catalogCalls().length;
+        const user = userEvent.setup();
+        await waitFor(() => {
+          expect(
+            (screen.getByText("Discover Offers") as HTMLButtonElement).disabled,
+          ).toBe(false);
+        });
+        await user.click(screen.getByText("Discover Offers"));
+        await waitFor(() => expect(catalogCalls()).toHaveLength(before + 1));
+      }
+
+      it("the requester's own asset: says so, and asks the provider the list shows", async () => {
+        query.value = `assetId=research-data-request&providerId=${PHARMACO_CTX}&providerDid=${encodeURIComponent(
+          PHARMACO_DID,
+        )}`;
+        render(<NegotiatePage />);
+
+        const note = await screen.findByTestId("linked-provider-note");
+        expect(note.textContent).toContain(
+          "offered by PharmaCo Research AG, the participant you request as",
+        );
+        // The first data holder, as without a link
+        await waitFor(() => expect(providerSelect().value).toBe(LMC_CTX));
+        expect(shown()).toBe("Limburg Medical Centre [DATA_HOLDER]");
+
+        await askForOffers();
+
+        expect(askedDid()).toBe(LMC_DID);
+      });
+
+      it("a health data user's asset: says so, and asks the provider the list shows", async () => {
+        // A hospital's user: the session may act as AlphaKlinik Berlin only
+        setupDefaultMocks({
+          "/api/participants": () =>
+            mockResponse(
+              participants.map((p) => ({
+                ...p,
+                mayActAs: p["@id"] === ALPHA_CTX,
+              })),
+            ),
+          "catalog=true": () => mockResponse(catalog),
+        });
+        query.value = `assetId=omop-analytics-query&providerId=${PHARMACO_CTX}&providerDid=${encodeURIComponent(
+          PHARMACO_DID,
+        )}`;
+        render(<NegotiatePage />);
+
+        const note = await screen.findByTestId("linked-provider-note");
+        expect(note.textContent).toContain(
+          "offered by PharmaCo Research AG, a health data user",
+        );
+        await waitFor(() => expect(providerSelect().value).toBe(LMC_CTX));
+        expect(shown()).toBe("Limburg Medical Centre [DATA_HOLDER]");
+
+        await askForOffers();
+
+        expect(askedDid()).toBe(LMC_DID);
+        expect([...providerSelect().options].map((o) => o.value)).not.toContain(
+          PHARMACO_CTX,
+        );
+      });
+
+      it("a provider the participant list does not hold: shows it as its own option, and asks it", async () => {
+        setupDefaultMocks({
+          "/api/participants": () => mockResponse(participants),
+          "catalog=true": () =>
+            mockResponse({
+              dataset: [
+                {
+                  "@id": "fhir-care-plan",
+                  name: "FHIR Care Plan Registry",
+                  hasPolicy: [
+                    {
+                      "@id": "demo-offer:fhir-care-plan",
+                      assigner: GRAPH_ALPHA_DID,
+                    },
+                  ],
+                },
+              ],
+              demo: true,
+            }),
+        });
+        query.value = `assetId=fhir-care-plan&providerId=${GRAPH_ALPHA_ID}&providerDid=${encodeURIComponent(
+          GRAPH_ALPHA_DID,
+        )}`;
+        render(<NegotiatePage />);
+
+        // Not the participant context of the same organisation
+        await waitFor(() =>
+          expect(providerSelect().value).toBe(GRAPH_ALPHA_ID),
+        );
+        expect(shown()).toBe(
+          "AlphaKlinik Berlin (alpha-klinik.de:participant)",
+        );
+        expect([...providerSelect().options].map((o) => o.value)).toContain(
+          ALPHA_CTX,
+        );
+        expect(screen.queryByTestId("linked-provider-note")).toBeNull();
+
+        await askForOffers();
+
+        expect(askedDid()).toBe(GRAPH_ALPHA_DID);
+        await waitFor(() => {
+          expect(screen.getByText("Selected:").parentElement?.textContent).toBe(
+            "Selected: FHIR Care Plan Registry",
+          );
+        });
+      });
+
+      it("keeps that provider a choice once another is chosen", async () => {
+        query.value = `providerId=${GRAPH_ALPHA_ID}&providerDid=${encodeURIComponent(
+          GRAPH_ALPHA_DID,
+        )}`;
+        const user = userEvent.setup();
+        render(<NegotiatePage />);
+        await waitFor(() =>
+          expect(providerSelect().value).toBe(GRAPH_ALPHA_ID),
+        );
+
+        await user.selectOptions(providerSelect(), ALPHA_CTX);
+        expect(shown()).toBe("AlphaKlinik Berlin [DATA_HOLDER]");
+        await askForOffers();
+        expect(askedDid()).toBe(ALPHA_DID);
+
+        await user.selectOptions(providerSelect(), GRAPH_ALPHA_ID);
+        expect(shown()).toBe(
+          "AlphaKlinik Berlin (alpha-klinik.de:participant)",
+        );
+        await askForOffers();
+        expect(askedDid()).toBe(GRAPH_ALPHA_DID);
+      });
+
+      it("names the DID built from the id when the link gives none", async () => {
+        query.value = "providerId=ctx-gone";
+        render(<NegotiatePage />);
+        await waitFor(() => expect(providerSelect().value).toBe("ctx-gone"));
+        expect(shown()).toBe("ctx-gone (identityhub:7083:ctx-gone)");
+
+        await askForOffers();
+
+        expect(askedDid()).toBe("did:web:identityhub%3A7083:ctx-gone");
+      });
+
+      it("says why once the requester becomes the linked provider", async () => {
+        query.value = `providerId=${LMC_CTX}`;
+        const user = userEvent.setup();
+        render(<NegotiatePage />);
+        await waitFor(() => expect(providerSelect().value).toBe(LMC_CTX));
+        expect(screen.queryByTestId("linked-provider-note")).toBeNull();
+
+        // An operator requests as Limburg Medical Centre now
+        await user.selectOptions(screen.getAllByRole("combobox")[0], LMC_CTX);
+
+        expect(
+          screen.getByTestId("linked-provider-note").textContent,
+        ).toContain(
+          "offered by Limburg Medical Centre, the participant you request as",
+        );
+        expect(shown()).toBe("AlphaKlinik Berlin [DATA_HOLDER]");
+        await askForOffers();
+        expect(askedDid()).toBe(ALPHA_DID);
+      });
+    });
   });
 });
