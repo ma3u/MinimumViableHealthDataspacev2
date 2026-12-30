@@ -39,7 +39,7 @@
 #   1  reachable, but the realm is missing  -> importing the realm is the fix
 #   2  5xx from the persistence layer       -> importing will NOT help; the
 #                                              database is the problem
-#   3  Keycloak did not answer at all
+#   3  Keycloak did not answer, three times in a row
 #   4  Keycloak's Container App is stopped  -> the off-hours stop (ADR-053),
 #                                              or nobody started it; neither
 #                                              the realm nor the database is
@@ -62,18 +62,34 @@ REALM="${2:-${KEYCLOAK_REALM:-edcv}}"
 BASE_URL="${BASE_URL%/}"
 
 # curl -o /dev/null -w never fails the script on an HTTP error, only on a
-# transport error, which is what the 000 below means.
+# transport error, which is what the 000 below means. curl prints that 000
+# itself, so the fallback assigns it: `|| echo 000` made it 000000, exit 3 could
+# never happen, and one lost request was reported as a missing realm
+# (docs/gotchas.md, 2026-11-06; the deploy of 2026-12-29).
+#
+# Only a request without an answer is sent again. Any HTTP status is an answer
+# and is judged as it is.
 probe() {
-  curl -s -o /dev/null -m 20 -w '%{http_code}' "$1" 2>/dev/null || echo "000"
+  local code try
+  for try in 1 2 3; do
+    code="$(curl -s -o "$BODY" -m 20 -w '%{http_code}' "$1" 2>/dev/null)" || code=000
+    [ "$code" = "000" ] || break
+    [ "$try" = 3 ] || sleep 5
+  done
+  echo "$code"
 }
+
+# The last answer's body, to tell Azure's "stopped" page from Keycloak's 404.
+BODY="$(mktemp)"
+trap 'rm -f "$BODY"' EXIT
 
 AUTHORIZE="${BASE_URL}/realms/${REALM}/protocol/openid-connect/auth"
 AUTHORIZE="${AUTHORIZE}?client_id=keycloak-health-probe&response_type=code"
 AUTHORIZE="${AUTHORIZE}&scope=openid&redirect_uri=https%3A%2F%2Fexample.invalid%2Fcb"
 DISCOVERY="${BASE_URL}/realms/${REALM}/.well-known/openid-configuration"
 
-auth_code="$(probe "$AUTHORIZE")"
 disc_code="$(probe "$DISCOVERY")"
+auth_code="$(probe "$AUTHORIZE")"
 
 echo "keycloak health: ${BASE_URL} realm=${REALM}"
 echo "  authorize (hits the database): ${auth_code}"
@@ -100,8 +116,7 @@ case "$auth_code" in
     exit 2
     ;;
   404)
-    if curl -s -m 20 "$AUTHORIZE" 2>/dev/null |
-      grep -q "Azure Container App - Unavailable"; then
+    if grep -q "Azure Container App - Unavailable" "$BODY"; then
       echo "STOPPED: Keycloak's Container App is stopped, so nothing about the" >&2
       echo "      realm or the database can be read. Outside office hours that" >&2
       echo "      is the off-hours stop (ADR-053); the morning start starts it." >&2

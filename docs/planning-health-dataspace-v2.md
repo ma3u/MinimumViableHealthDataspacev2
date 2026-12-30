@@ -89,9 +89,6 @@ State of 2026-12-30. First what has a date, then what later work builds on. The
 same list is on the [roadmap page](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/roadmap#next), drawn from `NEXT` in
 `ui/src/lib/docs/roadmap.ts`.
 
-Before all of these comes a red nightly run ([#1618](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1618)): one API request of 270 gets
-403 instead of 409 when an asset is already linked to another dataset.
-
 |     | Issue                                                                       | What                                        | Why now                                                                                                                      | Waits for                                                                                                                                                |
 | --- | --------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | [#1451](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1451) | Load test of EDC 1.0.0                      | The two-hour soak test completes the measurements; other Azure changes wait for it                                           | Its slot on Azure                                                                                                                                        |
@@ -110,7 +107,7 @@ Waiting for others: [#1285](https://github.com/ma3u/MinimumViableHealthDataspace
 Commission's acceptance environment).
 
 To close or confirm: [#888](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/888) (its tasks are done in the code) and [#891](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/891) (the participant
-contexts on Azure, being checked on 2026-12-30).
+contexts on Azure are all active since 2026-12-30).
 
 ### P1: now to 26 March 2027
 
