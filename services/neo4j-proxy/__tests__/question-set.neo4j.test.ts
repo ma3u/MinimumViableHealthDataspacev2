@@ -168,6 +168,27 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
     expect(res.body.cypher).toContain("&!NotRealised");
   });
 
+  it("says what an answer rests on", async () => {
+    const { body } = await ask("How many patients have diabetes?");
+    expect(body.basis).toEqual({
+      scope: "hub",
+      // Five persons have a diagnosis from October or later, four from
+      // November. Of 57 diagnoses held by a patient, 16 carry a code: ten of
+      // hypertension and six of cough. The question also looks at diagnoses
+      // held through an encounter; the six encounters carry no date.
+      records: [
+        { kind: "Condition", newest: "2026-10", codedPct: 28 },
+        { kind: "Encounter", newest: null, codedPct: null },
+      ],
+      // One opted out, one app account, and nine records of events that did
+      // not happen: a refuted, six provisional and one erroneous diagnosis,
+      // and a planned visit.
+      leftOut: { optedOut: "<5", ownUse: "<5", notRealised: 9 },
+    });
+    const count = await ask("How many patients are there?");
+    expect(count.body.basis).toMatchObject({ scope: "hub", records: [] });
+  });
+
   it.each(QUESTIONS)("$question", async (q) => {
     const res = await ask(q.question);
     expect(res.status).toBe(200);
