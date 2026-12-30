@@ -19,7 +19,7 @@
         "total": 12
       }
     ],
-    "why": "P01 to P06, one through an encounter. Not the six with prediabetes."
+    "why": "P01 to P06, one through an encounter. Not the six with prediabetes, nor P07, whose diabetes was refuted."
   },
   {
     "question": "How many patients have prediabetes?",
@@ -55,7 +55,7 @@
         "total": 12
       }
     ],
-    "why": "Nobody. Not everybody."
+    "why": "Nobody: the six gout records are only provisional. And not everybody."
   },
   {
     "question": "How many patients take lisinopril?",
@@ -67,7 +67,7 @@
         "total": 12
       }
     ],
-    "why": "P03 to P11, P11 through the older names. 25 prescriptions."
+    "why": "P03 to P11, P11 through the older names. 25 prescriptions. Not P12, whose only one was cancelled."
   },
   {
     "question": "How many patients take digoxin?",
@@ -79,7 +79,7 @@
         "total": 12
       }
     ],
-    "why": "Two patients with 20 prescriptions."
+    "why": "Two patients with 20 prescriptions. The drafts of four others do not lift them over the limit."
   },
   {
     "question": "How common is stress?",
@@ -242,7 +242,7 @@
         "count": 6
       }
     ],
-    "why": "One each of P01 to P06."
+    "why": "One each of P01 to P06. The planned one of P07 has not happened."
   },
   {
     "question": "Is cough frequently observed in patients treated with lisinopril diagnosed with hypertension?",

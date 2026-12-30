@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Deutsche Leitlinien](klarbefund/leitlinien-zusammenfassung.md) · Next: [Planning index](planning/index.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Deutsche Leitlinien](klarbefund/leitlinien-zusammenfassung.md) · Next: [Planning index](planning/index.md)
 
 <details>
 <summary>Contents</summary>
@@ -434,6 +434,7 @@ Planned without an issue: [BSI C5 production audit](planning/future/issue-4-bsi-
 | [132](ADRs/ADR-132-the-pid-hash-includes-the-place-of-birth.md)                                    | The PID hash includes the place of birth, so two people with one name and birth date have two accounts; an old link moves over at the next wallet sign-in; off until the registration certificate names it                                                                                                                                                                                                                                          | 2026-12-29            | Accepted                                                                       |
 | [133](ADRs/ADR-133-app-accounts-stay-out-of-every-research-read.md)                                | App accounts and what the app sent carry `OwnUseOnly`; every research read excludes it beside `OptedOut`, no permit exception lifts it, and they are in no dataset                                                                                                                                                                                                                                                                                  | 2026-12-29            | Accepted                                                                       |
 | [134](ADRs/ADR-134-the-eclipse-tcks-run-on-the-pull-requests-that-can-break-them.md)               | The Eclipse DSP and DCP TCKs run on the pull requests that change what they test, and in the nightly; a mirror after a 429 from Maven Central, the DSP launcher saves a step and its state in one transaction; supersedes ADR-074 decision 1 for them (#1578)                                                                                                                                                                                       | 2026-12-29            | Accepted                                                                       |
+| [135](ADRs/ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)               | The question assistant leaves out records whose status says the event did not happen or was not confirmed: the OMOP transform marks them `NotRealised` by the rules of ADR-122, and the assistant's queries exclude the label (#1581)                                                                                                                                                                                                               | 2026-12-30            | Proposed                                                                       |
 
 Numbers taken by open work, so a new ADR starts at **134**: 051 (#475), 113 (#1432). 050
 (#477), 054 (#520) and 055 (#517) are merged.

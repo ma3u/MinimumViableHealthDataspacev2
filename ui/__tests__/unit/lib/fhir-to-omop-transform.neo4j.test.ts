@@ -601,7 +601,8 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
     const rows = (
       await tx.run(
         `MATCH (r) WHERE r.id STARTS WITH 'it-omop-status-'
-         RETURN r.id AS id, EXISTS { (r)-[:MAPPED_TO]->() } AS mapped, r.omopExcluded AS reason`,
+         RETURN r.id AS id, EXISTS { (r)-[:MAPPED_TO]->() } AS mapped,
+                r.omopExcluded AS reason, r:NotRealised AS marked`,
       )
     ).records.map((r) => r.toObject());
     const byId = new Map(rows.map((r) => [r.id, r]));
@@ -610,6 +611,7 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
         id: c.id,
         mapped: c.kept,
         reason: c.kept ? null : `${c.field}: ${c.value}`,
+        marked: !c.kept,
       });
     }
   });
@@ -631,10 +633,12 @@ describe.skipIf(!BOLT)("neo4j/fhir-to-omop-transform.cypher on Neo4j", () => {
     const row = await one(
       `MATCH (c:Condition {id: 'it-omop-error-cond'})-[:MAPPED_TO]->(x)
        WHERE x.omopPath IS NULL
-       RETURN c.omopExcluded AS reason, x.conditionOccurrenceId AS id`,
+       RETURN c.omopExcluded AS reason, c:NotRealised AS marked,
+              x.conditionOccurrenceId AS id`,
     );
     expect(row).toEqual({
       reason: null,
+      marked: false,
       id: cdmId("Condition/it-omop-error-cond"),
     });
   });

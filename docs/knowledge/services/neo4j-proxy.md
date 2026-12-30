@@ -11,7 +11,7 @@ status: stable
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [UI](ui.md) · Next: [Neo4j](neo4j.md)
+**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [UI](ui.md) · Next: [Neo4j](neo4j.md)
 
 <!-- docs-index:end -->
 
@@ -22,6 +22,10 @@ DCP discovery loop (`DCP_DISCOVERY_URL`) upserts participants — see
 [participant-directory](../datamodels/participant-directory.md).
 Endpoints: [neo4j-proxy-endpoints](../apis/neo4j-proxy-endpoints.md).
 Tests: `services/neo4j-proxy/__tests__/` (Vitest + supertest, mocked driver).
+
+Every tier's query runs through `forAssistant()`: without persons who opted out, app accounts, and
+records whose status says the event did not happen (`NotRealised`,
+[ADR-135](../../ADRs/ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)).
 
 Questions with known answers: `npm run test:questions` asks `/nlq` over a real, empty Neo4j and
 compares the whole answer with numbers counted by hand (`__tests__/fixtures/question-set.json` and
