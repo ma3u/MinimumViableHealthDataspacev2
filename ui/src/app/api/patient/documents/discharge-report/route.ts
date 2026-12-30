@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
  * diagnoses recorded and the procedures performed during it. Without
  * `encounterId`, the stay that ended last. `/api/patient/documents` lists the
  * stays. The clinician's free text is not in the graph, and the document says
- * so (ADR-137). EHDS Art. 14(1)(f).
+ * so (ADR-138). EHDS Art. 14(1)(f).
  *
  * PATIENT (own record only, shown under their pseudonym) or EDC_ADMIN.
  */

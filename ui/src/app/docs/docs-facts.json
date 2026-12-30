@@ -1750,8 +1750,8 @@
       "status": "Accepted"
     },
     {
-      "id": "ADR-137",
-      "file": "ADR-137-the-discharge-report-is-built-from-the-coded-stay.md",
+      "id": "ADR-138",
+      "file": "ADR-138-the-discharge-report-is-built-from-the-coded-stay.md",
       "title": "The discharge report is built from the coded stay, not the clinician's text",
       "status": "Proposed"
     }
@@ -1859,7 +1859,7 @@
     "/docs/developer": "2026-12-30",
     "/docs/developer/quality-gates": "2026-12-30",
     "/docs/developer/api": "2026-12-30",
-    "/docs/developer/reference": "2026-12-29",
+    "/docs/developer/reference": "2026-12-30",
     "/docs/developer/[slug]": "2026-12-30",
     "/docs/architecture": "2026-12-30",
     "/docs/security": "2026-12-30",

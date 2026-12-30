@@ -282,7 +282,7 @@ Field by field in [`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
    or wrong: the patient, the author, the document's language, and the time
    zone of a date that had no time. With them put right by hand the document
    passes `bundle-eu-hdr` 1.0.0 with 0 errors. The hub's own document builder
-   adds them ([ADR-137](../../docs/ADRs/ADR-137-the-discharge-report-is-built-from-the-coded-stay.md)):
+   adds them ([ADR-138](../../docs/ADRs/ADR-138-the-discharge-report-is-built-from-the-coded-stay.md)):
    imported by path 1 and written again from the graph, the report passes, and
    the stay's dates, reason, origin, destination, diagnosis and procedure are
    the ones the CDR was given ([`export.md`](../../scripts/openehr/report/export.md)).

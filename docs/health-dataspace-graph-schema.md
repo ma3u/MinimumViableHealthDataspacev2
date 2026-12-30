@@ -953,12 +953,12 @@ CREATE INDEX medication_code IF NOT EXISTS FOR (mr:MedicationRequest) ON (mr.med
 - `class: String!` — (ambulatory, emergency, field, home health, inpatient, observation, virtual)
 - `type: String[]` — Encounter type codes
 - `date: String`: start of the encounter
-- `endDate: String`: its end; an inpatient stay without one yields no discharge report (ADR-137)
+- `endDate: String`: its end; an inpatient stay without one yields no discharge report (ADR-138)
 - `reasonCode`, `reasonSystem`, `reasonDisplay: String`: why the patient came
 - `admitSource`, `dischargeDisposition: String`: where the patient came from and went to, each with `...System` and `...Display`
 - `serviceProvider: String` — Organization reference
 
-The clinician's text about a stay is not stored (ADR-137).
+The clinician's text about a stay is not stored (ADR-138).
 
 **Indexes:**
 

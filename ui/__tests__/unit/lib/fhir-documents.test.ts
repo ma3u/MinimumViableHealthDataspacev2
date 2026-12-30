@@ -464,7 +464,7 @@ describe("hospital discharge report (#1386)", () => {
     expect(period.end).toBe("2026-03-09");
   });
 
-  it("says that the hospital course is not kept (ADR-137)", () => {
+  it("says that the hospital course is not kept (ADR-138)", () => {
     const course = sectionByCode(build(), "8648-8");
     expect(course?.emptyReason).toBeDefined();
     expect(JSON.stringify(course)).toContain("does not keep the clinician");

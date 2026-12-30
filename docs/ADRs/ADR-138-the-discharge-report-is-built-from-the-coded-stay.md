@@ -1,4 +1,4 @@
-# ADR-137: The discharge report is built from the coded stay, not the clinician's text
+# ADR-138: The discharge report is built from the coded stay, not the clinician's text
 
 Date: 2026-12-30
 

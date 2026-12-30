@@ -27,7 +27,7 @@ answer end to end, for records that came only from the CDR:
    through openEHR and back lost is listed.
 6. The reference discharge report (ADR-136) is imported for a person of its
    own, REFERENCE_PERSON, and the hub's discharge report about that stay is
-   compared and validated the same way (ADR-137). It is on this throwaway
+   compared and validated the same way (ADR-138). It is on this throwaway
    graph only: path 1 never takes the reference example in.
 
     python3 scripts/openehr/export.py check
@@ -317,7 +317,7 @@ def markdown(report: dict) -> str:
         "## Hospital discharge report",
         "",
         "The reference example (ADR-136), imported on this throwaway graph only and written",
-        "again by the hub's builder (ADR-137).",
+        "again by the hub's builder (ADR-138).",
         "",
         "| Facts of the stay | The same | Lost on the way |",
         "| ----------------- | -------- | --------------- |",

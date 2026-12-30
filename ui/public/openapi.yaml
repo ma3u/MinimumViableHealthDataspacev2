@@ -2365,7 +2365,7 @@ paths:
         1.0.0: Composition, the inpatient Encounter, the diagnoses recorded
         and the procedures performed during it (#1386). Only a finished stay
         whose end the graph knows has one. The clinician's free text is not
-        in the graph, and the document says so (ADR-137). Without
+        in the graph, and the document says so (ADR-138). Without
         `encounterId`, the stay that ended last; /api/patient/documents
         lists the ids.
       parameters:

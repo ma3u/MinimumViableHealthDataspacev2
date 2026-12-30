@@ -26,7 +26,7 @@ documents are the hub's own builders' ([`export/`](export/)).
 ## Hospital discharge report
 
 The reference example (ADR-136), imported on this throwaway graph only and written
-again by the hub's builder (ADR-137).
+again by the hub's builder (ADR-138).
 
 | Facts of the stay | The same | Lost on the way |
 | ----------------- | -------- | --------------- |

@@ -44,7 +44,7 @@ import {
  * Built from the graph like the Patient Summary (#1171), so it is the same
  * whether the stay came from a FHIR bundle or from an openEHR record. The
  * hospital course is free text a clinician wrote. The graph does not keep it
- * (ADR-137), and its section says so.
+ * (ADR-138), and its section says so.
  */
 
 export const HDR_PROFILES = {
