@@ -38,3 +38,14 @@ Questions with known answers: `npm run test:questions` asks `/nlq` over a real, 
 compares the whole answer with numbers counted by hand (`__tests__/fixtures/question-set.json` and
 `question-set.cypher`; how to start the database is in `__tests__/question-set.neo4j.test.ts`). A new
 template that counts patients needs a question there. CI runs it in `test.yml`.
+
+Questions no template answers go to a language model, and have a set of their own
+(`fixtures/model-questions.json`): only the number is compared, whatever the model calls it. CI runs it
+with a stand-in for the model on every pull request, and `nlq-model-questions.yml` with a real one,
+each week and when the assistant changes. Locally: `npm run test:model` with `MODEL_QUESTIONS=1`,
+`OLLAMA_URL` and `OLLAMA_MODEL`. An average over people is withheld by the small-group rule, and a
+question with a word the full-text index knows, such as a diagnosis, never reaches the model.
+
+What is wrong with the records themselves says `scripts/check-data-quality.sh`
+(`neo4j/check-data-quality.cypher`): missing codes and names, codes in several units, records of
+nobody, codes with contradicting names. The nightly run puts it in its summary.

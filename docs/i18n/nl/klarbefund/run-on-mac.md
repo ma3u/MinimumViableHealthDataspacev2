@@ -1,6 +1,6 @@
 ---
 source: docs/klarbefund/run-on-mac.md
-sourceHash: 5945fc0f1639b17de5eb5b9d93a3cbba997f38fa0306a80883c9b3d08c778881
+sourceHash: cd0f5de01ac794964b473b9be76e28ea82a398c4a6db82113711313f8718a420
 language: nl
 summary: Hoe u elk getal uit het bewijs op een Mac met Xcode reproduceert.
 ---
@@ -36,7 +36,7 @@ swift run AnalyteParity           # the Swift dictionary matches its TypeScript 
 KLARBEFUND_BENCHMARK_OUT=$HOME/Desktop/klarbefund-accuracy-benchmark.json swift test
 ```
 
-`swift test` voert de hele suite uit; de [run van 2026-10-15](evidence.md#run-record) telde 319 tests in 54 suites, en sindsdien is de suite gegroeid. De scan- en
+`swift test` voert de hele suite uit; de [run van 2026-10-15](evidence.md#uitvoeringsverslag) telde 319 tests in 54 suites, en sindsdien is de suite gegroeid. De scan- en
 benchmarksuites renderen A4-vellen en lezen ze een voor een met Vision; op een
 Mac met Apple silicon duurde de hele suite na de build ongeveer tien
 seconden. Twee suites meten de nauwkeurigheid:
@@ -55,7 +55,7 @@ LOINC-codes, geen waarden. Eén suite uitvoeren:
 1. In de app: menu → **Export diagnostics** ([ADR-038](../ADRs/ADR-038-scan-retained-diagnostics-export.md)), stuur de zip via AirDrop naar de Mac.
 2. Pak hem uit **buiten de repository**, bijvoorbeeld `~/Pilot/klarbefund-diagnostics-…`.
 3. Schrijf naast elke `diagnostics.json` een `truth.json` op basis van het
-   papier (formaat in [`evidence.md`](evidence.md#measuring-accuracy)).
+   papier (formaat in [`evidence.md`](evidence.md#nauwkeurigheid-meten)).
 4. Voer uit:
 
    ```bash
@@ -72,10 +72,10 @@ de tellingen zijn verzameld.
 ```bash
 Scripts/codeql-swift.sh           # CodeQL on the app, ~15 minutes, exits 1 on a new finding
 Scripts/run-ui-tests.sh           # XCUITest on a simulator, demo data only
-xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see apps/ios/README.md
+xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 35-check self-test, see apps/ios/README.md
 ```
 
-De scripts zijn [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) en [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); de zelftest staat beschreven in de [ontwikkelaarsgids](developer-guide.md#the-self-test) en in [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
+De scripts zijn [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) en [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); de zelftest staat beschreven in de [ontwikkelaarsgids](developer-guide.md#de-zelftest) en in [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
 
 ## 4. De Swift-suite in de CI
 

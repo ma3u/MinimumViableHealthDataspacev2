@@ -757,6 +757,9 @@ Layer 2 - HealthDCAT-AP Catalog:
 Layer 3 - FHIR R4 Clinical:
   (:Patient {resourceId, name, birthDate, gender, deceased, city, state})
     Only a few records have a country.
+    gender is 'female' or 'male', in lower case.
+    birthDate can be text: write date(p.birthDate). The age is
+    duration.between(date(p.birthDate), date()).years, where date() is today.
   (:Encounter {resourceId, name, date, class, type, status})
   (:Condition {resourceId, code, display, name, onsetDate, status, verificationStatus})
     status is the clinical status ('active', 'resolved'); a few records have it as clinicalStatus.

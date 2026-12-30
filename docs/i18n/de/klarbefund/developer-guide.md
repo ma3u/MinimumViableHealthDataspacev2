@@ -1,6 +1,6 @@
 ---
 source: docs/klarbefund/developer-guide.md
-sourceHash: f0d7769fce7fc6456f496107240e536fdaaf9613f960c0c227a902737249f275
+sourceHash: 47f6304a5137f1b885d71436b8f0c47345f54b5ef9d41afdb28716a5aebda67e
 language: de
 summary: "Die App bauen, starten und testen: die Pipeline von der Kamera bis zum versiegelten Speicher, das gemeinsame Wörterbuch, der Aufbau des Speichers, der Entwicklungsdatensatz, die beiden Testsuiten, Diagnose und TestFlight."
 ---
@@ -15,7 +15,7 @@ in [Issue #186](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/18
 
 Jeder Screenshot und jede Zahl in diesem Handbuch stammt aus dem eigenen
 fiktiven Entwicklungsdatensatz der App. Nirgends im Repository ist ein realer Befund
-beteiligt, und [die zwei Regeln am Ende](#two-rules-that-are-not-negotiable)
+beteiligt, und [die zwei Regeln am Ende](#zwei-regeln-die-nicht-verhandelbar-sind)
 sagen, warum das nicht verhandelbar ist.
 
 ## Was Sie brauchen
@@ -51,19 +51,19 @@ Pfeil mit hohler Spitze bedeutet „realisiert“. Drei Dinge lassen sich daraus
 - **[`Sources/MeinBefund`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Sources/MeinBefund)** ist die App: SwiftUI-Views, [VisionKit](https://developer.apple.com/documentation/visionkit/vndocumentcameraviewcontroller)-Scannen, der
   versiegelte Speicher, das Teilen-Menü der Exporte, die EHDS-Verbindung, die App-Sperre,
   die Analyse-Anbieter sowie die nur im Debug-Build vorhandenen Demodaten und der Selbsttest.
-- **[`Tools/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools)** sind vier Kommandozeilenprogramme auf Basis des Shared-Pakets:
+- **[`Tools/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools)** sind fünf Kommandozeilenprogramme:
   [`LabFile`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/LabFile) importiert ein PDF oder Bild genau so, wie es die App täte, [`ScanReplay`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/ScanReplay)
   lässt einen Diagnoseexport erneut durch den aktuellen Parser laufen, [`AnalyteParity`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/AnalyteParity)
   belegt, dass das generierte Wörterbuch seiner TypeScript-Quelle entspricht, und [`IconGen`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/IconGen)
-  zeichnet das App-Symbol.
+  zeichnet das App-Symbol und [`SampleSheet`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios/Tools/SampleSheet) zeichnet die synthetischen Befunde, die die Tests importieren.
 
 ```
 apps/ios/
   project.yml                    XcodeGen spec: the Shared framework and the MeinBefund app
-  Package.swift                  SwiftPM: Shared, the four tools, SharedTests
+  Package.swift                  SwiftPM: Shared, the five tools, SharedTests
   Sources/Shared/                parser, provenance model, formats; *.generated.swift are generated
   Sources/MeinBefund/            the app; en.lproj and de.lproj hold the strings
-  Tools/{LabFile,ScanReplay,AnalyteParity,IconGen}/
+  Tools/{LabFile,ScanReplay,AnalyteParity,IconGen,SampleSheet}/
   Tests/SharedTests/             Swift Testing: what the app computes
   Tests/UITests/                 XCUITest: what it shows, and what a tap does
   Scripts/                       build, install, upload, screenshots, localisation, CodeQL
@@ -112,12 +112,12 @@ kompiliert ist, nicht.
 | `-MBDemoSeed`          | Zwei fiktive Befunde, nur im Arbeitsspeicher. Genug für einen Screenshot; damit startet jeder UI-Test.                                                                                                                       |
 | `-MBDevData`           | Sieben fiktive Befunde über drei Jahre und vier Quellen, im Code erzeugt: Ein Verlauf hat eine Form, die Liste der nicht zugeordneten Zeilen hat Einträge, jeder Befund hat Seiten.                                          |
 | `-MBShot <screen>`     | Öffnet einen Bildschirm direkt, sobald die Befunde geladen sind: `list detail scan trends reference history profile consent settings privacy consents connect programmes graph relate relatePaired relateUSB relateUSBDone`. |
-| `-MBSelfTest`          | Führt einen synthetischen Befund durch die gesamte Pipeline im App-Target und protokolliert 27 Prüfungen (siehe [Der Selbsttest](#the-self-test)).                                                                           |
+| `-MBSelfTest`          | Führt einen synthetischen Befund durch die gesamte Pipeline im App-Target und protokolliert 35 Prüfungen (siehe [Der Selbsttest](#der-selbsttest)).                                                                          |
 | `-MBUSBSelfTest`       | Wartet über das USB-Kabel mit einem festen Testtoken auf den Mac und sendet nur den Endrahmen ([Relate](#relate-der-graph-auf-dem-telefon-und-auf-dem-mac)).                                                                 |
 | `-MBExportDiagnostics` | Erstellt das Diagnosearchiv im temporären Verzeichnis der App für [`Scripts/pull-diagnostics.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/pull-diagnostics.sh).                             |
 
 Der Entwicklungsdatensatz wird **erzeugt, nicht gespeichert**. Eine Zeile gibt die Bezeichnung, den Wert,
-die Einheit und den vom Labor gedruckten Bereich an, und [`Analytes.lookup`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L2775) codiert sie
+die Einheit und den vom Labor gedruckten Bereich an, und [`Analytes.lookup`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L3270) codiert sie
 genau so, wie es einen Scan codiert. Kein Code im Datensatz kann falsch sein, eine Zeile, die das
 Wörterbuch nicht codieren kann, landet von selbst in der Liste der nicht zugeordneten Zeilen, und der
 Datensatz folgt dem Wörterbuch, wenn sich das Wörterbuch ändert. Die Seiten werden
@@ -158,12 +158,29 @@ Die Reihenfolge ist fest, und jeder Schritt hat genau einen Verantwortlichen
    Dezimalkomma zu „korrigieren“, schadet aktiv. [`DocumentReconciler`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/DocumentReconciler.swift) führt die Durchläufe zusammen,
    und [`TableRoles`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/TableRoles.swift) leitet je Tabelle ab, welche Spalte die Bezeichnung, den Wert, die Einheit
    und den Bereich enthält.
+   Wo die Tabelle eine Zelle zeigt, aus der die Erkennung mit leeren Händen zurückkam, also den Namen
+   neben einem Ergebnis oder die Einheit einer Zeile, wird diese eine Zelle aus dem Bild ausgeschnitten,
+   vergrößert und erneut gelesen (`VisionDocumentReader.secondLook`, ADR-109 Entscheidung 9). Ein dort
+   gefundener Name geht durch das Wörterbuch wie jeder andere, eine Einheit wird nur behalten, wenn das
+   Wörterbuch sie kennt, und ein Ergebnis wird so nie gesucht.
+   Ein zweiter Leser betrachtet dieselbe Seite: [`SheetLayout`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/SheetLayout.swift)
+   findet die Spalten aus den Zwischenräumen zwischen den erkannten Textstücken und sagt anhand der
+   Überschrift und des Inhalts, was jede Spalte ist, sodass die Reihenfolge der Spalten und der Platz
+   der Einheit keine Rolle spielen. Ein Praxissystem, das Name, Bereich, Ergebnis in dieser
+   Reihenfolge druckt, wird wie jedes andere Blatt gelesen.
+   [`PageExtraction`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/PageExtraction.swift) behält die Lesart, die mehr
+   von der Seite erklärt, und die, die die Überschrift nennt, wenn beide verschiedene Spalten lesen,
+   wie bei einem Kumulativbefund mit einer Spalte für jeden Besuch. Drei Regeln halten eine Zahl vom
+   falschen Namen fern: Der Bereich einer Zeile, deren Ergebniszelle leer ist, ist nicht ihr Ergebnis,
+   eine Ergebnisspalte, die der Tabellendurchlauf zu einer Zelle zusammengezogen hat, ist kein Ergebnis,
+   und eine Klammer, die eine Fraktion benennt, `Bilirubin (direkt)`, gehört zum Namen
+   ([ADR-109](../ADRs/ADR-109-a-lab-table-is-read-by-its-columns.md), Entscheidung 8).
 3. **Parsen.** [`LabLineParser`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/LabLineParser.swift) liest jede Zeile. Wenn das gewöhnliche Parsen
    nichts findet, kommen die Blattleser zum Zug: ambulante Blutdruckmessung,
    Ruhe- und Belastungs-EKG, Langzeit-EKG, Spiroergometrie, Laktat,
    CGM-Glukoseprofil, DXA und die Anzeige einer Körperanalysewaage, die
    eine Anzeige und kein Befund ist und nur auf ihren Hauptwert hin gelesen wird.
-4. **Codierung.** [`Analytes.lookup(label, unit)`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L2775) wählt den LOINC-Code. Die Einheit
+4. **Codierung.** [`Analytes.lookup(label, unit)`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Analytes.generated.swift#L3270) wählt den LOINC-Code. Die Einheit
    entscheidet, nie der Name allein. Eine Größe, die LOINC nicht codiert (viszerales Fett
    als Masse, ein Wasseranteil), wird mit ihrer Einheit, ohne Code und mit einer verpflichtenden
    Begründung mitgeführt; ein Organismus aus einem Stuhlbefund trägt seine [NCBI-Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy)-ID,
@@ -274,7 +291,7 @@ synthetischen Tipp, daher liegen echte Schaltflächen über den Markierungen.
 
 Alles nach der Kamera läuft im App-Target und daher nicht in
 `swift test`: der versiegelte Speicher, das PDF der Seiten, der Export. `-MBSelfTest`
-führt einen synthetischen Befund durch die ganze Kette und protokolliert jede seiner 27
+führt einen synthetischen Befund durch die ganze Kette und protokolliert jede seiner 35
 Prüfungen: Erkennung und Codierung, eine Quellenangabe je Wert, das aus dem
 Kopf gelesene Labordatum, die Seiten als PDF, das Entschlüsseln der drei versiegelten Dateien, die Wiedergabe
 des Diagnosedatensatzes, die die Extraktion exakt reproduziert, das Erstellen des Archivs
@@ -370,7 +387,7 @@ registriert sich beim Hub
 Die OMOP-Tabellen tragen durchgängig `measurement_concept_id = 0`, mit Absicht:
 LOINC auf ein OMOP-Konzept abzubilden, erfordert das [Athena](https://athena.ohdsi.org/)-Vokabular, das nicht auf
 einem Telefon liegt, und eine erfundene ID würde einen falschen Bezeichner an einen echten
-Messwert hängen. Der gedruckte Bereich wird wörtlich in [`RawLabValue.referenceText`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Provenance.swift#L67) aufbewahrt
+Messwert hängen. Der gedruckte Bereich wird wörtlich in [`RawLabValue.referenceText`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Sources/Shared/Provenance.swift#L92) aufbewahrt
 und reist als [`referenceRange.text`](https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.text); ein Bereich ohne Zahl darin überlebt
 nur dort, und [obs-3](https://hl7.org/fhir/R4/observation.html#invs) von FHIR erlaubt das: Ein Referenzbereich braucht mindestens einen unteren Wert, einen oberen Wert oder einen Text.
 

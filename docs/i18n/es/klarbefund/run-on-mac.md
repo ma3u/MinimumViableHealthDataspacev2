@@ -1,6 +1,6 @@
 ---
 source: docs/klarbefund/run-on-mac.md
-sourceHash: 5945fc0f1639b17de5eb5b9d93a3cbba997f38fa0306a80883c9b3d08c778881
+sourceHash: cd0f5de01ac794964b473b9be76e28ea82a398c4a6db82113711313f8718a420
 language: es
 summary: Cómo reproducir cada cifra de las evidencias en un Mac con Xcode.
 ---
@@ -36,7 +36,7 @@ swift run AnalyteParity           # the Swift dictionary matches its TypeScript 
 KLARBEFUND_BENCHMARK_OUT=$HOME/Desktop/klarbefund-accuracy-benchmark.json swift test
 ```
 
-`swift test` ejecuta la suite completa; la [ejecución del 2026-10-15](evidence.md#run-record) contó 319 pruebas en 54 suites, y la suite ha crecido desde entonces. Las suites
+`swift test` ejecuta la suite completa; la [ejecución del 2026-10-15](evidence.md#registro-de-ejecución) contó 319 pruebas en 54 suites, y la suite ha crecido desde entonces. Las suites
 de escaneo y de benchmark renderizan hojas A4 y las leen con Vision, una tras
 otra; en un Mac con Apple silicon la suite completa tardó unos diez segundos
 después de la compilación. Dos suites miden la precisión:
@@ -56,7 +56,7 @@ códigos LOINC, ningún valor. Para ejecutar una sola suite:
 1. En la aplicación: menú → **Export diagnostics** ([ADR-038](../ADRs/ADR-038-scan-retained-diagnostics-export.md)), envíe el zip al Mac por AirDrop.
 2. Descomprímalo **fuera del repositorio**, por ejemplo `~/Pilot/klarbefund-diagnostics-…`.
 3. Junto a cada `diagnostics.json`, escriba un `truth.json` a partir del
-   papel (formato en [`evidence.md`](evidence.md#measuring-accuracy)).
+   papel (formato en [`evidence.md`](evidence.md#medición-de-la-exactitud)).
 4. Ejecute:
 
    ```bash
@@ -73,10 +73,10 @@ la exportación cuando se hayan tomado los recuentos.
 ```bash
 Scripts/codeql-swift.sh           # CodeQL on the app, ~15 minutes, exits 1 on a new finding
 Scripts/run-ui-tests.sh           # XCUITest on a simulator, demo data only
-xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see apps/ios/README.md
+xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 35-check self-test, see apps/ios/README.md
 ```
 
-Los scripts son [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) y [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); la autoprueba se describe en la [guía para desarrolladores](developer-guide.md#the-self-test) y en [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
+Los scripts son [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) y [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); la autoprueba se describe en la [guía para desarrolladores](developer-guide.md#la-autoprueba) y en [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md).
 
 ## 4. La suite de Swift en la CI
 

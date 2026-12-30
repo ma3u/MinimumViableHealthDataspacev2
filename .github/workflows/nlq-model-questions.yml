@@ -1,0 +1,97 @@
+# ---------------------------------------------------------------------------
+# Does a language model answer the assistant's questions correctly? (#1581)
+# ---------------------------------------------------------------------------
+# Questions no template answers, over fourteen made-up patients whose numbers
+# are counted by hand. A small open model (Qwen2.5-Coder, Apache-2.0) writes
+# the queries on the runner itself, so no key is needed and nothing is sent to
+# a provider. It is weaker than the model of a real deployment: the report
+# says which questions it got right, and the run fails only below MIN_RIGHT.
+# Not a required check: a model's answers vary.
+# ---------------------------------------------------------------------------
+name: NLQ model questions
+
+on:
+  pull_request:
+    paths:
+      - "services/neo4j-proxy/src/nlq/**"
+      - "services/neo4j-proxy/__tests__/model-questions.neo4j.test.ts"
+      - "services/neo4j-proxy/__tests__/question-set-db.ts"
+      - "services/neo4j-proxy/__tests__/fixtures/**"
+      - ".github/workflows/nlq-model-questions.yml"
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Ollama model that fits the runner's 16 GB"
+        type: string
+        default: "qwen2.5-coder:7b"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nlq-model-questions-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OLLAMA_MODEL: ${{ inputs.model || 'qwen2.5-coder:7b' }}
+  MIN_RIGHT: "1"
+
+jobs:
+  model-questions:
+    name: Questions for the model
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      neo4j:
+        image: neo4j:5.26.35-community
+        env:
+          NEO4J_AUTH: neo4j/healthdataspace
+        ports:
+          - 17688:7687
+        options: >-
+          --health-cmd "cypher-shell -u neo4j -p healthdataspace 'RETURN 1'"
+          --health-interval 5s
+          --health-timeout 10s
+          --health-retries 30
+      ollama:
+        image: ollama/ollama:0.17.7
+        env:
+          # Room for the schema text: what does not fit is cut off without a
+          # word.
+          OLLAMA_CONTEXT_LENGTH: "8192"
+          OLLAMA_KEEP_ALIVE: "60m"
+        ports:
+          - 11434:11434
+    defaults:
+      run:
+        working-directory: ./services/neo4j-proxy
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ./services/neo4j-proxy/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Fetch the model
+        run: |
+          set -euo pipefail
+          curl -sSf --retry 5 --retry-connrefused --max-time 1500 \
+            http://localhost:11434/api/pull \
+            -d "{\"model\": \"$OLLAMA_MODEL\", \"stream\": false}" | tee /tmp/pull.json
+          grep -q '"status":"success"' /tmp/pull.json
+
+      - name: Ask the questions
+        env:
+          QUESTION_SET_IT_BOLT: bolt://localhost:17688
+          OLLAMA_URL: http://localhost:11434
+          MODEL_QUESTIONS: "1"
+          MODEL_QUESTIONS_MIN: ${{ env.MIN_RIGHT }}
+        run: npm run test:model
