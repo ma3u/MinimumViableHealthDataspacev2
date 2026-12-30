@@ -5,9 +5,9 @@
   "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab",
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.laborbefund#2026.0.3",
   "baseResource": "Observation",
-  "tested": 29,
-  "passed": 28,
-  "warnings": 130,
+  "tested": 30,
+  "passed": 29,
+  "warnings": 134,
   "resources": [
     {
       "source": "documents",
@@ -1230,6 +1230,118 @@
             "text": "0.8 - 1.2 {INR} (as printed on the report)"
           }
         ]
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[7]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Observation",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.code",
+          "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.referenceRange[0].high",
+          "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        },
+        {
+          "severity": "warning",
+          "expression": "Observation.value.ofType(Quantity)",
+          "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Observation",
+        "id": "382123a0-35e0-82b8-9c52-eb8e55091356",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/ObservationLab"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "sandbox-demo-stay-1-crp",
+            "type": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                  "code": "OBI",
+                  "display": "Observation Instance Identifier"
+                }
+              ]
+            },
+            "assigner": {
+              "display": "EHDS Integration Hub (demo)"
+            }
+          }
+        ],
+        "status": "final",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              },
+              {
+                "system": "http://loinc.org",
+                "code": "26436-6",
+                "display": "Laboratory studies (set)"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1988-5",
+              "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "C reactive protein [Mass/volume] in Serum or Plasma"
+        },
+        "subject": {
+          "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+        },
+        "effectiveDateTime": "2026-03-02T09:10:00+01:00",
+        "issued": "2026-11-20T09:00:00Z",
+        "performer": [
+          {
+            "display": "AlphaKlinik Berlin, Zentrallabor (fictional)"
+          }
+        ],
+        "valueQuantity": {
+          "value": 96,
+          "unit": "mg/L",
+          "system": "http://unitsofmeasure.org",
+          "code": "mg/L"
+        },
+        "referenceRange": [
+          {
+            "high": {
+              "value": 5,
+              "unit": "mg/L",
+              "system": "http://unitsofmeasure.org",
+              "code": "mg/L"
+            },
+            "text": "< 5"
+          }
+        ],
+        "encounter": {
+          "reference": "urn:uuid:7b56c5be-3374-8a33-bc0e-8f890205e394"
+        }
       }
     },
     {
