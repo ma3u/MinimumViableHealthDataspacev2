@@ -377,6 +377,18 @@ describe("PUT /api/assets/[id]/dataset", () => {
     },
   );
 
+  // #1618: the nightly's request broke both rules, because its dataset was not
+  // seeded, and expected the 409. The dataset's holder is checked first, so a
+  // caller that does not publish the dataset learns nothing about the asset's links.
+  it("answers 403, not 409, when the dataset is not the holder's and the id is linked", async () => {
+    graph({ linked: ["dataset:synthea-fhir-r4-mvd"] });
+    const res = await link({ datasetId: "dataset:not-mine" });
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toContain("its holder publishes");
+    expect(management).not.toHaveBeenCalled();
+    expect(writes()).toHaveLength(0);
+  });
+
   it("never deletes the asset when the link fails", async () => {
     graph({ write: async () => [] });
     expect((await link()).status).toBe(409);
