@@ -1737,7 +1737,7 @@
       "id": "ADR-135",
       "file": "ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md",
       "title": "The question assistant leaves out records that did not happen",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

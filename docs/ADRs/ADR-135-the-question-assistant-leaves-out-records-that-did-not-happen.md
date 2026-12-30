@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-**Status:** Proposed (2026-12-30)
+**Status:** Accepted (2026-12-30)
 **Relates to:** [ADR-122](ADR-122-the-omop-transform-reads-the-record-status.md) (the status rules, unchanged), [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md) and [ADR-133](ADR-133-app-accounts-stay-out-of-every-research-read.md) (the filter this extends)
 
 ## Context
