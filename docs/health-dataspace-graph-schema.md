@@ -1007,7 +1007,7 @@ A FHIR document read back into the record (#1173). It holds the document's metad
 
 The `Provenance` of each import (`provenanceId`, `recorded`, `activity`, `agentRole`, `agentId`, `documentId`) points to the document with `SOURCE` and to every node the import touched.
 
-#### Where a record came from and when (#1581, ADR-139)
+#### Where a record came from and when (#1581, ADR-140)
 
 Every importer writes on the patient and on each clinical record of L3:
 

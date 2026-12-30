@@ -113,7 +113,7 @@ MATCH (icdTendon:ICD10Code {code: 'M66.9'})
 MERGE (tr)-[:CODED_BY]->(scTendon)
 MERGE (tr)-[:CODED_BY]->(icdTendon);
 
-// Where these records came from and when (#1581, ADR-139).
+// Where these records came from and when (#1581, ADR-140).
 MATCH (p:Patient) WHERE p.pvCohort = true
 OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
   WHERE n.resourceId STARTS WITH 'pv-pat-'

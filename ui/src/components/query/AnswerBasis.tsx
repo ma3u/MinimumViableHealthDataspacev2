@@ -21,7 +21,7 @@ interface RecordBasis {
   kind: string;
   /** "2026-12", or null when the records carry no date. */
   newest: string | null;
-  /** "2026-12-30", or null when the import time is not known (ADR-139). */
+  /** "2026-12-30", or null when the import time is not known (ADR-140). */
   imported?: string | null;
   codedPct: number | null;
   withheldBelow?: number;

@@ -306,7 +306,7 @@ class RecordStatus(unittest.TestCase):
 
 
 class ImportTime(unittest.TestCase):
-    """ADR-139: every importer writes where a record came from and when."""
+    """ADR-140: every importer writes where a record came from and when."""
 
     IMPORTERS = {
         "scripts/load_fhir_neo4j.py": "'fhir-load'",

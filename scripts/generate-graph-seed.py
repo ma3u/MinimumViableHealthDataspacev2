@@ -1048,10 +1048,10 @@ for ds_id, _, _, theme, _, _, _ in EXTRA_DATASETS:
         """)
 
 
-# ── Where the records came from and when (#1581, ADR-139) ───────────────────
+# ── Where the records came from and when (#1581, ADR-140) ───────────────────
 
 emit("""
-    // Where these records came from and when (#1581, ADR-139).
+    // Where these records came from and when (#1581, ADR-140).
     MATCH (p:Patient) WHERE p.id STARTS WITH 'patient-'
     OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
     WITH collect(DISTINCT p) + collect(DISTINCT n) AS records

@@ -941,7 +941,7 @@ def refresh_series() -> None:
 
 
 IMPORT_TIME = """
-// Where these records came from and when (#1581, ADR-139).
+// Where these records came from and when (#1581, ADR-140).
 MATCH (p:Patient) WHERE p.resourceId IN ['P1', 'P2']
 OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
   WHERE n.fictional = true

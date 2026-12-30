@@ -109,7 +109,7 @@ export interface RecordBasis {
   newest: string | null;
   /**
    * The latest day, "2026-12-30", from which at least k persons have a record
-   * read from its source (ADR-139); null when that is not known.
+   * read from its source (ADR-140); null when that is not known.
    */
   imported: string | null;
   /** Share with a code, rounded down, so 100 means every record. */
