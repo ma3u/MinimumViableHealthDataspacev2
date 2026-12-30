@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-**Status:** Proposed (2026-12-30)
+**Status:** Accepted (2026-12-30)
 **Relates to:** [ADR-127](ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md) (the openEHR import, unchanged), [ADR-122](ADR-122-the-omop-transform-reads-the-record-status.md), [ADR-135](ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)
 
 ## Context

@@ -1759,7 +1759,7 @@
       "id": "ADR-140",
       "file": "ADR-140-every-clinical-record-says-where-and-when-it-was-imported.md",
       "title": "Every clinical record says where it came from and when it was imported",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
