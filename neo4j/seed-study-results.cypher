@@ -264,3 +264,13 @@ MERGE (pr)-[:CODED_BY]->(sc);
 MATCH (:Patient {resourceId: 'P1'})-[:HAS_CONDITION]->(c:Condition {resourceId: 'cond-p1-271825005'})
 MATCH (enc:Encounter {resourceId: 'enc-p1-stay-2021-03-08'})
 MERGE (c)-[:RECORDED_DURING]->(enc);
+
+// Where these records came from and when (#1581, ADR-140).
+MATCH (p:Patient) WHERE p.resourceId IN ['P1', 'fhir-pat-1002', 'fhir-pat-1005']
+OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
+  WHERE n.fictional = true
+WITH collect(DISTINCT p) + collect(DISTINCT n) AS records
+UNWIND records AS r
+SET r.sourceSystem = coalesce(r.sourceSystem, 'demo-seed'),
+    r.importedAt = coalesce(r.importedAt, datetime()),
+    r.lastImportedAt = datetime();

@@ -1754,6 +1754,12 @@
       "file": "ADR-138-the-discharge-report-is-built-from-the-coded-stay.md",
       "title": "The discharge report is built from the coded stay, not the clinician's text",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-140",
+      "file": "ADR-140-every-clinical-record-says-where-and-when-it-was-imported.md",
+      "title": "Every clinical record says where it came from and when it was imported",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

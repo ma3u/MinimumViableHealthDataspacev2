@@ -895,3 +895,13 @@ MERGE (d)-[:CONFORMS_TO]->(p);
 // ==============================================================================
 // End of participant/data relationship enrichment
 // ==============================================================================
+
+// Where these records came from and when (#1581, ADR-140).
+MATCH (p:Patient) WHERE p.resourceId STARTS WITH 'fhir-pat-100'
+OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
+  WHERE n.resourceId STARTS WITH 'fhir-'
+WITH collect(DISTINCT p) + collect(DISTINCT n) AS records
+UNWIND records AS r
+SET r.sourceSystem = coalesce(r.sourceSystem, 'demo-seed'),
+    r.importedAt = coalesce(r.importedAt, datetime()),
+    r.lastImportedAt = datetime();

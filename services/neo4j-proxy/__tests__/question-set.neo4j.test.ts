@@ -135,11 +135,17 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
       scope: "hub",
       // Five persons have a diagnosis from October or later, four from
       // November. Of 57 diagnoses held by a patient, 16 carry a code: ten of
-      // hypertension and six of cough. The question also looks at diagnoses
+      // hypertension and six of cough. Four persons' diagnoses were read again
+      // on 30 December, the others on the 29th. The question also looks at diagnoses
       // held through an encounter; the six encounters carry no date.
       records: [
-        { kind: "Condition", newest: "2026-10", codedPct: 28 },
-        { kind: "Encounter", newest: null, codedPct: null },
+        {
+          kind: "Condition",
+          newest: "2026-10",
+          imported: "2026-12-29",
+          codedPct: 28,
+        },
+        { kind: "Encounter", newest: null, imported: null, codedPct: null },
       ],
       // One opted out, one app account, and nine records of events that did
       // not happen: a refuted, six provisional and one erroneous diagnosis,

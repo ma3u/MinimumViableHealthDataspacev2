@@ -1007,6 +1007,16 @@ A FHIR document read back into the record (#1173). It holds the document's metad
 
 The `Provenance` of each import (`provenanceId`, `recorded`, `activity`, `agentRole`, `agentId`, `documentId`) points to the document with `SOURCE` and to every node the import touched.
 
+#### Where a record came from and when (#1581, ADR-140)
+
+Every importer writes on the patient and on each clinical record of L3:
+
+- `sourceSystem`: the first source: `openEHR`, `fhir-document`, `fhir-load`, `klarbefund-app`, `demo-seed` or `demo-generator`
+- `importedAt`: when that source first wrote it; `lastImportedAt`: when a source last wrote or confirmed it
+- `importRun` (FHIR loader only): the `provenanceId` of the run's `Provenance` (`activity: 'fhir-load'`, `agentId`, `datasetId`, `bundles`)
+
+A record without them has an unknown import time. OMOP rows carry none.
+
 #### Records from an openEHR CDR (#1386 A3 and A4, ADR-116)
 
 Path 1 (`scripts/openehr/path1.py`) writes the records of an openEHR composition with the FHIR loader's statements and the matching rule of the document import: a record the patient already has is confirmed, not written again. A record it writes carries:
