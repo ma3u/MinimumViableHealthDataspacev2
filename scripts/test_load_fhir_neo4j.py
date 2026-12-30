@@ -28,7 +28,9 @@ ui/__tests__/unit/lib/migrate-terminology-keys.neo4j.test.ts.
 from __future__ import annotations
 
 import collections
+import contextlib
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -36,6 +38,7 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -303,6 +306,60 @@ class RecordStatus(unittest.TestCase):
             "c.verificationStatus = row.verificationStatus", loader.UPSERT_CONDITIONS
         )
         self.assertIn("o.status   = row.status", loader.UPSERT_OBSERVATIONS)
+
+
+class KnownPatientsOnly(unittest.TestCase):
+    """A reload must not add patients (#1581): Synthea makes new ones each run."""
+
+    def run_loader(self, known: list[str]) -> tuple[object, list[str]]:
+        """main() on two bundles, a and b; the exit message and the Cypher run."""
+        loader = load_loader()
+        ran = []
+
+        class Result:
+            def single(self):
+                return {"known": known}
+
+            def consume(self):
+                pass
+
+        class Session:
+            def run(self, cypher, **_):
+                ran.append(cypher)
+                return Result()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        driver = types.SimpleNamespace(session=Session, close=lambda: None)
+        loader.GraphDatabase = types.SimpleNamespace(driver=lambda *_, **__: driver)
+        loader.load_bundle = lambda *_: ran.append("LOAD")
+        with tempfile.TemporaryDirectory() as folder:
+            for pid in ("a", "b"):
+                Path(folder, f"{pid}.json").write_text(json.dumps(
+                    {"entry": [{"resource": {"resourceType": "Patient", "id": pid}}]}
+                ), encoding="utf-8")
+            argv = ["load", "--dir", folder, "--known-patients-only"]
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    loader.main()
+                except SystemExit as stop:
+                    return stop.code, ran
+        return None, ran
+
+    def test_an_unknown_patient_stops_the_run_before_the_first_write(self):
+        code, ran = self.run_loader(known=["a"])
+        self.assertIn("1 patients of these bundles are not in the graph, for example b", code)
+        self.assertEqual(len(ran), 1)
+        self.assertNotRegex(ran[0], r"\b(MERGE|CREATE|SET)\b")
+
+    def test_known_patients_are_loaded(self):
+        code, ran = self.run_loader(known=["a", "b"])
+        self.assertIsNone(code)
+        self.assertEqual(ran.count("LOAD"), 2)
 
 
 class ImportTime(unittest.TestCase):
