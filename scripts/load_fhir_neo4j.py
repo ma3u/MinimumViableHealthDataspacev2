@@ -260,6 +260,14 @@ RECORD_KINDS = {
 }
 
 
+def id_index_cypher(label: str) -> str:
+    """The loader finds every record by `id`; the constraints are on
+    `resourceId`. Without this index each row scans its whole label, and on
+    the live hub 2026-12-30 the load reached 59 of 206 bundles in 3 hours."""
+    return (f"CREATE INDEX {label.lower()}_record_id IF NOT EXISTS "
+            f"FOR (n:{label}) ON (n.id)")
+
+
 def import_time_cypher(label: str) -> str:
     return f"""
 UNWIND $ids AS id
@@ -950,6 +958,9 @@ def main():
                     f"for example {unknown[0]}. Nothing was written."
                 )
             print("Every patient of these bundles is in the graph already.")
+        for label in RECORD_KINDS.values():
+            session.run(id_index_cypher(label)).consume()
+        session.run("CALL db.awaitIndexes(600)").consume()
         session.run(RECORD_IMPORT_RUN, runId=run_id, datasetId=args.dataset_id,
                     bundles=len(bundles)).consume()
         for i, path in enumerate(bundles, 1):

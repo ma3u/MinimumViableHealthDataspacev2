@@ -669,5 +669,13 @@ class CareActorsTest(unittest.TestCase):
                          ["hospitalInformation1.json", "practitionerInformation1.json"])
 
 
+class RecordIdIndexes(unittest.TestCase):
+    def test_the_schema_indexes_id_for_every_kind_the_loader_looks_up(self):
+        loader = load_loader()
+        schema = (ROOT / "neo4j" / "init-schema.cypher").read_text()
+        for label in loader.RECORD_KINDS.values():
+            self.assertIn(loader.id_index_cypher(label) + ";", schema)
+
+
 if __name__ == "__main__":
     unittest.main()
