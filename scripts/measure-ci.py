@@ -22,7 +22,8 @@ What it reports, as Markdown
   from its start to its end when a runner took it, re-runs included.
 - Time to green: per pull request head, from its first run's creation to the
   end of its last job. Heads with a cancelled, unfinished or re-run run are
-  left out, since their clock says something else.
+  left out, since their clock says something else, and so are the faults
+  planted on purpose (scripts/plant-fault.py). Those still cost job-minutes.
 - Which check finished last, because only that one shortens the wait.
 - Queue wait, merge to live, and how scheduled runs ended.
 
@@ -70,6 +71,8 @@ MAX_RUNS_PER_DAY = 1000
 RESERVE = 200
 BATCH = 100
 ISSUE_TITLE = "CI numbers, week by week"
+# The branches of scripts/plant-fault.py: red on purpose, nobody waits for them.
+PLANTED = "planted-fault/"
 # The goals of #1578: minutes to green, job-minutes a week.
 GOALS = (8.0, 7500)
 MARK = "<!-- ci-numbers {first} {last} {green} {cost} -->"
@@ -167,7 +170,7 @@ def is_mac(job: dict) -> bool:
 def time_to_green(runs: list[dict], jobs_of: dict[int, list[dict]]) -> tuple[list[float], Counter]:
     heads: dict[str, list[dict]] = defaultdict(list)
     for r in runs:
-        if r["event"] == "pull_request":
+        if r["event"] == "pull_request" and not (r["head_branch"] or "").startswith(PLANTED):
             heads[r["head_sha"]].append(r)
     waits: list[float] = []
     last: Counter = Counter()
