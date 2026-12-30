@@ -15,8 +15,8 @@ statement the EPS template allows).
 | Document | Template | As received | Kept | Changed | Lost | Added | Error |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `P1-lab-report.json` | KDS_Laborbericht | committed | 66 | 2 | 139 | 1 |  |
-| `P1-patient-summary-own-copy.json` | EPS Patient Summary | refused, adapted | 59 | 12 | 223 | 8 |  |
-| `P1-patient-summary.json` | EPS Patient Summary | refused, adapted | 59 | 12 | 224 | 8 |  |
+| `P1-patient-summary-own-copy.json` | EPS Patient Summary | refused, adapted | 66 | 12 | 225 | 8 |  |
+| `P1-patient-summary.json` | EPS Patient Summary | refused, adapted | 66 | 12 | 226 | 8 |  |
 | `P2-lab-report.json` | KDS_Laborbericht | committed | 66 | 2 | 139 | 1 |  |
 | `P2-patient-summary.json` | EPS Patient Summary | refused, adapted | 91 | 20 | 209 | 13 |  |
 | `fhir-pat-1002-patient-summary.json` | EPS Patient Summary | refused, adapted | 18 | 5 | 111 | 2 |  |
@@ -37,7 +37,7 @@ statement the EPS template allows).
 | MedicationStatement | 11 | 0 | 0 | 0 | 11 | 0 |
 | Organization | 6 | 0 | 0 | 0 | 2 | 0 |
 | Patient | 6 | 0 | 0 | 0 | 8 | 0 |
-| Procedure | 1 | 1 | 6 | 1 | 2 | 0 |
+| Procedure | 3 | 3 | 7 | 1 | 2 | 0 |
 
 **AllergyIntolerance, lost:**
 
@@ -156,11 +156,7 @@ statement the EPS template allows).
 **Procedure, lost:**
 
 - `identifier.system` (`https://ehds.mabu.red/fhir/sid/graph-node`)
-- `identifier.value` (`proc-2000-173160006`)
-
-**Procedure, changed:**
-
-- `performedDateTime` (`2024-06-20` -> `2024-06-20T00:00:00`)
+- `identifier.value` (`proc-p1-399208008-2021-03-08`)
 
 ## Hospital Discharge Report
 

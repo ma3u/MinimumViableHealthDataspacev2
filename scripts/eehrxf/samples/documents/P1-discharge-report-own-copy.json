@@ -8,16 +8,16 @@
  "language": "en",
  "identifier": {
   "system": "urn:ietf:rfc:3986",
-  "value": "urn:uuid:84783420-50d3-82ee-b173-3027f1c217b6"
+  "value": "urn:uuid:38e66d4f-c3ac-85c1-8556-40d577da8eaf"
  },
  "type": "document",
  "timestamp": "2026-11-20T09:00:00Z",
  "entry": [
   {
-   "fullUrl": "urn:uuid:e0fa164d-dd4b-8bf9-a7df-04233ad55b56",
+   "fullUrl": "urn:uuid:bfbfd177-6c77-86e6-a898-debbc1bc3995",
    "resource": {
     "resourceType": "Composition",
-    "id": "e0fa164d-dd4b-8bf9-a7df-04233ad55b56",
+    "id": "bfbfd177-6c77-86e6-a898-debbc1bc3995",
     "meta": {
      "profile": [
       "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
@@ -26,7 +26,7 @@
     "language": "en",
     "identifier": {
      "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
-     "value": "enc-p1-stay-2026-03-02"
+     "value": "enc-p1-stay-2021-03-08"
     },
     "status": "final",
     "type": {
@@ -39,21 +39,21 @@
      ]
     },
     "subject": {
-     "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+     "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
     },
     "encounter": {
-     "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+     "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
     },
     "date": "2026-11-20T09:00:00Z",
     "author": [
      {
-      "reference": "urn:uuid:f9da19a4-e71a-8e7c-9e20-6b111549b706",
+      "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
       "display": "EHDS Integration Hub (demo)"
      }
     ],
     "title": "Hospital discharge report",
     "custodian": {
-     "reference": "urn:uuid:f9da19a4-e71a-8e7c-9e20-6b111549b706",
+     "reference": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
      "display": "EHDS Integration Hub (demo)"
     },
     "section": [
@@ -70,11 +70,11 @@
       },
       "text": {
        "status": "generated",
-       "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Pneumonia, 2026-03-01</li></ul></div>"
+       "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Respiratory distress, 2021-03-08</li></ul></div>"
       },
       "entry": [
        {
-        "reference": "urn:uuid:df5216cd-760e-8d4e-a3e7-0485b1f2a688"
+        "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
        }
       ]
      },
@@ -91,11 +91,11 @@
       },
       "text": {
        "status": "generated",
-       "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2026-03-02</li></ul></div>"
+       "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Plain chest X-ray, 2021-03-08</li></ul></div>"
       },
       "entry": [
        {
-        "reference": "urn:uuid:35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8"
+        "reference": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897"
        }
       ]
      },
@@ -128,10 +128,10 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9",
+   "fullUrl": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460",
    "resource": {
     "resourceType": "Patient",
-    "id": "85127704-4dc7-8a4f-996e-c7d8528439e9",
+    "id": "2f355e21-9802-8172-a764-068ea2e15460",
     "meta": {
      "profile": [
       "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
@@ -154,10 +154,10 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8",
+   "fullUrl": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
    "resource": {
     "resourceType": "Encounter",
-    "id": "fe6d1418-4a00-868e-b7c5-2ad1c99e94c8",
+    "id": "0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
     "meta": {
      "profile": [
       "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
@@ -166,7 +166,7 @@
     "identifier": [
      {
       "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-      "value": "enc-p1-stay-2026-03-02"
+      "value": "enc-p1-stay-2021-03-08"
      }
     ],
     "status": "finished",
@@ -181,28 +181,28 @@
      }
     ],
     "subject": {
-     "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+     "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
     },
     "period": {
-     "start": "2026-03-02T08:00:00+01:00",
-     "end": "2026-03-09T11:00:00+01:00"
+     "start": "2021-03-08T08:00:00+01:00",
+     "end": "2021-03-12T11:00:00+01:00"
     },
     "reasonCode": [
      {
       "coding": [
        {
         "system": "http://snomed.info/sct",
-        "code": "386661006",
-        "display": "Fever"
+        "code": "267036007",
+        "display": "Dyspnea"
        }
       ],
-      "text": "Fever"
+      "text": "Dyspnea"
      }
     ],
     "diagnosis": [
      {
       "condition": {
-       "reference": "urn:uuid:df5216cd-760e-8d4e-a3e7-0485b1f2a688"
+       "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
       },
       "use": {
        "coding": [
@@ -238,16 +238,16 @@
      }
     },
     "serviceProvider": {
-     "reference": "urn:uuid:6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+     "reference": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
      "display": "AlphaKlinik Berlin (fictional)"
     }
    }
   },
   {
-   "fullUrl": "urn:uuid:f9da19a4-e71a-8e7c-9e20-6b111549b706",
+   "fullUrl": "urn:uuid:c8943bd3-245e-8cae-9f4c-cd978b895fb4",
    "resource": {
     "resourceType": "Organization",
-    "id": "f9da19a4-e71a-8e7c-9e20-6b111549b706",
+    "id": "c8943bd3-245e-8cae-9f4c-cd978b895fb4",
     "meta": {
      "profile": [
       "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
@@ -257,10 +257,10 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+   "fullUrl": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
    "resource": {
     "resourceType": "Organization",
-    "id": "6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+    "id": "a747d1a0-d3f8-843b-9135-4449e7f8206d",
     "meta": {
      "profile": [
       "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
@@ -270,10 +270,10 @@
    }
   },
   {
-   "fullUrl": "urn:uuid:df5216cd-760e-8d4e-a3e7-0485b1f2a688",
+   "fullUrl": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353",
    "resource": {
     "resourceType": "Condition",
-    "id": "df5216cd-760e-8d4e-a3e7-0485b1f2a688",
+    "id": "b402e42a-8122-8d8d-b812-a4101dd19353",
     "meta": {
      "profile": [
       "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
@@ -282,7 +282,7 @@
     "identifier": [
      {
       "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-      "value": "cond-p1-233604007"
+      "value": "cond-p1-271825005"
      }
     ],
     "clinicalStatus": {
@@ -308,16 +308,16 @@
      "coding": [
       {
        "system": "http://snomed.info/sct",
-       "code": "233604007",
-       "display": "Pneumonia"
+       "code": "271825005",
+       "display": "Respiratory distress"
       }
      ],
-     "text": "Pneumonia"
+     "text": "Respiratory distress"
     },
     "subject": {
-     "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+     "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
     },
-    "onsetDateTime": "2026-03-01",
+    "onsetDateTime": "2021-03-08",
     "_recordedDate": {
      "extension": [
       {
@@ -327,15 +327,15 @@
      ]
     },
     "encounter": {
-     "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+     "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
     }
    }
   },
   {
-   "fullUrl": "urn:uuid:35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8",
+   "fullUrl": "urn:uuid:6232078c-8ec6-8d05-9fd6-302280b1a897",
    "resource": {
     "resourceType": "Procedure",
-    "id": "35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8",
+    "id": "6232078c-8ec6-8d05-9fd6-302280b1a897",
     "meta": {
      "profile": [
       "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
@@ -344,7 +344,7 @@
     "identifier": [
      {
       "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-      "value": "proc-p1-399208008"
+      "value": "proc-p1-399208008-2021-03-08"
      }
     ],
     "status": "completed",
@@ -359,11 +359,11 @@
      "text": "Plain chest X-ray"
     },
     "subject": {
-     "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+     "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
     },
-    "performedDateTime": "2026-03-02T10:30:00+01:00",
+    "performedDateTime": "2021-03-08T10:30:00+01:00",
     "encounter": {
-     "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+     "reference": "urn:uuid:0e3fab03-998a-8fa0-9775-b6d8b6eefbb9"
     }
    }
   }

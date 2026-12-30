@@ -62,8 +62,8 @@
           "name": "Procedure (MII KDS Prozedur)",
           "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure",
           "baseResource": "Procedure",
-          "tested": 7,
-          "passed": 6,
+          "tested": 9,
+          "passed": 8,
           "failed": 1,
           "coverage": "partial",
           "topIssues": [
@@ -165,8 +165,8 @@
   "summary": {
     "guides": 3,
     "profiles": 8,
-    "resourcesTested": 157,
-    "resourcesPassed": 154,
+    "resourcesTested": 159,
+    "resourcesPassed": 156,
     "passRatePercent": 98
   }
 }
