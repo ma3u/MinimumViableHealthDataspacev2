@@ -32,6 +32,10 @@ import {
 import { useT } from "@/lib/i18n/translate";
 import { isSpeColdStart, type SpeColdStartBody } from "@/lib/spe";
 import { SpeColdStartNotice } from "@/components/spe/SpeColdStartNotice";
+import {
+  AnswerBasis,
+  type AnswerBasisData,
+} from "@/components/query/AnswerBasis";
 
 interface ScopePermit {
   permitId: string;
@@ -123,6 +127,7 @@ interface NlqResult {
   odrlEnforced?: boolean;
   interpretation?: NlqInterpretation;
   dataQuality?: NlqDataQuality;
+  basis?: AnswerBasisData;
   graphLayers?: GraphLayerInfo[];
   cypherSections?: NlqCypherSection[];
   /** k-anonymity as the proxy applied it (0: the answer is not about persons). */
@@ -1175,6 +1180,8 @@ export default function NlqPage() {
                 </div>
               </div>
             )}
+
+            {result.basis && <AnswerBasis basis={result.basis} />}
           </div>
         )}
 
