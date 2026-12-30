@@ -48,6 +48,7 @@ import {
 import { forwardValidate, validateInput } from "../fhir-validate.js";
 import { logger } from "../logger.js";
 import { releasable, secondaryUseSession } from "../opt-out.js";
+import { datasetScope } from "../registered-assets.js";
 
 // ---- FHIR Endpoints -------------------------------------------------------
 //
@@ -140,6 +141,11 @@ const searchParamsOf = (type: string) => capabilityOf(type)?.search ?? [];
 // The queries are fixed text: every search value reaches them as a parameter
 // (fhir-search.ts), an absent one as an empty list.
 
+// A pull of an asset a holder registered serves the patients of the dataset
+// it releases (ADR-141, ADR-121's rule); $dataset is null for every other read.
+const IN_DATASET =
+  "  AND ($dataset IS NULL OR EXISTS { (p)-[:FROM_DATASET]->(:HealthDataset {datasetId: $dataset}) })";
+
 const PATIENT_MATCH = [
   "MATCH (p:Patient)",
   `WHERE ${tokenMatch(
@@ -152,6 +158,7 @@ const PATIENT_MATCH = [
   "    OR any(w IN split(toLower(coalesce(p.name, '')), ' ') WHERE w STARTS WITH n)",
   "    OR toLower(coalesce(p.firstName, '')) STARTS WITH n",
   "    OR toLower(coalesce(p.lastName, '')) STARTS WITH n))",
+  IN_DATASET,
 ].join("\n");
 const PATIENT_PAGE = `${PATIENT_MATCH}
 RETURN p ORDER BY coalesce(p.fhirId, p.id, p.resourceId)
@@ -180,6 +187,7 @@ app.get(
       const params = {
         gender: tokenParam(valuesOf(search, "gender")),
         name: stringValues(valuesOf(search, "name")),
+        dataset: datasetScope(res),
       };
       const result = await session.run(PATIENT_PAGE, {
         ...params,
@@ -235,6 +243,7 @@ const OBSERVATION_DATE =
 const OBSERVATION_MATCH = [
   "MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)",
   "WHERE all(g IN $patient WHERE p.fhirId IN g OR p.id IN g OR p.resourceId IN g)",
+  IN_DATASET,
   `  AND ${tokenMatch("code", "o.code", OBSERVATION_SYSTEM)}`,
   dateRangeCypher(OBSERVATION_DATE, "eff", ["p", "o"]),
   `WHERE ${dateMatch("date", "effLo", "effHi")}`,
@@ -272,6 +281,7 @@ app.get(
         code: tokenParam(valuesOf(search, "code")),
         date: dateParam(valuesOf(search, "date")),
         graphDatePattern: GRAPH_DATE_PATTERN,
+        dataset: datasetScope(res),
       };
       const result = await session.run(OBSERVATION_PAGE, {
         ...params,

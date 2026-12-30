@@ -163,6 +163,8 @@ function setupDefaultMocks(overrides?: {
   assetsOk?: boolean;
   datasets?: (participantId: string) => unknown;
   datasetsOk?: boolean;
+  /** What POST /api/assets adds to the new asset's id (ADR-141). */
+  created?: Record<string, unknown>;
 }) {
   mockFetchApi.mockImplementation((url: string, options?: RequestInit) => {
     if (url === "/api/participants") {
@@ -181,7 +183,7 @@ function setupDefaultMocks(overrides?: {
           false,
         );
       }
-      return mockResponse({ "@id": body.assetId });
+      return mockResponse({ "@id": body.assetId, ...overrides?.created });
     }
     if (url.startsWith("/api/assets/datasets?")) {
       const id = new URL(url, "http://localhost").searchParams.get(
@@ -496,25 +498,71 @@ describe("DataSharePage", () => {
     expect(screen.getByText("Asset Name")).toBeInTheDocument();
     expect(screen.getByText("Content Type")).toBeInTheDocument();
     expect(screen.getByText("Description")).toBeInTheDocument();
-    expect(screen.getByText("Data Source URL")).toBeInTheDocument();
+    expect(screen.getByText("Data source")).toBeInTheDocument();
+    expect(screen.getByText("Terms of the offer")).toBeInTheDocument();
     expect(screen.getByText("Register Asset")).toBeInTheDocument();
   });
 
-  it("says where an empty data source points", async () => {
+  // ADR-141: the hub serves a registered asset from a search of its own, under
+  // a standard policy for record-level data, never from an address.
+  it("offers the proxy's searches as the data source, and the terms of the offer", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();
     render(<SharePage />);
 
     await user.click(await screen.findByText("Register New"));
 
-    const field = await screen.findByLabelText("Data Source URL");
-    expect(field).toHaveAttribute(
-      "placeholder",
-      "Leave empty for the hub's neo4j-proxy",
+    const source = await screen.findByLabelText("Data source");
+    expect(source).toHaveValue("/fhir/Patient");
+    expect(
+      within(source)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual([
+      "FHIR R4 patients of the dataset",
+      "FHIR R4 observations of the dataset, with their patients",
+    ]);
+    expect(source).toHaveAccessibleDescription(
+      "The hub serves the asset from its own search: the patients of the asset's dataset, pseudonymised. It fetches no other address.",
     );
-    expect(field).toHaveAccessibleDescription(
-      "Left empty, the asset points at the hub's neo4j-proxy, at the address the hub's data plane reaches it on. The hub accepts only the data sources it is configured for.",
+    expect(screen.queryByLabelText("Data Source URL")).not.toBeInTheDocument();
+
+    const terms = screen.getByLabelText("Terms of the offer");
+    expect(terms).toHaveValue("mvhd-ehds-permit-spe");
+    expect(
+      within(terms)
+        .getAllByRole("option")
+        .map((o) => (o as HTMLOptionElement).value),
+    ).toEqual(["mvhd-ehds-permit-spe", "mvhd-ehds-ai-training"]);
+    expect(terms).toHaveAccessibleDescription(
+      "Any participant sees the offer. A contract binds these terms, and each transfer needs a data permit for the dataset.",
     );
+  });
+
+  it.each([
+    [
+      { offer: { contractDefinitionId: "offer-x" } },
+      "Asset created and offered in the dataspace catalogue:",
+    ],
+    [
+      { offer: null, notOffered: "no-dataset" },
+      "Asset created. Link it to a dataset you publish to offer it:",
+    ],
+    [
+      { offer: null, notOffered: "source-not-served" },
+      "Asset created. Its data source is not a search of the hub, so it is not offered:",
+    ],
+  ])("says what registering did to the offer: %j", async (created, text) => {
+    setupDefaultMocks({ created });
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await user.click(await screen.findByText("Register New"));
+    await user.type(await screen.findByLabelText("Asset Name"), "Ward cohort");
+    await user.click(screen.getByText("Register Asset"));
+
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(screen.getByText("ward-cohort")).toBeInTheDocument();
   });
 
   /* Every clinic is seeded with the same asset ids (fhir-patient-search),
@@ -619,9 +667,13 @@ describe("DataSharePage", () => {
       screen.getByPlaceholderText("Describe the dataset…"),
       "Test description for cohort",
     );
-    await user.type(
-      screen.getByLabelText("Data Source URL"),
-      "http://neo4j-proxy:9090/fhir/Patient",
+    await user.selectOptions(
+      screen.getByLabelText("Data source"),
+      "/fhir/Observation",
+    );
+    await user.selectOptions(
+      screen.getByLabelText("Terms of the offer"),
+      "mvhd-ehds-ai-training",
     );
 
     // Submit
@@ -643,7 +695,9 @@ describe("DataSharePage", () => {
     expect(body.assetId).toBe("test-cohort-asset");
     expect(body.name).toBe("test-cohort-asset");
     expect(body.description).toBe("Test description for cohort");
-    expect(body.baseUrl).toBe("http://neo4j-proxy:9090/fhir/Patient");
+    // A path: the hub resolves it against its proxy (ADR-141).
+    expect(body.baseUrl).toBe("/fhir/Observation");
+    expect(body.policyId).toBe("mvhd-ehds-ai-training");
     expect(body.participantId).toBe("ctx-alpha");
   });
 
@@ -687,8 +741,9 @@ describe("DataSharePage", () => {
     const body = JSON.parse((postCall![1] as RequestInit).body as string);
     expect(body.assetId).toBe("kardiologie-kohorte-koln-2026");
     expect(body.name).toBe("Kardiologie Kohorte Köln 2026");
-    // No URL typed: the route keeps its default data address.
-    expect(body).not.toHaveProperty("baseUrl");
+    // Nothing chosen: the patient search, under the data permit terms.
+    expect(body.baseUrl).toBe("/fhir/Patient");
+    expect(body.policyId).toBe("mvhd-ehds-permit-spe");
   });
 
   it("keeps every participant's assets listed after registering one", async () => {
@@ -897,14 +952,14 @@ describe("DataSharePage", () => {
     expect(picker).toHaveValue("");
   });
 
-  it("says that an offer without a dataset cannot be transferred", async () => {
+  it("says that an asset without a dataset is not offered", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();
     const picker = await openForm(user);
 
     expect(picker).toHaveValue("");
     expect(picker).toHaveAccessibleDescription(
-      /An offer without a dataset cannot be transferred/,
+      /Without a dataset the asset is registered but not offered/,
     );
     await user.type(screen.getByLabelText("Asset Name"), "Cohort");
     await user.click(screen.getByText("Register Asset"));

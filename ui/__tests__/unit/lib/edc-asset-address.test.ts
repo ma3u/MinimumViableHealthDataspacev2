@@ -103,3 +103,72 @@ describe("the data source of an asset registered without one", () => {
     );
   });
 });
+
+/**
+ * A path names a search of the neo4j-proxy, the source the share page offers
+ * (ADR-141). The hub resolves it, and the asset is offered only when its
+ * address names a search the proxy shares.
+ */
+describe("a data source the share page names by its path", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ["http://mvhd-neo4j-proxy", "http://mvhd-neo4j-proxy/fhir/Patient"],
+    ["http://localhost:9090", `${COMPOSE}/fhir/Patient`],
+  ])(
+    "is resolved against the proxy's address, with NEO4J_PROXY_URL %s",
+    async (proxy, resolved) => {
+      const { assetDataAddress } = await withProxyUrl(proxy);
+
+      expect(assetDataAddress("/fhir/Patient")).toEqual(address(resolved));
+    },
+  );
+
+  it.each(["//evil.example/fhir/Patient", "/\\evil.example/fhir/Patient"])(
+    "refuses %s, which a URL parser reads as another host",
+    async (path) => {
+      const { assetDataAddress } = await withProxyUrl(undefined);
+
+      expect(assetDataAddress(path)).toEqual({
+        error: "baseUrl must point at a data source this hub is configured for",
+      });
+    },
+  );
+
+  it("refuses credentials a path puts on the proxy's own origin", async () => {
+    const { assetDataAddress } = await withProxyUrl(undefined);
+
+    expect(
+      assetDataAddress("//user:secret@neo4j-proxy:9090/fhir/Patient"),
+    ).toEqual({ error: "baseUrl must not carry credentials" });
+  });
+
+  it.each([
+    [`${COMPOSE}/fhir/Patient`, "/fhir/Patient"],
+    [`${COMPOSE}/fhir/Observation/`, "/fhir/Observation"],
+    ["http://mvhd-neo4j-proxy/fhir/Patient", "/fhir/Patient"],
+  ])("serves %s from the search %s", async (baseUrl, search) => {
+    const { servedSource } = await withProxyUrl("http://mvhd-neo4j-proxy");
+
+    expect(servedSource(baseUrl)).toBe(search);
+  });
+
+  it.each([
+    [`${COMPOSE}/fhir/Patient?gender=female`, "a query"],
+    [`${COMPOSE}/fhir/Patient#x`, "a fragment"],
+    [`${COMPOSE}/omop/cohort`, "a route the proxy does not share"],
+    [`${COMPOSE}/fhir/Patient/P1`, "a read by id"],
+    [`${COMPOSE}/fhir/%50atient`, "an encoded path"],
+    [COMPOSE, "the proxy without a search"],
+    ["https://data.example/fhir/Patient", "another origin"],
+    ["http://u:p@neo4j-proxy:9090/fhir/Patient", "credentials"],
+    ["not a url", "no URL"],
+    [undefined, "nothing"],
+  ])("serves nothing for %s (%s)", async (baseUrl, _why) => {
+    const { servedSource } = await withProxyUrl("http://mvhd-neo4j-proxy");
+
+    expect(servedSource(baseUrl)).toBeNull();
+  });
+});

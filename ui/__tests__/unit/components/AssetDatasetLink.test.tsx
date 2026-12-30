@@ -71,6 +71,32 @@ describe("AssetDatasetLink", () => {
     });
   });
 
+  // Linking offers an asset served from a search of the hub (ADR-141).
+  it.each([
+    [
+      { offer: { contractDefinitionId: "offer-cohort" } },
+      "Offered in the dataspace catalogue.",
+    ],
+    [
+      { offer: null, notOffered: "source-not-served" },
+      "Its data source is not a search of the hub, so it is not offered.",
+    ],
+  ])("says what linking did to the offer: %j", async (linked, text) => {
+    serve({ datasets: [], linkable: true }, [CARDIO], () =>
+      answer({ assetId: "cohort", datasetId: CARDIO.datasetId, ...linked }),
+    );
+    const user = userEvent.setup();
+    show();
+    await user.selectOptions(await screen.findByRole("combobox"), [
+      "dataset:cardiology",
+    ]);
+    await user.click(screen.getByRole("button", { name: "Link dataset" }));
+
+    expect(await screen.findByTestId("asset-offer-state")).toHaveTextContent(
+      text,
+    );
+  });
+
   it("shows why a link was refused and keeps the picker", async () => {
     serve({ datasets: [], linkable: true }, [CARDIO], () =>
       answer({ error: "already linked to another dataset" }, 409),

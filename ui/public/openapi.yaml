@@ -662,18 +662,37 @@ components:
             without one the asset's transfers are refused.
         baseUrl:
           type: string
-          format: uri
+          format: uri-reference
           description: >-
             Where the data is, http or https. It becomes a data address of type
             HttpData. Empty or left out, it is the hub's neo4j-proxy:
             `NEO4J_PROXY_URL`, or `http://neo4j-proxy:9090` where that is a
-            localhost address (ADR-137).
+            localhost address (ADR-137). A path is a route of that proxy; the
+            Share Data page sends `/fhir/Patient` or `/fhir/Observation`
+            (ADR-141).
+        policyId:
+          type: string
+          enum: [mvhd-ehds-permit-spe, mvhd-ehds-ai-training]
+          default: mvhd-ehds-permit-spe
+          description: >-
+            The contract policy of the asset's offer, a standard policy for
+            record-level data under a data permit (ADR-077, ADR-141)
         dataAddress:
           type: object
           properties:
             "@type": { type: string }
             type: { type: string }
             baseUrl: { type: string }
+    AssetOffer:
+      type: object
+      description: The contract definition that offers a registered asset (ADR-141)
+      required: [contractDefinitionId, accessPolicyId, contractPolicyId]
+      properties:
+        contractDefinitionId: { type: string, example: offer-ward-cohort }
+        accessPolicyId: { type: string, example: mvhd-open-access }
+        contractPolicyId:
+          type: string
+          enum: [mvhd-ehds-permit-spe, mvhd-ehds-ai-training]
     Credential:
       type: object
       properties:
@@ -4458,7 +4477,15 @@ paths:
         neo4j-proxy at the address the deployment gives it (`NEO4J_PROXY_URL`,
         `http://mvhd-neo4j-proxy` on Azure), or the compose stack's
         `http://neo4j-proxy:9090` where that address is on the UI's own
-        machine (localhost). A `dataAddress` in the body is refused.
+        machine (localhost). A `dataAddress` in the body is refused. A path
+        in `baseUrl` is a route of that neo4j-proxy (ADR-141). An asset linked
+        to `datasetId` and served from one of the proxy's searches
+        (`/fhir/Patient`, `/fhir/Observation`, no query) is offered: the hub
+        creates the contract definition `offer-<assetId>` in the context, with
+        the access policy `mvhd-open-access` and the standard policy
+        `policyId` as contract policy, and the proxy serves the asset from
+        that search for the dataset's patients, pseudonymised. Registering is
+        all or nothing.
       requestBody:
         required: true
         content:
@@ -4466,14 +4493,32 @@ paths:
             schema: { $ref: "#/components/schemas/Asset" }
       responses:
         "201":
-          { description: "Asset registered, and linked to datasetId if named" }
+          description: >-
+            The asset is registered, linked to datasetId if named, and offered
+            when it can be delivered; otherwise `notOffered` says why
+          content:
+            application/json:
+              schema:
+                type: object
+                required: ["@id", offer]
+                properties:
+                  "@id": { type: string }
+                  datasetId: { type: string }
+                  offer:
+                    oneOf:
+                      - $ref: "#/components/schemas/AssetOffer"
+                      - type: "null"
+                  notOffered:
+                    type: string
+                    enum: [no-dataset, source-not-served]
         "400":
           description: >-
             participantId, assetId and name are required; a dataAddress is
             not accepted; a baseUrl must be an http or https URL on a data
-            source the hub is configured for, without credentials (ADR-137).
-            With a datasetId, the assetId must be a plain id and not a
-            reserved one
+            source the hub is configured for, or a path of the neo4j-proxy,
+            without credentials (ADR-137); a policyId must be
+            mvhd-ehds-permit-spe or mvhd-ehds-ai-training (ADR-141). With a
+            datasetId, the assetId must be a plain id and not a reserved one
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
@@ -4483,11 +4528,12 @@ paths:
         "409":
           description: >-
             The connector already holds an asset with this id, or the id is
-            linked to another dataset
+            linked to another dataset, or by the catalogue's seed
         "502":
           description: >-
             The connector did not register the asset, or the link to its
-            dataset could not be written and the asset was taken back
+            dataset or the offer could not be made and what was made was
+            taken back
         "503":
           description: The datasets could not be read; nothing is registered
 
@@ -4545,16 +4591,11 @@ paths:
       summary: Link an asset registered without a dataset to one
       description: >-
         The dataset has to be one the context's organisation publishes, and
-        the connector has to hold the asset. A link cannot be changed.
-      x-required-roles:
-        [
-          DATA_HOLDER,
-          DATA_USER,
-          EDC_ADMIN,
-          EDC_USER_PARTICIPANT,
-          HDAB_AUTHORITY,
-          TRUST_CENTER_OPERATOR,
-        ]
+        the connector has to hold the asset. A link cannot be changed. An
+        asset whose data address names one of the neo4j-proxy's searches is
+        then offered under `policyId`, as registering offers it (ADR-141); a
+        new link whose offer fails is taken back.
+      x-required-roles: [DATA_HOLDER, EDC_ADMIN]
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
       requestBody:
@@ -4567,20 +4608,45 @@ paths:
               properties:
                 participantId: { type: string }
                 datasetId: { type: string }
+                policyId:
+                  type: string
+                  enum: [mvhd-ehds-permit-spe, mvhd-ehds-ai-training]
+                  default: mvhd-ehds-permit-spe
       responses:
-        "200": { description: The asset is linked }
+        "200":
+          description: The asset is linked, and offered when it can be delivered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assetId, datasetId, offer]
+                properties:
+                  assetId: { type: string }
+                  datasetId: { type: string }
+                  offer:
+                    oneOf:
+                      - $ref: "#/components/schemas/AssetOffer"
+                      - type: "null"
+                  notOffered:
+                    type: string
+                    enum: [source-not-served]
         "400":
           description: >-
-            A field is missing, an id is not a plain id, or the asset id is a
-            reserved one
+            A field is missing, an id is not a plain id, the asset id is a
+            reserved one, or the policyId is not an offer's
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
             A PATIENT session, a context that is not the session's own
             organisation's (ADR-129), or a dataset its holder does not publish
         "404": { description: The connector holds no asset with this id }
-        "409": { description: The asset id already has another dataset }
-        "502": { description: The connector did not answer }
+        "409":
+          description: >-
+            The asset id already has another dataset, or the catalogue's seed
+            linked it
+        "502":
+          description: >-
+            The connector did not answer, or the asset could not be offered
         "503": { description: The graph did not answer }
 
   /api/assets/datasets:

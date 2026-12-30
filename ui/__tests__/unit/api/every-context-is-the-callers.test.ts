@@ -610,10 +610,13 @@ describe("a patient takes no part in the exchange", () => {
 
 /**
  * Handlers a data user is refused by role before any context is read: a
- * data user registers no asset (ADR-137). A holder of another organisation is
- * refused for the context, in its own block below.
+ * data user registers no asset (ADR-137) and offers none (ADR-141). A holder
+ * of another organisation is refused for the context, in its own block below.
  */
-const NOT_FOR_DATA_USERS = new Set(["POST /api/assets"]);
+const NOT_FOR_DATA_USERS = new Set([
+  "POST /api/assets",
+  "PUT /api/assets/[id]/dataset",
+]);
 
 describe("a data user acts only as its own organisation's context", () => {
   beforeEach(() => signIn(RESEARCHER));
@@ -789,23 +792,32 @@ describe("a data holder registers assets in its own organisation's context only"
     roles: ["EDC_USER_PARTICIPANT", "DATA_HOLDER"],
   };
 
-  it("answers 403 with { error, reason } for AlphaKlinik's context", async () => {
-    signIn(LMC);
-    const res = await handler("POST /api/assets")("ctx-alpha");
-    expect(res.status).toBe(403);
-    const body = await res.json();
-    expect(body.reason).toContain("its own organisation");
-    expect(JSON.stringify(body)).not.toContain("ctx-alpha");
-    expect(mockManagement).not.toHaveBeenCalled();
-  });
+  // Registering offers an asset, and so does linking one later (ADR-141).
+  const OFFERING = ["POST /api/assets", "PUT /api/assets/[id]/dataset"];
 
-  it("refuses a data user by role, even for its own context (ADR-137)", async () => {
-    signIn(RESEARCHER);
-    const res = await handler("POST /api/assets")("ctx-pharmaco");
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "Forbidden" });
-    expect(mockManagement).not.toHaveBeenCalled();
-  });
+  it.each(OFFERING)(
+    "%s answers 403 with { error, reason } for AlphaKlinik's context",
+    async (name) => {
+      signIn(LMC);
+      const res = await handler(name)("ctx-alpha");
+      expect(res.status).toBe(403);
+      const body = await res.json();
+      expect(body.reason).toContain("its own organisation");
+      expect(JSON.stringify(body)).not.toContain("ctx-alpha");
+      expect(mockManagement).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(OFFERING)(
+    "%s refuses a data user by role, even for its own context (ADR-137)",
+    async (name) => {
+      signIn(RESEARCHER);
+      const res = await handler(name)("ctx-pharmaco");
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ error: "Forbidden" });
+      expect(mockManagement).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("an operator acts as any context", () => {

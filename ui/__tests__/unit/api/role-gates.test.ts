@@ -13,6 +13,7 @@
  * mocks it open, so a route test would pass without its gate):
  *
  * - POST /api/assets: a health data holder or the operator.
+ * - PUT /api/assets/[id]/dataset, which offers the asset: the same (ADR-141).
  * - POST /api/participants: the operator, as the onboarding page it serves.
  * - DELETE /api/credentials/[id], a revocation: the operator.
  * - GET /api/credentials: the dataspace's participants, not a patient.
@@ -58,6 +59,7 @@ vi.mock("@/lib/edc/context-lookup", () => ({
 }));
 
 import { POST as createAsset } from "@/app/api/assets/route";
+import { PUT as linkAssetDataset } from "@/app/api/assets/[id]/dataset/route";
 import { POST as registerParticipant } from "@/app/api/participants/route";
 import { DELETE as revokeCredential } from "@/app/api/credentials/[id]/route";
 import { GET as credentialRegister } from "@/app/api/credentials/route";
@@ -100,6 +102,18 @@ const callers = {
         name: "Asset",
       }),
     ),
+  "PUT /api/assets/[id]/dataset": (ctx: string, extra: object = {}) =>
+    linkAssetDataset(
+      new NextRequest("http://localhost/api/assets/asset-1/dataset", {
+        method: "PUT",
+        body: JSON.stringify({
+          participantId: ctx,
+          datasetId: "dataset:cardiology",
+          ...extra,
+        }),
+      }),
+      { params: Promise.resolve({ id: "asset-1" }) },
+    ),
   "POST /api/participants": () =>
     registerParticipant(post("/api/participants", {})),
   "DELETE /api/credentials/[id]": () =>
@@ -125,6 +139,9 @@ const REFUSALS: [Caller, string, object, string][] = [
   ["POST /api/assets", "a patient", PATIENT, "ctx-alpha"],
   ["POST /api/assets", "a data user", RESEARCHER, "ctx-pharmaco"],
   ["POST /api/assets", "an access body", REGULATOR, "ctx-medreg"],
+  ["PUT /api/assets/[id]/dataset", "a patient", PATIENT, "ctx-alpha"],
+  ["PUT /api/assets/[id]/dataset", "a data user", RESEARCHER, "ctx-pharmaco"],
+  ["PUT /api/assets/[id]/dataset", "an access body", REGULATOR, "ctx-medreg"],
   ["POST /api/participants", "a data user", RESEARCHER, ""],
   ["POST /api/participants", "a data holder", CLINIC, ""],
   ["POST /api/participants", "an access body", REGULATOR, ""],
@@ -167,6 +184,16 @@ describe("routes narrowed to the roles that use them (ADR-137)", () => {
       "POST",
       expect.anything(),
     );
+  });
+
+  it("lets a data holder link in its own context, to the route's own check", async () => {
+    signIn(CLINIC);
+    const res = await callers["PUT /api/assets/[id]/dataset"]("ctx-alpha", {
+      policyId: "mvhd-bonus-programme",
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain("policyId must be one of");
+    expect(mockManagement).not.toHaveBeenCalled();
   });
 
   it("lets the operator past the registration gate to the form's own check", async () => {

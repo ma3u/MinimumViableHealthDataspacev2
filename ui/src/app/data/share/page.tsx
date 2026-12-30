@@ -32,6 +32,15 @@ import FhirResourceViewer from "@/components/FhirResourceViewer";
 import { T, useT } from "@/lib/i18n/translate";
 import { actableContexts } from "@/lib/actable-contexts";
 import { assetIdFromName } from "@/lib/asset-id";
+import {
+  DEFAULT_OFFER_TERMS,
+  SHARED_SOURCES,
+  isOfferTerms,
+  isSharedSource,
+  type NotOffered,
+  type OfferTerms,
+  type SharedSource,
+} from "@/lib/offer-options";
 
 interface ParticipantCtx {
   "@id": string;
@@ -429,7 +438,9 @@ function AssetDetailPanel({
   );
 }
 
-type CreateResult = { ok: true; id: string } | { ok: false; detail: string };
+type CreateResult =
+  | { ok: true; id: string; offered: boolean; notOffered: NotOffered | null }
+  | { ok: false; detail: string };
 
 const assetLabel = (a: Asset) =>
   String(a.name || a["edc:name"] || a.properties?.name || a["@id"]);
@@ -490,7 +501,9 @@ export default function DataSharePage() {
   const [assetName, setAssetName] = useState("");
   const [assetDesc, setAssetDesc] = useState("");
   const [contentType, setContentType] = useState("application/fhir+json");
-  const [baseUrl, setBaseUrl] = useState("");
+  // A search of the hub's neo4j-proxy, and the terms of the offer (ADR-141).
+  const [source, setSource] = useState<SharedSource>(SHARED_SOURCES[0]);
+  const [terms, setTerms] = useState<OfferTerms>(DEFAULT_OFFER_TERMS);
   const [datasets, setDatasets] = useState<ContextDatasets | null>(null);
   const [datasetId, setDatasetId] = useState("");
   const [creating, setCreating] = useState(false);
@@ -557,16 +570,27 @@ export default function DataSharePage() {
           name: assetName.trim(),
           description: assetDesc,
           contentType,
-          baseUrl: baseUrl.trim() || undefined,
+          baseUrl: source,
+          policyId: terms,
           datasetId: datasetId || undefined,
         }),
       });
 
       if (res.ok) {
-        setCreateResult({ ok: true, id: assetId });
+        // The static build answers { ok: true } and offers nothing.
+        const created = await res.json().catch(() => ({}));
+        setCreateResult({
+          ok: true,
+          id: assetId,
+          offered: Boolean(created?.offer),
+          notOffered:
+            created?.notOffered === "no-dataset" ||
+            created?.notOffered === "source-not-served"
+              ? created.notOffered
+              : null,
+        });
         setAssetName("");
         setAssetDesc("");
-        setBaseUrl("");
         setDatasetId("");
         // The same list the page opened with, so My Assets shows the new
         // one. It used to read `assets` off the one-participant answer,
@@ -607,7 +631,7 @@ export default function DataSharePage() {
           title={tn("Share Data")}
           icon={Upload}
           description={t(
-            "Register data assets for sharing in the EHDS dataspace. Define FHIR or OMOP datasets with their access policies, then publish them so other participants can discover and negotiate access.",
+            "Register data assets for sharing in the EHDS dataspace. An asset linked to a dataset you publish is offered in your dataspace catalogue, where other participants discover it and negotiate access.",
           )}
           prevStep={{
             href: "/credentials",
@@ -615,7 +639,7 @@ export default function DataSharePage() {
           }}
           nextStep={{ href: "/data/discover", label: th("Discover Data") }}
           infoText={t(
-            "Each data asset is registered via the EDC-V management API with an ODRL policy. The asset becomes visible in the federated catalog once published.",
+            "Each asset is registered via the EDC management API, with a contract definition that offers it under a standard ODRL policy. A transfer of it needs a data permit for its dataset.",
           )}
           docLink={{ href: "/docs/developer", label: tn("Developer Guide") }}
         />
@@ -756,7 +780,19 @@ export default function DataSharePage() {
                 {createResult.ok ? (
                   <>
                     <CheckCircle2 size={14} className="inline mr-1" />
-                    {t("Asset created successfully!")}{" "}
+                    {createResult.offered
+                      ? t(
+                          "Asset created and offered in the dataspace catalogue:",
+                        )
+                      : createResult.notOffered === "no-dataset"
+                        ? t(
+                            "Asset created. Link it to a dataset you publish to offer it:",
+                          )
+                        : createResult.notOffered === "source-not-served"
+                          ? t(
+                              "Asset created. Its data source is not a search of the hub, so it is not offered:",
+                            )
+                          : t("Asset created successfully!")}{" "}
                     <code className="font-mono">{createResult.id}</code>
                   </>
                 ) : (
@@ -820,7 +856,7 @@ export default function DataSharePage() {
                         "A transfer of this offer needs a data permit for this dataset. The link cannot be changed here after registering.",
                       )
                     : t(
-                        "An offer without a dataset cannot be transferred, because no data permit can cover it.",
+                        "Without a dataset the asset is registered but not offered, because no data permit can cover a transfer.",
                       )}
                   {!datasetsLoading && datasets?.list === null && (
                     <> {t("Your datasets could not be loaded.")}</>
@@ -903,30 +939,78 @@ export default function DataSharePage() {
                 />
               </div>
 
-              <div>
-                <label className="text-xs text-(--text-secondary) mb-1 block">
-                  {t("Data Source URL")}
-                </label>
-                <input
-                  aria-label={t("Data Source URL")}
-                  type="url"
-                  value={baseUrl}
-                  onChange={(e) => setBaseUrl(e.target.value)}
-                  placeholder={t("Leave empty for the hub's neo4j-proxy")}
-                  aria-describedby="data-source-hint"
-                  className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm outline-hidden focus:border-layer2"
-                />
-                <p
-                  id="data-source-hint"
-                  className="text-xs text-(--text-secondary) mt-1"
-                >
-                  {t(
-                    "Left empty, the asset points at the hub's neo4j-proxy, at the address the hub's data plane reaches it on.",
-                  )}{" "}
-                  {t(
-                    "The hub accepts only the data sources it is configured for.",
-                  )}
-                </p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="asset-source"
+                    className="text-xs text-(--text-secondary) mb-1 block"
+                  >
+                    {t("Data source")}
+                  </label>
+                  <select
+                    id="asset-source"
+                    aria-describedby="asset-source-hint"
+                    value={source}
+                    onChange={(e) => {
+                      if (isSharedSource(e.target.value)) {
+                        setSource(e.target.value);
+                      }
+                    }}
+                    className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm"
+                  >
+                    <option value="/fhir/Patient">
+                      {t("FHIR R4 patients of the dataset")}
+                    </option>
+                    <option value="/fhir/Observation">
+                      {t(
+                        "FHIR R4 observations of the dataset, with their patients",
+                      )}
+                    </option>
+                  </select>
+                  <p
+                    id="asset-source-hint"
+                    className="text-xs text-(--text-secondary) mt-1"
+                  >
+                    {t(
+                      "The hub serves the asset from its own search: the patients of the asset's dataset, pseudonymised. It fetches no other address.",
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <label
+                    htmlFor="asset-terms"
+                    className="text-xs text-(--text-secondary) mb-1 block"
+                  >
+                    {t("Terms of the offer")}
+                  </label>
+                  <select
+                    id="asset-terms"
+                    aria-describedby="asset-terms-hint"
+                    value={terms}
+                    onChange={(e) => {
+                      if (isOfferTerms(e.target.value))
+                        setTerms(e.target.value);
+                    }}
+                    className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm"
+                  >
+                    <option value="mvhd-ehds-permit-spe">
+                      {t("Data permit, in a secure processing environment")}
+                    </option>
+                    <option value="mvhd-ehds-ai-training">
+                      {t(
+                        "Data permit for training an AI system, in a secure processing environment",
+                      )}
+                    </option>
+                  </select>
+                  <p
+                    id="asset-terms-hint"
+                    className="text-xs text-(--text-secondary) mt-1"
+                  >
+                    {t(
+                      "Any participant sees the offer. A contract binds these terms, and each transfer needs a data permit for the dataset.",
+                    )}
+                  </p>
+                </div>
               </div>
 
               <button

@@ -48,6 +48,10 @@ export default function AssetDatasetLink({
   const [chosen, setChosen] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** What linking did to the offer (ADR-141); null before a link here. */
+  const [offer, setOffer] = useState<"offered" | "source-not-served" | null>(
+    null,
+  );
 
   const path = `/api/assets/${encodeURIComponent(assetId)}/dataset`;
   const query = `?participantId=${encodeURIComponent(participantId)}`;
@@ -86,6 +90,14 @@ export default function AssetDatasetLink({
         body: JSON.stringify({ participantId, datasetId: chosen }),
       });
       if (res.ok) {
+        const linked = await res.json().catch(() => ({}));
+        setOffer(
+          linked?.offer
+            ? "offered"
+            : linked?.notOffered === "source-not-served"
+              ? "source-not-served"
+              : null,
+        );
         setState({
           datasets: own.filter((d) => d.datasetId === chosen),
           linkable: false,
@@ -127,6 +139,18 @@ export default function AssetDatasetLink({
           <p className="text-xs text-(--text-secondary)">
             {t("A transfer of this offer needs a data permit for its dataset.")}
           </p>
+          {offer && (
+            <p
+              data-testid="asset-offer-state"
+              className="text-xs text-(--text-secondary)"
+            >
+              {offer === "offered"
+                ? t("Offered in the dataspace catalogue.")
+                : t(
+                    "Its data source is not a search of the hub, so it is not offered.",
+                  )}
+            </p>
+          )}
         </>
       ) : !state.linkable ? (
         <p className="text-xs text-(--text-secondary)">

@@ -104,9 +104,13 @@ describe("POST /api/assets with a dataset", () => {
     const res = await post(BODY);
 
     expect(res.status).toBe(201);
+    // No data source is the proxy itself, no search of it: not offered
+    // (ADR-141, assets-offer.test.ts).
     expect(await res.json()).toEqual({
       "@id": BODY.assetId,
       datasetId: OWN.datasetId,
+      offer: null,
+      notOffered: "source-not-served",
     });
     expect(management).toHaveBeenCalledTimes(1);
     expect(writes()).toHaveLength(1);
@@ -114,6 +118,7 @@ describe("POST /api/assets with a dataset", () => {
       organisationDid: ALPHA,
       assetId: BODY.assetId,
       datasetId: OWN.datasetId,
+      servedFrom: null,
       format: "JSON",
       conformsTo: "http://hl7.org/fhir/R4",
       accessURL:
@@ -161,9 +166,18 @@ describe("POST /api/assets with a dataset", () => {
     expect(management).not.toHaveBeenCalled();
   });
 
-  it("allows an id linked to the same dataset", async () => {
-    graph({ linked: [OWN.datasetId] });
+  it("allows an id the holder linked to the same dataset", async () => {
+    graph({ linked: [OWN.datasetId], linkedBy: ALPHA });
     expect((await post(BODY)).status).toBe(201);
+  });
+
+  // The hub would offer the seeded asset under the holder's terms (ADR-141).
+  it("refuses an id the seed linked, to the same dataset too", async () => {
+    graph({ linked: [OWN.datasetId] });
+    const res = await post(BODY);
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("by the catalogue");
+    expect(management).not.toHaveBeenCalled();
   });
 
   it.each(["dataset:cardiology", "healthdcatap-catalog"])(
@@ -328,9 +342,12 @@ describe("PUT /api/assets/[id]/dataset", () => {
     });
     const res = await link();
     expect(res.status).toBe(200);
+    // An address that names no search of the proxy: linked, not offered.
     expect(await res.json()).toEqual({
       assetId: "cohort",
       datasetId: OWN.datasetId,
+      offer: null,
+      notOffered: "source-not-served",
     });
     expect(management.mock.calls).toEqual([
       ["/v5/participants/ctx-alpha/assets/cohort"],

@@ -1,0 +1,39 @@
+meta {
+  name: 26 An offer under terms no offer takes (400)
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/api/assets
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+body:json {
+  {
+    "participantId": "{{uiParticipantId}}",
+    "assetId": "offer-terms-check",
+    "name": "An offer under the terms of a bonus programme",
+    "contentType": "application/fhir+json",
+    "baseUrl": "/fhir/Patient",
+    "datasetId": "dataset:synthea-fhir-r4-mvd",
+    "policyId": "mvhd-bonus-programme"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: contains mvhd-ehds-permit-spe
+}
+
+docs {
+  A registered asset is offered under a standard policy for record-level data under a data permit:
+  mvhd-ehds-permit-spe or mvhd-ehds-ai-training (ADR-141). The hub refuses any other policy before it
+  asks the connector or the graph, so nothing is registered, and the answer names the two it takes.
+}

@@ -27,6 +27,9 @@
  *   Distribution's `assetIds` whole, so an id added there would be gone after
  *   the next run. The unique distributionId also keeps two requests at the
  *   same moment from linking one id twice.
+ * - The link records the search of the neo4j-proxy the asset is served from
+ *   (`servedFrom`, ADR-141). The proxy serves the holder's offer from that
+ *   search, for the linked dataset's patients, and from nothing else.
  */
 import { runQuery } from "@/lib/neo4j";
 import {
@@ -120,15 +123,18 @@ export async function linkRefusal(link: {
     };
   }
   const linked = await datasetsOfAsset(assetId);
-  if (
-    linked.some(
-      (link) =>
-        link.datasetId !== datasetId || !linkCountsFor(link, organisationDid),
-    )
-  ) {
+  if (linked.some((link) => link.datasetId !== datasetId)) {
     return {
       status: 409,
       error: `The asset id "${assetId}" is already linked to another dataset`,
+    };
+  }
+  // A link the seed made is not the holder's to make again: the hub would
+  // offer the seeded asset under the holder's terms (ADR-141).
+  if (linked.some((link) => link.linkedBy !== organisationDid)) {
+    return {
+      status: 409,
+      error: `The asset id "${assetId}" is linked to this dataset by the catalogue, not by its holder`,
     };
   }
   return null;
@@ -144,6 +150,8 @@ export async function linkAssetToDataset(link: {
   datasetId: string;
   name: string;
   contentType: string;
+  /** The neo4j-proxy search the asset is served from, or null for none. */
+  servedFrom: string | null;
 }): Promise<boolean> {
   // Setting assetIds locks the node, so of two requests for one asset id the
   // second reads what the first wrote.
@@ -160,6 +168,7 @@ export async function linkAssetToDataset(link: {
        WHERE $assetId IN y.assetIds AND other <> ds
      }
      SET x.linkedBy = $organisationDid,
+         x.servedFrom = $servedFrom,
          x.title = $name,
          x.format = $format,
          x.mediaType = $contentType,
@@ -180,4 +189,20 @@ export async function linkAssetToDataset(link: {
     },
   );
   return rows.length > 0;
+}
+
+/**
+ * Takes back a link this holder made, when what it was made for failed: the
+ * asset is not registered, or not offered (ADR-141).
+ */
+export async function unlinkAsset(link: {
+  organisationDid: string;
+  assetId: string;
+}): Promise<void> {
+  await runQuery(
+    `MATCH (x:Distribution {distributionId: 'dist:asset:' + $assetId})
+     WHERE x.linkedBy = $organisationDid
+     DETACH DELETE x`,
+    link,
+  );
 }
