@@ -317,7 +317,7 @@ class OpenEhrSource(unittest.TestCase):
     def test_every_composition_has_its_bundle_and_entries(self):
         source = validate.collect_sources()["openehr"]
         paths = sorted((validate.ROOT / validate.OPENEHR_DIR).glob("*.json"))
-        self.assertEqual(len(paths), 9, "run python3 scripts/openehr/roundtrip.py against the overlay")
+        self.assertEqual(len(paths), 10, "run python3 scripts/openehr/roundtrip.py against the overlay")
         self.assertEqual(source["files"], [str(p.relative_to(validate.ROOT)) for p in paths])
         bundles = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
         self.assertEqual(len(source["resources"]), sum(1 + len(b["entry"]) for b in bundles))
@@ -325,7 +325,8 @@ class OpenEhrSource(unittest.TestCase):
     def test_one_sample_per_hub_document(self):
         documents = {p.name for p in (validate.ROOT / validate.DOCUMENTS_DIR).glob("*.json") if p.name != "graph-rows.json"}
         samples = {p.name for p in (validate.ROOT / validate.OPENEHR_DIR).glob("*.json")}
-        self.assertEqual(samples, documents)
+        # The discharge report is a reference example, not a hub document (ADR-136).
+        self.assertEqual(samples, documents | {"hospital-discharge-report.json"})
 
     def test_every_source_is_described_for_the_page(self):
         described = set(validate.load_config()["sources"]) - {"$comment"}

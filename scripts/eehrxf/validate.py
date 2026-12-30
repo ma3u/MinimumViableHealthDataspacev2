@@ -266,7 +266,7 @@ def collect_openehr() -> dict:
     """openFHIR's FHIR for each openEHR composition (#1386 A5), one Bundle per file."""
     paths = sorted((ROOT / OPENEHR_DIR).glob("*.json"))
     return {
-        "description": "FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template) and laboratory reports (KDS template); validated, never counted",
+        "description": "FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template), laboratory reports (KDS template) and a hospital discharge report (the hub's own template); validated, never counted",
         "files": [str(p.relative_to(ROOT)) for p in paths],
         "resources": [r for p in paths for r in with_entries(p.name, json.loads(p.read_text(encoding="utf-8")))],
         "counted": False,

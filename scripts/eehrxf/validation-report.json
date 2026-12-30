@@ -73,7 +73,7 @@
       "resources": 85
     },
     "openehr": {
-      "description": "FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template) and laboratory reports (KDS template); validated, never counted",
+      "description": "FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template), laboratory reports (KDS template) and a hospital discharge report (the hub's own template); validated, never counted",
       "files": [
         "scripts/eehrxf/samples/openehr/P1-lab-report.json",
         "scripts/eehrxf/samples/openehr/P1-patient-summary-own-copy.json",
@@ -81,11 +81,12 @@
         "scripts/eehrxf/samples/openehr/P2-lab-report.json",
         "scripts/eehrxf/samples/openehr/P2-patient-summary.json",
         "scripts/eehrxf/samples/openehr/fhir-pat-1002-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/hospital-discharge-report.json",
         "scripts/eehrxf/samples/openehr/patient-2000-patient-summary.json",
         "scripts/eehrxf/samples/openehr/sandbox-klarbefund-lab-report.json",
         "scripts/eehrxf/samples/openehr/sandbox-patient-summary-with-allergy.json"
       ],
-      "resources": 60,
+      "resources": 65,
       "counted": false
     },
     "reference": {
@@ -97,7 +98,7 @@
         "scripts/eehrxf/samples/reference/practitioner-eu-core.json",
         "scripts/eehrxf/samples/reference/practitioner-role-eu-core.json"
       ],
-      "resources": 11,
+      "resources": 12,
       "counted": false
     },
     "synthea": {
@@ -108,7 +109,7 @@
       "resources": 183
     }
   },
-  "inputsDigest": "2dfec42f02ba392d",
+  "inputsDigest": "32d5e539a89b9424",
   "profiles": {
     "patient-eu-core": {
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
@@ -661,7 +662,7 @@
           "passed": 0
         },
         "openehr": {
-          "tested": 0,
+          "tested": 1,
           "passed": 0
         },
         "reference": {
@@ -696,7 +697,7 @@
           "passed": 0
         },
         "openehr": {
-          "tested": 0,
+          "tested": 1,
           "passed": 0
         },
         "reference": {
@@ -1230,12 +1231,12 @@
             "passed": 0
           },
           "openehr": {
-            "tested": 1,
+            "tested": 2,
             "passed": 0
           },
           "reference": {
-            "tested": 0,
-            "passed": 0
+            "tested": 1,
+            "passed": 1
           },
           "synthea": {
             "tested": 0,
@@ -1278,7 +1279,7 @@
             "passed": 0
           },
           "openehr": {
-            "tested": 0,
+            "tested": 1,
             "passed": 0
           },
           "reference": {

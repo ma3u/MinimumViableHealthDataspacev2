@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../README.md) · Previous: [openEHR demo](openehr-demo.md) · Next: [Post-quantum cryptography](post-quantum-cryptography.md)
+**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [openEHR demo](openehr-demo.md) · Next: [Post-quantum cryptography](post-quantum-cryptography.md)
 
 <details open>
 <summary>Contents</summary>
@@ -39,9 +39,9 @@ into [EHRbase](https://github.com/ehrbase/ehrbase/tree/v2.40.0) and back to FHIR
 
 | Records      | Sent | Came back |
 | ------------ | ---: | --------: |
-| Diagnoses    |   28 |        28 |
+| Diagnoses    |   29 |        29 |
 | Lab values   |   12 |        12 |
-| Procedures   |    1 |         1 |
+| Procedures   |    2 |         2 |
 | Allergies    |    1 |         1 |
 | Medications  |   27 |         0 |
 | Vaccinations |   12 |         0 |

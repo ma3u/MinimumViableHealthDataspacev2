@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
 
 <details>
 <summary>Contents</summary>
@@ -807,7 +807,7 @@ An openEHR template that a clinical data repository's records were made with. op
 
 **Properties:**
 
-- `templateId: String!`: The template id as the CDR knows it (e.g., `EPS Patient Summary`, `KDS_Laborbericht`)
+- `templateId: String!`: The template id as the CDR knows it (e.g., `EPS Patient Summary`, `Hospital Discharge Report`, `KDS_Laborbericht`)
 - `version: String`: The template's `sem_ver` (e.g., `1.1.0-alpha.5`)
 - `uid: String`: The template's uid
 - `language: String`: Its original language (ISO 639-1)

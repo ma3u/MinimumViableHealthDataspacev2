@@ -1,0 +1,210 @@
+{
+  "resourceType": "Bundle",
+  "meta": {
+    "profile": [
+      "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr"
+    ]
+  },
+  "identifier": {
+    "system": "https://ehds.mabu.red/fhir/sid/openehr-document",
+    "value": "00000000-0000-4000-8000-000000000001"
+  },
+  "type": "document",
+  "timestamp": "2026-03-09T12:00:00+01:00",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Composition",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
+          ]
+        },
+        "status": "final",
+        "type": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "34105-7",
+              "display": "Hospital Discharge summary"
+            }
+          ]
+        },
+        "encounter": {
+          "reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+        },
+        "date": "2026-03-09T12:00:00+01:00",
+        "title": "Hospital discharge report",
+        "section": [
+          {
+            "title": "Hospital discharge diagnoses",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "11535-2",
+                  "display": "Hospital discharge Dx Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h5>Problem List</h5><table class=\"hapiPropertyTable\"><thead><tr><th>Condition</th><th>Clinical Status</th><th>Verification Status</th><th>Severity</th><th>Onset</th><th>Abatement</th><th>Notes</th></tr></thead><tbody><tr>  <!-- Condition code: prefer text, fall back to first coding display --><td><span>Pneumonia</span></td>  <!-- Clinical status: first coding code --><td><span>active</span><br/></td>  <!-- Verification status: first coding code --><td><span>confirmed</span><br/></td>  <!-- Severity: first coding display --><td/>  <!-- Onset --><td><span>2026-03-01T00:00:00</span></td>  <!-- Abatement --><td/>  <!-- Notes --><td/></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:00000000-0000-4000-8000-000000000003"
+              }
+            ]
+          },
+          {
+            "title": "Significant procedures",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "10185-7",
+                  "display": "Hospital discharge procedures Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h5>Procedures</h5><table class=\"hapiPropertyTable\"><thead><tr><th>Procedure</th><th>Status</th><th>Body Site</th><th>Performed</th><th>Outcome</th><th>Notes</th></tr></thead><tbody><tr>  <!-- Procedure code: prefer text, fall back to first coding display --><td><span>Plain chest X-ray</span></td>  <!-- Status --><td/>  <!-- Body site --><td/>  <!-- Performed --><td><span>2026-03-02T10:30:00+01:00</span></td>  <!-- Outcome: prefer text, fall back to codings --><td/>  <!-- Notes --><td/></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:00000000-0000-4000-8000-000000000004"
+              }
+            ]
+          },
+          {
+            "title": "Hospital course",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "8648-8",
+                  "display": "Hospital course Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Admitted with fever and cough; seven days of antibiotics; discharged home in good condition.</p></div>"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000002",
+      "resource": {
+        "resourceType": "Encounter",
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/encounter",
+            "value": "ENC-0001"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "period": {
+          "start": "2026-03-02T08:00:00+01:00",
+          "end": "2026-03-09T11:00:00+01:00"
+        },
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "386661006",
+                "display": "Fever"
+              }
+            ],
+            "text": "Fever"
+          }
+        ],
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
+              }
+            ],
+            "text": "From accident/emergency department"
+          },
+          "dischargeDisposition": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                "code": "home",
+                "display": "Home"
+              }
+            ],
+            "text": "Home"
+          }
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000003",
+      "resource": {
+        "resourceType": "Condition",
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active",
+              "display": "Active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+              "code": "confirmed",
+              "display": "Confirmed"
+            }
+          ]
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "233604007",
+              "display": "Pneumonia"
+            }
+          ],
+          "text": "Pneumonia"
+        },
+        "onsetDateTime": "2026-03-01T00:00:00"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000004",
+      "resource": {
+        "resourceType": "Procedure",
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "399208008",
+              "display": "Plain chest X-ray"
+            }
+          ],
+          "text": "Plain chest X-ray"
+        },
+        "performedDateTime": "2026-03-02T10:30:00+01:00"
+      }
+    }
+  ]
+}

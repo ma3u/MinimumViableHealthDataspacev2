@@ -24,10 +24,11 @@ class Reading(unittest.TestCase):
         cls.templates = {t["templateId"]: t for t in templates.templates()}
         cls.contexts = {c["templateId"]: c for c in templates.contexts()}
 
-    def test_both_templates_with_their_versions(self):
-        self.assertEqual(sorted(self.templates), ["EPS Patient Summary", "KDS_Laborbericht"])
+    def test_the_templates_with_their_versions(self):
+        self.assertEqual(sorted(self.templates), ["EPS Patient Summary", "Hospital Discharge Report", "KDS_Laborbericht"])
         self.assertEqual(self.templates["EPS Patient Summary"]["version"], "1.1.0-alpha.5")
         self.assertEqual(self.templates["KDS_Laborbericht"]["version"], "1.1.0")
+        self.assertEqual(self.templates["Hospital Discharge Report"]["version"], "0.1.0-alpha")
         self.assertEqual(self.templates["KDS_Laborbericht"]["language"], "de")
 
     def test_eps_binds_its_problem_qualifiers_to_snomed(self):
@@ -78,7 +79,7 @@ class Generated(unittest.TestCase):
     def test_merge_only_and_never_validated(self):
         self.assertNotIn("CREATE ", self.text)
         self.assertNotIn("m.validated = true", self.text)
-        self.assertEqual(self.text.count("MERGE (t)-[m:MAPS_TO]->(p)"), 2)
+        self.assertEqual(self.text.count("MERGE (t)-[m:MAPS_TO]->(p)"), 3)
 
     def test_bindings_never_claim_the_record_source(self):
         self.assertIn("cm.sourceSystem = 'openehr-local'", self.text)
@@ -86,7 +87,7 @@ class Generated(unittest.TestCase):
 
     def test_path1_splits_it_into_statements(self):
         parts = path1.statements(self.text)
-        self.assertEqual(len(parts), 6)  # delete, 2 templates, 2 MAPS_TO, 1 binding block
+        self.assertEqual(len(parts), 9)  # delete, 3 templates, 3 MAPS_TO, 2 binding blocks
         self.assertTrue(all(not p.endswith(";") for p in parts))
         # A semicolon inside a literal stays in its statement.
         self.assertTrue(any("IPS; the mapping" in p for p in parts))

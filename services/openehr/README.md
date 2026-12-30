@@ -255,8 +255,8 @@ back as FHIR. The details are in
    models the lab report needs are loaded. More sets will need tenants or one
    naming scheme across mapping projects.
 7. **No set exists for the hospital discharge report**, neither in openFHIR's
-   tests nor in the library. The third template #1386 A2 planned waits for
-   one (an upstream contribution, #1386 Part B).
+   tests nor in the library. The hub wrote its own on 2026-12-30:
+   [What the discharge report found](#what-the-discharge-report-found).
 8. **Dates gain a time and the document its run time.** `2002-07-01` comes
    back as `2002-07-01T00:00:00`; the EPS composition's start time and the
    FHIR `Composition.date` become the time of the conversion, and its author
@@ -266,6 +266,30 @@ back as FHIR. The details are in
 openEHR keeps demographics outside the composition, so Patient, Organization
 and Provenance do not come back by design; the report lists them as lost all
 the same.
+
+## What the discharge report found
+
+Local run, 2026-12-30, one fictional report (`P1`, a week in AlphaKlinik
+Berlin with pneumonia), with the hub's own template and mappings
+([ADR-136](../../docs/ADRs/ADR-136-the-hub-writes-its-own-openehr-discharge-report.md)).
+Field by field in [`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
+
+1. **The stay and the procedure come back complete**, the hospital course word
+   for word. The diagnosis loses its category and recorded date, as in the
+   patient summary.
+2. **The result is not yet a valid European report.** Four things are missing
+   or wrong: the patient, the author, the document's language, and the time
+   zone of a date that had no time. With them put right by hand the document
+   passes `bundle-eu-hdr` 1.0.0 with 0 errors. The hub's own document builder
+   has to add them, as for the patient summary; it writes no discharge report
+   yet.
+3. **The author reaches openEHR and stays there.** `composer` holds the name;
+   openFHIR 3.0.8 does not turn it into FHIR.
+4. **`$reference` works only below another mapping.** At the first level of a
+   composition openFHIR 3.0.8 reads it as the start archetype itself, so
+   `hdr.transfer_summary.v1.yml` enters the stay first.
+5. **A document needs `_bundleMetadata`** in the context file. Only the IPS
+   profile becomes a `document` Bundle by itself.
 
 ## What A3 path 1 found
 

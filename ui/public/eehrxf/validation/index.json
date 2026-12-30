@@ -82,11 +82,12 @@
         "scripts/eehrxf/samples/openehr/P2-lab-report.json",
         "scripts/eehrxf/samples/openehr/P2-patient-summary.json",
         "scripts/eehrxf/samples/openehr/fhir-pat-1002-patient-summary.json",
+        "scripts/eehrxf/samples/openehr/hospital-discharge-report.json",
         "scripts/eehrxf/samples/openehr/patient-2000-patient-summary.json",
         "scripts/eehrxf/samples/openehr/sandbox-klarbefund-lab-report.json",
         "scripts/eehrxf/samples/openehr/sandbox-patient-summary-with-allergy.json"
       ],
-      "resources": 60
+      "resources": 65
     },
     {
       "sourceId": "reference",
@@ -101,7 +102,7 @@
         "scripts/eehrxf/samples/reference/practitioner-eu-core.json",
         "scripts/eehrxf/samples/reference/practitioner-role-eu-core.json"
       ],
-      "resources": 11
+      "resources": 12
     },
     {
       "sourceId": "synthea",
@@ -288,7 +289,7 @@
       "baseResource": "Composition",
       "tested": 0,
       "passed": 0,
-      "warnings": 1
+      "warnings": 2
     },
     {
       "profileId": "encounter-hdr-eu",
@@ -299,7 +300,7 @@
       "baseResource": "Encounter",
       "tested": 31,
       "passed": 31,
-      "warnings": 52
+      "warnings": 53
     },
     {
       "profileId": "kds-patient-de",
@@ -332,7 +333,7 @@
       "baseResource": "Procedure",
       "tested": 5,
       "passed": 4,
-      "warnings": 6
+      "warnings": 8
     },
     {
       "profileId": "kds-encounter-de",
@@ -343,7 +344,7 @@
       "baseResource": "Encounter",
       "tested": 11,
       "passed": 11,
-      "warnings": 3
+      "warnings": 4
     },
     {
       "profileId": "kds-lab-observation-de",

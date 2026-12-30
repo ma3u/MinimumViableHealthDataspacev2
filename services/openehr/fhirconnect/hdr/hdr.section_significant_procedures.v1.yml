@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+grammar: FHIRConnect/v1.0.0
+type: model
+metadata:
+  name: SECTION.adhoc.v1_significant_procedures
+  version: 0.0.1-alpha
+spec:
+  system: FHIR
+  version: R4
+  openEhrConfig:
+    archetype: openEHR-EHR-SECTION.adhoc.v1
+  fhirConfig:
+    structureDefinition: http://hl7.org/fhir/StructureDefinition/BackboneElement
+
+mappings:
+  - name: "entry"
+    with:
+      fhir: "entry"
+      openehr: "$reference/items[openEHR-EHR-ACTION.procedure.v1]"
+    reference:
+      resourceType: "Procedure"
+      mappings:
+        - name: "record"
+          with:
+            fhir: "$fhirRoot"
+            openehr: "$archetype/items[openEHR-EHR-ACTION.procedure.v1]"
+          slotArchetype: "ACTION.procedure.v1"
+
+  - name: "narrativeText"
+    with:
+      fhir: "text"
+      openehr: "$composition"
+    mappingCode: "generateNarrative(entry, procedures)"
+    unidirectional: "openehr->fhir"
+
+  - name: "title"
+    with:
+      fhir: "$fhirRoot"
+      openehr: "$composition"
+    manual:
+      - name: "manualTitle"
+        fhir:
+          - path: "title"
+            value: "Significant procedures"
+
+  - name: "code"
+    with:
+      fhir: "code.coding"
+      openehr: "$composition"
+    manual:
+      - name: "loinc"
+        fhir:
+          - path: "system"
+            value: "http://loinc.org"
+          - path: "code"
+            value: "10185-7"
+          - path: "display"
+            value: "Hospital discharge procedures Narrative"

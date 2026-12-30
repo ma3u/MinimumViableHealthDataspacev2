@@ -2468,6 +2468,34 @@
   ],
   "composition-hdr-eu": [
    {
+    "file": "composition-hdr-eu__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[0]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Composition",
+      "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Composition",
+      "message": "Composition.author: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Composition|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Composition",
+      "message": "Composition.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Composition",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "composition-hdr-eu__reference__000.json",
     "source": "reference",
     "origin": "hospital-discharge-report.json#entry[0]",
@@ -4414,6 +4442,24 @@
       "severity": "warning",
       "expression": "Encounter.class",
       "message": "The Coding provided (http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB) was not found in the value set 'Encounter Class Value Set' (http://hl7.eu/fhir/hdr/ValueSet/encounter-class-eu-hdr|1.0.0), and a code SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable).  (error message = The provided code 'http://terminology.hl7.org/CodeSyst"
+     }
+    ]
+   },
+   {
+    "file": "encounter-hdr-eu__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[1]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Encounter",
+      "message": "Encounter.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr|1.0.0)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      }
     ]
    },
@@ -20347,6 +20393,24 @@
     "issues": []
    },
    {
+    "file": "kds-encounter-de__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[1]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Encounter",
+      "message": "Encounter.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "kds-encounter-de__reference__000.json",
     "source": "reference",
     "origin": "hospital-discharge-report.json#entry[2]",
@@ -22469,6 +22533,29 @@
    {
     "file": "kds-procedure-de__openehr__000.json",
     "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[3]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__openehr__001.json",
+    "source": "openehr",
     "origin": "patient-2000-patient-summary.json#entry[2]",
     "passed": false,
     "issues": [
@@ -22492,6 +22579,19 @@
       "expression": "Procedure.performed.ofType(dateTime)",
       "message": "If a date has a time, it must have a timezone"
      },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__reference__000.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[4]",
+    "passed": true,
+    "issues": [
      {
       "severity": "warning",
       "expression": "Procedure",
@@ -37374,7 +37474,7 @@
    {
     "file": "organization-eu-core__reference__000.json",
     "source": "reference",
-    "origin": "hospital-discharge-report.json#entry[5]",
+    "origin": "hospital-discharge-report.json#entry[6]",
     "passed": true,
     "issues": [
      {
@@ -38009,7 +38109,7 @@
    {
     "file": "practitioner-eu-core__reference__000.json",
     "source": "reference",
-    "origin": "hospital-discharge-report.json#entry[4]",
+    "origin": "hospital-discharge-report.json#entry[5]",
     "passed": true,
     "issues": [
      {

@@ -1,7 +1,8 @@
 # FHIR -> openEHR -> FHIR round trip
 
 Written by `scripts/openehr/roundtrip.py` (#1386 A2). Each of the hub's EEHRxF
-documents went through openFHIR into EHRbase and back. A field is *kept* when
+documents, and a reference hospital discharge report the hub does not write
+itself, went through openFHIR into EHRbase and back. A field is *kept* when
 every value it had is still there, *changed* when it is there with other
 values, *lost* when it is gone and *added* when only the result has it.
 Fields are counted once per resource; sections are compared as one list.
@@ -22,6 +23,7 @@ statement the EPS template allows).
 | `patient-2000-patient-summary.json` | EPS Patient Summary | refused, adapted | 23 | 7 | 40 | 2 |  |
 | `sandbox-klarbefund-lab-report.json` | KDS_Laborbericht | committed | 32 | 3 | 89 | 1 |  |
 | `sandbox-patient-summary-with-allergy.json` | EPS Patient Summary | refused, adapted | 22 | 6 | 13 | 3 |  |
+| `hospital-discharge-report.json` | Hospital Discharge Report | committed | 42 | 2 | 26 | 7 |  |
 
 ## EPS Patient Summary
 
@@ -159,6 +161,83 @@ statement the EPS template allows).
 **Procedure, changed:**
 
 - `performedDateTime` (`2024-06-20` -> `2024-06-20T00:00:00`)
+
+## Hospital Discharge Report
+
+| Resource type | In | Out | Fields kept | Changed | Lost | Added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Composition | 1 | 1 | 10 | 1 | 3 | 0 |
+| Condition | 1 | 1 | 8 | 1 | 4 | 3 |
+| Encounter | 1 | 1 | 18 | 0 | 0 | 3 |
+| Organization | 1 | 0 | 0 | 0 | 4 | 0 |
+| Patient | 1 | 0 | 0 | 0 | 7 | 0 |
+| Practitioner | 1 | 0 | 0 | 0 | 8 | 0 |
+| Procedure | 1 | 1 | 6 | 0 | 0 | 1 |
+
+**Composition, lost:**
+
+- `author.display` (`Dr. Lena Vogt`)
+- `identifier.system` (`https://ehds.mabu.red/fhir/sid/discharge-report`)
+- `identifier.value` (`HDR-0001`)
+
+**Composition, changed:**
+
+- `title` (`Hospital discharge report (fictional)` -> `Hospital discharge report`)
+
+**Condition, lost:**
+
+- `category.coding.code` (`encounter-diagnosis`)
+- `category.coding.display` (`Encounter Diagnosis`)
+- `category.coding.system` (`http://terminology.hl7.org/CodeSystem/condition-category`)
+- `recordedDate` (`2026-03-02`)
+
+**Condition, changed:**
+
+- `onsetDateTime` (`2026-03-01` -> `2026-03-01T00:00:00`)
+
+**Condition, added:**
+
+- `clinicalStatus.coding.display` (`Active`)
+- `code.text` (`Pneumonia`)
+- `verificationStatus.coding.display` (`Confirmed`)
+
+**Encounter, added:**
+
+- `hospitalization.admitSource.text` (`From accident/emergency department`)
+- `hospitalization.dischargeDisposition.text` (`Home`)
+- `reasonCode.text` (`Fever`)
+
+**Organization, lost:**
+
+- `identifier.system` (`https://ehds.mabu.red/fhir/sid/organization`)
+- `identifier.value` (`ALPHA-KLINIK`)
+- `name` (`AlphaKlinik Berlin (fictional)`)
+- `resourceType` (`Organization`)
+
+**Patient, lost:**
+
+- `birthDate` (`1968-04-02`)
+- `gender` (`female`)
+- `identifier.system` (`https://ehds.mabu.red/fhir/sid/patient`)
+- `identifier.value` (`P1`)
+- `name.family` (`Schmidt`)
+- `name.given` (`Maria`)
+- `resourceType` (`Patient`)
+
+**Practitioner, lost:**
+
+- `active` (`true`)
+- `gender` (`female`)
+- `identifier.system` (`https://ehds.mabu.red/fhir/sid/practitioner`)
+- `identifier.value` (`PRAC-0001`)
+- `name.family` (`Vogt`)
+- `name.given` (`Lena`)
+- `name.prefix` (`Dr.`)
+- `resourceType` (`Practitioner`)
+
+**Procedure, added:**
+
+- `code.text` (`Plain chest X-ray`)
 
 ## KDS_Laborbericht
 

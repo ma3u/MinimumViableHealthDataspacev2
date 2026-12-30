@@ -204,10 +204,10 @@
         "confirmedTargets": 0
       },
       "model": {
-        "templates": 2,
-        "mapsTo": 2,
+        "templates": 3,
+        "mapsTo": 3,
         "validated": 0,
-        "bindings": 11,
+        "bindings": 22,
         "bindingsWithConcept": 0,
         "importsUsingTemplate": 8,
         "openEHRRecords": 29,
@@ -502,10 +502,10 @@
         "confirmedTargets": 29
       },
       "model": {
-        "templates": 2,
-        "mapsTo": 2,
+        "templates": 3,
+        "mapsTo": 3,
         "validated": 0,
-        "bindings": 11,
+        "bindings": 22,
         "bindingsWithConcept": 0,
         "importsUsingTemplate": 8,
         "openEHRRecords": 0,
@@ -583,10 +583,10 @@
         "confirmedTargets": 29
       },
       "model": {
-        "templates": 2,
-        "mapsTo": 2,
+        "templates": 3,
+        "mapsTo": 3,
         "validated": 0,
-        "bindings": 11,
+        "bindings": 22,
         "bindingsWithConcept": 0,
         "importsUsingTemplate": 8,
         "openEHRRecords": 0,
