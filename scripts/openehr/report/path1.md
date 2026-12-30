@@ -16,7 +16,7 @@ into L4. Three runs on a throwaway Neo4j:
 | Condition | 16 | 21 | 21 | 0 | 1 |
 | Observation | 12 | 12 | 12 | 0 | 0 |
 | MedicationRequest | 0 | 12 | 12 | 0 | 0 |
-| Procedure | 1 | 1 | 1 | 0 | 1 |
+| Procedure | 3 | 2 | 2 | 0 | 1 |
 | Encounter | 0 | 0 | 0 | 0 | 0 |
 
 ## L4, OMOP rows per table
@@ -28,7 +28,7 @@ into L4. Three runs on a throwaway Neo4j:
 | OMOPConditionOccurrence | 16 | 21 | 21 | 0 | 1 |
 | OMOPMeasurement | 10 | 10 | 10 | 0 | 0 |
 | OMOPDrugExposure | 0 | 12 | 12 | 0 | 0 |
-| OMOPProcedureOccurrence | 1 | 1 | 1 | 0 | 1 |
+| OMOPProcedureOccurrence | 3 | 2 | 2 | 0 | 1 |
 
 ## Path 1 beside the direct load
 
@@ -39,7 +39,7 @@ FHIR document import, #1173). What path 1 wrote anyway is what it could not matc
 | --- | ---: | ---: |
 | Condition | 16 | 0 |
 | Observation | 12 | 0 |
-| Procedure | 1 | 0 |
+| Procedure | 3 | 0 |
 
 A second run changes nothing in the graph: **yes** (it wrote 0 records again under their own keys).
 
@@ -63,8 +63,8 @@ Resource types openFHIR returned that `load_fhir_neo4j.py` does not write:
 
 - 3 `OpenEhrTemplate` nodes, 3 `MAPS_TO` an EEHRxF profile (0 validated; #1386 A5 validates).
 - 22 term bindings as `CodeMapping` (ADR-103), 0 of them with `TO_CODE` to a concept the graph holds.
-- 8 imports `USED` their template; 29 of 29 records from openEHR are `CODED_BY` a concept.
+- 8 imports `USED` their template; 31 of 31 records from openEHR are `CODED_BY` a concept.
 
 ## Provenance
 
-openEHR alone: 8 `Provenance` nodes (activity `openehr-import`), 29 `TARGET` links. Both: 8 nodes, 29 links, 29 of them to records the direct load had written.
+openEHR alone: 8 `Provenance` nodes (activity `openehr-import`), 31 `TARGET` links. Both: 8 nodes, 31 links, 31 of them to records the direct load had written.

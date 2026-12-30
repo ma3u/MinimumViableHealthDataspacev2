@@ -8,8 +8,8 @@ documents are the hub's own builders' ([`export/`](export/)).
 
 | Person | Records imported | In the document | Left out before the graph |
 | ------ | ---------------- | --------------- | ------------------------- |
-| `9fcadfa3-8101-830a-b36f-0c0f274143d4` | 7 (7 Condition) | 7 | nothing |
-| `P1` | 7 (7 Condition) | 7 | nothing |
+| `9fcadfa3-8101-830a-b36f-0c0f274143d4` | 8 (7 Condition, 1 Procedure) | 8 | nothing |
+| `P1` | 8 (7 Condition, 1 Procedure) | 8 | nothing |
 | `P2` | 0 (none) | 0 | composition refused: openFHIR repeats 84114007 2 times, the composition holds it 1 |
 | `fhir-pat-1002` | 1 (1 Condition) | 1 | nothing |
 | `patient-2000` | 2 (1 Condition, 1 Procedure) | 2 | nothing |
@@ -50,7 +50,7 @@ again by the hub's builder (ADR-138).
 
 | Check | Result | Observed |
 | ----- | ------ | -------- |
-| Every record path 1 imported is in the person's Patient Summary | pass | 17 records, all in a document |
+| Every record path 1 imported is in the person's Patient Summary | pass | 19 records, all in a document |
 | Each document is tested as an EPS Bundle | pass | 6 of 6 documents |
 | Every lab value path 1 imported is in a laboratory report | pass | 12 values, all in a report |
 | Each laboratory report is one document, tested as an EU lab Bundle | pass | 3 tested, 3 reports in the CDR |

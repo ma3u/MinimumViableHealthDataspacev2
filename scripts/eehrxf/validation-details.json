@@ -115,6 +115,11 @@
      },
      {
       "severity": "warning",
+      "expression": "Bundle.entry[22].resource/*Procedure/ce5209c1-751b-8249-8260-f5651aa7b3b4*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
       "expression": "Bundle.entry[2].resource/*Organization/b57b1d56-6938-8042-a23d-3d8d7dd39c5f*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
@@ -270,6 +275,11 @@
       "severity": "warning",
       "expression": "Bundle.entry[21].resource/*Immunization/a1d85431-8d60-875e-aa3a-6121242f3c6c*/.vaccineCode",
       "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIVaccine' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[22].resource/*Procedure/ce5209c1-751b-8249-8260-f5651aa7b3b4*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
@@ -732,6 +742,11 @@
       "message": "If a date has a time, it must have a timezone"
      },
      {
+      "severity": "error",
+      "expression": "Bundle.entry[8].resource/*Procedure/null*/",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
       "severity": "warning",
       "expression": "Bundle.entry[0].resource/*Composition/null*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
@@ -769,6 +784,11 @@
      {
       "severity": "warning",
       "expression": "Bundle.entry[7].resource",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[8].resource",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
      }
     ]
@@ -905,6 +925,11 @@
       "message": "If a date has a time, it must have a timezone"
      },
      {
+      "severity": "error",
+      "expression": "Bundle.entry[8].resource/*Procedure/null*/",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
       "severity": "warning",
       "expression": "Bundle.entry[0].resource/*Composition/null*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
@@ -942,6 +967,11 @@
      {
       "severity": "warning",
       "expression": "Bundle.entry[7].resource",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[8].resource",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource|4.0.1) (Best Practice Recommendation)"
      }
     ]
@@ -1468,37 +1498,37 @@
     "issues": [
      {
       "severity": "warning",
-      "expression": "Bundle.entry[0].resource/*Composition/e0fa164d-dd4b-8bf9-a7df-04233ad55b56*/",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[0].resource/*Composition/e0fa164d-dd4b-8bf9-a7df-04233ad55b56*/.language",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/.language",
       "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[2].resource/*Encounter/fe6d1418-4a00-868e-b7c5-2ad1c99e94c8*/",
+      "expression": "Bundle.entry[2].resource/*Encounter/0e3fab03-998a-8fa0-9775-b6d8b6eefbb9*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[3].resource/*Organization/f9da19a4-e71a-8e7c-9e20-6b111549b706*/",
+      "expression": "Bundle.entry[3].resource/*Organization/c8943bd3-245e-8cae-9f4c-cd978b895fb4*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[4].resource/*Organization/6e2f540d-5439-88ca-8f5c-53a5e80fdc02*/",
+      "expression": "Bundle.entry[4].resource/*Organization/a747d1a0-d3f8-843b-9135-4449e7f8206d*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[5].resource/*Condition/df5216cd-760e-8d4e-a3e7-0485b1f2a688*/.code",
+      "expression": "Bundle.entry[5].resource/*Condition/b402e42a-8122-8d8d-b812-a4101dd19353*/.code",
       "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[6].resource/*Procedure/35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8*/",
+      "expression": "Bundle.entry[6].resource/*Procedure/6232078c-8ec6-8d05-9fd6-302280b1a897*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
@@ -1516,42 +1546,42 @@
     "issues": [
      {
       "severity": "warning",
-      "expression": "Bundle.entry[0].resource/*Composition/e0fa164d-dd4b-8bf9-a7df-04233ad55b56*/",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[0].resource/*Composition/e0fa164d-dd4b-8bf9-a7df-04233ad55b56*/.language",
+      "expression": "Bundle.entry[0].resource/*Composition/bfbfd177-6c77-86e6-a898-debbc1bc3995*/.language",
       "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[1].resource/*Patient/85127704-4dc7-8a4f-996e-c7d8528439e9*/",
+      "expression": "Bundle.entry[1].resource/*Patient/2f355e21-9802-8172-a764-068ea2e15460*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[2].resource/*Encounter/fe6d1418-4a00-868e-b7c5-2ad1c99e94c8*/",
+      "expression": "Bundle.entry[2].resource/*Encounter/0e3fab03-998a-8fa0-9775-b6d8b6eefbb9*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[3].resource/*Organization/f9da19a4-e71a-8e7c-9e20-6b111549b706*/",
+      "expression": "Bundle.entry[3].resource/*Organization/c8943bd3-245e-8cae-9f4c-cd978b895fb4*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[4].resource/*Organization/6e2f540d-5439-88ca-8f5c-53a5e80fdc02*/",
+      "expression": "Bundle.entry[4].resource/*Organization/a747d1a0-d3f8-843b-9135-4449e7f8206d*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[5].resource/*Condition/df5216cd-760e-8d4e-a3e7-0485b1f2a688*/.code",
+      "expression": "Bundle.entry[5].resource/*Condition/b402e42a-8122-8d8d-b812-a4101dd19353*/.code",
       "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[6].resource/*Procedure/35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8*/",
+      "expression": "Bundle.entry[6].resource/*Procedure/6232078c-8ec6-8d05-9fd6-302280b1a897*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
@@ -22851,6 +22881,32 @@
    {
     "file": "kds-procedure-de__documents__002.json",
     "source": "documents",
+    "origin": "P1-patient-summary-own-copy.json#entry[22]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__documents__003.json",
+    "source": "documents",
+    "origin": "P1-patient-summary.json#entry[22]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__documents__004.json",
+    "source": "documents",
     "origin": "patient-2000-patient-summary.json#entry[5]",
     "passed": true,
     "issues": [
@@ -22931,7 +22987,7 @@
    {
     "file": "kds-procedure-de__openehr__000.json",
     "source": "openehr",
-    "origin": "hospital-discharge-report.json#entry[3]",
+    "origin": "P1-patient-summary-own-copy.json#entry[8]",
     "passed": false,
     "issues": [
      {
@@ -22953,6 +23009,52 @@
    },
    {
     "file": "kds-procedure-de__openehr__001.json",
+    "source": "openehr",
+    "origin": "P1-patient-summary.json#entry[8]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__openehr__002.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[3]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Procedure",
+      "message": "Procedure.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__openehr__003.json",
     "source": "openehr",
     "origin": "patient-2000-patient-summary.json#entry[2]",
     "passed": false,
