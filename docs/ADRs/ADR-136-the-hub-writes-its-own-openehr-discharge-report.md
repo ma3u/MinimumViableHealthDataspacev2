@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-**Status:** Proposed (2026-12-30)
+**Status:** Accepted (2026-12-30)
 **Relates to:** [ADR-116](ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md) (openEHR as an optional source; templates and mappings are files, contributed upstream)
 
 ## Context
