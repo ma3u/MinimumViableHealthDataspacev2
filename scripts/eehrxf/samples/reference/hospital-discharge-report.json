@@ -10,6 +10,7 @@
       }
     ]
   },
+  "language": "en",
   "identifier": {
     "system": "https://ehds.mabu.red/fhir/sid/document",
     "value": "HDR-DOC-0001"

@@ -11,6 +11,150 @@
   "resources": [
     {
       "source": "documents",
+      "origin": "P1-discharge-report-own-copy.json#entry[5]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Condition",
+        "id": "df5216cd-760e-8d4e-a3e7-0485b1f2a688",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "cond-p1-233604007"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "encounter-diagnosis",
+                "display": "Encounter Diagnosis"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "233604007",
+              "display": "Pneumonia"
+            }
+          ],
+          "text": "Pneumonia"
+        },
+        "subject": {
+          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+        },
+        "onsetDateTime": "2026-03-01",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        },
+        "encounter": {
+          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+        }
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report.json#entry[5]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Condition.code",
+          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Condition",
+        "id": "df5216cd-760e-8d4e-a3e7-0485b1f2a688",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "cond-p1-233604007"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+                "code": "encounter-diagnosis",
+                "display": "Encounter Diagnosis"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "233604007",
+              "display": "Pneumonia"
+            }
+          ],
+          "text": "Pneumonia"
+        },
+        "subject": {
+          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+        },
+        "onsetDateTime": "2026-03-01",
+        "_recordedDate": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        },
+        "encounter": {
+          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+        }
+      }
+    },
+    {
+      "source": "documents",
       "origin": "P1-patient-summary-own-copy.json#entry[3]",
       "passed": true,
       "issues": [
@@ -1241,144 +1385,6 @@
           "reference": "urn:uuid:b27ee4d6-eb05-82ad-90f5-b5aea6e1a5b0"
         },
         "onsetDateTime": "2022-09-27",
-        "_recordedDate": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "source": "documents",
-      "origin": "P2-patient-summary.json#entry[14]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Condition.code",
-          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Condition",
-        "id": "d16f278d-f080-8764-a47f-18b5b9094b0f",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
-          ]
-        },
-        "identifier": [
-          {
-            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "cond-p2-84114007"
-          }
-        ],
-        "clinicalStatus": {
-          "coding": [
-            {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
-              "code": "active"
-            }
-          ]
-        },
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
-                "code": "problem-list-item",
-                "display": "Problem List Item"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://snomed.info/sct",
-              "code": "84114007",
-              "display": "Heart failure (stage B)"
-            }
-          ],
-          "text": "Heart failure (stage B)"
-        },
-        "subject": {
-          "reference": "urn:uuid:b27ee4d6-eb05-82ad-90f5-b5aea6e1a5b0"
-        },
-        "onsetDateTime": "2023-02-14",
-        "_recordedDate": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "source": "documents",
-      "origin": "P2-patient-summary.json#entry[3]",
-      "passed": true,
-      "issues": [
-        {
-          "severity": "warning",
-          "expression": "Condition.code",
-          "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
-        }
-      ],
-      "counted": true,
-      "resource": {
-        "resourceType": "Condition",
-        "id": "a4ef4f3a-44ca-8e16-9e5d-53882becbcf3",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
-          ]
-        },
-        "identifier": [
-          {
-            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "cond-p2-77176002"
-          }
-        ],
-        "clinicalStatus": {
-          "coding": [
-            {
-              "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
-              "code": "active"
-            }
-          ]
-        },
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/condition-category",
-                "code": "problem-list-item",
-                "display": "Problem List Item"
-              }
-            ]
-          }
-        ],
-        "code": {
-          "coding": [
-            {
-              "system": "http://snomed.info/sct",
-              "code": "77176002",
-              "display": "Smoker"
-            }
-          ],
-          "text": "Smoker"
-        },
-        "subject": {
-          "reference": "urn:uuid:b27ee4d6-eb05-82ad-90f5-b5aea6e1a5b0"
-        },
-        "onsetDateTime": "1985-01-01",
         "_recordedDate": {
           "extension": [
             {

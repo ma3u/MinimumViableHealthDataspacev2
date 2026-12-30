@@ -69,7 +69,7 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:d59cc036-b7c9-8090-8d9a-9effe058204d"
+                "reference": "urn:uuid:7f69c829-342a-87b1-abdb-d7e13870824e"
               }
             ]
           },
@@ -165,7 +165,7 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:91554b69-dd1a-8a1d-8f49-ece0693ea30e"
+                "reference": "urn:uuid:6f509688-fa21-87b1-aa2b-e0a2c4055748"
               }
             ]
           },
@@ -236,10 +236,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:d59cc036-b7c9-8090-8d9a-9effe058204d",
+      "fullUrl": "urn:uuid:7f69c829-342a-87b1-abdb-d7e13870824e",
       "resource": {
         "resourceType": "Condition",
-        "id": "d59cc036-b7c9-8090-8d9a-9effe058204d",
+        "id": "7f69c829-342a-87b1-abdb-d7e13870824e",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/condition-obl-eu-eps"
@@ -248,7 +248,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-4a618584-befd-5fce-990e-3848d1e8b9ea"
+            "value": "openehr-ec3cb4e1-be0b-546a-a33c-cf82c8a2d5c1"
           }
         ],
         "clinicalStatus": {
@@ -295,10 +295,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:91554b69-dd1a-8a1d-8f49-ece0693ea30e",
+      "fullUrl": "urn:uuid:6f509688-fa21-87b1-aa2b-e0a2c4055748",
       "resource": {
         "resourceType": "Procedure",
-        "id": "91554b69-dd1a-8a1d-8f49-ece0693ea30e",
+        "id": "6f509688-fa21-87b1-aa2b-e0a2c4055748",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/eps/StructureDefinition/procedure-eu-eps"
@@ -307,7 +307,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-315a24c6-a052-5555-a687-491b9d39ed25"
+            "value": "openehr-fd577e14-a0e7-562a-8b68-d9b502b915b3"
           }
         ],
         "status": "completed",

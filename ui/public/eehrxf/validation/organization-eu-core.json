@@ -5,10 +5,102 @@
   "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
   "igPackage": "hl7.fhir.eu.base#2.0.1",
   "baseResource": "Organization",
-  "tested": 28,
-  "passed": 28,
-  "warnings": 29,
+  "tested": 32,
+  "passed": 32,
+  "warnings": 33,
   "resources": [
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report-own-copy.json#entry[3]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "f9da19a4-e71a-8e7c-9e20-6b111549b706",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report-own-copy.json#entry[4]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "name": "AlphaKlinik Berlin (fictional)"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report.json#entry[3]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "f9da19a4-e71a-8e7c-9e20-6b111549b706",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report.json#entry[4]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "name": "AlphaKlinik Berlin (fictional)"
+      }
+    },
     {
       "source": "documents",
       "origin": "P1-lab-report.json#entry[8]",

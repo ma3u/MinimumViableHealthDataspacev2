@@ -1062,6 +1062,107 @@
     "immunizations": [],
     "procedures": []
    }
+  },
+  {
+   "file": "P1-discharge-report.json",
+   "kind": "discharge-report",
+   "identity": {
+    "kind": "identified"
+   },
+   "patient": {
+    "id": "P1",
+    "name": "Maria Schmidt",
+    "gender": "female",
+    "birthDate": "1979-03-15"
+   },
+   "stay": {
+    "id": "enc-p1-stay-2026-03-02",
+    "class": "IMP",
+    "type": "Hospital admission",
+    "start": "2026-03-02T08:00:00+01:00",
+    "end": "2026-03-09T11:00:00+01:00",
+    "reasonCode": "386661006",
+    "reasonSystem": "http://snomed.info/sct",
+    "reason": "Fever",
+    "admitSource": "emd",
+    "admitSourceSystem": "http://terminology.hl7.org/CodeSystem/admit-source",
+    "admitSourceDisplay": "From accident/emergency department",
+    "dischargeDisposition": "home",
+    "dischargeDispositionSystem": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+    "dischargeDispositionDisplay": "Home",
+    "hospital": "AlphaKlinik Berlin (fictional)",
+    "conditions": [
+     {
+      "id": "cond-p1-233604007",
+      "code": "233604007",
+      "system": "http://snomed.info/sct",
+      "display": "Pneumonia",
+      "clinicalStatus": "active",
+      "onset": "2026-03-01"
+     }
+    ],
+    "procedures": [
+     {
+      "id": "proc-p1-399208008",
+      "code": "399208008",
+      "system": "http://snomed.info/sct",
+      "display": "Plain chest X-ray",
+      "status": "completed",
+      "performed": "2026-03-02T10:30:00+01:00"
+     }
+    ]
+   }
+  },
+  {
+   "file": "P1-discharge-report-own-copy.json",
+   "kind": "discharge-report",
+   "identity": {
+    "kind": "pseudonymous",
+    "pseudonym": "Patient 0a1b2c3d"
+   },
+   "patient": {
+    "id": "P1",
+    "name": "Maria Schmidt",
+    "gender": "female",
+    "birthDate": "1979-03-15"
+   },
+   "stay": {
+    "id": "enc-p1-stay-2026-03-02",
+    "class": "IMP",
+    "type": "Hospital admission",
+    "start": "2026-03-02T08:00:00+01:00",
+    "end": "2026-03-09T11:00:00+01:00",
+    "reasonCode": "386661006",
+    "reasonSystem": "http://snomed.info/sct",
+    "reason": "Fever",
+    "admitSource": "emd",
+    "admitSourceSystem": "http://terminology.hl7.org/CodeSystem/admit-source",
+    "admitSourceDisplay": "From accident/emergency department",
+    "dischargeDisposition": "home",
+    "dischargeDispositionSystem": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+    "dischargeDispositionDisplay": "Home",
+    "hospital": "AlphaKlinik Berlin (fictional)",
+    "conditions": [
+     {
+      "id": "cond-p1-233604007",
+      "code": "233604007",
+      "system": "http://snomed.info/sct",
+      "display": "Pneumonia",
+      "clinicalStatus": "active",
+      "onset": "2026-03-01"
+     }
+    ],
+    "procedures": [
+     {
+      "id": "proc-p1-399208008",
+      "code": "399208008",
+      "system": "http://snomed.info/sct",
+      "display": "Plain chest X-ray",
+      "status": "completed",
+      "performed": "2026-03-02T10:30:00+01:00"
+     }
+    ]
+   }
   }
  ]
 }

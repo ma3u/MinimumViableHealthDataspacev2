@@ -32,6 +32,7 @@ import {
   documentProblems,
   unreachableEntries,
 } from "@/lib/fhir-documents/document-shape";
+import { buildDischargeReportDocument } from "@/lib/fhir-documents/discharge-report";
 import {
   buildLabReportDocument,
   groupLabReports,
@@ -419,6 +420,65 @@ describe("dates from openFHIR (#1386 A5)", () => {
     expect(text).toContain('"onsetDateTime":"2009-02-27"');
     expect(text).toContain('"performedDateTime":"2024-06-20"');
     expect(text).not.toMatch(/T\d{2}:\d{2}:\d{2}"/);
+  });
+});
+
+describe("hospital discharge report (#1386)", () => {
+  const sample = set.samples.find(
+    (s) => s.file === "P1-discharge-report.json",
+  )!;
+  if (sample.kind !== "discharge-report") throw new Error("wrong sample");
+  const build = (over: Partial<typeof sample.stay> = {}) =>
+    buildDischargeReportDocument(
+      PATIENT,
+      { ...sample.stay, ...over },
+      { timestamp: T, identity: { kind: "identified" } },
+    );
+
+  it("has what openFHIR leaves out: patient, author and language", () => {
+    const doc = build();
+    expect(doc.language).toBe("en");
+    const c = composition(doc);
+    const patient = resources(doc, "Patient")[0];
+    expect(c.subject).toEqual({ reference: `urn:uuid:${patient.id}` });
+    expect(c.author).toHaveLength(1);
+    for (const type of ["Encounter", "Condition", "Procedure"]) {
+      expect(resources(doc, type)[0].subject).toEqual(c.subject);
+    }
+  });
+
+  it("puts each diagnosis and procedure in the stay", () => {
+    const doc = build();
+    const stay = { reference: `urn:uuid:${resources(doc, "Encounter")[0].id}` };
+    expect(resources(doc, "Condition")[0].encounter).toEqual(stay);
+    expect(resources(doc, "Procedure")[0].encounter).toEqual(stay);
+    expect(sectionByCode(doc, "11535-2")?.entry).toHaveLength(1);
+    expect(sectionByCode(doc, "10185-7")?.entry).toHaveLength(1);
+  });
+
+  it("keeps the day of a time without a zone", () => {
+    const period = resources(
+      build({ end: "2026-03-09T11:00:00" }),
+      "Encounter",
+    )[0].period as { end: string };
+    expect(period.end).toBe("2026-03-09");
+  });
+
+  it("says that the hospital course is not kept (ADR-138)", () => {
+    const course = sectionByCode(build(), "8648-8");
+    expect(course?.emptyReason).toBeDefined();
+    expect(JSON.stringify(course)).toContain("does not keep the clinician");
+  });
+
+  it("does not turn missing links into a statement that there was nothing", () => {
+    const doc = build({ conditions: [], procedures: [], hospital: null });
+    expect(JSON.stringify(sectionByCode(doc, "11535-2"))).toContain(
+      "not a statement that there was none",
+    );
+    const stay = resources(doc, "Encounter")[0];
+    expect(stay).not.toHaveProperty("diagnosis");
+    expect(stay).not.toHaveProperty("serviceProvider");
+    expect(documentProblems(doc)).toEqual([]);
   });
 });
 

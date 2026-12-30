@@ -28,6 +28,7 @@ import {
   loadLabReports,
   loadPatientSummaryInput,
 } from "../src/lib/fhir-documents/load";
+import type { HospitalStay } from "../src/lib/fhir-documents/discharge-report";
 import type { LabReportInput } from "../src/lib/fhir-documents/lab-report";
 import {
   SAMPLE_TIMESTAMP,
@@ -104,6 +105,50 @@ const KLARBEFUND_REPORT: LabReportInput = {
   ],
 };
 
+/**
+ * A hospital stay as the FHIR loader and the openEHR path keep one (#1386).
+ * No seeded persona has been in hospital, so its rows are written here,
+ * fictional, in the shape loadHospitalStays reads.
+ */
+const HOSPITAL_STAY: HospitalStay = {
+  id: "enc-p1-stay-2026-03-02",
+  class: "IMP",
+  type: "Hospital admission",
+  start: "2026-03-02T08:00:00+01:00",
+  end: "2026-03-09T11:00:00+01:00",
+  reasonCode: "386661006",
+  reasonSystem: "http://snomed.info/sct",
+  reason: "Fever",
+  admitSource: "emd",
+  admitSourceSystem: "http://terminology.hl7.org/CodeSystem/admit-source",
+  admitSourceDisplay: "From accident/emergency department",
+  dischargeDisposition: "home",
+  dischargeDispositionSystem:
+    "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+  dischargeDispositionDisplay: "Home",
+  hospital: "AlphaKlinik Berlin (fictional)",
+  conditions: [
+    {
+      id: "cond-p1-233604007",
+      code: "233604007",
+      system: "http://snomed.info/sct",
+      display: "Pneumonia",
+      clinicalStatus: "active",
+      onset: "2026-03-01",
+    },
+  ],
+  procedures: [
+    {
+      id: "proc-p1-399208008",
+      code: "399208008",
+      system: "http://snomed.info/sct",
+      display: "Plain chest X-ray",
+      status: "completed",
+      performed: "2026-03-02T10:30:00+01:00",
+    },
+  ],
+};
+
 async function main() {
   const samples: DocumentSample[] = [];
   for (const id of SUMMARY_PATIENTS) {
@@ -119,11 +164,15 @@ async function main() {
   }
   // The patient's own copy: pseudonym, birth date masked (ownRecordView).
   const p1 = samples[0];
+  // patientPseudonym() is keyed by a secret, so the sample uses a fixed label.
+  const p1OwnCopy = {
+    kind: "pseudonymous",
+    pseudonym: "Patient 0a1b2c3d",
+  } as const;
   samples.push({
     ...p1,
     file: "P1-patient-summary-own-copy.json",
-    // patientPseudonym() is keyed by a secret, so the sample uses a fixed label.
-    identity: { kind: "pseudonymous", pseudonym: "Patient 0a1b2c3d" },
+    identity: p1OwnCopy,
   });
   for (const id of LAB_PATIENTS) {
     const patient = await loadDocumentPatient(id);
@@ -184,6 +233,19 @@ async function main() {
     },
   });
 
+  for (const [file, identity] of [
+    ["P1-discharge-report.json", { kind: "identified" }],
+    ["P1-discharge-report-own-copy.json", p1OwnCopy],
+  ] as const) {
+    samples.push({
+      file,
+      kind: "discharge-report",
+      identity,
+      patient: p1.patient,
+      stay: HOSPITAL_STAY,
+    });
+  }
+
   mkdirSync(OUT, { recursive: true });
   for (const name of readdirSync(OUT)) rmSync(join(OUT, name));
   const set: SampleSet = {
@@ -211,7 +273,7 @@ async function main() {
   };
   mock(
     "patient_documents.json",
-    documentIndex("P1", await loadLabReports("P1")),
+    documentIndex("P1", await loadLabReports("P1"), [HOSPITAL_STAY]),
   );
   mock(
     "patient_document_patient_summary.json",
@@ -221,6 +283,13 @@ async function main() {
     "patient_document_lab_report.json",
     buildSample(
       samples.find((s) => s.file === "P1-lab-report.json")!,
+      SAMPLE_TIMESTAMP,
+    ),
+  );
+  mock(
+    "patient_document_discharge_report.json",
+    buildSample(
+      samples.find((s) => s.file === "P1-discharge-report.json")!,
       SAMPLE_TIMESTAMP,
     ),
   );

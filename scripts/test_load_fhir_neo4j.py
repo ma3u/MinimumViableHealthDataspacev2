@@ -412,6 +412,38 @@ class CareActorsTest(unittest.TestCase):
         path.write_text(json.dumps({"resourceType": "Bundle", "entry": [{"resource": r} for r in entries]}))
         return str(path)
 
+    def test_a_stay_keeps_its_end_and_what_happened_during_it(self):
+        # #1386: the hospital discharge report is built from these.
+        system = "http://terminology.hl7.org/CodeSystem/discharge-disposition"
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            {"fullUrl": "urn:uuid:stay", "resource": {
+                "resourceType": "Encounter", "id": "enc-1", "status": "finished", "class": {"code": "IMP"},
+                "period": {"start": "2026-03-02", "end": "2026-03-09"},
+                "reasonCode": [{"coding": [{"system": "http://snomed.info/sct", "code": "386661006", "display": "Fever"}]}],
+                "hospitalization": {"dischargeDisposition": {"coding": [{"system": system, "code": "home"}], "text": "Home"}}}},
+            {"resource": {"resourceType": "Condition", "id": "c-1", "encounter": {"reference": "urn:uuid:stay"}}},
+            {"resource": {"resourceType": "Procedure", "id": "p-1", "encounter": {"reference": "Encounter/enc-1"}}},
+            {"resource": {"resourceType": "Condition", "id": "c-2", "encounter": {"reference": "Encounter/other"}}},
+            {"resource": {"resourceType": "Condition", "id": "c-3"}},
+        ]}, "")
+        stay = data["encounters"][0]
+        self.assertEqual((stay["endDate"], stay["reasonCode"], stay["reasonDisplay"]), ("2026-03-09", "386661006", "Fever"))
+        self.assertEqual((stay["dischargeDisposition"], stay["dischargeDispositionSystem"], stay["dischargeDispositionDisplay"]), ("home", system, "Home"))
+        self.assertIsNone(stay["admitSource"])
+        self.assertEqual(data["stay_rows"], {
+            "Condition": [{"id": "c-1", "encounter": "enc-1"}],
+            "Procedure": [{"id": "p-1", "encounter": "enc-1"}],
+        })
+
+    def test_an_encounter_without_an_end_has_none(self):
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            {"resource": {"resourceType": "Encounter", "id": "enc-1", "period": {"start": "2026-03-02"}}},
+        ]}, "")
+        self.assertIsNone(data["encounters"][0]["endDate"])
+        self.assertEqual(data["stay_rows"], {"Condition": [], "Procedure": []})
+
     def test_conditional_and_literal_references_become_links(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:

@@ -73,10 +73,10 @@
                 "reference": "urn:uuid:9e4b1fbd-76bb-8390-97cd-ce489382fcf4"
               },
               {
-                "reference": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f"
+                "reference": "urn:uuid:bc6de95f-baf1-8883-9472-bd36f9acb115"
               },
               {
-                "reference": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d"
+                "reference": "urn:uuid:c2084aab-cba6-8303-8b3f-3a18733f3883"
               }
             ]
           }
@@ -194,19 +194,19 @@
         ],
         "result": [
           {
-            "reference": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f"
+            "reference": "urn:uuid:bc6de95f-baf1-8883-9472-bd36f9acb115"
           },
           {
-            "reference": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d"
+            "reference": "urn:uuid:c2084aab-cba6-8303-8b3f-3a18733f3883"
           }
         ]
       }
     },
     {
-      "fullUrl": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f",
+      "fullUrl": "urn:uuid:bc6de95f-baf1-8883-9472-bd36f9acb115",
       "resource": {
         "resourceType": "Observation",
-        "id": "c391f6a5-5ee7-84a4-be5c-2132d14f901f",
+        "id": "bc6de95f-baf1-8883-9472-bd36f9acb115",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
@@ -215,7 +215,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-0737411f-e450-52d8-a433-c5d170c8d01e",
+            "value": "openehr-e3c7f758-c1a5-59e3-a742-0fbcd037d29d",
             "type": {
               "coding": [
                 {
@@ -277,10 +277,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d",
+      "fullUrl": "urn:uuid:c2084aab-cba6-8303-8b3f-3a18733f3883",
       "resource": {
         "resourceType": "Observation",
-        "id": "ee258de2-e845-865e-a8e8-a483ff49686d",
+        "id": "c2084aab-cba6-8303-8b3f-3a18733f3883",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/laboratory/StructureDefinition/Observation-resultslab-eu-lab"
@@ -289,7 +289,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-48209393-c2d4-5e4a-81ca-35544e056009",
+            "value": "openehr-dad1b073-de2b-519d-8145-7bb7577884e2",
             "type": {
               "coding": [
                 {
@@ -376,10 +376,10 @@
             "reference": "urn:uuid:9e4b1fbd-76bb-8390-97cd-ce489382fcf4"
           },
           {
-            "reference": "urn:uuid:c391f6a5-5ee7-84a4-be5c-2132d14f901f"
+            "reference": "urn:uuid:bc6de95f-baf1-8883-9472-bd36f9acb115"
           },
           {
-            "reference": "urn:uuid:ee258de2-e845-865e-a8e8-a483ff49686d"
+            "reference": "urn:uuid:c2084aab-cba6-8303-8b3f-3a18733f3883"
           }
         ],
         "recorded": "2026-11-20T09:00:00Z",

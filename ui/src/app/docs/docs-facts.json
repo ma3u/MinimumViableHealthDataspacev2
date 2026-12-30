@@ -338,6 +338,10 @@
       "methods": ["POST"]
     },
     {
+      "path": "/api/patient/documents/discharge-report",
+      "methods": ["GET"]
+    },
+    {
       "path": "/api/patient/documents/lab-report",
       "methods": ["GET"]
     },
@@ -1744,6 +1748,12 @@
       "file": "ADR-136-the-hub-writes-its-own-openehr-discharge-report.md",
       "title": "The hub writes its own openEHR discharge report",
       "status": "Accepted"
+    },
+    {
+      "id": "ADR-138",
+      "file": "ADR-138-the-discharge-report-is-built-from-the-coded-stay.md",
+      "title": "The discharge report is built from the coded stay, not the clinician's text",
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {
@@ -1782,8 +1792,8 @@
   },
   "openapi": {
     "version": "3.1.0",
-    "paths": 110,
-    "operations": 142
+    "paths": 111,
+    "operations": 143
   },
   "workflowJobs": {
     "test.yml": [
@@ -1846,10 +1856,10 @@
   "lastUpdated": {
     "/docs": "2026-12-29",
     "/docs/user-guide": "2026-12-22",
-    "/docs/developer": "2026-12-29",
-    "/docs/developer/quality-gates": "2026-12-29",
-    "/docs/developer/api": "2026-12-29",
-    "/docs/developer/reference": "2026-12-29",
+    "/docs/developer": "2026-12-30",
+    "/docs/developer/quality-gates": "2026-12-30",
+    "/docs/developer/api": "2026-12-30",
+    "/docs/developer/reference": "2026-12-30",
     "/docs/developer/[slug]": "2026-12-30",
     "/docs/architecture": "2026-12-30",
     "/docs/security": "2026-12-30",

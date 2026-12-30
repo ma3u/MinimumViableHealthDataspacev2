@@ -5,10 +5,102 @@
   "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure",
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
   "baseResource": "Procedure",
-  "tested": 5,
-  "passed": 4,
-  "warnings": 8,
+  "tested": 7,
+  "passed": 6,
+  "warnings": 10,
   "resources": [
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report-own-copy.json#entry[6]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Procedure",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "proc-p1-399208008"
+          }
+        ],
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "399208008",
+              "display": "Plain chest X-ray"
+            }
+          ],
+          "text": "Plain chest X-ray"
+        },
+        "subject": {
+          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+        },
+        "performedDateTime": "2026-03-02T10:30:00+01:00",
+        "encounter": {
+          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+        }
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "P1-discharge-report.json#entry[6]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Procedure",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "35064dd0-a295-8f8c-8ff4-b63d6ec5b4a8",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "proc-p1-399208008"
+          }
+        ],
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "399208008",
+              "display": "Plain chest X-ray"
+            }
+          ],
+          "text": "Plain chest X-ray"
+        },
+        "subject": {
+          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+        },
+        "performedDateTime": "2026-03-02T10:30:00+01:00",
+        "encounter": {
+          "reference": "urn:uuid:fe6d1418-4a00-868e-b7c5-2ad1c99e94c8"
+        }
+      }
+    },
     {
       "source": "documents",
       "origin": "patient-2000-patient-summary.json#entry[5]",

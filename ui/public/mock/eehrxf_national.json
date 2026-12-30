@@ -32,8 +32,8 @@
           "name": "Encounter (MII KDS Fall, Kontakt Gesundheitseinrichtung)",
           "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
           "baseResource": "Encounter",
-          "tested": 11,
-          "passed": 11,
+          "tested": 13,
+          "passed": 13,
           "failed": 0,
           "coverage": "full",
           "topIssues": [],
@@ -47,8 +47,8 @@
           "name": "Patient (MII KDS Person)",
           "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
           "baseResource": "Patient",
-          "tested": 26,
-          "passed": 26,
+          "tested": 28,
+          "passed": 28,
           "failed": 0,
           "coverage": "full",
           "topIssues": [],
@@ -62,8 +62,8 @@
           "name": "Procedure (MII KDS Prozedur)",
           "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure",
           "baseResource": "Procedure",
-          "tested": 5,
-          "passed": 4,
+          "tested": 7,
+          "passed": 6,
           "failed": 1,
           "coverage": "partial",
           "topIssues": [
@@ -165,8 +165,8 @@
   "summary": {
     "guides": 3,
     "profiles": 8,
-    "resourcesTested": 151,
-    "resourcesPassed": 148,
+    "resourcesTested": 157,
+    "resourcesPassed": 154,
     "passRatePercent": 98
   }
 }

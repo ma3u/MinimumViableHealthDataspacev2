@@ -79,6 +79,8 @@ TEMPLATES = {
     "34105-7": ("Hospital Discharge Report", "Hospital Discharge Report.opt"),
 }
 
+DISCHARGE_TEMPLATE = "Hospital Discharge Report"
+
 # Fields that differ on every run or only point elsewhere. `text` is ignored
 # only as a narrative (an object); CodeableConcept.text and note text count.
 IGNORED_KEYS = {"id", "meta", "fullUrl", "reference", "request"}
@@ -566,10 +568,18 @@ def markdown(results: list[dict]) -> str:
 
 
 def documents() -> list[Path]:
+    """The hub's own documents that stand for records of its graph.
+
+    Not its discharge report sample (#1386, ADR-138): that is written for the
+    validator from a fictional stay no seeded persona had, so path 1 and the
+    hub seed must not add it to a persona's record. The reference example
+    takes that template through the round trip."""
     found = []
     for path in sorted(DOCUMENTS.glob("*.json")):
         bundle = json.loads(path.read_text())
-        if bundle.get("resourceType") == "Bundle" and bundle.get("type") == "document":
+        if bundle.get("resourceType") != "Bundle" or bundle.get("type") != "document":
+            continue
+        if (template_for(bundle) or ("",))[0] != DISCHARGE_TEMPLATE:
             found.append(path)
     return found
 

@@ -113,11 +113,36 @@ REPORT = {
     "importedRecords": 7,
     "missing": {"P1": {}, "P2": {}},
     "leftOut": {"P2": ["composition refused: openFHIR repeats 84114007"]},
-    "profiles": {"bundle-eps-eu": {"tested": 2, "passed": 2, "errors": {}}, "condition-eu-core": {"tested": 7, "passed": 7, "errors": {}}, "bundle-lab-report-eu": {"tested": 1, "passed": 1, "errors": {}}},
+    "profiles": {"bundle-eps-eu": {"tested": 2, "passed": 2, "errors": {}}, "condition-eu-core": {"tested": 7, "passed": 7, "errors": {}}, "bundle-lab-report-eu": {"tested": 1, "passed": 1, "errors": {}}, "bundle-hdr-eu": {"tested": 1, "passed": 1, "errors": {}}},
     "importedLabValues": 5,
     "labMissing": {"P1": {}},
+    "dischargeReport": {"documents": 1, "facts": 6, "different": [], "lost": ["the author's name"]},
     "labReports": {"P1": {"documents": 1, "results": 5, "different": [], "lost": ["5 reference ranges"]}},
 }
+
+
+class Stay(unittest.TestCase):
+    def document(self, reason="386661006", course=None):
+        section = {"code": {"coding": [{"code": "8648-8"}]}, **(course or {"text": {"div": "seven days"}})}
+        return {
+            "entry": [
+                {"resource": {"resourceType": "Composition", "section": [section]}},
+                {"resource": {"resourceType": "Encounter", "period": {"end": "2026-03-09"}, "reasonCode": [{"coding": [{"code": reason}]}]}},
+                {"resource": {"resourceType": "Condition", "code": {"coding": [{"code": "233604007"}]}, "onsetDateTime": "2026-03-01"}},
+            ]
+        }
+
+    def test_names_what_differs_and_what_is_lost(self):
+        same = export.stay_comparison(self.document(), [self.document()])
+        self.assertEqual((same["different"], same["lost"]), ([], []))
+        after = self.document(reason="1", course={"emptyReason": {"coding": [{"code": "unavailable"}]}})
+        found = export.stay_comparison(self.document(), [after])
+        self.assertEqual(found["different"], ["reason"])
+        self.assertEqual(found["lost"], ["the hospital course (free text)"])
+
+    def test_no_document_is_every_fact_different(self):
+        found = export.stay_comparison(self.document(), [])
+        self.assertEqual((found["documents"], len(found["different"])), (0, 6))
 
 
 class Verdicts(unittest.TestCase):
@@ -158,6 +183,18 @@ class Verdicts(unittest.TestCase):
     def test_a_lab_value_that_changed_fails(self):
         changed = {"P1": {**REPORT["labReports"]["P1"], "different": ["2089-1"]}}
         self.assertEqual(self.failing({**REPORT, "labReports": changed}), ["Value, unit, day and status are the ones the CDR was given"])
+
+    def test_a_stay_that_changed_or_was_not_tested_fails(self):
+        changed = {**REPORT["dischargeReport"], "different": ["reason"]}
+        self.assertEqual(
+            self.failing({**REPORT, "dischargeReport": changed}),
+            ["Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given"],
+        )
+        untested = {k: v for k, v in REPORT["profiles"].items() if k != export.STAY_PROFILE}
+        self.assertEqual(
+            self.failing({**REPORT, "profiles": untested}),
+            ["The stay is one discharge report, tested as an EU HDR Bundle"],
+        )
 
     def test_the_report_shows_what_was_left_out(self):
         text = export.markdown({**REPORT, "verdicts": export.verdicts(REPORT)})

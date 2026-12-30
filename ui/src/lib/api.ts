@@ -98,8 +98,8 @@ const STATIC_MOCK_PREFIX: [string, string][] = [
   ["/api/patient/research?", "/mock/patient_research.json"],
   ["/api/patient/opt-out?", "/mock/patient_opt_out.json"],
   ["/api/patient/observations?", "/mock/patient_observations.json"],
-  // FHIR documents of a record (#1171): P1's index, Patient Summary and
-  // newest lab report, whichever record or report is named.
+  // FHIR documents of a record (#1171): P1's index, Patient Summary, newest
+  // lab report and a hospital discharge report (#1386), whichever record or report is named.
   ["/api/patient/documents?", "/mock/patient_documents.json"],
   [
     "/api/patient/documents/patient-summary?",
@@ -108,6 +108,10 @@ const STATIC_MOCK_PREFIX: [string, string][] = [
   [
     "/api/patient/documents/lab-report?",
     "/mock/patient_document_lab_report.json",
+  ],
+  [
+    "/api/patient/documents/discharge-report?",
+    "/mock/patient_document_discharge_report.json",
   ],
   // Bonus programs (#934): the list for a named record, and the member's own
   // result for a program year, which the static demo shows as goal met.

@@ -36,8 +36,10 @@
   },
   "sources": {
     "documents": {
-      "description": "FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports of seeded patients",
+      "description": "FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports of seeded patients, and a hospital discharge report of a fictional stay",
       "files": [
+        "scripts/eehrxf/samples/documents/P1-discharge-report-own-copy.json",
+        "scripts/eehrxf/samples/documents/P1-discharge-report.json",
         "scripts/eehrxf/samples/documents/P1-lab-report.json",
         "scripts/eehrxf/samples/documents/P1-patient-summary-own-copy.json",
         "scripts/eehrxf/samples/documents/P1-patient-summary.json",
@@ -48,7 +50,7 @@
         "scripts/eehrxf/samples/documents/sandbox-klarbefund-lab-report.json",
         "scripts/eehrxf/samples/documents/sandbox-patient-summary-with-allergy.json"
       ],
-      "resources": 126
+      "resources": 142
     },
     "facade": {
       "description": "Resources the neo4j-proxy FHIR facade serves, mapped from fixed graph rows",
@@ -109,19 +111,19 @@
       "resources": 183
     }
   },
-  "inputsDigest": "32d5e539a89b9424",
+  "inputsDigest": "8eb01589ed833db4",
   "profiles": {
     "patient-eu-core": {
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
       "ig": "hl7.fhir.eu.base#2.0.1",
       "gate": true,
-      "tested": 38,
-      "passed": 38,
+      "tested": 40,
+      "passed": 40,
       "failed": 0,
       "bySource": {
         "documents": {
-          "tested": 9,
-          "passed": 9
+          "tested": 11,
+          "passed": 11
         },
         "facade": {
           "tested": 8,
@@ -185,13 +187,13 @@
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
       "ig": "hl7.fhir.eu.base#2.0.1",
       "gate": true,
-      "tested": 28,
-      "passed": 28,
+      "tested": 32,
+      "passed": 32,
       "failed": 0,
       "bySource": {
         "documents": {
-          "tested": 12,
-          "passed": 12
+          "tested": 16,
+          "passed": 16
         },
         "facade": {
           "tested": 7,
@@ -645,13 +647,48 @@
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr",
       "ig": "hl7.fhir.eu.hdr#1.0.0",
       "gate": true,
-      "tested": 0,
-      "passed": 0,
+      "tested": 2,
+      "passed": 2,
       "failed": 0,
       "bySource": {
         "documents": {
+          "tested": 2,
+          "passed": 2
+        },
+        "facade": {
           "tested": 0,
           "passed": 0
+        },
+        "klarbefund": {
+          "tested": 0,
+          "passed": 0
+        },
+        "openehr": {
+          "tested": 1,
+          "passed": 0
+        },
+        "reference": {
+          "tested": 1,
+          "passed": 1
+        },
+        "synthea": {
+          "tested": 0,
+          "passed": 0
+        }
+      },
+      "topIssues": []
+    },
+    "bundle-hdr-eu": {
+      "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
+      "ig": "hl7.fhir.eu.hdr#1.0.0",
+      "gate": true,
+      "tested": 2,
+      "passed": 2,
+      "failed": 0,
+      "bySource": {
+        "documents": {
+          "tested": 2,
+          "passed": 2
         },
         "facade": {
           "tested": 0,
@@ -680,13 +717,13 @@
       "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr",
       "ig": "hl7.fhir.eu.hdr#1.0.0",
       "gate": true,
-      "tested": 31,
-      "passed": 31,
+      "tested": 33,
+      "passed": 33,
       "failed": 0,
       "bySource": {
         "documents": {
-          "tested": 0,
-          "passed": 0
+          "tested": 2,
+          "passed": 2
         },
         "facade": {
           "tested": 11,
@@ -1139,13 +1176,13 @@
         "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
         "ig": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
         "gate": true,
-        "tested": 26,
-        "passed": 26,
+        "tested": 28,
+        "passed": 28,
         "failed": 0,
         "bySource": {
           "documents": {
-            "tested": 9,
-            "passed": 9
+            "tested": 11,
+            "passed": 11
           },
           "facade": {
             "tested": 8,
@@ -1214,13 +1251,13 @@
         "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-prozedur/StructureDefinition/Procedure",
         "ig": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
         "gate": true,
-        "tested": 5,
-        "passed": 4,
+        "tested": 7,
+        "passed": 6,
         "failed": 1,
         "bySource": {
           "documents": {
-            "tested": 1,
-            "passed": 1
+            "tested": 3,
+            "passed": 3
           },
           "facade": {
             "tested": 4,
@@ -1262,13 +1299,13 @@
         "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
         "ig": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
         "gate": true,
-        "tested": 11,
-        "passed": 11,
+        "tested": 13,
+        "passed": 13,
         "failed": 0,
         "bySource": {
           "documents": {
-            "tested": 0,
-            "passed": 0
+            "tested": 2,
+            "passed": 2
           },
           "facade": {
             "tested": 11,

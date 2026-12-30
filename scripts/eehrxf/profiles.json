@@ -41,7 +41,7 @@
     "documents": {
       "label": "Hub FHIR documents",
       "role": "Hub output",
-      "data": "Patient Summaries and laboratory reports the hub builds from the graph for its seeded fictional personas.",
+      "data": "Patient Summaries and laboratory reports the hub builds from the graph for its seeded fictional personas, and a hospital discharge report built from a fictional stay.",
       "generatedBy": "ui/scripts/export-fhir-document-samples.ts"
     },
     "reference": {
@@ -345,6 +345,16 @@
       "ehdsModel": "DischargeReport",
       "categories": ["hospital-discharge"],
       "sourceFilter": "discharge-report"
+    },
+    {
+      "profileId": "bundle-hdr-eu",
+      "name": "Bundle (EU HDR)",
+      "ig": "hdr",
+      "canonical": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
+      "baseResource": "Bundle",
+      "ehdsModel": "DischargeReport",
+      "categories": ["hospital-discharge"],
+      "sourceFilter": "discharge-report-document"
     },
     {
       "profileId": "encounter-hdr-eu",

@@ -27,7 +27,7 @@ MATCH (c:EEHRxFCategory) WHERE NOT c.categoryId IN ['patient-summary', 'eprescri
 DETACH DELETE c;
 
 // Profiles the config no longer lists
-MATCH (p:EEHRxFProfile) WHERE p.profileId IS NOT NULL AND NOT p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'encounter-hdr-eu']
+MATCH (p:EEHRxFProfile) WHERE p.profileId IS NOT NULL AND NOT p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'bundle-hdr-eu', 'encounter-hdr-eu']
 DETACH DELETE p;
 
 MERGE (c:EEHRxFCategory {categoryId: 'patient-summary'})
@@ -41,8 +41,8 @@ SET c.name = 'Patient Summaries',
     c.ehdsGroup = 1,
     c.status = 'available',
     c.profileCount = 7,
-    c.tested = 138,
-    c.passed = 138;
+    c.tested = 144,
+    c.passed = 144;
 
 MERGE (c:EEHRxFCategory {categoryId: 'eprescription'})
 SET c.name = 'ePrescriptions',
@@ -97,8 +97,8 @@ SET c.name = 'Medical Test Results',
     c.ehdsGroup = 2,
     c.status = 'partial',
     c.profileCount = 4,
-    c.tested = 95,
-    c.passed = 75;
+    c.tested = 97,
+    c.passed = 77;
 
 MERGE (c:EEHRxFCategory {categoryId: 'hospital-discharge'})
 SET c.name = 'Discharge Reports',
@@ -109,10 +109,10 @@ SET c.name = 'Discharge Reports',
     c.description = 'Summary of an inpatient stay: diagnoses, procedures, medication, follow-up',
     c.ehdsDeadline = '2031-03',
     c.ehdsGroup = 2,
-    c.status = 'partial',
-    c.profileCount = 3,
-    c.tested = 69,
-    c.passed = 69;
+    c.status = 'available',
+    c.profileCount = 4,
+    c.tested = 77,
+    c.passed = 77;
 
 MERGE (p:EEHRxFProfile {profileId: 'patient-eu-core'})
 SET p.name = 'Patient (EU core)',
@@ -125,8 +125,8 @@ SET p.name = 'Patient (EU core)',
     p.baseResource = 'Patient',
     p.ehdsModel = 'EHDSPatient',
     p.description = null,
-    p.tested = 38,
-    p.passed = 38,
+    p.tested = 40,
+    p.passed = 40,
     p.failed = 0,
     p.topIssues = [],
     p.referenceTested = 1,
@@ -163,8 +163,8 @@ SET p.name = 'Organization (EU core)',
     p.baseResource = 'Organization',
     p.ehdsModel = 'EHDSOrganisation',
     p.description = null,
-    p.tested = 28,
-    p.passed = 28,
+    p.tested = 32,
+    p.passed = 32,
     p.failed = 0,
     p.topIssues = [],
     p.referenceTested = 1,
@@ -410,13 +410,32 @@ SET p.name = 'Composition (EU HDR)',
     p.baseResource = 'Composition',
     p.ehdsModel = 'DischargeReport',
     p.description = null,
-    p.tested = 0,
-    p.passed = 0,
+    p.tested = 2,
+    p.passed = 2,
     p.failed = 0,
     p.topIssues = [],
     p.referenceTested = 1,
     p.referencePassed = 1,
-    p.coverage = 'untested';
+    p.coverage = 'full';
+
+MERGE (p:EEHRxFProfile {profileId: 'bundle-hdr-eu'})
+SET p.name = 'Bundle (EU HDR)',
+    p.igName = 'HL7 Europe Hospital Discharge Report',
+    p.igPackage = 'hl7.fhir.eu.hdr#1.0.0',
+    p.fhirVersion = 'R4',
+    p.status = 'STU 1',
+    p.canonical = 'http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr',
+    p.url = 'https://hl7.eu/fhir/hdr/StructureDefinition-bundle-eu-hdr.html',
+    p.baseResource = 'Bundle',
+    p.ehdsModel = 'DischargeReport',
+    p.description = null,
+    p.tested = 2,
+    p.passed = 2,
+    p.failed = 0,
+    p.topIssues = [],
+    p.referenceTested = 1,
+    p.referencePassed = 1,
+    p.coverage = 'full';
 
 MERGE (p:EEHRxFProfile {profileId: 'encounter-hdr-eu'})
 SET p.name = 'Encounter (EU HDR)',
@@ -429,8 +448,8 @@ SET p.name = 'Encounter (EU HDR)',
     p.baseResource = 'Encounter',
     p.ehdsModel = 'EHDSEncounter',
     p.description = null,
-    p.tested = 31,
-    p.passed = 31,
+    p.tested = 33,
+    p.passed = 33,
     p.failed = 0,
     p.topIssues = [],
     p.referenceTested = 1,
@@ -438,7 +457,7 @@ SET p.name = 'Encounter (EU HDR)',
     p.coverage = 'full';
 
 // Category links of the configured profiles: drop, then declare again
-MATCH (p:EEHRxFProfile)-[r:PART_OF_CATEGORY]->(:EEHRxFCategory) WHERE p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'encounter-hdr-eu'] DELETE r;
+MATCH (p:EEHRxFProfile)-[r:PART_OF_CATEGORY]->(:EEHRxFCategory) WHERE p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'bundle-hdr-eu', 'encounter-hdr-eu'] DELETE r;
 
 MATCH (p:EEHRxFProfile {profileId: 'patient-eu-core'}), (c:EEHRxFCategory {categoryId: 'patient-summary'}) MERGE (p)-[:PART_OF_CATEGORY]->(c);
 MATCH (p:EEHRxFProfile {profileId: 'patient-eu-core'}), (c:EEHRxFCategory {categoryId: 'laboratory-results'}) MERGE (p)-[:PART_OF_CATEGORY]->(c);
@@ -458,12 +477,13 @@ MATCH (p:EEHRxFProfile {profileId: 'diagnostic-report-lab-eu'}), (c:EEHRxFCatego
 MATCH (p:EEHRxFProfile {profileId: 'observation-results-lab-eu'}), (c:EEHRxFCategory {categoryId: 'laboratory-results'}) MERGE (p)-[:PART_OF_CATEGORY]->(c);
 MATCH (p:EEHRxFProfile {profileId: 'bundle-lab-report-eu'}), (c:EEHRxFCategory {categoryId: 'laboratory-results'}) MERGE (p)-[:PART_OF_CATEGORY]->(c);
 MATCH (p:EEHRxFProfile {profileId: 'composition-hdr-eu'}), (c:EEHRxFCategory {categoryId: 'hospital-discharge'}) MERGE (p)-[:PART_OF_CATEGORY]->(c);
+MATCH (p:EEHRxFProfile {profileId: 'bundle-hdr-eu'}), (c:EEHRxFCategory {categoryId: 'hospital-discharge'}) MERGE (p)-[:PART_OF_CATEGORY]->(c);
 MATCH (p:EEHRxFProfile {profileId: 'encounter-hdr-eu'}), (c:EEHRxFCategory {categoryId: 'hospital-discharge'}) MERGE (p)-[:PART_OF_CATEGORY]->(c);
 
 // Every profile builds on the EU core Patient except the Patient itself
-MATCH (p:EEHRxFProfile)-[r:DEPENDS_ON]->(:EEHRxFProfile) WHERE p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'encounter-hdr-eu'] DELETE r;
+MATCH (p:EEHRxFProfile)-[r:DEPENDS_ON]->(:EEHRxFProfile) WHERE p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'bundle-hdr-eu', 'encounter-hdr-eu'] DELETE r;
 MATCH (p:EEHRxFProfile), (dep:EEHRxFProfile {profileId: 'patient-eu-core'})
-WHERE p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'encounter-hdr-eu'] AND p.profileId <> 'patient-eu-core' AND p.baseResource <> 'Bundle'
+WHERE p.profileId IN ['patient-eu-core', 'practitioner-eu-core', 'organization-eu-core', 'practitioner-role-eu-core', 'condition-eu-core', 'composition-eps-eu', 'bundle-eps-eu', 'medication-request-eu', 'medication-dispense-eu', 'imaging-study-eu', 'diagnostic-report-imaging-eu', 'diagnostic-report-imaging-minimal-eu', 'diagnostic-report-lab-eu', 'observation-results-lab-eu', 'bundle-lab-report-eu', 'composition-hdr-eu', 'bundle-hdr-eu', 'encounter-hdr-eu'] AND p.profileId <> 'patient-eu-core' AND p.baseResource <> 'Bundle'
 MERGE (p)-[:DEPENDS_ON]->(dep);
 
 // Guides the hub plans to track that are not (yet) validated: new HL7 Europe drafts
@@ -510,10 +530,10 @@ MERGE (c)-[:DEFINED_IN]->(a);
 MERGE (v:EEHRxFValidationRun {runId: 'current'})
 SET v.igUrls = ['https://hl7.eu/fhir/base/', 'https://hl7.eu/fhir/eps/1.0.0-ballot/', 'https://hl7.eu/fhir/hdr/', 'https://hl7.eu/fhir/imaging/1.0.0-ballot/en/', 'https://hl7.eu/fhir/laboratory/', 'https://hl7.eu/fhir/mpd/'],
     v.igs = ['hl7.fhir.eu.base#2.0.1', 'hl7.fhir.eu.eps#1.0.0-ballot', 'hl7.fhir.eu.hdr#1.0.0', 'hl7.fhir.eu.imaging#1.0.0-ballot', 'hl7.fhir.eu.laboratory#2.1.0', 'hl7.fhir.eu.mpd#1.0.0'],
-    v.inputsDigest = '32d5e539a89b9424',
+    v.inputsDigest = '8eb01589ed833db4',
     v.maxPerSource = 20,
     v.passRule = 'a resource passes when the validator reports no error or fatal issue',
-    v.sources = ['documents: FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports of seeded patients', 'facade: Resources the neo4j-proxy FHIR facade serves, mapped from fixed graph rows', 'klarbefund: Golden bundles of the shared FHIR writer (Klarbefund iPhone app and services/epa-ingest)', 'openehr: FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template), laboratory reports (KDS template) and a hospital discharge report (the hub\'s own template); validated, never counted', 'reference: Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted', 'synthea: Seeded Synthea sample, cut to the resource types scripts/load_fhir_neo4j.py loads'],
+    v.sources = ['documents: FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports of seeded patients, and a hospital discharge report of a fictional stay', 'facade: Resources the neo4j-proxy FHIR facade serves, mapped from fixed graph rows', 'klarbefund: Golden bundles of the shared FHIR writer (Klarbefund iPhone app and services/epa-ingest)', 'openehr: FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template), laboratory reports (KDS template) and a hospital discharge report (the hub\'s own template); validated, never counted', 'reference: Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted', 'synthea: Seeded Synthea sample, cut to the resource types scripts/load_fhir_neo4j.py loads'],
     v.terminology = 'not checked: run with -tx n/a, so codes are checked for shape, not against SNOMED CT, LOINC or the IG value sets',
     v.validatorUrl = 'https://github.com/hapifhir/org.hl7.fhir.core/releases/tag/7.0.5',
     v.validatorVersion = '7.0.5';
