@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Stack and environment](developer/stack-and-environment.md) · Next: [What the hub implements](ehds/regulation-implementation.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Stack and environment](developer/stack-and-environment.md) · Next: [What the hub implements](ehds/regulation-implementation.md)
 
 <details>
 <summary>Contents</summary>
@@ -1009,7 +1009,9 @@ the Neo4j proxy started before Neo4j and crash-looped until a restart caught
 up; and the Postgres "probe" pointed curl at port 5432, which never answers
 HTTP. Write `code=$(curl ...) || code=000`, or compare with `= 200`, which a
 doubled code cannot fake. `scripts/azure/05-edc-seed.sh` still has the
-pattern.
+pattern. `scripts/azure/check-keycloak-health.sh` had it until 2026-12-30: one
+lost request on 2026-12-29 was reported as a realm that is not served, and its
+"did not answer" (exit 3) could never happen.
 
 ## 2026-11-06: the compose stack is EDC 1.0, and an old volume lacks its databases
 

@@ -287,19 +287,10 @@ jobs:
           echo "ui_url=https://${UI_FQDN}" >> "$GITHUB_OUTPUT"
 
       # ── Wait for new revision to be healthy ──────────────────
+      # Off hours the UI answers 503 with its offline notice, and that ends the
+      # wait too: every deploy at night waited five minutes for a 200 (#1578).
       - name: Wait for UI to respond
-        run: |
-          echo "Waiting for ${{ steps.verify.outputs.ui_url }} ..."
-          for i in $(seq 1 30); do
-            code=$(curl -sf -o /dev/null -w "%{http_code}" "${{ steps.verify.outputs.ui_url }}" 2>/dev/null || echo "000")
-            if [ "$code" = "200" ]; then
-              echo "UI is healthy (HTTP 200)"
-              exit 0
-            fi
-            echo "  attempt $i: HTTP $code"
-            sleep 10
-          done
-          echo "::warning::UI did not return 200 within 5 minutes"
+        run: ./scripts/azure/wait-for-ui.sh "${{ steps.verify.outputs.ui_url }}"
 
       # The home page returning 200 is not the same as the deployment working.
       # On 2026-09-30 this job was green, and so was "E2E Tests (Azure)", over
