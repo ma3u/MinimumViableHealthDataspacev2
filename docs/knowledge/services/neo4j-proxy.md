@@ -27,7 +27,25 @@ Every tier's query runs through `forAssistant()`: without persons who opted out,
 records whose status says the event did not happen (`NotRealised`,
 [ADR-135](../../ADRs/ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)).
 
+Every answer of `/nlq` carries `basis` (`src/nlq/basis.ts`, #1581): for each kind of record the query
+reads, the latest month from which at least five people have one, the latest day from which at least five have one read from its source
+([ADR-140](../../ADRs/ADR-140-every-clinical-record-says-where-and-when-it-was-imported.md)) and the share that carries a code, for
+all such records on the hub; and how many people who opted out, app accounts and unrealised records
+were left out. The record figures are kept for ten minutes. A federated answer says `workspaces`: the
+workspaces do not report theirs yet.
+
 Questions with known answers: `npm run test:questions` asks `/nlq` over a real, empty Neo4j and
 compares the whole answer with numbers counted by hand (`__tests__/fixtures/question-set.json` and
 `question-set.cypher`; how to start the database is in `__tests__/question-set.neo4j.test.ts`). A new
 template that counts patients needs a question there. CI runs it in `test.yml`.
+
+Questions no template answers go to a language model, and have a set of their own
+(`fixtures/model-questions.json`): only the number is compared, whatever the model calls it. CI runs it
+with a stand-in for the model on every pull request, and `nlq-model-questions.yml` with a real one,
+each week and when the assistant changes. Locally: `npm run test:model` with `MODEL_QUESTIONS=1`,
+`OLLAMA_URL` and `OLLAMA_MODEL`. An average over people is withheld by the small-group rule, and a
+question with a word the full-text index knows, such as a diagnosis, never reaches the model.
+
+What is wrong with the records themselves says `scripts/check-data-quality.sh`
+(`neo4j/check-data-quality.cypher`): missing codes and names, codes in several units, records of
+nobody, codes with contradicting names. The nightly run puts it in its summary.

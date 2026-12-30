@@ -138,6 +138,16 @@ jobs:
         working-directory: .
         run: SEED_DIR=neo4j NEO4J_HOST=localhost bash neo4j/seed.sh
 
+      # Missing codes, units and names that contradict each other, records of
+      # nobody (#1581). A report in the summary: findings do not fail the
+      # night until their numbers are stable.
+      - name: Check the clinical records
+        working-directory: .
+        run: |
+          set -euo pipefail
+          NEO4J_CONTAINER="" NEO4J_HOST=localhost scripts/check-data-quality.sh |
+            tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Run unit tests with coverage
         run: npx vitest run --coverage --reporter=json --outputFile=test-results.json
         continue-on-error: true

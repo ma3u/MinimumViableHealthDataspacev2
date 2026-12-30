@@ -26,6 +26,7 @@ import glob
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -231,6 +232,42 @@ FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
                   s.description = row.display
     ON MATCH SET s.code = coalesce(s.code, row.code)
   MERGE (pr)-[:CODED_BY]->(s))
+"""
+
+
+# ── Where a record came from and when (#1581, ADR-140) ─────────────────────────
+#
+# One Provenance per run; the records name it in `importRun`. A relationship
+# to each of 150,000 records would make the node one no query can pass. The
+# first source keeps `sourceSystem` and `importedAt`, so a record the openEHR
+# import wrote stays openEHR's; `lastImportedAt` moves with every run.
+
+RECORD_IMPORT_RUN = """
+MERGE (prov:Provenance {provenanceId: $runId})
+  ON CREATE SET prov.recorded = datetime(), prov.activity = 'fhir-load',
+    prov.agentRole = 'loader', prov.agentId = 'scripts/load_fhir_neo4j.py',
+    prov.name = 'FHIR load of ' + $datasetId, prov.datasetId = $datasetId,
+    prov.bundles = $bundles
+"""
+
+RECORD_KINDS = {
+    "patients": "Patient",
+    "encounters": "Encounter",
+    "conditions": "Condition",
+    "observations": "Observation",
+    "medications": "MedicationRequest",
+    "procedures": "Procedure",
+}
+
+
+def import_time_cypher(label: str) -> str:
+    return f"""
+UNWIND $ids AS id
+MATCH (n:{label} {{id: id}})
+SET n.sourceSystem = coalesce(n.sourceSystem, 'fhir-load'),
+    n.importedAt = coalesce(n.importedAt, datetime()),
+    n.lastImportedAt = datetime(),
+    n.importRun = $runId
 """
 
 
@@ -736,7 +773,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
     }
 
 
-def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
+def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict, run_id: str):
     data = parse_bundle(bundle_path, dataset_id)
     if data is None:
         return
@@ -780,6 +817,10 @@ def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
                 if data["actors"]["devices"]:
                     tx.run(UPSERT_DEVICES, rows=data["actors"]["devices"])
                     stats["Device"] = stats.get("Device", 0) + len(data["actors"]["devices"])
+            for kind, label in RECORD_KINDS.items():
+                if data[kind]:
+                    tx.run(import_time_cypher(label), ids=[row["id"] for row in data[kind]],
+                           runId=run_id)
             load_links(tx, data["links"], stats)
             for label, rows in data["stay_rows"].items():
                 if rows:
@@ -834,6 +875,22 @@ def information_first(paths: list[str]) -> list[str]:
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 
+def unknown_patients(session, paths: list[str]) -> list[str]:
+    """Ids of the patients in these bundles that the graph does not have."""
+    ids = []
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            entries = json.load(f).get("entry", [])
+        ids += [
+            e["resource"]["id"] for e in entries
+            if e.get("resource", {}).get("resourceType") == "Patient"
+        ]
+    known = session.run(
+        "MATCH (p:Patient) WHERE p.id IN $ids RETURN collect(p.id) AS known", ids=ids
+    ).single()["known"]
+    return sorted(set(ids) - set(known))
+
+
 def main():
     repo_root = Path(__file__).parent.parent
     default_fhir_dir = repo_root / "neo4j" / "import" / "fhir"
@@ -852,12 +909,17 @@ def main():
                         help="Start loading from this bundle index (0-based)")
     parser.add_argument("--end-index", type=int, default=None,
                         help="Stop loading at this bundle index (exclusive)")
+    parser.add_argument("--known-patients-only", action="store_true",
+                        help="Write nothing if a bundle has a patient the graph does not know. "
+                             "Synthea generates new patients on every run; this keeps a "
+                             "reload from adding them (or KNOWN_PATIENTS_ONLY=1)")
     args = parser.parse_args()
 
     # Override from environment variables (for scripted use)
     uri = os.environ.get("NEO4J_URI", args.uri)
     user = os.environ.get("NEO4J_USER", args.user)
     password = os.environ.get("NEO4J_PASSWORD", args.password)
+    known_only = args.known_patients_only or os.environ.get("KNOWN_PATIENTS_ONLY") == "1"
 
     bundles = information_first(glob.glob(os.path.join(args.dir, "*.json")))
     if not bundles:
@@ -878,11 +940,22 @@ def main():
     driver = GraphDatabase.driver(uri, auth=(user, password))
     stats: dict = {}
 
+    run_id = f"fhir-load-{datetime.now(timezone.utc).isoformat(timespec='seconds')}"
     with driver.session() as session:
+        if known_only:
+            unknown = unknown_patients(session, bundles)
+            if unknown:
+                sys.exit(
+                    f"ERROR: {len(unknown)} patients of these bundles are not in the graph, "
+                    f"for example {unknown[0]}. Nothing was written."
+                )
+            print("Every patient of these bundles is in the graph already.")
+        session.run(RECORD_IMPORT_RUN, runId=run_id, datasetId=args.dataset_id,
+                    bundles=len(bundles)).consume()
         for i, path in enumerate(bundles, 1):
             label = os.path.basename(path)
             print(f"  [{i:3d}/{len(bundles)}] {label}", end="\r", flush=True)
-            load_bundle(session, path, args.dataset_id, stats)
+            load_bundle(session, path, args.dataset_id, stats, run_id)
 
     driver.close()
 

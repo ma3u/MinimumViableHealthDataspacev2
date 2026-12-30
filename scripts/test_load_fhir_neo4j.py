@@ -27,7 +27,10 @@ ui/__tests__/unit/lib/migrate-terminology-keys.neo4j.test.ts.
 
 from __future__ import annotations
 
+import collections
+import contextlib
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -35,6 +38,7 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -302,6 +306,132 @@ class RecordStatus(unittest.TestCase):
             "c.verificationStatus = row.verificationStatus", loader.UPSERT_CONDITIONS
         )
         self.assertIn("o.status   = row.status", loader.UPSERT_OBSERVATIONS)
+
+
+class KnownPatientsOnly(unittest.TestCase):
+    """A reload must not add patients (#1581): Synthea makes new ones each run."""
+
+    def run_loader(self, known: list[str]) -> tuple[object, list[str]]:
+        """main() on two bundles, a and b; the exit message and the Cypher run."""
+        loader = load_loader()
+        ran = []
+
+        class Result:
+            def single(self):
+                return {"known": known}
+
+            def consume(self):
+                pass
+
+        class Session:
+            def run(self, cypher, **_):
+                ran.append(cypher)
+                return Result()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        driver = types.SimpleNamespace(session=Session, close=lambda: None)
+        loader.GraphDatabase = types.SimpleNamespace(driver=lambda *_, **__: driver)
+        loader.load_bundle = lambda *_: ran.append("LOAD")
+        with tempfile.TemporaryDirectory() as folder:
+            for pid in ("a", "b"):
+                Path(folder, f"{pid}.json").write_text(json.dumps(
+                    {"entry": [{"resource": {"resourceType": "Patient", "id": pid}}]}
+                ), encoding="utf-8")
+            argv = ["load", "--dir", folder, "--known-patients-only"]
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    loader.main()
+                except SystemExit as stop:
+                    return stop.code, ran
+        return None, ran
+
+    def test_an_unknown_patient_stops_the_run_before_the_first_write(self):
+        code, ran = self.run_loader(known=["a"])
+        self.assertIn("1 patients of these bundles are not in the graph, for example b", code)
+        self.assertEqual(len(ran), 1)
+        self.assertNotRegex(ran[0], r"\b(MERGE|CREATE|SET)\b")
+
+    def test_known_patients_are_loaded(self):
+        code, ran = self.run_loader(known=["a", "b"])
+        self.assertIsNone(code)
+        self.assertEqual(ran.count("LOAD"), 2)
+
+
+class ImportTime(unittest.TestCase):
+    """ADR-140: every importer writes where a record came from and when."""
+
+    IMPORTERS = {
+        "scripts/load_fhir_neo4j.py": "'fhir-load'",
+        "scripts/generate-graph-seed.py": "'demo-generator'",
+        "scripts/generate-persona-overview-seed.py": "'demo-seed'",
+        "scripts/openehr/path1.py": "'openEHR'",
+        "neo4j/insert-synthetic-schema-data.cypher": "'demo-seed'",
+        "neo4j/issue-19-demo-seed.cypher": "'demo-seed'",
+        "neo4j/seed-persona-overview.cypher": "'demo-seed'",
+        "neo4j/seed-study-results.cypher": "'demo-seed'",
+        "neo4j/seed-openehr-records.cypher": "'openEHR'",
+        "ui/src/lib/fhir-documents/store.ts": "'fhir-document'",
+        "ui/src/lib/patient/app-observations.ts": "'klarbefund-app'",
+        "ui/src/lib/patient/app-wearables.ts": "'klarbefund-app'",
+    }
+
+    def test_every_importer_names_its_source_and_the_time(self):
+        for path, source in self.IMPORTERS.items():
+            with self.subTest(path):
+                text = (ROOT / path).read_text(encoding="utf-8")
+                written = re.search(r"sourceSystem = (?:coalesce\(\w+\.sourceSystem, )?('[\w-]+')", text)
+                self.assertIsNotNone(written, "writes no sourceSystem")
+                self.assertEqual(written.group(1), source)
+                self.assertRegex(text, r"importedAt = (?:coalesce\(\w+\.importedAt, )?datetime\(\)")
+
+    def test_the_loader_stamps_each_kind_it_loads_with_the_run(self):
+        loader = load_loader()
+        ran = []
+
+        class Tx:
+            def run(self, cypher, **params):
+                ran.append((cypher, params))
+
+            def commit(self):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        class Session:
+            def begin_transaction(self):
+                return Tx()
+
+        bundle = {
+            "resourceType": "Bundle",
+            "entry": [
+                {"resource": {"resourceType": "Patient", "id": "p"}},
+                {"resource": {
+                    "resourceType": "Condition", "id": "c",
+                    "subject": {"reference": "Patient/p"},
+                }},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bundle.json"
+            path.write_text(json.dumps(bundle), encoding="utf-8")
+            loader.load_bundle(Session(), str(path), "", collections.defaultdict(int), "run-1")
+        stamped = {
+            re.search(r"\(n:(\w+)", cypher).group(1): params
+            for cypher, params in ran
+            if "importRun" in cypher
+        }
+        self.assertEqual(set(stamped), {"Patient", "Condition"})
+        self.assertEqual(stamped["Condition"]["runId"], "run-1")
+        self.assertEqual(len(stamped["Condition"]["ids"]), 1)
 
 
 class EveryMergeOnTheKey(unittest.TestCase):

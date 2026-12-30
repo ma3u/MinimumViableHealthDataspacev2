@@ -3,10 +3,12 @@ name: FHIR Loader (Azure Neo4j)
 # Build and run the mvhd-fhir-loader ACA Job to ingest Synthea FHIR bundles
 # into the Azure Neo4j instance.
 #
-# Bundles (~662 MB of JSON) are gitignored, so when building a fresh image
-# the workflow regenerates them via scripts/generate-synthea.sh. Use
-# skip_build=true to re-use the existing ACR image and only restart the job
-# (idempotent — MERGE upserts resume cleanly after a timeout).
+# By default the run keeps the patients: it takes the bundles out of the image
+# the live hub was loaded from, puts the current loader script on top, and
+# writes nothing if one of their patients is not in the graph (#1581).
+#
+# new_patients=true generates fresh bundles with scripts/generate-synthea.sh.
+# That sets no seed, so every such run ADDS that many new random patients.
 #
 # Why this lives in CI rather than being run locally:
 #   - Microsoft.App/jobs/write and .../start/action are gated behind a
@@ -17,12 +19,12 @@ name: FHIR Loader (Azure Neo4j)
 on:
   workflow_dispatch:
     inputs:
-      skip_build:
-        description: "Skip image build — start the existing :latest image"
+      new_patients:
+        description: "Generate NEW random patients and add them to the graph"
         type: boolean
         default: false
       population:
-        description: "Synthea patient population size (used when building)"
+        description: "How many new patients (only with new_patients)"
         type: string
         default: "200"
 
@@ -57,14 +59,14 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Set up Java 21 (Synthea)
-        if: ${{ !inputs.skip_build }}
+        if: ${{ inputs.new_patients }}
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Generate Synthea FHIR bundles
-        if: ${{ !inputs.skip_build }}
+        if: ${{ inputs.new_patients }}
         run: |
           chmod +x scripts/generate-synthea.sh
           ./scripts/generate-synthea.sh "${{ inputs.population }}"
@@ -73,11 +75,21 @@ jobs:
           echo "Generated ${COUNT} bundles (${SIZE})"
 
       - name: ACR Login
-        if: ${{ !inputs.skip_build }}
         run: az acr login --name ${{ env.ACR_NAME }}
 
+      - name: Put the current loader on top of the bundles the hub was loaded from
+        if: ${{ !inputs.new_patients }}
+        run: |
+          IMAGE="${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}"
+          BUILD_DIR=$(mktemp -d)
+          cp scripts/load_fhir_neo4j.py "${BUILD_DIR}/load_fhir_neo4j.py"
+          printf 'FROM %s:latest\nCOPY load_fhir_neo4j.py /app/load_fhir_neo4j.py\n' "$IMAGE" \
+            > "${BUILD_DIR}/Dockerfile"
+          docker buildx build --platform linux/amd64 \
+            -t "${IMAGE}:${{ github.sha }}" -t "${IMAGE}:latest" --push "${BUILD_DIR}"
+
       - name: Build & push FHIR loader image
-        if: ${{ !inputs.skip_build }}
+        if: ${{ inputs.new_patients }}
         run: |
           BUILD_DIR=$(mktemp -d)
           mkdir -p "${BUILD_DIR}/bundles"
@@ -95,7 +107,7 @@ jobs:
           DOCKERFILE
 
           docker buildx build --platform linux/amd64 \
-            -t "${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}:latest" \
+            -t "${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}:${{ github.sha }}" \
             --push "${BUILD_DIR}"
 
       - name: Create or update ACA Job
@@ -109,15 +121,17 @@ jobs:
           if az containerapp job show --name "${{ env.JOB_NAME }}" \
                --resource-group "${{ env.RESOURCE_GROUP }}" -o none 2>/dev/null; then
             echo "Updating existing job ${{ env.JOB_NAME }}..."
+            # The sha tag defeats the :latest cache (docs/gotchas.md).
             az containerapp job update \
               --name "${{ env.JOB_NAME }}" \
               --resource-group "${{ env.RESOURCE_GROUP }}" \
-              --image "${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}:latest" \
+              --image "${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}:${{ github.sha }}" \
               --cpu 1.0 --memory 2Gi \
               --replica-timeout 10800 \
               --set-env-vars \
                 "NEO4J_URI=${NEO4J_URI}" \
                 "NEO4J_USER=neo4j" \
+                "KNOWN_PATIENTS_ONLY=${{ inputs.new_patients && '0' || '1' }}" \
               -o none
           else
             echo "Creating job ${{ env.JOB_NAME }}..."
@@ -125,7 +139,7 @@ jobs:
               --name "${{ env.JOB_NAME }}" \
               --resource-group "${{ env.RESOURCE_GROUP }}" \
               --environment "${{ env.ACA_ENV }}" \
-              --image "${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}:latest" \
+              --image "${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}:${{ github.sha }}" \
               --registry-server "${{ env.ACR_LOGIN_SERVER }}" \
               --registry-username "${{ env.ACR_NAME }}" \
               --registry-password "$ACR_PASSWORD" \
@@ -134,6 +148,7 @@ jobs:
               --env-vars \
                 "NEO4J_URI=${NEO4J_URI}" \
                 "NEO4J_USER=neo4j" \
+                "KNOWN_PATIENTS_ONLY=${{ inputs.new_patients && '0' || '1' }}" \
               -o none
             # The graph password as an ACA secret from Key Vault, never a
             # plain value (#359); an existing one keeps the secret it has.
@@ -173,6 +188,18 @@ jobs:
           done
           echo "::error::Timed out waiting for execution terminal state"
           exit 1
+
+      # reset-demo.yml starts the same job on an empty graph, where no patient
+      # is known, and expects :latest.
+      - name: Put the job back for reset-demo
+        if: always()
+        run: |
+          az containerapp job update \
+            --name "${{ env.JOB_NAME }}" \
+            --resource-group "${{ env.RESOURCE_GROUP }}" \
+            --image "${{ env.ACR_LOGIN_SERVER }}/${{ env.JOB_NAME }}:latest" \
+            --remove-env-vars KNOWN_PATIENTS_ONLY \
+            -o none || echo "::warning::the job still has KNOWN_PATIENTS_ONLY set"
 
       - name: Verify cohort size via public API
         if: always()

@@ -60,6 +60,7 @@ import {
   resolveAdverseEventContext,
 } from "../nlq/engine.js";
 import { logger } from "../logger.js";
+import { answerBasis, type AnswerBasis } from "../nlq/basis.js";
 import { assistantSession, forAssistant } from "../opt-out.js";
 import {
   anonymiseAnswer,
@@ -108,7 +109,9 @@ async function auditRefusal(r: {
  *   question, cypher, method ("template"|"fulltext"|"graphrag"|"llm"|"none"),
  *   templateName?, results, totalRows, odrlEnforced,
  *   interpretation? (pharmacovigilance role resolution — issue #19),
- *   dataQuality?   (cohort/coverage snapshot — issue #19)
+ *   dataQuality?   (cohort/coverage snapshot — issue #19),
+ *   basis?         (how recent and how coded the data is, and what was left
+ *                   out — issue #1581)
  * }
  */
 app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
@@ -499,6 +502,20 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
       }
     }
 
+    // What the answer rests on (#1581).
+    let basis: AnswerBasis | undefined;
+    if (driver) {
+      const basisSession = readSession();
+      try {
+        basis = await answerBasis(basisSession, cypher, {
+          federated: acrossSpes,
+          scope,
+        });
+      } finally {
+        await basisSession.close();
+      }
+    }
+
     // Fail closed (ADR-045, #418): no record, no answer.
     try {
       await appendQueryAudit({
@@ -571,6 +588,7 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
           }
         : {}),
       ...(dataQuality ? { dataQuality } : {}),
+      ...(basis ? { basis } : {}),
     });
 
     logTransferEvent(
