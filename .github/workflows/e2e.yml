@@ -138,10 +138,11 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: |
-            ui/package-lock.json
-            services/neo4j-proxy/package-lock.json
-            services/spe-loader/package-lock.json
+          # The UI's lockfile alone, as pages.yml and the deploy use it on main:
+          # a pull request can read a cache of main, and with a key of its own
+          # each one stored another 314 MB (#1578). The two services install
+          # their few packages from the registry.
+          cache-dependency-path: ui/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -243,10 +244,11 @@ jobs:
             # Playwright cuts the suite into shards by number of tests, and
             # the tests of the first files are the short ones. The weights are
             # the share of the tests each shard gets, so that the three finish
-            # together; every test still lands in exactly one shard. When one
+            # together (the first also validates the catalogue, about 40 s);
+            # every test still lands in exactly one shard. When one
             # shard runs much longer than the others, measure and set again
             # (docs/developer-guide.md, #1578).
-            export PWTEST_SHARD_WEIGHTS=50:28:22
+            export PWTEST_SHARD_WEIGHTS=42:33:25
             npx playwright test "${args[@]}"
           else
             read -r -a files <<<"$SPECS"
