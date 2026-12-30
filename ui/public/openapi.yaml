@@ -969,7 +969,13 @@ paths:
         "201": { description: Dataset created }
         "400": { description: id and title are required }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { description: "Needs DATA_HOLDER or EDC_ADMIN" }
+        "403":
+          description: >-
+            Needs DATA_HOLDER or EDC_ADMIN; a DATA_HOLDER changes only the
+            datasets its own organisation publishes
+        "503":
+          description: >-
+            The graph did not answer, so a DATA_HOLDER's change was not made
     delete:
       tags: [Catalog]
       operationId: deleteDataset
@@ -983,7 +989,13 @@ paths:
       responses:
         "204": { description: Deleted }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { description: "Needs DATA_HOLDER or EDC_ADMIN" }
+        "403":
+          description: >-
+            Needs DATA_HOLDER or EDC_ADMIN; a DATA_HOLDER changes only the
+            datasets its own organisation publishes
+        "503":
+          description: >-
+            The graph did not answer, so a DATA_HOLDER's change was not made
         "404": { $ref: "#/components/responses/NotFound" }
 
   /api/jurisdictions:

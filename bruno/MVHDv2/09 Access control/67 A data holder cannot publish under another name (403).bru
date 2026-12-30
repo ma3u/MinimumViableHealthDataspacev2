@@ -1,0 +1,34 @@
+meta {
+  name: 67 A data holder cannot publish under another name (403)
+  type: http
+  seq: 67
+}
+
+post {
+  url: {{baseUrl}}/api/catalog
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+body:json {
+  {
+    "id": "dataset:bruno-foreign-publisher",
+    "title": "A dataset under another holder's name",
+    "publisher": "Limburg Medical Centre"
+  }
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+docs {
+  Who publishes a dataset decides who may link an offer to it (ADR-130), so the publisher is the
+  organisation of the session.
+}

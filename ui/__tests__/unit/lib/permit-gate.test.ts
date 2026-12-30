@@ -266,6 +266,31 @@ describe("checkPermit", () => {
     }
   });
 
+  it("counts a seeded link for the organisations it names", async () => {
+    let providedBy: string[] | null = ["did:web:alpha-klinik.de:participant"];
+    mockRunQuery.mockImplementation((async (cypher: string) =>
+      cypher.includes("assetIds")
+        ? [{ datasetId: SYNTHEA, linkedBy: null, providedBy }]
+        : [permit()]) as never);
+    const allowed = async (provider: string | null) =>
+      (
+        await checkPermit({
+          consumerDid: PHARMACO,
+          assetId: "fhir-cohort-bundle",
+          provider,
+          now: NOW,
+        })
+      ).allowed;
+
+    expect(await allowed("did:web:identityhub%3A7083:alpha-klinik")).toBe(true);
+    expect(await allowed("did:web:identityhub%3A7083:lmc")).toBe(false);
+    // The demo's own agreements name no provider.
+    expect(await allowed(null)).toBe(true);
+    // A graph seeded before the property existed.
+    providedBy = null;
+    expect(await allowed("did:web:identityhub%3A7083:lmc")).toBe(true);
+  });
+
   it("lets the catalogue's metadata pass under any valid permit, and says so", async () => {
     graph([permit()]);
     for (const assetId of [

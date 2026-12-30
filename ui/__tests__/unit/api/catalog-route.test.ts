@@ -66,6 +66,7 @@ vi.mock("node:fs", async (importOriginal) => {
   };
 });
 
+import { requireAuth } from "@/lib/auth-guard";
 import { GET, POST, DELETE } from "@/app/api/catalog/route";
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -752,5 +753,95 @@ describe("DELETE /api/catalog", () => {
     const data = await res.json();
 
     expect(data.ok).toBe(true);
+  });
+});
+
+describe("a data holder changes only its own organisation's datasets", () => {
+  const ALPHA = "did:web:alpha-klinik.de:participant";
+  const signIn = (email: string) =>
+    vi.mocked(requireAuth).mockResolvedValueOnce({
+      session: { user: { email }, roles: ["DATA_HOLDER"] },
+    } as never);
+  /** The graph: the holder's name, and what the write or delete answers. */
+  const graph = (answer: unknown[]) =>
+    mockRunQuery.mockImplementation(async (cypher: string) =>
+      cypher.includes("RETURN p.name")
+        ? [{ name: "AlphaKlinik Berlin" }]
+        : answer,
+    );
+  const written = () =>
+    mockRunQuery.mock.calls.filter(([c]) => String(c).includes("MERGE (d:"));
+  const save = (body: object = {}) =>
+    POST(jsonBody({ id: "dataset:x", title: "X", ...body }));
+  const remove = () =>
+    DELETE(
+      new NextRequest("http://localhost/api/catalog?id=dataset:x", {
+        method: "DELETE",
+      }),
+    );
+
+  beforeEach(() => {
+    mockRunQuery.mockReset();
+    mockWriteFile.mockReset();
+  });
+
+  it("saves under its own organisation, whether or not it names it", async () => {
+    for (const body of [{}, { publisher: "AlphaKlinik Berlin" }]) {
+      signIn("clinic@health-dataspace.local");
+      graph([{ id: "dataset:x" }]);
+      expect((await save(body)).status).toBe(200);
+      expect(written().at(-1)![1]).toMatchObject({ holderDid: ALPHA });
+    }
+  });
+
+  it("is refused another publisher's name, and writes nothing", async () => {
+    signIn("clinic@health-dataspace.local");
+    graph([{ id: "dataset:x" }]);
+    const res = await save({ publisher: "Limburg Medical Centre" });
+    expect(res.status).toBe(403);
+    expect((await res.json()).error).toBe("Forbidden");
+    expect(written()).toHaveLength(0);
+  });
+
+  it("is refused a dataset of another holder", async () => {
+    signIn("clinic@health-dataspace.local");
+    graph([]);
+    expect((await save()).status).toBe(403);
+    signIn("clinic@health-dataspace.local");
+    graph([{ foreign: 1 }]);
+    expect((await remove()).status).toBe(403);
+  });
+
+  it("deletes its own, and one that is gone already", async () => {
+    signIn("clinic@health-dataspace.local");
+    graph([{ foreign: 0 }]);
+    expect((await remove()).status).toBe(200);
+    expect(mockRunQuery.mock.calls[0][1]).toMatchObject({ holderDid: ALPHA });
+  });
+
+  it("is refused when its login names no organisation", async () => {
+    graph([{ id: "dataset:x" }]);
+    signIn("someone@new.example");
+    expect((await save()).status).toBe(403);
+    signIn("someone@new.example");
+    expect((await remove()).status).toBe(403);
+    expect(mockRunQuery).not.toHaveBeenCalled();
+  });
+
+  it("changes nothing while the graph does not answer, the demo file included", async () => {
+    mockRunQuery.mockRejectedValue(new Error("ECONNREFUSED"));
+    signIn("clinic@health-dataspace.local");
+    expect((await save()).status).toBe(503);
+    signIn("clinic@health-dataspace.local");
+    expect((await remove()).status).toBe(503);
+    expect(mockWriteFile).not.toHaveBeenCalled();
+  });
+
+  it("leaves an operator free to name any publisher", async () => {
+    graph([]);
+    expect((await save({ publisher: "Limburg Medical Centre" })).status).toBe(
+      200,
+    );
+    expect(written()[0][1]).toMatchObject({ holderDid: null });
   });
 });

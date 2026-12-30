@@ -10,8 +10,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { runQuery } from "@/lib/neo4j";
-import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { requireAuth, isAuthError, type AuthSession } from "@/lib/auth-guard";
+import { actsAsEveryContext, sessionOrganisation } from "@/lib/edc/own-context";
 import { Roles } from "@/lib/auth";
+import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import {
@@ -176,6 +178,43 @@ export async function GET() {
   return NextResponse.json(merged);
 }
 
+/** Whose datasets a session may change: an operator's are everyone's. */
+function holderOf(
+  session: AuthSession,
+): { operator: true } | { operator: false; did: string | null } {
+  return actsAsEveryContext(session.roles)
+    ? { operator: true }
+    : { operator: false, did: sessionOrganisation(session) };
+}
+
+const notOwn = () =>
+  NextResponse.json(
+    {
+      error: "Forbidden",
+      reason:
+        "A data holder changes only the datasets its own organisation publishes",
+    },
+    { status: 403 },
+  );
+
+/** Without the graph nobody knows whose dataset it is: nothing is changed. */
+function cannotCheck(err: unknown) {
+  console.error("Failed to check whose dataset it is:", err);
+  return NextResponse.json(
+    {
+      error: "The dataset catalogue could not be read, so nothing was changed",
+    },
+    { status: 503 },
+  );
+}
+
+/** True when every publisher of `d` is the holder, and there is one. */
+const PUBLISHED_BY_HOLDER = `(EXISTS { MATCH (d)-[:PUBLISHED_BY]->() }
+    AND NOT EXISTS {
+      MATCH (d)-[:PUBLISHED_BY]->(q)
+      WHERE coalesce(q.participantId, q.id, '') <> $holderDid
+    })`;
+
 /**
  * Write a dataset under the property names the proxy's HealthDCAT-AP
  * serialiser reads (services/neo4j-proxy/src/healthdcat-ap.ts), and give it
@@ -184,9 +223,21 @@ export async function GET() {
  * dataset saved here passes the official SHACL at once, not after the next
  * seed. What the holder states (the Art. 51 categories above all) wins over a
  * default; a default never overwrites a value.
+ *
+ * $holderDid is null for an operator. For a data holder, whose permit gate and
+ * offers rest on who publishes a dataset (ADR-130), the write goes ahead only
+ * on a new dataset or one its organisation publishes, and publishes it under
+ * that organisation. No row comes back otherwise, and nothing changes. The
+ * lock comes first, so the check reads what a write at the same moment left.
  */
 const UPSERT_DATASET = `
   MERGE (d:HealthDataset {datasetId: $id})
+    ON CREATE SET d.createdBy = $claim
+  SET d.lock = true
+  REMOVE d.lock
+  WITH d, coalesce(d.createdBy = $claim, false) AS isNew
+  WHERE $holderDid IS NULL OR isNew OR ${PUBLISHED_BY_HOLDER}
+  REMOVE d.createdBy
   SET d.id                         = $id,
       d.title                      = $title,
       d.description                = $description,
@@ -231,10 +282,17 @@ const UPSERT_DATASET = `
   // /api/overview for the access body, because the HDAB view compacts
   // every participant id and a null id has no toLowerCase (#349).
   OPTIONAL MATCH (p:Participant)
-    WHERE $publisher <> '' AND p.name = $publisher
+    WHERE ($holderDid IS NOT NULL
+           AND coalesce(p.participantId, p.id) = $holderDid)
+       OR ($holderDid IS NULL AND $publisher <> '' AND p.name = $publisher)
+  WITH d, head(collect(p)) AS p
   FOREACH (_ IN CASE WHEN p IS NULL THEN [] ELSE [1] END |
     MERGE (d)-[:PUBLISHED_BY]->(p))
-  WITH d
+  WITH d, p
+  // A dataset has one publisher: a new one takes the place of the last.
+  OPTIONAL MATCH (d)-[former:PUBLISHED_BY]->(q) WHERE p IS NOT NULL AND q <> p
+  DELETE former
+  WITH DISTINCT d
   // The access body: the one that governs it, else MedReg DE.
   OPTIONAL MATCH (hdab:Participant {participantId: 'did:web:medreg.de:hdab'})
   FOREACH (_ IN CASE WHEN hdab IS NULL OR EXISTS { MATCH (:Participant)-[:GOVERNS]->(d) }
@@ -263,7 +321,8 @@ const UPSERT_DATASET = `
   OPTIONAL MATCH (tg:VariablesTableGroup {groupId:
     CASE WHEN toLower($conformsTo) CONTAINS 'omop' THEN 'vars:omop-cdm-54' ELSE 'vars:fhir-r4' END})
   FOREACH (_ IN CASE WHEN tg IS NULL THEN [] ELSE [1] END |
-    MERGE (d)-[:HAS_VARIABLES]->(tg))`;
+    MERGE (d)-[:HAS_VARIABLES]->(tg))
+  RETURN DISTINCT d.datasetId AS id`;
 
 /** Create or update a HealthDCAT-AP dataset entry. */
 export async function POST(request: NextRequest) {
@@ -281,10 +340,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const holder = holderOf(auth.session);
+    if (!holder.operator) {
+      if (!holder.did) return notOwn();
+      // The publisher is the holder's own organisation, whatever is written.
+      // Another name is refused, not replaced: the holder should know.
+      let own: { name: string | null }[];
+      try {
+        own = await runQuery<{ name: string | null }>(
+          `MATCH (p:Participant)
+           WHERE coalesce(p.participantId, p.id) = $did
+           RETURN p.name AS name`,
+          { did: holder.did },
+        );
+      } catch (err) {
+        return cannotCheck(err);
+      }
+      if (own.length === 0) return notOwn();
+      if (publisher && !own.some((p) => p.name === publisher)) return notOwn();
+    }
+
     // Try Neo4j first
     try {
-      await runQuery(UPSERT_DATASET, {
+      const saved = await runQuery(UPSERT_DATASET, {
         id,
+        holderDid: holder.operator ? null : holder.did,
+        claim: randomUUID(),
         title,
         description: description ?? "",
         publisher: publisher ?? "",
@@ -308,8 +389,10 @@ export async function POST(request: NextRequest) {
         language: rest.language ?? "en",
         spatial: rest.spatial ?? "",
       });
+      if (!holder.operator && saved.length === 0) return notOwn();
       return NextResponse.json({ ok: true, id });
     } catch (neo4jErr) {
+      if (!holder.operator) return cannotCheck(neo4jErr);
       console.warn(
         "Neo4j unavailable, falling back to mock catalog:",
         neo4jErr,
@@ -373,16 +456,37 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "id is required" }, { status: 400 });
   }
 
+  const holder = holderOf(auth.session);
+  if (!holder.operator && !holder.did) return notOwn();
+
   // Try Neo4j first
   try {
-    await runQuery(
+    if (holder.operator) {
+      await runQuery(
+        `MATCH (d:HealthDataset)
+         WHERE d.datasetId = $id OR d.id = $id
+         DETACH DELETE d`,
+        { id },
+      );
+      return NextResponse.json({ ok: true });
+    }
+    // The holder's own, and all of them or none. One nobody has is gone
+    // already, as it is for an operator.
+    const [row] = await runQuery<{ foreign: number }>(
       `MATCH (d:HealthDataset)
        WHERE d.datasetId = $id OR d.id = $id
-       DETACH DELETE d`,
-      { id },
+       SET d.lock = true
+       REMOVE d.lock
+       WITH d, ${PUBLISHED_BY_HOLDER} AS own
+       WITH collect(d) AS ds, sum(CASE WHEN own THEN 0 ELSE 1 END) AS foreign
+       FOREACH (d IN CASE WHEN foreign = 0 THEN ds ELSE [] END | DETACH DELETE d)
+       RETURN foreign`,
+      { id, holderDid: holder.did },
     );
+    if (Number(row?.foreign ?? 0) > 0) return notOwn();
     return NextResponse.json({ ok: true });
   } catch (neo4jErr) {
+    if (!holder.operator) return cannotCheck(neo4jErr);
     console.warn("Neo4j unavailable, falling back to mock catalog:", neo4jErr);
   }
 

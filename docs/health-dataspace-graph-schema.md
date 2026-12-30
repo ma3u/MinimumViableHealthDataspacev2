@@ -551,6 +551,7 @@ A specific representation/format of a dataset (`dcat:Distribution`).
 - `linkedBy: String`: the participant DID of the holder that made that link; the gate counts
   the link only for offers this holder provides, because holders may use the same asset id.
   Absent on a seeded link
+- `providedBy: List<String>`: on a seeded link, the participant DIDs whose offers it is for
 - `createdAt: DateTime`
 
 **Indexes:**

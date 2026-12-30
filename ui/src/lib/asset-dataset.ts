@@ -29,7 +29,11 @@
  *   same moment from linking one id twice.
  */
 import { runQuery } from "@/lib/neo4j";
-import { CATALOGUE_ASSETS, datasetsOfAsset } from "@/lib/permit-gate";
+import {
+  CATALOGUE_ASSETS,
+  datasetsOfAsset,
+  linkCountsFor,
+} from "@/lib/permit-gate";
 
 export interface LinkableDataset {
   datasetId: string;
@@ -74,7 +78,7 @@ export async function datasetsOfOwnAsset(
   const ids = assetId.startsWith("dataset:") ? [assetId] : [];
   const links = isReserved(assetId) ? [] : await datasetsOfAsset(assetId);
   for (const link of links) {
-    if (!link.linkedBy || link.linkedBy === organisationDid) {
+    if (linkCountsFor(link, organisationDid)) {
       ids.push(link.datasetId);
     }
   }
@@ -119,8 +123,7 @@ export async function linkRefusal(link: {
   if (
     linked.some(
       (link) =>
-        link.datasetId !== datasetId ||
-        (link.linkedBy && link.linkedBy !== organisationDid),
+        link.datasetId !== datasetId || !linkCountsFor(link, organisationDid),
     )
   ) {
     return {

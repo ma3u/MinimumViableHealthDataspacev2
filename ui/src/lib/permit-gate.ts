@@ -30,7 +30,9 @@
  * its own dataset, whatever dataset the caller names; an asset that has a
  * dataset's id is that dataset (ADR-128); an asset no dataset lists is
  * refused. Holders may use the same asset id, so a link a holder made counts
- * only for what that holder provides (`linkedBy`); a seeded link names none. Only the catalogue assets, which release metadata and no dataset,
+ * only for what that holder provides (`linkedBy`), and a seeded link for the
+ * organisations it names (`providedBy`). Only the catalogue assets, which
+ * release metadata and no dataset,
  * pass under any valid permit. A caller with no asset at all, a query, is
  * held to the dataset it names, or to any valid permit when it names none.
  */
@@ -115,6 +117,22 @@ export interface AssetLink {
   datasetId: string;
   /** The organisation that linked it on the share page; null when seeded. */
   linkedBy: string | null;
+  /** The organisations whose offers a seeded link is for. */
+  providedBy?: string[] | null;
+}
+
+/**
+ * Whether a link counts for what this organisation provides. A seeded link
+ * counts for an unknown provider too: the demo's own agreements name none. A
+ * graph seeded before `providedBy` existed is read as it was.
+ */
+export function linkCountsFor(
+  link: AssetLink,
+  organisation: string | null,
+): boolean {
+  if (link.linkedBy) return link.linkedBy === organisation;
+  if (!organisation || !link.providedBy?.length) return true;
+  return link.providedBy.includes(organisation);
 }
 
 /** The datasets an asset releases, as the graph's Distributions list it. */
@@ -122,7 +140,8 @@ export async function datasetsOfAsset(assetId: string): Promise<AssetLink[]> {
   return runQuery<AssetLink>(
     `MATCH (ds:HealthDataset)-[:HAS_DISTRIBUTION]->(dist:Distribution)
      WHERE $assetId IN dist.assetIds
-     RETURN DISTINCT ds.datasetId AS datasetId, dist.linkedBy AS linkedBy`,
+     RETURN DISTINCT ds.datasetId AS datasetId, dist.linkedBy AS linkedBy,
+            dist.providedBy AS providedBy`,
     { assetId },
   );
 }
@@ -151,7 +170,7 @@ async function datasetToCover(input: {
   const datasets = [
     ...new Set(
       (await datasetsOfAsset(assetId))
-        .filter((link) => !link.linkedBy || link.linkedBy === provider)
+        .filter((link) => linkCountsFor(link, provider))
         .map((link) => link.datasetId),
     ),
   ];
