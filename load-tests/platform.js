@@ -37,6 +37,7 @@ import {
   loadSessions,
 } from "./config.js";
 import { signin } from "./signin.js";
+import { parseServerTiming, partsOf, slowestPart } from "./server-timing.js";
 
 const SCENARIO = __ENV.SCENARIO || "smoke";
 if (!SCENARIOS[SCENARIO]) {
@@ -68,6 +69,15 @@ export const rateLimited = new Counter("rate_limited");
 export const negotiationAgreed = new Trend("negotiation_agreed", true);
 /** Negotiations that ended TERMINATED or were still open at the timeout. */
 export const negotiationsUnagreed = new Counter("negotiations_unagreed");
+
+/**
+ * Where a route's time went, from the Server-Timing header it sends, in ms,
+ * by route (`name`) and `part` (load-tests/server-timing.js). Today only
+ * `/api/tasks` sends one (#1451).
+ */
+export const serverTiming = new Trend("server_timing", true);
+/** Calls over their SLO, each counted once under the part that took longest. */
+export const slowPart = new Counter("slow_part");
 
 const SESSIONS = SCENARIO === "signin" ? {} : loadSessions();
 
@@ -420,6 +430,21 @@ function headersFor(persona, step) {
   return headers;
 }
 
+/**
+ * The parts a route reports in its Server-Timing header, and for a call over
+ * the SLO of its kind the part that took longest. A route without the header
+ * records nothing.
+ */
+function recordServerTiming(res, kind, name) {
+  const entries = parseServerTiming(res.headers["Server-Timing"]);
+  if (entries.length === 0) return;
+  const parts = partsOf(entries, res.timings.duration);
+  for (const part of Object.keys(parts))
+    serverTiming.add(parts[part], { name, part });
+  if (SLO_MS[kind] && res.timings.duration >= SLO_MS[kind])
+    slowPart.add(1, { name, part: slowestPart(parts) });
+}
+
 function request(base, persona, step) {
   const expect = step.expect || [200];
   const params = {
@@ -439,6 +464,7 @@ function request(base, persona, step) {
       ? http.post(url, JSON.stringify(step.body), params)
       : http.get(url, params);
   if (res.status === 429) rateLimited.add(1, { name: params.tags.name });
+  recordServerTiming(res, step.kind, params.tags.name);
   const checks = {
     [`${step.kind} answers as expected`]: (r) => expect.includes(r.status),
   };

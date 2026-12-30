@@ -243,6 +243,23 @@ platform's side for 93.
 - **Replicas climbing on `mvhd-ui`:** its HTTP rule (15 concurrent requests) is
   scaling it. The proxy stays at one replica (ADR-099). Whether it helps shows in the
   p95 after the new replica is up.
+- **A route over its SLO, and what it waited for:** a route that sends a
+  `Server-Timing` header (`/api/tasks` since #1451) has its parts in
+  `k6_server_timing_seconds`, by `name` and `part`: the parts the route names,
+  `handler` for the rest of its own time, and `outside` for the time the call
+  spent outside the route (the network, the ingress, a UI replica too busy to
+  start it). Each call over its SLO counts once in `k6_slow_part_total`, under
+  the part that took longest. The parts of `/api/tasks` are `participants`
+  (the participant contexts), `lists` (their negotiations and transfers; the
+  header's `desc` says how many the call asked the connector for, not those
+  it found in the 5 s keep or already being read for another call) and
+  `store`, when the connector cannot be reached. The slow calls by
+  what they waited for, then the seconds each part took over the run:
+
+  ```promql
+  sum by (part) (increase(k6_slow_part_total{testid="<id>", name="GET /api/tasks"}[<len>m]))
+  histogram_sum(sum by (part) (increase(k6_server_timing_seconds{testid="<id>", name="GET /api/tasks"}[<len>m])))
+  ```
 
 ## Hypotheses and findings
 
