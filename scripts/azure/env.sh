@@ -88,11 +88,12 @@ export PG_IMAGE="${ACR_NAME}.azurecr.io/postgres:${POSTGRES_VERSION}"
 # identityhub, issuerservice) was dropped with #594 and #927.
 #   keycloak cfm                           13-postgres-flexible-server.sh 2
 #   vault                                  14-vault-on-postgres.sh 1
-#   controlplane_v1 identityhub_v1
-#   issuerservice_v1 siglet_v1             create-edc-v1-databases.sh
+#   controlplane, identityhub, issuerservice
+#   and cfm, each with EDC_DB_SUFFIX,
+#   and siglet_v1                          create-edc-v1-databases.sh
 #   taskdb                                 wire-task-store.sh
 #   dataplane_v1 (owner: role dataplane)   create-dataplane-database.sh
-export PG_DATABASES=(keycloak cfm vault controlplane_v1 identityhub_v1 issuerservice_v1 siglet_v1 taskdb dataplane_v1)
+# The list itself, PG_DATABASES, is set where EDC_DB_SUFFIX is known, below.
 
 # ── Custom domain (24/7 public demo) ────────────────────────────────────────
 # Empty for a second resource group: 06-post-deploy.sh then binds no hostname,
@@ -266,6 +267,9 @@ export EDC1_TAG="${EDC1_TAG:-}"
 # From 1.0.0 the schema comes from Flyway (run-edc-migrations.sh), and later
 # releases migrate the same databases: the suffix stays _v100.
 export EDC_DB_SUFFIX="${EDC_DB_SUFFIX:-_v100}"
+# The databases on the Flexible Server; the comment at PG_IMAGE says who creates each.
+export PG_DATABASES=(keycloak cfm vault "controlplane${EDC_DB_SUFFIX}" "identityhub${EDC_DB_SUFFIX}"
+                     "issuerservice${EDC_DB_SUFFIX}" "cfm${EDC_DB_SUFFIX}" siglet_v1 taskdb dataplane_v1)
 export CONTROLPLANE_IMAGE="${ACR_LOGIN_SERVER}/mvhd-edc-controlplane:${EDC1_TAG}"
 export IDENTITYHUB_IMAGE="${ACR_LOGIN_SERVER}/mvhd-edc-identity-hub:${EDC1_TAG}"
 export ISSUER_IMAGE="${ACR_LOGIN_SERVER}/mvhd-edc-issuerservice:${EDC1_TAG}"
