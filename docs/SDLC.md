@@ -97,7 +97,7 @@ flowchart TD
     B -- no --> D["Short-lived branch"]
     C --> D
     D --> E["Change<br/>human + Claude Code"]
-    E --> F["pre-commit hooks<br/>(32, on your machine)"]
+    E --> F["pre-commit hooks<br/>(33, on your machine)"]
     F --> P["pre-push hooks<br/>(2: Vitest, npm audit)"]
     P --> G["Pull request"]
     G --> H["PR Gate + E2E (required)<br/>+ advisory workflows"]
@@ -113,7 +113,7 @@ flowchart TD
 2. **ADR** when the decision is expensive to reverse or cross-cutting.
 3. **Branch** off `main`, short-lived.
 4. **Change**, by a human, Claude Code or both.
-5. **Hooks** on your machine: 32 at commit, 4 at push (section 5).
+5. **Hooks** on your machine: 33 at commit, 2 at push (section 5).
 6. **Pull request.** The **PR Gate** and **E2E** are the required checks; the
    other workflows are advisory (section 6).
 7. **Squash merge** once the PR Gate and E2E are green and every review thread is

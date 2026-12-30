@@ -20,6 +20,7 @@ import {
 } from "@/lib/edc/own-context";
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
 import { syncTaskStore } from "@/lib/task-store-sync";
+import { startServerTiming } from "@/lib/server-timing";
 
 export const dynamic = "force-dynamic";
 
@@ -96,12 +97,16 @@ const TASK_LIST_ROWS = 50;
  * no set order, so a context with more could miss its newest, as the
  * negotiation and transfer lists did before #1076. A failed read is not kept:
  * it counts as an empty list, as before, and the next call asks again.
+ * `onRead` runs when this call asks the connector, not when it finds the
+ * list kept or already being read for another call.
  */
 function listOf(
   ctxId: string,
   kind: keyof typeof LIST_PATHS,
+  onRead: () => void,
 ): Promise<Record<string, unknown>[]> {
   return keptTaskList(ctxId, kind, async () => {
+    onRead();
     const rows = await edcClient.management<Record<string, unknown>[]>(
       `/v5/participants/${ctxId}/${LIST_PATHS[kind]}/request`,
       "POST",
@@ -175,23 +180,32 @@ async function ownStoredTasks(
  * The list goes to the store without the caller waiting for it
  * (lib/task-store-sync.ts). Each call used to wait while the proxy wrote it,
  * one statement per task (#1451).
+ *
+ * The answer says where its time went, in a `Server-Timing` header
+ * (lib/server-timing.ts): `participants`, the read of the participant
+ * contexts; `lists`, the contexts' lists, with how many of them this call
+ * asked the connector for (not those it found kept or already being read
+ * for another call); `store`, the task store when the connector could not
+ * be reached; and `total`. After #1538 this was still the slowest API
+ * route under `load`; k6 reads the header to tell which part the slow
+ * calls wait for (load-tests/server-timing.js).
  */
 export async function GET(request: Request) {
+  const timing = startServerTiming();
   const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   try {
     // 1. List all participant contexts
-    const participants =
-      await edcClient.management<EdcParticipant[]>("/v5/participants");
+    const participants = await timing.time("participants", () =>
+      edcClient.management<EdcParticipant[]>("/v5/participants"),
+    );
 
     if (!Array.isArray(participants) || participants.length === 0) {
       // The connector answered and holds no participant context: no tasks.
-      return NextResponse.json({
-        tasks: [],
-        counts: EMPTY_COUNTS,
-        source: "edc",
-      });
+      return timing.stamp(
+        NextResponse.json({ tasks: [], counts: EMPTY_COUNTS, source: "edc" }),
+      );
     }
 
     const tasks: Task[] = [];
@@ -201,6 +215,11 @@ export async function GET(request: Request) {
     const own = participants.filter((p) =>
       actsAs(auth.session, p.identity ?? p.participantId),
     );
+    let reads = 0;
+    const countRead = () => {
+      reads += 1;
+    };
+    const listsDone = timing.start("lists");
     await Promise.all(
       own.map(async (p) => {
         const ctxId = p["@id"];
@@ -208,8 +227,8 @@ export async function GET(request: Request) {
         const pName = didToName(did);
 
         const [negotiations, transfers] = await Promise.all([
-          listOf(ctxId, "negotiations"),
-          listOf(ctxId, "transfers"),
+          listOf(ctxId, "negotiations", countRead),
+          listOf(ctxId, "transfers", countRead),
         ]);
 
         // Map negotiations → tasks
@@ -290,6 +309,7 @@ export async function GET(request: Request) {
         }
       }),
     );
+    listsDone(`${reads} of ${own.length * 2} from the connector`);
 
     // 3. Sort by timestamp descending (newest first)
     tasks.sort((a, b) => b.timestamp - a.timestamp);
@@ -316,11 +336,9 @@ export async function GET(request: Request) {
     );
 
     // 5. Compute counts
-    return NextResponse.json({
-      tasks,
-      counts: countsOf(tasks),
-      source: "edc",
-    });
+    return timing.stamp(
+      NextResponse.json({ tasks, counts: countsOf(tasks), source: "edc" }),
+    );
   } catch (err) {
     const edcError = errorText(err);
     console.error("Failed to aggregate tasks from EDC-V:", edcError);
@@ -329,13 +347,15 @@ export async function GET(request: Request) {
     // marked as such.
     let storeError: string;
     try {
-      const storeRes = await fetch(`${NEO4J_PROXY_URL}/tasks`, {
-        headers: {
-          ...loadTestHeaders(request),
-          ...callerHeaders(auth.session),
-        },
-        signal: AbortSignal.timeout(5000),
-      });
+      const storeRes = await timing.time("store", () =>
+        fetch(`${NEO4J_PROXY_URL}/tasks`, {
+          headers: {
+            ...loadTestHeaders(request),
+            ...callerHeaders(auth.session),
+          },
+          signal: AbortSignal.timeout(5000),
+        }),
+      );
       if (storeRes.ok) {
         const data = (await storeRes.json()) as {
           tasks?: Task[];
@@ -343,13 +363,15 @@ export async function GET(request: Request) {
         };
         const stored = data.tasks ?? [];
         const tasks = await ownStoredTasks(auth.session, stored);
-        return NextResponse.json({
-          tasks,
-          counts:
-            tasks === stored ? data.counts ?? EMPTY_COUNTS : countsOf(tasks),
-          source: "store",
-          backend: { edc: edcError },
-        });
+        return timing.stamp(
+          NextResponse.json({
+            tasks,
+            counts:
+              tasks === stored ? data.counts ?? EMPTY_COUNTS : countsOf(tasks),
+            source: "store",
+            backend: { edc: edcError },
+          }),
+        );
       }
       const body = (await storeRes.json().catch(() => ({}))) as {
         error?: string;
@@ -359,14 +381,16 @@ export async function GET(request: Request) {
       storeError = errorText(storeErr);
     }
 
-    return NextResponse.json(
-      {
-        error: `Tasks unavailable: the connector (${edcError}) and the task store (${storeError}) both failed`,
-        tasks: [],
-        counts: EMPTY_COUNTS,
-        backend: { edc: edcError, store: storeError },
-      },
-      { status: 502 },
+    return timing.stamp(
+      NextResponse.json(
+        {
+          error: `Tasks unavailable: the connector (${edcError}) and the task store (${storeError}) both failed`,
+          tasks: [],
+          counts: EMPTY_COUNTS,
+          backend: { edc: edcError, store: storeError },
+        },
+        { status: 502 },
+      ),
     );
   }
 }
