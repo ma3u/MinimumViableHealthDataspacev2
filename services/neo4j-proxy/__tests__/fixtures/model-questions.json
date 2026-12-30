@@ -48,12 +48,12 @@
     "reference": "MATCH (p:Patient) WHERE NOT EXISTS { (p)-[:HAS_ENCOUNTER]->(:Encounter) } RETURN count(p) AS patients"
   },
   {
-    "question": "How many patients have at least three different conditions?",
-    "why": "P01 to P08. Stress is on record three times for each, and is one condition.",
+    "question": "How many patients have at least four different conditions?",
+    "why": "P03, P04, P05, P07 and P08, and P06 with the diabetes held through an encounter. Stress is on record three times for each patient and is one condition: counting records gives 8.",
     "expect": {
-      "value": 8
+      "value": [5, 6]
     },
-    "reference": "MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition) WITH p, count(DISTINCT c.display) AS kinds WHERE kinds >= 3 RETURN count(p) AS patients"
+    "reference": "MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition) WITH p, count(DISTINCT c.display) AS kinds WHERE kinds >= 4 RETURN count(p) AS patients"
   },
   {
     "question": "How many women take at least one medication?",

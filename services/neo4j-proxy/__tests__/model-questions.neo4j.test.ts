@@ -41,7 +41,7 @@ import { fixture, loadQuestionSet } from "./question-set-db.js";
 interface ModelQuestion {
   question: string;
   why: string;
-  expect: { value: number | string } | { withheld: true };
+  expect: { value: number | string | (number | string)[] } | { withheld: true };
   reference: string;
 }
 
@@ -49,28 +49,58 @@ const QUESTIONS = JSON.parse(
   fixture("model-questions.json"),
 ) as ModelQuestion[];
 
+interface Answer {
+  results?: Record<string, unknown>[];
+  aggregateSuppressed?: boolean;
+  error?: string;
+}
+
 /**
- * Whether one row holds the expected number, in whatever column. Several rows
- * are a list and not the number asked for. A withheld answer has no rows.
+ * Whether one row holds the expected number, or one of several that are
+ * right, in whatever column. Several rows are a list and not the number asked
+ * for. Withheld means by the small-group rule: a query that failed is wrong.
  */
-function isRight(rows: unknown, expected: ModelQuestion["expect"]): boolean {
-  const found = Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [];
-  if ("withheld" in expected) return found.length === 0;
-  return found.length === 1 && Object.values(found[0]).includes(expected.value);
+function isRight(answer: Answer, expected: ModelQuestion["expect"]): boolean {
+  const rows = answer.results ?? [];
+  if ("withheld" in expected) {
+    const refused = answer.error?.startsWith("Query blocked") ?? false;
+    return (
+      rows.length === 0 && (refused || answer.aggregateSuppressed === true)
+    );
+  }
+  const right = [expected.value].flat();
+  return (
+    rows.length === 1 &&
+    Object.values(rows[0]).some((v) => right.includes(v as number | string))
+  );
 }
 
 describe("the comparison", () => {
   it("takes the number from any column, and nothing but the number", () => {
-    expect(isRight([{ anything: 5 }], { value: 5 })).toBe(true);
-    expect(isRight([{ label: "men", n: 5 }], { value: 5 })).toBe(true);
-    expect(isRight([{ n: "<5" }], { value: "<5" })).toBe(true);
-    expect(isRight([{ avg: 55.1 }], { withheld: true })).toBe(false);
-    expect(isRight([], { withheld: true })).toBe(true);
-    expect(isRight([{ n: 6 }], { value: 5 })).toBe(false);
-    expect(isRight([{ n: "<5" }], { value: 5 })).toBe(false);
-    expect(isRight([{ n: 5 }, { n: 7 }], { value: 5 })).toBe(false);
-    expect(isRight([], { value: 5 })).toBe(false);
-    expect(isRight(undefined, { value: 5 })).toBe(false);
+    const five = { value: 5 };
+    expect(isRight({ results: [{ anything: 5 }] }, five)).toBe(true);
+    expect(isRight({ results: [{ label: "men", n: 5 }] }, five)).toBe(true);
+    expect(isRight({ results: [{ n: 6 }] }, { value: [5, 6] })).toBe(true);
+    expect(isRight({ results: [{ n: "<5" }] }, { value: "<5" })).toBe(true);
+    expect(isRight({ results: [{ n: 6 }] }, five)).toBe(false);
+    expect(isRight({ results: [{ n: "<5" }] }, five)).toBe(false);
+    expect(isRight({ results: [{ n: 5 }, { n: 7 }] }, five)).toBe(false);
+    expect(isRight({ results: [] }, five)).toBe(false);
+    expect(isRight({}, five)).toBe(false);
+  });
+
+  it("does not take a query that failed for one that was withheld", () => {
+    const withheld = { withheld: true } as const;
+    expect(isRight({ results: [], aggregateSuppressed: true }, withheld)).toBe(
+      true,
+    );
+    expect(isRight({ error: "Query blocked: not a count" }, withheld)).toBe(
+      true,
+    );
+    expect(
+      isRight({ results: [], error: "Query execution failed: x" }, withheld),
+    ).toBe(false);
+    expect(isRight({ results: [{ avg: 55.1 }] }, withheld)).toBe(false);
   });
 
   it.each(QUESTIONS)("$question matches no template", ({ question }) => {
@@ -135,20 +165,17 @@ describe.skipIf(!BOLT)("questions for the model", { timeout: 60_000 }, () => {
     it.each(QUESTIONS)("$question", async (q) => {
       const { body } = await ask(q.question);
       expect(body.method).toBe("llm");
-      expect(
-        isRight(body.results, q.expect),
-        JSON.stringify(body.results),
-      ).toBe(true);
+      expect(isRight(body, q.expect), JSON.stringify(body.results)).toBe(true);
     });
 
     it("notices a query that counts records instead of patients", async () => {
       instead =
         "MATCH (:Patient)-[:HAS_CONDITION]->(c:Condition) RETURN count(c) AS patients";
       try {
-        const q = QUESTIONS.find((x) => x.question.includes("three different"));
+        const q = QUESTIONS.find((x) => x.question.includes("four different"));
         const { body } = await ask(q!.question);
         expect(body.method).toBe("llm");
-        expect(isRight(body.results, q!.expect)).toBe(false);
+        expect(isRight(body, q!.expect)).toBe(false);
       } finally {
         instead = undefined;
       }
@@ -171,15 +198,14 @@ describe.skipIf(!BOLT)("questions for the model", { timeout: 60_000 }, () => {
       let right = 0;
       for (const q of QUESTIONS) {
         const { body } = await ask(q.question);
-        // A query the small-group rule refuses comes back without a method.
-        const answered =
-          body.method === "llm" ||
-          ("withheld" in q.expect && Boolean(body.cypher));
-        const ok = answered && isRight(body.results, q.expect);
+        const ok = isRight(body, q.expect);
         if (ok) right++;
-        const expected = "value" in q.expect ? q.expect.value : "withheld";
+        const expected =
+          "value" in q.expect
+            ? [q.expect.value].flat().join(" or ")
+            : "withheld";
         const answer = JSON.stringify(
-          body.results?.slice(0, 3) ?? body.error ?? body.message ?? null,
+          body.error ?? body.message ?? body.results?.slice(0, 3) ?? null,
         );
         lines.push(
           `| ${q.question} | ${expected} | ${answer
