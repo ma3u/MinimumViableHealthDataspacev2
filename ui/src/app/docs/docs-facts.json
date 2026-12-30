@@ -1765,7 +1765,7 @@
       "id": "ADR-142",
       "file": "ADR-142-only-the-person-and-the-operator-see-an-app-account.md",
       "title": "Only the person and the operator see an app account",
-      "status": "Proposed"
+      "status": "Accepted"
     }
   ],
   "complianceFloors": {

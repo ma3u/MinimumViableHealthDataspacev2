@@ -2,7 +2,7 @@
 
 Date: 2026-12-30
 
-**Status:** Proposed (2026-12-30)
+**Status:** Accepted (2026-12-30)
 **Relates to:** [ADR-133](ADR-133-app-accounts-stay-out-of-every-research-read.md) (replaces its decision 5), [ADR-062](ADR-062-the-art-71-opt-out-is-a-record-and-a-label.md) (the filter), [ADR-054](ADR-054-klarbefund-creates-a-sandbox-account-with-app-attest.md) (the accounts), [ADR-057](ADR-057-klarbefund-sends-weekly-device-means.md) (the device values)
 
 ## Context
