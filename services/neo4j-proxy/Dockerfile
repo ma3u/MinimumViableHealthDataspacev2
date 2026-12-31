@@ -42,6 +42,13 @@ RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force && \
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
+# The server starts with node, so npm, npx and corepack leave the runtime, and
+# with them the packages npm bundles. busybox and ssl_client take Alpine's
+# current fixed release; busybox's wget runs the HEALTHCHECK.
+# hadolint ignore=DL3018
+RUN apk add --no-cache --upgrade busybox busybox-binsh ssl_client && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY services/neo4j-proxy/package.json ./
 COPY --from=builder /src/services/neo4j-proxy/node_modules ./node_modules
 COPY --from=builder /src/services/neo4j-proxy/dist ./dist

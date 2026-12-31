@@ -11,7 +11,7 @@ status: draft
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [Participant directory](participant-directory.md) · Next: [Bonus programme consent](bonus-programme-consent.md)
+**Last updated:** 2026-12-31 · [All documents](../../README.md) · Previous: [Participant directory](participant-directory.md) · Next: [Bonus programme consent](bonus-programme-consent.md)
 
 <!-- docs-index:end -->
 

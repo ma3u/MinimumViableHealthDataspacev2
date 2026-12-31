@@ -38,6 +38,7 @@ vi.mock("fs", () => ({
 }));
 
 import { edcClient } from "@/lib/edc";
+import { EdcTokenError } from "@/lib/edc/client";
 import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { GET, POST } from "@/app/api/participants/route";
 import { GET as ME_GET } from "@/app/api/participants/me/route";
@@ -251,6 +252,25 @@ describe("/api/participants", () => {
       // Nothing appears in the list the page reloads either.
       const listed = await (await ME_GET()).json();
       expect(listed).toEqual([]);
+    });
+
+    // No service token from Keycloak: the hub asked the control plane
+    // nothing, so this is the stack not answering (off hours stop Keycloak
+    // too), never the control plane refusing the hub with a 401.
+    it("answers 503 and records nothing when Keycloak gives no service token", async () => {
+      mockManagement.mockRejectedValue(
+        new EdcTokenError(
+          Object.assign(new Error("The operation was aborted due to timeout"), {
+            name: "TimeoutError",
+          }),
+        ),
+      );
+
+      const response = await POST(register("Tokenless Clinic"));
+      expect(response.status).toBe(503);
+      expect((await response.json()).error).toMatch(/not running/i);
+      expect(mockIdentity).not.toHaveBeenCalled();
+      expect(await (await ME_GET()).json()).toEqual([]);
     });
 
     it("answers 502 with the failed step and what was undone", async () => {

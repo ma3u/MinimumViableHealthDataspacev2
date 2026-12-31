@@ -15,7 +15,8 @@
 // plan (patient summary). Seeded for three fictional patients: the demo
 // patient P1 (seed-persona-overview.cypher) and two of the hand-seeded
 // records in insert-synthetic-schema-data.cypher. P1 also has one finished
-// hospital stay, for the discharge report (ADR-138).
+// hospital stay, for the discharge report (ADR-138), and fhir-pat-1005 one
+// that fills every section of it (ADR-139).
 //
 // Fictional data only, every value invented. Idempotent MERGE throughout;
 // run after seed-persona-overview.cypher. Every LOINC code was checked
@@ -30,6 +31,8 @@
 //   (:Patient)-[:HAS_IMMUNIZATION]->(:Immunization)
 //   (:Patient)-[:HAS_MEDICATION_STATEMENT]->(:MedicationStatement)
 //   (:Condition)-[:RECORDED_DURING]->(:Encounter)<-[:PERFORMED_DURING]-(:Procedure)
+//   (:Observation)-[:PART_OF]->(:Encounter)<-[:PRESCRIBED_DURING]-(:MedicationRequest)
+//   (:Patient)-[:HAS_ALLERGY_INTOLERANCE]->(:AllergyIntolerance)
 // ============================================================
 
 // ── 1. Resting ECG: one DiagnosticReport (LOINC 11524-6, category EC) with
@@ -265,9 +268,136 @@ MATCH (:Patient {resourceId: 'P1'})-[:HAS_CONDITION]->(c:Condition {resourceId: 
 MATCH (enc:Encounter {resourceId: 'enc-p1-stay-2021-03-08'})
 MERGE (c)-[:RECORDED_DURING]->(enc);
 
+// ── 6. A stay that fills every section of the report (ADR-139) ───────────────
+// Pneumonia, treated without penicillin because of her allergy. The paracetamol
+// was for the ward, not marked `discharge`, so the report leaves it out. Codes checked on 2026-12-30: SNOMED CT on tx.fhir.org, RxNorm on RxNav,
+// LOINC on the NLM clinical tables API.
+MATCH (p:Patient {resourceId: 'fhir-pat-1005'})
+MERGE (enc:Encounter {resourceId: 'enc-1005-stay-2026-06-15'})
+SET enc.name = 'Hospital stay 2026-06-15',
+    enc.type = 'Hospital admission',
+    enc.display = 'Hospital stay, Limburg Medical Centre (fictional)',
+    enc.class = 'IMP',
+    enc.status = 'finished',
+    enc.date = '2026-06-15T09:00:00+02:00',
+    enc.endDate = '2026-06-20T11:00:00+02:00',
+    enc.reasonCode = '386661006',
+    enc.reasonSystem = 'http://snomed.info/sct',
+    enc.reasonDisplay = 'Fever',
+    enc.admitSource = 'emd',
+    enc.admitSourceSystem = 'http://terminology.hl7.org/CodeSystem/admit-source',
+    enc.admitSourceDisplay = 'From accident/emergency department',
+    enc.dischargeDisposition = 'home',
+    enc.dischargeDispositionSystem = 'http://terminology.hl7.org/CodeSystem/discharge-disposition',
+    enc.dischargeDispositionDisplay = 'Home',
+    enc.serviceProvider = 'Limburg Medical Centre',
+    enc.fictional = true
+MERGE (p)-[:HAS_ENCOUNTER]->(enc)
+MERGE (c:Condition {resourceId: 'cond-1005-233604007'})
+SET c.code = '233604007',
+    c.codeSystem = 'http://snomed.info/sct',
+    c.display = 'Pneumonia',
+    c.name = 'Pneumonia',
+    c.clinicalStatus = 'resolved',
+    c.onsetDate = '2026-06-13',
+    c.fictional = true
+MERGE (p)-[:HAS_CONDITION]->(c)
+MERGE (c)-[:RECORDED_DURING]->(enc)
+MERGE (pneumonia:SnomedConcept {conceptId: '233604007'})
+  ON CREATE SET pneumonia.code = '233604007', pneumonia.name = 'Pneumonia (disorder)', pneumonia.description = 'Pneumonia (disorder)'
+MERGE (c)-[:CODED_BY]->(pneumonia)
+MERGE (pr:Procedure {resourceId: 'proc-1005-399208008-2026-06-15'})
+SET pr.code = '399208008',
+    pr.system = 'http://snomed.info/sct',
+    pr.display = 'Plain chest X-ray',
+    pr.name = 'Plain chest X-ray',
+    pr.status = 'completed',
+    pr.performedStart = '2026-06-15T10:15:00+02:00',
+    pr.performedEnd = '2026-06-15T10:25:00+02:00',
+    pr.fictional = true
+MERGE (p)-[:HAS_PROCEDURE]->(pr)
+MERGE (pr)-[:PERFORMED_DURING]->(enc)
+MERGE (xray:SnomedConcept {conceptId: '399208008'})
+  ON CREATE SET xray.code = '399208008', xray.name = 'Plain chest X-ray (procedure)', xray.description = 'Plain chest X-ray (procedure)'
+MERGE (pr)-[:CODED_BY]->(xray)
+MERGE (al:AllergyIntolerance {resourceId: 'allergy-1005-91936005'})
+SET al.code = '91936005',
+    al.codeSystem = 'http://snomed.info/sct',
+    al.display = 'Allergy to penicillin',
+    al.name = 'Allergy to penicillin',
+    al.clinicalStatus = 'active',
+    al.verificationStatus = 'confirmed',
+    al.type = 'allergy',
+    al.category = 'medication',
+    al.criticality = 'high',
+    al.onsetDate = '1974-02-01',
+    al.fictional = true
+MERGE (p)-[:HAS_ALLERGY_INTOLERANCE]->(al)
+MERGE (penicillin:SnomedConcept {conceptId: '91936005'})
+  ON CREATE SET penicillin.code = '91936005', penicillin.name = 'Allergy to penicillin (finding)', penicillin.description = 'Allergy to penicillin (finding)'
+MERGE (al)-[:CODED_BY]->(penicillin);
+
+// Her laboratory values on the day of admission and the day before discharge.
+MATCH (p:Patient {resourceId: 'fhir-pat-1005'})-[:HAS_ENCOUNTER]->(enc:Encounter {resourceId: 'enc-1005-stay-2026-06-15'})
+UNWIND [
+  {at: '2026-06-15T09:20:00+02:00', crp: 148, leukocytes: 15.2, creatinine: 1.9},
+  {at: '2026-06-19T07:30:00+02:00', crp: 21, leukocytes: 8.4, creatinine: 1.7}
+] AS draw
+UNWIND [
+  {code: '1988-5', display: 'C reactive protein [Mass/volume] in Serum or Plasma', value: draw.crp, unit: 'mg/L', low: null, high: 5, range: '< 5 mg/L'},
+  {code: '6690-2', display: 'Leukocytes [#/volume] in Blood by Automated count', value: draw.leukocytes, unit: '10*3/uL', low: 4.0, high: 10.0, range: '4.0 - 10.0 10*3/uL'},
+  {code: '2160-0', display: 'Creatinine [Mass/volume] in Serum or Plasma', value: draw.creatinine, unit: 'mg/dL', low: 0.5, high: 0.9, range: '0.5 - 0.9 mg/dL'}
+] AS o
+MERGE (obs:Observation {resourceId: 'obs-1005-' + left(draw.at, 10) + '-' + o.code})
+SET obs.code = o.code,
+    obs.codeSystem = 'http://loinc.org',
+    obs.display = o.display,
+    obs.name = o.display + ' ' + toString(o.value) + ' ' + o.unit,
+    obs.status = 'final',
+    obs.category = 'laboratory',
+    obs.valueQuantity = o.value,
+    obs.value = o.value,
+    obs.unit = o.unit,
+    obs.valueUnit = o.unit,
+    obs.referenceLow = o.low,
+    obs.referenceHigh = o.high,
+    obs.referenceText = o.range,
+    obs.effectiveDate = date(left(draw.at, 10)),
+    obs.dateTime = draw.at,
+    obs.performer = 'Limburg Medical Centre, Klinisch Laboratorium (fictional)',
+    obs.fictional = true
+MERGE (p)-[:HAS_OBSERVATION]->(obs)
+MERGE (obs)-[:PART_OF]->(enc)
+MERGE (lc:LoincCode {loincNumber: o.code})
+  ON CREATE SET lc.code = o.code, lc.display = o.display, lc.system = 'http://loinc.org'
+  ON MATCH SET lc.code = coalesce(lc.code, o.code)
+MERGE (obs)-[:CODED_BY]->(lc);
+
+// Two prescriptions of the stay: one for the ward, one for home.
+MATCH (p:Patient {resourceId: 'fhir-pat-1005'})-[:HAS_ENCOUNTER]->(enc:Encounter {resourceId: 'enc-1005-stay-2026-06-15'})
+UNWIND [
+  {id: 'med-1005-198440-2026-06-15', code: '198440', display: 'Paracetamol 500 mg oral tablet', category: 'inpatient', status: 'completed', at: '2026-06-15'},
+  {id: 'med-1005-1650143-2026-06-20', code: '1650143', display: 'Doxycycline 100 mg oral tablet', category: 'discharge', status: 'active', at: '2026-06-20'}
+] AS m
+MERGE (med:MedicationRequest {resourceId: m.id})
+SET med.medicationCode = m.code,
+    med.codeSystem = 'http://www.nlm.nih.gov/research/umls/rxnorm',
+    med.display = m.display,
+    med.name = m.display,
+    med.category = m.category,
+    med.status = m.status,
+    med.intent = 'order',
+    med.date = m.at,
+    med.fictional = true
+MERGE (p)-[:HAS_MEDICATION_REQUEST]->(med)
+MERGE (med)-[:PRESCRIBED_DURING]->(enc)
+MERGE (rx:RxNormConcept {rxcui: m.code})
+  ON CREATE SET rx.code = m.code, rx.name = m.display
+MERGE (med)-[:CODED_BY]->(rx);
+
 // Where these records came from and when (#1581, ADR-140).
 MATCH (p:Patient) WHERE p.resourceId IN ['P1', 'fhir-pat-1002', 'fhir-pat-1005']
-OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
+OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization|AllergyIntolerance)
   WHERE n.fictional = true
 WITH collect(DISTINCT p) + collect(DISTINCT n) AS records
 UNWIND records AS r

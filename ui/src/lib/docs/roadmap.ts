@@ -653,11 +653,12 @@ export const ITEMS: readonly RoadmapItem[] = [
     status: "in-progress",
     start: "2026-12-22",
     end: "2027-02-26",
-    note: "openEHR records reach the graph, the catalogue and the live hub, with opt-out and permit checks (<a1>ADR-116</a1>, <a2>ADR-127</a2>, <a3>ADR-128</a3>). Left: the offer on Azure and the discharge report.",
+    note: "openEHR records reach the graph, the catalogue and the live hub, with opt-out and permit checks (<a1>ADR-116</a1>, <a2>ADR-127</a2>, <a3>ADR-128</a3>). The hospital discharge report goes to openEHR and back (<a4>ADR-136</a4>). Left: the offer on Azure.",
     links: {
       a1: `${REPO}/blob/main/docs/ADRs/ADR-116-openehr-is-an-optional-source-through-ehrbase-openfhir-and-eos.md`,
       a2: `${REPO}/blob/main/docs/ADRs/ADR-127-the-live-hub-gets-its-openehr-records-as-a-seed.md`,
       a3: `${REPO}/blob/main/docs/ADRs/ADR-128-the-openehr-offer-checks-its-permit-at-every-read.md`,
+      a4: `${REPO}/blob/main/docs/ADRs/ADR-136-the-hub-writes-its-own-openehr-discharge-report.md`,
     },
   },
   {
@@ -716,7 +717,7 @@ export const ITEMS: readonly RoadmapItem[] = [
     status: "in-progress",
     start: "2026-12-29",
     end: "2027-01-22",
-    note: "Counts are per patient and small groups stay hidden; the basis and the origin of each answer are left.",
+    note: "Each answer says what it rests on, each record where it came from, and a nightly check looks for gaps; the full-text search and the clean-up of what the check found are left.",
   },
   {
     issue: 1384,
@@ -785,7 +786,7 @@ export const ITEMS: readonly RoadmapItem[] = [
     status: "in-progress",
     start: "2026-12-21",
     end: "2027-01-15",
-    note: "Measured and published (<adr>ADR-120</adr>); a second copy of the control plane is the one variant still to test.",
+    note: "Measured and published (<adr>ADR-120</adr>), the two-hour test included; a run with sign-ins and the cost per request are left.",
     links: {
       adr: `${REPO}/blob/main/docs/ADRs/ADR-120-the-control-plane-gets-a-whole-core-and-two-workers.md`,
     },
@@ -835,7 +836,7 @@ export const ITEMS: readonly RoadmapItem[] = [
     status: "in-progress",
     start: "2026-12-29",
     end: "2027-01-22",
-    note: "Tests no longer run twice and deploys start only for shipped changes; faster local checks are left.",
+    note: "Tests no longer run twice and deploys start only for shipped changes; two numbers are posted every week. A better split of the browser tests is left.",
   },
   {
     issue: 1389,
@@ -887,10 +888,6 @@ export const ITEMS: readonly RoadmapItem[] = [
  *  short: what follows is in each item's window. */
 export const NEXT: readonly { issue: number; why: string }[] = [
   {
-    issue: 1451,
-    why: "The two-hour test with 50 users completes the measurements.",
-  },
-  {
     issue: 708,
     why: "The German wallet starts on 2 January 2027. A new registration certificate has to name the place of birth first.",
   },
@@ -922,6 +919,10 @@ export const NEXT: readonly { issue: number; why: string }[] = [
   {
     issue: 1465,
     why: "Longer keys for signing, service by service, by 26 March 2027.",
+  },
+  {
+    issue: 1451,
+    why: "The two-hour test held 50 users; a run with sign-ins and the cost per request are left.",
   },
 ];
 
@@ -1143,8 +1144,8 @@ export const EPICS: readonly RoadmapEpic[] = [
     priority: "P1",
     note: "The connector the dataspace runs on: the move to <edc>EDC 1.0</edc>, the data planes, the TCKs and the protocol versions, retiring EDC 0.18, and CFM as eclipse-cfm releases.",
     links: { edc: SRC.edc },
-    open: { P1: [1285], P2: [888, 890, 972, 1430, 1452, 1568], P3: [891] },
-    done: [97, 542, 755, 881, 927, 930, 971, 973],
+    open: { P1: [1285], P2: [888, 890, 972, 1430], P3: [] },
+    done: [97, 542, 755, 881, 891, 927, 930, 971, 973, 1452, 1568],
     nested: { 973: [1043, 1044, 1045, 1046, 1047, 1105] },
   },
   {
@@ -1174,8 +1175,8 @@ export const EPICS: readonly RoadmapEpic[] = [
     title: "Quality: tests, CI and documentation",
     priority: "P1",
     note: "Checks that can fail and say why: the end-to-end tests, API checks that pass on an empty answer, CI minutes and CodeQL, and the developer manual.",
-    open: { P1: [], P2: [1578], P3: [338, 839, 1074] },
-    done: [375, 765, 847, 951, 1222],
+    open: { P1: [], P2: [1578], P3: [338, 839] },
+    done: [375, 765, 847, 951, 1074, 1222],
   },
   {
     issue: 967,
@@ -1371,8 +1372,8 @@ export const ISSUE_PROGRESS: Readonly<
     title:
       "Flexible Server: narrow the firewall to the ACA egress IP, verify TLS certificates, and move the CFM agents' DSN (#412 follow-up)",
     status: "in-progress",
-    done: 7,
-    total: 10,
+    done: 8,
+    total: 12,
   },
   473: {
     title:
@@ -1631,12 +1632,6 @@ export const ISSUE_PROGRESS: Readonly<
     done: 0,
     total: 3,
   },
-  891: {
-    title: "Azure participant contexts stay CREATED after activation",
-    status: "in-progress",
-    done: 2,
-    total: 3,
-  },
   894: {
     title:
       "One data journey dashboard: offer, contract, transfer, SPE import and policy enforcement in one list",
@@ -1769,13 +1764,6 @@ export const ISSUE_PROGRESS: Readonly<
     done: 2,
     total: 4,
   },
-  1074: {
-    title:
-      "API docs follow-up: what the check of 2026-11-11 found in the hub and left open",
-    status: "in-progress",
-    done: 14,
-    total: 15,
-  },
   1105: {
     title:
       "CFM fork, patch g: the onboarding agent accepts 204 when a credential is revoked",
@@ -1901,8 +1889,8 @@ export const ISSUE_PROGRESS: Readonly<
     title:
       "OpenEHR as an EHDS source: integration plan for the Integration Hub and open-source contribution plan (#1385)",
     status: "in-progress",
-    done: 46,
-    total: 58,
+    done: 50,
+    total: 70,
   },
   1389: {
     title: "Eclipse incubation proposal: Eclipse Health Integration Hub",
@@ -1938,12 +1926,6 @@ export const ISSUE_PROGRESS: Readonly<
     done: 6,
     total: 7,
   },
-  1452: {
-    title: "Upstream release: eclipse-dataspacetck/dcp-tck v1.3.1",
-    status: "planned",
-    done: 0,
-    total: 3,
-  },
   1465: {
     title:
       "Move the hub off 256-bit curves and RSA-2048 after the NSA and BSI warnings: own TLS proxy, keys, credentials",
@@ -1951,25 +1933,19 @@ export const ISSUE_PROGRESS: Readonly<
     done: 10,
     total: 23,
   },
-  1568: {
-    title: "Upstream release: eclipse-dataspacetck/dps-tck v1.4.0",
-    status: "planned",
-    done: 0,
-    total: 3,
-  },
   1578: {
     title:
       "CI after #847: green in under 8 minutes, no test run twice, no deploy without a change",
     status: "in-progress",
-    done: 12,
+    done: 17,
     total: 18,
   },
   1581: {
     title:
       "Make the hub's data fit for the AI assistant: record status, basis of the answer, provenance, data checks",
     status: "in-progress",
-    done: 4,
-    total: 9,
+    done: 10,
+    total: 12,
   },
 };
 
