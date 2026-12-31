@@ -594,6 +594,27 @@ class CareActorsTest(unittest.TestCase):
         ]}, "")
         self.assertEqual([m["category"] for m in data["medications"]], ["inpatient", "discharge", None])
 
+    def test_an_allergy_keeps_what_a_report_says_about_it(self):
+        # #1386: an allergy from openEHR reaches the hub's reports.
+        def concept(code, system="http://snomed.info/sct"):
+            return {"coding": [{"system": system, "code": code, "display": f"d{code}"}]}
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            {"resource": {
+                "resourceType": "AllergyIntolerance", "id": "a-1", "code": concept("91936005"),
+                "clinicalStatus": concept("active", "x"), "verificationStatus": concept("refuted", "x"),
+                "type": "allergy", "category": ["medication", "food"], "criticality": "high",
+                "onsetDateTime": "2002-07-01"}},
+            {"resource": {"resourceType": "AllergyIntolerance", "id": "a-2", "code": {"text": "Nuts"}}},
+        ]}, "")
+        self.assertEqual(data["allergies"][0], {
+            "id": "a-1", "name": "d91936005", "code": "91936005", "display": "d91936005",
+            "codeSystem": "http://snomed.info/sct", "clinicalStatus": "active", "verificationStatus": "refuted",
+            "type": "allergy", "category": "medication", "criticality": "high", "onsetDate": "2002-07-01",
+            "patientId": "pat-1"})
+        self.assertEqual((data["allergies"][1]["name"], data["allergies"][1]["code"]), ("Nuts", None))
+        self.assertEqual(data["allergy_snomed_rows"], [{"id": "a-1", "code": "91936005", "display": "d91936005"}])
+
     def test_an_encounter_without_an_end_has_none(self):
         data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
             {"resource": {"resourceType": "Patient", "id": "pat-1"}},

@@ -112,11 +112,13 @@
         "composition": "<EPS Patient Summary of sandbox-demo>",
         "subject": "sandbox-demo",
         "templateId": "EPS Patient Summary",
-        "written": {},
-        "confirmed": {},
-        "notLoaded": {
+        "written": {
           "AllergyIntolerance": 1
         },
+        "confirmed": {
+          "AllergyIntolerance": 0
+        },
+        "notLoaded": {},
         "datedFromReport": 0,
         "refused": []
       },
@@ -163,6 +165,12 @@
           "optedOut": 1,
           "mapped": 3
         },
+        "AllergyIntolerance": {
+          "all": 1,
+          "openEHR": 1,
+          "optedOut": 0,
+          "mapped": 0
+        },
         "Encounter": {
           "all": 0,
           "openEHR": 0,
@@ -204,7 +212,7 @@
       },
       "provenance": {
         "provenance": 8,
-        "targets": 31,
+        "targets": 32,
         "confirmedTargets": 0
       },
       "model": {
@@ -214,8 +222,8 @@
         "bindings": 22,
         "bindingsWithConcept": 0,
         "importsUsingTemplate": 8,
-        "openEHRRecords": 31,
-        "openEHRRecordsCoded": 31
+        "openEHRRecords": 32,
+        "openEHRRecordsCoded": 32
       }
     }
   },
@@ -245,6 +253,12 @@
           "openEHR": 0,
           "optedOut": 0,
           "mapped": 2
+        },
+        "AllergyIntolerance": {
+          "all": 1,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
         },
         "Encounter": {
           "all": 0,
@@ -414,11 +428,13 @@
         "composition": "<EPS Patient Summary of sandbox-demo>",
         "subject": "sandbox-demo",
         "templateId": "EPS Patient Summary",
-        "written": {},
-        "confirmed": {},
-        "notLoaded": {
+        "written": {
+          "AllergyIntolerance": 0
+        },
+        "confirmed": {
           "AllergyIntolerance": 1
         },
+        "notLoaded": {},
         "datedFromReport": 0,
         "refused": []
       },
@@ -465,6 +481,12 @@
           "optedOut": 0,
           "mapped": 2
         },
+        "AllergyIntolerance": {
+          "all": 1,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
+        },
         "Encounter": {
           "all": 0,
           "openEHR": 0,
@@ -506,8 +528,8 @@
       },
       "provenance": {
         "provenance": 8,
-        "targets": 31,
-        "confirmedTargets": 31
+        "targets": 32,
+        "confirmedTargets": 32
       },
       "model": {
         "templates": 3,
@@ -546,6 +568,12 @@
           "optedOut": 0,
           "mapped": 2
         },
+        "AllergyIntolerance": {
+          "all": 1,
+          "openEHR": 0,
+          "optedOut": 0,
+          "mapped": 0
+        },
         "Encounter": {
           "all": 0,
           "openEHR": 0,
@@ -587,8 +615,8 @@
       },
       "provenance": {
         "provenance": 8,
-        "targets": 31,
-        "confirmedTargets": 31
+        "targets": 32,
+        "confirmedTargets": 32
       },
       "model": {
         "templates": 3,
@@ -712,11 +740,13 @@
         "composition": "<EPS Patient Summary of sandbox-demo>",
         "subject": "sandbox-demo",
         "templateId": "EPS Patient Summary",
-        "written": {},
-        "confirmed": {},
-        "notLoaded": {
+        "written": {
+          "AllergyIntolerance": 0
+        },
+        "confirmed": {
           "AllergyIntolerance": 1
         },
+        "notLoaded": {},
         "datedFromReport": 0,
         "refused": []
       },

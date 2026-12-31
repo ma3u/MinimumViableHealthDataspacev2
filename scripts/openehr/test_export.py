@@ -41,7 +41,7 @@ class Helpers(unittest.TestCase):
     def test_left_out_names_refusals_and_types_the_loader_skips(self):
         results = [
             {"subject": "P2", "templateId": export.SUMMARY_TEMPLATE, "refused": ["84114007 2 times, the composition holds it 1"], "notLoaded": {}},
-            {"subject": "sandbox-demo", "templateId": export.SUMMARY_TEMPLATE, "refused": [], "notLoaded": {"AllergyIntolerance": 1}},
+            {"subject": "sandbox-demo", "templateId": export.SUMMARY_TEMPLATE, "refused": [], "notLoaded": {"Device": 1}},
             {"subject": "P1", "templateId": export.SUMMARY_TEMPLATE, "refused": [], "notLoaded": {}},
             {"subject": "P1", "templateId": "KDS_Laborbericht", "refused": [], "notLoaded": {"DiagnosticReport": 1}},
         ]
@@ -49,7 +49,7 @@ class Helpers(unittest.TestCase):
             export.left_out(results),
             {
                 "P2": ["composition refused: openFHIR repeats 84114007 2 times, the composition holds it 1"],
-                "sandbox-demo": ["1 AllergyIntolerance not loaded"],
+                "sandbox-demo": ["1 Device not loaded"],
             },
         )
 
@@ -142,7 +142,7 @@ class Stay(unittest.TestCase):
 
     def test_no_document_is_every_fact_different(self):
         found = export.stay_comparison(self.document(), [])
-        self.assertEqual((found["documents"], len(found["different"])), (0, 7))
+        self.assertEqual((found["documents"], len(found["different"])), (0, 8))
 
     def test_a_medicine_is_the_same_in_the_request_and_contained(self):
         medicine = {"coding": [{"code": "1650143"}]}
@@ -158,6 +158,15 @@ class Stay(unittest.TestCase):
         self.assertEqual((found["different"], found["lost"]), ([], ["the dosage (free text)"]))
         gone = export.stay_comparison(documents[0], [self.document()])
         self.assertEqual(gone["different"], ["discharge medication"])
+
+    def test_an_allergy_is_compared_with_its_criticality(self):
+        allergy = {"resourceType": "AllergyIntolerance", "code": {"coding": [{"code": "91936005"}]}, "criticality": "high"}
+        original, same, weaker = self.document(), self.document(), self.document()
+        original["entry"].append({"resource": allergy})
+        same["entry"].append({"resource": allergy})
+        weaker["entry"].append({"resource": {**allergy, "criticality": "low"}})
+        self.assertEqual(export.stay_comparison(original, [same])["different"], [])
+        self.assertEqual(export.stay_comparison(original, [weaker])["different"], ["allergies"])
 
 
 class Verdicts(unittest.TestCase):
@@ -203,7 +212,7 @@ class Verdicts(unittest.TestCase):
         changed = {**REPORT["dischargeReport"], "different": ["reason"]}
         self.assertEqual(
             self.failing({**REPORT, "dischargeReport": changed}),
-            ["Dates, reason, origin, destination, diagnoses, procedures and discharge medication are the ones the CDR was given"],
+            ["Dates, reason, origin, destination, diagnoses, procedures, discharge medication and allergies are the ones the CDR was given"],
         )
         untested = {k: v for k, v in REPORT["profiles"].items() if k != export.STAY_PROFILE}
         self.assertEqual(

@@ -24,7 +24,7 @@
 // and register-healthdcat-ap-r9.cypher. Idempotent: MERGE and SET only.
 // ============================================================
 
-// Records: 16 Condition, 12 Observation, 3 Procedure.
+// Records: 16 Condition, 12 Observation, 3 Procedure, 1 AllergyIntolerance.
 
 
 // ── P1: KDS_Laborbericht (scripts/openehr/compositions/P1-lab-report.json)
@@ -863,6 +863,59 @@ MERGE (prov)-[:TARGET]->(same);
 
 MATCH (p:Patient {resourceId: 'sandbox-demo'})
 WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND [
+  {id: 'openehr-f587aee8-5128-57f9-86ac-97e7f2c11e68', name: 'Allergy to penicillin', code: '91936005', display: 'Allergy to penicillin', codeSystem: 'http://snomed.info/sct', clinicalStatus: 'active', verificationStatus: 'confirmed', type: 'allergy', category: 'medication', criticality: 'high', onsetDate: '2002-07-01T00:00:00', patientId: 'sandbox-demo'}
+] AS r
+OPTIONAL MATCH (p)-[:HAS_ALLERGY_INTOLERANCE]->(same:AllergyIntolerance)
+  WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code)
+WITH p, r, collect(DISTINCT same) AS candidates
+WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
+WHERE same IS NULL OR coalesce(same.resourceId, same.id) = r.id
+WITH collect(r) AS rows
+UNWIND rows AS row
+MERGE (a:AllergyIntolerance {id: row.id})
+SET a.resourceId = row.id,
+    a.name               = row.name,
+    a.code               = row.code,
+    a.display            = row.display,
+    a.codeSystem         = row.codeSystem,
+    a.clinicalStatus     = row.clinicalStatus,
+    a.verificationStatus = row.verificationStatus,
+    a.type               = row.type,
+    a.category           = row.category,
+    a.criticality        = row.criticality,
+    a.onsetDate          = row.onsetDate
+WITH a, row WHERE row.patientId <> ''
+MATCH (p:Patient {resourceId: row.patientId})
+MERGE (p)-[:HAS_ALLERGY_INTOLERANCE]->(a);
+
+UNWIND [
+  {id: 'openehr-f587aee8-5128-57f9-86ac-97e7f2c11e68', code: '91936005', display: 'Allergy to penicillin'}
+] AS row
+MATCH (a:AllergyIntolerance {id: row.id})
+OPTIONAL MATCH (known:SnomedConcept)
+  WHERE known.conceptId = toString(row.code)
+WITH a, row, head(collect(known)) AS known
+FOREACH (k IN CASE WHEN known IS NULL THEN [] ELSE [known] END |
+  MERGE (a)-[:CODED_BY]->(k))
+FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
+  MERGE (s:SnomedConcept {conceptId: toString(row.code)})
+    ON CREATE SET s.code = row.code, s.name = row.display,
+                  s.description = row.display
+    ON MATCH SET s.code = coalesce(s.code, row.code)
+  MERGE (a)-[:CODED_BY]->(s));
+
+MATCH (p:Patient {resourceId: 'sandbox-demo'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND ['openehr-f587aee8-5128-57f9-86ac-97e7f2c11e68'] AS id
+MATCH (n:AllergyIntolerance {id: id})
+SET n.sourceSystem = 'openEHR', n.compositionUid = 'e2eea8ee-ffa6-58a3-8377-019cd9d07482::ehrbase.alpha-klinik.local::1', n.templateId = 'EPS Patient Summary',
+    n.ehrId = '9243276e-a35b-5b58-8893-1b56bc5c7940', n.imported = true, n.importedAt = coalesce(n.importedAt, datetime())
+FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
+FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly);
+
+MATCH (p:Patient {resourceId: 'sandbox-demo'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
 MERGE (prov:Provenance {provenanceId: 'openehr-import-3706412e-5046-5e11-8407-c29a070237ee'})
   ON CREATE SET prov.recorded = datetime(), prov.activity = 'openehr-import',
     prov.agentRole = 'CDR', prov.agentId = 'ehrbase.alpha-klinik.local',
@@ -872,3 +925,16 @@ SET prov.seededFrom = 'scripts/openehr/compositions/sandbox-patient-summary-with
 WITH prov
 OPTIONAL MATCH (t:OpenEhrTemplate {templateId: 'EPS Patient Summary'})
 FOREACH (_ IN CASE WHEN t IS NULL THEN [] ELSE [1] END | MERGE (prov)-[:USED]->(t));
+
+MATCH (p:Patient {resourceId: 'sandbox-demo'})
+WHERE coalesce(p.sandbox, false) = false AND p.appAccount IS NULL
+UNWIND [
+  {id: 'openehr-f587aee8-5128-57f9-86ac-97e7f2c11e68', name: 'Allergy to penicillin', code: '91936005', display: 'Allergy to penicillin', codeSystem: 'http://snomed.info/sct', clinicalStatus: 'active', verificationStatus: 'confirmed', type: 'allergy', category: 'medication', criticality: 'high', onsetDate: '2002-07-01T00:00:00', patientId: 'sandbox-demo'}
+] AS r
+OPTIONAL MATCH (p)-[:HAS_ALLERGY_INTOLERANCE]->(same:AllergyIntolerance)
+  WHERE coalesce(same.resourceId, same.id) = r.id OR (r.code <> '' AND same.code = r.code)
+WITH p, r, collect(DISTINCT same) AS candidates
+WITH p, r, head([c IN candidates WHERE coalesce(c.resourceId, c.id) = r.id] + candidates) AS same
+WHERE same IS NOT NULL
+MATCH (prov:Provenance {provenanceId: 'openehr-import-3706412e-5046-5e11-8407-c29a070237ee'})
+MERGE (prov)-[:TARGET]->(same);

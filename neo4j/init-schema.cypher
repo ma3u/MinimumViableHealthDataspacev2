@@ -116,6 +116,7 @@ CREATE INDEX condition_record_id IF NOT EXISTS FOR (n:Condition) ON (n.id);
 CREATE INDEX observation_record_id IF NOT EXISTS FOR (n:Observation) ON (n.id);
 CREATE INDEX medicationrequest_record_id IF NOT EXISTS FOR (n:MedicationRequest) ON (n.id);
 CREATE INDEX procedure_record_id IF NOT EXISTS FOR (n:Procedure) ON (n.id);
+CREATE INDEX allergyintolerance_record_id IF NOT EXISTS FOR (n:AllergyIntolerance) ON (n.id);
 // FHIR documents read back into the record (#1173): allergies an imported
 // Patient Summary carries, the document itself (metadata and SHA-256, not
 // its content) and one Provenance per import, linked to every node it touched

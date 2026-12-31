@@ -8,16 +8,16 @@
   "language": "en",
   "identifier": {
     "system": "urn:ietf:rfc:3986",
-    "value": "urn:uuid:9f6eeb48-2eb8-8b00-8a64-ea87a0839790"
+    "value": "urn:uuid:c2e2c5d2-2f35-8394-9e01-91bbd94b4e30"
   },
   "type": "document",
   "timestamp": "2026-11-20T09:00:00Z",
   "entry": [
     {
-      "fullUrl": "urn:uuid:cdad851a-11c7-887f-a601-5d9c9768048d",
+      "fullUrl": "urn:uuid:0625f450-7b9c-8759-8af7-c3723054d8b7",
       "resource": {
         "resourceType": "Composition",
-        "id": "cdad851a-11c7-887f-a601-5d9c9768048d",
+        "id": "0625f450-7b9c-8759-8af7-c3723054d8b7",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
@@ -26,7 +26,7 @@
         "language": "en",
         "identifier": {
           "system": "https://ehds.mabu.red/fhir/sid/discharge-report",
-          "value": "openehr-6b1b3d44-55c0-5825-a747-c830c0f16ad2"
+          "value": "openehr-e13911e1-084f-5f89-ac46-a0fa516d04c6"
         },
         "status": "final",
         "type": {
@@ -39,21 +39,21 @@
           ]
         },
         "subject": {
-          "reference": "urn:uuid:6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0"
+          "reference": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9"
         },
         "encounter": {
-          "reference": "urn:uuid:ca8804fa-2f7c-85bf-8cce-02fd4a325cdc"
+          "reference": "urn:uuid:5bffb267-af7b-8afe-9ca7-5b4a01062e65"
         },
         "date": "2026-11-20T09:00:00Z",
         "author": [
           {
-            "reference": "urn:uuid:c9d83105-1558-8ab0-aaec-3426c25ec54c",
+            "reference": "urn:uuid:b1258975-215e-8413-89fb-39818780fd9b",
             "display": "EHDS Integration Hub (demo)"
           }
         ],
         "title": "Hospital discharge report",
         "custodian": {
-          "reference": "urn:uuid:c9d83105-1558-8ab0-aaec-3426c25ec54c",
+          "reference": "urn:uuid:b1258975-215e-8413-89fb-39818780fd9b",
           "display": "EHDS Integration Hub (demo)"
         },
         "section": [
@@ -74,7 +74,7 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:c63da326-8979-8962-978c-6ecefaf03d6f"
+                "reference": "urn:uuid:2c53eef6-988e-84aa-b8fa-3c82797a50e7"
               }
             ]
           },
@@ -95,7 +95,7 @@
             },
             "entry": [
               {
-                "reference": "urn:uuid:ea06fe84-41e5-87e4-a4dd-507fc010d097"
+                "reference": "urn:uuid:58b9e648-72d3-8ded-b98b-8b4237eef7cc"
               }
             ]
           },
@@ -137,14 +137,14 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>doxycycline hyclate 100 MG Oral Tablet, 2026-03-09</li><li>acetaminophen 500 MG Oral Tablet, 2026-03-09</li></ul></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>acetaminophen 500 MG Oral Tablet, 2026-03-09</li><li>doxycycline hyclate 100 MG Oral Tablet, 2026-03-09</li></ul></div>"
             },
             "entry": [
               {
-                "reference": "urn:uuid:0403a6d7-b704-8ee4-ba0d-18b0352d7588"
+                "reference": "urn:uuid:9ceea8cd-5ad3-8314-86c8-cd0125dcfc88"
               },
               {
-                "reference": "urn:uuid:3aa7d4cd-f5c3-8fcb-9cd5-ad35573351b1"
+                "reference": "urn:uuid:f365c709-ec69-8315-b2c8-3638929cb709"
               }
             ]
           },
@@ -161,17 +161,13 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record holds no information on allergies or intolerances; that is not a statement that there are none.</p></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Allergy to penicillin</li></ul></div>"
             },
-            "emptyReason": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
-                  "code": "unavailable",
-                  "display": "Unavailable"
-                }
-              ]
-            }
+            "entry": [
+              {
+                "reference": "urn:uuid:e9375a5b-027d-815f-a125-5ea695c278ab"
+              }
+            ]
           },
           {
             "title": "Hospital course",
@@ -202,10 +198,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0",
+      "fullUrl": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9",
       "resource": {
         "resourceType": "Patient",
-        "id": "6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0",
+        "id": "b90154f5-302c-8d1a-9173-0b6a159ea2a9",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
@@ -227,10 +223,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:ca8804fa-2f7c-85bf-8cce-02fd4a325cdc",
+      "fullUrl": "urn:uuid:5bffb267-af7b-8afe-9ca7-5b4a01062e65",
       "resource": {
         "resourceType": "Encounter",
-        "id": "ca8804fa-2f7c-85bf-8cce-02fd4a325cdc",
+        "id": "5bffb267-af7b-8afe-9ca7-5b4a01062e65",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/hdr/StructureDefinition/encounter-eu-hdr"
@@ -239,7 +235,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-6b1b3d44-55c0-5825-a747-c830c0f16ad2"
+            "value": "openehr-e13911e1-084f-5f89-ac46-a0fa516d04c6"
           }
         ],
         "status": "finished",
@@ -249,7 +245,7 @@
           "display": "inpatient encounter"
         },
         "subject": {
-          "reference": "urn:uuid:6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0"
+          "reference": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9"
         },
         "period": {
           "start": "2026-03-02T08:00:00+01:00",
@@ -270,7 +266,7 @@
         "diagnosis": [
           {
             "condition": {
-              "reference": "urn:uuid:c63da326-8979-8962-978c-6ecefaf03d6f"
+              "reference": "urn:uuid:2c53eef6-988e-84aa-b8fa-3c82797a50e7"
             },
             "use": {
               "coding": [
@@ -308,10 +304,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:c9d83105-1558-8ab0-aaec-3426c25ec54c",
+      "fullUrl": "urn:uuid:b1258975-215e-8413-89fb-39818780fd9b",
       "resource": {
         "resourceType": "Organization",
-        "id": "c9d83105-1558-8ab0-aaec-3426c25ec54c",
+        "id": "b1258975-215e-8413-89fb-39818780fd9b",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
@@ -321,10 +317,10 @@
       }
     },
     {
-      "fullUrl": "urn:uuid:c63da326-8979-8962-978c-6ecefaf03d6f",
+      "fullUrl": "urn:uuid:2c53eef6-988e-84aa-b8fa-3c82797a50e7",
       "resource": {
         "resourceType": "Condition",
-        "id": "c63da326-8979-8962-978c-6ecefaf03d6f",
+        "id": "2c53eef6-988e-84aa-b8fa-3c82797a50e7",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core"
@@ -333,7 +329,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-8dad6cf9-483a-58e2-b08f-b2a3541af694"
+            "value": "openehr-af2cf460-eb2c-5cc6-abbd-93c2f588bfde"
           }
         ],
         "clinicalStatus": {
@@ -366,7 +362,7 @@
           "text": "Pneumonia"
         },
         "subject": {
-          "reference": "urn:uuid:6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0"
+          "reference": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9"
         },
         "onsetDateTime": "2026-03-01",
         "_recordedDate": {
@@ -378,15 +374,15 @@
           ]
         },
         "encounter": {
-          "reference": "urn:uuid:ca8804fa-2f7c-85bf-8cce-02fd4a325cdc"
+          "reference": "urn:uuid:5bffb267-af7b-8afe-9ca7-5b4a01062e65"
         }
       }
     },
     {
-      "fullUrl": "urn:uuid:ea06fe84-41e5-87e4-a4dd-507fc010d097",
+      "fullUrl": "urn:uuid:58b9e648-72d3-8ded-b98b-8b4237eef7cc",
       "resource": {
         "resourceType": "Procedure",
-        "id": "ea06fe84-41e5-87e4-a4dd-507fc010d097",
+        "id": "58b9e648-72d3-8ded-b98b-8b4237eef7cc",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core"
@@ -395,7 +391,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-eb55ba03-ed9a-5e09-9882-2dd26aa80754"
+            "value": "openehr-dc2d1c0e-1acb-5e66-967a-e1b98c595378"
           }
         ],
         "status": "completed",
@@ -410,19 +406,19 @@
           "text": "Plain chest X-ray"
         },
         "subject": {
-          "reference": "urn:uuid:6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0"
+          "reference": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9"
         },
         "performedDateTime": "2026-03-02T10:30:00+01:00",
         "encounter": {
-          "reference": "urn:uuid:ca8804fa-2f7c-85bf-8cce-02fd4a325cdc"
+          "reference": "urn:uuid:5bffb267-af7b-8afe-9ca7-5b4a01062e65"
         }
       }
     },
     {
-      "fullUrl": "urn:uuid:0403a6d7-b704-8ee4-ba0d-18b0352d7588",
+      "fullUrl": "urn:uuid:9ceea8cd-5ad3-8314-86c8-cd0125dcfc88",
       "resource": {
         "resourceType": "MedicationRequest",
-        "id": "0403a6d7-b704-8ee4-ba0d-18b0352d7588",
+        "id": "9ceea8cd-5ad3-8314-86c8-cd0125dcfc88",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
@@ -431,100 +427,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-8ad9eda8-ae22-5c40-b841-6aa7cf1ec0dd"
-          }
-        ],
-        "status": "active",
-        "intent": "order",
-        "contained": [
-          {
-            "resourceType": "Medication",
-            "id": "medication",
-            "code": {
-              "coding": [
-                {
-                  "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
-                  "code": "1650143",
-                  "display": "doxycycline hyclate 100 MG Oral Tablet"
-                }
-              ],
-              "text": "doxycycline hyclate 100 MG Oral Tablet"
-            },
-            "ingredient": [
-              {
-                "itemCodeableConcept": {
-                  "coding": [
-                    {
-                      "extension": [
-                        {
-                          "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                          "valueCode": "unknown"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        ],
-        "medicationReference": {
-          "reference": "#medication",
-          "display": "doxycycline hyclate 100 MG Oral Tablet"
-        },
-        "subject": {
-          "reference": "urn:uuid:6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0",
-          "identifier": {
-            "system": "http://fhir.de/sid/gkv/kvid-10",
-            "_value": {
-              "extension": [
-                {
-                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                  "valueCode": "unknown"
-                }
-              ]
-            }
-          }
-        },
-        "authoredOn": "2026-03-09T10:00:00+01:00",
-        "requester": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-              "valueCode": "unknown"
-            }
-          ]
-        },
-        "category": [
-          {
-            "coding": [
-              {
-                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
-                "code": "discharge",
-                "display": "Discharge"
-              }
-            ]
-          }
-        ],
-        "encounter": {
-          "reference": "urn:uuid:ca8804fa-2f7c-85bf-8cce-02fd4a325cdc"
-        }
-      }
-    },
-    {
-      "fullUrl": "urn:uuid:3aa7d4cd-f5c3-8fcb-9cd5-ad35573351b1",
-      "resource": {
-        "resourceType": "MedicationRequest",
-        "id": "3aa7d4cd-f5c3-8fcb-9cd5-ad35573351b1",
-        "meta": {
-          "profile": [
-            "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
-          ]
-        },
-        "identifier": [
-          {
-            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "openehr-d9f1f360-f3b5-5e53-b357-57423b3d4945"
+            "value": "openehr-2561f152-99f3-5270-b704-c094a11e1dcc"
           }
         ],
         "status": "active",
@@ -566,7 +469,7 @@
           "display": "acetaminophen 500 MG Oral Tablet"
         },
         "subject": {
-          "reference": "urn:uuid:6fbe3784-cdc0-861a-bc5e-7ff8c0dabab0",
+          "reference": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9",
           "identifier": {
             "system": "http://fhir.de/sid/gkv/kvid-10",
             "_value": {
@@ -600,8 +503,154 @@
           }
         ],
         "encounter": {
-          "reference": "urn:uuid:ca8804fa-2f7c-85bf-8cce-02fd4a325cdc"
+          "reference": "urn:uuid:5bffb267-af7b-8afe-9ca7-5b4a01062e65"
         }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:f365c709-ec69-8315-b2c8-3638929cb709",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "f365c709-ec69-8315-b2c8-3638929cb709",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-e98c5c0c-be78-590a-a6ad-0c1b7730508a"
+          }
+        ],
+        "status": "active",
+        "intent": "order",
+        "contained": [
+          {
+            "resourceType": "Medication",
+            "id": "medication",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+                  "code": "1650143",
+                  "display": "doxycycline hyclate 100 MG Oral Tablet"
+                }
+              ],
+              "text": "doxycycline hyclate 100 MG Oral Tablet"
+            },
+            "ingredient": [
+              {
+                "itemCodeableConcept": {
+                  "coding": [
+                    {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                          "valueCode": "unknown"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "medicationReference": {
+          "reference": "#medication",
+          "display": "doxycycline hyclate 100 MG Oral Tablet"
+        },
+        "subject": {
+          "reference": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9",
+          "identifier": {
+            "system": "http://fhir.de/sid/gkv/kvid-10",
+            "_value": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "unknown"
+                }
+              ]
+            }
+          }
+        },
+        "authoredOn": "2026-03-09T10:00:00+01:00",
+        "requester": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              "valueCode": "unknown"
+            }
+          ]
+        },
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "discharge",
+                "display": "Discharge"
+              }
+            ]
+          }
+        ],
+        "encounter": {
+          "reference": "urn:uuid:5bffb267-af7b-8afe-9ca7-5b4a01062e65"
+        }
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:e9375a5b-027d-815f-a125-5ea695c278ab",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "e9375a5b-027d-815f-a125-5ea695c278ab",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/allergyIntolerance-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-964fcdc3-a4fb-51ad-ad55-dd561930ba81"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "91936005",
+              "display": "Allergy to penicillin"
+            }
+          ],
+          "text": "Allergy to penicillin"
+        },
+        "patient": {
+          "reference": "urn:uuid:b90154f5-302c-8d1a-9173-0b6a159ea2a9"
+        },
+        "onsetDateTime": "2002-07-01"
       }
     }
   ]
