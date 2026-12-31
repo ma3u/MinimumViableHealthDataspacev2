@@ -27,6 +27,13 @@ export default function ReleaseNotesPage() {
 
   const releases: [string, string, string][] = [
     [
+      "v2.3.0",
+      "2026-12-31",
+      t(
+        "openEHR as an optional source, with a discharge report the hub writes itself; SPE workspaces that receive only what the data permit allows; HealthDCAT-AP release 9 and the EU quality score",
+      ),
+    ],
+    [
       "v2.2.0",
       "2026-11-13",
       t(
