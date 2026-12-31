@@ -142,7 +142,7 @@ describe("RoadmapTimeline", () => {
     act(() => t.handlers.select({ items: ["e963"] }));
     const detail = await screen.findByTestId("roadmap-detail");
     expect(detail).toHaveTextContent("Connector platform: EDC 1.0");
-    expect(detail).toHaveTextContent(/8 of 16 done/);
+    expect(detail).toHaveTextContent(/11 of 16 done/);
     expect(screen.getByRole("link", { name: "#1285" })).toHaveAttribute(
       "href",
       "https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1285",
