@@ -86,12 +86,20 @@ function routeFiles(dir: string): string[] {
   });
 }
 
-/** A caller's `participantId`: a query parameter or a body field. */
-const READS_CALLER_CONTEXT = [
-  /\.get\(\s*"participantId"\s*\)/,
-  /\bbody\.participantId\b/,
-  /\{[^}]*\bparticipantId\b[^}]*\}\s*=\s*body\b/,
-];
+/**
+ * The names a caller's context comes under: `participantId` on the exchange,
+ * `participantContextId` where a credential is requested (ADR-137).
+ */
+const CALLER_CONTEXT_NAMES = ["participantId", "participantContextId"];
+
+/** Whether the body reads `name` from the caller's query or body. */
+function readsCallerContext(body: string, name: string): boolean {
+  return [
+    new RegExp(String.raw`\.get\(\s*"${name}"\s*\)`),
+    new RegExp(String.raw`\bbody\.${name}\b`),
+    new RegExp(String.raw`\{[^}]*\b${name}\b[^}]*\}\s*=\s*body\b`),
+  ].some((re) => re.test(body));
+}
 
 /**
  * Routes whose path names a participant context: under api/participants/[id]
@@ -99,11 +107,9 @@ const READS_CALLER_CONTEXT = [
  */
 const CONTEXT_IN_PATH = /^participants\/\[id\](\/|$)/;
 
-/** `participantId` when the body reads it from the caller's query or body. */
+/** The name the body reads a context under from the caller, or null. */
 function callerContext(body: string): string | null {
-  return READS_CALLER_CONTEXT.some((re) => re.test(body))
-    ? "participantId"
-    : null;
+  return CALLER_CONTEXT_NAMES.find((n) => readsCallerContext(body, n)) ?? null;
 }
 
 /** The name a handler takes a context from the caller under, or null. */
@@ -203,6 +209,7 @@ describe("a route acts as a context only when the session may (ADR-129)", () => 
       expect.arrayContaining([
         "GET participants/[id]/credentials",
         "PATCH participants/[id]",
+        "POST credentials/request",
       ]),
     );
     expect(bound.length).toBeGreaterThanOrEqual(15);
@@ -269,6 +276,18 @@ describe("a route acts as a context only when the session may (ADR-129)", () => 
       "gates on any session, not on a role list",
     );
     expect(bindingProblem(good)).toBeNull();
+  });
+
+  it("would catch the credential request that took any context", () => {
+    const old = `
+      const auth = await requireAuth();
+      const body = await req.json();
+      const { participantContextId, credentialType } = body;
+      return NextResponse.json({ participantContextId, credentialType });`;
+    expect(callerContext(old)).toBe("participantContextId");
+    expect(bindingProblem(old)).toBe(
+      "gates on any session, not on a role list",
+    );
   });
 
   it("would catch a context in the path used before the check", () => {
@@ -505,6 +524,16 @@ const HANDLERS: [string, (ctx: string) => Promise<Response>][] = [
         params(ctx),
       ),
   ],
+  [
+    "POST /api/credentials/request",
+    async (ctx) =>
+      (await import("@/app/api/credentials/request/route")).POST(
+        post("/api/credentials/request", {
+          participantContextId: ctx,
+          credentialType: "MembershipCredential",
+        }),
+      ),
+  ],
 ];
 
 /** A handler of the table by name. */
@@ -579,10 +608,17 @@ describe("a patient takes no part in the exchange", () => {
   });
 });
 
+/**
+ * Handlers a data user is refused by role before any context is read: a
+ * data user registers no asset (ADR-137). A holder of another organisation is
+ * refused for the context, in its own block below.
+ */
+const NOT_FOR_DATA_USERS = new Set(["POST /api/assets"]);
+
 describe("a data user acts only as its own organisation's context", () => {
   beforeEach(() => signIn(RESEARCHER));
 
-  it.each(HANDLERS)(
+  it.each(HANDLERS.filter(([name]) => !NOT_FOR_DATA_USERS.has(name)))(
     "%s answers 403 with { error } for another organisation's context",
     async (_name, call) => {
       const res = await call("ctx-alpha");
@@ -744,6 +780,31 @@ describe("a data user acts only as its own organisation's context", () => {
         properties: expect.objectContaining({ displayName: "Renamed" }),
       }),
     );
+  });
+});
+
+describe("a data holder registers assets in its own organisation's context only", () => {
+  const LMC = {
+    user: { id: "lmcuser", name: "LMC User", email: "lmc@limburg-mc.nl" },
+    roles: ["EDC_USER_PARTICIPANT", "DATA_HOLDER"],
+  };
+
+  it("answers 403 with { error, reason } for AlphaKlinik's context", async () => {
+    signIn(LMC);
+    const res = await handler("POST /api/assets")("ctx-alpha");
+    expect(res.status).toBe(403);
+    const body = await res.json();
+    expect(body.reason).toContain("its own organisation");
+    expect(JSON.stringify(body)).not.toContain("ctx-alpha");
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
+
+  it("refuses a data user by role, even for its own context (ADR-137)", async () => {
+    signIn(RESEARCHER);
+    const res = await handler("POST /api/assets")("ctx-pharmaco");
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "Forbidden" });
+    expect(mockManagement).not.toHaveBeenCalled();
   });
 });
 

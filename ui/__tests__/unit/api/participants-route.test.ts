@@ -29,6 +29,7 @@ vi.mock("@/lib/edc", () => ({
   EDC_CONTEXT: "https://w3id.org/edc/connector/management/v2",
 }));
 
+import { EdcApiError } from "@/lib/edc/client";
 import { PATCH } from "@/app/api/participants/[id]/route";
 import { GET as GetCredentials } from "@/app/api/participants/[id]/credentials/route";
 
@@ -95,12 +96,74 @@ describe("/api/participants/[id] PATCH", () => {
     expect(res.status).toBe(400);
   });
 
+  // The properties provisioning sets, and the one removal reads to tell a
+  // context the hub onboarded from a seeded one (ADR-137). The setup's
+  // session is an operator, so this holds for an operator too.
+  it.each([
+    ["role", { role: "EDC_ADMIN" }],
+    ["registeredAt", { registeredAt: "2026-12-29T00:00:00Z" }],
+    ["ehdsParticipantType", { ehdsParticipantType: "HDAB_AUTHORITY" }],
+    ["a property the form does not have", { name: "test" }],
+  ])("refuses %s before the control plane is asked", async (_what, extra) => {
+    const req = new NextRequest("http://localhost/api/participants/ctx-1", {
+      method: "PATCH",
+      body: JSON.stringify({
+        properties: { displayName: "Clinic", ...extra },
+      }),
+    });
+    const res = await PATCH(req, { params: Promise.resolve({ id: "ctx-1" }) });
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain(Object.keys(extra)[0]);
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a number", { phone: 123 }],
+    ["an object", { address: { street: "x" } }],
+    ["text over 512 characters", { website: "x".repeat(513) }],
+  ])("refuses a value that is %s", async (_what, properties) => {
+    const req = new NextRequest("http://localhost/api/participants/ctx-1", {
+      method: "PATCH",
+      body: JSON.stringify({ properties }),
+    });
+    const res = await PATCH(req, { params: Promise.resolve({ id: "ctx-1" }) });
+
+    expect(res.status).toBe(400);
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
+
+  it("takes every field the settings page sends", async () => {
+    mockManagement.mockResolvedValueOnce(CTX).mockResolvedValueOnce(undefined);
+    const form = {
+      displayName: "Clinic",
+      organization: "Clinic Org",
+      contactPerson: "Dr. A",
+      email: "a@clinic.example",
+      phone: "+49 30 000",
+      address: "Street 1",
+      city: "Berlin",
+      postalCode: "10115",
+      country: "DE",
+      website: "",
+    };
+
+    const req = new NextRequest("http://localhost/api/participants/ctx-1", {
+      method: "PATCH",
+      body: JSON.stringify({ properties: form }),
+    });
+    const res = await PATCH(req, { params: Promise.resolve({ id: "ctx-1" }) });
+
+    expect(res.status).toBe(200);
+    expect(mockManagement.mock.calls[1][2].properties).toMatchObject(form);
+  });
+
   it("returns 502 when the control plane is unreachable", async () => {
     mockManagement.mockRejectedValue(new Error("ECONNREFUSED"));
 
     const req = new NextRequest("http://localhost/api/participants/ctx-1", {
       method: "PATCH",
-      body: JSON.stringify({ properties: { name: "test" } }),
+      body: JSON.stringify({ properties: { displayName: "test" } }),
     });
     const res = await PATCH(req, { params: Promise.resolve({ id: "ctx-1" }) });
 
@@ -155,7 +218,12 @@ describe("/api/participants/[id]/credentials GET", () => {
 
   it("carries an IdentityHub error rather than failing the request", async () => {
     mockManagement.mockResolvedValue(CTX);
-    mockIdentity.mockRejectedValue(new Error("Identity Hub offline"));
+    mockIdentity.mockRejectedValue(
+      new EdcApiError(
+        "EDC API error [identity] GET /v1/participants/ctx-1/credentials: 503\nupstream body",
+        503,
+      ),
+    );
 
     const req = new NextRequest(
       "http://localhost/api/participants/ctx-1/credentials",
@@ -167,10 +235,11 @@ describe("/api/participants/[id]/credentials GET", () => {
 
     expect(res.status).toBe(200);
     expect(data[0].credentials).toEqual([]);
-    expect(data[0].error).toContain("Identity Hub offline");
+    // The status, not the IdentityHub's path or body (ADR-137).
+    expect(data[0].error).toBe("the connector answered 503");
   });
 
-  it("returns 502, with the cause, when the context cannot be read", async () => {
+  it("returns 502, without the connector's error, when the context cannot be read", async () => {
     mockManagement.mockRejectedValue(new Error("ECONNREFUSED"));
 
     const req = new NextRequest(
@@ -181,6 +250,9 @@ describe("/api/participants/[id]/credentials GET", () => {
     });
 
     expect(res.status).toBe(502);
-    expect((await res.json()).detail).toContain("ECONNREFUSED");
+    // What a caller may read; the cause itself is in the server's log.
+    expect((await res.json()).detail).toBe(
+      "the connector could not be reached",
+    );
   });
 });

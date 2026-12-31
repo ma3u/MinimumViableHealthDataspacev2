@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { EXCHANGE_ROLES } from "@/lib/edc/own-context";
 import { effectiveStatus } from "@/lib/credential-actions";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,8 @@ interface Credential {
 }
 
 export async function GET() {
-  const auth = await requireAuth();
+  // The register is the dataspace participants': a patient is none (ADR-137).
+  const auth = await requireAuth(EXCHANGE_ROLES);
   if (isAuthError(auth)) return auth;
 
   try {

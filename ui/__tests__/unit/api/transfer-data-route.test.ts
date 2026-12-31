@@ -31,6 +31,38 @@ vi.mock("@/lib/edc/context-lookup", () => ({
   forgetContexts: vi.fn(),
 }));
 
+// The permit register the data route asks again (lib/transfer-permit.ts,
+// ADR-137). By default the hub has no record of the transfer and the
+// consumer holds one approved permit.
+const permitGraph = vi.fn();
+vi.mock("@/lib/neo4j", () => ({
+  runQuery: (...a: unknown[]) => permitGraph(...a),
+}));
+const APPROVED = {
+  permitId: "permit-app-1",
+  status: "APPROVED",
+  datasetId: "dataset:synthea-fhir-r4-mvd",
+  datasetTitle: "Synthea Synthetic FHIR R4 Patient Cohort",
+  validUntil: "2099-12-31T23:59:59Z",
+  purpose: "SCIENTIFIC_RESEARCH",
+  applicationId: "app-1",
+};
+function permits(
+  recorded: { consumerDid: string; permitId: string } | null,
+  rows: Array<Record<string, unknown>>,
+) {
+  permitGraph.mockImplementation(async (cypher: string) =>
+    cypher.includes("DataTransfer")
+      ? recorded
+        ? [recorded]
+        : []
+      : // The dataset the transfer's asset releases (ADR-130).
+        cypher.includes("HAS_DISTRIBUTION")
+        ? [{ datasetId: APPROVED.datasetId }]
+        : rows,
+  );
+}
+
 /** A login of the organisation a role acts for, and its context's identity. */
 function loginFor(roles: string[]): { email: string; identity: string } {
   return roles.includes("DATA_USER")
@@ -45,6 +77,7 @@ function loginFor(roles: string[]): { email: string; identity: string } {
 }
 
 import { requireAuth } from "@/lib/auth-guard";
+import { recordDspEventAfter } from "@/lib/dsp-audit";
 import { GET } from "@/app/api/transfers/[id]/data/route";
 import { pseudonymiseFhir } from "@/lib/transfer-data";
 
@@ -99,6 +132,11 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   mockManagement.mockReset();
   fetchMock.mockReset();
+  permitGraph.mockReset();
+  permits(null, [APPROVED]);
+  vi.mocked(recordDspEventAfter).mockClear();
+  // The operator of the default session acts as PharmaCo's context.
+  contextIdentity.mockResolvedValue("did:web:identityhub%3A7083:pharmaco");
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => {
@@ -139,7 +177,7 @@ describe("GET /api/transfers/[id]/data", () => {
   });
 
   it("calls the endpoint siglet names on EDC 1.0 (#881)", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(
         siglet("tok-3", "http://neo4j-proxy:9090/dataspace/data"),
@@ -155,7 +193,8 @@ describe("GET /api/transfers/[id]/data", () => {
   });
 
   it("refuses an endpoint whose host is not in EDR_DATA_HOSTS, before calling it", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock.mockResolvedValueOnce(
       siglet("tok-4", "http://169.254.169.254/latest/meta-data"),
     );
@@ -165,14 +204,21 @@ describe("GET /api/transfers/[id]/data", () => {
 
     expect(res.status).toBe(502);
     expect(body.step).toBe("token");
-    expect(body.detail).toMatch(
+    expect(body.detail).toBe(
+      "siglet named a data endpoint the hub does not call",
+    );
+    // The host goes to the server's log, not to the caller (ADR-137).
+    expect(JSON.stringify(body)).not.toContain("169.254.169.254");
+    expect(log.mock.calls.flat().join(" ")).toMatch(
       /169\.254\.169\.254, which is not in EDR_DATA_HOSTS/,
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    log.mockRestore();
   });
 
   it("refuses the host of a JAD data plane, which left with EDC 0.18 (#927)", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock.mockResolvedValueOnce(
       siglet("tok-5", "http://dataplane-fhir:11002/api/public"),
     );
@@ -181,15 +227,112 @@ describe("GET /api/transfers/[id]/data", () => {
     const body = await res.json();
 
     expect(res.status).toBe(502);
-    expect(body.detail).toMatch(
+    expect(JSON.stringify(body)).not.toContain("dataplane-fhir");
+    expect(log.mock.calls.flat().join(" ")).toMatch(
       /dataplane-fhir, which is not in EDR_DATA_HOSTS/,
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    log.mockRestore();
+  });
+
+  it("names no internal host when siglet or the data plane does not answer", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
+    fetchMock.mockRejectedValueOnce(
+      new TypeError("fetch failed: connect ECONNREFUSED siglet:8080"),
+    );
+    const noSiglet = await (await get()).json();
+    expect(noSiglet.detail).toBe("siglet did not answer");
+
+    fetchMock
+      .mockResolvedValueOnce(siglet("tok-6"))
+      .mockRejectedValueOnce(new TypeError("fetch failed"));
+    const noPlane = await (await get()).json();
+    expect(noPlane.detail).toBe("the data plane did not answer");
+
+    fetchMock
+      .mockResolvedValueOnce(siglet("tok-7"))
+      .mockResolvedValueOnce(new Response("", { status: 404 }));
+    const notServed = await (await get()).json();
+    for (const body of [noSiglet, noPlane, notServed]) {
+      expect(JSON.stringify(body)).not.toMatch(/siglet:8080|neo4j-proxy/);
+    }
+    log.mockRestore();
+  });
+
+  it("stops the data once the permit the transfer started under is revoked (ADR-137)", async () => {
+    asRoles(["EDC_USER_PARTICIPANT", "DATA_USER"]);
+    mockManagement.mockResolvedValue({
+      state: "STARTED",
+      assetId: "a1",
+      contractId: "agr-1",
+    });
+    // PharmaCo holds another approved permit; it does not stand in.
+    permits(
+      { consumerDid: "did:web:pharmaco.de:research", permitId: "permit-app-1" },
+      [
+        { ...APPROVED, permitId: "permit-app-2" },
+        {
+          ...APPROVED,
+          status: "REVOKED",
+          revokedAt: "2026-12-20T09:00:00Z",
+        },
+      ],
+    );
+
+    const res = await get();
+    const body = await res.json();
+
+    expect(res.status).toBe(403);
+    expect(body).toMatchObject({
+      error: "No data permit covers this transfer any more",
+      permitId: "permit-app-1",
+      article: "Regulation (EU) 2025/327, Art. 61(1) and Art. 68",
+    });
+    expect(body.reason).toContain("revoked on 2026-12-20");
+    // Neither siglet nor the data plane is asked.
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(recordDspEventAfter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        process: "transfer-process",
+        event: "refused",
+        outcome: "refused",
+        processId: TP,
+        permitId: "permit-app-1",
+        consumerId: "did:web:pharmaco.de:research",
+      }),
+    );
+  });
+
+  it("stops the data of a transfer whose consumer holds no permit at all", async () => {
+    asRoles(["EDC_USER_PARTICIPANT", "DATA_USER"]);
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
+    permits(null, []);
+
+    const res = await get();
+
+    expect(res.status).toBe(403);
+    expect((await res.json()).reason).toContain("holds no data permit");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("answers 503 and gives no data while the permit register cannot be read", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
+    permitGraph.mockRejectedValue(new Error("ServiceUnavailable"));
+
+    const res = await get();
+
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toContain("permit register");
+    expect(fetchMock).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it("tries the correlation id when siglet does not know the transfer id", async () => {
     mockManagement.mockResolvedValue({
       state: "STARTED",
+      assetId: "a1",
       correlationId: "corr-1",
     });
     fetchMock
@@ -206,7 +349,7 @@ describe("GET /api/transfers/[id]/data", () => {
   });
 
   it("retries the data plane with Bearer when the bare token is refused", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(siglet("tok-2"))
       .mockResolvedValueOnce(new Response("", { status: 401 }))
@@ -221,7 +364,7 @@ describe("GET /api/transfers/[id]/data", () => {
   });
 
   it("says what a 404 and a 401 from the data plane mean", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(siglet())
       .mockResolvedValueOnce(new Response("", { status: 404 }));
@@ -240,7 +383,7 @@ describe("GET /api/transfers/[id]/data", () => {
   });
 
   it("calls a token siglet cannot renew expired (#881 finding 23)", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock.mockResolvedValueOnce(
       new Response(
         '{"error":"no signing key mapping for participant context ctx"}',
@@ -257,7 +400,7 @@ describe("GET /api/transfers/[id]/data", () => {
   });
 
   it("does not call another siglet failure expired", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock.mockResolvedValueOnce(
       new Response("database down", { status: 500 }),
     );
@@ -279,7 +422,7 @@ describe("GET /api/transfers/[id]/data", () => {
   });
 
   it("says which step failed when siglet has no token", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock.mockResolvedValue(new Response("", { status: 404 }));
 
     const res = await get();
@@ -300,7 +443,7 @@ describe("GET /api/transfers/[id]/data", () => {
 
   it("pseudonymises Patient resources for a data user (#475)", async () => {
     asRoles(["EDC_USER_PARTICIPANT", "DATA_USER"]);
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(siglet())
       .mockResolvedValueOnce(dataPlane(BUNDLE));
@@ -324,7 +467,7 @@ describe("GET /api/transfers/[id]/data", () => {
 
   it("keeps identity for the data holder's own staff", async () => {
     asRoles(["DATA_HOLDER"]);
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(siglet())
       .mockResolvedValueOnce(dataPlane(BUNDLE));

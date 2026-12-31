@@ -121,10 +121,7 @@ describe("/api/assets", () => {
           name: "New Dataset",
           description: "A new test dataset",
           contentType: "application/fhir+json",
-          dataAddress: {
-            type: "HttpData",
-            baseUrl: "http://neo4j-proxy:9090/fhir/Patient",
-          },
+          baseUrl: "http://neo4j-proxy:9090/fhir/Patient",
         }),
       });
       const response = await POST(req);
@@ -145,7 +142,6 @@ describe("/api/assets", () => {
           name: "Fail",
           description: "Should fail",
           contentType: "application/json",
-          dataAddress: { type: "HttpData", baseUrl: "http://example.com" },
         }),
       });
       const response = await POST(req);

@@ -13,12 +13,14 @@ import { edcClient } from "@/lib/edc";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
 import { seesPatientIdentity } from "@/lib/patient-identity";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 import {
   isPlainId,
   pseudonymiseFhir,
   pullTransferData,
   TransferDataError,
 } from "@/lib/transfer-data";
+import { refuseWithoutPermit } from "@/lib/transfer-permit";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,8 @@ export const dynamic = "force-dynamic";
  * This asks the consumer's siglet for the flow's token and calls the
  * provider's data plane with it (lib/transfer-data.ts). The token stays on the
  * server. Patient resources come back pseudonymised for roles that do not see
- * identity (#475).
+ * identity (#475). The data permit the transfer runs under is checked again
+ * first, every time (lib/transfer-permit.ts, ADR-137).
  */
 export async function GET(
   req: NextRequest,
@@ -76,6 +79,16 @@ export async function GET(
     );
   }
 
+  // The permit still covers this transfer, for whom the session acts for.
+  const noPermit = await refuseWithoutPermit({
+    req,
+    session: auth.session,
+    participantId,
+    transferId: id,
+    transfer,
+  });
+  if (noPermit) return noPermit;
+
   try {
     const pulled = await pullTransferData(participantId, id, transfer);
     const data = seesPatientIdentity(auth.session.roles)
@@ -94,7 +107,8 @@ export async function GET(
   } catch (err) {
     const step = err instanceof TransferDataError ? err.step : "data";
     const expired = err instanceof TransferDataError && err.expired;
-    const detail = err instanceof Error ? err.message : String(err);
+    // The full error names internal hosts; it goes to the log only.
+    const detail = connectorErrorSummary(err);
     console.error(`Pulling the data of transfer ${id} failed at ${step}:`, err);
     return NextResponse.json(
       { error: "Failed to fetch the transfer's data", step, detail, expired },

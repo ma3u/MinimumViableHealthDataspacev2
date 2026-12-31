@@ -29,6 +29,7 @@ const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
 import { GET } from "@/app/api/tasks/route";
+import { EdcApiError } from "@/lib/edc/client";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { __resetTaskStoreSyncForTests } from "@/lib/task-store-sync";
 
@@ -236,11 +237,16 @@ describe("/api/tasks GET", () => {
     expect(data.tasks).toHaveLength(1);
     expect(data.tasks[0].id).toBe("fallback-1");
     expect(data.source).toBe("store");
-    expect(data.backend).toEqual({ edc: "Connection refused" });
+    expect(data.backend).toEqual({ edc: "the connector could not be reached" });
   });
 
   it("answers 502 with both errors when the store fails too; never fixtures (#571)", async () => {
-    mockManagement.mockRejectedValueOnce(new Error("404 Not Found"));
+    mockManagement.mockRejectedValueOnce(
+      new EdcApiError(
+        "EDC POST /v5alpha/participants/ctx-x/contractnegotiations/request failed: 404 Not Found",
+        404,
+      ),
+    );
     mockFetch.mockResolvedValueOnce({
       ok: false,
       status: 500,
@@ -253,11 +259,14 @@ describe("/api/tasks GET", () => {
     expect(res.status).toBe(502);
     expect(data.tasks).toEqual([]);
     expect(data.backend).toEqual({
-      edc: "404 Not Found",
+      edc: "the connector answered 404",
       store: "must be owner of table tasks",
     });
-    expect(data.error).toContain("404 Not Found");
+    expect(data.error).toContain("the connector answered 404");
     expect(data.error).toContain("must be owner of table tasks");
+    // The connector's own message, with its management path, stays in the
+    // log (ADR-137).
+    expect(JSON.stringify(data)).not.toContain("/v5alpha");
   });
 
   it("answers 502 when the store cannot be reached at all", async () => {
@@ -269,7 +278,7 @@ describe("/api/tasks GET", () => {
 
     expect(res.status).toBe(502);
     expect(data.backend).toEqual({
-      edc: "ECONNREFUSED",
+      edc: "the connector could not be reached",
       store: "fetch failed",
     });
   });

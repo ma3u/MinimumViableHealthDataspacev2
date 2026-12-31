@@ -1,0 +1,68 @@
+meta {
+  name: 57 A data holder's asset cannot point at another host (400)
+  type: http
+  seq: 57
+}
+
+post {
+  url: {{baseUrl}}/api/assets
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  // AlphaKlinik's context and an asset it holds already, both read here as
+  // the clinic user. A held id means a server without the address check
+  // answers 409 and registers nothing; with no held asset the body carries
+  // no name, and every server answers 400 without the connector.
+  const axios = require("axios");
+  const base = bru.getEnvVar("baseUrl");
+  const headers = { Cookie: `${bru.getEnvVar("cookieName")}=${bru.getEnvVar("sessionTokenClinic") || bru.getVar("sessionTokenClinic")}` };
+  const rows = (await axios.get(`${base}/api/participants`, { headers, validateStatus: () => true })).data;
+  const alpha = Array.isArray(rows) ? rows.find((r) => /:alpha-klinik$/.test(r.identity || "")) : null;
+  const ctx = alpha ? alpha["@id"] || alpha.participantId : null;
+  let held = null;
+  if (ctx) {
+    const assets = (await axios.get(`${base}/api/assets?participantId=${encodeURIComponent(ctx)}`, { headers, validateStatus: () => true })).data;
+    // As 02/20 reads them: an Asset the connector holds, not a demo row.
+    const list = Array.isArray(assets) ? assets : [];
+    const asset = list.find((a) => a && a["@type"] === "Asset" && typeof a["@id"] === "string");
+    held = asset ? asset["@id"] : null;
+  }
+  bru.setVar("heldByAlpha", held || "");
+  req.setBody(held
+    ? { participantId: ctx, assetId: held, name: "Not registered", baseUrl: "http://169.254.169.254/latest/meta-data" }
+    : { participantId: ctx || "no-alpha-klinik-context", assetId: "not-registered", baseUrl: "http://169.254.169.254/latest/meta-data" });
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: isString
+}
+
+tests {
+  if (!bru.getVar("heldByAlpha")) {
+    test("SKIPPED: AlphaKlinik's connector holds no asset on this stack", function () {});
+  } else {
+    test("the hub names the rule, not the host", function () {
+      expect(res.getBody().error).to.contain("data source this hub is configured for");
+      expect(JSON.stringify(res.getBody())).to.not.contain("169.254");
+    });
+  }
+}
+
+docs {
+  The hub builds an asset's data address from baseUrl, and only for an origin it is configured for
+  (ASSET_BACKEND_ORIGINS, by default the neo4j-proxy; ADR-137). The data plane fetches that address
+  with the deployment's network access, so an address on any other host is refused before the
+  connector is asked. A caller's whole dataAddress is refused the same way.
+}

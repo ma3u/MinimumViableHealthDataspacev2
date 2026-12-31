@@ -1,0 +1,51 @@
+meta {
+  name: 61 Nobody changes a participant's role (400)
+  type: http
+  seq: 61
+}
+
+patch {
+  url: {{baseUrl}}/api/participants/{{alphaKlinikCtx}}
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  // The context found here by its DID in the list the session reads, never
+  // by a variable another folder set.
+  const axios = require("axios");
+  const headers = { Cookie: `${bru.getEnvVar("cookieName")}=${bru.getEnvVar("sessionTokenClinic") || bru.getVar("sessionTokenClinic")}` };
+  const rows = (await axios.get(`${bru.getEnvVar("baseUrl")}/api/participants`, { headers, validateStatus: () => true })).data;
+  const row = Array.isArray(rows) ? rows.find((r) => /:alpha-klinik$/.test(r.identity || "")) : null;
+  bru.setVar("alphaKlinikCtx", row ? row["@id"] || row.participantId : "no-alpha-klinik-context");
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "properties": { "role": "DATA_HOLDER" }
+  }
+}
+
+tests {
+  if (bru.getVar("alphaKlinikCtx") === "no-alpha-klinik-context") {
+    test("SKIPPED: the participant list names no alpha-klinik context on this stack", function () {});
+  } else {
+    test("the role is refused, and the contact details are named (400)", function () {
+      expect(res.getStatus()).to.equal(400);
+      expect(res.getBody().error).to.contain("contact details");
+      expect(res.getBody().error).to.contain("role");
+    });
+  }
+}
+
+docs {
+  A participant changes its own contact details, the fields of the settings page (ADR-137). Its
+  role, its EHDS participant type and registeredAt are set when the hub provisions it, and
+  registeredAt is what makes a context removable, so no caller changes them, an operator neither.
+  The role sent is the one AlphaKlinik has, so a server without the check changes nothing visible.
+}

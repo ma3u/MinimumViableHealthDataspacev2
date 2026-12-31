@@ -47,6 +47,7 @@ vi.mock("@/lib/auth-guard", () => ({
 }));
 
 import { edcClient } from "@/lib/edc";
+import { EdcApiError } from "@/lib/edc/client";
 import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { GET, POST } from "@/app/api/negotiations/route";
@@ -75,6 +76,21 @@ const ASSETS = JSON.stringify([
   },
 ]);
 
+// The bundled participant list (public/mock/participants.json): the contexts
+// the hub knows when the control plane names none (lib/edc/own-context.ts).
+const PARTICIPANTS = JSON.stringify([
+  {
+    "@id": "772f6576b2a6472cb2e373dabc928517",
+    identity: "did:web:identityhub%3A7083:pharmaco",
+  },
+  {
+    "@id": "24be78bf13fc4873b503844d908fcbd2",
+    identity: "did:web:identityhub%3A7083:alpha-klinik",
+  },
+]);
+const files = async (p: unknown) =>
+  String(p).endsWith("participants.json") ? PARTICIPANTS : ASSETS;
+
 function catalogRequest(did: string) {
   return new NextRequest(
     "http://localhost:3000/api/negotiations?participantId=24be78bf13fc4873b503844d908fcbd2" +
@@ -86,13 +102,14 @@ describe("/api/negotiations catalog fallback", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     __resetCacheForTests();
-    readFile.mockResolvedValue(ASSETS);
+    readFile.mockImplementation(files);
   });
 
   it("serves the demo catalogue when the connector 404s on the context", async () => {
     mockManagement.mockRejectedValue(
-      new Error(
-        "EDC API error [management] POST /v5/.../catalog/request 404 Not Found",
+      new EdcApiError(
+        "EDC API error [management] POST /v5/participants/x/catalog/request: 404 Not Found",
+        404,
       ),
     );
 
@@ -104,7 +121,8 @@ describe("/api/negotiations catalog fallback", () => {
     const body = await res.json();
     expect(body.demo).toBe(true);
     expect(body.demoReason).toContain("demonstrator");
-    expect(body.upstreamError).toContain("404");
+    // The status, not the connector's path or body (ADR-137).
+    expect(body.upstreamError).toBe("the connector answered 404");
     expect(body.dataset).toHaveLength(1);
     expect(body.dataset[0]["@id"]).toBe("fhir-patient-search");
     expect(body.dataset[0].hasPolicy[0]["@id"]).toBe(
@@ -169,15 +187,18 @@ describe("/api/negotiations demo offers", () => {
     vi.clearAllMocks();
     __resetCacheForTests();
     __resetSharedStateForTests();
-    readFile.mockResolvedValue(ASSETS);
+    readFile.mockImplementation(files);
   });
 
-  function negotiate(offerId: string) {
+  function negotiate(
+    offerId: string,
+    counterPartyAddress = "http://controlplane:8082/api/dsp",
+  ) {
     return new NextRequest("http://localhost:3000/api/negotiations", {
       method: "POST",
       body: JSON.stringify({
         participantId: "24be78bf13fc4873b503844d908fcbd2",
-        counterPartyAddress: "http://controlplane:8082/api/dsp",
+        counterPartyAddress,
         counterPartyId: "772f6576b2a6472cb2e373dabc928517",
         providerDid: "did:web:identityhub%3A7083:alpha-klinik",
         assetId: "fhir-patient-search",
@@ -187,7 +208,12 @@ describe("/api/negotiations demo offers", () => {
   }
 
   it("records a demo negotiation when the offer came from the demo catalogue", async () => {
-    mockManagement.mockRejectedValue(new Error("404 Not Found"));
+    mockManagement.mockRejectedValue(
+      new EdcApiError(
+        "EDC API error [management] POST /v5/participants/x/contractnegotiations: 404 Not Found",
+        404,
+      ),
+    );
 
     const res = await POST(negotiate("demo-offer:fhir-patient-search"));
     expect(res.status).toBe(201);
@@ -196,7 +222,41 @@ describe("/api/negotiations demo offers", () => {
     expect(body.demo).toBe(true);
     expect(body["@id"]).toBe("demo-negotiation:fhir-patient-search");
     expect(body.demoReason).toContain("demonstrator");
-    expect(body.upstreamError).toContain("404");
+    expect(body.upstreamError).toBe("the connector answered 404");
+  });
+
+  it("records a demo offer whose provider has no address here without the connector (ADR-137)", async () => {
+    mockManagement.mockResolvedValue([]);
+
+    const res = await POST(
+      negotiate(
+        "demo-offer:fhir-patient-search",
+        "https://alpha-klinik.de/dsp/2025-1",
+      ),
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(body.demo).toBe(true);
+    expect(body.upstreamError).toBe(
+      "the offer's provider has no DSP address on this hub",
+    );
+    // The address is shown, never handed to the connector.
+    expect(body.counterPartyAddress).toBe("https://alpha-klinik.de/dsp/2025-1");
+    expect(
+      mockManagement.mock.calls.some(([p]) =>
+        String(p).endsWith("/contractnegotiations"),
+      ),
+    ).toBe(false);
+  });
+
+  it("refuses a real offer whose provider has no address here (ADR-137)", async () => {
+    const res = await POST(
+      negotiate("urn:uuid:a-real-offer", "https://alpha-klinik.de/dsp/2025-1"),
+    );
+
+    expect(res.status).toBe(400);
+    expect(mockManagement).not.toHaveBeenCalled();
   });
 
   // The transfer page builds its agreement list from finalized negotiations that

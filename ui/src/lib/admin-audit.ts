@@ -34,7 +34,8 @@ export interface AdminAuditRecord {
     | "credential-flag-permit"
     | "credential-renew"
     | "credential-snooze"
-    | "credential-request-close";
+    | "credential-request-close"
+    | "credential-revoke";
   outcome: "success" | "failure" | "refused";
   actorId: string;
   actorRole: string;

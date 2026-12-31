@@ -42,6 +42,8 @@ export const ADMIN_EVENTS = [
   "credential-renew",
   "credential-snooze",
   "credential-request-close",
+  // An operator revokes a credential in the register (ADR-137)
+  "credential-revoke",
 ] as const;
 export type AdminEvent = (typeof ADMIN_EVENTS)[number];
 
@@ -58,6 +60,7 @@ const ACTION: Record<AdminEvent, "C" | "U" | "E"> = {
   "credential-renew": "E",
   "credential-snooze": "U",
   "credential-request-close": "U",
+  "credential-revoke": "U",
 };
 
 export interface AdminAuditInput {
