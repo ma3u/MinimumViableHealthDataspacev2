@@ -40,7 +40,7 @@ import { serviceErrorSummary } from "@/lib/backend-error";
  * Azure said goes to the log (ADR-137).
  */
 function armWarning(what: string, err: unknown): string {
-  console.error(`Managed services: ${what}:`, err);
+  console.error("Managed services: %s:", what, err);
   return `${what}: ${serviceErrorSummary("Azure", err)}`;
 }
 

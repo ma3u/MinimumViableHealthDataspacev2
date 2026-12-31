@@ -91,7 +91,7 @@ export async function POST(
   } catch (err) {
     // What Azure said stays in the log; the operator gets its status
     // (ADR-137).
-    console.error(`Restart of ${name} failed:`, err);
+    console.error("Restart of %s failed:", name, err);
     return NextResponse.json(
       { error: "Restart failed", detail: serviceErrorSummary("Azure", err) },
       { status: 502 },

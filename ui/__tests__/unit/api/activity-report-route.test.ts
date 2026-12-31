@@ -294,7 +294,8 @@ describe("GET /api/activity-report", () => {
     expect(body.detail).toBe("the graph database could not be reached");
     expect(JSON.stringify(body)).not.toContain("Bolt down");
     expect(logged).toHaveBeenCalledWith(
-      "GET /api/activity-report:",
+      "%s:",
+      "GET /api/activity-report",
       expect.objectContaining({ message: "Bolt down" }),
     );
     logged.mockRestore();

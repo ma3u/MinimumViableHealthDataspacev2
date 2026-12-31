@@ -288,7 +288,7 @@ export interface CfmState {
 function failedAgents(p: ParticipantProfile): { detail?: string } {
   if (!p.error && !(p.vpas ?? []).some((v) => v.state === "error")) return {};
   if (p.errorDetail) {
-    console.error(`CFM profile ${p.id} reports an error:`, p.errorDetail);
+    console.error("CFM profile %s reports an error:", p.id, p.errorDetail);
   }
   const failed = (p.vpas ?? [])
     .filter((v) => v.state === "error")

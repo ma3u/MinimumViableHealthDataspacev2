@@ -162,8 +162,10 @@ describe("graphUnavailable", () => {
       detail: "the graph database could not be reached",
     });
     expect(JSON.stringify(body)).not.toContain("10.42.0.7");
+    // The label is an argument, not part of the format string.
     expect(logged).toHaveBeenCalledWith(
-      "GET /api/example:",
+      "%s:",
+      "GET /api/example",
       expect.objectContaining({ message: `${MARKER} failed` }),
     );
   });

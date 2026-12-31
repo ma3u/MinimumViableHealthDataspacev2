@@ -119,7 +119,8 @@ export function stepErrorDetail(step: string, err: unknown): string {
     (err as { code?: unknown }).code === undefined;
   if (hubs) return err.message.split("\n")[0];
   console.error(
-    `Provisioning: ${step} failed:`,
+    "Provisioning: %s failed:",
+    step,
     err instanceof Error ? err.message : err,
   );
   return serviceErrorSummary("the service", err);

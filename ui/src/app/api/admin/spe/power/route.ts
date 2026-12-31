@@ -151,9 +151,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
     // What ARM said stays in the log; the operator gets its status
-    // (ADR-137).
+    // (ADR-137). The format string is fixed: the action comes from the body.
     console.error(
-      `SPE power: ${action} of ${failed.group} failed:`,
+      "SPE power: %s of %s failed:",
+      action,
+      failed.group,
       failed.message,
     );
     return NextResponse.json(

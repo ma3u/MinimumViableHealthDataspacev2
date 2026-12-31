@@ -21,7 +21,7 @@ export function graphUnavailable(
   err: unknown,
   where = "Neo4j unavailable",
 ): NextResponse {
-  console.error(`${where}:`, err);
+  console.error("%s:", where, err);
   return NextResponse.json(
     { error: "Neo4j unavailable", detail: graphErrorSummary(err) },
     { status: 502 },

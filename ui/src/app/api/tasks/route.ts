@@ -383,7 +383,8 @@ export async function GET(request: Request) {
         error?: string;
       };
       console.error(
-        `The task store answered ${storeRes.status}:`,
+        "The task store answered %s:",
+        storeRes.status,
         body.error ?? "",
       );
       storeError = `the task store answered ${storeRes.status}`;

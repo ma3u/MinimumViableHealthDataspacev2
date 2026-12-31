@@ -45,7 +45,8 @@ export async function GET() {
       // The proxy's error quotes the graph driver: it stays in the log, and
       // the caller gets the proxy's status (ADR-137).
       console.error(
-        `GET /api/debug/phase26: the neo4j-proxy answered ${resp.status}:`,
+        "GET /api/debug/phase26: the neo4j-proxy answered %s:",
+        resp.status,
         data,
       );
       return NextResponse.json(
