@@ -32,6 +32,7 @@ const FIGURES = {
   records: 3000,
   coded: 2999,
   newest: "2026-12",
+  imported: "2026-12-30",
   optedOut: 3,
   ownUse: 0,
   notRealised: 12,
@@ -59,7 +60,14 @@ describe("answerBasis", () => {
       answerBasis(session, COUNT, { federated: false }),
     ).resolves.toEqual({
       scope: "hub",
-      records: [{ kind: "Condition", newest: "2026-12", codedPct: 99.9 }],
+      records: [
+        {
+          kind: "Condition",
+          newest: "2026-12",
+          imported: "2026-12-30",
+          codedPct: 99.9,
+        },
+      ],
       leftOut: { optedOut: "<5", ownUse: 0, notRealised: 12 },
     });
   });
@@ -69,7 +77,13 @@ describe("answerBasis", () => {
     const basis = await answerBasis(session, COUNT, { federated: false });
     expect(basis).toMatchObject({
       records: [
-        { kind: "Condition", newest: null, codedPct: null, withheldBelow: 5 },
+        {
+          kind: "Condition",
+          newest: null,
+          imported: null,
+          codedPct: null,
+          withheldBelow: 5,
+        },
       ],
     });
   });

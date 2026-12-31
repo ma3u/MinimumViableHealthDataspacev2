@@ -940,8 +940,21 @@ def refresh_series() -> None:
         path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
 
 
+IMPORT_TIME = """
+// Where these records came from and when (#1581, ADR-140).
+MATCH (p:Patient) WHERE p.resourceId IN ['P1', 'P2']
+OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
+  WHERE n.fictional = true
+WITH collect(DISTINCT p) + collect(DISTINCT n) AS records
+UNWIND records AS r
+SET r.sourceSystem = coalesce(r.sourceSystem, 'demo-seed'),
+    r.importedAt = coalesce(r.importedAt, datetime()),
+    r.lastImportedAt = datetime();
+"""
+
+
 def main() -> None:
-    SEED.write_text(cypher())
+    SEED.write_text(cypher() + IMPORT_TIME)
     (MOCK / "patient_observations.json").write_text(
         json.dumps(observations_bundle(), indent=2, ensure_ascii=False) + "\n")
     (POC / "observations-p1.json").write_text(

@@ -22,7 +22,12 @@ describe("AnswerBasis", () => {
         basis={{
           scope: "hub",
           records: [
-            { kind: "MedicationRequest", newest: "2026-12", codedPct: 64.2 },
+            {
+              kind: "MedicationRequest",
+              newest: "2026-12",
+              imported: "2026-12-30",
+              codedPct: 64.2,
+            },
             { kind: "OMOPDrugExposure", newest: "2026-11", codedPct: 0 },
             { kind: "Encounter", newest: null, codedPct: null },
             {
@@ -37,7 +42,7 @@ describe("AnswerBasis", () => {
       />,
     );
     expect(text()).toContain(
-      "Prescriptions: up to December 2026, 64.2% carry a code",
+      "Prescriptions: up to December 2026, 64.2% carry a code, last read in on December 30, 2026",
     );
     expect(text()).toContain(
       "Drug exposures (OMOP): up to November 2026, 0% mapped to a standard concept",

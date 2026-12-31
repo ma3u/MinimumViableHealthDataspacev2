@@ -105,7 +105,9 @@ WHERE m.status IS NULL SET m.status = 'stopped', m.intent = 'order';
 // and P14, one refuted record and one date still to come must not count.
 MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition)
 WITH c, toInteger(right(p.id, 2)) AS i
-SET c.onsetDate = CASE WHEN i <= 4 THEN '2026-11-0' + i WHEN i <= 12 THEN '2026-10-15' ELSE '2026-12-01' END,
+SET c.importedAt = datetime('2026-12-29T06:00:00Z'),
+    c.lastImportedAt = CASE WHEN i <= 4 THEN datetime('2026-12-30T06:00:00Z') END,
+    c.onsetDate = CASE WHEN i <= 4 THEN '2026-11-0' + i WHEN i <= 12 THEN '2026-10-15' ELSE '2026-12-01' END,
     c.code = CASE WHEN c.display IN ['Cough (finding)', 'Essential hypertension (disorder)'] THEN 'X' ELSE '' END;
 MATCH (c:Condition {id: 'P07-Diabetes mellitus type 2 (disorder)-not'}) SET c.onsetDate = '2026-12-01';
 MATCH (c:Condition {id: 'P12-Prediabetes (finding)-1'}) SET c.onsetDate = '2999-01-01';

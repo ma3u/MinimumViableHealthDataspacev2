@@ -10,23 +10,22 @@
 
 "use client";
 
-import { signIn } from "next-auth/react";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import { signInAs } from "@/lib/sign-in-as";
 import { useT } from "@/lib/i18n/translate";
 
 /**
  * /auth/switch — intermediate page after Keycloak logout.
  * Reads the target username from sessionStorage and triggers a new
- * sign-in with login_hint so Keycloak pre-fills the username field.
+ * sign-in for that user (signInAs).
  */
 export default function SwitchPage() {
   const t = useT("admin");
   useEffect(() => {
     const targetUser = sessionStorage.getItem("switch_to_user");
     sessionStorage.removeItem("switch_to_user");
-    // Trigger NextAuth sign-in with login_hint for Keycloak
-    signIn("keycloak", { callbackUrl: "/" }, { login_hint: targetUser ?? "" });
+    void signInAs(targetUser ?? "", "/");
   }, []);
 
   return (
