@@ -284,11 +284,10 @@ Field by field in [`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
    version (2026-12-30) passed `bundle-eu-hdr` 1.0.0 with 0 errors. The hub's own document builder
    adds them ([ADR-138](../../docs/ADRs/ADR-138-the-discharge-report-is-built-from-the-coded-stay.md)):
    imported by path 1 and written again from the graph, the report passes, and
-   the stay's dates, reason, origin, destination, diagnosis, procedure and
-   medicines are the ones the CDR was given ([`export.md`](../../scripts/openehr/report/export.md)).
+   the stay's dates, reason, origin, destination, diagnosis, procedure,
+   medicines and allergy are the ones the CDR was given ([`export.md`](../../scripts/openehr/report/export.md)).
    The hospital course, the directions and the names of author and hospital are
-   lost: the graph keeps no free text. So is the allergy, which path 1 does not
-   import yet.
+   lost: the graph keeps no free text.
 3. **The author reaches openEHR and stays there.** `composer` holds the name;
    openFHIR 3.0.8 does not turn it into FHIR.
 4. **`$reference` works only below another mapping.** At the first level of a
@@ -304,7 +303,9 @@ Field by field in [`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
    archetypes.
 7. **"No known allergies" must be said in these words.** The EPS template allows
    four fixed statements, and openFHIR fills in the code's display. FHIR's own
-   display, "Nil Known", is refused by EHRbase (422).
+   display, "Nil Known", is refused by EHRbase (422). Path 1 writes nothing for
+   such a statement: openFHIR returns it as the section's `emptyReason`, not as
+   a record, and the hub's report then says that it holds no information.
 8. **EHRbase keeps the template it has.** After a change to the `.opt`, start
    from empty volumes (`down -v`); the round trip uploads a template only when
    its id is missing.
@@ -348,8 +349,8 @@ in [`path1.md`](../../scripts/openehr/report/path1.md).
 5. **The opt-out reaches L4.** With `patient-2000` opted out before the
    import, its condition and procedure carry `OptedOut` in L3, and the
    transform carries it onto the OMOP person, condition and procedure.
-6. **Not loaded.** `load_fhir_neo4j.py` writes neither AllergyIntolerance
-   nor DiagnosticReport: one allergy and three lab reports stay out. The EPS
+6. **Not loaded.** `load_fhir_neo4j.py` writes no DiagnosticReport: three lab
+   reports stay out. An allergy is imported since 2026-12-31. The EPS
    template has no medication section (A2 finding 2), so path 1 brings no
    drug exposure where the direct load brings 12.
 7. **The direct load shares records between patients.** It keys a record by
@@ -481,8 +482,7 @@ day of such a time; then all six documents pass `bundle-eps-eu`,
 `composition-eps-eu`, `patient-eu-core` and `organization-eu-core`, and all
 16 Conditions `condition-eu-core`, where openFHIR's own output passes 0/6.
 What the document cannot carry is what never reached the graph: P2's
-composition (refused, openFHIR repeats a code), the sandbox allergy (the
-loader writes no `AllergyIntolerance`), and any medication (openFHIR's EPS
+composition (refused, openFHIR repeats a code), and any medication (openFHIR's EPS
 output has none).
 
 **So does the laboratory report.** The first run wrote none: openFHIR
@@ -938,8 +938,8 @@ Pushed into an empty SPE workspace on 2026-12-27, over `HttpData-PUSH`,
 
 ## Not yet
 
-- AllergyIntolerance and DiagnosticReport through path 1: the loader writes
-  neither (A3 finding 6). A lab report is still exported: the hub groups
+- DiagnosticReport through path 1: the loader writes none (A3 finding 6). A
+  lab report is still exported: the hub groups
   values by patient, day and laboratory.
 - openFHIR's next release (after 3.0.9): it brings P2's Patient Summary in.
 - The rest of A5: testing the `EHR_ACCESS` directive model in FerroEHR against the Art. 8 restriction

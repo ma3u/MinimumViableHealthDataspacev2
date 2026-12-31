@@ -189,6 +189,18 @@ def stay_facts(document: dict) -> dict[str, object]:
             (*_medicine(r), *(c for k in r.get("category") or [] for c in _codes(k)), (r.get("authoredOn") or "")[:10])
             for r in of("MedicationRequest")
         ),
+        "allergies": sorted(
+            (
+                *_codes(r.get("code")),
+                *_codes(r.get("clinicalStatus")),
+                *_codes(r.get("verificationStatus")),
+                r.get("type") or "",
+                *(r.get("category") or []),
+                r.get("criticality") or "",
+                (r.get("onsetDateTime") or "")[:10],
+            )
+            for r in of("AllergyIntolerance")
+        ),
     }
 
 
@@ -202,8 +214,6 @@ def stay_extras(document: dict) -> set[str]:
         found.add("the hospital's name")
     if any(d.get("text") for r in resources for d in r.get("dosageInstruction") or []):
         found.add("the dosage (free text)")
-    if any(r["resourceType"] == "AllergyIntolerance" for r in resources):
-        found.add("the allergies")
     for section in resources[0].get("section") or []:
         if _codes(section.get("code")) == ["8648-8"] and not section.get("emptyReason"):
             found.add("the hospital course (free text)")
@@ -282,7 +292,7 @@ def verdicts(report: dict) -> list[dict]:
             f"{hdr['tested']} tested, {stay['documents']} from the graph",
         ),
         (
-            "Dates, reason, origin, destination, diagnoses, procedures and discharge medication are the ones the CDR was given",
+            "Dates, reason, origin, destination, diagnoses, procedures, discharge medication and allergies are the ones the CDR was given",
             stay["documents"] == 1 and not stay["different"],
             "differs: " + ", ".join(stay["different"]) if stay["different"] else f"{stay['facts']} of {stay['facts']} facts",
         ),

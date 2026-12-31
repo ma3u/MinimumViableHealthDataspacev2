@@ -46,10 +46,10 @@
       "MedicationStatement": 0,
       "Immunization": 0,
       "Procedure": 0,
-      "AllergyIntolerance": 0
+      "AllergyIntolerance": 1
     }
   },
-  "importedRecords": 19,
+  "importedRecords": 20,
   "missing": {
     "9fcadfa3-8101-830a-b36f-0c0f274143d4": {},
     "P1": {},
@@ -61,9 +61,6 @@
   "leftOut": {
     "P2": [
       "composition refused: openFHIR repeats 84114007 2 times, the composition holds it 1"
-    ],
-    "sandbox-demo": [
-      "1 AllergyIntolerance not loaded"
     ]
   },
   "importedLabValues": 12,
@@ -104,10 +101,9 @@
   },
   "dischargeReport": {
     "documents": 1,
-    "facts": 7,
+    "facts": 8,
     "different": [],
     "lost": [
-      "the allergies",
       "the author's name",
       "the dosage (free text)",
       "the hospital course (free text)",
@@ -180,7 +176,7 @@
     {
       "check": "Every record path 1 imported is in the person's Patient Summary",
       "passed": true,
-      "observed": "19 records, all in a document"
+      "observed": "20 records, all in a document"
     },
     {
       "check": "Each document is tested as an EPS Bundle",
@@ -208,9 +204,9 @@
       "observed": "1 tested, 1 from the graph"
     },
     {
-      "check": "Dates, reason, origin, destination, diagnoses, procedures and discharge medication are the ones the CDR was given",
+      "check": "Dates, reason, origin, destination, diagnoses, procedures, discharge medication and allergies are the ones the CDR was given",
       "passed": true,
-      "observed": "7 of 7 facts"
+      "observed": "8 of 8 facts"
     },
     {
       "check": "Every document and entry passes its EEHRxF profile",

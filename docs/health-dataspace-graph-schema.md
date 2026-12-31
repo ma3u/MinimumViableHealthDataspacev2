@@ -1000,7 +1000,7 @@ A line of the medication plan (ADR-059), or a statement a Patient Summary carrie
 
 #### `AllergyIntolerance`
 
-An allergy an imported Patient Summary carries (#1173): `resourceId` (key), `code`, `codeSystem`, `display`, `name`, `clinicalStatus`, `verificationStatus`, `type`, `category`, `criticality`, `onsetDate`.
+An allergy an imported Patient Summary or an openEHR composition carries (#1173, #1386): `resourceId` (key), `code`, `codeSystem`, `display`, `name`, `clinicalStatus`, `verificationStatus`, `type`, `category`, `criticality`, `onsetDate`.
 
 #### `DocumentReference`
 

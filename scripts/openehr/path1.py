@@ -18,8 +18,9 @@ What path 1 adds to the loader, as ADR-116 decision 1 and the FHIR document
 import (#1173, ui/src/lib/fhir-documents/store.ts) do it:
 
 - A record the patient already has is not written twice. The same rule as
-  the document import: the same code (Condition, MedicationRequest), the same
-  code and day (Procedure), the same code, day, value and unit (Observation).
+  the document import: the same code (Condition, MedicationRequest,
+  AllergyIntolerance), the same code and day (Procedure), the same code, day,
+  value and unit (Observation).
   The import's Provenance points at the existing node instead.
 - Every node the import writes carries `sourceSystem: 'openEHR'`,
   `compositionUid`, `templateId` and `ehrId`, and `OptedOut` when its patient
@@ -111,6 +112,14 @@ KINDS = [
         "links": [("LINK_PROCEDURES_SNOMED", "proc_snomed_rows")],
     },
     {
+        "kind": "allergies",
+        "label": "AllergyIntolerance",
+        "rel": "HAS_ALLERGY_INTOLERANCE",
+        "natural": "r.code <> '' AND same.code = r.code",
+        "upsert": "UPSERT_ALLERGIES",
+        "links": [("LINK_ALLERGIES_SNOMED", "allergy_snomed_rows")],
+    },
+    {
         "kind": "encounters",
         "label": "Encounter",
         "rel": "HAS_ENCOUNTER",
@@ -122,7 +131,7 @@ KINDS = [
 
 # FHIR resource types the loader writes; anything else openFHIR returns is
 # counted as not loaded.
-LOADED_TYPES = {"Patient", "Condition", "Observation", "MedicationRequest", "Procedure", "Encounter"}
+LOADED_TYPES = {"Patient", "Condition", "Observation", "MedicationRequest", "Procedure", "AllergyIntolerance", "Encounter"}
 WRAPPER_TYPES = {"Composition"}
 
 OMOP_LABELS = [
@@ -133,7 +142,7 @@ OMOP_LABELS = [
     "OMOPDrugExposure",
     "OMOPProcedureOccurrence",
 ]
-L3_LABELS = ["Condition", "Observation", "MedicationRequest", "Procedure", "Encounter"]
+L3_LABELS = ["Condition", "Observation", "MedicationRequest", "Procedure", "AllergyIntolerance", "Encounter"]
 
 
 # ── pure helpers (unit-tested) ─────────────────────────────────────────────
@@ -696,7 +705,7 @@ def counts(uri: str) -> dict:
                 " OPTIONAL MATCH (pv:Provenance {activity: 'openehr-import'})-[:USED]->(:OpenEhrTemplate)"
                 " WITH templates, mapsTo, validated, bindings, bindingsWithConcept, count(pv) AS importsUsingTemplate"
                 " OPTIONAL MATCH (n) WHERE n.sourceSystem = 'openEHR'"
-                " AND (n:Condition OR n:Observation OR n:MedicationRequest OR n:Procedure OR n:Encounter)"
+                f" AND ({' OR '.join(f'n:{label}' for label in L3_LABELS)})"
                 " RETURN templates, mapsTo, validated, bindings, bindingsWithConcept, importsUsingTemplate,"
                 " count(n) AS openEHRRecords, count(CASE WHEN (n)-[:CODED_BY]->() THEN 1 END) AS openEHRRecordsCoded"
             ).single()

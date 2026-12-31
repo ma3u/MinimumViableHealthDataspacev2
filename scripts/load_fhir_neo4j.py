@@ -234,6 +234,45 @@ FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
   MERGE (pr)-[:CODED_BY]->(s))
 """
 
+# Only the openEHR import (scripts/openehr/path1.py) writes these: load_bundle
+# still leaves Synthea's allergies out, which would change every demo patient's
+# summary (#1386). The properties are the ones the FHIR document import writes
+# (ui/src/lib/fhir-documents/store.ts), so the hub's reports read both alike.
+UPSERT_ALLERGIES = """
+UNWIND $rows AS row
+MERGE (a:AllergyIntolerance {id: row.id})
+SET a.resourceId = row.id,
+    a.name               = row.name,
+    a.code               = row.code,
+    a.display            = row.display,
+    a.codeSystem         = row.codeSystem,
+    a.clinicalStatus     = row.clinicalStatus,
+    a.verificationStatus = row.verificationStatus,
+    a.type               = row.type,
+    a.category           = row.category,
+    a.criticality        = row.criticality,
+    a.onsetDate          = row.onsetDate
+WITH a, row WHERE row.patientId <> ''
+MATCH (p:Patient {id: row.patientId})
+MERGE (p)-[:HAS_ALLERGY_INTOLERANCE]->(a)
+"""
+
+LINK_ALLERGIES_SNOMED = """
+UNWIND $rows AS row
+MATCH (a:AllergyIntolerance {id: row.id})
+OPTIONAL MATCH (known:SnomedConcept)
+  WHERE known.conceptId = toString(row.code)
+WITH a, row, head(collect(known)) AS known
+FOREACH (k IN CASE WHEN known IS NULL THEN [] ELSE [known] END |
+  MERGE (a)-[:CODED_BY]->(k))
+FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
+  MERGE (s:SnomedConcept {conceptId: toString(row.code)})
+    ON CREATE SET s.code = row.code, s.name = row.display,
+                  s.description = row.display
+    ON MATCH SET s.code = coalesce(s.code, row.code)
+  MERGE (a)-[:CODED_BY]->(s))
+"""
+
 
 # ── Where a record came from and when (#1581, ADR-140) ─────────────────────────
 #
@@ -594,6 +633,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
             break
 
     patients, encounters, conditions, observations, medications, procedures = [], [], [], [], [], []
+    allergies, allergy_snomed_rows = [], []
     snomed_rows, loinc_rows, rxnorm_rows, proc_snomed_rows = [], [], [], []
     obs_snomed_rows = []
     actors = {"practitioners": [], "organizations": [], "roles": [], "devices": []}
@@ -770,6 +810,23 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
             if code and "snomed" in system.lower():
                 proc_snomed_rows.append({"id": prid, "code": code, "display": display})
 
+        elif rtype == "AllergyIntolerance" and patient_id:
+            aid = r["id"]
+            code, system, display = _concept(r.get("code"))
+            allergies.append({
+                "id": aid, "name": display or aid,
+                "code": code, "display": display, "codeSystem": system,
+                "clinicalStatus": _concept(r.get("clinicalStatus"))[0],
+                "verificationStatus": _concept(r.get("verificationStatus"))[0],
+                "type": r.get("type"),
+                "category": next(iter(r.get("category") or []), None),
+                "criticality": r.get("criticality"),
+                "onsetDate": r.get("onsetDateTime") or (r.get("onsetPeriod") or {}).get("start"),
+                "patientId": patient_id,
+            })
+            if code and "snomed" in (system or "").lower():
+                allergy_snomed_rows.append({"id": aid, "code": code, "display": display})
+
     return {
         "patients": patients, "encounters": encounters,
         "conditions": conditions, "snomed_rows": snomed_rows,
@@ -777,6 +834,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
         "obs_snomed_rows": obs_snomed_rows,
         "medications": medications, "rxnorm_rows": rxnorm_rows,
         "procedures": procedures, "proc_snomed_rows": proc_snomed_rows,
+        "allergies": allergies, "allergy_snomed_rows": allergy_snomed_rows,
         "actors": actors, "links": links, "stay_rows": stay_rows,
     }
 

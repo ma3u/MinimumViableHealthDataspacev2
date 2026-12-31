@@ -88,16 +88,17 @@ class KeyedBundle(unittest.TestCase):
                 "resource": {"resourceType": "Observation", "effectiveDateTime": "2026-01-01", "code": coded("x", "y")},
             },
             {"fullUrl": "urn:uuid:c", "resource": {"resourceType": "Condition", "code": coded("s", "1")}},
-            {"fullUrl": "urn:uuid:a", "resource": {"resourceType": "AllergyIntolerance"}},
+            {"fullUrl": "urn:uuid:a", "resource": {"resourceType": "AllergyIntolerance", "code": coded("s", "2")}},
+            {"fullUrl": "urn:uuid:d", "resource": {"resourceType": "Device"}},
         ],
     }
 
     def test_patient_leads_and_wrapper_goes(self):
         bundle, skipped, _ = path1.keyed_bundle(self.FHIR, "P1", UID)
         types = [e["resource"]["resourceType"] for e in bundle["entry"]]
-        self.assertEqual(types, ["Patient", "Observation", "Observation", "Condition"])
+        self.assertEqual(types, ["Patient", "Observation", "Observation", "Condition", "AllergyIntolerance"])
         self.assertEqual(bundle["entry"][0]["resource"]["id"], "P1")
-        self.assertEqual(skipped, Counter({"DiagnosticReport": 1, "AllergyIntolerance": 1}))
+        self.assertEqual(skipped, Counter({"DiagnosticReport": 1, "Device": 1}))
 
     def test_keys_are_stable(self):
         first, _, _ = path1.keyed_bundle(self.FHIR, "P1", UID)
@@ -214,7 +215,7 @@ class Multiplied(unittest.TestCase):
         self.assertEqual(path1.multiplied(composition, self.fhir("1", "1")), ["1 2 times, the composition holds it 1"])
 
     def test_only_records_path1_loads_count(self):
-        fhir = {"entry": [{"resource": {"resourceType": "AllergyIntolerance", "code": coded("http://snomed.info/sct", "1")}}] * 2}
+        fhir = {"entry": [{"resource": {"resourceType": "Device", "code": coded("http://snomed.info/sct", "1")}}] * 2}
         self.assertEqual(path1.multiplied(self.composition("1"), fhir), [])
 
 

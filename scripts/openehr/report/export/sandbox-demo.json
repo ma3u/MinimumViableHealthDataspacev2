@@ -90,17 +90,13 @@
             },
             "text": {
               "status": "generated",
-              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>This record holds no information on allergies or intolerances; that is not a statement that there are none.</p></div>"
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>Allergy to penicillin, since 2002-07-01</li></ul></div>"
             },
-            "emptyReason": {
-              "coding": [
-                {
-                  "system": "http://terminology.hl7.org/CodeSystem/list-empty-reason",
-                  "code": "unavailable",
-                  "display": "Unavailable"
-                }
-              ]
-            }
+            "entry": [
+              {
+                "reference": "urn:uuid:0cd5e0c7-adc5-820e-bd35-4aa86db7ab50"
+              }
+            ]
           },
           {
             "title": "Medication summary",
@@ -241,6 +237,59 @@
           ]
         },
         "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:0cd5e0c7-adc5-820e-bd35-4aa86db7ab50",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "0cd5e0c7-adc5-820e-bd35-4aa86db7ab50",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/eps/StructureDefinition/allergyintolerance-obl-eu-eps"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "openehr-e25b1ec9-205e-593f-9be3-52b675448ac7"
+          }
+        ],
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "91936005",
+              "display": "Allergy to penicillin"
+            }
+          ],
+          "text": "Allergy to penicillin"
+        },
+        "patient": {
+          "reference": "urn:uuid:1ab9a457-8220-84ca-937b-80e0c6976bcd"
+        },
+        "onsetDateTime": "2002-07-01"
       }
     }
   ]
