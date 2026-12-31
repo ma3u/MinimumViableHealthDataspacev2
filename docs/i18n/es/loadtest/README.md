@@ -1,6 +1,6 @@
 ---
 source: docs/loadtest/README.md
-sourceHash: 826fe8a75de4263e044458bb5d6067838cc84f68cf00b936a4df4a86428615ae
+sourceHash: a968d30fc0a58ca605aca0f9728382d4ea3446a6b81ffeb7ffa9115b7d898d2f
 language: es
 summary: Cada prueba de carga, estrés y picos contra el hub en producción y la pila de Compose, con su panel de Grafana, lo que encontró, lo que cambió por ello y las pruebas que faltan.
 ---
@@ -33,10 +33,35 @@ resúmenes en bruto de k6 están en el portátil que las ejecutó
 | `stress`           | 50, 100, 200, 400 usuarios, interrupción ante peticiones fallidas   | 2026-12-29, 17:29              | **400 usuarios, 0 de 95.599 fallidas**; 167 peticiones/s con 400 usuarios y todavía en aumento; p95 de la API 724 ms, páginas 40 ms, NLQ 435 ms; las negociaciones hacen cola a partir de 200 usuarios ([informe](2026-12-edc-1-0-measurements.md#the-stress-run-again))                      |
 | `spike`            | un salto repentino a muchos usuarios y vuelta atrás                 | 2026-12-29, 15:46              | 0 de 12.511 fallidas; p95 de la API 1,35 s y páginas 2,68 s, ambos por encima de sus objetivos; sesiones persistentes desactivadas, así que la carga llega a las seis réplicas de la UI ([informe](2026-12-edc-1-0-measurements.md#the-spike-with-sticky-sessions-off))                       |
 | `soak`             | una carga constante durante dos horas                               | 2026-12-30, 09:23              | **cumple todos los umbrales**: 50 usuarios, 177.815 peticiones, 0,21 % fallidas en dos ráfagas breves de conexiones cortadas; p95 de la API 234 ms, páginas 43 ms, NLQ 166 ms, sin deriva; Postgres conserva sus créditos de ráfaga ([informe](2026-12-edc-1-0-measurements.md#the-soak-run)) |
-| `signin`           | 5 a 50 inicios de sesión por minuto contra Keycloak                 | todavía no en producción       | compose: 12 de 127 inicios de sesión por encima de 3 s                                                                                                                                                                                                                                        |
+| `signin`           | 5 a 50 inicios de sesión por minuto contra Keycloak                 | 2026-12-30, 22:41              | **cumple todos los umbrales**: los 130 inicios de sesión funcionaron, mediana 212 ms, p95 448 ms, el más lento 1,3 s ([más abajo](#2026-12-30-signin-130-inicios-de-sesión-reales-y-no-falla-ninguno))                                                                                        |
 | `proxy`            | solo el proxy, 5 a 25 usuarios                                      | todavía no en producción       | necesita una tarea dentro del entorno; compose supera la prueba                                                                                                                                                                                                                               |
 
 ## Las ejecuciones en producción, de la más reciente a la más antigua
+
+### 2026-12-30: `signin`, 130 inicios de sesión reales, y no falla ninguno
+
+[`20261230-2240-signin-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261230-2240-signin-aca&from=1798670160000&to=1798671300000)
+inició la sesión de un usuario de demostración a través de Keycloak 130 veces en siete minutos, subiendo
+de 5 a 50 veces por minuto. Todos los inicios funcionaron. Un inicio de sesión completo son siete
+peticiones, desde el token de inicio de sesión del hub hasta la sesión terminada:
+
+|                                 |  Resultado | Objetivo |
+| ------------------------------- | ---------: | -------: |
+| Inicios de sesión que funcionan | 130 de 130 |     99 % |
+| Mediana                         |     212 ms |          |
+| p95                             |     448 ms |          |
+| p99                             |     664 ms |          |
+| El más lento                    |      1,3 s |      3 s |
+
+El 77 % del tiempo de las peticiones es el propio inicio de sesión, la contraseña y las dos redirecciones
+posteriores. Keycloak usó como máximo el 4 % de su único núcleo y la aplicación web el 11 %; ambos
+se quedaron en una réplica. Postgres funcionó al 13 % de CPU y ganó créditos de ráfaga, de
+110 a 112.
+
+Así que Keycloak, con su única réplica, es un punto único de fallo, pero no un cuello de botella
+con 50 inicios de sesión por minuto. La ejecución no muestra su límite: con menos de un inicio de
+sesión por segundo, apenas se solaparon. k6 se ejecutó dentro del entorno de Azure
+y no carga scripts ni imágenes, así que en el navegador de una persona tarda más.
 
 ### 2026-12-30: `soak`, dos horas sin perder velocidad
 
@@ -246,9 +271,10 @@ explica en el [runbook](../knowledge/runbooks/load-and-stress-test.md).
 
 ## Las ejecuciones que quedan por hacer
 
-1. `signin` en producción: si el inicio de sesión es un punto único (hipótesis 6).
-2. El coste por 1.000 peticiones, según [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) durante la ventana de
+1. El coste por 1.000 peticiones, según [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) durante la ventana de
    la ejecución `soak` del 2026-12-30.
+2. Opcional: muchos inicios de sesión en el mismo momento, para encontrar el límite de Keycloak. `signin`
+   se detiene en 50 por minuto.
 
 Cada ejecución dentro del horario de oficina, anunciada, una a una; un despliegue espera mientras hay una
 ejecución en curso. El procedimiento es el [runbook](../knowledge/runbooks/load-and-stress-test.md);
