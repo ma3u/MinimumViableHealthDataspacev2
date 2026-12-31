@@ -56,7 +56,8 @@ export interface CypherSection {
  * sample question on the query page answered with no rows (2026-12-10).
  */
 export function capturedTerm(captured: string | undefined): string {
-  return (captured || "").trim().replace(/[\s?!.]+$/u, "");
+  const text = (captured || "").trim().replace(/[\s?!.]+$/u, "");
+  return oneTerm(text) ?? text;
 }
 
 interface QueryTemplate {
@@ -82,6 +83,19 @@ interface QueryTemplate {
   cypherSections?: CypherSection[];
   /** Asks every SPE, whether or not the caller chose Federated. */
   everySpe?: boolean;
+  /**
+   * The words this template answers for, besides the ones that say nothing.
+   * With any other word in the question the template does not match (#1581).
+   * Left out only where the pattern itself reads the whole question.
+   */
+  answersFor?: RegExp;
+  /** The parts of the question the query looks for: each has to be one term. */
+  terms?: (match: RegExpMatchArray, question: string) => (string | undefined)[];
+  /**
+   * The query looks for every other word itself, as $words, in the glossary
+   * and in the dataset. For the templates that search the catalogue.
+   */
+  looksForWords?: true;
 }
 
 /**
@@ -140,8 +154,22 @@ const ALL_PATIENTS = new RegExp(
  * that drops part of the question is wrong and does not look it.
  */
 const ONE_TERM =
-  "(?:an? |the )?((?:(?!\\b(?:and|or|but|not?|never|any|without|who|that|which|by|per|treated|taking|takes?|on|for|have|has|had|developed|aged?|over|under|above|below|more|less|least|most|older|younger|since|after|before|between|during|are|is|in(?! situ)|conditions?|diagnos[ei]s|medications?|drugs?|medicines?|prescriptions?|encounters?|visits?|observations?|results?|records?|data)\\b|[<>=]).)+?)" +
-  "(?: (?:are there|do we have|in total|overall|in (?:the|this|our) (?:database|graph|knowledge graph|dataspace|dataset|data|system|hub)))?\\s*[?!.]*$";
+  "(?:an? |the )?((?:(?!\\b(?:and|or|but|not?|never|any|without|who|that|which|by|per|treated|taking|takes?|on|for|have|has|had|developed|aged?|over|under|above|below|more|less|least|most|older|younger|since|after|before|between|during|are|is|in(?! situ)|conditions?|diagnos[ei]s|medications?|drugs?|medicines?|prescriptions?|encounters?|visits?|observations?|results?|records?|data|among|amongst|within|than|(?:wo)?m[ae]n|males?|females?|children|adults|elderly|seniors|living|live)\\b|[<>=,]).)+?)" +
+  "(?: (?:are there|do we have|in total|overall|in (?:the|this|our) (?:database|graph|knowledge graph|dataspace|dataset|data|system|hub|population|cohort)|(?:among|in) (?:all )?(?:the |our )?patients))?\\s*[?!.]*$";
+const ONE_TERM_ONLY = new RegExp(`^\\s*${ONE_TERM}`, "i");
+
+/** The term, if the text is one and nothing narrows it further. */
+function oneTerm(text: string): string | null {
+  return text.match(ONE_TERM_ONLY)?.[1].trim() ?? null;
+}
+
+/** "top 5" or "5 most common": a limit, unlike the number in a condition. */
+const LIMIT =
+  /\btop (\d+)\b|\b(\d+) (?=(?:most|top|common|frequent|conditions|diseases|medications|drugs|prescriptions)\b)/i;
+function limitIn(question: string) {
+  const found = question.match(LIMIT);
+  return neo4j.int(found ? parseInt(found[1] ?? found[2]) : 10);
+}
 const HOW_MANY =
   "(?:how many|number of|count(?: of)?(?: all)?(?: the)?) (?:patients|people|persons) ";
 
@@ -196,6 +224,23 @@ const DRUG_COHORT = `CALL {
   RETURN collect(DISTINCT p) AS drugCohort
 }`;
 
+/** What a question about the catalogue says besides its subject. */
+const CATALOGUE_WORDS =
+  /^(?:datasets?|studies|study|cohorts?|available|across|hospitals?|clinics?|institutes?|organi[sz]ations?|participants?|offer(?:s|ing|ed)?|publish(?:es|ed|ing)?|requir(?:e|es|ed|ing)|needing|needs?|credentials?|credential-gated|gated|diseases?|disorders?|conditions?|count)$/;
+
+/**
+ * For the templates that search the catalogue: the words of the question no
+ * matched glossary term covers, and the test that a dataset names each of
+ * them. "Datasets about cystic fibrosis" listed every dataset, because the
+ * glossary has no such term. A final s is left off both ways.
+ */
+const OTHER_WORDS = (carried: string) =>
+  `WITH ${carried},
+           [w IN $words WHERE NOT any(term IN known WHERE term CONTAINS w)] AS others`;
+const NAMES_OTHER_WORDS = `all(w IN others WHERE
+              toLower(coalesce(d.title, '') + ' ' + coalesce(d.description, '') +
+                      ' ' + coalesce(p.name, '')) CONTAINS w)`;
+
 export const QUERY_TEMPLATES: QueryTemplate[] = [
   // Which SPEs the caller reaches. Answered by every SPE itself, through the
   // federated path (everySpe), so the answer counts what each one holds.
@@ -206,6 +251,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /\b(?:SPEs?|secure processing environments?)\b.*\baccess\b/i,
       /\baccess\b.*\b(?:SPEs?|secure processing environments?)\b/i,
     ],
+    answersFor:
+      /^(?:spes?|secure|processing|environments?|access|reach|connected)$/,
     cypher: "MATCH (p:Patient) RETURN count(p) AS patients",
     extractParams: () => ({}),
     description:
@@ -229,6 +276,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
         "i",
       ),
     ],
+    answersFor: /^(?:count|diagnos(?:is|ed)|suffer(?:ing)?)$/,
+    terms: (match) => [match[1]],
     cypher: `MATCH (p:Patient)
              WITH count(p) AS total
              OPTIONAL MATCH (p:Patient)
@@ -248,6 +297,9 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
         "i",
       ),
     ],
+    answersFor:
+      /^(?:count|takes?|taking|receive|use|prescribed|given|treated)$/,
+    terms: (match) => [match[1]],
     cypher: `MATCH (p:Patient)
              WITH count(p) AS total
              OPTIONAL MATCH (p:Patient)
@@ -269,6 +321,9 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /(?:medications|drugs|prescriptions|medicines)\b.*?\b(?:for|of|in|among|taken by|given to) (?:the )?(?:patients|people|persons) (?:with|who have|diagnosed with) (.+?)\s*\??$/i,
       /(?:patients|people|persons) (?:with|who have) (.+?),? (?:take|are prescribed|receive)\b/i,
     ],
+    answersFor:
+      /^(?:top|most|common(?:ly)?|frequent(?:ly)?|often|medications?|medicines?|drugs?|prescriptions?|prescribed|taken|takes?|taking|used|given|receiv(?:e|ed|ing)|diagnosed|among)$/,
+    terms: (match) => [match[1]],
     cypher: `MATCH (p:Patient)
              WHERE ${HAS_CONDITION_LIKE}
              WITH collect(p) AS cohort
@@ -278,14 +333,10 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
                     count(DISTINCT p) AS patients, size(cohort) AS cohort
              ORDER BY patients DESC, medication
              LIMIT $limit`,
-    extractParams: (match, question) => {
-      // "top 5": a number in the condition ("type 2 diabetes") is no limit.
-      const numMatch = question.match(/\btop (\d+)\b/i);
-      return {
-        condition: capturedTerm(match[1]),
-        limit: neo4j.int(numMatch ? parseInt(numMatch[1]) : 10),
-      };
-    },
+    extractParams: (match, question) => ({
+      condition: capturedTerm(match[1]),
+      limit: limitIn(question),
+    }),
     description:
       "Most prescribed medications among the patients with a condition, by patients",
     graphLayers: ["L3"],
@@ -296,6 +347,9 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /(?:patients|people|persons) (?:with|who have|diagnosed with) (.+?),? (?:by|per|grouped by|split by|broken down by) (?:gender|sex)\s*\??$/i,
       /(?:gender|sex) (?:breakdown|distribution|split) (?:of|for|among|in) (?:the )?(?:patients|people|persons) (?:with|who have) (.+?)\s*\??$/i,
     ],
+    answersFor:
+      /^(?:per|grouped|split|broken|down|breakdown|distribution|gender|sex|diagnosed|among)$/,
+    terms: (match) => [match[1]],
     cypher: `MATCH (p:Patient)
              WHERE ${HAS_CONDITION_LIKE}
              RETURN coalesce(p.gender, 'unknown') AS gender, count(p) AS patients
@@ -312,6 +366,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /(?:male|female) patients/i,
       /how many patients are (?:fe)?male\s*\??$/i,
     ],
+    answersFor:
+      /^(?:per|grouped|split|breakdown|distribution|gender|sex|females?|males?)$/,
     cypher: `MATCH (p:Patient)
              RETURN p.gender AS gender, count(p) AS count
              ORDER BY count DESC`,
@@ -325,16 +381,15 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /what (?:are the |)(?:most common |top |)conditions/i,
       /common diseases/i,
     ],
+    answersFor:
+      /^(?:top|most|common(?:ly)?|frequent(?:ly)?|often|conditions?|diseases?|diagnos(?:is|es|ed))$/,
     cypher: `MATCH (p:Patient)
              ${CONDITIONS_OF_P}
              RETURN coalesce(c.display, c.name) AS condition,
                     count(DISTINCT p) AS patients
              ORDER BY patients DESC, condition
              LIMIT $limit`,
-    extractParams: (_match, question) => {
-      const numMatch = question.match(/(\d+)/);
-      return { limit: neo4j.int(numMatch ? parseInt(numMatch[1]) : 10) };
-    },
+    extractParams: (_match, question) => ({ limit: limitIn(question) }),
     description: "Most common conditions, by the patients who have them",
   },
   {
@@ -343,16 +398,15 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /(?:top|most (?:common|prescribed)) (?:\d+ )?(?:medications|drugs|prescriptions)/i,
       /what (?:are |)(?:the )?(?:most )?(?:common |prescribed |)(?:medications|drugs)/i,
     ],
+    answersFor:
+      /^(?:top|most|common(?:ly)?|frequent(?:ly)?|often|medications?|medicines?|drugs?|prescriptions?|prescribed|taken|takes?|taking|used|given|receiv(?:e|ed|ing))$/,
     cypher: `MATCH (p:Patient)
              ${PRESCRIPTIONS_OF_P}
              RETURN ${MEDICATION_NAME} AS medication,
                     count(DISTINCT p) AS patients
              ORDER BY patients DESC, medication
              LIMIT $limit`,
-    extractParams: (_match, question) => {
-      const numMatch = question.match(/(\d+)/);
-      return { limit: neo4j.int(numMatch ? parseInt(numMatch[1]) : 10) };
-    },
+    extractParams: (_match, question) => ({ limit: limitIn(question) }),
     description: "Most prescribed medications, by the patients who take them",
   },
   {
@@ -362,6 +416,9 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /show (?:me )?(?:the )?(?:journey|timeline|history) (?:for |of )?(.+)/i,
       /what happened to (.+)/i,
     ],
+    answersFor: /^(?:journey|timeline|history|happened)$/,
+    // A name, or "patient 17": the query looks for all of it.
+    terms: (match) => [match[1]],
     cypher: `MATCH (p:Patient)
              WHERE toLower(p.name) CONTAINS toLower($name) OR p.id = $name
              OPTIONAL MATCH (p)-[:HAS_ENCOUNTER]->(e:Encounter)
@@ -380,6 +437,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /how (?:common|prevalent) is (.+)/i,
       /patients with (.+)/i,
     ],
+    answersFor: /^(?:prevalence|prevalent|rate|common)$/,
+    terms: (match) => [match[1]],
     // Prevalence is a share of persons. Counting Condition records put a
     // recurring finding above 100 % ("Stress (finding)": 496 records of 124
     // among 162 patients, 306 %) and let a group of 4 patients with 5 records
@@ -405,6 +464,7 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /(?:type|class)(?:es)? of encounters/i,
       /encounter (?:types|classes)/i,
     ],
+    answersFor: /^(?:per|grouped|encounters?|types?|class(?:es)?)$/,
     cypher: `MATCH (e:Encounter)
              RETURN e.class AS encounterClass, count(*) AS count
              ORDER BY count DESC`,
@@ -418,6 +478,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /research (?:cohort |)(?:overview|stats)/i,
       /secondary use (?:data |)(?:stats|overview)/i,
     ],
+    answersFor:
+      /^(?:omop|cdm|cohorts?|stats|statistics|research|secondary|use|aggregated?)$/,
     cypher: `MATCH (op:OMOPPerson) WITH count(op) AS persons
              MATCH (ov:OMOPVisitOccurrence) WITH persons, count(ov) AS visits
              MATCH (oc:OMOPConditionOccurrence) WITH persons, visits, count(oc) AS conditions
@@ -443,27 +505,36 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /datasets (?:across|from|about|in|with)/i,
       /(?:data|studies) (?:available|about|on)/i,
     ],
+    answersFor: CATALOGUE_WORDS,
+    looksForWords: true,
     cypher: `
       OPTIONAL MATCH (gc:NlqGlossary {kind: 'concept'})
         WHERE toLower($question) CONTAINS gc.term
-      WITH collect(DISTINCT gc.code) AS snomedCodes
+      WITH collect(DISTINCT gc.code) AS snomedCodes, collect(gc.term) AS known
       OPTIONAL MATCH (gg:NlqGlossary {kind: 'country'})
         WHERE toLower($question) CONTAINS gg.term
-      WITH snomedCodes, collect(DISTINCT gg.code) AS countries
+      WITH snomedCodes, known, collect(DISTINCT gg.code) AS countries,
+           collect(gg.term) AS knownCountries
       OPTIONAL MATCH (gk:NlqGlossary {kind: 'credential'})
         WHERE toLower($question) CONTAINS gk.term
-      WITH snomedCodes, countries, collect(DISTINCT gk.code) AS credentials
+      WITH snomedCodes, countries, known, knownCountries,
+           collect(DISTINCT gk.code) AS credentials,
+           collect(gk.term) AS knownCredentials
+      WITH snomedCodes, countries, credentials,
+           known + knownCountries + knownCredentials AS known
+      ${OTHER_WORDS("snomedCodes, countries, credentials")}
       MATCH (d:HealthDataset)
       WHERE coalesce(d.source, 'local') IN ['federated', 'local']
       OPTIONAL MATCH (d)-[:HAS_THEME]->(t)
       OPTIONAL MATCH (d)-[:PUBLISHED_BY]->(p:Participant)
       OPTIONAL MATCH (d)-[:GOVERNED_BY]->(pol:OdrlPolicy)
-      WITH d, p, pol, snomedCodes, countries, credentials,
+      WITH d, p, pol, snomedCodes, countries, credentials, others,
            collect(DISTINCT t.code) AS themeCodes
       WHERE (size(snomedCodes) = 0 OR any(c IN themeCodes WHERE c IN snomedCodes))
         AND (size(countries) = 0 OR coalesce(p.country, d.country) IN countries)
         AND (size(credentials) = 0 OR any(c IN credentials
              WHERE toLower(coalesce(pol.json, '')) CONTAINS toLower(c)))
+        AND ${NAMES_OTHER_WORDS}
       RETURN d.datasetId     AS datasetId,
              d.title          AS title,
              coalesce(p.name, d.publisherDid, 'unknown') AS publisher,
@@ -483,19 +554,23 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
   {
     name: "participant_count_by_theme",
     patterns: [
-      /how many (?:hospitals|organi[sz]ations|participants|clinics|institutes) (?:offer|publish|have)/i,
+      /how many (?:hospitals|organi[sz]ations|participants|clinics|institutes) (?:offer|publish|have\b.*\b(?:data|datasets?|studies)\b)/i,
       /who (?:offers|publishes|has) (?:datasets |data |)(?:about|on|for)/i,
       /(?:count|number) of (?:hospitals|organi[sz]ations|participants) (?:with|offering)/i,
     ],
+    answersFor: CATALOGUE_WORDS,
+    looksForWords: true,
     cypher: `
       OPTIONAL MATCH (gc:NlqGlossary {kind: 'concept'})
         WHERE toLower($question) CONTAINS gc.term
-      WITH collect(DISTINCT gc.code) AS snomedCodes
+      WITH collect(DISTINCT gc.code) AS snomedCodes, collect(gc.term) AS known
+      ${OTHER_WORDS("snomedCodes")}
       MATCH (p:Participant)<-[:PUBLISHED_BY]-(d:HealthDataset)
       OPTIONAL MATCH (d)-[:HAS_THEME]->(t)
-      WITH p, snomedCodes, collect(DISTINCT t.code) AS themeCodes
-      WHERE size(snomedCodes) = 0
-         OR any(c IN themeCodes WHERE c IN snomedCodes)
+      WITH p, d, snomedCodes, others, collect(DISTINCT t.code) AS themeCodes
+      WHERE (size(snomedCodes) = 0
+             OR any(c IN themeCodes WHERE c IN snomedCodes))
+        AND ${NAMES_OTHER_WORDS}
       RETURN p.name            AS participant,
              p.country          AS country,
              p.walletType       AS walletType,
@@ -514,15 +589,20 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /datasets? (?:require|with|needing) (?:the |a |)(?:DataQualityLabel|DQL|quality label)/i,
       /(?:credential-gated|credential required) datasets/i,
     ],
+    answersFor: CATALOGUE_WORDS,
+    looksForWords: true,
     cypher: `
       OPTIONAL MATCH (gk:NlqGlossary {kind: 'credential'})
         WHERE toLower($question) CONTAINS gk.term
-      WITH collect(DISTINCT gk.code) AS credentials
+      WITH collect(DISTINCT gk.code) AS credentials, collect(gk.term) AS known
+      ${OTHER_WORDS("credentials")}
       MATCH (d:HealthDataset)-[:GOVERNED_BY]->(pol:OdrlPolicy)
-      WHERE size(credentials) = 0
-         OR any(c IN credentials
-                WHERE toLower(coalesce(pol.json, '')) CONTAINS toLower(c))
       OPTIONAL MATCH (d)-[:PUBLISHED_BY]->(p:Participant)
+      WITH d, pol, p, credentials, others
+      WHERE (size(credentials) = 0
+             OR any(c IN credentials
+                WHERE toLower(coalesce(pol.json, '')) CONTAINS toLower(c)))
+        AND ${NAMES_OTHER_WORDS}
       RETURN d.datasetId AS datasetId,
              d.title      AS title,
              coalesce(p.name, d.publisherDid, 'unknown') AS publisher,
@@ -541,6 +621,8 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       /(?:patients|people) by age/i,
       /how old are (?:the |)patients/i,
     ],
+    answersFor:
+      /^(?:per|grouped|age|ages|groups?|ranges?|distribution|breakdown|old)$/,
     cypher: `MATCH (p:Patient)
              WHERE p.birthDate IS NOT NULL AND p.deceased IS NULL
              WITH p, duration.between(date(p.birthDate), date()).years AS age
@@ -580,6 +662,12 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
       // "side effects of <Y> in <Z>" — lightweight alias
       /\b(?:side\s+effects?|adverse\s+events?)\s+of\s+.+?\s+(?:in|for|among)\s+.+/i,
     ],
+    answersFor:
+      /^(?:frequent(?:ly)?|common(?:ly)?|often|observed|seen|reported|prevalent|treated|diagnos(?:ed|is)|side|effects?|adverse|events?)$/,
+    terms: (_match, question) => {
+      const spans = extractAdverseEventSpans(question);
+      return [spans.sideEffectText, spans.drugText, spans.indicationText];
+    },
     // Two-stage Cypher:
     //  1) resolve cohort: patients with indication ∩ patients treated with drug
     //  2) measure side-effect frequency in that cohort
@@ -847,8 +935,55 @@ function stripTrailingPunctuation(w: string): string {
 }
 
 /**
+ * Words that change no count, wherever they stand in a question a template
+ * answers. "by" is one because what follows it has to be answered for itself.
+ */
+const SAYS_NOTHING =
+  /^(?:i|i'd|i'm|like|want|need|know|hello|hi|thanks?|total|overall|altogether|unique|distinct|different|synthetic|by|across|recorded|documented|registered|database|graph|knowledge|system|hub|dataspace|chart|table|overview|summary)$/;
+
+/** The words of a question or a term, as the full-text index splits them. */
+function wordsOf(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .split(/[^\p{L}\p{N}\p{M}.']+/u)
+    .map((w) => stripTrailingPunctuation(w).replace(/^[.']+|'s?$/g, ""))
+    .filter(Boolean);
+}
+
+/**
+ * The words of the question the template has no answer for, or null if a term
+ * it looks for is more than one ("cough in women"). A template used to match
+ * on a few words and drop the rest: "What are the top conditions in women?"
+ * was answered for everyone (#1581).
+ */
+function unansweredWords(
+  template: QueryTemplate,
+  match: RegExpMatchArray,
+  question: string,
+): string[] | null {
+  if (!template.answersFor) return [];
+  let rest = question.toLowerCase();
+  for (const term of template.terms?.(match, question) ?? []) {
+    if (!term) continue;
+    if (template.name !== "patient_journey" && oneTerm(term) === null)
+      return null;
+    const at = rest.lastIndexOf(term.toLowerCase());
+    if (at >= 0) rest = `${rest.slice(0, at)} ${rest.slice(at + term.length)}`;
+  }
+  return wordsOf(rest.replace(LIMIT, " ")).filter(
+    (w) =>
+      !FILLER_WORDS.has(w) &&
+      !SAYS_NOTHING.test(w) &&
+      !template.answersFor!.test(w),
+  );
+}
+
+/**
  * Match a natural language question against template patterns.
- * Returns the first matching template with extracted parameters.
+ * Returns the first template that answers the whole question, with its
+ * parameters. If none does, the question goes on to full-text search,
+ * GraphRAG and the LLM.
  */
 export function matchTemplate(
   question: string,
@@ -856,12 +991,18 @@ export function matchTemplate(
   for (const template of QUERY_TEMPLATES) {
     for (const pattern of template.patterns) {
       const match = question.match(pattern);
-      if (match) {
-        return {
-          template,
-          params: template.extractParams(match, question),
-        };
-      }
+      if (!match) continue;
+      const others = unansweredWords(template, match, question);
+      if (!others) continue;
+      const params = template.extractParams(match, question);
+      if (template.looksForWords) {
+        // A negation turns the search round, and a search can only find.
+        if (NEGATION.test(question)) continue;
+        params.words = others.map((w) =>
+          w.replace(/(?<=\p{L}{2}[^\P{L}siu])s$/u, ""),
+        );
+      } else if (others.length > 0) continue;
+      return { template, params };
     }
   }
   return null;
@@ -1141,18 +1282,11 @@ export function wholeQuestionSearch(
   if (NEGATION.test(question)) return null;
   // Split as the index does, so "beta-blocker" is two words. Only letters,
   // digits, dots and apostrophes are left, none of them Lucene syntax.
-  const words = question
-    .toLowerCase()
-    .replaceAll("’", "'")
-    .replace(/^\s*count\b/, "")
-    .split(/[^\p{L}\p{N}\p{M}.']+/u)
-    .map((w) => stripTrailingPunctuation(w).replace(/^[.']+|'s?$/g, ""))
-    .filter(Boolean)
-    .filter(
-      (w, i, all) =>
-        // "Hepatitis A": an article does not end a question.
-        !FILLER_WORDS.has(w) || (w === "a" && i === all.length - 1),
-    );
+  const words = wordsOf(question.replace(/^\s*count\b/i, "")).filter(
+    (w, i, all) =>
+      // "Hepatitis A": an article does not end a question.
+      !FILLER_WORDS.has(w) || (w === "a" && i === all.length - 1),
+  );
 
   const kinds = new Set<string>();
   const required: string[] = [];
@@ -1590,8 +1724,9 @@ function extractAdverseEventSpans(
 ): AdverseEventContext["raw"] {
   const q = question.toLowerCase();
   // side-effect: between "is|are|how ..." and "observed|reported|seen|..."
+  // or, in "how common is cough in patients ...", "in patients"
   const seMatch = q.match(
-    /(?:is|are|how\s+(?:often|common|frequent(?:ly)?))\s+([a-z][a-z0-9\s-]{1,40}?)\s+(?:frequently\s+|commonly\s+|often\s+)?(?:observed|seen|reported|prevalent|common|frequent)/,
+    /\b(?:is|are)\s+([a-z][a-z0-9\s-]{1,40}?)\s+(?:frequently\s+|commonly\s+|often\s+)?(?:observed|seen|reported|prevalent|common|frequent|in\s+patients)\b/,
   );
   // drug: after "treated with" up to comma/diagnosed/who/end
   const drugMatch = q.match(
