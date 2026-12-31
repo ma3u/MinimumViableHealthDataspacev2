@@ -41,8 +41,8 @@ const LINK_BODY = { purpose: "link" } as const;
 /**
  * "Connect your EUDI wallet" (ADR-067): a signed-in sandbox patient presents
  * their PID once, and from then on signs in to this account with the wallet,
- * at assurance level high. The hub keeps a secure hash of the PID's name and
- * birth date on the account, nothing else; "Disconnect wallet" removes it.
+ * at assurance level high. The hub keeps a secure hash of the PID's name,
+ * birth date and place of birth on the account, nothing else; "Disconnect wallet" removes it.
  */
 export default function PatientWalletPage() {
   const t = useT("patient");
@@ -113,7 +113,7 @@ export default function PatientWalletPage() {
           )}
           prevStep={{ href: "/patient/profile", label: t("Health Profile") }}
           infoText={t(
-            "Connecting asks your wallet for your name and birth date once. The hub computes a secure hash of them, keeps that hash on your account and forgets the name and the date. At the next sign-in the wallet's PID is hashed again and opens this account.",
+            "Connecting asks your wallet for your name, birth date and place of birth once. The hub computes a secure hash of them, keeps that hash on your account and forgets the rest. At the next sign-in the wallet's PID is hashed again and opens this account.",
           )}
           docLink={{ href: "/hub/privacy.html", label: t("Privacy notice") }}
         />
@@ -178,7 +178,7 @@ export default function PatientWalletPage() {
             <div className="flex flex-col items-center gap-3">
               <p className="text-sm text-(--text-secondary)">
                 {t(
-                  "Sign in with {wallet} and your PID opens this account. The hub keeps one secure hash on it, never your name or birth date.",
+                  "Sign in with {wallet} and your PID opens this account. The hub keeps one secure hash on it, never your name, birth date or place of birth.",
                   { wallet: WALLET.name },
                 )}
               </p>
@@ -198,7 +198,7 @@ export default function PatientWalletPage() {
                 <>
                   <p className="text-sm text-(--text-secondary) max-w-md">
                     {t(
-                      "Your wallet will show what it is asked for: your name and birth date. By connecting you consent to the hub keeping a secure hash of them on this account until you disconnect or delete the account (GDPR Art. 6(1)(a)).",
+                      "Your wallet will show what it is asked for: your name, birth date and place of birth. By connecting you consent to the hub keeping a secure hash of them on this account until you disconnect or delete the account (GDPR Art. 6(1)(a)).",
                     )}
                   </p>
                   <button

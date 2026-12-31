@@ -192,7 +192,8 @@ jobs:
           # PID_VCT urn:eudi:pid:1, PID_FORMATS dc+sd-jwt,mso_mdoc.
           # EUDI_PID_BIRTHDATE asks for the birth date for the secure hash of
           # ADR-067; only with a registration certificate that names it
-          # (a5dfbef3..., eIDAS Art. 5b(3)).
+          # (a5dfbef3..., eIDAS Art. 5b(3)). EUDI_PID_BIRTHPLACE asks for the
+          # place of birth as well (ADR-132), under the same condition.
           az containerapp update \
             --name mvhd-ui \
             --resource-group ${{ env.RESOURCE_GROUP }} \
@@ -207,6 +208,7 @@ jobs:
               "EUDI_PID_VCT=urn:eudi:pid:de:1" \
               "EUDI_PID_FORMATS=dc+sd-jwt" \
               "EUDI_PID_BIRTHDATE=true" \
+              "EUDI_PID_BIRTHPLACE=true" \
               "EUDI_REQUEST_URI_METHOD=get" \
               "EUDI_RESPONSE_MODE=direct_post.jwt" \
               "EUDI_DEMO_WALLET=true" \

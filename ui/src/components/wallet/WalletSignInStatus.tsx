@@ -161,7 +161,7 @@ export function WalletSignInStatus({ flow }: { flow: WalletSignIn }) {
                 }}
               >
                 {
-                  "You can create a sandbox account with this PID. The hub keeps only a secure hash of your name and birth date on it, never the name or the date (<a>privacy notice</a>)."
+                  "You can create a sandbox account with this PID. The hub keeps only a secure hash of your name, birth date and place of birth on it, never the data itself (<a>privacy notice</a>)."
                 }
               </T>
             </p>

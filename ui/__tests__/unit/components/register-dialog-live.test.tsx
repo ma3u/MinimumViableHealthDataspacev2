@@ -290,11 +290,11 @@ describe("The register dialog on the hub: the QR code", () => {
 });
 
 describe("The register dialog's text", () => {
-  it("names the claims the request asks for: the name and the date of birth, no age", () => {
+  it("names the claims the request asks for: the name, the date and the place of birth, no age", () => {
     stubFetch({});
     const dialog = openDialog();
     expect(
-      within(dialog).getByText(/your name and date of birth/),
+      within(dialog).getByText(/your name, date of birth and place of birth/),
     ).toBeInTheDocument();
     expect(
       within(dialog).getByText(/only as a secure hash/),

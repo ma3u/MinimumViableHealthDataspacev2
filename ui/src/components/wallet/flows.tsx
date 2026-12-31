@@ -57,9 +57,15 @@ const card: React.CSSProperties = {
 /**
  * The claims the hub's request asks for (`pidQuery` in `lib/eudi-verifier.ts`),
  * labelled as `pid_presentation.data_consent.label_*`: the name, and the birth
- * date for the secure hash of ADR-067. No age: the hub does not ask for it.
+ * date and place of birth for the secure hash (ADR-067, ADR-132). No age: the
+ * hub does not ask for it.
  */
-export const PID_CLAIMS = ["Given name(s)", "Family name", "Date of birth"];
+export const PID_CLAIMS = [
+  "Given name(s)",
+  "Family name",
+  "Date of birth",
+  "Place of birth",
+];
 const PID_CLAIM_TOTAL = 14;
 
 const muted = { color: DYOU.onSurfaceVariant };

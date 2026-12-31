@@ -35,11 +35,11 @@ const NO_RECORD = "No record on this hub belongs to the PID in this wallet.";
 const DECLINED = "The wallet did not share a PID this hub can read.";
 /** ADR-067: one PID, one account. Two people may share every hashed attribute. */
 const TAKEN =
-  "This PID is already connected to another account on this hub. Disconnect it there first, or, if that account is not yours, two people may share a name and birth date: the hub cannot tell you apart.";
+  "This PID is already connected to another account on this hub. Disconnect it there first, or, if that account is not yours, two people may share a name, birth date and place of birth: the hub cannot tell you apart.";
 const DEMO_PID =
   "This PID opens one of the hub's demo patients, so it cannot be connected to an account.";
 const NOT_LINKABLE =
-  "This PID cannot be connected: the wallet did not share a birth date, or this hub does not link wallets.";
+  "This PID cannot be connected: the wallet did not share a birth date or a place of birth, or this hub does not link wallets.";
 const LINK_FAILED = "The hub could not connect the wallet. Try again.";
 
 /**
