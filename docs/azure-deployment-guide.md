@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Start the full stack](knowledge/runbooks/jad-stack-seeding.md) · Next: [Deploy to Azure](knowledge/runbooks/azure-deploy.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [Start the full stack](knowledge/runbooks/jad-stack-seeding.md) · Next: [Deploy to Azure](knowledge/runbooks/azure-deploy.md)
 
 <details open>
 <summary>Contents</summary>
@@ -292,7 +292,10 @@ rehearsal. On the hub they are what the live apps carry beyond 4.2:
 
 - Security: `rotate-vault-token.sh apply`, then `revoke-root` (#359);
   `guard-keycloak-console.sh`; `secure-accounts.sh`.
-- Keycloak: `wire-keycloak-theme.sh`, `wire-keycloak-events.sh`.
+- Keycloak: `wire-keycloak-theme.sh`, `wire-keycloak-events.sh`,
+  `wire-keycloak-lockout.sh`.
+- Alerts: `set-cost-guards.sh`, then `set-attack-alerts.sh apply`, both run by
+  the workflow `cost-guards.yml` ([runbook](knowledge/runbooks/attacks-on-the-hub.md)).
 - The UI's extras: `wire-dsp-catalog-token.sh --create`,
   `wire-pid-fingerprint-key.sh --create`, `wire-task-store.sh`,
   `15-communication-email.sh`, `19-eudi-verifier.sh` (deploy-azure.yml sets

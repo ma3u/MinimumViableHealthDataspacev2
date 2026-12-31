@@ -149,6 +149,7 @@ SECTIONS = [
         ("knowledge/runbooks/cost-efficient-logging.md", "Logging and its cost", "what is logged and for how long"),
         ("knowledge/runbooks/neo4j-backup.md", "Backup of the graph", "and how to restore it"),
         ("knowledge/runbooks/keycloak-realm-drift.md", "Keycloak realm drift", "when sign-in fails"),
+        ("knowledge/runbooks/attacks-on-the-hub.md", "Attacks on the hub", "what an alert means and what to do"),
         ("knowledge/runbooks/postgres-certificate-check.md", "Database certificate check", "turning it on, service by service"),
         ("knowledge/runbooks/tls-proxy.md", "TLS proxy", "deploy it, move the names, go back"),
         ("knowledge/runbooks/query-audit-chain.md", "Query audit chain", "checking that no entry was changed"),

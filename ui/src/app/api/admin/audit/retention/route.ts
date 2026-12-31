@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { runQuery } from "@/lib/neo4j";
 import { RETENTION_ARTICLE, RETENTION_MONTHS } from "@/lib/retention";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -84,10 +85,7 @@ export async function GET() {
   try {
     return NextResponse.json({ policy, ...(await counts()) });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Neo4j unavailable", detail: String(err) },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/admin/audit/retention");
   }
 }
 
@@ -140,9 +138,6 @@ export async function POST(req: NextRequest) {
       article: RETENTION_ARTICLE,
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Neo4j unavailable", detail: String(err) },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "POST /api/admin/audit/retention");
   }
 }

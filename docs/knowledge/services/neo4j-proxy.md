@@ -23,6 +23,10 @@ DCP discovery loop (`DCP_DISCOVERY_URL`) upserts participants — see
 Endpoints: [neo4j-proxy-endpoints](../apis/neo4j-proxy-endpoints.md).
 Tests: `services/neo4j-proxy/__tests__/` (Vitest + supertest, mocked driver).
 
+A template matches only if it answers every word of the question (`answersFor`, #1581): "What are the
+top conditions in women?" goes on to the next tier instead of being answered for everyone. The three
+templates that search the catalogue look for the remaining words in the dataset itself (`$words`).
+
 Every tier's query runs through `forAssistant()`: without persons who opted out, app accounts, and
 records whose status says the event did not happen (`NotRealised`,
 [ADR-135](../../ADRs/ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)).
@@ -44,6 +48,12 @@ Questions no template answers go to a language model, and have a set of their ow
 with a stand-in for the model on every pull request, and `nlq-model-questions.yml` with a real one,
 each week and when the assistant changes. Locally: `npm run test:model` with `MODEL_QUESTIONS=1`,
 `OLLAMA_URL` and `OLLAMA_MODEL`. An average over people is withheld by the small-group rule.
+
+A model at its limit (429, 503 or 529) is asked once more if it names a wait of up to 15 seconds.
+Otherwise the next connected model is asked, and if there is none the answer says that the model is
+busy and when to ask again. On Azure the deployment's capacity sets that limit: 10 units are 10,000
+tokens and 10 requests a minute for `gpt-5-mini`, and a question reserves up to 4,000 tokens for its
+answer besides the prompt.
 
 Full-text search answers the whole question or none of it (`wholeQuestionSearch()`): a record has to
 match every word that is not filler, and a question with "not" or "without" is never searched. So

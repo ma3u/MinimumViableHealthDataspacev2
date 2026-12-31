@@ -275,6 +275,19 @@ describe("POST /api/admin/spe/power", () => {
     expect((await res.json()).error).toContain("mvhd-spe-1");
   });
 
+  it("answers 502 with ARM's status, not its words, when ARM refuses otherwise", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    world({ groups: BOTH_STOPPED, powerStatus: 409 });
+    const res = await POWER(powerRequest({ action: "start", spe: "SPE-1" }));
+    expect(res.status).toBe(502);
+    // What ARM said stays in the log (ADR-137).
+    expect((await res.json()).error).toBe(
+      "Could not start mvhd-spe-1: ARM answered 409",
+    );
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
+  });
+
   it("answers 501 off Azure: locally the workspaces are compose services", async () => {
     vi.stubEnv("DEPLOYMENT_TARGET", "local");
     world({ groups: BOTH_STOPPED });

@@ -447,7 +447,7 @@ drempels in [`ui/vitest.config.ts`](../ui/vitest.config.ts) (78% statements, 69%
   een partner integreert (een API-route of het graafmodel).
 - **Een release is een pull request**, `chore(release): vX.Y.Z`: de versie in
   `ui/package.json` en in de root van [`ui/package-lock.json`](../ui/package-lock.json), en een highlight van één regel
-  in de releaselijst van de ontwikkelaarsgids, in alle vijf talen.
+  op de pagina [release notes](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/developer/releases) ([ADR-143](./ADRs/ADR-143-the-release-notes-have-their-own-page.md)), in alle vijf talen.
 - **Bij de merge maakt [`release.yml`](../.github/workflows/release.yml) de release:** hij tagt `vX.Y.Z`, schrijft de
   notities uit `git log` sinds de vorige tag en publiceert een GitHub
   Release. Een dispatch met `force_version` voert hem opnieuw uit. Een korte, met de hand geschreven

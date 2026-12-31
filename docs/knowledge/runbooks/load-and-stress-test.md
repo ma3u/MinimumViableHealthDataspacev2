@@ -255,12 +255,18 @@ platform's side for 93.
   header's `desc` says how many the call asked the connector for, not those
   it found in the 5 s keep or already being read for another call) and
   `store`, when the connector cannot be reached. The slow calls by
-  what they waited for, then the seconds each part took over the run:
+  what they waited for, then the seconds each part took over the run, as
+  instant queries at the run's end:
 
   ```promql
-  sum by (part) (increase(k6_slow_part_total{testid="<id>", name="GET /api/tasks"}[<len>m]))
-  histogram_sum(sum by (part) (increase(k6_server_timing_seconds{testid="<id>", name="GET /api/tasks"}[<len>m])))
+  sum by (part) (last_over_time(k6_slow_part_total{testid="<id>", name="GET /api/tasks"}[<len>m]))
+  histogram_sum(sum by (part) (last_over_time(k6_server_timing_seconds{testid="<id>", name="GET /api/tasks"}[<len>m])))
   ```
+
+  k6 counts every series from zero at the start of the run, so its last value
+  is the run's total. Not `increase()`: it counts from a series' first sample,
+  so a part that was the slowest only once shows nothing (the one slow call of
+  `20261230-1551-load-aca`).
 
 ## Hypotheses and findings
 

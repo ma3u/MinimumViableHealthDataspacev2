@@ -20,6 +20,7 @@ import {
 } from "@/lib/fees";
 import { RETENTION_MONTHS } from "@/lib/retention";
 import { resultsDeadline, type ResultRow } from "@/lib/results";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -134,9 +135,6 @@ export async function GET() {
       },
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Neo4j unavailable", detail: String(err) },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/information");
   }
 }

@@ -55,6 +55,7 @@ const PUBLIC_PAGES: { path: string; label: string }[] = [
   { path: "/docs/architecture", label: "Architecture" },
   { path: "/demo", label: "Demo Personas" },
   { path: "/auth/signin", label: "Sign In" },
+  { path: "/docs/developer/releases", label: "Release Notes" },
 ];
 
 /** Pages that need a session since #404 (ADR-044). */

@@ -234,6 +234,8 @@
   "<b>Decisions stay as written.</b> To change one, write a new <a>decision record</a> that replaces it.": "<b>Entscheidungen bleiben, wie sie geschrieben sind.</b> Wer eine ändern will, schreibt einen neuen <a>Entscheidungseintrag</a>, der sie ersetzt.",
   "I want to …": "Ich möchte …",
   "Release Notes": "Release Notes",
+  "The <a>release notes</a> say in one line what each release brought, newest first.": "Die <a>Release Notes</a> sagen in einer Zeile, was jedes Release gebracht hat, das neueste zuerst.",
+  "What each release of the hub brought, newest first. Each version links to its full list of changes on GitHub.": "Was jedes Release des Hubs gebracht hat, das neueste zuerst. Jede Version verlinkt auf die vollständige Liste ihrer Änderungen auf GitHub.",
   "EDC 1.0 (RC6) on Azure, in CI and on the local stack; a second data space with Klarbefund bonus programmes; an interactive roadmap and site search": "EDC 1.0 (RC6) auf Azure, in der CI und im lokalen Stack; ein zweiter Datenraum mit Klarbefund-Bonusprogrammen; eine interaktive Roadmap und die Suche auf der Website",
   "Confidential SPE workspaces that start on demand, EUDI Wallet sign-in, the interface and documentation in five languages, Klarbefund connects to the hub": "Vertrauliche SPE-Arbeitsbereiche, die bei Bedarf starten, Anmeldung mit der EUDI Wallet, Oberfläche und Dokumentation in fünf Sprachen, Klarbefund verbindet sich mit dem Hub",
   "Klarbefund iPhone app, an overview per persona, the access body's tasks, compliance suites that can fail": "iPhone-App Klarbefund, eine Übersicht je Persona, die Aufgaben der Zugangsstelle für Gesundheitsdaten, Compliance-Suiten, die fehlschlagen können",

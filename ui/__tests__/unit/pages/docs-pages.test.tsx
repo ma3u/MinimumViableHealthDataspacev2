@@ -9,11 +9,12 @@
  */
 
 /**
- * Tests for Docs pages: Hub, Developer Guide, Architecture, User Guide
+ * Tests for Docs pages: Hub, Developer Guide, Release Notes, Architecture,
+ * User Guide
  */
 import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 vi.mock("next/link", () => ({
@@ -46,6 +47,7 @@ vi.mock("@/components/MermaidDiagram", () => ({
 
 import DocsPage from "@/app/docs/page";
 import DeveloperPage from "@/app/docs/developer/page";
+import ReleaseNotesPage from "@/app/docs/developer/releases/page";
 import ArchitecturePage from "@/app/docs/architecture/page";
 import UserGuidePage from "@/app/docs/user-guide/page";
 
@@ -229,6 +231,66 @@ describe("DeveloperPage", () => {
       .filter((x): x is string => !!x);
     expect(paths.length).toBeGreaterThan(15);
     expect(paths.filter((x) => !existsSync(join(root, x)))).toEqual([]);
+  });
+});
+
+describe("ReleaseNotesPage", () => {
+  const REPO = "https://github.com/ma3u/MinimumViableHealthDataspacev2";
+  const versionLinks = () =>
+    screen.getAllByRole("link", { name: /^v\d+\.\d+\.\d+$/ });
+  const semver = (v: string) => v.slice(1).split(".").map(Number);
+  const newer = (a: string, b: string) => {
+    const [x, y] = [semver(a), semver(b)];
+    const i = x.findIndex((n, k) => n !== y[k]);
+    return i >= 0 && x[i] > y[i];
+  };
+
+  it("lists every release newest first, each linked to its GitHub Release", () => {
+    render(<ReleaseNotesPage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Release Notes" }),
+    ).toBeInTheDocument();
+    const links = versionLinks();
+    const versions = links.map((a) => a.textContent ?? "");
+    expect(versions.length).toBeGreaterThanOrEqual(7);
+    versions
+      .slice(1)
+      .forEach((v, i) =>
+        expect(newer(versions[i], v), `${versions[i]} before ${v}`).toBe(true),
+      );
+    const dates = links.map(
+      (a) =>
+        /\((\d{4}-\d{2}-\d{2})\)/.exec(a.closest("li")?.textContent ?? "")?.[1],
+    );
+    expect(dates.every(Boolean)).toBe(true);
+    expect([...dates].sort().reverse()).toEqual(dates);
+    for (const a of links) {
+      expect(a).toHaveAttribute(
+        "href",
+        `${REPO}/releases/tag/${a.textContent}`,
+      );
+    }
+  });
+
+  it("starts with the version the hub has now (ADR-075)", () => {
+    render(<ReleaseNotesPage />);
+    const { version } = JSON.parse(
+      readFileSync(join(__dirname, "../../../package.json"), "utf8"),
+    ) as { version: string };
+    expect(versionLinks()[0]).toHaveTextContent(`v${version}`);
+  });
+
+  it("is where the developer guide sends a reader for the releases (ADR-143)", () => {
+    const { container } = render(<DeveloperPage />);
+    const section = container.querySelector("#releases")?.closest("section");
+    expect(section).not.toBeNull();
+    expect(
+      within(section as HTMLElement).getByRole("link", {
+        name: "release notes",
+      }),
+    ).toHaveAttribute("href", "/docs/developer/releases");
+    // The guide lists no release itself, so a release does not lengthen it.
+    expect(container.querySelector('a[href*="/releases/tag/"]')).toBeNull();
   });
 });
 

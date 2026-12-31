@@ -165,7 +165,8 @@ describe("provisionThroughCfm", () => {
     ).toMatchObject({ endpointType: "HTTP", tokenSource: "provider" });
   });
 
-  it("fails with the profile's error when an agent fails", async () => {
+  it("fails naming the failed agents; their own report stays in the log", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     stubFetch({
       "POST token": { body: { access_token: "tok" } },
       "GET /v1alpha1/dataspace-profiles": { body: [{ id: "ds-1" }] },
@@ -188,8 +189,16 @@ describe("provisionThroughCfm", () => {
       role: "DATA_HOLDER",
     }).catch((e) => e);
     expect(err).toBeInstanceOf(ProvisioningError);
-    expect(err.message).toContain("siglet refused");
+    expect(err.message).toBe(
+      "CFM orchestration failed: an agent failed: cfm.connector: error, cfm.credentialservice: error",
+    );
+    expect(JSON.stringify(err.steps)).not.toContain("siglet refused");
+    expect(logged).toHaveBeenCalledWith(
+      "CFM orchestration failed:",
+      "siglet refused",
+    );
     expect(mgmt).not.toHaveBeenCalled();
+    logged.mockRestore();
   });
 
   it("calls a Tenant Manager that does not answer unreachable", async () => {
@@ -259,11 +268,12 @@ describe("cfmStatesByDid", () => {
       state: "active",
     });
     expect(byDid.get(DID_B)?.state).toBe("pending");
+    // Which agents failed; what they reported stays in the log (ADR-137).
     expect(byDid.get(DID_C)).toEqual({
       tenantId: "t-2",
       profileId: "p-c",
       state: "error",
-      detail: "siglet refused",
+      detail: "failed: cfm.connector, cfm.credentialservice",
     });
   });
 

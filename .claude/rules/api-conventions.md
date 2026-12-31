@@ -48,6 +48,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> { ... }
 - Not found: `NextResponse.json({ error: "Not found" }, { status: 404 })`.
 - Unauthorized: handled by middleware redirect to `/auth/unauthorized` before route is reached.
 - All errors return `{ error: string }` shape.
+- A backend that fails is named, never quoted (ADR-137): the answer says which side failed and its
+  status, with `connectorErrorSummary()` from `@/lib/edc/caller-error` for the connector,
+  `graphUnavailable()` or `graphErrorSummary()` for the graph and `serviceErrorSummary()` from
+  `@/lib/backend-error` for any other service. The backend's message goes to `console.error`;
+  `ui/__tests__/unit/api/backend-text-stays-in-the-log.test.ts` fails a route that answers with it.
 
 ### Authentication inside routes
 

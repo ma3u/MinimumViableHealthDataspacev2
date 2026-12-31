@@ -12,6 +12,9 @@
 # =============================================================================
 #   wire-keycloak-events.sh          set the realm's event settings from jad/keycloak-realm.json
 #   wire-keycloak-events.sh --check  report, change nothing
+#   wire-keycloak-events.sh --account <name>
+#                                    the account's last 20 sign-ins, the failed ones
+#                                    included; Log Analytics holds only the failed ones
 #
 # The realm file is imported only when the realm is created (runbook
 # keycloak-realm-drift.md), so a running realm gets its event settings from
@@ -28,7 +31,9 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 source "${SCRIPT_DIR}/env.sh"
 
 MODE="${1:-apply}"
-case "$MODE" in apply | --check) ;; *) sed -n '13,14p' "$0"; exit 64 ;; esac
+ACCOUNT="${2:-}"
+case "$MODE" in apply | --check) ;; --account) [[ -n "$ACCOUNT" ]] ;; *) false ;; esac ||
+  { sed -n '13,17p' "$0"; exit 64; }
 
 KEYCLOAK_URL="${KEYCLOAK_BASE_URL:?no Keycloak address (env.sh)}"
 REALM_FILE="${REPO_ROOT}/jad/keycloak-realm.json"
@@ -57,6 +62,16 @@ show() {
 
 if [[ "$MODE" == --check ]]; then
   show
+  exit 0
+fi
+
+if [[ "$MODE" == --account ]]; then
+  id="$(curl -sf -G -H "Authorization: Bearer $TOKEN" "${KEYCLOAK_URL}/admin/realms/edcv/users" \
+    --data-urlencode "username=${ACCOUNT}" -d exact=true | jq -r '.[0].id // empty')"
+  [[ -n "$id" ]] || { err "no account ${ACCOUNT} in the realm"; exit 1; }
+  curl -sf -G -H "Authorization: Bearer $TOKEN" "${KEYCLOAK_URL}/admin/realms/edcv/events" \
+    -d "user=${id}" -d type=LOGIN -d type=LOGIN_ERROR -d max=20 |
+    jq -r '.[] | [(.time / 1000 | todate), .type, .clientId, (.error // "ok")] | @tsv'
   exit 0
 fi
 

@@ -53,6 +53,7 @@ describe("GET /api/debug/phase26 as an operator", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("passes the proxy's summary through", async () => {
@@ -61,14 +62,42 @@ describe("GET /api/debug/phase26 as an operator", () => {
     expect(await res.json()).toEqual(PHASE26);
   });
 
-  it("answers 502 when the proxy cannot be reached", async () => {
+  it("answers 502 when the proxy cannot be reached, without its address", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED")),
+      vi
+        .fn()
+        .mockRejectedValue(
+          new TypeError("fetch failed: connect ECONNREFUSED 10.0.4.4:9090"),
+        ),
     );
     const res = await GET();
     expect(res.status).toBe(502);
-    expect(await res.json()).toEqual({ error: "connect ECONNREFUSED" });
+    // The cause stays in the log (ADR-137).
+    expect(await res.json()).toEqual({
+      error: "the neo4j-proxy could not be reached",
+    });
+  });
+
+  it("answers the proxy's failure with its status, not the driver's message", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const driver = "Failed to connect to server at 10.77.0.9:7687";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        status: 500,
+        json: async () => ({ error: `Neo4jError: ${driver}` }),
+      }),
+    );
+    const res = await GET();
+    const body = await res.json();
+    expect(res.status).toBe(500);
+    expect(body).toEqual({
+      error: "The neo4j-proxy could not run the counts",
+      detail: "the neo4j-proxy answered 500",
+    });
+    expect(JSON.stringify(logged.mock.calls)).toContain(driver);
   });
 });
 

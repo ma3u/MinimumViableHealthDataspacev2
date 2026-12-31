@@ -42,6 +42,7 @@ import {
   type SpeColdStartBody,
   type SpeColdStartEntry,
 } from "@/lib/spe";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const SPE_IDS = ["SPE-1", "SPE-2"] as const;
 export type SpeId = (typeof SPE_IDS)[number];
@@ -130,7 +131,16 @@ export async function readArmPower(
 
 export type PowerOutcome =
   | { ok: true; id: SpeId; group: string; state: "starting" | "stopped" }
-  | { ok: false; id: SpeId; group: string; status: number; message: string };
+  | {
+      ok: false;
+      id: SpeId;
+      group: string;
+      status: number;
+      /** What ARM said, for the log. */
+      message: string;
+      /** What the caller is told (ADR-137). */
+      summary: string;
+    };
 
 /**
  * How long a caller waits for ARM's answer to a start or stop. ARM refuses at
@@ -172,6 +182,7 @@ export async function powerGroup(
       group,
       status: 501,
       message: "not on the Azure deployment",
+      summary: "not on the Azure deployment",
     };
   }
   const call = (
@@ -212,6 +223,7 @@ export async function powerGroup(
     group,
     status: answer.err instanceof ArmError ? answer.err.status : 502,
     message: errorText(answer.err),
+    summary: serviceErrorSummary("ARM", answer.err),
   };
 }
 

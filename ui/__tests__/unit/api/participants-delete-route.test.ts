@@ -114,15 +114,20 @@ describe("DELETE /api/participants/[id]", () => {
   });
 
   it("answers 502 when the control plane does not answer", async () => {
-    remove.mockRejectedValue(new Error("fetch failed\nstack"));
+    remove.mockRejectedValue(
+      new TypeError("fetch failed: connect ECONNREFUSED 10.0.5.2:8081"),
+    );
 
     const res = await call("c1");
     const body = await res.json();
 
     expect(res.status).toBe(502);
+    // The hub's summary; the cause, with its address, stays in the log
+    // (ADR-137).
     expect(body).toMatchObject({
       error: "Failed to remove participant",
-      detail: "fetch failed",
+      detail: "the connector could not be reached",
     });
+    expect(JSON.stringify(body)).not.toContain("10.0.5.2");
   });
 });

@@ -446,7 +446,7 @@ umbrales de [`ui/vitest.config.ts`](../ui/vitest.config.ts) (78% de sentencias, 
   un socio se integra (una ruta de la API o el modelo del grafo).
 - **Una versión es un pull request**, `chore(release): vX.Y.Z`: la versión en
   `ui/package.json` y en la raíz de [`ui/package-lock.json`](../ui/package-lock.json), y una línea de
-  novedades en la lista de versiones de la guía del desarrollador, en los cinco idiomas.
+  novedades en la página de [notas de la versión](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/developer/releases) ([ADR-143](./ADRs/ADR-143-the-release-notes-have-their-own-page.md)), en los cinco idiomas.
 - **Al fusionar, [`release.yml`](../.github/workflows/release.yml) crea la versión:** etiqueta `vX.Y.Z`, escribe las
   notas a partir de `git log` desde la etiqueta anterior y publica una GitHub
   Release. Un lanzamiento manual con `force_version` la vuelve a ejecutar. Después se puede poner un

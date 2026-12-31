@@ -18,6 +18,7 @@ import {
   setContainerAppMinReplicas,
 } from "@/lib/azure-arm";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -88,11 +89,11 @@ export async function POST(
         : `${name}: restart triggered. Replicas will cycle within ~30s.`,
     });
   } catch (err) {
+    // What Azure said stays in the log; the operator gets its status
+    // (ADR-137).
+    console.error("Restart of %s failed:", name, err);
     return NextResponse.json(
-      {
-        error: "Restart failed",
-        detail: err instanceof Error ? err.message : String(err),
-      },
+      { error: "Restart failed", detail: serviceErrorSummary("Azure", err) },
       { status: 502 },
     );
   }

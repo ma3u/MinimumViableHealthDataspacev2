@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { NEO4J_PROXY_URL, callerHeaders } from "@/lib/proxy";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +39,11 @@ export async function GET() {
     const data = await resp.json();
     return NextResponse.json(data, { status: resp.status });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "NLQ backend proxy error";
-    return NextResponse.json({ error: message }, { status: 502 });
+    // The cause can name the proxy's address: it stays in the log (ADR-137).
+    console.error("GET /api/nlq/backend:", err);
+    return NextResponse.json(
+      { error: serviceErrorSummary("the query service", err) },
+      { status: 502 },
+    );
   }
 }

@@ -51,6 +51,15 @@ info:
     on a local stack. In the static GitHub Pages export there are no API
     routes: requests fall back to the fixtures in `ui/public/mock/*.json`
     through `fetchApi()` in `ui/src/lib/api.ts`.
+
+    ## When something behind the hub fails
+
+    An error answer says what failed in the hub's own words: which side,
+    and its status when it answered, such as `the graph database could not
+    be reached` or `the issuer service answered 503`. What the backend
+    itself said can name an internal host or quote a query. It goes to the
+    server log, and for an audited step to the audit trail, never into the
+    answer (ADR-137).
   contact:
     name: MVHDv2 Maintainers
     url: https://github.com/ma3u/MinimumViableHealthDataspacev2
@@ -786,6 +795,21 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+    GraphUnavailable:
+      description: >-
+        The graph database did not answer. `detail` says how in the hub's
+        words: it could not be reached, could not answer the request, or did
+        not answer in time. The driver's message, which can name the
+        database's address or quote the query, stays in the server log
+        (ADR-137).
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, detail]
+            properties:
+              error: { type: string }
+              detail: { type: string }
 
 security:
   - nextAuthSession: []
@@ -2185,7 +2209,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
   /api/patient/documents:
     get:
       tags: [Patient]
@@ -2231,7 +2255,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
     post:
       tags: [Patient]
       operationId: importPatientDocument
@@ -2314,10 +2338,10 @@ paths:
           {
             description: "The document's shape is wrong, or the validator refuses it (with its issues)",
           }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
         "503":
           {
-            description: "No FHIR validator, or the audit trail could not record the import",
+            description: "No FHIR validator gave a verdict, or the audit trail could not record the import; `reason` says which in the hub's words, the cause stays in the server log (ADR-137)",
           }
   /api/patient/documents/patient-summary:
     get:
@@ -2348,7 +2372,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
   /api/patient/documents/lab-report:
     get:
       tags: [Patient]
@@ -2380,7 +2404,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient or report not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
   /api/patient/documents/discharge-report:
     get:
       tags: [Patient]
@@ -2416,7 +2440,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient or finished hospital stay not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
   /api/patient/app/account:
     delete:
       tags: [Patient]
@@ -4758,7 +4782,11 @@ paths:
                 properties:
                   error: { type: string }
                   detail: { type: string }
-                  upstreamError: { type: string }
+                  upstreamError:
+                    type: string
+                    description: >-
+                      Which step got no answer, in the hub's words; what the
+                      backend said stays in the server log (ADR-137).
 
   /api/participants/{id}:
     patch:
@@ -4969,7 +4997,10 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: "A PATIENT session (ADR-129)" }
         "502":
-          description: Neither the connector nor the task store answered; both errors in `backend`.
+          description: >-
+            Neither the connector nor the task store answered. `backend` says
+            how each failed, in the hub's words; what they said stays in the
+            server log (ADR-137).
           content:
             application/json:
               schema:
@@ -6155,7 +6186,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "502":
-          description: ARM refused for another reason
+          description: >-
+            ARM refused for another reason, or did not answer. `error` names
+            the group and ARM's status; what ARM said stays in the server log
+            (ADR-137).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -6675,11 +6709,7 @@ paths:
                       trustedHolders: { type: string }
                       naturalPersons: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/information:
     get:
@@ -6803,11 +6833,7 @@ paths:
                         description: Share taken off per applicant category (Art. 62(3))
                         additionalProperties: { type: number }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/activity-report:
     get:
@@ -6967,11 +6993,7 @@ paths:
             text/markdown:
               schema: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/compliance/applications:
     get:
@@ -7619,7 +7641,8 @@ paths:
           description: >-
             The decision. An approval carries the statistical answer, or
             `answered: false` with `answerError` when the question yields none
-            or the statistical service was unreachable.
+            or the statistical service was unreachable. `answerError` is the
+            hub's sentence; the cause stays in the server log (ADR-137).
           content:
             application/json:
               schema:
@@ -8378,11 +8401,7 @@ paths:
                         onTime: { type: [boolean, "null"] }
                   article: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
     post:
       tags: [Access Body]
       operationId: communicateResult
@@ -8707,11 +8726,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
     post:
       tags: [Admin]
       operationId: purgeAuditLogs
@@ -8786,11 +8801,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/admin/components/{name}/diagnosis:
     get:
@@ -8898,7 +8909,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "502":
-          description: "Azure refused the restart; `detail` says why"
+          description: >-
+            Azure refused the restart or did not answer. `detail` gives
+            Azure's status, such as `Azure answered 403`; what Azure said
+            stays in the server log (ADR-137).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -9133,7 +9147,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "500":
-          description: "The neo4j-proxy could not run the counts; its status and body are passed through"
+          description: >-
+            The neo4j-proxy could not run the counts. Its status is passed
+            through and `detail` names it; the proxy's message stays in the
+            server log (ADR-137).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -9538,8 +9555,4 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }

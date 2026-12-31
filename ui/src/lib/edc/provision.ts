@@ -20,6 +20,7 @@ import {
   SIGNING_KEY_NOT_CONFIGURED,
   type SigningKey,
 } from "@/lib/edc/siglet-signing-key";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 /**
  * Provisioning a dataspace participant on EDC 1.0, without CFM (ADR-078).
@@ -102,6 +103,27 @@ export interface Provisioned {
   contextId: string;
   did: string;
   steps: ProvisionStep[];
+}
+
+/**
+ * What a failed step says in the answer (ADR-137). The hub's own errors, a
+ * plain Error ("Vault answered 403 creating ...", "the issuer has no
+ * MembershipCredential definition"), pass as they are. A backend's own error,
+ * the connector's, a failed or timed-out fetch, an answer that is not JSON or
+ * a system error, becomes its status; its message goes to the log.
+ */
+export function stepErrorDetail(step: string, err: unknown): string {
+  const hubs =
+    err instanceof Error &&
+    err.constructor === Error &&
+    (err as { code?: unknown }).code === undefined;
+  if (hubs) return err.message.split("\n")[0];
+  console.error(
+    "Provisioning: %s failed:",
+    step,
+    err instanceof Error ? err.message : err,
+  );
+  return serviceErrorSummary("the service", err);
 }
 
 /**
@@ -254,7 +276,7 @@ export async function provisionParticipant(
       await fn();
       steps.push({ step, ok: true });
     } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err);
+      const detail = stepErrorDetail(step, err);
       steps.push({ step, ok: false, detail });
       for (const u of undo.reverse()) {
         try {
@@ -264,7 +286,7 @@ export async function provisionParticipant(
           steps.push({
             step: `undo: ${u.step}`,
             ok: false,
-            detail: e instanceof Error ? e.message : String(e),
+            detail: stepErrorDetail(`undo: ${u.step}`, e),
           });
         }
       }

@@ -148,6 +148,44 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
     expect(body.results).toMatchObject([{ condition, patients }]);
   });
 
+  // A template answered each of these for all patients, or for all patients
+  // with the condition.
+  it.each([
+    "What are the top conditions in women?",
+    "What are the most prescribed medications for women with diabetes?",
+    "Average age of patients with cough",
+    "Age distribution of women",
+    "Side effects of digoxin in stress",
+  ])("gives no template's answer to half of: %s", async (question) => {
+    const { body } = await ask(question);
+    expect(body.method).not.toBe("template");
+    expect(body.method).not.toBe("fulltext");
+  });
+
+  // Without the words the glossary does not know, all three datasets came back.
+  it.each([
+    ["datasets about cystic fibrosis", ["ds-cf"]],
+    ["find diabetes datasets across German hospitals", ["ds-diabetes"]],
+    ["datasets from German hospitals", ["ds-asthma", "ds-diabetes"]],
+    ["datasets about gout", []],
+    ["Show me all datasets", ["ds-asthma", "ds-cf", "ds-diabetes"]],
+  ])("finds the datasets that %s means", async (question, ids) => {
+    const { body } = await ask(question);
+    expect(body.templateName).toBe("federated_dataset_search");
+    const found = body.results.map((r: { datasetId: string }) => r.datasetId);
+    expect(found.sort()).toEqual(ids);
+  });
+
+  it.each([
+    ["How many hospitals offer cystic fibrosis datasets?", 1],
+    ["How many hospitals offer diabetes datasets?", 1],
+    ["How many hospitals offer gout datasets?", 0],
+  ])("counts the publishers for: %s", async (question, publishers) => {
+    const { body } = await ask(question);
+    expect(body.templateName).toBe("participant_count_by_theme");
+    expect(body.results).toHaveLength(publishers);
+  });
+
   it("applies the small-group rule to records full-text search lists", async () => {
     const res = await ask("digoxin");
     expect(res.body.method).toBe("fulltext");

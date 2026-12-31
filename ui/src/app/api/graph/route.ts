@@ -24,6 +24,7 @@ import {
   PERSONA_VIEWS,
   type PersonaId,
 } from "@/lib/graph-constants";
+import { graphErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -798,11 +799,7 @@ export async function GET(req: Request) {
       uri: process.env.NEO4J_URI ?? "(unset)",
     });
     return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: msg,
-        code,
-      },
+      { error: "Neo4j unavailable", detail: graphErrorSummary(err) },
       { status: 502 },
     );
   }

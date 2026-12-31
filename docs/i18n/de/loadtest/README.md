@@ -1,6 +1,6 @@
 ---
 source: docs/loadtest/README.md
-sourceHash: 826fe8a75de4263e044458bb5d6067838cc84f68cf00b936a4df4a86428615ae
+sourceHash: a968d30fc0a58ca605aca0f9728382d4ea3446a6b81ffeb7ffa9115b7d898d2f
 language: de
 summary: Jeder Last-, Stress- und Spike-Lauf gegen den Live-Hub und den Compose-Stack, mit seinem Grafana-Dashboard, was er gefunden hat, was sich dadurch geändert hat, und die noch ausstehenden Läufe.
 ---
@@ -31,10 +31,35 @@ die rohen k6-Zusammenfassungen liegen auf dem Laptop, der sie ausgeführt hat
 | `stress`           | 50, 100, 200, 400 Nutzer, Abbruch bei fehlgeschlagenen Anfragen | 2026-12-29, 17:29 | **400 Nutzer, 0 von 95.599 fehlgeschlagen**; 167 req/s bei 400 Nutzern und noch steigend; API p95 724 ms, Seiten 40 ms, NLQ 435 ms; Verhandlungen stauen sich ab 200 Nutzern ([Bericht](2026-12-edc-1-0-measurements.md#the-stress-run-again))                                              |
 | `spike`            | ein plötzlicher Sprung auf viele Nutzer und zurück              | 2026-12-29, 15:46 | 0 von 12.511 fehlgeschlagen; API p95 1,35 s und Seiten 2,68 s, beide über ihren Zielen; Sticky Sessions aus, sodass die Last alle sechs UI-Replikate erreicht ([Bericht](2026-12-edc-1-0-measurements.md#the-spike-with-sticky-sessions-off))                                               |
 | `soak`             | eine gleichmäßige Last über zwei Stunden                        | 2026-12-30, 09:23 | **besteht jeden Schwellenwert**: 50 Nutzer, 177.815 Anfragen, 0,21 % fehlgeschlagen in zwei kurzen Schüben abgebrochener Verbindungen; API p95 234 ms, Seiten 43 ms, NLQ 166 ms, keine Drift; Postgres behält seine Burst-Credits ([Bericht](2026-12-edc-1-0-measurements.md#the-soak-run)) |
-| `signin`           | 5 bis 50 Anmeldungen pro Minute gegen Keycloak                  | noch nicht live   | Compose: 12 von 127 Anmeldungen über 3 s                                                                                                                                                                                                                                                    |
+| `signin`           | 5 bis 50 Anmeldungen pro Minute gegen Keycloak                  | 2026-12-30, 22:41 | **besteht jeden Schwellenwert**: alle 130 Anmeldungen gelangen, Median 212 ms, p95 448 ms, die langsamste 1,3 s ([unten](#2026-12-30-signin-130-echte-anmeldungen-und-keine-schlägt-fehl))                                                                                                  |
 | `proxy`            | der Proxy allein, 5 bis 25 Nutzer                               | noch nicht live   | braucht einen Job innerhalb der Umgebung; Compose besteht                                                                                                                                                                                                                                   |
 
 ## Die Live-Läufe, neueste zuerst
+
+### 2026-12-30: `signin`, 130 echte Anmeldungen, und keine schlägt fehl
+
+[`20261230-2240-signin-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261230-2240-signin-aca&from=1798670160000&to=1798671300000)
+meldete einen Demo-Nutzer in sieben Minuten 130-mal über Keycloak an, ansteigend
+von 5 auf 50 Anmeldungen pro Minute. Alle gelangen. Eine ganze Anmeldung besteht aus sieben
+Anfragen, vom Anmelde-Token des Hubs bis zur fertigen Sitzung:
+
+|                       |    Ergebnis | Ziel |
+| --------------------- | ----------: | ---: |
+| Gelungene Anmeldungen | 130 von 130 | 99 % |
+| Median                |      212 ms |      |
+| p95                   |      448 ms |      |
+| p99                   |      664 ms |      |
+| Langsamste            |       1,3 s |  3 s |
+
+77 % der Anfragezeit entfallen auf die Anmeldung selbst, das Passwort und die zwei Weiterleitungen
+danach. Keycloak nutzte höchstens 4 % seines einen Kerns und die Web-App 11 %; beide
+blieben bei einem Replikat. Postgres lief bei 13 % CPU und gewann Burst-Credits hinzu, von
+110 auf 112.
+
+Keycloak ist mit seinem einen Replikat also ein Single Point of Failure, bei 50 Anmeldungen
+pro Minute aber kein Engpass. Seine Grenze zeigt der Lauf nicht: Bei weniger als einer Anmeldung
+pro Sekunde überschnitten sie sich kaum. k6 lief innerhalb der Azure-Umgebung
+und lädt keine Skripte oder Bilder, im Browser eines Menschen dauert es also länger.
 
 ### 2026-12-30: `soak`, zwei Stunden ohne Verlangsamung
 
@@ -236,9 +261,10 @@ Wie man ein Ergebnis Hypothese für Hypothese liest, steht im
 
 ## Die Läufe, die noch ausstehen
 
-1. `signin` live: ob die Anmeldung ein Singleton ist (Hypothese 6).
-2. Die Kosten pro 1.000 Anfragen aus [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) über das Fenster
+1. Die Kosten pro 1.000 Anfragen aus [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) über das Fenster
    des `soak`-Laufs vom 2026-12-30.
+2. Optional: viele Anmeldungen im selben Moment, um die Grenze von Keycloak zu finden. `signin`
+   endet bei 50 pro Minute.
 
 Jeder innerhalb der Bürozeiten, angekündigt, einer nach dem anderen; ein Deploy wartet, solange ein Lauf
 aktiv ist. Das Verfahren ist das [Runbook](../knowledge/runbooks/load-and-stress-test.md);

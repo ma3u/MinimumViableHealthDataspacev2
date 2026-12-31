@@ -26,6 +26,7 @@ import {
 } from "@/lib/edc/participants";
 import { promises as fs } from "fs";
 import path from "path";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -241,7 +242,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "Failed to create participant",
-        detail: err instanceof Error ? err.message : String(err),
+        // A ProvisioningError says which step failed in the hub's words;
+        // anything else is a backend's, whose text stays in the log
+        // (ADR-137).
+        detail:
+          err instanceof ProvisioningError
+            ? err.message
+            : serviceErrorSummary("the provisioning stack", err),
         ...(err instanceof ProvisioningError ? { steps: err.steps } : {}),
       },
       { status: 502 },

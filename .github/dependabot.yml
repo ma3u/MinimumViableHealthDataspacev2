@@ -126,6 +126,8 @@ updates:
       - /services/neo4j-proxy
       - /services/catalog-crawler
       - /services/catalog-enricher
+      - /services/claude-federation
+      - /services/eudi-verifier
       - /scripts/azure/compliance-runner
     schedule:
       interval: weekly

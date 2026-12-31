@@ -446,7 +446,7 @@ Schwellenwerte in [`ui/vitest.config.ts`](../ui/vitest.config.ts) fehl (78% Anwe
   ein Partner integriert (eine API-Route oder das Graphmodell).
 - **Ein Release ist ein Pull Request**, `chore(release): vX.Y.Z`: die Version in
   `ui/package.json` und in der Wurzel von [`ui/package-lock.json`](../ui/package-lock.json) sowie ein einzeiliges
-  Highlight in der Release-Liste des Entwicklerhandbuchs, in allen fünf Sprachen.
+  Highlight auf der Seite [Release Notes](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/developer/releases) ([ADR-143](./ADRs/ADR-143-the-release-notes-have-their-own-page.md)), in allen fünf Sprachen.
 - **Beim Merge erstellt [`release.yml`](../.github/workflows/release.yml) das Release:** Es taggt `vX.Y.Z`, schreibt die
   Notizen aus `git log` seit dem vorherigen Tag und veröffentlicht ein GitHub
   Release. Ein manueller Start mit `force_version` führt es erneut aus. Eine kurze, von Hand

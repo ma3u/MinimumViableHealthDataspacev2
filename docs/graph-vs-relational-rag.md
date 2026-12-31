@@ -145,7 +145,7 @@ User query → Embedding (1536-dim, or 256-dim FastRP)
 
 The NLQ resolution chain in this demo uses 4 tiers:
 
-1. **Tier 1: Template matching** — predefined Cypher for common patterns
+1. **Tier 1: Template matching** — predefined Cypher for common patterns, if the template answers every word of the question
 2. **Tier 2: Fulltext search** — Neo4j fulltext indexes on clinical/catalog/ontology, if one record matches every word of the question
 3. **Tier 3: Vector + Graph expansion** — vector similarity → graph neighbourhood traversal
 4. **Tier 4: LLM**: a language model writes the Cypher when the first three find nothing
