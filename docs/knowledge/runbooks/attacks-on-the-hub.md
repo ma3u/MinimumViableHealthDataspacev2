@@ -9,7 +9,7 @@ timestamp: 2026-12-30T00:00:00Z
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [Keycloak realm drift](keycloak-realm-drift.md) · Next: [Database certificate check](postgres-certificate-check.md)
+**Last updated:** 2026-12-31 · [All documents](../../README.md) · Previous: [Keycloak realm drift](keycloak-realm-drift.md) · Next: [Database certificate check](postgres-certificate-check.md)
 
 <details open>
 <summary>Contents</summary>
@@ -30,14 +30,15 @@ Every public address is scanned many times a day. That is normal and needs
 nobody. Three alerts mail the action group `mvhd-ops` when it is more than
 that, and a lockout slows down anyone who guesses passwords.
 
-**State on 2026-12-30:** prepared, not yet switched on. See
-[Switching it on](#switching-it-on).
+**State on 2026-12-31:** the alerts and the lockout are on. The first alert came
+the same day, from our own Demo Smoke; the limit was raised for that. A real
+lock on the live realm has not been tried.
 
-| Alert                     | It fires when                                             | First question                                |
-| ------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| `mvhd-signin-failures`    | more than 15 failed password sign-ins in 30 minutes       | Did one of them succeed?                      |
-| `mvhd-api-search`         | more than 60 different `/api` addresses refused in 30 min | Is somebody trying other people's records?    |
-| `mvhd-hidden-file-served` | a file such as `.env` was answered with 2xx               | What was in the answer? Treat it as a finding |
+| Alert                     | It fires when                                              | First question                                |
+| ------------------------- | ---------------------------------------------------------- | --------------------------------------------- |
+| `mvhd-signin-failures`    | more than 15 failed password sign-ins in 30 minutes        | Did one of them succeed?                      |
+| `mvhd-api-search`         | more than 200 different `/api` addresses refused in 30 min | Is somebody trying other people's records?    |
+| `mvhd-hidden-file-served` | a file such as `.env` was answered with 2xx                | What was in the answer? Treat it as a finding |
 
 ## Look first
 
@@ -110,9 +111,11 @@ Refused means the hub held. Then ask the same query for `Status == 200` on
 the same kind of address: that is the one that matters. Addresses of software
 the hub does not run come from a scanner and need nothing.
 
-Our own tests cause refusals too: the API collection expects them on 29
-addresses. If a run of ours sets the alert off, raise the limit in the script
-rather than muting the rule.
+Our own tests cause refusals too: the daily Demo Smoke calls every route once
+without a session, 123 addresses on 2026-12-31. If the times match a run of
+[`demo-smoke.yml`](../../../.github/workflows/demo-smoke.yml), it was us; then
+raise the limit in the script rather than muting the rule. A unit test keeps
+the limit above the number of routes.
 
 ### A hidden file was served
 
@@ -163,7 +166,7 @@ Neither step restarts anything or signs anybody out.
    ```
 
 3. After the next Demo Smoke run, `set-attack-alerts.sh check 1`: our own
-   tests must stay below the limit of 60 addresses.
+   tests must stay below the limit of 200 addresses.
 
 The realm file is read only when a realm is created, so repeat step 2 after a
 change to its values. `--check` compares the two without changing anything.
