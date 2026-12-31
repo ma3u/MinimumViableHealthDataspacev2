@@ -1066,11 +1066,6 @@ export function checkReIdentification(
 export { revealsPatientIdentity } from "@health-dataspace/query-rules";
 
 /**
- * Fulltext search — queries Neo4j native fulltext indexes for keyword matches.
- * Tier 2 in the NLQ resolution chain (between template and GraphRAG).
- * Searches clinical_search, catalog_search, and ontology_search indexes.
- */
-/**
  * Words that name the dataspace and governance layer: contracts, permits,
  * approvals, policies, participants and what they offer. No fulltext index
  * holds that layer (clinical_search, catalog_search and ontology_search hold
@@ -1088,169 +1083,125 @@ export function asksAboutGovernance(question: string): boolean {
   return GOVERNANCE_TERM.test(question);
 }
 
+/**
+ * Words that say nothing about which records are meant, so the search may
+ * leave them out. Every other word has to be found in the record (#1581).
+ * A word belongs here only if the answer stays the same without it: "older",
+ * "women", "average", "most", "per" and "2024" do not. Nor does a word that
+ * names what is measured: "total cholesterol", "platelet count".
+ */
+const FILLER_WORDS = new Set(
+  (
+    "a an the this that these those is are was were be been being am " +
+    "have has had having do does did can could may might shall should will would " +
+    "what which who whom how many much there " +
+    "and or of in on at to by with from for about into as it its " +
+    "me my we you your our they them their " +
+    "show give get tell see find list search look please " +
+    "all any some number " +
+    "patient patients person persons people individual individuals " +
+    "data record records result results case cases"
+  ).split(" "),
+);
+
+/**
+ * A negation turns the question round, and a search can only find: "Patients
+ * without cough" was answered with the patients who have one.
+ */
+const NEGATION =
+  /\b(?:no|not|never|none|neither|nor|without|except|excluding|lack(?:s|ing)?|cannot)\b|n['’]t\b/i;
+
+/** Words that say what kind of record is asked for, by label. */
+const KIND_WORDS: [label: string, words: RegExp][] = [
+  ["Condition", /^(?:conditions?|diagnos(?:is|es|ed)|suffer(?:s|ing)?)$/],
+  [
+    "MedicationRequest",
+    /^(?:medications?|medicines?|drugs|prescriptions?|prescribed|takes?|taking|taken)$/,
+  ],
+  ["Observation", /^(?:observations?|measurements?)$/],
+  ["Procedure", /^(?:procedures?|underwent|undergone)$/],
+  ["HealthDataset", /^datasets?$/],
+];
+
+/**
+ * What the full-text search has to find to answer the whole question: one
+ * Lucene term that requires every word, and the kind of record asked for.
+ * Null if a search cannot answer it.
+ */
+export function wholeQuestionSearch(
+  question: string,
+): { term: string; kind?: string; counts: boolean } | null {
+  if (NEGATION.test(question)) return null;
+  // Split as the index does, so "beta-blocker" is two words. Only letters,
+  // digits, dots and apostrophes are left, none of them Lucene syntax.
+  const words = question
+    .toLowerCase()
+    .replaceAll("’", "'")
+    .replace(/^\s*count\b/, "")
+    .split(/[^\p{L}\p{N}\p{M}.']+/u)
+    .map((w) => stripTrailingPunctuation(w).replace(/^[.']+|'s?$/g, ""))
+    .filter(Boolean)
+    .filter(
+      (w, i, all) =>
+        // "Hepatitis A": an article does not end a question.
+        !FILLER_WORDS.has(w) || (w === "a" && i === all.length - 1),
+    );
+
+  const kinds = new Set<string>();
+  const required: string[] = [];
+  for (const word of words) {
+    const kind = KIND_WORDS.find(([, pattern]) => pattern.test(word));
+    if (kind) kinds.add(kind[0]);
+    else required.push(word);
+  }
+  if (required.length === 0 || kinds.size > 1) return null;
+
+  return {
+    // A typo is forgiven in a word of five letters or more, and only one:
+    // Lucene's default of two edits makes a short word match almost anything
+    // ("access~" is "abscess"). A word of up to three letters or with a digit
+    // must be the word itself: "men*" is "meningitis" and "1*" is "10 MG".
+    term: required
+      .map((w) => {
+        if (w.length <= 3 || /\p{N}/u.test(w)) return `+${w}`;
+        return w.length >= 5 ? `+(${w}* ${w}~1)` : `+${w}*`;
+      })
+      .join(" "),
+    kind: [...kinds][0],
+    counts: /\bhow many\b|\bnumber of\b|^\s*count\b/i.test(question),
+  };
+}
+
+/**
+ * Full-text search, tier 2 of the NLQ chain, between template and GraphRAG.
+ * Searches the native indexes clinical_search, catalog_search and
+ * ontology_search.
+ *
+ * It answers the whole question or none of it (#1581). It used to look for
+ * any word and drop the rest, so "How many women with cough are older than
+ * 60?" got the number of all patients with cough. Now a record has to match
+ * every word that is not filler; if none does, the question goes on to
+ * GraphRAG and the LLM, which read all of it.
+ */
 export async function fulltextSearch(
   question: string,
 ): Promise<{ cypher: string; params: Record<string, any> } | null> {
   if (!driver) return null;
   if (asksAboutGovernance(question)) return null;
+  const search = wholeQuestionSearch(question);
+  if (!search) return null;
+  const { term, kind } = search;
 
   const session = driver.session({ database: "neo4j" });
   try {
-    // Build Lucene search term: filter stop words, add wildcard for prefix matching
-    const STOP_WORDS = new Set([
-      "the",
-      "a",
-      "an",
-      "is",
-      "are",
-      "was",
-      "were",
-      "be",
-      "been",
-      "being",
-      "have",
-      "has",
-      "had",
-      "do",
-      "does",
-      "did",
-      "will",
-      "would",
-      "could",
-      "should",
-      "may",
-      "might",
-      "shall",
-      "can",
-      "need",
-      "dare",
-      "ought",
-      "what",
-      "which",
-      "who",
-      "whom",
-      "this",
-      "that",
-      "these",
-      "those",
-      "how",
-      "many",
-      "much",
-      "where",
-      "when",
-      "why",
-      "all",
-      "each",
-      "every",
-      "both",
-      "few",
-      "more",
-      "most",
-      "some",
-      "any",
-      "no",
-      "not",
-      "only",
-      "own",
-      "same",
-      "so",
-      "than",
-      "too",
-      "very",
-      "just",
-      "about",
-      "above",
-      "after",
-      "again",
-      "against",
-      "between",
-      "into",
-      "through",
-      "during",
-      "before",
-      "with",
-      "from",
-      "for",
-      "and",
-      "but",
-      "or",
-      "nor",
-      "on",
-      "at",
-      "to",
-      "in",
-      "of",
-      "by",
-      "it",
-      "its",
-      "me",
-      "my",
-      "per",
-      "show",
-      "give",
-      "get",
-      "tell",
-      "find",
-      "list",
-      "average",
-      "total",
-      "number",
-      "count",
-      "patient",
-      "patients",
-      "person",
-      "people",
-      "encounter",
-      "encounters",
-      "observation",
-      "observations",
-      "medication",
-      "medications",
-      "condition",
-      "conditions",
-      "procedure",
-      "procedures",
-      "dataset",
-      "datasets",
-      "data",
-      "result",
-      "results",
-      "type",
-      "types",
-      "class",
-      "classes",
-      "common",
-      "prescribed",
-      // Pronouns: "you~" matched "Gout" (two edits), so "How many SPE you
-      // have access?" was answered with gout and diabetes patients.
-      "you",
-      "your",
-      "our",
-      "they",
-      "them",
-      "their",
-    ]);
-    const words = question
-      .trim()
-      .split(/\s+/)
-      .map(stripTrailingPunctuation)
-      .filter(Boolean)
-      .filter((w) => w.length > 2 && !STOP_WORDS.has(w.toLowerCase()));
-    if (words.length === 0) return null;
-    const escaped = words
-      .map((w) => w.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, "\\$&"))
-      // Prefix for every word; a typo is forgiven in a word of five letters
-      // or more, and only one: Lucene's default of two edits makes a short
-      // word match almost anything ("access~" is "abscess").
-      .map((w) => (w.length >= 5 ? `${w}* ${w}~1` : `${w}*`))
-      .join(" ");
     // Try each fulltext index in priority order
+    const clinical = kind && kind !== "HealthDataset" ? kind : CLINICAL;
     const indexes = [
       {
         name: "clinical_search",
         query: `CALL db.index.fulltext.queryNodes('clinical_search', $term)
                 YIELD node, score WHERE score > 0.5
-                MATCH (node:${CLINICAL})
+                MATCH (node:${clinical})
                 WITH labels(node)[0] AS label, node, score
                 RETURN label, coalesce(node.display, node.name, node.code) AS name,
                        node.code AS code, score
@@ -1273,17 +1224,23 @@ export async function fulltextSearch(
                 RETURN label, coalesce(node.display, node.name) AS name, score
                 ORDER BY score DESC LIMIT 10`,
       },
-    ];
+    ].filter(({ name }) =>
+      kind === "HealthDataset"
+        ? name === "catalog_search"
+        : !kind || name === "clinical_search",
+    );
 
     for (const idx of indexes) {
       try {
         // nosemgrep: cypher-built-from-request-input -- fixed full-text query; the term is a parameter
         const result = await session.run(forAssistant(idx.query), {
-          term: escaped,
+          term,
         });
         if (result.records.length > 0) {
           const topLabel = result.records[0].get("label");
-          const topName = result.records[0].get("name");
+          // Only diagnoses are counted by patient below. A list of records
+          // does not answer "how many".
+          if (search.counts && topLabel !== "Condition") return null;
 
           // Build a context-expanding query based on what was found
           if (topLabel === "Condition") {
@@ -1308,7 +1265,7 @@ export async function fulltextSearch(
                               coalesce(i.code, iByCode.code)        AS icd10,
                               score
                        ORDER BY score DESC LIMIT 10`,
-              params: { term: escaped },
+              params: { term },
             };
           } else if (
             topLabel === "Observation" ||
@@ -1318,12 +1275,12 @@ export async function fulltextSearch(
             return {
               cypher: `CALL db.index.fulltext.queryNodes('clinical_search', $term)
                        YIELD node, score WHERE score > 0.5
-                       MATCH (node:${CLINICAL})
+                       MATCH (node:${clinical})
                        WITH node, score, labels(node)[0] AS label
                        RETURN label AS resourceType, coalesce(node.display, node.name) AS name,
                               node.code AS code, score
                        ORDER BY score DESC LIMIT 10`,
-              params: { term: escaped },
+              params: { term },
             };
           } else if (
             topLabel === "HealthDataset" ||
@@ -1336,7 +1293,7 @@ export async function fulltextSearch(
                        RETURN label AS resourceType, coalesce(node.title, node.name) AS name,
                               node.description AS description, score
                        ORDER BY score DESC LIMIT 10`,
-              params: { term: escaped },
+              params: { term },
             };
           } else {
             // Ontology or generic match
@@ -1346,7 +1303,7 @@ export async function fulltextSearch(
                        WITH node, score, labels(node)[0] AS label
                        RETURN label AS resourceType, coalesce(node.display, node.name) AS name, score
                        ORDER BY score DESC LIMIT 10`,
-              params: { term: escaped },
+              params: { term },
             };
           }
         }

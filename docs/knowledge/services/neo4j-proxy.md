@@ -11,7 +11,7 @@ status: stable
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [UI](ui.md) · Next: [Neo4j](neo4j.md)
+**Last updated:** 2026-12-31 · [All documents](../../README.md) · Previous: [UI](ui.md) · Next: [Neo4j](neo4j.md)
 
 <!-- docs-index:end -->
 
@@ -43,8 +43,12 @@ Questions no template answers go to a language model, and have a set of their ow
 (`fixtures/model-questions.json`): only the number is compared, whatever the model calls it. CI runs it
 with a stand-in for the model on every pull request, and `nlq-model-questions.yml` with a real one,
 each week and when the assistant changes. Locally: `npm run test:model` with `MODEL_QUESTIONS=1`,
-`OLLAMA_URL` and `OLLAMA_MODEL`. An average over people is withheld by the small-group rule, and a
-question with a word the full-text index knows, such as a diagnosis, never reaches the model.
+`OLLAMA_URL` and `OLLAMA_MODEL`. An average over people is withheld by the small-group rule.
+
+Full-text search answers the whole question or none of it (`wholeQuestionSearch()`): a record has to
+match every word that is not filler, and a question with "not" or "without" is never searched. So
+"cough" is answered by the search, and "How many women with cough are older than 60?" by the model.
+Without a model the answer is that there is none.
 
 What is wrong with the records themselves says `scripts/check-data-quality.sh`
 (`neo4j/check-data-quality.cypher`): missing codes and names, codes in several units, records of
