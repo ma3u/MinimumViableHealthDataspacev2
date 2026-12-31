@@ -47,7 +47,10 @@ jobs:
           [ -n "$ALERT_EMAIL" ] && echo "::add-mask::$ALERT_EMAIL"
           ./scripts/azure/set-cost-guards.sh "$MONTHLY_BUDGET"
 
+      # Also when a cost guard failed: the alerts need only the action group,
+      # which that step writes first, and the run stays red either way.
       - name: Apply the attack alerts
+        if: ${{ !cancelled() }}
         run: ./scripts/azure/set-attack-alerts.sh apply
 
       - name: Show what is in place

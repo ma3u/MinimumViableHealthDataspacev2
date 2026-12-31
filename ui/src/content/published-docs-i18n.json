@@ -449,22 +449,22 @@
     },
     "security/bsi-c5-gap-analysis": {
       "de": {
-        "status": "current",
+        "status": "stale",
         "title": "BSI-C5-Lückenanalyse: EHDS Integration Hub",
         "summary": "Der Hub gegen den Kriterienkatalog BSI C5:2020, gemessen an den Sicherheitsmaßnahmen und Audits der sicheren Verarbeitungsumgebung nach Art. 73 EHDS."
       },
       "fr": {
-        "status": "current",
+        "status": "stale",
         "title": "Analyse des écarts BSI C5 : hub d’intégration EEDS",
         "summary": "Le hub face au catalogue de critères BSI C5:2020, mesuré aux mesures de sécurité et aux audits de l’environnement de traitement sécurisé de l’article 73 de l’EEDS."
       },
       "nl": {
-        "status": "current",
+        "status": "stale",
         "title": "BSI C5-gapanalyse: EHDS-integratiehub",
         "summary": "De hub tegen de criteriacatalogus BSI C5:2020, gemeten aan de beveiligingsmaatregelen en audits van de beveiligde verwerkingsomgeving van art. 73 EHDS."
       },
       "es": {
-        "status": "current",
+        "status": "stale",
         "title": "Análisis de brechas BSI C5: hub de integración EEDS",
         "summary": "El hub frente al catálogo de criterios BSI C5:2020, medido con las medidas de seguridad y las auditorías del entorno de tratamiento seguro del art. 73 del EEDS."
       }

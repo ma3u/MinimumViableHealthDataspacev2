@@ -24,10 +24,12 @@
 #    account, so it does not see somebody who tries one password on many names.
 #    The health probe asks for a client that does not exist; that is another
 #    error and does not count.
-# 2. mvhd-api-search: more than 60 different API addresses refused (401, 403
+# 2. mvhd-api-search: more than 200 different API addresses refused (401, 403
 #    or 404). That is what trying out other people's record numbers looks like.
 #    Different addresses, not requests: a load test repeats a few refused calls
-#    thousands of times, and the API collection expects refusals on 29.
+#    thousands of times. The limit has to stay above our own Demo Smoke, which
+#    calls every route once without a session: 123 addresses on 2026-12-31,
+#    with 112 routes. At the first limit of 60 that run set the alert off.
 # 3. mvhd-hidden-file-served: a request for a file such as .env or .git/config
 #    was answered with 2xx. Scanners ask for them every day and get a 404, so
 #    the question alone alerts nobody; `check` counts it.
@@ -59,7 +61,7 @@ query_of() {
       echo "ContainerAppConsoleLogs_CL | where ContainerAppName_s == \"${KEYCLOAK_APP}\" and Log_s has \"LOGIN_ERROR\" and Log_s has_any (\"user_not_found\", \"invalid_user_credentials\", \"user_temporarily_disabled\", \"user_disabled\") | summarize Found = count() by Where = ContainerAppName_s${slice} | where Found > 15"
       ;;
     mvhd-api-search)
-      echo "${REQUESTS} | where Path startswith \"/api/\" and Status in (401, 403, 404) | summarize Found = dcount(Path) by Where = Host${slice} | where Found > 60"
+      echo "${REQUESTS} | where Path startswith \"/api/\" and Status in (401, 403, 404) | summarize Found = dcount(Path) by Where = Host${slice} | where Found > 200"
       ;;
     mvhd-hidden-file-served)
       echo "${REQUESTS} | where Status between (200 .. 299) and ${HIDDEN} | summarize Found = count() by Where = Host${slice} | where Found > 0"
@@ -70,7 +72,7 @@ query_of() {
 describe() {
   case "$1" in
     mvhd-signin-failures) echo "More than 15 failed password sign-ins in 30 minutes." ;;
-    mvhd-api-search) echo "More than 60 different API addresses refused in 30 minutes." ;;
+    mvhd-api-search) echo "More than 200 different API addresses refused in 30 minutes." ;;
     mvhd-hidden-file-served) echo "A hidden file such as .env was answered with 2xx." ;;
   esac
 }

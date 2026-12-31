@@ -135,7 +135,13 @@ done
 
 # ── 3. Budget ────────────────────────────────────────────────────────────────
 log "Budget mvhd-monthly (${amount} per month)..."
-start=$(date -u +%Y-%m-01)
+# Azure refuses another start date for a budget that exists ("Start date of
+# budgets cannot be updated"), so a later month keeps the one it has. Read from
+# the list: a missing budget gives an empty answer there, a failed read an error.
+budgets_url="https://management.azure.com${RG_ID}/providers/Microsoft.Consumption/budgets"
+start=$(az rest --method get --url "${budgets_url}?api-version=2023-05-01" \
+  --query "value[?name=='mvhd-monthly'].properties.timePeriod.startDate | [0]" -o tsv)
+start="${start:-$(date -u +%Y-%m-01T00:00:00Z)}"
 body=$(AMOUNT="$amount" START="$start" ALERT_EMAIL="$alert_email" python3 - <<'PY'
 import json, os
 def note(threshold, kind):
@@ -146,13 +152,13 @@ def note(threshold, kind):
     return n
 print(json.dumps({"properties": {
   "category": "Cost", "amount": float(os.environ["AMOUNT"]), "timeGrain": "Monthly",
-  "timePeriod": {"startDate": os.environ["START"] + "T00:00:00Z"},
+  "timePeriod": {"startDate": os.environ["START"]},
   "notifications": {"actual50": note(50, "Actual"), "actual80": note(80, "Actual"),
                     "actual100": note(100, "Actual"), "forecast100": note(100, "Forecasted")}}}))
 PY
 )
 az rest --method put \
-  --url "https://management.azure.com${RG_ID}/providers/Microsoft.Consumption/budgets/mvhd-monthly?api-version=2023-05-01" \
+  --url "${budgets_url}/mvhd-monthly?api-version=2023-05-01" \
   --body "$body" -o none
 ok "Budget mvhd-monthly"
 

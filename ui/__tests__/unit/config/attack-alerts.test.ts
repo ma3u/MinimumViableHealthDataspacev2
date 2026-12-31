@@ -16,6 +16,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -145,6 +146,15 @@ describe("set-attack-alerts.sh apply", () => {
 
   it("counts different addresses, not requests, so a load test stays quiet", () => {
     expect(query("mvhd-api-search")).toContain("dcount(Path)");
+  });
+
+  it("stays quiet when our own tests call every route without a session", () => {
+    const limit = Number(query("mvhd-api-search").match(/Found > (\d+)/)![1]);
+    const routes = readdirSync(join(ROOT, "ui/src/app/api"), {
+      recursive: true,
+    }).filter((path) => String(path).endsWith("route.ts")).length;
+    expect(routes).toBeGreaterThan(50);
+    expect(limit).toBeGreaterThan(routes * 1.5);
   });
 
   it("recognises hidden files and leaves the hub's own addresses alone", () => {

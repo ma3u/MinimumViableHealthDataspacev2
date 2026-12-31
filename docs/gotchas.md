@@ -7,6 +7,7 @@
 <details>
 <summary>Contents</summary>
 
+- [2026-12-31: Azure keeps a budget's start date, so a script worked for one month only](#2026-12-31-azure-keeps-a-budgets-start-date-so-a-script-worked-for-one-month-only)
 - [2026-12-30: an element passed to a client component can arrive without a type](#2026-12-30-an-element-passed-to-a-client-component-can-arrive-without-a-type)
 - [2026-12-30: the public names were away for seconds, and no app showed it](#2026-12-30-the-public-names-were-away-for-seconds-and-no-app-showed-it)
 - [2026-12-30: a second `az login` in a workflow keeps the old access token](#2026-12-30-a-second-az-login-in-a-workflow-keeps-the-old-access-token)
@@ -122,6 +123,16 @@
 
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
+
+## 2026-12-31: Azure keeps a budget's start date, so a script worked for one month only
+
+`set-cost-guards.sh` wrote the budget with the first of the current month as its
+start. The run of 7 October passed. The next one, on 31 December, ended with
+`Start date of budgets cannot be updated. Please delete and create a new budget`,
+and the workflow step after it, which creates the attack alerts, never ran. The
+script now reads the start date of the budget that exists and sends it back. A
+"safe to re-run" script that computes a date has to be tried in another month,
+or tested with one.
 
 ## 2026-12-30: an element passed to a client component can arrive without a type
 
