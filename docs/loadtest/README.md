@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [OIDC for GitHub and Azure](../knowledge/runbooks/claude-oidc-setup.md) · Next: [Running a load test](../knowledge/runbooks/load-and-stress-test.md)
+**Last updated:** 2026-12-31 · [All documents](../README.md) · Previous: [OIDC for GitHub and Azure](../knowledge/runbooks/claude-oidc-setup.md) · Next: [Running a load test](../knowledge/runbooks/load-and-stress-test.md)
 
 <details>
 <summary>Contents</summary>

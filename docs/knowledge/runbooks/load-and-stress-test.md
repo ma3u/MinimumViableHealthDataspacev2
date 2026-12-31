@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
+**Last updated:** 2026-12-31 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
 
 <details open>
 <summary>Contents</summary>
