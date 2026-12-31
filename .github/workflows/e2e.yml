@@ -10,7 +10,8 @@
 # code changed (lib, components, messages, config). Every spec is split over
 # three runners so the wall time stays under ten minutes; a change no spec
 # exercises starts no runner. A draft runs nothing until it is ready for
-# review. The job named E2E sums it up and is the check main requires.
+# review, and its commit gets no check named E2E (see the job gate below).
+# The job named E2E sums it up and is the check main requires.
 #
 # Same environment as the nightly: a seeded Neo4j and the neo4j-proxy, no
 # EDC connector and no Keycloak, forged sessions for the realm users
@@ -264,11 +265,22 @@ jobs:
           retention-days: 7
 
   # The one check main requires (ADR-079 decision 2, after ten green runs on
-  # pull requests in a row, 2026-11-09). It reports on every pull request:
-  # green when the selected specs passed or no spec was needed, red when the
-  # selection or any shard failed or was cancelled.
+  # pull requests in a row, 2026-11-09). It reports on every pull request that
+  # is ready for review: green when the selected specs passed or no spec was
+  # needed, red when the selection or any shard failed or was cancelled.
+  #
+  # On a draft it runs under another name, so the commit gets no check named
+  # E2E and the required check waits. A green E2E from a draft's run stayed on
+  # the commit after it was marked ready. The ruleset reads only the newest
+  # run of a workflow on a commit, which GitHub creates about 3 s after the
+  # pull request is marked ready; until then the draft's green counted, and
+  # #1122 and #1124 were merged in those seconds, before any browser test had
+  # run (2026-11-17). gh pr checks --required showed it as passed until the
+  # new gate reported (#1675, 2026-12-31). A job skipped by its `if` reports
+  # success under its name, so skipping the gate would not help.
+  # scripts/test_select_e2e_specs.py checks both names and every result.
   gate:
-    name: E2E
+    name: "${{ github.event.pull_request.draft && 'Draft: no browser tests until ready for review' || 'E2E' }}"
     needs: [select, e2e]
     if: always()
     runs-on: ubuntu-latest
@@ -276,18 +288,19 @@ jobs:
     steps:
       - name: The selection and every shard
         env:
+          DRAFT: ${{ github.event.pull_request.draft == true }}
           SELECT: ${{ needs.select.result }}
           PLAYWRIGHT: ${{ needs.e2e.result }}
           SPECS: ${{ needs.select.outputs.specs }}
         run: |
           set -euo pipefail
-          echo "selection: $SELECT, playwright: $PLAYWRIGHT, specs: ${SPECS:-}"
+          echo "draft: $DRAFT, selection: $SELECT, playwright: $PLAYWRIGHT, specs: ${SPECS:-}"
+          if [ "$DRAFT" = "true" ]; then
+            echo "A draft: no spec runs, and this job is not the check E2E, which waits for the run that starts when the pull request is ready for review."
+            exit 0
+          fi
           case "$SELECT" in
             success) ;;
-            skipped)
-              echo "A draft: nothing runs until it is ready for review."
-              exit 0
-              ;;
             *)
               echo "::error::Selecting the specs ended $SELECT"
               exit 1

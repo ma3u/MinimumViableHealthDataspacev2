@@ -7,6 +7,7 @@
 <details>
 <summary>Contents</summary>
 
+- [2026-12-31: a draft's green E2E stayed on the commit once it was marked ready](#2026-12-31-a-drafts-green-e2e-stayed-on-the-commit-once-it-was-marked-ready)
 - [2026-12-31: Azure keeps a budget's start date, so a script worked for one month only](#2026-12-31-azure-keeps-a-budgets-start-date-so-a-script-worked-for-one-month-only)
 - [2026-12-30: an element passed to a client component can arrive without a type](#2026-12-30-an-element-passed-to-a-client-component-can-arrive-without-a-type)
 - [2026-12-30: the public names were away for seconds, and no app showed it](#2026-12-30-the-public-names-were-away-for-seconds-and-no-app-showed-it)
@@ -123,6 +124,32 @@
 
 Non-obvious pitfalls across the stack. Ordered newest first; add a new
 entry at the top when you hit something that cost you more than 30 minutes.
+
+## 2026-12-31: a draft's green E2E stayed on the commit once it was marked ready
+
+The gate of `e2e.yml` reported `E2E` green on a draft's commit, though the
+draft's run skips the selection and the shards. `gh pr ready` starts a new run,
+and its gate gets a check only once its shards are done, about ten minutes
+later. Tested on #1679:
+
+- The ruleset of `main` reads only the newest run of a workflow on a commit, as
+  GitHub's [troubleshooting page](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks)
+  says. With a green `E2E` on the commit the pull request was `CLEAN`; marked
+  ready again, it was `BLOCKED` until the new run's gate reported.
+- GitHub creates the new run about 3 s after `gh pr ready`. Until then the
+  draft's green was the newest `E2E`: #1122 and #1124 were merged 4 and 3 s
+  after being marked ready (2026-11-17), and their browser tests ended 8 and 6
+  minutes after the merge.
+- `gh pr checks --required` listed the older `E2E` as passed for the whole run
+  and exited 0 (#1675: 12 minutes). Before a run's gate exists, it leaves `E2E`
+  out and exits 0 as well.
+
+On a draft the gate now runs under another name, so the commit has no check
+named `E2E` at all. Skipping the gate would not have helped: a job skipped by
+its `if` [reports success](https://docs.github.com/en/actions/using-jobs/using-conditions-to-control-job-execution)
+under its name. Before a merge, read `gh pr view --json mergeStateStatus`, not
+the exit code of `gh pr checks --required`. `TheGate` in
+`scripts/test_select_e2e_specs.py` fails on the old gate.
 
 ## 2026-12-31: Azure keeps a budget's start date, so a script worked for one month only
 

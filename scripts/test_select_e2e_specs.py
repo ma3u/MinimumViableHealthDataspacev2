@@ -15,11 +15,16 @@ the published Markdown selects every spec again, or leaves out a spec that
 visits /docs or searches the site (#1578); and when an image the start page
 shows, or any other shared file, no longer selects every spec.
 
+They also fail when the gate of e2e.yml gives a draft's commit a check named
+E2E, which main requires, or ends green for a run whose specs did not pass.
+
     python3 -m unittest scripts/test_select_e2e_specs.py -v
 """
 
 from __future__ import annotations
 
+import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -202,6 +207,90 @@ class TheRepositorysSpecs(unittest.TestCase):
             "__tests__/e2e/journeys/52-audit-criticality.spec.ts",  # `/admin/audit?lang=${lang}`
         ):
             self.assertIn(spec, got)
+
+
+WORKFLOW = ROOT / ".github/workflows/e2e.yml"
+REQUIRED = "E2E"  # the check the ruleset of main requires, beside PR Gate and Unit Tests
+EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
+DRAFT_OR = re.compile(r"github\.event\.pull_request\.draft && '([^']+)' \|\| '([^']+)'")
+
+
+def evaluate(expression: str, draft: bool | None, needs: dict[str, str]) -> str:
+    """The few expressions the gate uses, as GitHub evaluates them.
+
+    `draft` is None for a manual run, which has no pull request."""
+    if m := DRAFT_OR.fullmatch(expression):
+        return m.group(1) if draft else m.group(2)
+    if expression == "github.event.pull_request.draft == true":
+        return "true" if draft is True else "false"
+    if expression in needs:
+        return needs[expression]
+    raise AssertionError(f"the gate uses an expression this test cannot read: {expression}")
+
+
+class TheGate(unittest.TestCase):
+    """The job of e2e.yml that reports the check E2E.
+
+    A green E2E from a draft's run stayed on the commit once it was marked
+    ready: #1122 and #1124 were merged on it in the seconds before the new
+    run existed, before any browser test had run, and gh pr checks showed it
+    as passed until the new run's gate reported. A skipped job reports success
+    under its name, so the gate must run whatever the jobs before it did."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import yaml
+        except ImportError:
+            if os.environ.get("CI"):
+                raise
+            raise unittest.SkipTest("PyYAML is not installed here (pip install pyyaml); CI has it")
+        cls.gate = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["gate"]
+        cls.step = next(s for s in cls.gate["steps"] if "run" in s)
+
+    def report(self, draft: bool | None, select: str = "skipped", playwright: str = "skipped",
+               specs: str = "") -> tuple[str, int]:
+        """The name of the check the gate reports, and how its step ends."""
+        needs = {"needs.select.result": select, "needs.e2e.result": playwright,
+                 "needs.select.outputs.specs": specs}
+        render = lambda value: EXPRESSION.sub(lambda m: evaluate(m[1], draft, needs), str(value))
+        env = {key: render(value) for key, value in self.step["env"].items()}
+        done = subprocess.run(["bash", "-c", self.step["run"]], capture_output=True, text=True,
+                              env={"PATH": os.environ["PATH"], **env})
+        return render(self.gate["name"]), done.returncode
+
+    def test_a_draft_gives_its_commit_no_check_named_e2e(self):
+        name, code = self.report(draft=True)
+        self.assertNotEqual(name, REQUIRED)
+        self.assertFalse(name.startswith(REQUIRED), name)
+        self.assertEqual(code, 0)
+
+    def test_a_pull_request_that_is_ready_and_a_manual_run_report_e2e(self):
+        for draft in (False, None):
+            with self.subTest(draft=draft):
+                self.assertEqual(self.report(draft, "success", "success", "all")[0], REQUIRED)
+
+    def test_e2e_is_green_only_when_the_specs_passed_or_none_were_needed(self):
+        spec = "__tests__/e2e/journeys/05-negotiation.spec.ts"
+        for select, playwright, specs, code in (
+            ("success", "success", "all", 0),
+            ("success", "success", spec, 0),
+            ("success", "skipped", "none", 0),
+            ("success", "skipped", spec, 1),
+            ("success", "failure", "all", 1),
+            ("success", "cancelled", "all", 1),
+            ("failure", "skipped", "", 1),
+            ("cancelled", "skipped", "", 1),
+            # Only a draft skips the selection; ready, nothing would have run.
+            ("skipped", "skipped", "", 1),
+        ):
+            with self.subTest(select=select, playwright=playwright, specs=specs):
+                self.assertEqual(self.report(False, select, playwright, specs), (REQUIRED, code))
+
+    def test_the_gate_runs_whatever_the_jobs_before_it_did(self):
+        # `!cancelled()` or no `if` would skip it, and a skipped E2E is green.
+        self.assertEqual(self.gate["if"], "always()")
+        self.assertEqual(set(self.gate["needs"]), {"select", "e2e"})
 
 
 if __name__ == "__main__":
