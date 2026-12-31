@@ -40,7 +40,9 @@ export async function GET(req: Request) {
   const own = patientOnly ? await ownRecordId() : null;
 
   if (!patientId) {
-    // List mode — top 20 patients for the demo; a patient's own record only.
+    // List mode: every patient for the operator, the one with the most
+    // conditions first; a patient's own record only. No limit: the page's
+    // selector offers this list only.
     const patients = await runQuery<{
       id: string;
       name: string;
@@ -59,8 +61,7 @@ export async function GET(req: Request) {
               coalesce(p.gender, 'unknown') AS gender,
               coalesce(p.birthDate, '') AS birthDate,
               count(c) AS conditionCount
-       ORDER BY conditionCount DESC
-       LIMIT 20`,
+       ORDER BY conditionCount DESC, name, id`,
       { own: patientOnly ? own ?? "__no_record__" : null },
     );
     // A patient sees their own record under its pseudonym, with an age (#475).
@@ -127,8 +128,12 @@ export async function GET(req: Request) {
     runQuery<{ code: string; display: string }>(
       `MATCH (p:Patient)-[:HAS_MEDICATION_REQUEST]->(m:MedicationRequest)
          WHERE coalesce(p.id, p.resourceId, elementId(p)) = $patientId
-         RETURN coalesce(m.medicationCode, '') AS code,
-                coalesce(m.medicationDisplay, m.medicationCode, 'Unknown') AS display
+         // The FHIR loader writes code and display, the demo seeds
+         // medicationCode and display. A prescription that only refers to its
+         // Medication was loaded with both empty.
+         RETURN coalesce(m.medicationCode, m.code, '') AS code,
+                coalesce([x IN [m.display, m.medicationCode, m.code]
+                          WHERE x <> ''][0], 'Unknown') AS display
          LIMIT 10`,
       { patientId },
     ),

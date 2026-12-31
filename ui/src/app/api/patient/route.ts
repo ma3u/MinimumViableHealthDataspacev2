@@ -246,7 +246,9 @@ export async function GET(req: Request) {
       // Non-patient roles: return all patients + full cohort stats. For a data
       // user, an access body or a trust centre that is secondary use, and the
       // persons who opted out are left out (Art. 71, ADR-062). App accounts
-      // are left out for everyone but the operator (ADR-142).
+      // are left out for everyone but the operator (ADR-142). No limit: the
+      // page's selector offers this list only, so a patient cut off here could
+      // not be opened at all.
       const [patients, stats] = await Promise.all([
         runQuery<{
           id: string;
@@ -261,8 +263,7 @@ export async function GET(req: Request) {
                   p.name      AS name,
                   p.gender    AS gender,
                   p.birthDate AS birthDate
-           ORDER BY p.name
-           LIMIT 200`,
+           ORDER BY p.name, id`,
             roles,
           ),
         ),

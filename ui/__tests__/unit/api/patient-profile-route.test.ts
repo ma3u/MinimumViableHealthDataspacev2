@@ -13,7 +13,7 @@
  *
  * GDPR Art. 15 / EHDS Art. 3 — patient right to access own health data.
  * The route has two modes:
- *   - List mode (no ?patientId=): top 20 patients by condition count
+ *   - List mode (no ?patientId=): every patient by condition count
  *   - Profile mode (?patientId=X): full profile + computed risk scores
  *
  * Risk scoring combines FHIR condition codes, SNOMED codes, medications and
@@ -65,7 +65,7 @@ describe("GET /api/patient/profile", () => {
     expect(mockRunQuery).not.toHaveBeenCalled();
   });
 
-  it("list mode returns top-20 patients sorted by condition count", async () => {
+  it("list mode returns every patient sorted by condition count", async () => {
     mockRunQuery.mockResolvedValueOnce([
       {
         id: "p-1",
@@ -89,6 +89,46 @@ describe("GET /api/patient/profile", () => {
     expect(data.patients[0].id).toBe("p-1");
     // Only the list query should run in list mode
     expect(mockRunQuery).toHaveBeenCalledTimes(1);
+    // The page's selector offers this list only, so nobody is cut off.
+    expect(String(mockRunQuery.mock.calls[0][0])).not.toMatch(/\bLIMIT\b/);
+  });
+
+  it.each([["DATA_HOLDER"], ["HDAB_AUTHORITY"], ["TRUST_CENTER_OPERATOR"]])(
+    "list mode stays closed to %s, app accounts and names included",
+    async (role) => {
+      vi.mocked(getServerSession).mockResolvedValueOnce({
+        user: { name: "Someone", email: "someone@test.example" },
+        roles: ["EDC_USER_PARTICIPANT", role],
+      } as unknown as Awaited<ReturnType<typeof getServerSession>>);
+      const res = await GET(makeReq(""));
+      expect(res.status).toBe(403);
+      expect(mockRunQuery).not.toHaveBeenCalled();
+    },
+  );
+
+  it("list mode asks only for the own record of a patient", async () => {
+    vi.mocked(getServerSession).mockResolvedValue({
+      user: { name: "patient1", email: "patient1@test.example" },
+      roles: ["PATIENT"],
+      preferredUsername: "patient1",
+    } as unknown as Awaited<ReturnType<typeof getServerSession>>);
+    mockRunQuery.mockResolvedValueOnce([]);
+    const res = await GET(makeReq(""));
+    expect(res.status).toBe(200);
+    expect(mockRunQuery.mock.calls[0][1]).toEqual({ own: "P1" });
+  });
+
+  it("names a medicine from the fields the loader and the seeds write", async () => {
+    mockRunQuery.mockResolvedValue([]);
+    await GET(makeReq("?patientId=P1"));
+    const query = mockRunQuery.mock.calls
+      .map((c) => String(c[0]))
+      .find((q) => q.includes("MedicationRequest"));
+    expect(query).toContain("coalesce(m.medicationCode, m.code, '') AS code");
+    // The name comes before any code, and an empty string is no name.
+    expect(query).toMatch(
+      /\[x IN \[m\.display, m\.medicationCode, m\.code\]\s+WHERE x <> ''\]\[0\], 'Unknown'\) AS display/,
+    );
   });
 
   it("names a Klarbefund record by its account and returns the interests the patient chose", async () => {
