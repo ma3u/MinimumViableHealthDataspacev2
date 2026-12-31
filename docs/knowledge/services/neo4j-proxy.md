@@ -26,6 +26,8 @@ Tests: `services/neo4j-proxy/__tests__/` (Vitest + supertest, mocked driver).
 A template matches only if it answers every word of the question (`answersFor`, #1581): "What are the
 top conditions in women?" goes on to the next tier instead of being answered for everyone. The three
 templates that search the catalogue look for the remaining words in the dataset itself (`$words`).
+A disease from the glossary finds the datasets that carry its code, the code of a kind of it ("diabetes"
+includes type 2), or one of its names in the title or description.
 
 Every tier's query runs through `forAssistant()`: without persons who opted out, app accounts, and
 records whose status says the event did not happen (`NotRealised`,

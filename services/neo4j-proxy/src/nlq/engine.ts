@@ -241,6 +241,39 @@ const NAMES_OTHER_WORDS = `all(w IN others WHERE
               toLower(coalesce(d.title, '') + ' ' + coalesce(d.description, '') +
                       ' ' + coalesce(p.name, '')) CONTAINS w)`;
 
+/** Whether a text names a term, where a word starts. A short one ("uti") has
+ * to be the whole word: "utilisation" is not a urinary tract infection. */
+const NAMES_TERM = (text: string, term: string) =>
+  `${text} CONTAINS ' ' + ${term} + CASE WHEN size(${term}) <= 4 THEN ' ' ELSE '' END`;
+
+/**
+ * What the question is about, from the glossary: the codes, and every name
+ * the glossary has for them. "Diabetes" includes type 2, whose term contains
+ * it; "type 2 diabetes" is not all of diabetes. A dataset carries the code of
+ * its own disease, so looking for the code of the question alone found no
+ * diabetes dataset among 27 (2026-12-31).
+ */
+const CONCEPTS_ASKED_FOR = `OPTIONAL MATCH (asked:NlqGlossary {kind: 'concept'})
+        WHERE ${NAMES_TERM("$text", "asked.term")}
+      WITH collect(asked.term) AS known
+      OPTIONAL MATCH (kind:NlqGlossary {kind: 'concept'})
+        WHERE any(term IN known WHERE ' ' + kind.term CONTAINS ' ' + term
+          AND NOT any(longer IN known WHERE longer <> term AND longer CONTAINS term))
+      WITH known, collect(DISTINCT kind.code) AS snomedCodes
+      OPTIONAL MATCH (name:NlqGlossary {kind: 'concept'})
+        WHERE name.code IN snomedCodes
+      WITH known, snomedCodes, collect(name.term) AS names`;
+
+/** A dataset about one of them, by its theme, its title or its description. */
+const ABOUT_CONCEPT = `(size(snomedCodes) = 0
+             OR any(c IN themeCodes WHERE c IN snomedCodes)
+             OR any(term IN names WHERE ${NAMES_TERM(
+               `${words(
+                 "coalesce(d.title, '') + ' ' + coalesce(d.description, '') + ' '",
+               )}`,
+               "term",
+             )}))`;
+
 export const QUERY_TEMPLATES: QueryTemplate[] = [
   // Which SPEs the caller reaches. Answered by every SPE itself, through the
   // federated path (everySpe), so the answer counts what each one holds.
@@ -508,29 +541,27 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
     answersFor: CATALOGUE_WORDS,
     looksForWords: true,
     cypher: `
-      OPTIONAL MATCH (gc:NlqGlossary {kind: 'concept'})
-        WHERE toLower($question) CONTAINS gc.term
-      WITH collect(DISTINCT gc.code) AS snomedCodes, collect(gc.term) AS known
+      ${CONCEPTS_ASKED_FOR}
       OPTIONAL MATCH (gg:NlqGlossary {kind: 'country'})
         WHERE toLower($question) CONTAINS gg.term
-      WITH snomedCodes, known, collect(DISTINCT gg.code) AS countries,
+      WITH snomedCodes, names, known, collect(DISTINCT gg.code) AS countries,
            collect(gg.term) AS knownCountries
       OPTIONAL MATCH (gk:NlqGlossary {kind: 'credential'})
         WHERE toLower($question) CONTAINS gk.term
-      WITH snomedCodes, countries, known, knownCountries,
+      WITH snomedCodes, names, countries, known, knownCountries,
            collect(DISTINCT gk.code) AS credentials,
            collect(gk.term) AS knownCredentials
-      WITH snomedCodes, countries, credentials,
+      WITH snomedCodes, names, countries, credentials,
            known + knownCountries + knownCredentials AS known
-      ${OTHER_WORDS("snomedCodes, countries, credentials")}
+      ${OTHER_WORDS("snomedCodes, names, countries, credentials")}
       MATCH (d:HealthDataset)
       WHERE coalesce(d.source, 'local') IN ['federated', 'local']
       OPTIONAL MATCH (d)-[:HAS_THEME]->(t)
       OPTIONAL MATCH (d)-[:PUBLISHED_BY]->(p:Participant)
       OPTIONAL MATCH (d)-[:GOVERNED_BY]->(pol:OdrlPolicy)
-      WITH d, p, pol, snomedCodes, countries, credentials, others,
+      WITH d, p, pol, snomedCodes, names, countries, credentials, others,
            collect(DISTINCT t.code) AS themeCodes
-      WHERE (size(snomedCodes) = 0 OR any(c IN themeCodes WHERE c IN snomedCodes))
+      WHERE ${ABOUT_CONCEPT}
         AND (size(countries) = 0 OR coalesce(p.country, d.country) IN countries)
         AND (size(credentials) = 0 OR any(c IN credentials
              WHERE toLower(coalesce(pol.json, '')) CONTAINS toLower(c)))
@@ -561,15 +592,12 @@ export const QUERY_TEMPLATES: QueryTemplate[] = [
     answersFor: CATALOGUE_WORDS,
     looksForWords: true,
     cypher: `
-      OPTIONAL MATCH (gc:NlqGlossary {kind: 'concept'})
-        WHERE toLower($question) CONTAINS gc.term
-      WITH collect(DISTINCT gc.code) AS snomedCodes, collect(gc.term) AS known
-      ${OTHER_WORDS("snomedCodes")}
+      ${CONCEPTS_ASKED_FOR}
+      ${OTHER_WORDS("snomedCodes, names")}
       MATCH (p:Participant)<-[:PUBLISHED_BY]-(d:HealthDataset)
       OPTIONAL MATCH (d)-[:HAS_THEME]->(t)
-      WITH p, d, snomedCodes, others, collect(DISTINCT t.code) AS themeCodes
-      WHERE (size(snomedCodes) = 0
-             OR any(c IN themeCodes WHERE c IN snomedCodes))
+      WITH p, d, snomedCodes, names, others, collect(DISTINCT t.code) AS themeCodes
+      WHERE ${ABOUT_CONCEPT}
         AND ${NAMES_OTHER_WORDS}
       RETURN p.name            AS participant,
              p.country          AS country,
@@ -998,6 +1026,7 @@ export function matchTemplate(
       if (template.looksForWords) {
         // A negation turns the search round, and a search can only find.
         if (NEGATION.test(question)) continue;
+        params.text = ` ${wordsOf(question).join(" ")} `;
         params.words = others.map((w) =>
           w.replace(/(?<=\p{L}{2}[^\P{L}siu])s$/u, ""),
         );
@@ -1070,6 +1099,17 @@ async function askModel(
   logger.warn({ status: resp.status }, `${name} Text2Cypher refused`);
   if (BUSY.has(resp.status)) throw new ModelBusyError(retryAfter(resp));
   return null;
+}
+
+/**
+ * A query without the semicolon a model may end it with. The driver takes it
+ * either way, but the small-group check read "AS patients;" as a column
+ * without a name and refused the answer.
+ */
+export function withoutTerminator(cypher: string): string {
+  let query = cypher.trimEnd();
+  while (query.endsWith(";")) query = query.slice(0, -1).trimEnd();
+  return query;
 }
 
 /**
