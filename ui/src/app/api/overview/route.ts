@@ -63,6 +63,7 @@ import {
 } from "@/lib/overview/record-events";
 import type { FhirBundle } from "@/lib/overview/observations";
 import type { OverviewView } from "@/lib/overview/types";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -366,13 +367,7 @@ export async function GET(req: Request): Promise<Response> {
     if (err instanceof SubRouteError) {
       return NextResponse.json(err.body, { status: err.status });
     }
-    return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: err instanceof Error ? err.message : String(err),
-      },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/overview");
   }
 }
 
@@ -468,13 +463,7 @@ async function hdabView(
     if (err instanceof SubRouteError) {
       return NextResponse.json(err.body, { status: err.status });
     }
-    return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: err instanceof Error ? err.message : String(err),
-      },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/overview (access body view)");
   }
 }
 
@@ -602,13 +591,7 @@ async function hospitalView(
     if (err instanceof SubRouteError) {
       return NextResponse.json(err.body, { status: err.status });
     }
-    return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: err instanceof Error ? err.message : String(err),
-      },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/overview (hospital view)");
   }
 }
 
@@ -748,12 +731,6 @@ async function researcherView(
     if (err instanceof SubRouteError) {
       return NextResponse.json(err.body, { status: err.status });
     }
-    return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: err instanceof Error ? err.message : String(err),
-      },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/overview (researcher view)");
   }
 }

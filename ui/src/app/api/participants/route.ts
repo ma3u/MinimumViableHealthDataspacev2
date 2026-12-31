@@ -26,6 +26,7 @@ import {
 } from "@/lib/edc/participants";
 import { promises as fs } from "fs";
 import path from "path";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -163,6 +164,10 @@ export async function GET() {
  *
  * Body: { displayName, organization, role, ehdsParticipantType }
  *
+ * EDC_ADMIN only, as the onboarding page it serves (ADR-137): the hub
+ * provisions with its own service token, and the context it creates is one
+ * every session of that organisation then acts as.
+ *
  * The hub provisions it itself, without CFM (ADR-078, lib/edc/provision.ts):
  * control plane context, IdentityHub participant with DID and key, context
  * config and DSP profile, data plane, issuer holder, and a MembershipCredential
@@ -171,7 +176,7 @@ export async function GET() {
  * /api/participants/me says when it has.
  */
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(["EDC_ADMIN"]);
   if (isAuthError(auth)) return auth;
 
   let body: Record<string, unknown>;
@@ -237,7 +242,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "Failed to create participant",
-        detail: err instanceof Error ? err.message : String(err),
+        // A ProvisioningError says which step failed in the hub's words;
+        // anything else is a backend's, whose text stays in the log
+        // (ADR-137).
+        detail:
+          err instanceof ProvisioningError
+            ? err.message
+            : serviceErrorSummary("the provisioning stack", err),
         ...(err instanceof ProvisioningError ? { steps: err.steps } : {}),
       },
       { status: 502 },

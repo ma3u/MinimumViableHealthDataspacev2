@@ -1592,6 +1592,94 @@
     ]
    },
    {
+    "file": "bundle-hdr-eu__documents__002.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/ccbf7df2-0fac-8e2b-8146-17b371782547*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[0].resource/*Composition/ccbf7df2-0fac-8e2b-8146-17b371782547*/.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[1].resource/*Patient/b03b1fa7-440f-8d1c-b8ce-66cab10da8ec*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[2].resource/*Encounter/7b56c5be-3374-8a33-bc0e-8f890205e394*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[3].resource/*Organization/d7c54550-0216-8aa5-a082-852deab6c2d4*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[4].resource/*Organization/68e1eecc-8bcc-8049-b2d2-550efc6c587e*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[5].resource/*Condition/77ee7c08-a2f3-862a-911f-30f1bad875ae*/.code",
+      "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIIllnessandDisorder' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[6].resource/*Procedure/42e0087a-fae7-8ee3-992a-b7046aba19ce*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/.referenceRange[0].high",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[7].resource/*Observation/382123a0-35e0-82b8-9c52-eb8e55091356*/.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[8].resource/*MedicationRequest/5cf81bbb-01f6-87a7-afdd-08c4dd8c80db*/.requester",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[9].resource/*AllergyIntolerance/1375ba52-0582-8896-90a9-34d553e4eb29*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[9].resource/*AllergyIntolerance/1375ba52-0582-8896-90a9-34d553e4eb29*/.code",
+      "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIAllergenNoDrug' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     }
+    ]
+   },
+   {
     "file": "bundle-hdr-eu__openehr__000.json",
     "source": "openehr",
     "origin": "hospital-discharge-report.json",
@@ -2783,6 +2871,24 @@
     "file": "composition-hdr-eu__documents__001.json",
     "source": "documents",
     "origin": "P1-discharge-report.json#entry[0]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Composition",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Composition.language",
+      "message": "Unable to validate code without using server because: Resolved system urn:ietf:bcp:47 (v2.0.1), but the definition doesn't include any codes, so the code has not been validated"
+     }
+    ]
+   },
+   {
+    "file": "composition-hdr-eu__documents__002.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[0]",
     "passed": true,
     "issues": [
      {
@@ -4650,6 +4756,19 @@
     "file": "encounter-hdr-eu__documents__001.json",
     "source": "documents",
     "origin": "P1-discharge-report.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "encounter-hdr-eu__documents__002.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[2]",
     "passed": true,
     "issues": [
      {
@@ -18053,6 +18172,69 @@
    {
     "file": "epa-lab-observation-de__documents__010.json",
     "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[7]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.encounter: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Constraint failed: obs-range-2: 'The units of the upper and lower bounds of a reference range must be stated in the same unit.' (defined in https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-laboratory/StructureDefinition/observation-laboratory-study-dglp|1.0.0)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.status",
+      "message": "ValueSet 'https://gematik.de/fhir/terminology/ValueSet/observation-status' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "epa-lab-observation-de__documents__011.json",
+    "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[3]",
     "passed": false,
     "issues": [
@@ -18109,7 +18291,7 @@
     ]
    },
    {
-    "file": "epa-lab-observation-de__documents__011.json",
+    "file": "epa-lab-observation-de__documents__012.json",
     "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[4]",
     "passed": false,
@@ -19363,6 +19545,24 @@
     "file": "epa-medication-request-de__documents__015.json",
     "source": "documents",
     "origin": "patient-2000-patient-summary.json#entry[4]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.requester",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.subject.identifier.value",
+      "message": "Constraint failed: kvid-1: 'Der unver\u00e4nderliche Teil der KVID muss 10-stellig sein und mit einem Gro\u00dfbuchstaben anfangen' (defined in http://fhir.de/StructureDefinition/identifier-kvid-10)"
+     }
+    ]
+   },
+   {
+    "file": "epa-medication-request-de__documents__016.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[8]",
     "passed": true,
     "issues": [
      {
@@ -20687,6 +20887,19 @@
     ]
    },
    {
+    "file": "kds-encounter-de__documents__002.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[2]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Encounter",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
     "file": "kds-encounter-de__facade__000.json",
     "source": "facade",
     "origin": "facade-sample.json#entry[100]",
@@ -21358,6 +21571,34 @@
    {
     "file": "kds-lab-observation-de__documents__010.json",
     "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[7]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.code",
+      "message": "ValueSet 'http://hl7.org/fhir/uv/ips/ValueSet/results-laboratory-observations-uv-ips' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "kds-lab-observation-de__documents__011.json",
+    "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[3]",
     "passed": true,
     "issues": [
@@ -21389,7 +21630,7 @@
     ]
    },
    {
-    "file": "kds-lab-observation-de__documents__011.json",
+    "file": "kds-lab-observation-de__documents__012.json",
     "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[4]",
     "passed": true,
@@ -22113,6 +22354,19 @@
     ]
    },
    {
+    "file": "kds-medication-request-de__documents__016.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[8]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.requester",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     }
+    ]
+   },
+   {
     "file": "kds-medication-request-de__facade__000.json",
     "source": "facade",
     "origin": "facade-sample.json#entry[105]",
@@ -22653,7 +22907,7 @@
    {
     "file": "kds-patient-de__documents__009.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "origin": "sandbox-discharge-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -22665,6 +22919,19 @@
    },
    {
     "file": "kds-patient-de__documents__010.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Patient",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-patient-de__documents__011.json",
     "source": "documents",
     "origin": "sandbox-patient-summary-with-allergy.json#entry[1]",
     "passed": true,
@@ -22908,6 +23175,19 @@
     "file": "kds-procedure-de__documents__004.json",
     "source": "documents",
     "origin": "patient-2000-patient-summary.json#entry[5]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Procedure",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-procedure-de__documents__005.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[6]",
     "passed": true,
     "issues": [
      {
@@ -23320,6 +23600,19 @@
     "file": "medication-request-eu__documents__015.json",
     "source": "documents",
     "origin": "patient-2000-patient-summary.json#entry[4]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.requester",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     }
+    ]
+   },
+   {
+    "file": "medication-request-eu__documents__016.json",
+    "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[8]",
     "passed": true,
     "issues": [
      {
@@ -34767,6 +35060,79 @@
    {
     "file": "mio-lab-observation-de__documents__010.json",
     "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[7]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Observation.encounter: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation",
+      "message": "Slice 'Observation.category:laboratory': a matching slice is required, but not found (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update). Note that other slices are allowed in addition to this required slice"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.category[0]",
+      "message": "This element does not match any known slice defined in the profile https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update and slicing is CLOSED: Observation.category[0]: Does not match slice 'laboratory' (discriminator: extension.value.where(value = 'laboratory').exists()), Observation.category[0]: Does not match slice 'studyType' (discriminator: extension"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.code.coding[0]",
+      "message": "Observation.code.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0]",
+      "message": "Observation.identifier:resultID.assigner: max allowed = 0, but found 1 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.identifier[0].type.coding[0]",
+      "message": "Observation.identifier:resultID.type.coding.version: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.performer[0]",
+      "message": "Observation.performer.reference: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.referenceRange[0]",
+      "message": "Observation.referenceRange.type: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "error",
+      "expression": "Observation.subject",
+      "message": "Observation.subject.identifier: minimum required = 1, but only found 0 (from https://fhir.kbv.de/StructureDefinition/KBV_PR_MIO_LAB_Observation_Laboratory_Study|1.0.0-update)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "mio-lab-observation-de__documents__011.json",
+    "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[3]",
     "passed": false,
     "issues": [
@@ -34848,7 +35214,7 @@
     ]
    },
    {
-    "file": "mio-lab-observation-de__documents__011.json",
+    "file": "mio-lab-observation-de__documents__012.json",
     "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[4]",
     "passed": false,
@@ -36541,6 +36907,34 @@
    {
     "file": "observation-results-lab-eu__documents__010.json",
     "source": "documents",
+    "origin": "sandbox-discharge-report.json#entry[7]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Observation",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.identifier[0].type",
+      "message": "None of the codings provided are in the value set 'IdentifierType' (http://hl7.org/fhir/ValueSet/identifier-type|4.0.1), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v2-0203#OBI)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.referenceRange[0].high",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     },
+     {
+      "severity": "warning",
+      "expression": "Observation.value.ofType(Quantity)",
+      "message": "Unable to validate code 'mg/L' in system 'http://unitsofmeasure.org' because the validator is running without terminology services"
+     }
+    ]
+   },
+   {
+    "file": "observation-results-lab-eu__documents__011.json",
+    "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[3]",
     "passed": true,
     "issues": [
@@ -36572,7 +36966,7 @@
     ]
    },
    {
-    "file": "observation-results-lab-eu__documents__011.json",
+    "file": "observation-results-lab-eu__documents__012.json",
     "source": "documents",
     "origin": "sandbox-klarbefund-lab-report.json#entry[4]",
     "passed": true,
@@ -37779,7 +38173,7 @@
    {
     "file": "organization-eu-core__documents__013.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[5]",
+    "origin": "sandbox-discharge-report.json#entry[3]",
     "passed": true,
     "issues": [
      {
@@ -37792,7 +38186,7 @@
    {
     "file": "organization-eu-core__documents__014.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[6]",
+    "origin": "sandbox-discharge-report.json#entry[4]",
     "passed": true,
     "issues": [
      {
@@ -37804,6 +38198,32 @@
    },
    {
     "file": "organization-eu-core__documents__015.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[5]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__documents__016.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[6]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Organization",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "organization-eu-core__documents__017.json",
     "source": "documents",
     "origin": "sandbox-patient-summary-with-allergy.json#entry[2]",
     "passed": true,
@@ -38146,7 +38566,7 @@
    {
     "file": "patient-eu-core__documents__009.json",
     "source": "documents",
-    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "origin": "sandbox-discharge-report.json#entry[1]",
     "passed": true,
     "issues": [
      {
@@ -38158,6 +38578,19 @@
    },
    {
     "file": "patient-eu-core__documents__010.json",
+    "source": "documents",
+    "origin": "sandbox-klarbefund-lab-report.json#entry[1]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "Patient",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "patient-eu-core__documents__011.json",
     "source": "documents",
     "origin": "sandbox-patient-summary-with-allergy.json#entry[1]",
     "passed": true,

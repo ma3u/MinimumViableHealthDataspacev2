@@ -126,8 +126,8 @@
   "Revoked": "Widerrufen",
   "Request failed": "Anfrage fehlgeschlagen",
   "Failed to submit request": "Anfrage konnte nicht gesendet werden",
-  "Remove this credential? This cannot be undone.": "Diesen Nachweis entfernen? Das lässt sich nicht rückgängig machen.",
-  "Failed to remove credential": "Nachweis konnte nicht entfernt werden",
+  "Revoke this credential? It stays in the register, marked as revoked.": "Diesen Nachweis widerrufen? Er bleibt im Register, als widerrufen markiert.",
+  "Failed to revoke credential": "Nachweis konnte nicht widerrufen werden",
   "Request and manage EHDS participant credentials issued via the IssuerService and stored in the IdentityHub. Verifiable Credentials prove identity, compliance status, and data-access authorisation within the dataspace.": "EHDS-Teilnehmernachweise anfordern und verwalten, ausgestellt über den IssuerService und gespeichert im IdentityHub. Verifizierbare Nachweise belegen Identität, Compliance-Status und Berechtigung zum Datenzugang im Datenraum.",
   "VCs follow the W3C Verifiable Credentials standard. They are cryptographically signed by the IssuerService and can be verified by any participant using the holder's DID:web identity.": "VCs folgen dem W3C-Standard für verifizierbare Nachweise. Sie sind vom IssuerService kryptografisch signiert und lassen sich von jedem Teilnehmer anhand der DID:web-Identität des Inhabers prüfen.",
   "Architecture Docs": "Architekturdokumentation",
@@ -143,7 +143,7 @@
   "Issuer": "Aussteller",
   "Subject": "Subjekt",
   "Expires": "Läuft ab",
-  "Remove": "Entfernen",
+  "Revoke": "Widerrufen",
   "Electronic health data from EHRs": "Elektronische Gesundheitsdaten aus EHR-Systemen",
   "Factors impacting on health: socio-economic, environmental, behavioural": "Gesundheitsrelevante Faktoren: sozioökonomisch, umweltbezogen, verhaltensbezogen",
   "Aggregated data on healthcare needs, resources and expenditure": "Aggregierte Daten zu Versorgungsbedarf, Ressourcen und Ausgaben",
@@ -258,5 +258,9 @@
   "This asset releases no dataset and cannot be linked to one.": "Dieses Asset gibt keinen Datensatz frei und kann mit keinem verknüpft werden.",
   "The dataset of this asset could not be loaded.": "Der Datensatz dieses Assets konnte nicht geladen werden.",
   "The dataset could not be linked.": "Der Datensatz konnte nicht verknüpft werden.",
-  "Link dataset": "Datensatz verknüpfen"
+  "Link dataset": "Datensatz verknüpfen",
+  "Only a health data holder or the dataspace operator registers data assets.": "Nur ein Gesundheitsdateninhaber oder der Betreiber des Datenraums registriert Daten-Assets.",
+  "Leave empty for the hub's neo4j-proxy": "Leer lassen für den neo4j-proxy des Hubs",
+  "Left empty, the asset points at the hub's neo4j-proxy, at the address the hub's data plane reaches it on.": "Bleibt das Feld leer, zeigt das Asset auf den neo4j-proxy des Hubs, unter der Adresse, über die ihn die Data Plane des Hubs erreicht.",
+  "The hub accepts only the data sources it is configured for.": "Der Hub nimmt nur die Datenquellen an, für die er eingerichtet ist."
 }

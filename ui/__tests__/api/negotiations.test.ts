@@ -37,6 +37,15 @@ vi.mock("fs", () => ({
   },
 }));
 
+// The provider context of these tests is one the hub knows
+// (lib/edc/dsp-address.ts, ADR-137).
+vi.mock("@/lib/edc/context-lookup", async (orig) => ({
+  ...(await orig<typeof import("@/lib/edc/context-lookup")>()),
+  identityOfContext: vi.fn(async (id: string) =>
+    id === "spe-2" ? "did:web:identityhub%3A7083:spe-2" : null,
+  ),
+}));
+
 import { edcClient } from "@/lib/edc";
 import { GET, POST } from "@/app/api/negotiations/route";
 
@@ -123,7 +132,7 @@ describe("/api/negotiations", () => {
         method: "POST",
         body: JSON.stringify({
           participantId: "spe-1",
-          counterPartyAddress: "http://counter.party:8081/api/dsp",
+          counterPartyAddress: "http://controlplane:8082/api/dsp",
           assetId: "asset-1",
           counterPartyId: "spe-2",
           offerId: "offer-1",
@@ -140,7 +149,7 @@ describe("/api/negotiations", () => {
         expect.objectContaining({
           "@type": "ContractRequest",
           counterPartyAddress:
-            "http://counter.party:8081/api/dsp/spe-2/http-dsp-profile-2025-1",
+            "http://controlplane:8082/api/dsp/spe-2/http-dsp-profile-2025-1",
           protocol: "http-dsp-profile-2025-1",
         }),
       );
@@ -153,7 +162,8 @@ describe("/api/negotiations", () => {
         method: "POST",
         body: JSON.stringify({
           participantId: "spe-1",
-          counterPartyAddress: "http://counter.party:8081/api/dsp",
+          counterPartyAddress: "http://controlplane:8082/api/dsp",
+          counterPartyId: "spe-2",
           assetId: "asset-1",
           offerId: "offer-1",
         }),

@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { NEO4J_PROXY_URL, callerHeaders } from "@/lib/proxy";
+import { graphErrorSummary, serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -72,15 +73,15 @@ export async function GET() {
       });
     }
   } catch (err) {
+    // The cause can name the proxy's address: it stays in the log (ADR-137).
+    console.error("TCK: neo4j-proxy did not answer:", err);
     results.push({
       id: "DSP-ERR",
       category: "Schema Compliance",
       suite: "DSP",
       name: "DSP proxy connectivity",
       status: "fail",
-      detail: `neo4j-proxy unreachable: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
+      detail: serviceErrorSummary("neo4j-proxy", err),
     });
     results.push({
       id: "DCP-ERR",
@@ -88,9 +89,7 @@ export async function GET() {
       suite: "DCP",
       name: "DCP proxy connectivity",
       status: "fail",
-      detail: `neo4j-proxy unreachable: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
+      detail: serviceErrorSummary("neo4j-proxy", err),
     });
   }
 
@@ -181,15 +180,14 @@ export async function GET() {
       detail: `${totalNodes} total nodes`,
     });
   } catch (err) {
+    console.error("TCK: the graph check failed:", err);
     results.push({
       id: "EHDS-ERR",
       category: "Knowledge Graph",
       suite: "EHDS",
       name: "Neo4j connectivity",
       status: "fail",
-      detail: `Neo4j error: ${
-        err instanceof Error ? err.message : String(err)
-      }`,
+      detail: graphErrorSummary(err),
     });
   }
 

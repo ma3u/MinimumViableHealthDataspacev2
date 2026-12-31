@@ -1,6 +1,6 @@
 ---
 source: docs/loadtest/README.md
-sourceHash: 826fe8a75de4263e044458bb5d6067838cc84f68cf00b936a4df4a86428615ae
+sourceHash: a968d30fc0a58ca605aca0f9728382d4ea3446a6b81ffeb7ffa9115b7d898d2f
 language: fr
 summary: Chaque test de charge, de stress et de pic contre le hub en ligne et la pile Compose, avec son tableau de bord Grafana, ce qu’il a trouvé, ce qui a changé en conséquence et les tests encore à faire.
 ---
@@ -31,10 +31,35 @@ les synthèses k6 brutes se trouvent sur l’ordinateur portable qui les a exéc
 | `stress`           | 50, 100, 200, 400 utilisateurs, abandon en cas de requêtes échouées | 2026-12-29, 17:29                | **400 utilisateurs, 0 échec sur 95 599** ; 167 req/s à 400 utilisateurs et toujours en hausse ; p95 API 724 ms, pages 40 ms, NLQ 435 ms ; les négociations font la queue à partir de 200 utilisateurs ([rapport](2026-12-edc-1-0-measurements.md#the-stress-run-again))                  |
 | `spike`            | un saut soudain vers de nombreux utilisateurs, puis retour          | 2026-12-29, 15:46                | 0 échec sur 12 511 ; p95 API 1,35 s et pages 2,68 s, les deux au-delà de leurs objectifs ; sessions persistantes désactivées, si bien que la charge atteint les six réplicas de l’UI ([rapport](2026-12-edc-1-0-measurements.md#the-spike-with-sticky-sessions-off))                     |
 | `soak`             | une charge constante pendant deux heures                            | 2026-12-30, 09:23                | **respecte chaque seuil** : 50 utilisateurs, 177 815 requêtes, 0,21 % d’échecs en deux brèves rafales de connexions coupées ; p95 API 234 ms, pages 43 ms, NLQ 166 ms, aucune dérive ; Postgres conserve ses crédits de rafale ([rapport](2026-12-edc-1-0-measurements.md#the-soak-run)) |
-| `signin`           | 5 à 50 connexions par minute contre Keycloak                        | pas encore en production         | compose : 12 connexions sur 127 au-delà de 3 s                                                                                                                                                                                                                                           |
+| `signin`           | 5 à 50 connexions par minute contre Keycloak                        | 2026-12-30, 22:41                | **respecte chaque seuil** : les 130 connexions ont toutes réussi, médiane 212 ms, p95 448 ms, la plus lente 1,3 s ([ci-dessous](#2026-12-30-signin-130-connexions-réelles-et-aucune-néchoue))                                                                                            |
 | `proxy`            | le proxy seul, 5 à 25 utilisateurs                                  | pas encore en production         | nécessite une tâche à l’intérieur de l’environnement ; compose réussit                                                                                                                                                                                                                   |
 
 ## Les exécutions en production, de la plus récente à la plus ancienne
+
+### 2026-12-30 : `signin`, 130 connexions réelles, et aucune n’échoue
+
+[`20261230-2240-signin-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261230-2240-signin-aca&from=1798670160000&to=1798671300000)
+a connecté un utilisateur de démonstration par Keycloak 130 fois en sept minutes, en passant
+de 5 à 50 fois par minute. Toutes les connexions ont réussi. Une connexion complète compte sept
+requêtes, du jeton de connexion du hub à la session établie :
+
+|                     |    Résultat | Objectif |
+| ------------------- | ----------: | -------: |
+| Connexions réussies | 130 sur 130 |     99 % |
+| Médiane             |      212 ms |          |
+| p95                 |      448 ms |          |
+| p99                 |      664 ms |          |
+| La plus lente       |       1,3 s |      3 s |
+
+77 % du temps des requêtes revient à la connexion elle-même, le mot de passe et les deux redirections
+qui suivent. Keycloak a utilisé au plus 4 % de son unique cœur et l’application web 11 % ; les deux
+sont restés à un réplica. Postgres a tourné à 13 % de CPU et a gagné des crédits de rafale, de
+110 à 112.
+
+Keycloak, avec son unique réplica, est donc un point de défaillance unique, mais pas un goulot
+d’étranglement à 50 connexions par minute. L’exécution ne montre pas sa limite : à moins d’une
+connexion par seconde, elles ne se sont presque jamais chevauchées. k6 a tourné à l’intérieur de
+l’environnement Azure et ne charge ni scripts ni images ; dans le navigateur d’une personne, c’est donc plus long.
 
 ### 2026-12-30 : `soak`, deux heures sans ralentir
 
@@ -236,9 +261,10 @@ La manière de lire un résultat, hypothèse par hypothèse, est décrite dans l
 
 ## Les exécutions qui restent à faire
 
-1. `signin` en production : la connexion est-elle un singleton (hypothèse 6).
-2. Le coût pour 1 000 requêtes, issu de [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) sur la fenêtre
+1. Le coût pour 1 000 requêtes, issu de [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) sur la fenêtre
    de l’exécution `soak` du 2026-12-30.
+2. Facultatif : de nombreuses connexions au même moment, pour trouver la limite de Keycloak. `signin`
+   s’arrête à 50 par minute.
 
 Chaque exécution pendant les heures de bureau, annoncée, l’une après l’autre ; un déploiement attend tant qu’une
 exécution est en cours. La procédure est le [runbook](../knowledge/runbooks/load-and-stress-test.md) ;

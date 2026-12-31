@@ -36,6 +36,8 @@ import {
   pullTransferData,
   TransferDataError,
 } from "@/lib/transfer-data";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
+import { refuseWithoutPermit } from "@/lib/transfer-permit";
 
 export const dynamic = "force-dynamic";
 
@@ -113,11 +115,6 @@ export async function POST(
   const foreign = await refuseForeignContext(auth.session, participantId);
   if (foreign) return foreign;
 
-  const coldStart = await speColdStartGate(auth.session.roles, Date.now(), [
-    speId as SpeId,
-  ]);
-  if (coldStart) return coldStart;
-
   let transfer: Record<string, unknown>;
   try {
     transfer = await edcClient.management<Record<string, unknown>>(
@@ -141,6 +138,22 @@ export async function POST(
     );
   }
 
+  // The permit still covers this transfer, for whom the session acts for
+  // (ADR-137); checked before a workspace is started for the import.
+  const noPermit = await refuseWithoutPermit({
+    req,
+    session: auth.session,
+    participantId,
+    transferId: id,
+    transfer,
+  });
+  if (noPermit) return noPermit;
+
+  const coldStart = await speColdStartGate(auth.session.roles, Date.now(), [
+    speId as SpeId,
+  ]);
+  if (coldStart) return coldStart;
+
   let bundle: unknown;
   const pseudonymised = !seesPatientIdentity(auth.session.roles);
   try {
@@ -155,7 +168,8 @@ export async function POST(
   } catch (err) {
     const step = err instanceof TransferDataError ? err.step : "data";
     const expired = err instanceof TransferDataError && err.expired;
-    const detail = err instanceof Error ? err.message : String(err);
+    // The full error names internal hosts; it goes to the log only.
+    const detail = connectorErrorSummary(err);
     console.error("Pulling a transfer for import failed:", { id, step }, err);
     return NextResponse.json(
       { error: "Failed to fetch the transfer's data", step, detail, expired },
@@ -202,7 +216,11 @@ export async function POST(
       {
         error: `${speId} did not answer`,
         step: "import",
-        detail: String(err),
+        // The cause, with the proxy's address, stays in the log (ADR-137).
+        detail:
+          err instanceof Error && err.name === "TimeoutError"
+            ? `no answer within ${PROXY_TIMEOUT_MS / 1000} s`
+            : "the request did not reach it",
       },
       { status: 502 },
     );

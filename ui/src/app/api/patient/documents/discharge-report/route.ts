@@ -10,11 +10,8 @@
 
 import { NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
-import {
-  documentScope,
-  fhirJson,
-  neo4jUnavailable,
-} from "@/lib/fhir-documents/access";
+import { documentScope, fhirJson } from "@/lib/fhir-documents/access";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 import { buildDischargeReportDocument } from "@/lib/fhir-documents/discharge-report";
 import {
   loadDocumentPatient,
@@ -64,6 +61,6 @@ export async function GET(req: Request) {
       }),
     );
   } catch (err) {
-    return neo4jUnavailable(err);
+    return graphUnavailable(err, "GET /api/patient/documents/discharge-report");
   }
 }

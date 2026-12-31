@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { edcClient, newestFirstQuery } from "@/lib/edc";
 import { keptTaskList } from "@/lib/edc/kept-reads";
 import { requireAuth, isAuthError, type AuthSession } from "@/lib/auth-guard";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 import {
   EXCHANGE_ROLES,
   actsAs,
@@ -21,6 +22,7 @@ import {
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
 import { syncTaskStore } from "@/lib/task-store-sync";
 import { startServerTiming } from "@/lib/server-timing";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -340,8 +342,10 @@ export async function GET(request: Request) {
       NextResponse.json({ tasks, counts: countsOf(tasks), source: "edc" }),
     );
   } catch (err) {
-    const edcError = errorText(err);
-    console.error("Failed to aggregate tasks from EDC-V:", edcError);
+    console.error("Failed to aggregate tasks from EDC-V:", errorText(err));
+    // The caller gets the hub's summary: the connector's own message names
+    // the management path and carries its answer (ADR-137).
+    const edcError = connectorErrorSummary(err);
 
     // The tasks the hub last synced to its store (Postgres via the proxy),
     // marked as such.
@@ -373,12 +377,20 @@ export async function GET(request: Request) {
           }),
         );
       }
+      // What the store said can be the database's own message: it stays in
+      // the log, the caller gets the status (ADR-137).
       const body = (await storeRes.json().catch(() => ({}))) as {
         error?: string;
       };
-      storeError = body.error ?? `HTTP ${storeRes.status}`;
+      console.error(
+        "The task store answered %s:",
+        storeRes.status,
+        body.error ?? "",
+      );
+      storeError = `the task store answered ${storeRes.status}`;
     } catch (storeErr) {
-      storeError = errorText(storeErr);
+      console.error("The task store did not answer:", errorText(storeErr));
+      storeError = serviceErrorSummary("the task store", storeErr);
     }
 
     return timing.stamp(

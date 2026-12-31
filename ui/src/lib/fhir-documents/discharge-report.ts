@@ -10,12 +10,17 @@
 
 import {
   ENCOUNTER_DIAGNOSIS,
+  allergyResource,
   conditionResource,
+  medicationRequestResource,
   procedureResource,
   section,
+  type AllergyRow,
   type ConditionRow,
+  type MedicationRow,
   type ProcedureRow,
 } from "./patient-summary";
+import { labResultResource, resultLine, type LabResultRow } from "./lab-report";
 import {
   HUB_ORGANIZATION_NAME,
   LOINC,
@@ -38,8 +43,9 @@ import {
 /**
  * A hospital stay as an HL7 Europe Hospital Discharge Report 1.0.0 document
  * (#1386, EHDS Art. 14(1)(f)): Composition, Patient, the inpatient Encounter,
- * the diagnoses recorded and the procedures performed during it, and the
- * hospital.
+ * the diagnoses recorded, the procedures performed and the laboratory results
+ * taken during it, the medication prescribed on discharge, the patient's
+ * allergies, and the hospital.
  *
  * Built from the graph like the Patient Summary (#1171), so it is the same
  * whether the stay came from a FHIR bundle or from an openEHR record. The
@@ -54,6 +60,12 @@ export const HDR_PROFILES = {
   patient: "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
   condition: "http://hl7.eu/fhir/base/StructureDefinition/condition-eu-core",
   procedure: "http://hl7.eu/fhir/base/StructureDefinition/procedure-eu-core",
+  medicationRequest:
+    "http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core",
+  allergy:
+    "http://hl7.eu/fhir/base/StructureDefinition/allergyIntolerance-eu-core",
+  result:
+    "http://hl7.eu/fhir/base/StructureDefinition/medicalTestResult-eu-core",
   organization:
     "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
 } as const;
@@ -63,6 +75,13 @@ const DISCHARGE_REPORT_SYSTEM =
   "https://ehds.mabu.red/fhir/sid/discharge-report";
 const LANGUAGE = "en";
 const V3_ACT_CODE = "http://terminology.hl7.org/CodeSystem/v3-ActCode";
+
+/** What makes a prescription discharge medication (ADR-139). */
+const DISCHARGE_CATEGORY = {
+  system: "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+  code: "discharge",
+  display: "Discharge",
+};
 
 /** The inpatient classes, in the seeds' words and FHIR's codes (v3-ActCode). */
 const INPATIENT: Record<string, [code: string, display: string]> = {
@@ -95,6 +114,14 @@ export interface HospitalStay {
   hospital: string | null;
   conditions: ConditionRow[];
   procedures: ProcedureRow[];
+  /** Laboratory results taken during the stay, all of them: which one is
+   *  significant is a clinician's judgement the hub does not make. */
+  results: LabResultRow[];
+  /** Prescriptions the source marks as discharge medication (ADR-139), and no
+   *  other: an order on the ward is not what the patient goes home with. */
+  medications: MedicationRow[];
+  /** The patient's, not the stay's: known when the document is written. */
+  allergies: AllergyRow[];
 }
 
 const concept = (
@@ -156,6 +183,31 @@ export function buildDischargeReportDocument(
     ),
     encounter: encounterRef,
   }));
+
+  const medications = stay.medications.map((m) => ({
+    ...withProfile(
+      medicationRequestResource(m, uuid(`medication|${m.id}`), subject),
+      HDR_PROFILES.medicationRequest,
+    ),
+    category: [{ coding: [DISCHARGE_CATEGORY] }],
+    encounter: encounterRef,
+  }));
+  const results = stay.results.map((r) => ({
+    ...withProfile(
+      labResultResource(r, uuid(`observation|${r.id}`), subject, {
+        issued: options.timestamp,
+        performer: { display: r.performer ?? "Laboratory not named" },
+      }),
+      HDR_PROFILES.result,
+    ),
+    encounter: encounterRef,
+  }));
+  const allergies = stay.allergies.map((a) =>
+    withProfile(
+      allergyResource(a, uuid(`allergy|${a.id}`), subject),
+      HDR_PROFILES.allergy,
+    ),
+  );
 
   const [classCode, classDisplay] =
     INPATIENT[stay.class.toUpperCase()] ?? INPATIENT.IMP;
@@ -259,6 +311,33 @@ export function buildDischargeReportDocument(
           "This record links no procedure to the stay; that is not a statement that there was none.",
       }),
       section({
+        title: "Laboratory results",
+        code: "30954-2",
+        display: "Relevant diagnostic tests/laboratory data note",
+        resources: results,
+        lines: stay.results.map((r) => `${resultLine(r)}${on(r.effective)}`),
+        empty:
+          "This record links no laboratory result to the stay; that is not a statement that there was none.",
+      }),
+      section({
+        title: "Discharge medication",
+        code: "75311-1",
+        display: "Discharge medications Narrative",
+        resources: medications,
+        lines: stay.medications.map((m) => `${m.display}${on(m.date)}`),
+        empty:
+          "This record marks no prescription as discharge medication; that is not a statement that there was none.",
+      }),
+      section({
+        title: "Allergies and intolerances",
+        code: "48765-2",
+        display: "Allergies and adverse reactions Document",
+        resources: allergies,
+        lines: stay.allergies.map((a) => a.display),
+        empty:
+          "This record holds no information on allergies or intolerances; that is not a statement that there are none.",
+      }),
+      section({
         title: "Hospital course",
         code: "8648-8",
         display: "Hospital course Narrative",
@@ -278,6 +357,9 @@ export function buildDischargeReportDocument(
     ...(hospital ? [hospital] : []),
     ...conditions,
     ...procedures,
+    ...results,
+    ...medications,
+    ...allergies,
   ];
   return {
     resourceType: "Bundle",

@@ -21,7 +21,7 @@ npm run dev            # http://localhost:3000 (Turbopack; dev:webpack is the ol
 npm run build          # production build
 npm run lint           # Oxlint, at most 55 warnings; pre-commit runs the same
 npx tsc --noEmit -p tsconfig.build.json   # pre-commit type-check (excludes tests)
-npm test               # Vitest unit suite (pre-push runs this with --bail 1)
+npm test               # Vitest unit suite (pre-push runs the tests of the changed files, the pull request all)
 npm run test:e2e       # Playwright (needs running UI + Neo4j)
 
 # Neo4j proxy (Express + TypeScript)

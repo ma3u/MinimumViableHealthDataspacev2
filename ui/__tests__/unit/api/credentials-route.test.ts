@@ -10,7 +10,7 @@
 
 /**
  * Tests for credential API routes:
- * - /api/credentials/[id]/route.ts (DELETE)
+ * - /api/credentials/[id]/route.ts (DELETE, a revocation)
  * - /api/credentials/definitions/route.ts (GET)
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -30,31 +30,94 @@ vi.mock("@/lib/edc", () => ({
   },
 }));
 
+// The admin audit chain: written before a revocation takes effect.
+const mockRecordAdminEvent = vi.fn();
+vi.mock("@/lib/admin-audit", async (orig) => ({
+  ...(await orig<typeof import("@/lib/admin-audit")>()),
+  recordAdminEvent: (...a: unknown[]) => mockRecordAdminEvent(...a),
+}));
+
 import { DELETE } from "@/app/api/credentials/[id]/route";
 import { GET as GetDefinitions } from "@/app/api/credentials/definitions/route";
 
-describe("/api/credentials/[id] DELETE", () => {
+describe("/api/credentials/[id] DELETE revokes, never deletes (ADR-137)", () => {
   beforeEach(() => {
     mockRunQuery.mockReset();
+    mockRecordAdminEvent.mockReset().mockResolvedValue(undefined);
   });
 
-  it("deletes a credential and returns success", async () => {
-    mockRunQuery.mockResolvedValue([{ deleted: 1 }]);
+  it("sets the status to revoked, with when and by whom, and keeps the node", async () => {
+    mockRunQuery
+      .mockResolvedValueOnce([{ status: "active" }])
+      .mockResolvedValueOnce([{ revoked: 1 }]);
 
     const req = new NextRequest("http://localhost/api/credentials/vc-123");
     const res = await DELETE(req, { params: { id: "vc-123" } });
     const data = await res.json();
 
-    expect(data.status).toBe("deleted");
-    expect(data.id).toBe("vc-123");
-    expect(mockRunQuery).toHaveBeenCalledWith(
-      expect.stringContaining("DETACH DELETE"),
-      { id: "vc-123" },
+    expect(res.status).toBe(200);
+    expect(data).toMatchObject({ status: "revoked", id: "vc-123" });
+    const [cypher, args] = mockRunQuery.mock.calls[1];
+    expect(cypher).toContain("SET vc.status = 'revoked'");
+    expect(args).toMatchObject({ id: "vc-123", actorId: "admin@test.example" });
+    for (const [q] of mockRunQuery.mock.calls) {
+      expect(q).not.toMatch(/DELETE/);
+    }
+  });
+
+  it("records the revocation on the admin audit chain before it takes effect", async () => {
+    const order: string[] = [];
+    mockRunQuery.mockImplementation(async (q: string) => {
+      order.push(q.includes("SET") ? "revoke" : "read");
+      return q.includes("SET") ? [{ revoked: 1 }] : [{ status: "active" }];
+    });
+    mockRecordAdminEvent.mockImplementation(async () => {
+      order.push("audit");
+    });
+
+    await DELETE(new NextRequest("http://localhost/api/credentials/vc-1"), {
+      params: { id: "vc-1" },
+    });
+
+    expect(order).toEqual(["read", "audit", "revoke"]);
+    expect(mockRecordAdminEvent.mock.calls[0][0]).toMatchObject({
+      event: "credential-revoke",
+      target: "vc-1",
+      actorRole: "EDC_ADMIN",
+    });
+  });
+
+  it("changes nothing when the audit chain cannot record it", async () => {
+    mockRunQuery.mockResolvedValueOnce([{ status: "active" }]);
+    mockRecordAdminEvent.mockRejectedValue(
+      new Error("audit trail answered 503"),
     );
+
+    const res = await DELETE(
+      new NextRequest("http://localhost/api/credentials/vc-1"),
+      { params: { id: "vc-1" } },
+    );
+
+    expect(res.status).toBe(503);
+    expect(mockRunQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it("revokes a revoked credential once: no second write, no second event", async () => {
+    mockRunQuery.mockResolvedValueOnce([{ status: "Revoked" }]);
+
+    const res = await DELETE(
+      new NextRequest("http://localhost/api/credentials/vc-1"),
+      { params: { id: "vc-1" } },
+    );
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).status).toBe("revoked");
+    expect(mockRunQuery).toHaveBeenCalledTimes(1);
+    expect(mockRecordAdminEvent).not.toHaveBeenCalled();
   });
 
   it("returns 404 when credential not found", async () => {
-    mockRunQuery.mockResolvedValue([{ deleted: 0 }]);
+    mockRunQuery.mockResolvedValue([]);
 
     const req = new NextRequest(
       "http://localhost/api/credentials/non-existent",
@@ -64,6 +127,7 @@ describe("/api/credentials/[id] DELETE", () => {
 
     expect(res.status).toBe(404);
     expect(data.error).toBe("Credential not found");
+    expect(mockRecordAdminEvent).not.toHaveBeenCalled();
   });
 
   it("returns 400 when id is empty", async () => {
@@ -73,15 +137,6 @@ describe("/api/credentials/[id] DELETE", () => {
     expect(res.status).toBe(400);
     const data = await res.json();
     expect(data.error).toBe("Credential ID is required");
-  });
-
-  it("handles empty query result", async () => {
-    mockRunQuery.mockResolvedValue([]);
-
-    const req = new NextRequest("http://localhost/api/credentials/vc-empty");
-    const res = await DELETE(req, { params: { id: "vc-empty" } });
-
-    expect(res.status).toBe(404);
   });
 });
 

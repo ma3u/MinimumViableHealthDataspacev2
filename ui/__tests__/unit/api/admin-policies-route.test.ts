@@ -257,7 +257,7 @@ describe("GET /api/admin/policies", () => {
     expect(data.detail).toBeDefined();
   });
 
-  it("should include Neo4j error detail in 502 response", async () => {
+  it("answers 502 with the graph's summary, not the driver's message", async () => {
     mockManagement.mockRejectedValue(new Error("ECONNREFUSED"));
     mockRunQuery.mockRejectedValue(
       new Error("Neo4j unreachable: ECONNREFUSED"),
@@ -268,7 +268,9 @@ describe("GET /api/admin/policies", () => {
     const res = await GET(req);
     const data = await res.json();
 
-    expect(data.detail).toContain("ECONNREFUSED");
+    // What the driver said stays in the server log (ADR-137).
+    expect(data.detail).toBe("the graph database could not be reached");
+    expect(JSON.stringify(data)).not.toContain("ECONNREFUSED");
   });
 
   it("should return 502 with participantId when all fallbacks fail", async () => {

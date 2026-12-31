@@ -47,11 +47,18 @@ export const ACTION_ASSIGNEE: Record<
   snooze: "EDC_ADMIN",
 };
 
-/** The credential types the hub's issuer renews on its own (DCP). */
-const RENEWABLE = new Set([
+/**
+ * The credential types a participant asks the issuer for itself, and that
+ * the hub's issuer renews on its own (DCP). A data quality label or a purpose
+ * credential follows the access body's assessment, not a request (ADR-137).
+ */
+export const SELF_REQUESTED: readonly string[] = [
   "MembershipCredential",
   "EHDSParticipantCredential",
-]);
+];
+
+/** The credential types the hub's issuer renews on its own (DCP). */
+const RENEWABLE = new Set(SELF_REQUESTED);
 
 export function actionsFor(credentialType: string): CredentialAction[] {
   if (credentialType === "DataQualityLabelCredential") {

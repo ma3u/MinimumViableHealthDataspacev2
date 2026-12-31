@@ -115,7 +115,7 @@ Configured in `.pre-commit-config.yaml`. Install once:
 
 | Hook         | Purpose                                            |
 | ------------ | -------------------------------------------------- |
-| vitest-ui    | `npx vitest run --bail 1` — stops on first failure |
+| vitest-ui    | `npx vitest run --changed origin/main --bail 1`    |
 | npm-audit-ui | `python3 scripts/check-npm-audit.py ui --omit=dev` |
 
 Notes:

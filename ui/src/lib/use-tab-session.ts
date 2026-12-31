@@ -29,6 +29,7 @@
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
+import { browserStorage } from "@/lib/browser-storage";
 
 const SNAPSHOT_KEY = "tab-session-snapshot";
 const SWITCH_PENDING_KEY = "session-switch-pending";
@@ -43,15 +44,12 @@ export interface TabSession {
 
 /** Mark that this tab is intentionally switching users. */
 export function markSessionSwitch(): void {
-  if (typeof sessionStorage !== "undefined") {
-    sessionStorage.setItem(SWITCH_PENDING_KEY, "true");
-  }
+  browserStorage("sessionStorage")?.setItem(SWITCH_PENDING_KEY, "true");
 }
 
 /** Read the snapshot from sessionStorage (sync). */
 function readSnapshot(): TabSession | null {
-  if (typeof sessionStorage === "undefined") return null;
-  const raw = sessionStorage.getItem(SNAPSHOT_KEY);
+  const raw = browserStorage("sessionStorage")?.getItem(SNAPSHOT_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as TabSession;
@@ -62,17 +60,16 @@ function readSnapshot(): TabSession | null {
 
 /** Write snapshot to sessionStorage. */
 function writeSnapshot(snap: TabSession): void {
-  if (typeof sessionStorage !== "undefined") {
-    sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
-  }
+  browserStorage("sessionStorage")?.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
 }
 
 /** Check and clear the switch-pending flag. */
 function consumeSwitchPending(): boolean {
-  if (typeof sessionStorage === "undefined") return false;
-  const pending = sessionStorage.getItem(SWITCH_PENDING_KEY);
+  const storage = browserStorage("sessionStorage");
+  if (!storage) return false;
+  const pending = storage.getItem(SWITCH_PENDING_KEY);
   if (pending) {
-    sessionStorage.removeItem(SWITCH_PENDING_KEY);
+    storage.removeItem(SWITCH_PENDING_KEY);
     return true;
   }
   return false;
@@ -95,7 +92,7 @@ export function useTabSession(): {
 } {
   const { data: liveSession, status: liveStatus } = useSession();
   // Start from null on both sides. Reading the snapshot here made the server
-  // (no sessionStorage, so null: signed-out nav) and the client's first render
+  // (no browser storage, so null: signed-out nav) and the client's first render
   // (snapshot: signed-in nav) disagree, which is React #418 on every signed-in
   // page (#447). The mount effect below loads the snapshot instead.
   const [tabSession, setTabSession] = useState<TabSession | null>(null);
@@ -106,13 +103,13 @@ export function useTabSession(): {
 
     if (switchPending) {
       // Clear old snapshot — will be replaced by the new session below
-      sessionStorage.removeItem(SNAPSHOT_KEY);
+      browserStorage("sessionStorage")?.removeItem(SNAPSHOT_KEY);
       setTabSession(null);
       return;
     }
 
     // SSR hydration fix: useState initializer ran on the server where
-    // sessionStorage is unavailable, so it returned null. On the client
+    // there is no browser storage, so it returned null. On the client
     // the snapshot may already exist — load it now.
     const snap = readSnapshot();
     if (snap) setTabSession(snap);

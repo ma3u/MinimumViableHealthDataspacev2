@@ -107,16 +107,33 @@ interface TokenResponse {
 
 let cachedToken: { token: string; expiresAt: number } | null = null;
 
+/** The token request in flight, which every call needing a token meanwhile waits for. */
+let pendingToken: Promise<string> | null = null;
+
+/** How long the hub waits for Keycloak's answer to a token request. */
+const TOKEN_TIMEOUT_MS = 5_000;
+
 /**
  * Get an OAuth2 access token from Keycloak using client credentials grant.
- * Tokens are cached and refreshed 30s before expiry.
+ * Tokens are cached and refreshed 30s before expiry. Calls that need a token
+ * while one is being fetched wait for that request, so a page that opens with
+ * half a dozen calls on a cold cache asks Keycloak once, not six times. A
+ * failed request is not kept: the next call asks again.
  */
 async function getAccessToken(): Promise<string> {
-  const now = Date.now();
-  if (cachedToken && cachedToken.expiresAt > now + 30_000) {
+  if (cachedToken && cachedToken.expiresAt > Date.now() + 30_000) {
     return cachedToken.token;
   }
+  if (!pendingToken) {
+    pendingToken = requestToken().finally(() => {
+      pendingToken = null;
+    });
+  }
+  return pendingToken;
+}
 
+async function requestToken(): Promise<string> {
+  const now = Date.now();
   const keycloakUrl =
     process.env.KEYCLOAK_INTERNAL_URL ||
     process.env.NEXT_PUBLIC_KEYCLOAK_URL ||
@@ -133,25 +150,40 @@ async function getAccessToken(): Promise<string> {
 
   const tokenUrl = `${keycloakUrl}/realms/${realm}/protocol/openid-connect/token`;
 
-  const response = await fetch(tokenUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: clientId,
-      client_secret: clientSecret,
-    }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(5_000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(tokenUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: clientId,
+        client_secret: clientSecret,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(TOKEN_TIMEOUT_MS),
+    });
+  } catch (err) {
+    // AbortSignal.timeout() rejects with a DOMException, which is not an
+    // Error in every runtime, so its name is read without instanceof.
+    throw new Error(
+      (err as { name?: unknown } | null)?.name === "TimeoutError"
+        ? `Keycloak did not answer within ${TOKEN_TIMEOUT_MS / 1000} s`
+        : `Keycloak could not be reached: ${messageOf(err)}`,
+      { cause: err },
+    );
+  }
 
   if (!response.ok) {
     throw new Error(
-      `Keycloak token request failed: ${response.status} ${response.statusText}`,
+      `Keycloak answered ${response.status} ${response.statusText}`,
     );
   }
 
   const data: TokenResponse = await response.json();
+  if (typeof data?.access_token !== "string" || !data.access_token) {
+    throw new Error("Keycloak's answer carried no access_token");
+  }
   cachedToken = {
     token: data.access_token,
     expiresAt: now + data.expires_in * 1000,
@@ -195,6 +227,29 @@ export function isEdcNotFound(err: unknown): boolean {
   return err instanceof EdcApiError && err.status === 404;
 }
 
+/**
+ * The hub got no service token from Keycloak, so it made no call. Every JAD
+ * API the routes call (management, identity, issuer) wants the token; the
+ * client used to call without one, the service answered 401, and that 401 is
+ * what a route reported. On 2026-12-22 a token request that took longer than
+ * 5 s on the compose stack made Register Asset read as the connector refusing
+ * the hub. Not an EdcApiError: no service was asked, as when one cannot be
+ * reached, so a route that falls back when the connector is down does the
+ * same when Keycloak is.
+ */
+export class EdcTokenError extends Error {
+  constructor(cause: unknown) {
+    super(`The hub got no service token: ${messageOf(cause)}`, { cause });
+    this.name = "EdcTokenError";
+  }
+}
+
+/** An error's message, read without instanceof (see requestToken). */
+function messageOf(err: unknown): string {
+  const message = (err as { message?: unknown } | null)?.message;
+  return typeof message === "string" && message ? message : String(err);
+}
+
 /** Default fetch timeout — short enough that a dead upstream doesn't stall
  *  operator dashboards, long enough for normal JAD startup latency. */
 const DEFAULT_TIMEOUT_MS = 8_000;
@@ -226,12 +281,15 @@ async function apiRequest<T = unknown>(
   };
 
   if (!options.noAuth) {
+    let token: string;
     try {
-      const token = await getAccessToken();
-      headers["Authorization"] = `Bearer ${token}`;
+      token = await getAccessToken();
     } catch (err) {
-      console.warn("Failed to get access token, proceeding without auth:", err);
+      // No call without the token: the service would only answer 401, and
+      // that 401 would hide that Keycloak is the one not answering.
+      throw new EdcTokenError(err);
     }
+    headers["Authorization"] = `Bearer ${token}`;
   }
 
   // Compose caller-supplied AbortSignal (if any) with a default timeout.

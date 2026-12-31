@@ -5,5 +5,17 @@
   "license": "Apache-2.0",
   "dependencies": {
     "@usebruno/cli": "4.4.0"
+  },
+  "overrides": {
+    "@faker-js/faker": "10.5.0",
+    "axios": "1.22.0",
+    "css-what": "8.1.0",
+    "csv-parse": "7.0.2",
+    "domutils": "4.1.0",
+    "glob": "15.0.14",
+    "js-yaml": "4.3.3",
+    "parse5": "8.1.1",
+    "uuid": "11.1.1",
+    "ws": "8.23.4"
   }
 }

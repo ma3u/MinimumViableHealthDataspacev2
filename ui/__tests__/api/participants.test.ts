@@ -38,6 +38,7 @@ vi.mock("fs", () => ({
 }));
 
 import { edcClient } from "@/lib/edc";
+import { EdcTokenError } from "@/lib/edc/client";
 import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { GET, POST } from "@/app/api/participants/route";
 import { GET as ME_GET } from "@/app/api/participants/me/route";
@@ -241,13 +242,35 @@ describe("/api/participants", () => {
       expect(data.error).toMatch(/not running/i);
       expect(data.detail).toMatch(/nothing was registered/i);
       expect(data.detail).toMatch(/07:00 to 20:00 Europe\/Berlin/);
-      // The cause travels with the answer, which is the whole point of #203.
-      expect(data.upstreamError).toContain("fetch failed");
+      // Which step got no answer travels with it (#203); what the connector
+      // said stays in the server log (ADR-137).
+      expect(data.upstreamError).toBe(
+        "control plane context failed: the service could not be reached",
+      );
       expect(mockIdentity).not.toHaveBeenCalled();
 
       // Nothing appears in the list the page reloads either.
       const listed = await (await ME_GET()).json();
       expect(listed).toEqual([]);
+    });
+
+    // No service token from Keycloak: the hub asked the control plane
+    // nothing, so this is the stack not answering (off hours stop Keycloak
+    // too), never the control plane refusing the hub with a 401.
+    it("answers 503 and records nothing when Keycloak gives no service token", async () => {
+      mockManagement.mockRejectedValue(
+        new EdcTokenError(
+          Object.assign(new Error("The operation was aborted due to timeout"), {
+            name: "TimeoutError",
+          }),
+        ),
+      );
+
+      const response = await POST(register("Tokenless Clinic"));
+      expect(response.status).toBe(503);
+      expect((await response.json()).error).toMatch(/not running/i);
+      expect(mockIdentity).not.toHaveBeenCalled();
+      expect(await (await ME_GET()).json()).toEqual([]);
     });
 
     it("answers 502 with the failed step and what was undone", async () => {

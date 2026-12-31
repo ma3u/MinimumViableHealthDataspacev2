@@ -5,9 +5,9 @@
   "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
   "igPackage": "hl7.fhir.eu.base#2.0.1",
   "baseResource": "Patient",
-  "tested": 40,
-  "passed": 40,
-  "warnings": 54,
+  "tested": 41,
+  "passed": 41,
+  "warnings": 55,
   "resources": [
     {
       "source": "documents",
@@ -312,6 +312,41 @@
         ],
         "gender": "male",
         "birthDate": "2001-03-24"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[1]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Patient",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Patient",
+        "id": "b03b1fa7-440f-8d1c-b8ce-66cab10da8ec",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/patient-record",
+            "value": "sandbox-demo"
+          }
+        ],
+        "name": [
+          {
+            "text": "Klarbefund sandbox (fictional)"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1984-05-17"
       }
     },
     {

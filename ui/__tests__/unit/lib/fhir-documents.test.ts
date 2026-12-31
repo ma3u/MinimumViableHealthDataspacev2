@@ -464,6 +464,43 @@ describe("hospital discharge report (#1386)", () => {
     expect(period.end).toBe("2026-03-09");
   });
 
+  it("fills results, discharge medication and allergies from the stay (ADR-139)", () => {
+    const full = set.samples.find(
+      (s) => s.file === "sandbox-discharge-report.json",
+    )!;
+    if (full.kind !== "discharge-report") throw new Error("wrong sample");
+    const doc = buildDischargeReportDocument(full.patient, full.stay, {
+      timestamp: T,
+      identity: { kind: "identified" },
+    });
+    const stay = { reference: `urn:uuid:${resources(doc, "Encounter")[0].id}` };
+    for (const [type, code] of [
+      ["Observation", "30954-2"],
+      ["MedicationRequest", "75311-1"],
+      ["AllergyIntolerance", "48765-2"],
+    ]) {
+      const [resource, ...others] = resources(doc, type);
+      expect(others).toEqual([]);
+      expect(sectionByCode(doc, code)?.entry).toEqual([
+        { reference: `urn:uuid:${resource.id}` },
+      ]);
+      if (type !== "AllergyIntolerance") {
+        expect(resource.encounter).toEqual(stay);
+      }
+    }
+    expect(
+      JSON.stringify(resources(doc, "MedicationRequest")[0].category),
+    ).toContain('"discharge"');
+  });
+
+  it("says a missing prescription is not a statement that there was none", () => {
+    for (const code of ["30954-2", "75311-1", "48765-2"]) {
+      const empty = sectionByCode(build(), code);
+      expect(empty?.emptyReason).toBeDefined();
+      expect(JSON.stringify(empty)).toContain("not a statement that there");
+    }
+  });
+
   it("says that the hospital course is not kept (ADR-138)", () => {
     const course = sectionByCode(build(), "8648-8");
     expect(course?.emptyReason).toBeDefined();

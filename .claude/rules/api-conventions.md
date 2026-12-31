@@ -48,6 +48,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> { ... }
 - Not found: `NextResponse.json({ error: "Not found" }, { status: 404 })`.
 - Unauthorized: handled by middleware redirect to `/auth/unauthorized` before route is reached.
 - All errors return `{ error: string }` shape.
+- A backend that fails is named, never quoted (ADR-137): the answer says which side failed and its
+  status, with `connectorErrorSummary()` from `@/lib/edc/caller-error` for the connector,
+  `graphUnavailable()` or `graphErrorSummary()` for the graph and `serviceErrorSummary()` from
+  `@/lib/backend-error` for any other service. The backend's message goes to `console.error`;
+  `ui/__tests__/unit/api/backend-text-stays-in-the-log.test.ts` fails a route that answers with it.
 
 ### Authentication inside routes
 
@@ -152,6 +157,13 @@ parameter such as `persona`:
   `/federated/query` and in each workspace's gateway it applies whatever the
   header says, and a node with no label counts as a possible patient (#1236):
   a count masks a small group, not the name it groups by.
+
+An app account (`KB-…`, label `OwnUseOnly`) is a real person's record. Only that
+person, on their own record's pages, and `EDC_ADMIN` see it: no clinic, no other
+patient, no research role, and nobody in the graph overview (ADR-142). A route
+that reads person-level nodes runs its query through `forRoles()`, one that reads
+by element id asks `shownTo()` (`ui/src/lib/opt-out.ts`).
+`bruno/MVHDv2/09 Access control/69` asserts it for the clinic's patient list.
 
 A new route that returns Patient fields asks `seesPatientIdentity()` first.
 `bruno/MVHDv2/09 Access control/28` to `/30` assert it against a real server.
@@ -280,6 +292,39 @@ control plane's contexts admits only `EDC_ADMIN` or asks `actsAs()` for each.
 handler and fails on one that uses such an id without the check, unless it is
 listed there as operator-only with its reason, or that lists contexts without
 asking; `bruno/MVHDv2/09 Access control/51` to `/55` assert the 403 against a
+real server.
+
+### What the hub's tokens reach is the hub's choice (ADR-137)
+
+A caller names a context; everything else a backend acts on with the hub's
+tokens is the hub's to decide:
+
+- **Assets**: `requireAuth(ASSET_ROLES)` (`DATA_HOLDER`, `EDC_ADMIN`) from
+  `@/lib/edc/asset-address`. The data address is `assetDataAddress(baseUrl)`,
+  for an origin in `ASSET_BACKEND_ORIGINS` (default the neo4j-proxy); no
+  `baseUrl` is the proxy at `NEO4J_PROXY_URL`, or `http://neo4j-proxy:9090`
+  where that is a localhost address; a `dataAddress` in the body is a 400.
+- **DSP addresses**: a negotiation or transfer sends the connector
+  `knownDspAddress()` from `@/lib/edc/dsp-address` (this hub's DSP base and a
+  context it knows), never the caller's address; none is a 400, unless the
+  offer or agreement is one the demonstrator recorded itself.
+- **Data after the start**: a route that hands out a transfer's data calls
+  `refuseWithoutPermit()` from `@/lib/transfer-permit` after the STARTED
+  check, on every call (Art. 63(3)).
+- **Participants**: `POST /api/participants` is `EDC_ADMIN` only; a
+  `PATCH` of `api/participants/[id]` takes the ten contact details of the
+  settings page and nothing else, an operator's body included.
+- **Credentials**: the register reads with `EXCHANGE_ROLES`; revoking is
+  `EDC_ADMIN`, sets `status = 'revoked'` after `recordAdminEvent()`, never
+  deletes; a request takes a type from `SELF_REQUESTED` for the caller's own
+  `participantContextId` (`refuseForeignContext()`).
+- **Answers**: a caller gets `connectorErrorSummary(err)` from
+  `@/lib/edc/caller-error`, never `err.message`; the message goes to
+  `console.error`, the full reason to the audit trail. An id that goes into a
+  proxy path refuses `.` and `..` as `refuseNonPlainIds()` does.
+
+`ui/__tests__/unit/api/role-gates.test.ts` runs each gate with the real guard;
+`bruno/MVHDv2/09 Access control/56` to `/65` assert the refusals against a
 real server.
 
 ## Data Models

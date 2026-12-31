@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
 
 <details>
 <summary>Contents</summary>
@@ -927,6 +927,7 @@ CREATE INDEX observation_category IF NOT EXISTS FOR (o:Observation) ON (o.catego
 - `resourceId: String!`
 - `status: String!` — (active, on-hold, cancelled, completed, entered-in-error, stopped, draft, unknown)
 - `intent: String!` — (proposal, plan, order, original-order, reflex-order, filler-order, instance-order, option)
+- `category: String` — `discharge` for discharge medication (ADR-139), else the source's first category
 - `medicationCode: String!` — RxNorm / ATC code
 - `medicationCodeSystem: String!`
 - `medicationDisplay: String`
@@ -1101,6 +1102,7 @@ CREATE INDEX immunization_performer IF NOT EXISTS FOR (im:Immunization) ON (im.p
 (:Condition)-[:RECORDED_DURING]->(:Encounter)
 (:Observation)-[:PART_OF]->(:Encounter)
 (:Procedure)-[:PERFORMED_DURING]->(:Encounter)
+(:MedicationRequest)-[:PRESCRIBED_DURING]->(:Encounter)  // inpatient stays only (ADR-139)
 
 (:Observation)-[:RELATES_TO]->(:Observation)  // hasMember, derivedFrom
 (:Condition)-[:CAUSED_BY]->(:Condition)  // dueTo extension

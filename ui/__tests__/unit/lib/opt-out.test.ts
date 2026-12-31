@@ -54,10 +54,14 @@ describe("which reads are secondary use", () => {
     expect(isSecondaryUse(roles)).toBe(expected);
   });
 
-  it("narrows a query only for secondary use", () => {
+  it("narrows a query to the persons a role may see (ADR-142)", () => {
     const q = "MATCH (op:OMOPPerson) RETURN count(op)";
     expect(forRoles(q, ["DATA_USER"])).toContain("&!OptedOut&!OwnUseOnly");
-    expect(forRoles(q, ["DATA_HOLDER"])).toBe(q);
+    for (const role of ["DATA_HOLDER", "PATIENT", "EDC_USER_PARTICIPANT"])
+      expect(forRoles(q, [role])).toBe(
+        "MATCH (op:(OMOPPerson)&!OwnUseOnly) RETURN count(op)",
+      );
+    expect(forRoles(q, ["EDC_ADMIN"])).toBe(q);
   });
 });
 

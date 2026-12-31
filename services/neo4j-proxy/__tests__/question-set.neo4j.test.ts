@@ -122,6 +122,32 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
     expect(gout.body.results ?? []).toEqual([]);
   });
 
+  // Each of these was answered with all patients with a cough, a stress or a
+  // type 2 diabetes. Without a model nothing here can answer them.
+  it.each([
+    "How many women with cough are older than 60?",
+    "How many men with cough are there?",
+    "Patients without cough",
+    "Which patients do not have stress?",
+    "How many patients have cough and stress?",
+    "How many encounters with cough?",
+    "Type 1 diabetes",
+    "Chronic cough",
+  ])("gives no full-text answer to half of: %s", async (question) => {
+    const { body } = await ask(question);
+    expect(body.method).not.toBe("fulltext");
+  });
+
+  it.each([
+    ["Show me the cough cases", "Cough (finding)", 6],
+    ["coughh", "Cough (finding)", 6],
+    ["type 2 diabetes", "Diabetes mellitus type 2 (disorder)", 5],
+  ])("still answers: %s", async (question, condition, patients) => {
+    const { body } = await ask(question);
+    expect(body.method).toBe("fulltext");
+    expect(body.results).toMatchObject([{ condition, patients }]);
+  });
+
   it("applies the small-group rule to records full-text search lists", async () => {
     const res = await ask("digoxin");
     expect(res.body.method).toBe("fulltext");

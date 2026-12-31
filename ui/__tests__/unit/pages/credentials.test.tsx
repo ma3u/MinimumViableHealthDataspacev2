@@ -12,7 +12,8 @@
  * Comprehensive tests for the Verifiable Credentials page.
  *
  * Covers: page title, loading state, credential cards, expand/collapse,
- * request form, successful/failed request, delete with confirm, API errors,
+ * request form, successful/failed request, revoke with confirm (the
+ * operator only, ADR-137), the contexts a session may act as, API errors,
  * empty state, and claims display.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -38,6 +39,16 @@ vi.mock("next/link", () => ({
       {children}
     </a>
   ),
+}));
+
+// The session's roles: an operator unless a test says otherwise.
+const roles = vi.fn(() => ["EDC_ADMIN"]);
+vi.mock("@/lib/use-tab-session", () => ({
+  useTabSession: () => ({
+    session: { roles: roles(), username: "edcadmin" },
+    status: "authenticated",
+    liveSession: null,
+  }),
 }));
 
 import CredentialsPage from "@/app/credentials/page";
@@ -126,6 +137,7 @@ function setupDefaultMocks(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  roles.mockImplementation(() => ["EDC_ADMIN"]);
 });
 
 afterEach(() => {
@@ -303,7 +315,7 @@ describe("CredentialsPage", () => {
     expect(screen.getByText("pharmaco.de:research")).toBeInTheDocument();
   });
 
-  it("populates credential type dropdown from definitions API", async () => {
+  it("offers the definitions a participant requests itself (ADR-137)", async () => {
     setupDefaultMocks();
     render(<CredentialsPage />);
 
@@ -313,9 +325,10 @@ describe("CredentialsPage", () => {
         screen.getByText("E H D S Participant Credential"),
       ).toBeInTheDocument();
     });
+    // A quality label follows the access body's assessment, not a request.
     expect(
-      screen.getByText("Data Quality Label Credential"),
-    ).toBeInTheDocument();
+      screen.queryByText("Data Quality Label Credential"),
+    ).not.toBeInTheDocument();
   });
 
   it("falls back to hardcoded credential types when definitions API returns empty", async () => {
@@ -327,12 +340,10 @@ describe("CredentialsPage", () => {
         screen.getByText("EHDS Participant Credential"),
       ).toBeInTheDocument();
     });
+    expect(screen.getByText("Membership Credential")).toBeInTheDocument();
     expect(
-      screen.getByText("Data Processing Purpose Credential"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Data Quality Label Credential"),
-    ).toBeInTheDocument();
+      screen.queryByText("Data Quality Label Credential"),
+    ).not.toBeInTheDocument();
   });
 
   it("submits credential request and shows success message", async () => {
@@ -452,7 +463,7 @@ describe("CredentialsPage", () => {
     });
   });
 
-  it("deletes credential after confirm dialog", async () => {
+  it("revokes a credential after the confirm dialog, and keeps it in the list as revoked", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();
     // Mock window.confirm to return true
@@ -463,18 +474,18 @@ describe("CredentialsPage", () => {
       expect(screen.getByText("EHDSParticipantCredential")).toBeInTheDocument();
     });
 
-    // Expand first credential to access Remove button
+    // Expand first credential to access the Revoke button
     const cardButtons = screen.getAllByRole("button", { name: /EHDS|Data/ });
     await user.click(cardButtons[0]);
 
     await waitFor(() => {
-      expect(screen.getByText("Remove")).toBeInTheDocument();
+      expect(screen.getByText("Revoke")).toBeInTheDocument();
     });
 
     // Override for DELETE
     mockFetchApi.mockImplementation((url: string, init?: RequestInit) => {
       if (url === "/api/credentials/cred-001" && init?.method === "DELETE") {
-        return mockResponse({ status: "ok" });
+        return mockResponse({ status: "revoked", id: "cred-001" });
       }
       // Initial loads still work
       if (url === "/api/credentials") {
@@ -491,25 +502,59 @@ describe("CredentialsPage", () => {
       return mockResponse({});
     });
 
-    await user.click(screen.getByText("Remove"));
+    await user.click(screen.getByText("Revoke"));
 
     await waitFor(() => {
       expect(window.confirm).toHaveBeenCalledWith(
-        "Remove this credential? This cannot be undone.",
+        "Revoke this credential? It stays in the register, marked as revoked.",
       );
     });
 
-    // After successful delete, credential should be removed from list
+    // The credential stays, marked revoked, and cannot be revoked twice.
     await waitFor(() => {
-      expect(
-        screen.queryByText("EHDSParticipantCredential"),
-      ).not.toBeInTheDocument();
+      expect(screen.getByText("Revoked")).toBeInTheDocument();
     });
-    // Second credential remains
+    expect(screen.getByText("EHDSParticipantCredential")).toBeInTheDocument();
+    expect(screen.queryByText("Revoke")).not.toBeInTheDocument();
     expect(screen.getByText("DataQualityLabelCredential")).toBeInTheDocument();
   });
 
-  it("does not delete credential when confirm is cancelled", async () => {
+  it("offers no Revoke button to a data user (ADR-137)", async () => {
+    roles.mockImplementation(() => ["EDC_USER_PARTICIPANT", "DATA_USER"]);
+    setupDefaultMocks();
+    const user = userEvent.setup();
+    render(<CredentialsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("EHDSParticipantCredential")).toBeInTheDocument();
+    });
+    const cardButtons = screen.getAllByRole("button", { name: /EHDS|Data/ });
+    await user.click(cardButtons[0]);
+
+    await waitFor(() => {
+      expect(screen.getByText("cred-001")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("Revoke")).not.toBeInTheDocument();
+  });
+
+  it("requests a credential only for a context the session acts as (ADR-129)", async () => {
+    setupDefaultMocks(undefined, [
+      { ...sampleParticipants[0], mayActAs: false },
+      { ...sampleParticipants[1], mayActAs: true },
+    ]);
+    render(<CredentialsPage />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("option", { name: /pharmaco/i }),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByRole("option", { name: /alpha-klinik/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not revoke a credential when confirm is cancelled", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();
     vi.spyOn(window, "confirm").mockReturnValue(false);
@@ -523,10 +568,10 @@ describe("CredentialsPage", () => {
     await user.click(cardButtons[0]);
 
     await waitFor(() => {
-      expect(screen.getByText("Remove")).toBeInTheDocument();
+      expect(screen.getByText("Revoke")).toBeInTheDocument();
     });
 
-    await user.click(screen.getByText("Remove"));
+    await user.click(screen.getByText("Revoke"));
 
     // Credential should still be there
     expect(screen.getByText("EHDSParticipantCredential")).toBeInTheDocument();
@@ -538,7 +583,7 @@ describe("CredentialsPage", () => {
     expect(deleteCalls.length).toBe(0);
   });
 
-  it("alerts on failed credential delete", async () => {
+  it("alerts on a failed revocation", async () => {
     setupDefaultMocks();
     const user = userEvent.setup();
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -553,7 +598,7 @@ describe("CredentialsPage", () => {
     await user.click(cardButtons[0]);
 
     await waitFor(() => {
-      expect(screen.getByText("Remove")).toBeInTheDocument();
+      expect(screen.getByText("Revoke")).toBeInTheDocument();
     });
 
     // Override for failed DELETE
@@ -581,7 +626,7 @@ describe("CredentialsPage", () => {
       return mockResponse({});
     });
 
-    await user.click(screen.getByText("Remove"));
+    await user.click(screen.getByText("Revoke"));
 
     await waitFor(() => {
       expect(window.alert).toHaveBeenCalledWith("Credential in use");

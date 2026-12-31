@@ -29,6 +29,7 @@ const mockFetch = vi.fn();
 vi.stubGlobal("fetch", mockFetch);
 
 import { GET } from "@/app/api/tasks/route";
+import { EdcApiError } from "@/lib/edc/client";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { __resetTaskStoreSyncForTests } from "@/lib/task-store-sync";
 
@@ -236,11 +237,16 @@ describe("/api/tasks GET", () => {
     expect(data.tasks).toHaveLength(1);
     expect(data.tasks[0].id).toBe("fallback-1");
     expect(data.source).toBe("store");
-    expect(data.backend).toEqual({ edc: "Connection refused" });
+    expect(data.backend).toEqual({ edc: "the connector could not be reached" });
   });
 
   it("answers 502 with both errors when the store fails too; never fixtures (#571)", async () => {
-    mockManagement.mockRejectedValueOnce(new Error("404 Not Found"));
+    mockManagement.mockRejectedValueOnce(
+      new EdcApiError(
+        "EDC POST /v5alpha/participants/ctx-x/contractnegotiations/request failed: 404 Not Found",
+        404,
+      ),
+    );
     mockFetch.mockResolvedValueOnce({
       ok: false,
       status: 500,
@@ -253,25 +259,32 @@ describe("/api/tasks GET", () => {
     expect(res.status).toBe(502);
     expect(data.tasks).toEqual([]);
     expect(data.backend).toEqual({
-      edc: "404 Not Found",
-      store: "must be owner of table tasks",
+      edc: "the connector answered 404",
+      store: "the task store answered 500",
     });
-    expect(data.error).toContain("404 Not Found");
-    expect(data.error).toContain("must be owner of table tasks");
+    expect(data.error).toContain("the connector answered 404");
+    expect(data.error).toContain("the task store answered 500");
+    // The connector's own message, with its management path, and what the
+    // store's database said stay in the log (ADR-137).
+    expect(JSON.stringify(data)).not.toContain("/v5alpha");
+    expect(JSON.stringify(data)).not.toContain("must be owner");
   });
 
   it("answers 502 when the store cannot be reached at all", async () => {
     mockManagement.mockRejectedValueOnce(new Error("ECONNREFUSED"));
-    mockFetch.mockRejectedValueOnce(new Error("fetch failed"));
+    mockFetch.mockRejectedValueOnce(
+      new TypeError("fetch failed: connect ECONNREFUSED 10.0.3.9:9090"),
+    );
 
     const res = await GET(request());
     const data = await res.json();
 
     expect(res.status).toBe(502);
     expect(data.backend).toEqual({
-      edc: "ECONNREFUSED",
-      store: "fetch failed",
+      edc: "the connector could not be reached",
+      store: "the task store could not be reached",
     });
+    expect(JSON.stringify(data)).not.toContain("10.0.3.9");
   });
 
   it("passes a load test's run id on to the proxy (#519)", async () => {

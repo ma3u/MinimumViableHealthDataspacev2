@@ -556,6 +556,8 @@ class CareActorsTest(unittest.TestCase):
             {"resource": {"resourceType": "Procedure", "id": "p-1", "encounter": {"reference": "Encounter/enc-1"}}},
             {"resource": {"resourceType": "Condition", "id": "c-2", "encounter": {"reference": "Encounter/other"}}},
             {"resource": {"resourceType": "Condition", "id": "c-3"}},
+            {"resource": {"resourceType": "Observation", "id": "o-1", "encounter": {"reference": "urn:uuid:stay"}}},
+            {"resource": {"resourceType": "MedicationRequest", "id": "m-1", "encounter": {"reference": "urn:uuid:stay"}}},
         ]}, "")
         stay = data["encounters"][0]
         self.assertEqual((stay["endDate"], stay["reasonCode"], stay["reasonDisplay"]), ("2026-03-09", "386661006", "Fever"))
@@ -564,7 +566,33 @@ class CareActorsTest(unittest.TestCase):
         self.assertEqual(data["stay_rows"], {
             "Condition": [{"id": "c-1", "encounter": "enc-1"}],
             "Procedure": [{"id": "p-1", "encounter": "enc-1"}],
+            "Observation": [{"id": "o-1", "encounter": "enc-1"}],
+            "MedicationRequest": [{"id": "m-1", "encounter": "enc-1"}],
         })
+
+    def test_an_office_visit_links_no_results_or_prescriptions(self):
+        # ADR-139: only a hospital stay has a discharge report.
+        visit = {"reference": "Encounter/enc-1"}
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            {"resource": {"resourceType": "Encounter", "id": "enc-1", "class": {"code": "AMB"}}},
+            {"resource": {"resourceType": "Condition", "id": "c-1", "encounter": visit}},
+            {"resource": {"resourceType": "Observation", "id": "o-1", "encounter": visit}},
+            {"resource": {"resourceType": "MedicationRequest", "id": "m-1", "encounter": visit}},
+        ]}, "")
+        self.assertEqual(data["stay_rows"], {
+            "Condition": [{"id": "c-1", "encounter": "enc-1"}], "Procedure": [], "Observation": [], "MedicationRequest": []})
+
+    def test_discharge_medication_is_what_the_source_marks_so(self):
+        # ADR-139
+        def request(rid, *codes):
+            return {"resource": {"resourceType": "MedicationRequest", "id": rid,
+                                 "category": [{"coding": [{"code": c}]} for c in codes]}}
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            request("ward", "inpatient"), request("home", "inpatient", "discharge"), request("unsaid"),
+        ]}, "")
+        self.assertEqual([m["category"] for m in data["medications"]], ["inpatient", "discharge", None])
 
     def test_an_encounter_without_an_end_has_none(self):
         data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
@@ -572,7 +600,7 @@ class CareActorsTest(unittest.TestCase):
             {"resource": {"resourceType": "Encounter", "id": "enc-1", "period": {"start": "2026-03-02"}}},
         ]}, "")
         self.assertIsNone(data["encounters"][0]["endDate"])
-        self.assertEqual(data["stay_rows"], {"Condition": [], "Procedure": []})
+        self.assertEqual(data["stay_rows"], {"Condition": [], "Procedure": [], "Observation": [], "MedicationRequest": []})
 
     def test_conditional_and_literal_references_become_links(self):
         import tempfile
@@ -639,6 +667,14 @@ class CareActorsTest(unittest.TestCase):
             "/x/Zoe_Becker.json", "/x/hospitalInformation1.json"])
         self.assertEqual([Path(p).name for p in order[:2]],
                          ["hospitalInformation1.json", "practitionerInformation1.json"])
+
+
+class RecordIdIndexes(unittest.TestCase):
+    def test_the_schema_indexes_id_for_every_kind_the_loader_looks_up(self):
+        loader = load_loader()
+        schema = (ROOT / "neo4j" / "init-schema.cypher").read_text()
+        for label in loader.RECORD_KINDS.values():
+            self.assertIn(loader.id_index_cypher(label) + ";", schema)
 
 
 if __name__ == "__main__":

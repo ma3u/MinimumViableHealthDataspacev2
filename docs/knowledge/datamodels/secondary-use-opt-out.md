@@ -11,7 +11,7 @@ status: draft
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Participant directory](participant-directory.md) · Next: [Bonus programme consent](bonus-programme-consent.md)
+**Last updated:** 2026-12-31 · [All documents](../../README.md) · Previous: [Participant directory](participant-directory.md) · Next: [Bonus programme consent](bonus-programme-consent.md)
 
 <!-- docs-index:end -->
 
@@ -41,7 +41,10 @@ Decision: [ADR-062](../../ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-labe
 - **App accounts.** An account of the Klarbefund app or a wallet sign-in, and
   every record the app sent, carry `OwnUseOnly`
   ([ADR-133](../../ADRs/ADR-133-app-accounts-stay-out-of-every-research-read.md)).
-  The same filter excludes it. They are in no dataset.
+  The same filter excludes it. They are in no dataset. Outside research, only
+  the person and the operator see them, no clinic and no other patient
+  ([ADR-142](../../ADRs/ADR-142-only-the-person-and-the-operator-see-an-app-account.md),
+  `hiddenMarkers()`). The hub stores the kind of a device, never its name.
 - **The exception.** `art71Exception` on the ODRL scope, true only for a
   valid permit granted on an application that invoked Art. 71(4), brings back
   who opted out on the NLQ path. It never brings back an app account.
@@ -51,7 +54,7 @@ Decision: [ADR-062](../../ADRs/ADR-062-the-art-71-opt-out-is-a-record-and-a-labe
   ([persona-overview](../apis/persona-overview.md)), the count on
   `/information`.
 - **Checks.** `scripts/run-ehds-tests.sh` category 6: the label and the
-  records agree, and every app account is marked. Bruno `01 Patient/17-19`, `09 Access control/34`.
+  records agree, and every app account is marked. Bruno `01 Patient/17-19`, `09 Access control/34` and `/69`.
 
 Open (#696): narrowing by the permit's approval date as Art. 71(3) allows,
 propagation to other holders, the exception on the data plane.
