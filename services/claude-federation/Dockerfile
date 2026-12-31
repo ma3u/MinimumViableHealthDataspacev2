@@ -7,7 +7,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-FROM node:22.14-alpine AS build
+FROM node:22.24.0-alpine3.25 AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -15,11 +15,16 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-FROM node:22.14-alpine
+FROM node:22.24.0-alpine3.25
+# Alpine's own fixes since the Node image was built.
+RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# npm installs the packages and is then removed: the service never runs it, and
+# the packages npm bundles (tar, cross-spawn) are what the image scan reports.
+RUN npm ci --omit=dev && npm cache clean --force && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=build /app/dist ./dist
 # Never root: this process holds the only credential path in the system.
 USER 1000:1000

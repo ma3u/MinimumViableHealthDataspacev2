@@ -9,15 +9,21 @@
  */
 
 import { NextResponse } from "next/server";
+import { graphErrorSummary } from "@/lib/backend-error";
 
-/** The graph did not answer: 502 with the repository's `{ error }` shape. */
-export function graphUnavailable(err: unknown): NextResponse {
-  console.error("Neo4j unavailable:", err);
+/**
+ * The graph did not answer: 502 with the repository's `{ error, detail }`
+ * shape. The detail is the hub's summary; the driver's message, which can
+ * name the database's address or quote the query, goes to the log under
+ * `where` (ADR-137).
+ */
+export function graphUnavailable(
+  err: unknown,
+  where = "Neo4j unavailable",
+): NextResponse {
+  console.error("%s:", where, err);
   return NextResponse.json(
-    {
-      error: "Neo4j unavailable",
-      detail: err instanceof Error ? err.message : String(err),
-    },
+    { error: "Neo4j unavailable", detail: graphErrorSummary(err) },
     { status: 502 },
   );
 }

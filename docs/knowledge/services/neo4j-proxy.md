@@ -23,6 +23,10 @@ DCP discovery loop (`DCP_DISCOVERY_URL`) upserts participants — see
 Endpoints: [neo4j-proxy-endpoints](../apis/neo4j-proxy-endpoints.md).
 Tests: `services/neo4j-proxy/__tests__/` (Vitest + supertest, mocked driver).
 
+A template matches only if it answers every word of the question (`answersFor`, #1581): "What are the
+top conditions in women?" goes on to the next tier instead of being answered for everyone. The three
+templates that search the catalogue look for the remaining words in the dataset itself (`$words`).
+
 Every tier's query runs through `forAssistant()`: without persons who opted out, app accounts, and
 records whose status says the event did not happen (`NotRealised`,
 [ADR-135](../../ADRs/ADR-135-the-question-assistant-leaves-out-records-that-did-not-happen.md)).

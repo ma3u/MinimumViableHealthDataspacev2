@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Onboarding guide](onboarding-guide.md) · Next: [Stack and environment](developer/stack-and-environment.md)
+**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Onboarding guide](onboarding-guide.md) · Next: [Stack and environment](developer/stack-and-environment.md)
 
 <details>
 <summary>Contents</summary>
@@ -330,7 +330,7 @@ proxy are in [Post-quantum cryptography](developer/post-quantum-cryptography.md)
 - **Commits:** Conventional Commits (feat:, fix:, docs:, chore:)
 - **Branches:** Feature branches → PR to main
 - **Pre-commit:** 32 hooks: Prettier, Oxlint, TypeScript, gitleaks, broken links, screenshot guard
-- **Pre-push:** Full Vitest (--bail) and npm audit (HIGH+)
+- **Pre-push:** Vitest for the changed files and npm audit (HIGH+); the pull request runs the whole suite
 - **Cypher:** MERGE only, PascalCase labels, UPPER_SNAKE_CASE relationships
 - **TypeScript:** Strict mode, @/_ path alias → ui/src/_
 - **Fictional orgs only:** AlphaKlinik Berlin, PharmaCo Research AG, MedReg DE, Limburg Medical Centre, Institut de Recherche Santé

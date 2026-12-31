@@ -472,7 +472,10 @@ async function armPatch<T>(path: string, body: unknown): Promise<T> {
     signal: AbortSignal.timeout(ARM_FETCH_TIMEOUT_MS),
   });
   if (!res.ok) {
-    throw new Error(`ARM PATCH ${path} → ${res.status} ${await res.text()}`);
+    throw new ArmError(
+      `ARM PATCH ${path} → ${res.status} ${await res.text()}`,
+      res.status,
+    );
   }
   return (await res.json()) as T;
 }

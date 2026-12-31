@@ -13,7 +13,7 @@ npm run dev            # http://localhost:3000 (Turbopack; dev:webpack is the ol
 npm run build          # production build
 npm run lint           # Oxlint, at most 55 warnings; pre-commit runs the same
 npx tsc --noEmit -p tsconfig.build.json   # pre-commit type-check (excludes tests)
-npm test               # Vitest unit suite (pre-push runs this with --bail)
+npm test               # Vitest unit suite (pre-push runs the tests of the changed files, the pull request all)
 npm run test:e2e       # Playwright (needs running UI + Neo4j)
 
 # Neo4j proxy (Express + TypeScript)
@@ -70,7 +70,7 @@ carry a `paths:` list and load when a matching file is read: `testing.md`, `api-
 3. **Static export disables API routes** — CI renames `src/app/api/`; guard with
    `NEXT_PUBLIC_STATIC_EXPORT` and mirror every route in `ui/public/mock/*.json`.
 4. **Pre-commit Prettier reformats staged files** — `git add` again and retry the commit;
-   pre-push runs full Vitest + `scripts/check-npm-audit.py ui --omit=dev` (npm audit,
+   pre-push runs the Vitest tests of the changed files + `scripts/check-npm-audit.py ui --omit=dev` (npm audit,
    high+, except time-boxed entries in `docs/npm-audit-exceptions.json`).
 5. **Keycloak: never use `wellKnown` in the NextAuth provider** (container-internal
    `localhost` breaks token exchange) and the UI client is confidential + PKCE S256 —

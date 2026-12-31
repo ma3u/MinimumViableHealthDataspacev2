@@ -48,6 +48,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> { ... }
 - Not found: `NextResponse.json({ error: "Not found" }, { status: 404 })`.
 - Unauthorized: handled by middleware redirect to `/auth/unauthorized` before route is reached.
 - All errors return `{ error: string }` shape.
+- A backend that fails is named, never quoted (ADR-137): the answer says which side failed and its
+  status, with `connectorErrorSummary()` from `@/lib/edc/caller-error` for the connector,
+  `graphUnavailable()` or `graphErrorSummary()` for the graph and `serviceErrorSummary()` from
+  `@/lib/backend-error` for any other service. The backend's message goes to `console.error`;
+  `ui/__tests__/unit/api/backend-text-stays-in-the-log.test.ts` fails a route that answers with it.
 
 ### Authentication inside routes
 
@@ -296,8 +301,9 @@ tokens is the hub's to decide:
 
 - **Assets**: `requireAuth(ASSET_ROLES)` (`DATA_HOLDER`, `EDC_ADMIN`) from
   `@/lib/edc/asset-address`. The data address is `assetDataAddress(baseUrl)`,
-  for an origin in `ASSET_BACKEND_ORIGINS` (default the neo4j-proxy); a
-  `dataAddress` in the body is a 400.
+  for an origin in `ASSET_BACKEND_ORIGINS` (default the neo4j-proxy); no
+  `baseUrl` is the proxy at `NEO4J_PROXY_URL`, or `http://neo4j-proxy:9090`
+  where that is a localhost address; a `dataAddress` in the body is a 400.
 - **DSP addresses**: a negotiation or transfer sends the connector
   `knownDspAddress()` from `@/lib/edc/dsp-address` (this hub's DSP base and a
   context it knows), never the caller's address; none is a 400, unless the

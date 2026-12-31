@@ -15,6 +15,7 @@ import { listDemo } from "@/lib/demo-records";
 import { checkPermit } from "@/lib/permit-gate";
 import { isPlainId } from "@/lib/edc/path-id";
 import { connectorErrorSummary } from "@/lib/edc/caller-error";
+import { graphErrorSummary } from "@/lib/backend-error";
 import {
   EXCHANGE_ROLES,
   organisationActingAs,
@@ -85,7 +86,12 @@ async function permitFor(
       },
     };
   } catch (err) {
-    return { state: "unreachable", reason: message(err) };
+    // The driver's message can quote the query; it stays in the log (ADR-137).
+    console.error(
+      "Agreement reuse: the permit register could not be read:",
+      message(err),
+    );
+    return { state: "unreachable", reason: graphErrorSummary(err) };
   }
 }
 

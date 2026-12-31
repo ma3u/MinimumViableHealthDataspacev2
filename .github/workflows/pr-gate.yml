@@ -10,7 +10,7 @@
 # It runs the same pre-commit hooks the local hook runs, over the PR's diff
 # only, which is what catches a commit made with --no-verify or from a clone
 # where `pre-commit install` was never run. It deliberately does NOT duplicate
-# test.yml: the heavy suites stay path-filtered and advisory.
+# test.yml, whose job "Unit Tests" is a required check of its own (#1578).
 # ---------------------------------------------------------------------------
 name: PR Gate
 

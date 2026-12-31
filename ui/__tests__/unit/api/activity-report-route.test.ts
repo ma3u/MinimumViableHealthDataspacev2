@@ -282,13 +282,22 @@ describe("GET /api/activity-report", () => {
     expect((await res.json()).error).toContain("2025-2026");
   });
 
-  it("answers 502 with the detail when the graph is unreachable", async () => {
+  it("answers 502 with the hub's summary when the graph is unreachable", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     mockRunQuery.mockRejectedValue(new Error("Bolt down"));
     const res = await GET(req());
     const body = await res.json();
 
     expect(res.status).toBe(502);
     expect(body.error).toBe("Neo4j unavailable");
-    expect(body.detail).toBe("Bolt down");
+    // The driver's message stays in the server log (ADR-137).
+    expect(body.detail).toBe("the graph database could not be reached");
+    expect(JSON.stringify(body)).not.toContain("Bolt down");
+    expect(logged).toHaveBeenCalledWith(
+      "%s:",
+      "GET /api/activity-report",
+      expect.objectContaining({ message: "Bolt down" }),
+    );
+    logged.mockRestore();
   });
 });

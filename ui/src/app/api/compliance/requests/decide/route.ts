@@ -22,6 +22,7 @@ import {
   recordAdminEvent,
   recordAdminEventAfter,
 } from "@/lib/admin-audit";
+import { isTimeout } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -235,13 +236,18 @@ export async function POST(req: NextRequest) {
     });
     nlq = (await resp.json()) as NlqAnswer;
   } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err);
+    // What failed can name the proxy's address: it stays in the log, and the
+    // request and the answer carry the hub's sentence (ADR-137).
+    console.error("Deciding a request: no statistical answer:", err);
+    const answerError = isTimeout(err)
+      ? "The statistical service did not answer in time"
+      : "The statistical service was unreachable";
     await runQuery(
       `MATCH (r:HealthDataRequest {requestId: $requestId})
        SET r.answerError = $answerError`,
       {
         requestId,
-        answerError: `The statistical service was unreachable: ${detail}`,
+        answerError,
       },
     );
     return NextResponse.json({
@@ -251,7 +257,7 @@ export async function POST(req: NextRequest) {
       decidedBy,
       publishBy,
       answered: false,
-      answerError: `The statistical service was unreachable: ${detail}`,
+      answerError,
       article:
         "Regulation (EU) 2025/327, Art. 69(3): request approved, answer pending",
     });

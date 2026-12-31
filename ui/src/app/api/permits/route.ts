@@ -19,6 +19,7 @@ import {
   parseGraphTime,
 } from "@/lib/permits";
 import { resultsDeadline, type ResultRow } from "@/lib/results";
+import { graphErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -355,7 +356,7 @@ export async function GET() {
     return NextResponse.json(
       {
         error: "The register is unavailable",
-        detail: err instanceof Error ? err.message : String(err),
+        detail: graphErrorSummary(err),
       },
       { status: 502 },
     );

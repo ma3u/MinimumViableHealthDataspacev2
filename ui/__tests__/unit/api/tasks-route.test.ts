@@ -260,18 +260,21 @@ describe("/api/tasks GET", () => {
     expect(data.tasks).toEqual([]);
     expect(data.backend).toEqual({
       edc: "the connector answered 404",
-      store: "must be owner of table tasks",
+      store: "the task store answered 500",
     });
     expect(data.error).toContain("the connector answered 404");
-    expect(data.error).toContain("must be owner of table tasks");
-    // The connector's own message, with its management path, stays in the
-    // log (ADR-137).
+    expect(data.error).toContain("the task store answered 500");
+    // The connector's own message, with its management path, and what the
+    // store's database said stay in the log (ADR-137).
     expect(JSON.stringify(data)).not.toContain("/v5alpha");
+    expect(JSON.stringify(data)).not.toContain("must be owner");
   });
 
   it("answers 502 when the store cannot be reached at all", async () => {
     mockManagement.mockRejectedValueOnce(new Error("ECONNREFUSED"));
-    mockFetch.mockRejectedValueOnce(new Error("fetch failed"));
+    mockFetch.mockRejectedValueOnce(
+      new TypeError("fetch failed: connect ECONNREFUSED 10.0.3.9:9090"),
+    );
 
     const res = await GET(request());
     const data = await res.json();
@@ -279,8 +282,9 @@ describe("/api/tasks GET", () => {
     expect(res.status).toBe(502);
     expect(data.backend).toEqual({
       edc: "the connector could not be reached",
-      store: "fetch failed",
+      store: "the task store could not be reached",
     });
+    expect(JSON.stringify(data)).not.toContain("10.0.3.9");
   });
 
   it("passes a load test's run id on to the proxy (#519)", async () => {

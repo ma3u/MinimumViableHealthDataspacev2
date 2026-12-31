@@ -52,8 +52,13 @@ APP="${EUDI_VERIFIER_APP:-mvhd-eudi-verifier}"
 HOST="${EUDI_VERIFIER_HOST:-verifier.${CUSTOM_DOMAIN}}"
 IDENTITY_NAME="${EUDI_VERIFIER_IDENTITY:-id-mvhd-claude-federation}"
 RP_DIR="${EUDI_RP_DIR:-${HOME}/.config/mvhd/eudi-rp}"
-VERIFIER_IMAGE_SRC="ghcr.io/eu-digital-identity-wallet/eudi-srv-verifier-endpoint:v0.12.0"
-VERIFIER_IMAGE="${ACR_LOGIN_SERVER}/eudi-srv-verifier-endpoint:v0.12.0"
+# The version docker-compose.eudi.yml pins and Dependabot raises, so Azure cannot
+# stay behind on an older one unnoticed. This script is run by hand: a raised
+# version goes live only then.
+VERIFIER_VERSION="$(sed -nE 's|^ *image: .*/eudi-srv-verifier-endpoint:(v[0-9.]+)$|\1|p' "$REPO_ROOT/docker-compose.eudi.yml")"
+[ -n "$VERIFIER_VERSION" ] || { echo "no verifier version in docker-compose.eudi.yml" >&2; exit 1; }
+VERIFIER_IMAGE_SRC="ghcr.io/eu-digital-identity-wallet/eudi-srv-verifier-endpoint:${VERIFIER_VERSION}"
+VERIFIER_IMAGE="${ACR_LOGIN_SERVER}/eudi-srv-verifier-endpoint:${VERIFIER_VERSION}"
 GATE_TAG="$(git -C "$REPO_ROOT" log -1 --format=%h -- services/eudi-verifier)"
 GATE_IMAGE="${ACR_LOGIN_SERVER}/mvhd-eudi-verifier-gate:${GATE_TAG}"
 # The init container decodes the keystore as root into the shared volume.
@@ -123,10 +128,10 @@ case "$MODE" in
 esac
 
 # ── 1. The images ───────────────────────────────────────────────────────────
-if az acr repository show-tags --name "$ACR_NAME" --repository eudi-srv-verifier-endpoint -o tsv 2>/dev/null | grep -qx v0.12.0; then
+if az acr repository show-tags --name "$ACR_NAME" --repository eudi-srv-verifier-endpoint -o tsv 2>/dev/null | grep -qxF "$VERIFIER_VERSION"; then
   ok "${VERIFIER_IMAGE} already in ACR"
 else
-  az acr import --name "$ACR_NAME" --source "$VERIFIER_IMAGE_SRC" --image "eudi-srv-verifier-endpoint:v0.12.0" -o none
+  az acr import --name "$ACR_NAME" --source "$VERIFIER_IMAGE_SRC" --image "eudi-srv-verifier-endpoint:${VERIFIER_VERSION}" -o none
   ok "imported ${VERIFIER_IMAGE_SRC}"
 fi
 if az acr repository show-tags --name "$ACR_NAME" --repository alpine -o tsv 2>/dev/null | grep -qx 3.22.2; then

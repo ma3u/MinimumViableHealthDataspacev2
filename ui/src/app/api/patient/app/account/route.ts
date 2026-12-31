@@ -49,7 +49,12 @@ export async function DELETE(request: Request) {
     return NextResponse.json(
       {
         error: "Account not deleted",
-        reason: err instanceof Error ? err.message : "",
+        // An AccountError is the hub's own sentence; anything else, from
+        // Keycloak or the graph, stays in the log (ADR-137).
+        reason:
+          err instanceof AccountError
+            ? err.message
+            : "the hub could not delete the account",
       },
       { status },
     );
