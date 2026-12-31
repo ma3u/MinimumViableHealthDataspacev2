@@ -192,59 +192,6 @@ export default function DeveloperGuidePage() {
     [t("See what is planned"), "/docs/roadmap"],
   ];
 
-  // One line per release, added with the release itself (ADR-075).
-  const releases: [string, string, string][] = [
-    [
-      "v2.2.0",
-      "2026-11-13",
-      t(
-        "EDC 1.0 (RC6) on Azure, in CI and on the local stack; a second data space with Klarbefund bonus programmes; an interactive roadmap and site search",
-      ),
-    ],
-    [
-      "v2.1.0",
-      "2026-11-04",
-      t(
-        "Confidential SPE workspaces that start on demand, EUDI Wallet sign-in, the interface and documentation in five languages, Klarbefund connects to the hub",
-      ),
-    ],
-    [
-      "v2.0.0",
-      "2026-09-29",
-      t(
-        "Klarbefund iPhone app, an overview per persona, the access body's tasks, compliance suites that can fail",
-      ),
-    ],
-    [
-      "v1.5.0",
-      "2026-04-18",
-      t(
-        "GraphRAG for natural-language queries (GDS, FastRP, reranking), releases published automatically",
-      ),
-    ],
-    [
-      "v1.2.0",
-      "2026-04-12",
-      t(
-        "Azure Container Apps deployment, SIMPL-Open gap analysis, nightly demo reset, 14 ADRs, quality gates documentation",
-      ),
-    ],
-    [
-      "v1.1.0",
-      "2026-04-11",
-      t(
-        "WCAG 2.2 AA zero violations, ODRL policy enforcement, OWASP/BSI security pentest, 778 Playwright assertions",
-      ),
-    ],
-    [
-      "v1.0.0",
-      "2026-03-30",
-      t(
-        "Initial release: 5-layer Neo4j knowledge graph, 127 synthetic patients, DSP 2025-1 + DCP v1.0, 7 personas, GitHub Pages demo",
-      ),
-    ],
-  ];
-
   return (
     <div className="max-w-5xl mx-auto px-6 py-12">
       <Link
@@ -699,21 +646,13 @@ scripts/run-e2e-local.sh --changed`}</Code>
       </Section>
 
       <Section id="releases" title={t("Release Notes")}>
-        <ul className="text-sm text-(--text-secondary) space-y-2">
-          {releases.map(([version, date, highlights]) => (
-            <li key={version}>
-              <a
-                href={`${REPO}/releases/tag/${version}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={LINK}
-              >
-                {version}
-              </a>{" "}
-              ({date}): {highlights}
-            </li>
-          ))}
-        </ul>
+        <p className={p}>
+          <T area="docsDeveloper" tags={{ a: to("/docs/developer/releases") }}>
+            {
+              "The <a>release notes</a> say in one line what each release brought, newest first."
+            }
+          </T>
+        </p>
       </Section>
     </div>
   );

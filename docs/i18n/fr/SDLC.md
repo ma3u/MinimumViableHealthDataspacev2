@@ -448,7 +448,7 @@ seuils de [`ui/vitest.config.ts`](../ui/vitest.config.ts) (78% statements, 69% b
   partenaire s’intègre est cassé (une route d’API ou le modèle de graphe).
 - **Une version publiée est une pull request**, `chore(release): vX.Y.Z` : le numéro dans
   `ui/package.json` et à la racine de [`ui/package-lock.json`](../ui/package-lock.json), et une ligne de
-  points forts dans la liste des versions du guide du développeur, dans les cinq langues.
+  points forts sur la page des [notes de version](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/developer/releases) ([ADR-143](./ADRs/ADR-143-the-release-notes-have-their-own-page.md)), dans les cinq langues.
 - **À la fusion, [`release.yml`](../.github/workflows/release.yml) publie la version :** il pose l’étiquette `vX.Y.Z`, rédige les
   notes à partir de `git log` depuis l’étiquette précédente, et publie une GitHub
   Release. Un déclenchement manuel avec `force_version` le relance. Un court résumé écrit à la main

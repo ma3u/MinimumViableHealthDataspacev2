@@ -30,6 +30,22 @@ test.describe("Documentation Content", () => {
     }
   });
 
+  test("Release notes list the releases, reached from the Developer Guide", async ({
+    page,
+  }) => {
+    await page.goto("/docs/developer");
+    await page
+      .getByRole("link", { name: "release notes", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Release Notes" }),
+    ).toBeVisible({ timeout: TIMEOUT });
+    await expect(page).toHaveURL(/\/docs\/developer\/releases\/?$/);
+    await expect(
+      page.getByRole("link", { name: /^v\d+\.\d+\.\d+$/ }).first(),
+    ).toHaveAttribute("href", /\/releases\/tag\/v\d+\.\d+\.\d+$/);
+  });
+
   test("Architecture page contains Mermaid diagram", async ({ page }) => {
     await page.goto("/docs/architecture");
     // Mermaid renders SVG or figure element

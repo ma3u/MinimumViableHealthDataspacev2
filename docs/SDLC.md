@@ -478,7 +478,7 @@ thresholds in [`ui/vitest.config.ts`](../ui/vitest.config.ts) (78% statements, 6
   partner integrates against breaks (an API route or the graph model).
 - **A release is a pull request**, `chore(release): vX.Y.Z`: the version in
   `ui/package.json` and the root of [`ui/package-lock.json`](../ui/package-lock.json), and a one-line
-  highlight in the developer guide's release list, in all five languages.
+  highlight on the [release notes page](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/developer/releases) ([ADR-143](./ADRs/ADR-143-the-release-notes-have-their-own-page.md)), in all five languages.
 - **On merge, [`release.yml`](../.github/workflows/release.yml) cuts the release:** it tags `vX.Y.Z`, writes the
   notes from `git log` since the previous tag, and publishes a GitHub
   Release. A dispatch with `force_version` re-runs it. A short hand-written

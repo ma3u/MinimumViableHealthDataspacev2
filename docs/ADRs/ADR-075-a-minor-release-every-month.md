@@ -2,7 +2,9 @@
 
 Date: 2026-11-04
 
-**Status:** Accepted (2026-11-04)
+**Status:** Accepted (2026-11-04). Where decision 4 puts the release list is superseded by
+[ADR-143](ADR-143-the-release-notes-have-their-own-page.md) (2026-12-31): the list is a page of its own,
+`/docs/developer/releases`.
 **Relates to:** [ADR-074](ADR-074-e2e-and-compliance-suites-run-nightly-when-main-changed.md)
 **Tracks:** [#839](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/839)
 
