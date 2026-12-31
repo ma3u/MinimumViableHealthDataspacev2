@@ -876,9 +876,66 @@ export function matchTemplate(
  */
 export const AZURE_CHAT_LIMITS = { max_completion_tokens: 4000 } as const;
 
+/** Whether any language model is connected, busy or not. */
+export const modelConnected = () =>
+  Boolean(
+    (AZURE_OPENAI_GPT4O_URL && AZURE_OPENAI_API_KEY) ||
+      OPENAI_API_KEY ||
+      OLLAMA_URL ||
+      ANTHROPIC_API_KEY,
+  );
+
+/** Every connected model that could answer is at its limit. */
+export class ModelBusyError extends Error {
+  constructor(readonly retryAfterSeconds?: number) {
+    super("The language model is busy");
+  }
+}
+
+/** Rate limit, unavailable, and Anthropic's "overloaded". */
+const BUSY = new Set([429, 503, 529]);
+/** How long a reader waits for a busy model before they are told. */
+const LONGEST_WAIT_S = 15;
+const DEFAULT_WAIT_S = 2;
+
+/** Retry-After in seconds; undefined if absent or a date. */
+function retryAfter(resp: Response): number | undefined {
+  const header = resp.headers.get("retry-after");
+  const seconds = header === null ? NaN : Number(header);
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined;
+}
+
 /**
- * Call an LLM (OpenAI API or Ollama) to generate Cypher from natural language.
- * Only used when no template matches and an LLM endpoint is configured.
+ * Ask a model for a query, and once more if it is busy and says it will be
+ * free soon. The parsed answer, or null if it refused.
+ * @throws ModelBusyError if it is still busy
+ */
+async function askModel(
+  name: string,
+  url: string,
+  init: RequestInit,
+): Promise<any> {
+  let resp = await fetch(url, init);
+  if (BUSY.has(resp.status)) {
+    const wait = retryAfter(resp) ?? DEFAULT_WAIT_S;
+    if (wait <= LONGEST_WAIT_S) {
+      logger.info({ status: resp.status, wait }, `${name} is busy, one retry`);
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+      resp = await fetch(url, init);
+    }
+  }
+  if (resp.ok) return resp.json();
+  // Status only: the body can echo the prompt, which carries the question.
+  logger.warn({ status: resp.status }, `${name} Text2Cypher refused`);
+  if (BUSY.has(resp.status)) throw new ModelBusyError(retryAfter(resp));
+  return null;
+}
+
+/**
+ * Call an LLM to generate Cypher from natural language. Only used when no
+ * template matches and an LLM endpoint is configured. The next one is asked
+ * if one fails or is busy.
+ * @throws ModelBusyError if none answered and one was busy
  */
 export async function llmText2Cypher(question: string): Promise<string | null> {
   const systemPrompt = `You are a Cypher query generator for a Neo4j health knowledge graph.
@@ -887,12 +944,13 @@ NEVER generate CREATE, MERGE, DELETE, SET, REMOVE, or DROP statements.
 Return ONLY the Cypher query, no explanation or markdown.
 
 ${GRAPH_SCHEMA_CONTEXT}`;
+  let busy: ModelBusyError | undefined;
 
   // Azure OpenAI, preferred when configured. The deployment behind
   // AZURE_OPENAI_GPT4O_URL is gpt-5-mini (docs/gotchas.md, 2026-04).
   if (AZURE_OPENAI_GPT4O_URL && AZURE_OPENAI_API_KEY) {
     try {
-      const resp = await fetch(AZURE_OPENAI_GPT4O_URL, {
+      const data = await askModel("Azure OpenAI", AZURE_OPENAI_GPT4O_URL, {
         method: "POST",
         headers: {
           "api-key": AZURE_OPENAI_API_KEY,
@@ -906,63 +964,60 @@ ${GRAPH_SCHEMA_CONTEXT}`;
           ...AZURE_CHAT_LIMITS,
         }),
       });
-      if (!resp.ok) {
-        // Status only: the body can echo the prompt, which carries the question.
-        logger.warn(
-          { status: resp.status },
-          "Azure OpenAI Text2Cypher refused",
-        );
-      } else {
-        const data = (await resp.json()) as any;
-        const cypher = data.choices?.[0]?.message?.content?.trim();
-        if (cypher)
-          return cypher
-            .replace(/```cypher\n?/g, "")
-            .replace(/```/g, "")
-            .trim();
+      const cypher = data?.choices?.[0]?.message?.content?.trim();
+      if (cypher)
+        return cypher
+          .replace(/```cypher\n?/g, "")
+          .replace(/```/g, "")
+          .trim();
+      if (data)
         logger.warn(
           { finishReason: data.choices?.[0]?.finish_reason },
           "Azure OpenAI Text2Cypher returned no query",
         );
-      }
     } catch (err) {
-      logger.error({ err }, "Azure OpenAI Text2Cypher failed");
+      if (err instanceof ModelBusyError) busy = err;
+      else logger.error({ err }, "Azure OpenAI Text2Cypher failed");
     }
   }
 
   if (OPENAI_API_KEY) {
     try {
-      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-          "Content-Type": "application/json",
+      const data = await askModel(
+        "OpenAI",
+        "https://api.openai.com/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${OPENAI_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: OPENAI_MODEL,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: question },
+            ],
+            temperature: 0,
+            max_tokens: 500,
+          }),
         },
-        body: JSON.stringify({
-          model: OPENAI_MODEL,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: question },
-          ],
-          temperature: 0,
-          max_tokens: 500,
-        }),
-      });
-      const data = (await resp.json()) as any;
-      const cypher = data.choices?.[0]?.message?.content?.trim();
+      );
+      const cypher = data?.choices?.[0]?.message?.content?.trim();
       if (cypher)
         return cypher
           .replace(/```cypher\n?/g, "")
           .replace(/```/g, "")
           .trim();
     } catch (err) {
-      logger.error({ err }, "OpenAI Text2Cypher failed");
+      if (err instanceof ModelBusyError) busy = err;
+      else logger.error({ err }, "OpenAI Text2Cypher failed");
     }
   }
 
   if (OLLAMA_URL) {
     try {
-      const resp = await fetch(`${OLLAMA_URL}/api/generate`, {
+      const data = await askModel("Ollama", `${OLLAMA_URL}/api/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -971,46 +1026,51 @@ ${GRAPH_SCHEMA_CONTEXT}`;
           stream: false,
         }),
       });
-      const data = (await resp.json()) as any;
-      const cypher = data.response?.trim();
+      const cypher = data?.response?.trim();
       if (cypher)
         return cypher
           .replace(/```cypher\n?/g, "")
           .replace(/```/g, "")
           .trim();
     } catch (err) {
-      logger.error({ err }, "Ollama Text2Cypher failed");
+      if (err instanceof ModelBusyError) busy = err;
+      else logger.error({ err }, "Ollama Text2Cypher failed");
     }
   }
 
   if (ANTHROPIC_API_KEY) {
     try {
-      const resp = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "Content-Type": "application/json",
+      const data = await askModel(
+        "Anthropic",
+        "https://api.anthropic.com/v1/messages",
+        {
+          method: "POST",
+          headers: {
+            "x-api-key": ANTHROPIC_API_KEY,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: ANTHROPIC_MODEL,
+            max_tokens: 500,
+            system: systemPrompt,
+            messages: [{ role: "user", content: question }],
+          }),
         },
-        body: JSON.stringify({
-          model: ANTHROPIC_MODEL,
-          max_tokens: 500,
-          system: systemPrompt,
-          messages: [{ role: "user", content: question }],
-        }),
-      });
-      const data = (await resp.json()) as any;
-      const cypher = data.content?.[0]?.text?.trim();
+      );
+      const cypher = data?.content?.[0]?.text?.trim();
       if (cypher)
         return cypher
           .replace(/```cypher\n?/g, "")
           .replace(/```/g, "")
           .trim();
     } catch (err) {
-      logger.error({ err }, "Anthropic Text2Cypher failed");
+      if (err instanceof ModelBusyError) busy = err;
+      else logger.error({ err }, "Anthropic Text2Cypher failed");
     }
   }
 
+  if (busy) throw busy;
   return null;
 }
 
