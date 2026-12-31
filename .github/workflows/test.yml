@@ -42,22 +42,10 @@ on:
       - "docs/klarbefund/**"
       - "docs/knowledge/runbooks/klarbefund-connect.md"
       - ".github/workflows/test.yml"
+  # No path filter: "Unit Tests" is a required check, and one that never
+  # starts blocks the merge. The job `changes` holds the same list.
   pull_request:
     branches: [main]
-    paths:
-      - "ui/**"
-      - "services/neo4j-proxy/**"
-      - "services/spe-loader/**"
-      - "packages/query-rules/**"
-      - "trustee/**"
-      - "scripts/test-trustee-policies.sh"
-      - "scripts/check-confcom-measurement.sh"
-      - "scripts/azure/aci/**"
-      - "scripts/azure/21-aci-confidential-spe.sh"
-      - "services/epa-ingest/**"
-      - "services/claude-federation/**"
-      - "docs/klarbefund/**"
-      - "docs/knowledge/runbooks/klarbefund-connect.md"
   workflow_dispatch:
 
 env:
@@ -76,9 +64,10 @@ concurrency:
 
 jobs:
   # -----------------------------------------------------------------------
-  # What changed: the confcom check pulls the azure-cli image and an
-  # extension, so it runs only when the SPE template, the check or phase
-  # 21's pins change.
+  # What changed. `tests`: the pull request touches something a job here
+  # tests; keep its list the same as `paths` above. `confcom`: that check
+  # pulls the azure-cli image and an extension, so it runs only when the SPE
+  # template, the check or phase 21's pins change.
   # -----------------------------------------------------------------------
   changes:
     name: Changed paths
@@ -86,6 +75,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       confcom: ${{ steps.diff.outputs.confcom }}
+      tests: ${{ steps.diff.outputs.tests }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -107,7 +97,7 @@ jobs:
           # A manual run, a new branch (before is all zeros) or a base that
           # is not in the clone: run everything.
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            echo "confcom=true" >>"$GITHUB_OUTPUT"
+            printf 'confcom=true\ntests=true\n' >>"$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only "$base"...HEAD)
@@ -116,12 +106,20 @@ jobs:
           else
             echo "confcom=false" >>"$GITHUB_OUTPUT"
           fi
+          # A push came through the path filter already.
+          if [ "$EVENT" != pull_request ] || grep -qE '^(ui/|services/(neo4j-proxy|spe-loader|epa-ingest|claude-federation)/|packages/query-rules/|trustee/|scripts/(test-trustee-policies|check-confcom-measurement|azure/21-aci-confidential-spe)\.sh$|scripts/azure/aci/|docs/klarbefund/|docs/knowledge/runbooks/klarbefund-connect\.md$|\.github/workflows/test\.yml$)' <<<"$files"; then
+            echo "tests=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "tests=false" >>"$GITHUB_OUTPUT"
+          fi
 
   # -----------------------------------------------------------------------
   # UI Unit + API Integration Tests (Vitest)
   # -----------------------------------------------------------------------
   ui-tests:
     name: UI Tests (Vitest)
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -170,6 +168,8 @@ jobs:
   # -----------------------------------------------------------------------
   proxy-tests:
     name: Neo4j Proxy Tests (Vitest)
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # An empty graph for the question set only (#1581). Not on 7687, where a
@@ -241,6 +241,8 @@ jobs:
   # -----------------------------------------------------------------------
   spe-loader-tests:
     name: SPE Loader Tests (Vitest)
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -272,6 +274,8 @@ jobs:
   # -----------------------------------------------------------------------
   trustee-policy-tests:
     name: Trustee Policy Tests (opa test)
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -308,6 +312,8 @@ jobs:
   # -----------------------------------------------------------------------
   epa-ingest-tests:
     name: ePA Ingest Tests (Vitest)
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -360,6 +366,8 @@ jobs:
   # -----------------------------------------------------------------------
   claude-federation-tests:
     name: Claude Federation Tests (Vitest)
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -391,6 +399,49 @@ jobs:
         run: npx vitest run --reporter=verbose
 
   # -----------------------------------------------------------------------
+  # The required check: it always reports. The pre-push hook runs only the
+  # tests a change reaches, so this is where a merge waits for all of them.
+  # The scans below are not in it: a CVE published overnight would block
+  # every merge, whatever it changes.
+  # -----------------------------------------------------------------------
+  unit-tests:
+    name: Unit Tests
+    needs:
+      - changes
+      - ui-tests
+      - proxy-tests
+      - spe-loader-tests
+      - trustee-policy-tests
+      - confcom-measurement
+      - epa-ingest-tests
+      - claude-federation-tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every test job
+        env:
+          TESTS: ${{ needs.changes.outputs.tests }}
+          CONFCOM: ${{ needs.changes.outputs.confcom }}
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$RESULTS"
+          # A job may be skipped only when `changes` said so.
+          bad=$(jq -r --arg tests "$TESTS" --arg confcom "$CONFCOM" '
+            to_entries[]
+            | (if .key == "changes" then "true"
+               elif .key == "confcom-measurement" then $confcom
+               else $tests end) as $wanted
+            | select(.value.result != "success"
+                and (.value.result == "skipped" and $wanted == "false" | not))
+            | .key' <<<"$RESULTS")
+          if [ -n "$bad" ]; then
+            echo "::error::Not green: ${bad//$'\n'/, }"
+            exit 1
+          fi
+
+  # -----------------------------------------------------------------------
   # Supply-chain and posture scans, in one job (#847)
   #
   # Trivy, Kubescape, npm audit, the CycloneDX SBOM and the licence check
@@ -408,6 +459,8 @@ jobs:
   # -----------------------------------------------------------------------
   trivy-scan:
     name: Supply-chain and posture scans
+    needs: changes
+    if: needs.changes.outputs.tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

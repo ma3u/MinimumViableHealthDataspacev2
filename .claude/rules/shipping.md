@@ -10,7 +10,7 @@ The process itself is `docs/SDLC.md`.
 2. Run the tests for what you changed, once. Don't re-run passing tests:
 
    ```bash
-   cd ui && npx vitest run --changed origin/main   # seconds; the pre-push hook runs the full suite
+   cd ui && npx vitest run --changed origin/main   # the pre-push hook runs the same; the pull request runs all
    scripts/run-e2e-local.sh --changed              # the browser tests this branch can break
    ```
 
@@ -35,7 +35,7 @@ The process itself is `docs/SDLC.md`.
 4. Keep a change only if the pipeline is faster and still finds the same faults.
 5. Never get speed by removing a check, lowering a threshold, or hiding a failure with a retry or `continue-on-error`.
 6. A required check must always report. A workflow skipped by a path filter stays pending and blocks the merge, so skip inside the job.
-   Here `PR Gate` and `E2E` are required.
+   Here `PR Gate`, `E2E` and `Unit Tests` are required.
 
 ## Deploy
 

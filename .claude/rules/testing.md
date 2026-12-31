@@ -86,7 +86,9 @@ npx vitest run __tests__/unit/components/Navigation.test.tsx  # single file
 
 ### Pre-push gate
 
-- `pre-push` hook runs full Vitest suite with `--bail` (stops on first failure).
+- The `pre-push` hook runs the tests that import a changed file (`vitest run --changed origin/main --bail 1`).
+  A test that reads a file by path (`unit/config/`) is not found that way: run it yourself.
+- The whole suite runs on the pull request; its job `Unit Tests` is a required check (#1578).
 - Fix failing unit tests before pushing; they block the push.
 
 ## E2E Tests (Playwright)
