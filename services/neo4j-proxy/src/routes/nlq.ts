@@ -58,6 +58,7 @@ import {
   llmText2Cypher,
   ModelBusyError,
   modelConnected,
+  withoutTerminator,
   matchTemplate,
   resolveAdverseEventContext,
 } from "../nlq/engine.js";
@@ -281,6 +282,8 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
         busy = err;
       }
     }
+
+    if (cypher) cypher = withoutTerminator(cypher);
 
     // Step 5: If still no match, return available templates
     if (!cypher) {

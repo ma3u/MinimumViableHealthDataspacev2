@@ -51,7 +51,9 @@ vi.mock("neo4j-driver", () => ({
 }));
 
 const QUESTION = "How many women with cough are older than 60?";
-const { llmText2Cypher, ModelBusyError } = await import("../src/nlq/engine.js");
+const { llmText2Cypher, ModelBusyError, withoutTerminator } = await import(
+  "../src/nlq/engine.js"
+);
 const { app } = await import("../src/index.js");
 
 const busy = (seconds?: string, status = 429) =>
@@ -140,5 +142,38 @@ describe("what the reader is told", () => {
     config.AZURE_OPENAI_API_KEY = undefined;
     expect(await message()).toContain("the operator connects one");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("the semicolon a model may end its query with", () => {
+  it.each([
+    ["RETURN 1 AS n;", "RETURN 1 AS n"],
+    ["RETURN 1 AS n ;\n;\n", "RETURN 1 AS n"],
+    ["RETURN ';' AS n", "RETURN ';' AS n"],
+  ])("%j", (query, expected) => {
+    expect(withoutTerminator(query)).toBe(expected);
+  });
+
+  // Refused on the live hub as "women_with_hypertension; ... needs a name".
+  it("does not block a count", async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content:
+                    "MATCH (p:Patient) RETURN count(DISTINCT p) AS women;",
+                },
+              },
+            ],
+          }),
+        ),
+    );
+    const res = await supertest(app).post("/nlq").send({ question: QUESTION });
+    expect(res.status).toBe(200);
+    expect(res.body.method).toBe("llm");
+    expect(res.body.cypher).toMatch(/AS women$/);
   });
 });

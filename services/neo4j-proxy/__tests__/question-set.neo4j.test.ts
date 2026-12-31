@@ -162,13 +162,39 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
     expect(body.method).not.toBe("fulltext");
   });
 
-  // Without the words the glossary does not know, all three datasets came back.
+  // Without the words the glossary does not know, every dataset came back.
   it.each([
     ["datasets about cystic fibrosis", ["ds-cf"]],
-    ["find diabetes datasets across German hospitals", ["ds-diabetes"]],
-    ["datasets from German hospitals", ["ds-asthma", "ds-diabetes"]],
+    [
+      "find diabetes datasets across German hospitals",
+      ["ds-diabetes", "ds-t2-title"],
+    ],
+    [
+      "find diabetes datasets",
+      ["ds-diabetes", "ds-t1-title", "ds-t2-code", "ds-t2-title"],
+    ],
+    ["datasets about type 2 diabetes", ["ds-t2-code", "ds-t2-title"]],
+    ["datasets about oncology", ["ds-lung"]],
+    ["datasets about UTI", []],
+    ["datasets about utilisation", ["ds-use"]],
+    [
+      "datasets from German hospitals",
+      ["ds-asthma", "ds-diabetes", "ds-t2-title"],
+    ],
     ["datasets about gout", []],
-    ["Show me all datasets", ["ds-asthma", "ds-cf", "ds-diabetes"]],
+    [
+      "Show me all datasets",
+      [
+        "ds-asthma",
+        "ds-cf",
+        "ds-diabetes",
+        "ds-lung",
+        "ds-t1-title",
+        "ds-t2-code",
+        "ds-t2-title",
+        "ds-use",
+      ],
+    ],
   ])("finds the datasets that %s means", async (question, ids) => {
     const { body } = await ask(question);
     expect(body.templateName).toBe("federated_dataset_search");
@@ -178,7 +204,7 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
 
   it.each([
     ["How many hospitals offer cystic fibrosis datasets?", 1],
-    ["How many hospitals offer diabetes datasets?", 1],
+    ["How many hospitals offer diabetes datasets?", 2],
     ["How many hospitals offer gout datasets?", 0],
   ])("counts the publishers for: %s", async (question, publishers) => {
     const { body } = await ask(question);

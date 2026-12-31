@@ -49,6 +49,7 @@ MERGE (g:NlqGlossary {kind: 'country', term: row.term})
 UNWIND [
   // Diabetes family — the demo query
   {term: 'diabetes',          code: '73211009',  system: 'snomed', display: 'Diabetes mellitus',        icd10: 'E14'},
+  {term: 'diabetic',          code: '73211009',  system: 'snomed', display: 'Diabetes mellitus',        icd10: 'E14'},
   {term: 'type 2 diabetes',   code: '44054006',  system: 'snomed', display: 'Diabetes mellitus type 2', icd10: 'E11'},
   {term: 't2dm',              code: '44054006',  system: 'snomed', display: 'Diabetes mellitus type 2', icd10: 'E11'},
   {term: 'type 1 diabetes',   code: '46635009',  system: 'snomed', display: 'Diabetes mellitus type 1', icd10: 'E10'},

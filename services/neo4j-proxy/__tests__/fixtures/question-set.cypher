@@ -121,12 +121,24 @@ CREATE FULLTEXT INDEX clinical_search IF NOT EXISTS
 FOR (n:Condition|Observation|MedicationRequest|Procedure) ON EACH [n.display];
 CALL db.awaitIndexes(60);
 
-// Three datasets, and two glossary terms: "cystic fibrosis" is not one.
-MERGE (:NlqGlossary {kind: 'concept', term: 'diabetes', code: '73211009'})
+// Datasets, and glossary terms: "cystic fibrosis" is not one. A diabetes
+// dataset is found by its own code, the code of a kind of diabetes, or its
+// title alone.
+UNWIND [
+  ['diabetes', '73211009'], ['type 2 diabetes', '44054006'], ['t2dm', '44054006'],
+  ['type 1 diabetes', '46635009'], ['cancer', '363346000'], ['oncology', '363346000'],
+  ['uti', '68566005']
+] AS row
+MERGE (:NlqGlossary {kind: 'concept', term: row[0], code: row[1]});
 MERGE (:NlqGlossary {kind: 'country', term: 'german', code: 'DE'});
 UNWIND [
   ['ds-diabetes', 'Diabetes registry', '73211009', 'AlphaKlinik Berlin', 'DE'],
   ['ds-cf', 'Cystic fibrosis lung function', '190905008', 'Limburg Medical Centre', 'NL'],
+  ['ds-t2-code', 'Metformin cohort', '44054006', 'Limburg Medical Centre', 'NL'],
+  ['ds-t2-title', 'Journeys with Type 2 Diabetes', 'none', 'AlphaKlinik Berlin', 'DE'],
+  ['ds-t1-title', 'Type 1 diabetes in schools', 'none', 'Limburg Medical Centre', 'NL'],
+  ['ds-lung', 'Lung Cancer Screening', 'none', 'Limburg Medical Centre', 'NL'],
+  ['ds-use', 'Hospital utilisation', 'none', 'Limburg Medical Centre', 'NL'],
   ['ds-asthma', 'Asthma inhaler use', '195967001', 'AlphaKlinik Berlin', 'DE']
 ] AS row
 MERGE (p:Participant {name: row[3], country: row[4]})
