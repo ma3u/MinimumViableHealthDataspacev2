@@ -90,7 +90,7 @@
         "scripts/eehrxf/samples/openehr/sandbox-klarbefund-lab-report.json",
         "scripts/eehrxf/samples/openehr/sandbox-patient-summary-with-allergy.json"
       ],
-      "resources": 67
+      "resources": 70
     },
     {
       "sourceId": "reference",
@@ -105,7 +105,7 @@
         "scripts/eehrxf/samples/reference/practitioner-eu-core.json",
         "scripts/eehrxf/samples/reference/practitioner-role-eu-core.json"
       ],
-      "resources": 12
+      "resources": 15
     },
     {
       "sourceId": "synthea",
@@ -204,7 +204,7 @@
       "baseResource": "MedicationRequest",
       "tested": 48,
       "passed": 48,
-      "warnings": 52
+      "warnings": 56
     },
     {
       "profileId": "medication-dispense-eu",
@@ -303,7 +303,7 @@
       "baseResource": "Bundle",
       "tested": 3,
       "passed": 3,
-      "warnings": 46
+      "warnings": 53
     },
     {
       "profileId": "encounter-hdr-eu",
@@ -391,7 +391,7 @@
       "baseResource": "MedicationRequest",
       "tested": 28,
       "passed": 28,
-      "warnings": 30
+      "warnings": 34
     },
     {
       "profileId": "kds-medication-statement-de",

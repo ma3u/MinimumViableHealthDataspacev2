@@ -241,12 +241,15 @@ def keyed_bundle(fhir: dict, patient_key: str, uid: str) -> tuple[dict, Counter,
     return {"resourceType": "Bundle", "type": "collection", "entry": entries}, skipped, dated
 
 
+STAY_TYPES = ("Condition", "Procedure", "MedicationRequest")
+
+
 def in_stay(fhir: dict) -> dict:
     """The document with each section's record naming the document's stay.
 
     A discharge report says which stay it is about once, on the Composition,
-    and openFHIR leaves `encounter` off the Condition and the Procedure. Both
-    are entries of a document about one stay, so the graph can link them to it
+    and openFHIR leaves `encounter` off the Condition, the Procedure and the
+    MedicationRequest. All are entries of a document about one stay, so the graph can link them to it
     as the loader links any record that names its encounter."""
     entries = fhir.get("entry", [])
     composition = next((e["resource"] for e in entries if (e.get("resource") or {}).get("resourceType") == "Composition"), {})
@@ -257,7 +260,7 @@ def in_stay(fhir: dict) -> dict:
     out = []
     for entry in entries:
         resource = entry.get("resource") or {}
-        if entry.get("fullUrl") in listed and resource.get("resourceType") in ("Condition", "Procedure"):
+        if entry.get("fullUrl") in listed and resource.get("resourceType") in STAY_TYPES:
             resource = {**resource, "encounter": resource.get("encounter") or {"reference": stay}}
         out.append({**entry, "resource": resource})
     return {**fhir, "entry": out}

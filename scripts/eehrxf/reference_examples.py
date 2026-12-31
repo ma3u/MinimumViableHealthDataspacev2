@@ -36,6 +36,7 @@ OUT = HERE / "samples" / "reference"
 SID = "https://ehds.mabu.red/fhir/sid"
 SNOMED = "http://snomed.info/sct"
 LOINC = "http://loinc.org"
+RXNORM = "http://www.nlm.nih.gov/research/umls/rxnorm"
 FICTIONAL = {"system": "http://terminology.hl7.org/CodeSystem/v3-ActReason", "code": "HTEST", "display": "test health data"}
 
 
@@ -175,10 +176,22 @@ def urn(name: str) -> str:
 
 
 def discharge_report() -> dict:
-    """A hospital discharge report as a document: Composition, Patient, Encounter, diagnosis, procedure and author."""
+    """A hospital discharge report as a document: Composition, Patient, Encounter, diagnosis, procedure,
+    two medicines to take at home, an allergy and author."""
     u = {
         k: urn(k)
-        for k in ("composition", "patient", "encounter", "condition", "procedure", "practitioner", "organization")
+        for k in (
+            "composition",
+            "patient",
+            "encounter",
+            "condition",
+            "procedure",
+            "antibiotic",
+            "painkiller",
+            "allergy",
+            "practitioner",
+            "organization",
+        )
     }
     patient = {
         "resourceType": "Patient",
@@ -271,6 +284,65 @@ def discharge_report() -> dict:
         "performedDateTime": "2026-03-02T10:30:00+01:00",
     }
 
+    def prescription(number: int, code: str, display: str, dose: str) -> dict:
+        return {
+            "resourceType": "MedicationRequest",
+            "id": f"ref-prescription-{number}",
+            "meta": meta(),
+            "status": "active",
+            "intent": "order",
+            "category": [
+                {
+                    "coding": [
+                        {
+                            "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                            "code": "discharge",
+                            "display": "Discharge",
+                        }
+                    ]
+                }
+            ],
+            "medicationCodeableConcept": {"coding": [{"system": RXNORM, "code": code, "display": display}]},
+            "subject": {"reference": u["patient"]},
+            "encounter": {"reference": u["encounter"]},
+            "authoredOn": "2026-03-09T10:00:00+01:00",
+            "requester": {"reference": u["practitioner"]},
+            "dosageInstruction": [
+                {
+                    "text": dose,
+                    "route": {"coding": [{"system": SNOMED, "code": "26643006", "display": "Oral route"}]},
+                }
+            ],
+        }
+
+    antibiotic = prescription(
+        1, "1650143", "doxycycline hyclate 100 MG Oral Tablet", "One tablet twice a day for three more days"
+    )
+    painkiller = prescription(
+        2, "198440", "acetaminophen 500 MG Oral Tablet", "One tablet when needed, at most four a day"
+    )
+    allergy = {
+        "resourceType": "AllergyIntolerance",
+        "id": "ref-allergy-1",
+        "meta": meta(),
+        "clinicalStatus": {
+            "coding": [
+                {"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical", "code": "active"}
+            ]
+        },
+        "verificationStatus": {
+            "coding": [
+                {"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification", "code": "confirmed"}
+            ]
+        },
+        "type": "allergy",
+        "category": ["medication"],
+        "criticality": "high",
+        "code": {"coding": [{"system": SNOMED, "code": "91936005", "display": "Allergy to penicillin"}]},
+        "patient": {"reference": u["patient"]},
+        "onsetDateTime": "2002-07-01",
+    }
+
     def narrative(text: str) -> dict:
         return {"status": "generated", "div": f'<div xmlns="http://www.w3.org/1999/xhtml"><p>{text}</p></div>'}
 
@@ -305,6 +377,23 @@ def discharge_report() -> dict:
                 "entry": [{"reference": u["procedure"]}],
             },
             {
+                "title": "Discharge medication",
+                "code": {"coding": [{"system": LOINC, "code": "75311-1", "display": "Discharge medications Narrative"}]},
+                "text": narrative(
+                    "Doxycycline 100 mg, one tablet twice a day for three more days. "
+                    "Paracetamol 500 mg, one tablet when needed, at most four a day."
+                ),
+                "entry": [{"reference": u["antibiotic"]}, {"reference": u["painkiller"]}],
+            },
+            {
+                "title": "Allergies and intolerances",
+                "code": {
+                    "coding": [{"system": LOINC, "code": "48765-2", "display": "Allergies and adverse reactions Document"}]
+                },
+                "text": narrative("Allergy to penicillin, confirmed, since 2002."),
+                "entry": [{"reference": u["allergy"]}],
+            },
+            {
                 "title": "Hospital course",
                 "code": {"coding": [{"system": LOINC, "code": "8648-8", "display": "Hospital course Narrative"}]},
                 "text": narrative("Admitted with fever and cough; seven days of antibiotics; discharged home in good condition."),
@@ -317,6 +406,9 @@ def discharge_report() -> dict:
         (u["encounter"], encounter),
         (u["condition"], condition),
         (u["procedure"], procedure),
+        (u["antibiotic"], antibiotic),
+        (u["painkiller"], painkiller),
+        (u["allergy"], allergy),
         (u["practitioner"], practitioner_),
         (u["organization"], organization),
     ]

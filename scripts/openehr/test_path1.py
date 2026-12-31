@@ -145,10 +145,11 @@ class InStay(unittest.TestCase):
     def document(self, **composition):
         return {
             "entry": [
-                {"fullUrl": "urn:c", "resource": {"resourceType": "Composition", "section": [{"entry": [{"reference": "urn:d"}, {"reference": "urn:p"}]}], **composition}},
-                {"fullUrl": "urn:e", "resource": {"resourceType": "Encounter", "period": {"start": "2026-03-02"}}},
+                {"fullUrl": "urn:c", "resource": {"resourceType": "Composition", "section": [{"entry": [{"reference": "urn:d"}, {"reference": "urn:p"}, {"reference": "urn:m"}]}], **composition}},
+                {"fullUrl": "urn:e", "resource": {"resourceType": "Encounter", "class": {"code": "IMP"}, "period": {"start": "2026-03-02"}}},
                 {"fullUrl": "urn:d", "resource": {"resourceType": "Condition"}},
                 {"fullUrl": "urn:p", "resource": {"resourceType": "Procedure"}},
+                {"fullUrl": "urn:m", "resource": {"resourceType": "MedicationRequest", "category": [{"coding": [{"code": "discharge"}]}]}},
                 {"fullUrl": "urn:o", "resource": {"resourceType": "Condition"}},
             ]
         }
@@ -162,6 +163,9 @@ class InStay(unittest.TestCase):
         # The third Condition is in no section, so nothing says it is about the stay.
         self.assertEqual(rows["Condition"], [{"id": path1.record_key(UID, "Condition", 0), "encounter": stay}])
         self.assertEqual(rows["Procedure"], [{"id": path1.record_key(UID, "Procedure", 0), "encounter": stay}])
+        self.assertEqual(
+            rows["MedicationRequest"], [{"id": path1.record_key(UID, "MedicationRequest", 0), "encounter": stay}]
+        )
 
     def test_a_document_without_its_stay_is_unchanged(self):
         for fhir in (self.document(), self.document(encounter={"reference": "urn:elsewhere"})):

@@ -104,10 +104,12 @@
   },
   "dischargeReport": {
     "documents": 1,
-    "facts": 6,
+    "facts": 7,
     "different": [],
     "lost": [
+      "the allergies",
       "the author's name",
+      "the dosage (free text)",
       "the hospital course (free text)",
       "the hospital's name"
     ]
@@ -151,6 +153,11 @@
     "encounter-hdr-eu": {
       "tested": 1,
       "passed": 1,
+      "errors": {}
+    },
+    "medication-request-eu": {
+      "tested": 2,
+      "passed": 2,
       "errors": {}
     },
     "observation-results-lab-eu": {
@@ -201,14 +208,14 @@
       "observed": "1 tested, 1 from the graph"
     },
     {
-      "check": "Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given",
+      "check": "Dates, reason, origin, destination, diagnoses, procedures and discharge medication are the ones the CDR was given",
       "passed": true,
-      "observed": "6 of 6 facts"
+      "observed": "7 of 7 facts"
     },
     {
       "check": "Every document and entry passes its EEHRxF profile",
       "passed": true,
-      "observed": "bundle-eps-eu 6/6, bundle-hdr-eu 1/1, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, composition-hdr-eu 1/1, condition-eu-core 17/17, diagnostic-report-lab-eu 3/3, encounter-hdr-eu 1/1, observation-results-lab-eu 12/12, organization-eu-core 13/13, patient-eu-core 10/10"
+      "observed": "bundle-eps-eu 6/6, bundle-hdr-eu 1/1, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, composition-hdr-eu 1/1, condition-eu-core 17/17, diagnostic-report-lab-eu 3/3, encounter-hdr-eu 1/1, medication-request-eu 2/2, observation-results-lab-eu 12/12, organization-eu-core 13/13, patient-eu-core 10/10"
     }
   ]
 }

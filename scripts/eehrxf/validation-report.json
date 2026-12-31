@@ -89,7 +89,7 @@
         "scripts/eehrxf/samples/openehr/sandbox-klarbefund-lab-report.json",
         "scripts/eehrxf/samples/openehr/sandbox-patient-summary-with-allergy.json"
       ],
-      "resources": 67,
+      "resources": 70,
       "counted": false
     },
     "reference": {
@@ -101,7 +101,7 @@
         "scripts/eehrxf/samples/reference/practitioner-eu-core.json",
         "scripts/eehrxf/samples/reference/practitioner-role-eu-core.json"
       ],
-      "resources": 12,
+      "resources": 15,
       "counted": false
     },
     "synthea": {
@@ -112,7 +112,7 @@
       "resources": 183
     }
   },
-  "inputsDigest": "925e37bc92680b49",
+  "inputsDigest": "f95a54e556a1dadb",
   "profiles": {
     "patient-eu-core": {
       "canonical": "http://hl7.eu/fhir/base/StructureDefinition/patient-eu-core",
@@ -380,12 +380,12 @@
           "passed": 0
         },
         "openehr": {
-          "tested": 0,
+          "tested": 2,
           "passed": 0
         },
         "reference": {
-          "tested": 0,
-          "passed": 0
+          "tested": 2,
+          "passed": 2
         },
         "synthea": {
           "tested": 20,
@@ -806,11 +806,11 @@
             "passed": 0
           },
           "openehr": {
-            "tested": 0,
+            "tested": 2,
             "passed": 0
           },
           "reference": {
-            "tested": 0,
+            "tested": 2,
             "passed": 0
           },
           "synthea": {
@@ -1439,12 +1439,12 @@
             "passed": 0
           },
           "openehr": {
-            "tested": 0,
+            "tested": 2,
             "passed": 0
           },
           "reference": {
-            "tested": 0,
-            "passed": 0
+            "tested": 2,
+            "passed": 2
           },
           "synthea": {
             "tested": 0,

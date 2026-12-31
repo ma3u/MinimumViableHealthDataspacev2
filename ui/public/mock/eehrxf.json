@@ -70,8 +70,8 @@
           "passed": 48,
           "failed": 0,
           "topIssues": [],
-          "referenceTested": 0,
-          "referencePassed": 0,
+          "referenceTested": 2,
+          "referencePassed": 2,
           "resourceCount": 3895
         }
       ]
@@ -566,7 +566,7 @@
       "reference: Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted",
       "synthea: Seeded Synthea sample, cut to the resource types scripts/load_fhir_neo4j.py loads"
     ],
-    "inputsDigest": "925e37bc92680b49"
+    "inputsDigest": "f95a54e556a1dadb"
   },
   "planned": [
     {

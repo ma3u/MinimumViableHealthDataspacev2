@@ -1,0 +1,101 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+grammar: FHIRConnect/v1.0.0
+type: model
+metadata:
+  name: INSTRUCTION.medication_order.v3
+  version: 0.0.1-alpha
+spec:
+  system: FHIR
+  version: R4
+  openEhrConfig:
+    archetype: openEHR-EHR-INSTRUCTION.medication_order.v3
+  fhirConfig:
+    structureDefinition: http://hl7.org/fhir/StructureDefinition/MedicationRequest
+
+mappings:
+  # The section holds what the person takes home, so every order in it is a
+  # discharge order (ADR-139).
+  - name: "fixed"
+    with:
+      fhir: "$resource"
+      openehr: "$archetype"
+    manual:
+      - name: "statusAndIntent"
+        fhir:
+          - path: "status"
+            value: "active"
+          - path: "intent"
+            value: "order"
+
+  - name: "category"
+    with:
+      fhir: "$resource.category.coding"
+      openehr: "$archetype"
+    manual:
+      - name: "discharge"
+        fhir:
+          - path: "system"
+            value: "http://terminology.hl7.org/CodeSystem/medicationrequest-category"
+          - path: "code"
+            value: "discharge"
+          - path: "display"
+            value: "Discharge"
+
+  - name: "medicine"
+    with:
+      fhir: "$resource.medication.as(CodeableConcept)"
+      openehr: "$archetype/activities[at0001]/description[at0002]/items[at0070]"
+
+  # A medicine named by reference, as the hub's own reports do it.
+  - name: "medicineByReference"
+    unidirectional: "fhir->openehr"
+    with:
+      fhir: "$resource.medication.resolve().as(Medication).code"
+      openehr: "$archetype/activities[at0001]/description[at0002]/items[at0070]"
+
+  - name: "start"
+    with:
+      fhir: "$resource.authoredOn"
+      openehr: "$archetype/activities[at0001]/description[at0002]/items[at0113]/items[at0012]"
+
+  - name: "indication"
+    with:
+      fhir: "$resource.reasonCode"
+      openehr: "$archetype/activities[at0001]/description[at0002]/items[at0018]"
+
+  # One dosageInstruction holds both: mapped one by one, openFHIR writes two.
+  - name: "dosage"
+    with:
+      fhir: "$resource.dosageInstruction"
+      openehr: "$archetype/activities[at0001]/description[at0002]"
+      type: "NONE"
+    followedBy:
+      mappings:
+        - name: "directions"
+          with:
+            fhir: "text"
+            openehr: "items[at0009]"
+        - name: "route"
+          with:
+            fhir: "route"
+            openehr: "items[at0091]"
+
+  # INSTRUCTION.narrative is mandatory: the order in words.
+  - name: "narrative"
+    unidirectional: "fhir->openehr"
+    with:
+      fhir: "$resource.medication.as(CodeableConcept).coding.display"
+      openehr: "$archetype/narrative"
+
+  - name: "narrativeByReference"
+    unidirectional: "fhir->openehr"
+    with:
+      fhir: "$resource.medication.resolve().as(Medication).code.coding.display"
+      openehr: "$archetype/narrative"

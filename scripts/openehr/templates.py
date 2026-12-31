@@ -233,6 +233,12 @@ def cypher(found_templates: list[dict], found_contexts: list[dict]) -> str:
         "OPTIONAL MATCH (t)-[:BINDS]->(cm:CodeMapping)",
         "DETACH DELETE t, cm;",
         "",
+        "// Bindings of an earlier version of a template (mappingId ends with it)",
+        "MATCH (:OpenEhrTemplate)-[:BINDS]->(cm:CodeMapping)",
+        f"WHERE none(current IN {q(['@' + t['templateId'] + ' ' + (t['version'] or '') for t in found_templates])}"
+        " WHERE cm.mappingId ENDS WITH current)",
+        "DETACH DELETE cm;",
+        "",
     ]
     for t in found_templates:
         lines += [

@@ -4900,6 +4900,84 @@
     "subject": "reference-examples::P1",
     "as_received": "committed",
     "per_type": {
+      "AllergyIntolerance": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "category": {
+            "kept": 1,
+            "example": null
+          },
+          "clinicalStatus.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "clinicalStatus.coding.display": {
+            "added": 1,
+            "example": [
+              null,
+              "Active"
+            ]
+          },
+          "clinicalStatus.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.text": {
+            "added": 1,
+            "example": [
+              null,
+              "Allergy to penicillin"
+            ]
+          },
+          "criticality": {
+            "kept": 1,
+            "example": null
+          },
+          "onsetDateTime": {
+            "changed": 1,
+            "example": [
+              "2002-07-01",
+              "2002-07-01T00:00:00"
+            ]
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "type": {
+            "kept": 1,
+            "example": null
+          },
+          "verificationStatus.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "verificationStatus.coding.display": {
+            "added": 1,
+            "example": [
+              null,
+              "Confirmed"
+            ]
+          },
+          "verificationStatus.coding.system": {
+            "kept": 1,
+            "example": null
+          }
+        }
+      },
       "Composition": {
         "in": 1,
         "out": 1,
@@ -4946,8 +5024,11 @@
             "example": null
           },
           "section.title": {
-            "kept": 1,
-            "example": null
+            "changed": 1,
+            "example": [
+              "Allergies and intolerances",
+              "Allergies and Intolerances"
+            ]
           },
           "status": {
             "kept": 1,
@@ -5167,6 +5248,82 @@
           }
         }
       },
+      "MedicationRequest": {
+        "in": 2,
+        "out": 2,
+        "fields": {
+          "authoredOn": {
+            "kept": 2,
+            "example": null
+          },
+          "category.coding.code": {
+            "kept": 2,
+            "example": null
+          },
+          "category.coding.display": {
+            "kept": 2,
+            "example": null
+          },
+          "category.coding.system": {
+            "kept": 2,
+            "example": null
+          },
+          "dosageInstruction.route.coding.code": {
+            "kept": 2,
+            "example": null
+          },
+          "dosageInstruction.route.coding.display": {
+            "kept": 2,
+            "example": null
+          },
+          "dosageInstruction.route.coding.system": {
+            "kept": 2,
+            "example": null
+          },
+          "dosageInstruction.route.text": {
+            "added": 2,
+            "example": [
+              null,
+              "Oral route"
+            ]
+          },
+          "dosageInstruction.text": {
+            "kept": 2,
+            "example": null
+          },
+          "intent": {
+            "kept": 2,
+            "example": null
+          },
+          "medicationCodeableConcept.coding.code": {
+            "kept": 2,
+            "example": null
+          },
+          "medicationCodeableConcept.coding.display": {
+            "kept": 2,
+            "example": null
+          },
+          "medicationCodeableConcept.coding.system": {
+            "kept": 2,
+            "example": null
+          },
+          "medicationCodeableConcept.text": {
+            "added": 2,
+            "example": [
+              null,
+              "doxycycline hyclate 100 MG Oral Tablet"
+            ]
+          },
+          "resourceType": {
+            "kept": 2,
+            "example": null
+          },
+          "status": {
+            "kept": 2,
+            "example": null
+          }
+        }
+      },
       "Organization": {
         "in": 1,
         "out": 0,
@@ -5357,10 +5514,10 @@
       }
     },
     "totals": {
-      "kept": 42,
-      "changed": 2,
+      "kept": 80,
+      "changed": 4,
       "lost": 26,
-      "added": 7
+      "added": 14
     }
   }
 ]

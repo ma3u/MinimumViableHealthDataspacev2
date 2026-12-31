@@ -116,7 +116,7 @@ REPORT = {
     "profiles": {"bundle-eps-eu": {"tested": 2, "passed": 2, "errors": {}}, "condition-eu-core": {"tested": 7, "passed": 7, "errors": {}}, "bundle-lab-report-eu": {"tested": 1, "passed": 1, "errors": {}}, "bundle-hdr-eu": {"tested": 1, "passed": 1, "errors": {}}},
     "importedLabValues": 5,
     "labMissing": {"P1": {}},
-    "dischargeReport": {"documents": 1, "facts": 6, "different": [], "lost": ["the author's name"]},
+    "dischargeReport": {"documents": 1, "facts": 7, "different": [], "lost": ["the author's name"]},
     "labReports": {"P1": {"documents": 1, "results": 5, "different": [], "lost": ["5 reference ranges"]}},
 }
 
@@ -142,7 +142,22 @@ class Stay(unittest.TestCase):
 
     def test_no_document_is_every_fact_different(self):
         found = export.stay_comparison(self.document(), [])
-        self.assertEqual((found["documents"], len(found["different"])), (0, 6))
+        self.assertEqual((found["documents"], len(found["different"])), (0, 7))
+
+    def test_a_medicine_is_the_same_in_the_request_and_contained(self):
+        medicine = {"coding": [{"code": "1650143"}]}
+        rest = {"resourceType": "MedicationRequest", "authoredOn": "2026-03-09T10:00:00+01:00"}
+        documents = []
+        for request in (
+            {**rest, "medicationCodeableConcept": medicine, "dosageInstruction": [{"text": "one a day"}]},
+            {**rest, "contained": [{"resourceType": "Medication", "code": medicine}], "authoredOn": "2026-03-09"},
+        ):
+            documents.append(self.document())
+            documents[-1]["entry"].append({"resource": request})
+        found = export.stay_comparison(documents[0], [documents[1]])
+        self.assertEqual((found["different"], found["lost"]), ([], ["the dosage (free text)"]))
+        gone = export.stay_comparison(documents[0], [self.document()])
+        self.assertEqual(gone["different"], ["discharge medication"])
 
 
 class Verdicts(unittest.TestCase):
@@ -188,7 +203,7 @@ class Verdicts(unittest.TestCase):
         changed = {**REPORT["dischargeReport"], "different": ["reason"]}
         self.assertEqual(
             self.failing({**REPORT, "dischargeReport": changed}),
-            ["Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given"],
+            ["Dates, reason, origin, destination, diagnoses, procedures and discharge medication are the ones the CDR was given"],
         )
         untested = {k: v for k, v in REPORT["profiles"].items() if k != export.STAY_PROFILE}
         self.assertEqual(

@@ -30,7 +30,7 @@ again by the hub's builder (ADR-138).
 
 | Facts of the stay | The same | Lost on the way |
 | ----------------- | -------- | --------------- |
-| 6 | 6 | the author's name, the hospital course (free text), the hospital's name |
+| 7 | 7 | the allergies, the author's name, the dosage (free text), the hospital course (free text), the hospital's name |
 
 ## Validation
 
@@ -44,6 +44,7 @@ again by the hub's builder (ADR-138).
 | `condition-eu-core` | 17/17 |
 | `diagnostic-report-lab-eu` | 3/3 |
 | `encounter-hdr-eu` | 1/1 |
+| `medication-request-eu` | 2/2 |
 | `observation-results-lab-eu` | 12/12 |
 | `organization-eu-core` | 13/13 |
 | `patient-eu-core` | 10/10 |
@@ -56,5 +57,5 @@ again by the hub's builder (ADR-138).
 | Each laboratory report is one document, tested as an EU lab Bundle | pass | 3 tested, 3 reports in the CDR |
 | Value, unit, day and status are the ones the CDR was given | pass | 12 of 12 results |
 | The stay is one discharge report, tested as an EU HDR Bundle | pass | 1 tested, 1 from the graph |
-| Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given | pass | 6 of 6 facts |
-| Every document and entry passes its EEHRxF profile | pass | bundle-eps-eu 6/6, bundle-hdr-eu 1/1, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, composition-hdr-eu 1/1, condition-eu-core 17/17, diagnostic-report-lab-eu 3/3, encounter-hdr-eu 1/1, observation-results-lab-eu 12/12, organization-eu-core 13/13, patient-eu-core 10/10 |
+| Dates, reason, origin, destination, diagnoses, procedures and discharge medication are the ones the CDR was given | pass | 7 of 7 facts |
+| Every document and entry passes its EEHRxF profile | pass | bundle-eps-eu 6/6, bundle-hdr-eu 1/1, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, composition-hdr-eu 1/1, condition-eu-core 17/17, diagnostic-report-lab-eu 3/3, encounter-hdr-eu 1/1, medication-request-eu 2/2, observation-results-lab-eu 12/12, organization-eu-core 13/13, patient-eu-core 10/10 |

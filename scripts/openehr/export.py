@@ -163,6 +163,12 @@ def _codes(concept: dict | None) -> list[str]:
     return [c.get("code", "") for c in (concept or {}).get("coding") or []][:1]
 
 
+def _medicine(request: dict) -> list[str]:
+    """The code of the medicine, given in the request or in a Medication it contains."""
+    held = [r for r in request.get("contained") or [] if r["resourceType"] == "Medication"]
+    return _codes(request.get("medicationCodeableConcept") or (held[0].get("code") if held else None))
+
+
 def stay_facts(document: dict) -> dict[str, object]:
     """What a discharge report says about the stay, by name."""
     resources = [e["resource"] for e in document["entry"]]
@@ -179,6 +185,10 @@ def stay_facts(document: dict) -> dict[str, object]:
         "discharged to": _codes(details.get("dischargeDisposition")),
         "diagnoses": sorted((*_codes(r.get("code")), (r.get("onsetDateTime") or "")[:10]) for r in of("Condition")),
         "procedures": sorted((*_codes(r.get("code")), r.get("performedDateTime") or "") for r in of("Procedure")),
+        "discharge medication": sorted(
+            (*_medicine(r), *(c for k in r.get("category") or [] for c in _codes(k)), (r.get("authoredOn") or "")[:10])
+            for r in of("MedicationRequest")
+        ),
     }
 
 
@@ -190,6 +200,10 @@ def stay_extras(document: dict) -> set[str]:
         found.add("the author's name")
     if any(r.get("serviceProvider") for r in resources if r["resourceType"] == "Encounter"):
         found.add("the hospital's name")
+    if any(d.get("text") for r in resources for d in r.get("dosageInstruction") or []):
+        found.add("the dosage (free text)")
+    if any(r["resourceType"] == "AllergyIntolerance" for r in resources):
+        found.add("the allergies")
     for section in resources[0].get("section") or []:
         if _codes(section.get("code")) == ["8648-8"] and not section.get("emptyReason"):
             found.add("the hospital course (free text)")
@@ -268,7 +282,7 @@ def verdicts(report: dict) -> list[dict]:
             f"{hdr['tested']} tested, {stay['documents']} from the graph",
         ),
         (
-            "Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given",
+            "Dates, reason, origin, destination, diagnoses, procedures and discharge medication are the ones the CDR was given",
             stay["documents"] == 1 and not stay["different"],
             "differs: " + ", ".join(stay["different"]) if stay["different"] else f"{stay['facts']} of {stay['facts']} facts",
         ),
