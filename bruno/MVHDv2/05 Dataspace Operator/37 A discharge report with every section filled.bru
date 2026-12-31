@@ -1,0 +1,41 @@
+meta {
+  name: 37 A discharge report with every section filled
+  type: http
+  seq: 37
+}
+
+get {
+  url: {{baseUrl}}/api/patient/documents/discharge-report?patientId=fhir-pat-1005&encounterId=enc-1005-stay-2026-06-15
+  body: none
+  auth: inherit
+}
+
+tests {
+  // neo4j/seed-study-results.cypher gives this fictional patient a stay with
+  // results, a prescription for the ward and one for home, and an allergy
+  // (ADR-139). A stack seeded before that answers 404.
+  if (res.getStatus() === 404) {
+    test("SKIPPED: this stack was seeded before the stay of fhir-pat-1005 (#1386)", function () {
+      expect(res.getBody().error).to.be.a("string");
+    });
+  } else {
+    const doc = res.getBody();
+    const of = (type) => doc.entry.map((e) => e.resource).filter((r) => r.resourceType === type);
+    test("the stay's results, all six of them", function () {
+      expect(res.getStatus()).to.equal(200);
+      expect(of("Observation").length).to.equal(6);
+    });
+    test("the drug to take at home, not the one given on the ward", function () {
+      const drugs = of("MedicationRequest").map((m) => m.medicationReference.display);
+      expect(drugs.length).to.equal(1);
+      expect(drugs[0]).to.contain("Doxycycline");
+    });
+    test("the allergy", function () {
+      expect(of("AllergyIntolerance")[0].code.coding[0].code).to.equal("91936005");
+    });
+  }
+}
+
+docs {
+  ADR-139: a prescription is discharge medication only when its source marks it so. The operator opens the report of a seeded, fictional patient; a patient reads their own only (01 Patient/32, 09 Access control/68).
+}
