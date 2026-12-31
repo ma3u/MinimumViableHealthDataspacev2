@@ -88,6 +88,10 @@ PAGES = {
         "sources": ["ui/src/app/docs/developer/reference/page.tsx", "ui/public/openapi.yaml"],
         "facts": [],
     },
+    "/docs/developer/releases": {
+        "sources": ["ui/src/app/docs/developer/releases/page.tsx"],
+        "facts": [],
+    },
     "/docs/developer/[slug]": {
         "sources": ["ui/src/app/docs/developer/[slug]/page.tsx", "ui/src/components/docs/PublishedDoc.tsx",
                     "ui/src/content/published-docs.json"],

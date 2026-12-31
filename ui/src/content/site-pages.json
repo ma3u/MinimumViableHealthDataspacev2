@@ -138,6 +138,11 @@
       "description": "Interactive, three-column reference for all REST endpoints of the EHDS Integration Hub. Powered by Scalar: try any endpoint directly from the right-hand code panel."
     },
     {
+      "path": "/docs/developer/releases",
+      "title": "Release Notes",
+      "description": "What each release of the hub brought, newest first. Each version links to its full list of changes on GitHub."
+    },
+    {
       "path": "/docs/ehds",
       "title": "EHDS Regulation",
       "description": "How the hub implements Regulation (EU) 2025/327, article by article."
