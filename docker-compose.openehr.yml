@@ -117,7 +117,7 @@ services:
     restart: unless-stopped
 
   openfhir:
-    image: openfhir/openfhir:3.0.8@sha256:799058cbb8ca97b219fea9e46c157d8154485a31c84c3c10de778058f43e72c7
+    image: openfhir/openfhir:3.0.9@sha256:a504c45e0b210a6748fe3b404a0af6b4c3593e5ce75fd71901f255c8ad25bca1
     container_name: health-dataspace-openfhir
     mem_limit: 768m
     depends_on:
