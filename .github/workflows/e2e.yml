@@ -271,11 +271,14 @@ jobs:
   #
   # On a draft it runs under another name, so the commit gets no check named
   # E2E and the required check waits. A green E2E from a draft's run stayed on
-  # the commit after it was marked ready, and counted until the gate of the
-  # new run reported: #1122 and #1124 merged on it before any browser test had
-  # run (2026-11-17), and #1675 showed it again (2026-12-31). A job skipped by
-  # its `if` reports success under its name, so skipping the gate would not
-  # help. scripts/test_select_e2e_specs.py checks both names and every result.
+  # the commit after it was marked ready. The ruleset reads only the newest
+  # run of a workflow on a commit, which GitHub creates about 3 s after the
+  # pull request is marked ready; until then the draft's green counted, and
+  # #1122 and #1124 were merged in those seconds, before any browser test had
+  # run (2026-11-17). gh pr checks --required showed it as passed until the
+  # new gate reported (#1675, 2026-12-31). A job skipped by its `if` reports
+  # success under its name, so skipping the gate would not help.
+  # scripts/test_select_e2e_specs.py checks both names and every result.
   gate:
     name: "${{ github.event.pull_request.draft && 'Draft: no browser tests until ready for review' || 'E2E' }}"
     needs: [select, e2e]

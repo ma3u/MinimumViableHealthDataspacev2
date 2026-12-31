@@ -232,9 +232,10 @@ class TheGate(unittest.TestCase):
     """The job of e2e.yml that reports the check E2E.
 
     A green E2E from a draft's run stayed on the commit once it was marked
-    ready, until the gate of the new run reported: #1122 and #1124 merged on
-    it before any browser test had run. A skipped job reports success under
-    its name, so the gate must run whatever the jobs before it did."""
+    ready: #1122 and #1124 were merged on it in the seconds before the new
+    run existed, before any browser test had run, and gh pr checks showed it
+    as passed until the new run's gate reported. A skipped job reports success
+    under its name, so the gate must run whatever the jobs before it did."""
 
     @classmethod
     def setUpClass(cls):

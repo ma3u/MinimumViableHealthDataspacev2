@@ -143,7 +143,12 @@ npx playwright test --project=live   # requires JAD stack
 - Every pull request runs the specs it can break (`e2e.yml`,
   `scripts/select-e2e-specs.sh`); shared code runs every spec on three shards,
   a change no spec exercises runs none. The job `E2E` sums it up and is a
-  required check on `main`, beside `PR Gate`.
+  required check on `main`, beside `PR Gate`. A draft runs none and gets no
+  check named `E2E` until it is ready for review. A run's check `E2E` exists
+  only once its shards are done, and until then `gh pr checks --required`
+  exits 0 without it, or with the `E2E` of an older run on the same commit,
+  which the ruleset no longer counts. Before a merge, check that
+  `gh pr view --json mergeStateStatus` does not say `BLOCKED`.
 - A spec in `mode: "serial"` runs on one worker and can hold up its whole shard.
   Use it only when a test needs what the one before it wrote.
 - The nightly (`nightly.yml`) runs every spec and spec 19 against GitHub Pages.
