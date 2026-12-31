@@ -1,6 +1,6 @@
 ---
 source: docs/loadtest/README.md
-sourceHash: 826fe8a75de4263e044458bb5d6067838cc84f68cf00b936a4df4a86428615ae
+sourceHash: a968d30fc0a58ca605aca0f9728382d4ea3446a6b81ffeb7ffa9115b7d898d2f
 language: nl
 summary: Elke belasting-, stress- en piektest tegen de live hub en de Compose-stack, met het Grafana-dashboard ervan, wat die vond, wat daardoor veranderde en de tests die nog moeten.
 ---
@@ -32,10 +32,36 @@ laptop die ze heeft uitgevoerd (`load-tests/results/<testid>*`) en in de issues.
 | `stress`           | 50, 100, 200, 400 gebruikers, afbreken bij mislukte verzoeken | 2026-12-29, 17:29 | **400 gebruikers, 0 van 95.599 mislukt**; 167 req/s bij 400 gebruikers en nog steeds stijgend; API-p95 724 ms, pagina's 40 ms, NLQ 435 ms; onderhandelingen staan in de wachtrij vanaf 200 gebruikers ([verslag](2026-12-edc-1-0-measurements.md#the-stress-run-again))         |
 | `spike`            | een plotselinge sprong naar veel gebruikers en terug          | 2026-12-29, 15:46 | 0 van 12.511 mislukt; API-p95 1,35 s en pagina's 2,68 s, beide boven hun doel; sticky sessions uit, dus de belasting bereikt alle zes UI-replica's ([verslag](2026-12-edc-1-0-measurements.md#the-spike-with-sticky-sessions-off))                                              |
 | `soak`             | een constante belasting gedurende twee uur                    | 2026-12-30, 09:23 | **haalt elke drempel**: 50 gebruikers, 177.815 verzoeken, 0,21 % mislukt in twee korte pieken van verbroken verbindingen; API-p95 234 ms, pagina's 43 ms, NLQ 166 ms, geen verloop; Postgres houdt zijn burst credits ([verslag](2026-12-edc-1-0-measurements.md#the-soak-run)) |
-| `signin`           | 5 tot 50 aanmeldingen per minuut tegen Keycloak               | nog niet live     | compose: 12 van 127 aanmeldingen boven 3 s                                                                                                                                                                                                                                      |
+| `signin`           | 5 tot 50 aanmeldingen per minuut tegen Keycloak               | 2026-12-30, 22:41 | **haalt elke drempel**: alle 130 aanmeldingen lukten, mediaan 212 ms, p95 448 ms, de traagste 1,3 s ([hieronder](#2026-12-30-signin-130-echte-aanmeldingen-en-geen-enkele-mislukt))                                                                                             |
 | `proxy`            | de proxy alleen, 5 tot 25 gebruikers                          | nog niet live     | vereist een job binnen de omgeving; compose geslaagd                                                                                                                                                                                                                            |
 
 ## De live runs, nieuwste eerst
+
+### 2026-12-30: `signin`, 130 echte aanmeldingen, en geen enkele mislukt
+
+[`20261230-2240-signin-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261230-2240-signin-aca&from=1798670160000&to=1798671300000)
+meldde in zeven minuten 130 keer een demogebruiker aan via Keycloak, oplopend
+van 5 tot 50 keer per minuut. Ze lukten allemaal. Een hele aanmelding bestaat
+uit zeven verzoeken, van het aanmeldtoken van de hub tot de voltooide sessie:
+
+|                        |   Resultaat | Doel |
+| ---------------------- | ----------: | ---: |
+| Geslaagde aanmeldingen | 130 van 130 | 99 % |
+| Mediaan                |      212 ms |      |
+| p95                    |      448 ms |      |
+| p99                    |      664 ms |      |
+| Traagste               |       1,3 s |  3 s |
+
+77 % van de verzoektijd is de aanmelding zelf, het wachtwoord en de twee
+omleidingen erna. Keycloak gebruikte hoogstens 4 % van zijn ene kern en de
+webapp 11 %; beide bleven op één replica. Postgres draaide op 13 % CPU en won
+burst credits, van 110 naar 112.
+
+Keycloak is met zijn ene replica dus een single point of failure, maar bij 50
+aanmeldingen per minuut geen knelpunt. De run toont zijn grens niet: bij minder
+dan één aanmelding per seconde overlapten ze elkaar nauwelijks. k6 draaide
+binnen de Azure-omgeving en laadt geen scripts of afbeeldingen, dus in de
+browser van een mens duurt het langer.
 
 ### 2026-12-30: `soak`, twee uur zonder te vertragen
 
@@ -249,9 +275,10 @@ uitvoert. Hoe u een resultaat leest, hypothese voor hypothese, staat in het
 
 ## De runs die nog moeten gebeuren
 
-1. `signin` live: of de aanmelding een singleton is (hypothese 6).
-2. De kosten per 1.000 verzoeken, uit [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over het venster van
+1. De kosten per 1.000 verzoeken, uit [Cost Management](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/overview-cost-management) over het venster van
    de `soak`-run van 2026-12-30.
+2. Optioneel: veel aanmeldingen op hetzelfde moment, om de grens van Keycloak te vinden. `signin`
+   stopt bij 50 per minuut.
 
 Elke run binnen kantoortijden, aangekondigd, één tegelijk; een uitrol wacht
 zolang een run loopt. De procedure is het [runbook](../knowledge/runbooks/load-and-stress-test.md);
