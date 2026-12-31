@@ -64,6 +64,13 @@ runs the folders the chosen environment can reach, and writes three reports into
 compliance baseline reads. Its exit status is `bru`'s: a failed assertion fails
 the run.
 
+`bruno/package.json` moves some of `bru`'s dependencies to their patched
+releases (`overrides`) where `@usebruno/cli` 4.4.0 still asks for a vulnerable
+one. One of them, domutils 4, no longer has a function that cheerio 1.2.0
+selects with: a script may `require("axios")`, but `require("cheerio")` parses a
+page and then fails on its first selector. Take the overrides out once a release
+of `@usebruno/cli` brings the patched versions itself.
+
 Nothing signed is written to a file. On `Local` the signing secret is read from
 the running UI container; for `Azure-Dev` it comes from the environment, and
 `ui/scripts/forge-bruno-session.mjs` exits rather than fall back to a default.
