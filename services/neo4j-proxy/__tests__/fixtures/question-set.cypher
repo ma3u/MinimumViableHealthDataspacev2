@@ -121,5 +121,17 @@ CREATE FULLTEXT INDEX clinical_search IF NOT EXISTS
 FOR (n:Condition|Observation|MedicationRequest|Procedure) ON EACH [n.display];
 CALL db.awaitIndexes(60);
 
+// Three datasets, and two glossary terms: "cystic fibrosis" is not one.
+MERGE (:NlqGlossary {kind: 'concept', term: 'diabetes', code: '73211009'})
+MERGE (:NlqGlossary {kind: 'country', term: 'german', code: 'DE'});
+UNWIND [
+  ['ds-diabetes', 'Diabetes registry', '73211009', 'AlphaKlinik Berlin', 'DE'],
+  ['ds-cf', 'Cystic fibrosis lung function', '190905008', 'Limburg Medical Centre', 'NL'],
+  ['ds-asthma', 'Asthma inhaler use', '195967001', 'AlphaKlinik Berlin', 'DE']
+] AS row
+MERGE (p:Participant {name: row[3], country: row[4]})
+CREATE (p)<-[:PUBLISHED_BY]-(:HealthDataset {datasetId: row[0], title: row[1]})
+       -[:HAS_THEME]->(:EEHRxFCategory {code: row[2]});
+
 // Last, so a load that stopped halfway is not taken for a complete one.
 CREATE (:QuestionSetFixture {loadedAt: datetime()});
