@@ -265,7 +265,7 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
         question,
         method: "none",
         message:
-          "No matching query template found. Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_URL for LLM-based Text2Cypher.",
+          "No answer to the whole question. Ask for one condition, medication or dataset by its name, or start from an example question. A language model can answer more: the operator connects one with ANTHROPIC_API_KEY, OPENAI_API_KEY or OLLAMA_URL.",
         availableTemplates: QUERY_TEMPLATES.map((t) => ({
           name: t.name,
           description: t.description,
