@@ -26,6 +26,7 @@ import {
   type CredentialAction,
   type CredentialActionRecord,
 } from "@/lib/credential-actions";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,9 @@ const EVENT: Record<
   renew: "credential-renew",
   snooze: "credential-snooze",
 };
+
+/** A renewal the hub refuses itself: its message is written for the person. */
+class RenewalRefused extends Error {}
 
 /** The participant context a credential's subject DID names (its last segment). */
 function holderContext(subjectDid: string): string {
@@ -176,7 +180,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       // the same; a malformed DID fails here rather than as a 500.
       const context = holderContext(subjectDid ?? "");
       if (!isPlainId(context)) {
-        throw new Error(
+        throw new RenewalRefused(
           "the credential's subject DID names no plain participant context",
         );
       }
@@ -191,7 +195,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         (d) => d.credentialType === credentialType,
       );
       if (!def?.id) {
-        throw new Error(`the issuer has no ${credentialType} definition`);
+        throw new RenewalRefused(
+          `the issuer has no ${credentialType} definition`,
+        );
       }
       await edcClient.identity(
         `/v1/participants/${context}/credentials/request`,
@@ -209,12 +215,20 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     } catch (err) {
       status = "failed";
-      failure = err instanceof Error ? err.message : String(err);
+      // What the issuer or the identity hub said goes to the log and the
+      // audit trail; the record and the answer get the hub's summary
+      // (ADR-137).
+      const said = err instanceof Error ? err.message : String(err);
+      console.error("Credential renewal failed:", said);
+      failure =
+        err instanceof RenewalRefused
+          ? err.message
+          : connectorErrorSummary(err);
       await recordAdminEventAfter({
         event: "credential-renew",
         outcome: "failure",
         target: credentialId,
-        detail: failure.slice(0, 120),
+        detail: said.slice(0, 120),
         ...actor,
       });
     }

@@ -18,6 +18,7 @@ import {
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 
 export const dynamic = "force-dynamic";
 
@@ -168,7 +169,9 @@ export async function DELETE(
     return NextResponse.json(
       {
         error: "Failed to remove participant",
-        detail: err instanceof Error ? err.message.split("\n")[0] : String(err),
+        // Reading the context is the connector's; its message stays in the
+        // log (ADR-137).
+        detail: connectorErrorSummary(err),
       },
       { status: 502 },
     );

@@ -15,6 +15,7 @@ import { loadObservationBundle } from "@/lib/patient/observation-bundle";
 import { loadRecordExtras } from "@/lib/patient/record-extras";
 import { ownPatientIdForSession } from "@/lib/overview/patient";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -85,12 +86,6 @@ export async function GET(req: Request) {
     }
     return NextResponse.json(bundle);
   } catch (err) {
-    return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: err instanceof Error ? err.message : String(err),
-      },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/patient/observations");
   }
 }

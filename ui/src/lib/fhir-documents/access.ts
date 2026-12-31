@@ -66,13 +66,3 @@ export function fhirJson(body: unknown): NextResponse {
     headers: { "Content-Type": "application/fhir+json; charset=utf-8" },
   });
 }
-
-export function neo4jUnavailable(err: unknown): NextResponse {
-  return NextResponse.json(
-    {
-      error: "Neo4j unavailable",
-      detail: err instanceof Error ? err.message : String(err),
-    },
-    { status: 502 },
-  );
-}

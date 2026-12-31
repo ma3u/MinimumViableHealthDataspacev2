@@ -304,7 +304,13 @@ describe("POST /api/patient/documents", () => {
     };
     const res = await post(LAB);
     expect(res.status).toBe(503);
-    expect((await res.json()).reason).toMatch(/HTTP 503/);
+    const body = await res.json();
+    // The hub's sentence; the validator's address stays in the log and the
+    // audit event (ADR-137).
+    expect(body.reason).toBe(
+      "no FHIR validator gave a verdict, so nothing was imported",
+    );
+    expect(JSON.stringify(body)).not.toContain("http");
     expect(writes()).toBe(0);
   });
 

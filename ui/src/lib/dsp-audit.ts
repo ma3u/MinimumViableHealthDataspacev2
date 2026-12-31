@@ -10,6 +10,7 @@
 
 import { NextResponse } from "next/server";
 import { NEO4J_PROXY_URL } from "@/lib/proxy";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 /**
  * Contract and transfer audit, the hub's side (ADR-045 plane 2, #418).
@@ -49,7 +50,20 @@ export interface DspAuditRecord {
   loadTest?: string;
 }
 
-export class AuditUnavailableError extends Error {}
+/**
+ * The audit trail did not commit a record. The message says why, for the
+ * log; `status` is the proxy's answer when it gave one, `cause` the error
+ * when it gave none.
+ */
+export class AuditUnavailableError extends Error {
+  constructor(
+    message: string,
+    readonly status?: number,
+    options?: { cause?: unknown },
+  ) {
+    super(message, options);
+  }
+}
 
 /** Writes one record; rejects unless the proxy committed it (201). */
 export async function recordDspEvent(record: DspAuditRecord): Promise<void> {
@@ -78,10 +92,12 @@ export async function recordDspEvent(record: DspAuditRecord): Promise<void> {
       `audit trail unreachable: ${
         err instanceof Error ? err.message : String(err)
       }`,
+      undefined,
+      { cause: err },
     );
   }
   if (status !== 201) {
-    throw new AuditUnavailableError(`audit trail answered ${status}`);
+    throw new AuditUnavailableError(`audit trail answered ${status}`, status);
   }
 }
 
@@ -125,11 +141,17 @@ export function auditCallbackAddresses(
 }
 
 export function auditUnavailableResponse(err: unknown): NextResponse {
+  // Why it failed can name the proxy's address: the log gets it, the caller
+  // the hub's summary (ADR-137).
+  console.error(
+    "audit: not recorded, so not started:",
+    err instanceof Error ? err.message : err,
+  );
   return NextResponse.json(
     {
       error:
         "Not started: the audit record could not be written. Every contract negotiation and data transfer must be on the audit trail (ADR-045).",
-      detail: err instanceof Error ? err.message : String(err),
+      detail: serviceErrorSummary("the audit trail", err),
     },
     { status: 503 },
   );

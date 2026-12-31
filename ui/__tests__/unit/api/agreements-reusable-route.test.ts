@@ -281,12 +281,18 @@ describe("GET /api/agreements/reusable", () => {
   });
 
   it("says so when the permit register does not answer", async () => {
-    mockCheckPermit.mockRejectedValue(new Error("Neo4j unavailable"));
+    mockCheckPermit.mockRejectedValue(
+      new Error("Failed to connect to server at 10.0.0.7:7687"),
+    );
     connector([agreement("agr-new", 30)]);
     const body = await (await get(QUERY)).json();
     expect(body.reusable).toBeNull();
     expect(body.declined.code).toBe("permit-unknown");
-    expect(body.declined.reason).toContain("Neo4j unavailable");
+    // The register's summary; the driver's message stays in the log (ADR-137).
+    expect(body.declined.reason).toContain(
+      "the graph database could not be reached",
+    );
+    expect(JSON.stringify(body)).not.toContain("10.0.0.7");
   });
 
   it("passes over an agreement whose negotiation is not FINALIZED", async () => {

@@ -18,6 +18,7 @@ import {
   recordAdminEventAfter,
 } from "@/lib/admin-audit";
 import { IMPORT_REVIEW_ROLES } from "@/lib/spe-import";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -108,9 +109,14 @@ export async function POST(
       },
     );
   } catch (err) {
+    // The cause can name the proxy's address: it stays in the log (ADR-137).
+    console.error("Reviewing a staged import failed:", { speId }, err);
     await failed(`${speId} did not answer`);
     return NextResponse.json(
-      { error: `${speId} did not answer`, detail: String(err) },
+      {
+        error: `${speId} did not answer`,
+        detail: serviceErrorSummary(speId, err),
+      },
       { status: 502 },
     );
   }

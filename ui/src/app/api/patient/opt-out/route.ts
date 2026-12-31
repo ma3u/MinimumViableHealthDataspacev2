@@ -21,6 +21,7 @@ import {
   openOptOut,
   type OptOutRecordRow,
 } from "@/lib/opt-out";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -75,10 +76,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       state(who.patientId, await history(who.patientId)),
     );
   } catch (err) {
-    return NextResponse.json(
-      { error: "Neo4j unavailable", detail: String(err) },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/patient/opt-out");
   }
 }
 
@@ -110,10 +108,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         "You have opted out of secondary use. From now on your data is left out of every new extraction; what a permit already received before today is not recalled (Art. 71).",
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Neo4j unavailable", detail: String(err) },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "POST /api/patient/opt-out");
   }
 }
 
@@ -138,9 +133,6 @@ export async function DELETE(req: NextRequest): Promise<NextResponse> {
         "Your opt-out is reversed. Your data may be used again under future permits; the earlier opt-out stays on record.",
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Neo4j unavailable", detail: String(err) },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "DELETE /api/patient/opt-out");
   }
 }

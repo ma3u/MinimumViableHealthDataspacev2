@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { NEO4J_PROXY_URL, callerHeaders } from "@/lib/proxy";
 import { IMPORT_REVIEW_ROLES } from "@/lib/spe-import";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,13 @@ export async function GET() {
     }
     return NextResponse.json(await res.json());
   } catch (err) {
+    // The cause can name the proxy's address: it stays in the log (ADR-137).
+    console.error("GET /api/spe-imports/staged:", err);
     return NextResponse.json(
-      { error: "The workspaces did not answer", detail: String(err) },
+      {
+        error: "The workspaces did not answer",
+        detail: serviceErrorSummary("the workspaces", err),
+      },
       { status: 502 },
     );
   }

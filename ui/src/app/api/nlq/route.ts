@@ -15,6 +15,7 @@ import { gateSecondaryUse } from "@/lib/permit-gate";
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
 import { seesPatientIdentity } from "@/lib/patient-identity";
 import { speColdStartGate } from "@/lib/spe-power";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -85,8 +86,12 @@ export async function POST(request: NextRequest) {
     }
     return NextResponse.json(data, { status: resp.status });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "NLQ proxy error";
-    return NextResponse.json({ error: message }, { status: 502 });
+    // The cause can name the proxy's address: it stays in the log (ADR-137).
+    console.error("POST /api/nlq:", err);
+    return NextResponse.json(
+      { error: serviceErrorSummary("the query service", err) },
+      { status: 502 },
+    );
   }
 }
 
@@ -99,8 +104,10 @@ export async function GET() {
     const data = await resp.json();
     return NextResponse.json(data);
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "NLQ templates proxy error";
-    return NextResponse.json({ error: message }, { status: 502 });
+    console.error("GET /api/nlq:", err);
+    return NextResponse.json(
+      { error: serviceErrorSummary("the query service", err) },
+      { status: 502 },
+    );
   }
 }

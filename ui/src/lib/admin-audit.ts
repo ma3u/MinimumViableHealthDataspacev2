@@ -79,10 +79,12 @@ export async function recordAdminEvent(
       `audit trail unreachable: ${
         err instanceof Error ? err.message : String(err)
       }`,
+      undefined,
+      { cause: err },
     );
   }
   if (status !== 201) {
-    throw new AuditUnavailableError(`audit trail answered ${status}`);
+    throw new AuditUnavailableError(`audit trail answered ${status}`, status);
   }
 }
 

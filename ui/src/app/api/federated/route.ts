@@ -14,6 +14,7 @@ import { userToParticipantId } from "@/lib/odrl-engine";
 import { activePermitHeaders } from "@/lib/permit-gate";
 import { NEO4J_PROXY_URL, callerHeaders, loadTestHeaders } from "@/lib/proxy";
 import { speColdStartGate } from "@/lib/spe-power";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +51,11 @@ export async function GET(request: NextRequest) {
     // not answered; ADR-100 decision 1) stays a 503.
     return NextResponse.json(data, { status: resp.status });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "Federated stats proxy error";
-    return NextResponse.json({ error: message }, { status: 502 });
+    // The cause can name the proxy's address: it stays in the log (ADR-137).
+    console.error("GET /api/federated:", err);
+    return NextResponse.json(
+      { error: serviceErrorSummary("the query service", err) },
+      { status: 502 },
+    );
   }
 }

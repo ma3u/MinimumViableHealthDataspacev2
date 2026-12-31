@@ -170,10 +170,14 @@ describe("POST /api/admin/components/[name]/restart", () => {
   });
 
   it("returns 502 when the ARM call throws", async () => {
-    mockRestart.mockRejectedValue(new Error("ARM 403 AuthorizationFailed"));
+    mockRestart.mockRejectedValue(
+      Object.assign(new Error("ARM 403 AuthorizationFailed"), { status: 403 }),
+    );
     const { status, body } = await callPost("mvhd-controlplane");
     expect(status).toBe(502);
     expect(body.error).toBe("Restart failed");
-    expect(body.detail).toMatch(/AuthorizationFailed/);
+    // Azure's status, not its words, which stay in the log (ADR-137).
+    expect(body.detail).toBe("Azure answered 403");
+    expect(JSON.stringify(body)).not.toContain("AuthorizationFailed");
   });
 });
