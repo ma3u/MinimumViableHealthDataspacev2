@@ -25,6 +25,7 @@
   - [The spike with sticky sessions off](#the-spike-with-sticky-sessions-off)
   - [The stress run, again](#the-stress-run-again)
   - [The soak run](#the-soak-run)
+  - [The task list, timed](#the-task-list-timed)
 - [What follows](#what-follows)
 - [Grafana](#grafana)
 - [Reproduce](#reproduce)
@@ -881,6 +882,71 @@ public address. The UI returned no 5xx in either burst, no app restarted, and no
 UI replica was started or stopped in those seconds. The cause is not known; this
 points to the network in front of the app rather than to the app.
 
+### The task list, timed
+
+[The task list without its store](#the-task-list-without-its-store) left open
+which reads the slow calls of `/api/tasks` wait for. Since
+[#1638](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1638) the
+route sends a `Server-Timing` header with the time it took for the participant
+contexts (`participants`), for each context's negotiations and transfers
+(`lists`) and, when the connector cannot be reached, for the task store
+(`store`). k6 records the parts, adds `handler` for the rest of the route's own
+time and `outside` for the time a call spent outside the route, and counts each
+call over its SLO under the part that took longest
+([the queries](../knowledge/runbooks/load-and-stress-test.md#reading-the-result)).
+It reached Azure on 2026-12-30 at 15:45 UTC. `load` ran at 15:54 UTC with the
+image `mvhd-k6:db194b0f`, the live code at db194b0f and sticky sessions off,
+while deploys waited:
+
+| Run                                                                                                                                                                   | Requests        | Failed | API p95 | Page p95 | NLQ p95 | UI replica CPU, at most | Agreed, connector p50 / p95 | k6 thresholds |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ | ------- | -------- | ------- | ----------------------- | --------------------------- | ------------- |
+| [`20261225-1448-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261225-1448-load-aca&from=1798210080000&to=1798211220000) | 19,375 (21.1/s) | 0.00 % | 280 ms  | 105 ms   | 177 ms  | 47 % of 1 vCPU          | 223 of 223, 1.75 / 2.94 s   | none crossed  |
+| [`20261230-1551-load-aca`](https://grafana.ehds.mabu.red/d/mvhd-load-test/load-and-stress-test?var-testid=20261230-1551-load-aca&from=1798645980000&to=1798647060000) | 19,417 (21.2/s) | 0.00 % | 255 ms  | 122 ms   | 224 ms  | 60 % of 1 vCPU          | 225 of 225, 1.48 / 1.92 s   | none crossed  |
+
+**The slow calls are gone.** One of 658 calls took more than 1 s, against 102
+of 651:
+
+| Run                      | Calls | Median | p95    | p99    | Over 1 s | Request time |
+| ------------------------ | ----- | ------ | ------ | ------ | -------- | ------------ |
+| `20261225-1448-load-aca` | 651   | 252 ms | 1.55 s | 1.96 s | 102      | 292 s        |
+| `20261230-1551-load-aca` | 658   | 180 ms | 558 ms | 846 ms | 1        | 148 s        |
+
+| Run                      | Under 0.1 s | 0.1 to 0.25 s | 0.25 to 0.5 s | 0.5 to 1 s | 1 to 2 s | Over 2 s |
+| ------------------------ | ----------- | ------------- | ------------- | ---------- | -------- | -------- |
+| `20261225-1448-load-aca` | 201         | 123           | 118           | 107        | 97       | 5        |
+| `20261230-1551-load-aca` | 253         | 136           | 217           | 51         | 1        | 0        |
+
+That call was the only API call over 1 s in the run, against 111 on
+2026-12-25, and the checks passed at 99.99 % instead of 99.71 %. Between the
+two runs sticky sessions went
+off ([#1552](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1552),
+[above](#the-spike-with-sticky-sessions-off)) and dozens of other changes
+reached the hub. #1638 only measures, so this run does not say which of them
+took the slow calls away.
+
+**What is left are the connector's lists.** The parts of the route's 148 s:
+
+| Part           | What the call waited for                                                                         | Seconds | Share | Median | p95    |
+| -------------- | ------------------------------------------------------------------------------------------------ | ------- | ----- | ------ | ------ |
+| `lists`        | each context's negotiations and transfers, read from the connector when the 5 s keep has run out | 115.1   | 78 %  | 125 ms | 503 ms |
+| `participants` | the participant contexts, read on every call                                                     | 18.3    | 12 %  | 21 ms  | 69 ms  |
+| `outside`      | the network, the ingress and the UI replica before the route started                             | 10.3    | 7 %   | 13 ms  | 28 ms  |
+| `handler`      | the rest of the route's own time                                                                 | 4.2     | 3 %   | 4 ms   | 15 ms  |
+
+No call needed `store`: the connector answered every one. The one call over
+1 s spent most of its time in `lists` too. Neither the network nor a busy UI replica holds
+the route up: `outside` took 13 ms at the median. A longer keep, or reading the
+lists in the background, would take most of `lists` off the calls. At 50 users
+the route meets its 1 s target with room, so neither is planned; a heavier run
+shows whether one is needed.
+
+**The rest of the run.** Pages and NLQ answers took a little longer at the
+p95, 122 ms against 105 ms and 224 ms against 177 ms, well inside their
+targets of 2 s and 3 s. The UI ran one replica at the start, two from 15:57
+and three from 16:05 UTC; the busiest used at most 60 % of its core, at 15:58
+UTC, and at most 37 % from 15:59 on. The control plane used at most 29 % of its
+core instead of 49 %.
+
 ## What follows
 
 - **The catalogue query.** Done in
@@ -923,9 +989,11 @@ points to the network in front of the app rather than to the app.
   2.2 s in `load` against 9.2 s), and in
   [#1538](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1538),
   which stops it waiting for the task store: a median of 252 ms in `load`
-  against 934 ms ([above](#the-task-list-without-its-store)). It is still the
-  slowest API route, with 102 of the 111 API calls that took more than 1 s;
-  what is left are its reads from the connector.
+  against 934 ms ([above](#the-task-list-without-its-store)). On 2026-12-30
+  one of its 658 calls took more than 1 s, the only API call over 1 s in
+  `load`, and 78 % of its time went to the connector's lists
+  ([above](#the-task-list-timed)). A longer keep, or reading the lists in the
+  background, would shorten them if a heavier run needs it.
 - **Neo4j.** 2 vCPU were the ceiling of the catalogue and NLQ from about 100
   users in `stress` on 2026-12-21, and on 2026-12-23 the catalogue query alone
   held them at 100 % with 50. With the query fixed, 50 users kept Neo4j at most
