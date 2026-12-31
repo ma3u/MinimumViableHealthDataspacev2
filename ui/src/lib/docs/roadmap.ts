@@ -717,7 +717,7 @@ export const ITEMS: readonly RoadmapItem[] = [
     status: "in-progress",
     start: "2026-12-29",
     end: "2027-01-22",
-    note: "Counts are per patient, small groups stay hidden, and records of things that did not happen are left out; the basis and the origin of each answer are left.",
+    note: "Each answer says what it rests on, each record where it came from, and a nightly check looks for gaps; the full-text search and the clean-up of what the check found are left.",
   },
   {
     issue: 1384,
@@ -1944,7 +1944,7 @@ export const ISSUE_PROGRESS: Readonly<
     title:
       "Make the hub's data fit for the AI assistant: record status, basis of the answer, provenance, data checks",
     status: "in-progress",
-    done: 6,
+    done: 10,
     total: 12,
   },
 };
