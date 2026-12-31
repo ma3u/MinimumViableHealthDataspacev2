@@ -912,7 +912,7 @@ export default function DataSharePage() {
                   type="url"
                   value={baseUrl}
                   onChange={(e) => setBaseUrl(e.target.value)}
-                  placeholder={t("Leave empty for the hub's FHIR source")}
+                  placeholder={t("Leave empty for the hub's neo4j-proxy")}
                   aria-describedby="data-source-hint"
                   className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm outline-hidden focus:border-layer2"
                 />
@@ -920,6 +920,9 @@ export default function DataSharePage() {
                   id="data-source-hint"
                   className="text-xs text-(--text-secondary) mt-1"
                 >
+                  {t(
+                    "Left empty, the asset points at the hub's neo4j-proxy, at the address the hub's data plane reaches it on.",
+                  )}{" "}
                   {t(
                     "The hub accepts only the data sources it is configured for.",
                   )}

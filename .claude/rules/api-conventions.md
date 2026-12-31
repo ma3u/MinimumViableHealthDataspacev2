@@ -296,8 +296,9 @@ tokens is the hub's to decide:
 
 - **Assets**: `requireAuth(ASSET_ROLES)` (`DATA_HOLDER`, `EDC_ADMIN`) from
   `@/lib/edc/asset-address`. The data address is `assetDataAddress(baseUrl)`,
-  for an origin in `ASSET_BACKEND_ORIGINS` (default the neo4j-proxy); a
-  `dataAddress` in the body is a 400.
+  for an origin in `ASSET_BACKEND_ORIGINS` (default the neo4j-proxy); no
+  `baseUrl` is the proxy at `NEO4J_PROXY_URL`, or `http://neo4j-proxy:9090`
+  where that is a localhost address; a `dataAddress` in the body is a 400.
 - **DSP addresses**: a negotiation or transfer sends the connector
   `knownDspAddress()` from `@/lib/edc/dsp-address` (this hub's DSP base and a
   context it knows), never the caller's address; none is a 400, unless the

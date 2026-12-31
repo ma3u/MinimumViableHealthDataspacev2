@@ -26,8 +26,45 @@ import { NEO4J_PROXY_URL } from "@/lib/proxy";
 /** A data holder registers its data; the operator registers for any context. */
 export const ASSET_ROLES: Role[] = ["EDC_ADMIN", "DATA_HOLDER"];
 
-/** The data source an asset gets when the form names none. */
-const DEFAULT_SOURCE = "http://neo4j-proxy:9090";
+/**
+ * The compose stack's name for the neo4j-proxy, the one its data planes use
+ * (jad/siglet-edc1.toml, `DATAPLANE_PROXY_URL` in docker-compose.jad.yml).
+ */
+const COMPOSE_SOURCE = "http://neo4j-proxy:9090";
+
+/** A host on the UI's own machine, which no data plane shares with it. */
+function isLoopback(hostname: string): boolean {
+  return (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname === "[::1]" ||
+    hostname === "0.0.0.0" ||
+    /^127(\.\d{1,3}){3}$/.test(hostname)
+  );
+}
+
+/**
+ * The data source an asset gets when the form names none: the neo4j-proxy
+ * at the address the deployment gives the UI, `NEO4J_PROXY_URL`. On Azure
+ * that is `http://mvhd-neo4j-proxy`, the host every seeded asset names and
+ * every app in the environment reaches. An address on the UI's own machine
+ * (the UI started on a laptop, the E2E runs) reaches no data plane, so there
+ * it is the compose name.
+ */
+function defaultSource(): string {
+  let url: URL;
+  try {
+    url = new URL(NEO4J_PROXY_URL.trim());
+  } catch {
+    return COMPOSE_SOURCE;
+  }
+  const usable =
+    (url.protocol === "http:" || url.protocol === "https:") &&
+    !url.username &&
+    !url.password &&
+    !isLoopback(url.hostname);
+  return usable ? url.href.replace(/\/+$/, "") : COMPOSE_SOURCE;
+}
 
 function originOf(value: string): string | null {
   try {
@@ -50,7 +87,7 @@ function assetSourceOrigins(): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const origins = (listed.length ? listed : [DEFAULT_SOURCE, NEO4J_PROXY_URL])
+  const origins = (listed.length ? listed : [COMPOSE_SOURCE, NEO4J_PROXY_URL])
     .map(originOf)
     .filter((o): o is string => o !== null);
   return [...new Set(origins)];
@@ -64,7 +101,7 @@ export interface HttpDataAddress {
 
 /**
  * The data address for an asset, built from the form's `baseUrl`, or an
- * error for the caller. No `baseUrl` is the default source.
+ * error for the caller. No `baseUrl` is the neo4j-proxy (`defaultSource`).
  */
 export function assetDataAddress(
   baseUrl: unknown,
@@ -72,9 +109,9 @@ export function assetDataAddress(
   const build = (url: string): { address: HttpDataAddress } => ({
     address: { "@type": "DataAddress", type: "HttpData", baseUrl: url },
   });
-  if (baseUrl === undefined || baseUrl === null) return build(DEFAULT_SOURCE);
+  if (baseUrl === undefined || baseUrl === null) return build(defaultSource());
   if (typeof baseUrl !== "string") return { error: "baseUrl must be a URL" };
-  if (!baseUrl.trim()) return build(DEFAULT_SOURCE);
+  if (!baseUrl.trim()) return build(defaultSource());
   let url: URL;
   try {
     url = new URL(baseUrl.trim());
