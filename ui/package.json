@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@scalar/api-reference-react": "^0.9.107",
-    "3d-force-graph": "^1.81.6",
+    "3d-force-graph": "^1.82.0",
     "jose": "^6.3.1",
     "lucide-react": "^0.577.0",
     "marked": "^18.4.4",
@@ -45,8 +45,8 @@
     "react-force-graph-2d": "^1.29.4",
     "swagger-ui-dist": "^5.36.0",
     "three": "^0.188.0",
-    "vis-data": "^8.0.6",
-    "vis-timeline": "^8.7.0"
+    "vis-data": "^8.0.7",
+    "vis-timeline": "^8.8.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -64,7 +64,7 @@
     "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
-    "knip": "6.57.0",
+    "knip": "6.59.0",
     "lightningcss": "1.33.0",
     "oxlint": "^1.100.0",
     "pagefind": "1.6.0",
