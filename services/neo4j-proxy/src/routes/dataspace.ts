@@ -33,6 +33,7 @@ import {
   pseudonymKey,
 } from "../pseudonymise.js";
 import { markRedispatched } from "../redispatch.js";
+import { providerLink } from "../registered-assets.js";
 
 // ---- Pull transfers on EDC 1.0 (#881) --------------------------------------
 // The endpoint siglet hands a consumer for an HttpData-PULL transfer
@@ -44,6 +45,13 @@ import { markRedispatched } from "../redispatch.js";
 // /dataspace/push-source is the same thing for the push data plane's
 // dataset:read token: same route table, same limits, same hand-on. Only the
 // issuer differs, so only the verifier differs.
+//
+// ---- An asset a holder registered (ADR-141) ----------------------------------
+// The link the token's provider made for the asset decides first: it names one
+// of this proxy's own searches and the dataset whose patients it serves
+// (registered-assets.ts). Without one, the route table decides. So a link
+// counts for the holder that made it only, and a holder's asset never reaches
+// a seeded route.
 
 type DatasetRoute = (typeof DATASET_ROUTES)[string];
 
@@ -73,7 +81,21 @@ function authorise(verify: (token: string) => Promise<DataspaceGrant>) {
         .json({ error: "The dataspace access token is not valid" });
       return;
     }
-    const route = DATASET_ROUTES[grant.datasetId];
+    let link;
+    try {
+      link = await providerLink(grant);
+    } catch (err) {
+      // Fail closed: without the links, the proxy cannot tell whose asset it is.
+      logger.error(
+        { err: (err as Error).message },
+        "the links of a dataspace asset could not be read",
+      );
+      res
+        .status(503)
+        .json({ error: "The dataset catalogue could not be read" });
+      return;
+    }
+    const route = link ? link.route : DATASET_ROUTES[grant.datasetId];
     if (!route) {
       res
         .status(404)
@@ -93,6 +115,9 @@ function authorise(verify: (token: string) => Promise<DataspaceGrant>) {
     // by the consumer (routes/programmes.ts). res.locals is the server's own:
     // no header a caller sends can set it.
     res.locals.dataspaceGrant = grant;
+    // The dataset a registered asset releases: the searches serve its
+    // patients only (routes/fhir.ts, datasetScope).
+    if (link) res.locals.datasetScope = link.datasetId;
     next();
   };
 }
@@ -104,6 +129,15 @@ function handOn(prefix: string) {
   return (req: Request, res: Response, next: NextFunction) => {
     const route = res.locals.datasetRoute as DatasetRoute;
     const suffix = req.path.slice(prefix.length);
+    // A registered asset is read as a search. A path after the endpoint would
+    // reach a read by id, which knows nothing of the dataset's patients.
+    if (res.locals.datasetScope !== undefined && suffix !== "") {
+      const grant = res.locals.dataspaceGrant as DataspaceGrant;
+      res.status(400).json({
+        error: `Dataset ${grant.datasetId} is read as a search, with no path after its endpoint`,
+      });
+      return;
+    }
     let query = req.originalUrl.includes("?")
       ? req.originalUrl.slice(req.originalUrl.indexOf("?"))
       : "";

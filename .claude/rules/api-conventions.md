@@ -304,6 +304,16 @@ tokens is the hub's to decide:
   for an origin in `ASSET_BACKEND_ORIGINS` (default the neo4j-proxy); no
   `baseUrl` is the proxy at `NEO4J_PROXY_URL`, or `http://neo4j-proxy:9090`
   where that is a localhost address; a `dataAddress` in the body is a 400.
+- **Offers** (ADR-141): registering, or linking later with
+  `PUT /api/assets/[id]/dataset` (also `ASSET_ROLES`), offers an asset linked
+  to a dataset its holder publishes whose address is one of the proxy's
+  searches (`servedSource()`: `/fhir/Patient`, `/fhir/Observation`).
+  `offerAsset()` from `@/lib/edc/asset-offer` creates `offer-<assetId>` with
+  the access policy `mvhd-open-access` and a contract policy from
+  `OFFER_TERMS`; what fails is taken back. The proxy serves such an asset only
+  from that search, for the dataset's patients, pseudonymised, and only for
+  the holder that linked it (`providerLink()` in
+  `services/neo4j-proxy/src/registered-assets.ts`), never from the address.
 - **DSP addresses**: a negotiation or transfer sends the connector
   `knownDspAddress()` from `@/lib/edc/dsp-address` (this hub's DSP base and a
   context it knows), never the caller's address; none is a 400, unless the

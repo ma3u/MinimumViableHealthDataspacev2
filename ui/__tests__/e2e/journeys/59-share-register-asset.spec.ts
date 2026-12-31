@@ -9,7 +9,8 @@
  */
 
 /**
- * J1113, J1114, J1138 and J1139: a data holder registers an asset on the share page.
+ * J1113, J1114, J1138, J1139 and J1141: a data holder registers an asset on the
+ * share page.
  *
  * The page sent no asset id and POST /api/assets answers 400 without one, so
  * the form failed on every stack with a connector. The static build hid it:
@@ -25,6 +26,13 @@
  * J1138 picks the dataset the asset releases (ADR-130). It sends only what the
  * hub refuses before it asks the connector, so it registers nothing either.
  *
+ * J1141 is the offer (ADR-141): the form names one of the proxy's searches as
+ * the data source and a standard policy as the terms, and the hub refuses any
+ * other terms and any other host, again before it asks the connector. That an
+ * offered asset reaches another participant's catalogue and a pull returns its
+ * dataset's patients is the browser check in the pull request, since every run
+ * would leave an asset and its offer behind.
+ *
  *   E2E_FORGED_SESSIONS=1 NEXTAUTH_SECRET=... PLAYWRIGHT_BASE_URL=http://localhost:3000 \
  *     npx playwright test __tests__/e2e/journeys/59-share-register-asset.spec.ts --project=chromium
  */
@@ -37,7 +45,8 @@ import {
   T,
 } from "./helpers";
 
-const SOURCE = "http://neo4j-proxy:9090/fhir/Patient";
+/** The proxy's patient search, as the form names it (ADR-141). */
+const SOURCE = "/fhir/Patient";
 
 interface ListedAsset {
   "@id"?: string;
@@ -147,7 +156,7 @@ test.describe("Data holder registers an asset on the share page", () => {
     const id = ((await shown.textContent()) ?? "").trim();
     // Where a connector answers, submit only an id it already holds.
     if (heldId) expect(id).toBe(heldId);
-    await page.getByLabel("Data Source URL").fill(SOURCE);
+    await expect(page.getByLabel("Data source")).toHaveValue(SOURCE);
 
     const [request] = await Promise.all([
       page.waitForRequest(
@@ -161,6 +170,7 @@ test.describe("Data holder registers an asset on the share page", () => {
       assetId: id,
       name,
       baseUrl: SOURCE,
+      policyId: "mvhd-ehds-permit-spe",
     });
     const response = await request.response();
     if (heldId) {
@@ -197,7 +207,7 @@ test.describe("Data holder registers an asset on the share page", () => {
     await expect(picker).toBeEnabled({ timeout: T });
     const hint = page.getByTestId("asset-dataset-hint");
     await expect(hint).toContainText(
-      "An offer without a dataset cannot be transferred",
+      "Without a dataset the asset is registered but not offered",
     );
     await picker.selectOption("dataset:synthea-fhir-r4-mvd");
     await expect(hint).toContainText(
@@ -225,6 +235,58 @@ test.describe("Data holder registers an asset on the share page", () => {
     expect((await second.json()).error).toContain(
       "already linked to another dataset",
     );
+  });
+
+  test("J1141 the form offers the proxy's searches under standard terms, and the hub takes no other", async ({
+    page,
+  }) => {
+    const ctx = await openRegisterNew(page);
+
+    const source = page.getByLabel("Data source");
+    await expect(source).toHaveValue(SOURCE);
+    await expect(source.locator("option")).toHaveText([
+      "FHIR R4 patients of the dataset",
+      "FHIR R4 observations of the dataset, with their patients",
+    ]);
+    await expect(source).toHaveAccessibleDescription(
+      /It fetches no other address\./,
+    );
+    // No address to type: the hub serves the asset from its own search.
+    await expect(page.getByLabel("Data Source URL")).toHaveCount(0);
+
+    const terms = page.getByLabel("Terms of the offer");
+    await expect(terms).toHaveValue("mvhd-ehds-permit-spe");
+    expect(
+      await terms
+        .locator("option")
+        .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)),
+    ).toEqual(["mvhd-ehds-permit-spe", "mvhd-ehds-ai-training"]);
+
+    const register = (data: Record<string, string>) =>
+      page.request.post("/api/assets", {
+        data: {
+          participantId: ctx,
+          assetId: `e2e-j1141-${Date.now()}`,
+          name: "J1141",
+          datasetId: "dataset:synthea-fhir-r4-mvd",
+          baseUrl: SOURCE,
+          ...data,
+        },
+      });
+
+    // A bonus programme's terms are not a data permit's (ADR-077).
+    const bonus = await register({ policyId: "mvhd-bonus-programme" });
+    expect(bonus.status(), await bonus.text()).toBe(400);
+    expect((await bonus.json()).error).toContain("mvhd-ehds-permit-spe");
+
+    // A URL parser reads both paths as another host.
+    for (const baseUrl of [
+      "//evil.example/fhir/Patient",
+      "/\\evil.example/fhir/Patient",
+    ]) {
+      const elsewhere = await register({ baseUrl });
+      expect(elsewhere.status(), baseUrl).toBe(400);
+    }
   });
 
   test("J1139 My Assets names the dataset an offer releases", async ({

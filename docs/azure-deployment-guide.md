@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Start the full stack](knowledge/runbooks/jad-stack-seeding.md) · Next: [Deploy to Azure](knowledge/runbooks/azure-deploy.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [Start the full stack](knowledge/runbooks/jad-stack-seeding.md) · Next: [Deploy to Azure](knowledge/runbooks/azure-deploy.md)
 
 <details open>
 <summary>Contents</summary>

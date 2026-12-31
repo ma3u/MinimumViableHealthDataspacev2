@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](../README.md) · Previous: [EDC 1.0 under load](../developer/edc-1-0-under-load.md) · Next: [EDC sizing](../developer/edc-sizing-under-load.md)
+**Last updated:** 2026-12-31 · [All documents](../README.md) · Previous: [EDC 1.0 under load](../developer/edc-1-0-under-load.md) · Next: [EDC sizing](../developer/edc-sizing-under-load.md)
 
 <details>
 <summary>Contents</summary>

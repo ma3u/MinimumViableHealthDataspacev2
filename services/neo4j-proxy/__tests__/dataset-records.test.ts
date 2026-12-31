@@ -49,6 +49,7 @@ const { app } = await import("../src/index.js");
 const { setDriver } = await import("../src/db.js");
 const { DATASET_ROUTES } = await import("../src/dataspace-token.js");
 const { OPENEHR_DATASET } = await import("../src/dataset-records.js");
+const { ASSET_LINKS_CYPHER } = await import("../src/registered-assets.js");
 const { patientPseudonym } = await import("../src/pseudonymise.js");
 const neo4j = (await import("neo4j-driver")).default;
 setDriver(neo4j.driver("bolt://mock:7687", neo4j.auth.basic("u", "p")));
@@ -213,7 +214,11 @@ describe("GET /openehr/records", () => {
     vi.stubEnv("PATIENT_PSEUDONYM_KEY", "");
     const res = await pull(OPENEHR_DATASET, PHARMACO);
     expect(res.status).toBe(503);
-    expect(run).not.toHaveBeenCalled();
+    // Only the authorisation read the graph, for a holder's link (ADR-141):
+    // no permit and no record.
+    expect(run.mock.calls.map(([c]) => String(c))).toEqual([
+      ASSET_LINKS_CYPHER,
+    ]);
   });
 
   it("asks nothing new of a dataset that does not ask for pseudonyms", async () => {

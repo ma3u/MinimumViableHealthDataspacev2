@@ -10,6 +10,7 @@
 
 import type { Role } from "@/lib/auth";
 import { NEO4J_PROXY_URL } from "@/lib/proxy";
+import { isSharedSource, type SharedSource } from "@/lib/offer-options";
 
 /**
  * Who registers a data asset, and where its data address may point
@@ -21,6 +22,10 @@ import { NEO4J_PROXY_URL } from "@/lib/proxy";
  * fetches. The hub therefore builds the address itself: an `HttpData`
  * address whose base URL is on the list of data sources the deployment
  * names, nothing else from the caller.
+ *
+ * A path names a search of the neo4j-proxy itself, the source the Share Data
+ * page offers (ADR-141): the hub resolves it against the proxy's address, and
+ * the proxy serves the asset from that search (`servedSource`).
  */
 
 /** A data holder registers its data; the operator registers for any context. */
@@ -99,9 +104,13 @@ export interface HttpDataAddress {
   baseUrl: string;
 }
 
+const NOT_CONFIGURED =
+  "baseUrl must point at a data source this hub is configured for";
+
 /**
  * The data address for an asset, built from the form's `baseUrl`, or an
- * error for the caller. No `baseUrl` is the neo4j-proxy (`defaultSource`).
+ * error for the caller. No `baseUrl` is the neo4j-proxy (`defaultSource`); a
+ * path is a route of the neo4j-proxy.
  */
 export function assetDataAddress(
   baseUrl: unknown,
@@ -112,6 +121,22 @@ export function assetDataAddress(
   if (baseUrl === undefined || baseUrl === null) return build(defaultSource());
   if (typeof baseUrl !== "string") return { error: "baseUrl must be a URL" };
   if (!baseUrl.trim()) return build(defaultSource());
+  if (baseUrl.trim().startsWith("/")) {
+    // Still on the proxy's origin after resolving, so "//host" and "/\host",
+    // which a URL parser reads as another host, stay refused.
+    const source = defaultSource();
+    let url: URL;
+    try {
+      url = new URL(baseUrl.trim(), source);
+    } catch {
+      return { error: "baseUrl must be an http or https URL" };
+    }
+    if (url.username || url.password) {
+      return { error: "baseUrl must not carry credentials" };
+    }
+    if (url.origin !== originOf(source)) return { error: NOT_CONFIGURED };
+    return build(url.href);
+  }
   let url: URL;
   try {
     url = new URL(baseUrl.trim());
@@ -125,10 +150,36 @@ export function assetDataAddress(
     return { error: "baseUrl must not carry credentials" };
   }
   if (!assetSourceOrigins().includes(url.origin)) {
-    return {
-      error: "baseUrl must point at a data source this hub is configured for",
-    };
+    return { error: NOT_CONFIGURED };
   }
   // The parsed form, so the data plane reads the URL this check read.
   return build(url.href);
+}
+
+/** The neo4j-proxy's origins: as the compose stack, the deployment and the default name it. */
+function proxyOrigins(): string[] {
+  const origins = [COMPOSE_SOURCE, NEO4J_PROXY_URL, defaultSource()]
+    .map(originOf)
+    .filter((o): o is string => o !== null);
+  return [...new Set(origins)];
+}
+
+/**
+ * The search of the neo4j-proxy a data address names, or null when it names
+ * none (ADR-141): on the proxy's origin, one of the shared searches, with no
+ * query. The hub offers the asset only then, and the proxy serves it from
+ * that search alone, never from the address.
+ */
+export function servedSource(baseUrl: unknown): SharedSource | null {
+  if (typeof baseUrl !== "string") return null;
+  let url: URL;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    return null;
+  }
+  if (url.search || url.hash || url.username || url.password) return null;
+  if (!proxyOrigins().includes(url.origin)) return null;
+  const path = url.pathname.replace(/\/+$/, "");
+  return isSharedSource(path) ? path : null;
 }

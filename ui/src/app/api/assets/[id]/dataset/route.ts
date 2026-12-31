@@ -14,10 +14,15 @@ import {
   datasetsOfOwnAsset,
   linkAssetToDataset,
   linkRefusal,
+  unlinkAsset,
 } from "@/lib/asset-dataset";
+import { datasetsOfAsset } from "@/lib/permit-gate";
 import { edcClient } from "@/lib/edc";
 import { EdcApiError } from "@/lib/edc/client";
+import { ASSET_ROLES, servedSource } from "@/lib/edc/asset-address";
+import { offerAsset } from "@/lib/edc/asset-offer";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import { offerTermsOf } from "@/lib/offer-options";
 import {
   EXCHANGE_ROLES,
   organisationActingAs,
@@ -69,13 +74,16 @@ export async function GET(req: NextRequest, { params }: Context) {
 
 /**
  * PUT /api/assets/[id]/dataset: links an asset the holder registered without
- * a dataset (ADR-130). Body: { participantId, datasetId }. The rules are
- * those of registering with one (lib/asset-dataset.ts), and the connector has
- * to hold the asset in this context. A link that fails leaves the asset as it
- * was.
+ * a dataset (ADR-130). Body: { participantId, datasetId, policyId? }. The
+ * rules are those of registering with one (lib/asset-dataset.ts), and the
+ * connector has to hold the asset in this context. A link that fails leaves
+ * the asset as it was. An asset served from a search of the neo4j-proxy is
+ * then offered, as registering offers it (ADR-141); a new link whose offer
+ * fails is taken back.
  */
 export async function PUT(req: NextRequest, { params }: Context) {
-  const auth = await requireAuth(EXCHANGE_ROLES);
+  // It offers the asset, so it is a holder's, as registering is (ADR-137).
+  const auth = await requireAuth(ASSET_ROLES);
   if (isAuthError(auth)) return auth;
 
   const { id } = await params;
@@ -85,7 +93,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  const { participantId, datasetId } = body ?? {};
+  const { participantId, datasetId, policyId } = body ?? {};
   if (!participantId || !datasetId || typeof datasetId !== "string") {
     return NextResponse.json(
       { error: "participantId and datasetId are required" },
@@ -96,8 +104,13 @@ export async function PUT(req: NextRequest, { params }: Context) {
   if (refused) return refused;
   const foreign = await refuseForeignContext(auth.session, participantId);
   if (foreign) return foreign;
+  const terms = offerTermsOf(policyId);
+  if ("error" in terms) {
+    return NextResponse.json({ error: terms.error }, { status: 400 });
+  }
 
   let organisationDid: string | null;
+  let hadLink = false;
   try {
     organisationDid = await organisationActingAs(auth.session, participantId);
     const refusal = await linkRefusal({
@@ -111,17 +124,24 @@ export async function PUT(req: NextRequest, { params }: Context) {
         { status: refusal.status },
       );
     }
+    // Linking again is allowed; only a link this request makes is taken back.
+    hadLink = (await datasetsOfAsset(id)).some(
+      (link) => link.linkedBy === organisationDid,
+    );
   } catch (err) {
     console.error("Failed to check the asset's dataset:", err);
     return catalogueDown();
   }
 
   let properties: Record<string, unknown>;
+  let baseUrl: unknown;
   try {
     const asset = await edcClient.management<{
       properties?: Record<string, unknown>;
+      dataAddress?: { baseUrl?: unknown };
     }>(`/v5/participants/${participantId}/assets/${id}`);
     properties = asset?.properties ?? {};
+    baseUrl = asset?.dataAddress?.baseUrl;
   } catch (err) {
     if (err instanceof EdcApiError && err.status === 404) {
       return NextResponse.json(
@@ -136,6 +156,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
     );
   }
 
+  const source = servedSource(baseUrl);
   try {
     const linked = await linkAssetToDataset({
       organisationDid: organisationDid ?? "",
@@ -143,14 +164,54 @@ export async function PUT(req: NextRequest, { params }: Context) {
       datasetId,
       name: String(properties.name ?? id),
       contentType: String(properties.contenttype ?? "application/json"),
+      servedFrom: source,
     });
-    if (linked) return NextResponse.json({ assetId: id, datasetId });
+    if (!linked) {
+      return NextResponse.json(
+        { error: `The asset id "${id}" is already linked to another dataset` },
+        { status: 409 },
+      );
+    }
   } catch (err) {
     console.error("Failed to link the asset to its dataset:", err);
     return catalogueDown();
   }
+  if (!source) {
+    return NextResponse.json({
+      assetId: id,
+      datasetId,
+      offer: null,
+      notOffered: "source-not-served",
+    });
+  }
+
+  try {
+    const offer = await offerAsset({
+      participantId,
+      assetId: id,
+      terms: terms.terms,
+    });
+    return NextResponse.json({ assetId: id, datasetId, offer });
+  } catch (err) {
+    console.error("Failed to offer the asset:", err);
+  }
+  if (hadLink) {
+    return NextResponse.json(
+      { error: "The asset is linked to its dataset but could not be offered" },
+      { status: 502 },
+    );
+  }
+  try {
+    await unlinkAsset({ organisationDid: organisationDid ?? "", assetId: id });
+  } catch (err) {
+    console.error("Failed to take back the link:", err);
+    return NextResponse.json(
+      { error: "The asset is linked to its dataset but could not be offered" },
+      { status: 502 },
+    );
+  }
   return NextResponse.json(
-    { error: `The asset id "${id}" is already linked to another dataset` },
-    { status: 409 },
+    { error: "The asset could not be offered, so it was not linked" },
+    { status: 502 },
   );
 }

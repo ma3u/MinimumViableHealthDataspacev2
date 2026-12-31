@@ -19,8 +19,18 @@ import {
   organisationActingAs,
   refuseForeignContext,
 } from "@/lib/edc/own-context";
-import { linkAssetToDataset, linkRefusal } from "@/lib/asset-dataset";
-import { ASSET_ROLES, assetDataAddress } from "@/lib/edc/asset-address";
+import {
+  linkAssetToDataset,
+  linkRefusal,
+  unlinkAsset,
+} from "@/lib/asset-dataset";
+import {
+  ASSET_ROLES,
+  assetDataAddress,
+  servedSource,
+} from "@/lib/edc/asset-address";
+import { offerAsset } from "@/lib/edc/asset-offer";
+import { offerTermsOf } from "@/lib/offer-options";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -226,6 +236,7 @@ export async function POST(req: NextRequest) {
     baseUrl,
     dataAddress,
     datasetId,
+    policyId,
   } = body ?? {};
 
   if (!participantId || !assetId || !name) {
@@ -253,6 +264,12 @@ export async function POST(req: NextRequest) {
   const built = assetDataAddress(baseUrl);
   if ("error" in built) {
     return NextResponse.json({ error: built.error }, { status: 400 });
+  }
+  // The terms of the offer (ADR-141): a standard policy for record-level data
+  // under a data permit, the first one unless the form chose the other.
+  const terms = offerTermsOf(policyId);
+  if ("error" in terms) {
+    return NextResponse.json({ error: terms.error }, { status: 400 });
   }
 
   // Checked before the connector is asked: a refused link registers nothing.
@@ -327,8 +344,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // The search of the neo4j-proxy the asset is served from, if any: only then
+  // is it offered (ADR-141).
+  const source = servedSource(built.address.baseUrl);
   if (!datasetId || !organisationDid) {
-    return NextResponse.json(result, { status: 201 });
+    return NextResponse.json(
+      { ...result, offer: null, notOffered: "no-dataset" },
+      { status: 201 },
+    );
   }
 
   let linked = false;
@@ -339,17 +362,42 @@ export async function POST(req: NextRequest) {
       datasetId,
       name: String(name),
       contentType: assetPayload.properties.contenttype,
+      servedFrom: source,
     });
   } catch (err) {
     console.error("Failed to link the asset to its dataset:", err);
   }
-  if (linked) {
-    return NextResponse.json({ ...result, datasetId }, { status: 201 });
+  if (linked && !source) {
+    return NextResponse.json(
+      { ...result, datasetId, offer: null, notOffered: "source-not-served" },
+      { status: 201 },
+    );
+  }
+  let offered: Awaited<ReturnType<typeof offerAsset>> | null = null;
+  if (linked && source) {
+    try {
+      offered = await offerAsset({
+        participantId,
+        assetId,
+        terms: terms.terms,
+      });
+    } catch (err) {
+      console.error("Failed to offer the asset:", err);
+    }
+  }
+  if (offered) {
+    return NextResponse.json(
+      { ...result, datasetId, offer: offered },
+      { status: 201 },
+    );
   }
 
-  // An asset without its link could not be registered again under its id, so
-  // the one this request made is taken back and the holder can retry.
+  // Registering is all or nothing: an asset without its link, or linked and
+  // not offered, could not be registered again under its id, so what this
+  // request made is taken back and the holder can retry.
+  const failed = linked ? "offered" : "linked to its dataset";
   try {
+    if (linked) await unlinkAsset({ organisationDid, assetId });
     await edcClient.management(
       `/v5/participants/${participantId}/assets/${assetId}`,
       "DELETE",
@@ -358,15 +406,14 @@ export async function POST(req: NextRequest) {
     console.error("Failed to take back the asset:", err);
     return NextResponse.json(
       {
-        error: `The asset "${assetId}" was registered but could not be linked to its dataset, so it cannot be transferred`,
+        error: `The asset "${assetId}" was registered but could not be ${failed}, so it cannot be transferred`,
       },
       { status: 502 },
     );
   }
   return NextResponse.json(
     {
-      error:
-        "The asset could not be linked to its dataset, so it was not registered",
+      error: `The asset could not be ${failed}, so it was not registered`,
     },
     { status: 502 },
   );

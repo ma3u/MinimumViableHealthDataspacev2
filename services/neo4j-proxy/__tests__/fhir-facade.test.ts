@@ -43,6 +43,13 @@ vi.mock("../src/dataspace-token.js", async (importOriginal) => ({
   })),
 }));
 
+// No holder linked these seeded ids (ADR-141, registered-asset-pull.test.ts),
+// so each pull's first query here is the facade's own.
+vi.mock("../src/registered-assets.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../src/registered-assets.js")>()),
+  providerLink: vi.fn(async () => null),
+}));
+
 const { app } = await import("../src/index.js");
 const { setDriver } = await import("../src/db.js");
 const neo4j = (await import("neo4j-driver")).default;
