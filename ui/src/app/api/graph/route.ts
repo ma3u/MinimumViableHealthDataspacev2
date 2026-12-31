@@ -13,7 +13,7 @@ import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { patientPseudonym, seesPatientIdentity } from "@/lib/patient-identity";
 import neo4j from "neo4j-driver";
 import { runQuery } from "@/lib/neo4j";
-import { secondaryUseView } from "@/lib/opt-out";
+import { OWN_USE_LABEL, secondaryUseView } from "@/lib/opt-out";
 import { cached } from "@/lib/server-cache";
 import {
   LABEL_LAYER,
@@ -87,18 +87,22 @@ function toNode(r: { id: string; labels: string[]; name: string }) {
 
 function sortAndDedup(rows: { id: string; labels: string[]; name: string }[]) {
   const seen = new Set<string>();
-  return rows
-    .filter((r) => (seen.has(r.id) ? false : seen.add(r.id) && true))
-    .sort((a, b) => {
-      const la = a.labels.map((l) => LABEL_LAYER[l]).find(Boolean) ?? 0;
-      const lb = b.labels.map((l) => LABEL_LAYER[l]).find(Boolean) ?? 0;
-      if (la !== lb) return la - lb;
-      const sa = LABEL_SORT_ORDER[a.labels[0] ?? ""] ?? 99;
-      const sb = LABEL_SORT_ORDER[b.labels[0] ?? ""] ?? 99;
-      if (sa !== sb) return sa - sb;
-      return (a.name ?? "").localeCompare(b.name ?? "");
-    })
-    .map(toNode);
+  return (
+    rows
+      // An app account is a real person's record: in no persona's graph (ADR-142).
+      .filter((r) => !r.labels.includes(OWN_USE_LABEL))
+      .filter((r) => (seen.has(r.id) ? false : seen.add(r.id) && true))
+      .sort((a, b) => {
+        const la = a.labels.map((l) => LABEL_LAYER[l]).find(Boolean) ?? 0;
+        const lb = b.labels.map((l) => LABEL_LAYER[l]).find(Boolean) ?? 0;
+        if (la !== lb) return la - lb;
+        const sa = LABEL_SORT_ORDER[a.labels[0] ?? ""] ?? 99;
+        const sb = LABEL_SORT_ORDER[b.labels[0] ?? ""] ?? 99;
+        if (sa !== sb) return sa - sb;
+        return (a.name ?? "").localeCompare(b.name ?? "");
+      })
+      .map(toNode)
+  );
 }
 
 // ── Persona-specific subgraph builders ───────────────────────────────────────

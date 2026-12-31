@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { edcClient, newestFirstQuery } from "@/lib/edc";
 import { keptTaskList } from "@/lib/edc/kept-reads";
 import { requireAuth, isAuthError, type AuthSession } from "@/lib/auth-guard";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 import {
   EXCHANGE_ROLES,
   actsAs,
@@ -340,8 +341,10 @@ export async function GET(request: Request) {
       NextResponse.json({ tasks, counts: countsOf(tasks), source: "edc" }),
     );
   } catch (err) {
-    const edcError = errorText(err);
-    console.error("Failed to aggregate tasks from EDC-V:", edcError);
+    console.error("Failed to aggregate tasks from EDC-V:", errorText(err));
+    // The caller gets the hub's summary: the connector's own message names
+    // the management path and carries its answer (ADR-137).
+    const edcError = connectorErrorSummary(err);
 
     // The tasks the hub last synced to its store (Postgres via the proxy),
     // marked as such.

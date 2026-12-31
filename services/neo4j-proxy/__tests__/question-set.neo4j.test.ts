@@ -23,11 +23,11 @@
  *     -e NEO4J_AUTH=neo4j/healthdataspace neo4j:5.26.35-community
  *   QUESTION_SET_IT_BOLT=bolt://localhost:17688 npm run test:questions
  */
-import { readFileSync } from "node:fs";
 import neo4j from "neo4j-driver";
 import supertest from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { QUERY_TEMPLATES, matchTemplate } from "../src/nlq/engine.js";
+import { fixture, loadQuestionSet } from "./question-set-db.js";
 
 interface Question {
   question: string;
@@ -37,24 +37,6 @@ interface Question {
   why: string;
 }
 
-const fixture = (name: string) =>
-  readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
-const statementsOf = (cypher: string) =>
-  cypher
-    .replace(/^\s*\/\/.*$/gm, "")
-    .split(/;\s*$/m)
-    .filter((s) => s.trim());
-
-/** Step 0b of the OMOP transform: which records describe no realised event. */
-function statusRules(): string {
-  const transform = readFileSync(
-    new URL("../../../neo4j/fhir-to-omop-transform.cypher", import.meta.url),
-    "utf8",
-  );
-  const step = transform.match(/^\/\/ ── 0b\.[\s\S]*?(?=^\/\/ ── 0c\.)/m);
-  if (!step) throw new Error("step 0b is not in the OMOP transform");
-  return step[0];
-}
 const QUESTIONS = JSON.parse(fixture("question-set.json")) as Question[];
 
 /** Templates without a question here, and why. */
@@ -99,28 +81,7 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
   let ask: (question: string) => Promise<supertest.Response>;
 
   beforeAll(async () => {
-    const session = driver.session();
-    try {
-      const found = await session.run(
-        `OPTIONAL MATCH (f:QuestionSetFixture) WITH count(f) AS loaded
-         OPTIONAL MATCH (n) RETURN loaded, count(n) AS nodes`,
-      );
-      if (found.records[0].get("loaded").toNumber() === 0) {
-        if (found.records[0].get("nodes").toNumber() > 0) {
-          throw new Error(
-            "QUESTION_SET_IT_BOLT holds other data. Give the question set an empty database of its own.",
-          );
-        }
-        // The status mark comes from the transform itself (ADR-122), so the
-        // answers change if its rules do. Before the fixture's last
-        // statement, the marker of a complete load.
-        const statements = statementsOf(fixture("question-set.cypher"));
-        statements.splice(-1, 0, ...statementsOf(statusRules()));
-        for (const statement of statements) await session.run(statement);
-      }
-    } finally {
-      await session.close();
-    }
+    await loadQuestionSet(driver);
     const { app } = await import("../src/index.js");
     const { setDriver } = await import("../src/db.js");
     setDriver(driver);
@@ -166,6 +127,33 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
     expect(res.body.method).toBe("fulltext");
     expect(res.body.minKApplied).toBe(5);
     expect(res.body.cypher).toContain("&!NotRealised");
+  });
+
+  it("says what an answer rests on", async () => {
+    const { body } = await ask("How many patients have diabetes?");
+    expect(body.basis).toEqual({
+      scope: "hub",
+      // Five persons have a diagnosis from October or later, four from
+      // November. Of 57 diagnoses held by a patient, 16 carry a code: ten of
+      // hypertension and six of cough. Four persons' diagnoses were read again
+      // on 30 December, the others on the 29th. The question also looks at diagnoses
+      // held through an encounter; the six encounters carry no date.
+      records: [
+        {
+          kind: "Condition",
+          newest: "2026-10",
+          imported: "2026-12-29",
+          codedPct: 28,
+        },
+        { kind: "Encounter", newest: null, imported: null, codedPct: null },
+      ],
+      // One opted out, one app account, and nine records of events that did
+      // not happen: a refuted, six provisional and one erroneous diagnosis,
+      // and a planned visit.
+      leftOut: { optedOut: "<5", ownUse: "<5", notRealised: 9 },
+    });
+    const count = await ask("How many patients are there?");
+    expect(count.body.basis).toMatchObject({ scope: "hub", records: [] });
   });
 
   it.each(QUESTIONS)("$question", async (q) => {

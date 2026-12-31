@@ -126,8 +126,8 @@
   "Revoked": "Revoked",
   "Request failed": "Request failed",
   "Failed to submit request": "Failed to submit request",
-  "Remove this credential? This cannot be undone.": "Remove this credential? This cannot be undone.",
-  "Failed to remove credential": "Failed to remove credential",
+  "Revoke this credential? It stays in the register, marked as revoked.": "Revoke this credential? It stays in the register, marked as revoked.",
+  "Failed to revoke credential": "Failed to revoke credential",
   "Request and manage EHDS participant credentials issued via the IssuerService and stored in the IdentityHub. Verifiable Credentials prove identity, compliance status, and data-access authorisation within the dataspace.": "Request and manage EHDS participant credentials issued via the IssuerService and stored in the IdentityHub. Verifiable Credentials prove identity, compliance status, and data-access authorisation within the dataspace.",
   "VCs follow the W3C Verifiable Credentials standard. They are cryptographically signed by the IssuerService and can be verified by any participant using the holder's DID:web identity.": "VCs follow the W3C Verifiable Credentials standard. They are cryptographically signed by the IssuerService and can be verified by any participant using the holder's DID:web identity.",
   "Architecture Docs": "Architecture Docs",
@@ -143,7 +143,7 @@
   "Issuer": "Issuer",
   "Subject": "Subject",
   "Expires": "Expires",
-  "Remove": "Remove",
+  "Revoke": "Revoke",
   "Electronic health data from EHRs": "Electronic health data from EHRs",
   "Factors impacting on health: socio-economic, environmental, behavioural": "Factors impacting on health: socio-economic, environmental, behavioural",
   "Aggregated data on healthcare needs, resources and expenditure": "Aggregated data on healthcare needs, resources and expenditure",
@@ -258,5 +258,8 @@
   "This asset releases no dataset and cannot be linked to one.": "This asset releases no dataset and cannot be linked to one.",
   "The dataset of this asset could not be loaded.": "The dataset of this asset could not be loaded.",
   "The dataset could not be linked.": "The dataset could not be linked.",
-  "Link dataset": "Link dataset"
+  "Link dataset": "Link dataset",
+  "Only a health data holder or the dataspace operator registers data assets.": "Only a health data holder or the dataspace operator registers data assets.",
+  "Leave empty for the hub's FHIR source": "Leave empty for the hub's FHIR source",
+  "The hub accepts only the data sources it is configured for.": "The hub accepts only the data sources it is configured for."
 }

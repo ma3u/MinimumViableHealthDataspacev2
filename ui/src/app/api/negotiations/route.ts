@@ -26,6 +26,8 @@ import { loadTestId } from "@/lib/proxy";
 import { pageFrom } from "@/lib/list-page";
 import { contextIdForDid, forgetContexts } from "@/lib/edc/context-lookup";
 import { DSP_BASE, buildDspEndpoint } from "@/lib/edc/dsp-endpoint";
+import { knownDspAddress } from "@/lib/edc/dsp-address";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 import { forgetNegotiations, keptCatalog } from "@/lib/edc/kept-reads";
 import { tagRows } from "@/lib/row-provenance";
 import { promises as fs } from "fs";
@@ -191,7 +193,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(catalogData);
     } catch (err) {
       console.error("Failed to fetch provider catalog:", err);
-      const msg = err instanceof Error ? err.message : String(err);
+      // The connector's own error names its paths; it stays in the log.
+      const msg = connectorErrorSummary(err);
 
       // The connector has no participant context for this id. That is expected
       // while the Azure EDC stack is unseeded, because the id came from the demo
@@ -305,15 +308,31 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Construct the full DSP endpoint: {dspBase}/{providerCtxId}/{profileId}.
-    // Without an address, this deployment's own DSP base: the page used to
-    // send a hard-coded http://controlplane:8082, the compose host, which does
-    // not resolve on Azure (mvhd-controlplane), so every negotiation started
-    // there stayed REQUESTING (#876).
-    const dspEndpoint = buildDspEndpoint(
-      counterPartyAddress || DSP_BASE,
+    // The full DSP endpoint, {dspBase}/{providerCtxId}/{profileId}, and only
+    // this deployment's DSP base with a context the hub knows (ADR-137): the
+    // connector sends the request, with the hub's service token, wherever the
+    // address points. Without an address, the deployment's own DSP base: the
+    // page used to send a hard-coded http://controlplane:8082, the compose
+    // host, which does not resolve on Azure (mvhd-controlplane), so every
+    // negotiation started there stayed REQUESTING (#876).
+    const dspEndpoint = await knownDspAddress(
+      counterPartyAddress,
       counterPartyId,
     );
+    const offer = String(offerId || policyId || "");
+    // An offer from the demo catalogue names a provider no connector here
+    // has; it is recorded below without the connector. Any other offer goes
+    // to a known address or nowhere.
+    const demoOffer = offer.startsWith("demo-offer:");
+    if (!dspEndpoint && !demoOffer) {
+      return NextResponse.json(
+        {
+          error:
+            "counterPartyAddress must be this hub's DSP address and name a participant context it knows",
+        },
+        { status: 400 },
+      );
+    }
 
     // The ODRL assigner must be the provider's DID (for DCP credential verification)
     // Fall back to counterPartyId UUID if no DID provided (will fail DCP auth)
@@ -322,7 +341,7 @@ export async function POST(req: NextRequest) {
     const negotiationPayload = {
       "@context": [EDC_CONTEXT],
       "@type": "ContractRequest",
-      counterPartyAddress: dspEndpoint,
+      counterPartyAddress: dspEndpoint ?? "",
       counterPartyId: counterPartyId || "",
       protocol: DSP_PROTOCOL,
       // The offer as the catalog gave it: the connector compares the request
@@ -368,6 +387,11 @@ export async function POST(req: NextRequest) {
     }
 
     try {
+      // A demo offer whose provider has no address here never reaches the
+      // connector: it goes straight to the demo record below.
+      if (!dspEndpoint) {
+        throw new Error("The demo offer names no provider this hub knows");
+      }
       let result: Record<string, unknown>;
       try {
         result = await edcClient.management<Record<string, unknown>>(
@@ -397,8 +421,7 @@ export async function POST(req: NextRequest) {
       // there. Record it as a demo negotiation and label it, rather than ending
       // the walkthrough on a 502 the audience cannot act on. A real offer that
       // fails still fails, because that is a genuine fault worth seeing.
-      const offer = String(offerId || policyId || "");
-      if (!offer.startsWith("demo-offer:")) {
+      if (!demoOffer) {
         await recordDspEventAfter({
           ...audited,
           event: "failed",
@@ -408,8 +431,7 @@ export async function POST(req: NextRequest) {
         throw err;
       }
 
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn("Demo offer negotiated without a connector:", msg);
+      console.warn("Demo offer negotiated without a connector:", err);
 
       const negotiation = {
         "@id": `demo-negotiation:${assetId}`,
@@ -423,7 +445,12 @@ export async function POST(req: NextRequest) {
         state: "FINALIZED",
         contractAgreementId: `demo-agreement:${assetId}`,
         counterPartyId: counterPartyId || "",
-        counterPartyAddress: dspEndpoint,
+        // Shown, never called: a demo agreement stays off the connector.
+        counterPartyAddress:
+          dspEndpoint ??
+          (typeof counterPartyAddress === "string"
+            ? counterPartyAddress.slice(0, 512)
+            : ""),
         protocol: DSP_PROTOCOL,
         assetId,
         offerId: offer,
@@ -438,7 +465,9 @@ export async function POST(req: NextRequest) {
           "context for it. No DSP agreement was signed with anyone: the record is " +
           "finalized so that the transfer step has a contract to work with. " +
           "Tracked in issue #876.",
-        upstreamError: msg,
+        upstreamError: dspEndpoint
+          ? connectorErrorSummary(err)
+          : "the offer's provider has no DSP address on this hub",
       };
 
       // Nothing was written to the connector, so the hub itself keeps the
@@ -472,7 +501,10 @@ export async function POST(req: NextRequest) {
       );
     }
     return NextResponse.json(
-      { error: "Failed to initiate contract negotiation", detail: msg },
+      {
+        error: "Failed to initiate contract negotiation",
+        detail: connectorErrorSummary(err),
+      },
       { status: 502 },
     );
   }

@@ -11,7 +11,7 @@
 import { NextResponse } from "next/server";
 import neo4j from "neo4j-driver";
 import { runQuery } from "@/lib/neo4j";
-import { MARKERS, isSecondaryUse } from "@/lib/opt-out";
+import { hiddenMarkers } from "@/lib/opt-out";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import {
   LABEL_LAYER,
@@ -125,8 +125,9 @@ export async function GET(req: Request) {
         Object.entries(LABEL_LIMIT).map(([k, v]) => [k, neo4j.int(v)]),
       ),
       limit: neo4j.int(NEIGHBOUR_LIMIT),
-      // A research read shows nobody who opted out and no app account.
-      hidden: isSecondaryUse(auth.session.roles) ? [...MARKERS] : [],
+      // Research sees nobody who opted out; only the operator sees an app
+      // account here (ADR-142).
+      hidden: [...hiddenMarkers(auth.session.roles)],
     };
     const [outRows, inRows] = await Promise.all([
       runQuery<NeighbourRow>(neighbourQuery("out"), params),

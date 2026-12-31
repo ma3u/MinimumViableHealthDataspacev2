@@ -49,6 +49,15 @@ describe("GET /api/catalog/jsonld", () => {
     );
   });
 
+  it.each([".", ".."])(
+    "refuses the id %s, which would leave the dataset's path (ADR-137)",
+    async (id) => {
+      const res = await GET(req(`?id=${id}`));
+      expect(res.status).toBe(400);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
   it("asks for the whole catalogue without an id", async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ "@type": "dcat:Catalog" }), {

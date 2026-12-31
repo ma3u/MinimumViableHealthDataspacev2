@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
 
 <details>
 <summary>Contents</summary>
@@ -927,6 +927,7 @@ CREATE INDEX observation_category IF NOT EXISTS FOR (o:Observation) ON (o.catego
 - `resourceId: String!`
 - `status: String!` — (active, on-hold, cancelled, completed, entered-in-error, stopped, draft, unknown)
 - `intent: String!` — (proposal, plan, order, original-order, reflex-order, filler-order, instance-order, option)
+- `category: String` — `discharge` for discharge medication (ADR-139), else the source's first category
 - `medicationCode: String!` — RxNorm / ATC code
 - `medicationCodeSystem: String!`
 - `medicationDisplay: String`
@@ -1006,6 +1007,16 @@ An allergy an imported Patient Summary carries (#1173): `resourceId` (key), `cod
 A FHIR document read back into the record (#1173). It holds the document's metadata and its SHA-256, never its content: `documentId` (key), `identifierSystem`, `identifierValue`, `timestamp`, `typeCode`, `title`, `name`, `authors`, `custodian`, `profile`, `contentSha256`, `size`, `importCount`, `createdAt`, `lastImportedAt`.
 
 The `Provenance` of each import (`provenanceId`, `recorded`, `activity`, `agentRole`, `agentId`, `documentId`) points to the document with `SOURCE` and to every node the import touched.
+
+#### Where a record came from and when (#1581, ADR-140)
+
+Every importer writes on the patient and on each clinical record of L3:
+
+- `sourceSystem`: the first source: `openEHR`, `fhir-document`, `fhir-load`, `klarbefund-app`, `demo-seed` or `demo-generator`
+- `importedAt`: when that source first wrote it; `lastImportedAt`: when a source last wrote or confirmed it
+- `importRun` (FHIR loader only): the `provenanceId` of the run's `Provenance` (`activity: 'fhir-load'`, `agentId`, `datasetId`, `bundles`)
+
+A record without them has an unknown import time. OMOP rows carry none.
 
 #### Records from an openEHR CDR (#1386 A3 and A4, ADR-116)
 
@@ -1091,6 +1102,7 @@ CREATE INDEX immunization_performer IF NOT EXISTS FOR (im:Immunization) ON (im.p
 (:Condition)-[:RECORDED_DURING]->(:Encounter)
 (:Observation)-[:PART_OF]->(:Encounter)
 (:Procedure)-[:PERFORMED_DURING]->(:Encounter)
+(:MedicationRequest)-[:PRESCRIBED_DURING]->(:Encounter)  // inpatient stays only (ADR-139)
 
 (:Observation)-[:RELATES_TO]->(:Observation)  // hasMember, derivedFrom
 (:Condition)-[:CAUSED_BY]->(:Condition)  // dueTo extension

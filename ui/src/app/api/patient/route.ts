@@ -19,7 +19,7 @@ import {
   seesPatientIdentity,
 } from "@/lib/patient-identity";
 import { runQuery } from "@/lib/neo4j";
-import { forRoles } from "@/lib/opt-out";
+import { forRoles, OWN_USE_LABEL } from "@/lib/opt-out";
 import { ownPatientIdForSession } from "@/lib/overview/patient";
 import { ehrSyncFromRow } from "@/lib/patient/ehr-sync";
 import { loadOwnHealth } from "@/lib/patient/load-own-health";
@@ -52,6 +52,18 @@ const FILTERED_DISPLAYS = [
   "sudden cardiac death",
 ] as const;
 
+/**
+ * What a patient's login may be matched to: the record it owns, or for a login
+ * that owns none a demo record by name order. Never an app account that is
+ * someone else's (ADR-142). The own record comes first, so the limit cannot
+ * cut it off.
+ */
+const OWN_OR_DEMO_PATIENTS = `MATCH (p:Patient)
+           WHERE coalesce(p.id, p.resourceId) IS NOT NULL
+             AND (coalesce(p.id, p.resourceId) = $owned OR NOT p:${OWN_USE_LABEL})`;
+const OWN_FIRST = `ORDER BY CASE WHEN coalesce(p.id, p.resourceId) = $owned THEN 0 ELSE 1 END, p.name
+           LIMIT 200`;
+
 interface TimelineRow {
   fhirType: string;
   fhirId: string;
@@ -65,10 +77,17 @@ interface TimelineRow {
   omopId: number | null;
 }
 
-/** One patient's clinical events with their OMOP mappings, oldest first. */
-async function loadTimeline(patientId: string): Promise<TimelineRow[]> {
-  const rows = await runQuery<TimelineRow>(
-    `MATCH (p:Patient)
+/**
+ * One patient's clinical events with their OMOP mappings, oldest first. With
+ * `roles`, only of a person those roles may see: an app account's timeline is
+ * empty for everyone but the operator (ADR-142), an opted-out person's for
+ * research (ADR-062). Without, for a record the caller already knows is theirs.
+ */
+async function loadTimeline(
+  patientId: string,
+  roles?: readonly string[],
+): Promise<TimelineRow[]> {
+  const cypher = `MATCH (p:Patient)
      WHERE coalesce(p.id, p.resourceId) = $patientId
      MATCH (p)-[:HAS_ENCOUNTER|HAS_CONDITION|HAS_OBSERVATION|HAS_MEDICATION|HAS_MEDICATION_REQUEST|HAS_PROCEDURE]->(fhir)
      OPTIONAL MATCH (fhir)-[:MAPPED_TO]->(omop)
@@ -87,7 +106,9 @@ async function loadTimeline(patientId: string): Promise<TimelineRow[]> {
             coalesce(omop.visitOccurrenceId, omop.conditionOccurrenceId,
                      omop.measurementId, omop.drugExposureId,
                      omop.procedureOccurrenceId)                                     AS omopId
-     ORDER BY date`,
+     ORDER BY date`;
+  const rows = await runQuery<TimelineRow>(
+    roles ? forRoles(cypher, roles) : cypher,
     { patientId },
   );
   // Filter out sensitive end-of-life entries (death certificates, hospice,
@@ -135,14 +156,14 @@ export async function GET(req: Request) {
       if (isPatientRole) {
         // PATIENT role: only return their own record (EHDS Art. 3 / GDPR Art. 15)
         const patientIndex = PATIENT_RESOURCE_MAP[username] ?? 0;
+        const owned = ownPatientIdForSession(session);
         const allPatients = await runQuery<{
           id: string;
           name: string;
           gender: string;
           birthDate: string;
         }>(
-          `MATCH (p:Patient)
-           WHERE coalesce(p.id, p.resourceId) IS NOT NULL
+          `${OWN_OR_DEMO_PATIENTS}
            RETURN coalesce(p.id, p.resourceId) AS id,
                   // The patient's own record: a Klarbefund one is named by
                   // its account (kb-...), which is how its owner signs in;
@@ -150,12 +171,11 @@ export async function GET(req: Request) {
                   coalesce(p.appAccount, p.name) AS name,
                   p.gender    AS gender,
                   p.birthDate AS birthDate
-           ORDER BY p.name
-           LIMIT 200`,
+           ${OWN_FIRST}`,
+          { owned },
         );
         // Pick only the patient's own record: the seeded one the login owns
         // (patient1 is P1, issue #271), else the older name-order fallback.
-        const owned = ownPatientIdForSession(session);
         const ownRecord = owned
           ? allPatients.find((p) => p.id === owned)
           : undefined;
@@ -225,7 +245,8 @@ export async function GET(req: Request) {
 
       // Non-patient roles: return all patients + full cohort stats. For a data
       // user, an access body or a trust centre that is secondary use, and the
-      // persons who opted out are left out (Art. 71, ADR-062).
+      // persons who opted out are left out (Art. 71, ADR-062). App accounts
+      // are left out for everyone but the operator (ADR-142).
       const [patients, stats] = await Promise.all([
         runQuery<{
           id: string;
@@ -286,15 +307,15 @@ export async function GET(req: Request) {
     // If PATIENT role, verify they're requesting their own record
     if (isPatientRole) {
       const patientIndex = PATIENT_RESOURCE_MAP[username] ?? 0;
-      const allPatients = await runQuery<{ id: string }>(
-        `MATCH (p:Patient)
-         WHERE coalesce(p.id, p.resourceId) IS NOT NULL
-         RETURN coalesce(p.id, p.resourceId) AS id
-         ORDER BY p.name LIMIT 200`,
-      );
       // The seeded record the login owns (patient1 is P1, issue #271), else
       // the older name-order fallback.
       const owned = ownPatientIdForSession(session);
+      const allPatients = await runQuery<{ id: string }>(
+        `${OWN_OR_DEMO_PATIENTS}
+         RETURN coalesce(p.id, p.resourceId) AS id
+         ${OWN_FIRST}`,
+        { owned },
+      );
       const myId =
         owned && allPatients.some((p) => p.id === owned)
           ? owned
@@ -309,7 +330,10 @@ export async function GET(req: Request) {
       }
     }
 
-    const filtered = await loadTimeline(patientId);
+    const filtered = await loadTimeline(
+      patientId,
+      isPatientRole ? undefined : roles,
+    );
     return NextResponse.json({ timeline: filtered });
   } catch (err) {
     console.error("GET /api/patient error:", err);

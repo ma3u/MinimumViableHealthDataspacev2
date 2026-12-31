@@ -55,9 +55,13 @@ function dataEndpoint(fromSiglet: string | undefined): string {
     !["http:", "https:"].includes(url.protocol) ||
     !EDR_DATA_HOSTS.includes(url.hostname.toLowerCase())
   ) {
+    // The host is for the log; the message reaches the caller (ADR-137).
+    console.error(
+      `siglet named the endpoint host ${url.hostname}, which is not in EDR_DATA_HOSTS`,
+    );
     throw new TransferDataError(
       "token",
-      `siglet named the endpoint host ${url.hostname}, which is not in EDR_DATA_HOSTS`,
+      "siglet named a data endpoint the hub does not call",
     );
   }
   return url.toString();
@@ -111,10 +115,8 @@ async function flowAccess(
       `${SIGLET_TOKEN_URL}/tokens/${participantContextId}/${flowId}`,
       { cache: "no-store" },
     ).catch((err: unknown) => {
-      throw new TransferDataError(
-        "token",
-        `siglet at ${SIGLET_TOKEN_URL} did not answer: ${String(err)}`,
-      );
+      console.error(`siglet at ${SIGLET_TOKEN_URL} did not answer:`, err);
+      throw new TransferDataError("token", "siglet did not answer");
     });
     if (res.ok) {
       const body = (await res.json().catch(() => ({}))) as {
@@ -163,15 +165,12 @@ export interface PulledData {
  * is answered 401, as siglet did not renew it (#876). On 1.0 a 404 is an asset
  * the proxy has no route for (DATASET_ROUTES in the neo4j-proxy).
  */
-function dataPlaneRefusal(
-  endpoint: string,
-  status: number | undefined,
-): string {
+function dataPlaneRefusal(status: number | undefined): string {
   if (status === 401 || status === 403) {
     return `the data plane refused the access token (${status}); it has expired or was revoked, so start a new transfer`;
   }
   if (status === 404) {
-    return `the data plane at ${endpoint} accepted the token but serves no data for this asset (404)`;
+    return "the data plane accepted the token but serves no data for this asset (404)";
   }
   return `the data plane answered ${status ?? "nothing"}`;
 }
@@ -201,17 +200,18 @@ async function pullData({ token, endpoint }: FlowAccess): Promise<PulledData> {
       headers: { Authorization: authorization, Accept: "application/json" },
       cache: "no-store",
     }).catch((err: unknown) => {
-      throw new TransferDataError(
-        "data",
-        `the data plane at ${endpoint} did not answer: ${String(err)}`,
-      );
+      console.error(`the data plane at ${endpoint} did not answer:`, err);
+      throw new TransferDataError("data", "the data plane did not answer");
     });
     if (res.status !== 401 && res.status !== 403) break;
   }
   if (!res || !res.ok) {
+    if (res?.status === 404) {
+      console.error(`the data plane at ${endpoint} answered 404`);
+    }
     throw new TransferDataError(
       "data",
-      dataPlaneRefusal(endpoint, res?.status),
+      dataPlaneRefusal(res?.status),
       res?.status,
       res?.status === 401 || res?.status === 403,
     );

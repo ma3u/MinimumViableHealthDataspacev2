@@ -1,0 +1,56 @@
+meta {
+  name: 59 A transfer cannot go to another host (400)
+  type: http
+  seq: 59
+}
+
+post {
+  url: {{baseUrl}}/api/transfers
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  // The context found here by its DID in the list the session reads, never
+  // by a variable another folder set.
+  const axios = require("axios");
+  const headers = { Cookie: `${bru.getEnvVar("cookieName")}=${bru.getEnvVar("sessionTokenResearcher") || bru.getVar("sessionTokenResearcher")}` };
+  const rows = (await axios.get(`${bru.getEnvVar("baseUrl")}/api/participants`, { headers, validateStatus: () => true })).data;
+  const row = Array.isArray(rows) ? rows.find((r) => /:pharmaco$/.test(r.identity || "")) : null;
+  bru.setVar("pharmacoCtx", row ? row["@id"] || row.participantId : "no-pharmaco-context");
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "participantId": "{{pharmacoCtx}}",
+    "contractId": "urn:uuid:not-an-agreement",
+    "assetId": "fhir-patient-search",
+    "counterPartyAddress": "http://dsp.elsewhere.invalid/api/dsp"
+  }
+}
+
+tests {
+  if (bru.getVar("pharmacoCtx") === "no-pharmaco-context") {
+    test("SKIPPED: the participant list names no pharmaco context on this stack", function () {});
+  } else {
+    test("refused before the permit check and the connector (400)", function () {
+      expect(res.getStatus()).to.equal(400);
+      expect(res.getBody().error).to.contain("counterPartyAddress");
+    });
+    test("no transfer is started", function () {
+      expect(res.getBody()).to.not.have.property("@id");
+    });
+  }
+}
+
+docs {
+  A transfer names the provider's DSP address as a negotiation does, and the hub gives the
+  connector only its own DSP base and a known participant context (ADR-137). The refusal comes
+  before the data permit check and before the connector. The agreement id is made up, so a server
+  without the address check is refused by the connector and starts nothing.
+}

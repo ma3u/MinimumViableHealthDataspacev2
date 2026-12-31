@@ -33,7 +33,14 @@ FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-RUN addgroup --system --gid 1001 nodejs && \
+# The server starts with node, so npm, npx and corepack leave the runtime, and
+# with them the packages npm bundles. busybox and ssl_client take Alpine's
+# current fixed release; busybox's wget runs the HEALTHCHECK.
+# hadolint ignore=DL3018
+RUN apk add --no-cache --upgrade busybox busybox-binsh ssl_client && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack && \
+    addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public

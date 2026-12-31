@@ -54,6 +54,16 @@ describe("GET /api/catalog/quality", () => {
     expect(body.datasets[0].rating).toMatch(/^(excellent|good|sufficient)$/);
   });
 
+  it.each([".", ".."])(
+    "refuses the id %s, which would leave the dataset's path (ADR-137)",
+    async (id) => {
+      const res = await GET(req(`?id=${id}`));
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toContain("dataset");
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
   it("asks for one dataset's full assessment with ?id", async () => {
     fetchMock.mockResolvedValue(answer(200, MOCK.datasets[0]));
     await GET(req("?id=dataset:omop-cdm-v54-analytics"));

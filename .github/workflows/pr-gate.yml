@@ -173,12 +173,12 @@ jobs:
           python3 -m unittest scripts/test_check_site_links.py -v
 
       # What the pipeline costs and how long a pull request waits is measured
-      # with scripts/measure-ci.py (#1578). No network: the tests bring their
-      # own runs and jobs.
-      - name: CI measurement works
+      # with scripts/measure-ci.py, and whether its checks still find a fault
+      # with scripts/plant-fault.py (#1578). No network in either's tests.
+      - name: CI measurement and planted faults work
         run: |
           set -euo pipefail
-          python3 -m unittest scripts/test_measure_ci.py -v
+          python3 -m unittest scripts/test_measure_ci.py scripts/test_plant_fault.py -v
 
       # How the API collection is counted, and the gate that holds it to a
       # floor: a request that skips loudly counts as skipped, not passed, and

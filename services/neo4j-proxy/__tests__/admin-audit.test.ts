@@ -49,6 +49,7 @@ describe("admin audit events (#1236, draft SPE act Art. 16(3)(c), (f))", () => {
       "credential-renew",
       "credential-snooze",
       "credential-request-close",
+      "credential-revoke",
     ]) {
       expect(
         adminAuditInput({
@@ -72,6 +73,19 @@ describe("admin audit events (#1236, draft SPE act Art. 16(3)(c), (f))", () => {
         { id: "a1", recorded: "2026-11-29T12:00:00Z" },
       ).action,
     ).toBe("E");
+    // A revocation changes the credential's status: an update, not a delete.
+    expect(
+      buildAdminAuditEvent(
+        {
+          event: "credential-revoke",
+          outcome: "success",
+          actorId: "edcadmin",
+          actorRole: "EDC_ADMIN",
+          target: "vc:membership:lmc",
+        },
+        { id: "a2", recorded: "2026-12-29T12:00:00Z" },
+      ).action,
+    ).toBe("U");
   });
 
   it("writes a FHIR AuditEvent naming who acted on what, and nothing else", () => {

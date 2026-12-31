@@ -1,0 +1,51 @@
+meta {
+  name: 56 A data user cannot register a data asset (403)
+  type: http
+  seq: 56
+}
+
+post {
+  url: {{baseUrl}}/api/assets
+  body: json
+  auth: inherit
+}
+
+script:pre-request {
+  // The context found here by its DID in the list the session reads, never
+  // by a variable another folder set.
+  const axios = require("axios");
+  const headers = { Cookie: `${bru.getEnvVar("cookieName")}=${bru.getEnvVar("sessionTokenResearcher") || bru.getVar("sessionTokenResearcher")}` };
+  const rows = (await axios.get(`${bru.getEnvVar("baseUrl")}/api/participants`, { headers, validateStatus: () => true })).data;
+  const row = Array.isArray(rows) ? rows.find((r) => /:pharmaco$/.test(r.identity || "")) : null;
+  bru.setVar("pharmacoCtx", row ? row["@id"] || row.participantId : "no-pharmaco-context");
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "participantId": "{{pharmacoCtx}}",
+    "name": "A data user's asset"
+  }
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+tests {
+  test("refused by role, not by context: no reason, no id", function () {
+    expect(res.getBody()).to.have.all.keys("error");
+  });
+}
+
+docs {
+  A data asset is what a health data holder offers, and its data address is what the data plane
+  fetches with the hub's own token (ADR-137): only DATA_HOLDER and EDC_ADMIN register one. The
+  researcher names PharmaCo's own context, so the role is all that refuses it. The body has no
+  assetId on purpose: a server without the role check answers 400 for it and registers nothing.
+}

@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
+**Last updated:** 2026-12-31 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
 
 <details open>
 <summary>Contents</summary>
@@ -12,7 +12,7 @@
   - [Contracts and transfers (#571)](#contracts-and-transfers-571)
 - [Run inside Azure (metrics on grafana.ehds.mabu.red)](#run-inside-azure-metrics-on-grafanaehdsmabured)
   - [Scale the UI (ADR-061)](#scale-the-ui-adr-061)
-  - [The runs still to do](#the-runs-still-to-do)
+  - [The sign-in run](#the-sign-in-run)
 - [Watch](#watch)
 - [Follow the logs for errors](#follow-the-logs-for-errors)
 - [After a live run](#after-a-live-run)
@@ -155,10 +155,11 @@ the replicas shared the load: Azure Monitor's `Requests` split by `podName`.
 `offhours.sh` restores the replica range on the morning start, so a change
 to the range is a change to env.sh and the same number in offhours.sh.
 
-### The runs still to do
+### The sign-in run
 
-`signin` on Azure (hypothesis 6), inside office hours, with the deploy hold
-above in place (`soak` ran on 2026-12-30):
+`signin` signs a demo user in through Keycloak, 5 to 50 times a minute for seven
+minutes. It ran on Azure on 2026-12-30
+([the result](../../loadtest/README.md#2026-12-30-signin-130-real-sign-ins-and-none-fails)):
 
 ```bash
 KC_USER=researcher KC_PASSWORD=... scripts/azure/run-load-test.sh signin   # real Keycloak sign-ins
@@ -270,7 +271,7 @@ platform's side for 93.
 | 3   | The UI's in-memory limiter scales with replicas  | Known; left as is (3× at 3 replicas)                                                                                                                                                                                                                                                                                                                     |
 | 4   | Postgres runs out of burst credit                | A first sign: 36 of the B1ms burst credits left at 08:45 Berlin, before any test load. Under `stress` to 400 users on 2026-12-21 the credits stayed at about 80 and CPU at 41 % at most. In `soak` on 2026-12-30, 50 users for two hours, they went from 45 to 46 at 20 to 24 % CPU: about break-even, so a longer load above 50 users would use them up |
 | 5   | Neo4j is the ceiling for graph and patient pages | Yes, by memory: 97 % of 2 GiB and 45 % CPU at 50 users; `/api/graph` p95 10 s, `/api/compliance` 1.8 s, `/api/overview` 1.2 s, everything else under 0.7 s (2026-10-05 baseline, #540). At 2 vCPU and 4 GiB by CPU: 100 % from about 100 users in `stress`, memory 75 % (2026-12-21)                                                                     |
-| 6   | Sign-in is a singleton                           | To measure with `signin`                                                                                                                                                                                                                                                                                                                                 |
+| 6   | Sign-in is a singleton                           | Yes, one Keycloak replica, but not a ceiling at 50 sign-ins a minute: 130 of 130 worked, p95 448 ms, Keycloak at most 4 % of 1 vCPU (`signin`, 2026-12-30, #1451). They hardly overlapped, so its limit is open                                                                                                                                          |
 | 7   | Contract negotiation scales with users           | No: at most 0.71 agreements a second at the control plane's 0.5 vCPU, 0.96 at 1 vCPU, flat from 10 to 40 users (2026-12-21, #1451)                                                                                                                                                                                                                       |
 
 Related: [ADR-045](../../ADRs/ADR-045-observability-and-regulatory-audit-trail.md),
