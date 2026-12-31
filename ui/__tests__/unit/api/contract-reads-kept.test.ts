@@ -58,6 +58,16 @@ vi.mock("@/lib/permit-gate", () => ({
   recordPermittedTransfer: vi.fn().mockResolvedValue(undefined),
 }));
 
+// The provider the tests negotiate and transfer with is a context the hub
+// knows (lib/edc/dsp-address.ts, ADR-137); the lookup sends nothing, so the
+// control plane mock sees only what these tests count.
+vi.mock("@/lib/edc/context-lookup", async (orig) => ({
+  ...(await orig<typeof import("@/lib/edc/context-lookup")>()),
+  identityOfContext: vi.fn(async (id: string) =>
+    id === "alpha-ctx" ? "did:web:identityhub%3A7083:alpha-klinik" : null,
+  ),
+}));
+
 import {
   GET as negotiations,
   POST as startNegotiation,
@@ -71,6 +81,7 @@ import {
   CATALOG_KEPT_MS,
   TASK_LIST_KEPT_MS,
   TRANSFER_PAGE_KEPT_MS,
+  keptCatalog,
 } from "@/lib/edc/kept-reads";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { recordDemo } from "@/lib/demo-records";
@@ -291,6 +302,13 @@ describe("GET /api/negotiations?catalog=true, kept for 30 s", () => {
           encodeURIComponent(PROVIDER),
       ),
     );
+  it("keeps two consumer and provider pairs apart, colons and all", async () => {
+    // Joined with a colon, both pairs read catalog:ctx:a:did:web:b.
+    const one = await keptCatalog("ctx:a", "did:web:b", async () => "one");
+    const two = await keptCatalog("ctx", "a:did:web:b", async () => "two");
+    expect([one, two]).toEqual(["one", "two"]);
+  });
+
   const catalogRequests = () =>
     mockManagement.mock.calls.filter((c) =>
       String(c[0]).endsWith("/catalog/request"),
@@ -352,7 +370,7 @@ describe("GET /api/negotiations?catalog=true, kept for 30 s", () => {
     });
     const fallback = await (await catalog()).json();
     expect(fallback.demo).toBe(true);
-    expect(fallback.upstreamError).toBe("DSP unreachable");
+    expect(fallback.upstreamError).toBe("the connector could not be reached");
     expect(fallback.dataset[0]["@id"]).toBe("demo-asset-1");
 
     mockManagement.mockImplementation(async (path: string) =>
@@ -585,7 +603,7 @@ describe("GET /api/tasks, kept for a few seconds per participant", () => {
 
     const body = await read();
     expect(body.source).toBe("store");
-    expect(body.backend).toEqual({ edc: "Connection refused" });
+    expect(body.backend).toEqual({ edc: "the connector could not be reached" });
     expect(body.tasks.map((t) => t.id)).toEqual(["stored-1"]);
   });
 });

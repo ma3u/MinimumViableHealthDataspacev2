@@ -1,0 +1,40 @@
+meta {
+  name: 32 My newest hospital discharge report as a FHIR document
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/api/patient/documents/discharge-report?patientId={{patientId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenPatient}}
+}
+
+tests {
+  // HL7 Europe Hospital Discharge Report 1.0.0 (#1386).
+  // neo4j/seed-study-results.cypher gives P1 one finished stay. A stack seeded
+  // before that has none and answers 404 with the reason.
+  if (res.getStatus() === 404) {
+    test("SKIPPED: this record has no finished hospital stay (#1386)", function () {
+      expect(res.getBody().reason).to.equal("no such finished hospital stay");
+    });
+  } else {
+    test("a document about one inpatient stay", function () {
+      expect(res.getStatus()).to.equal(200);
+      const doc = res.getBody();
+      expect(doc.type).to.equal("document");
+      expect(doc.entry[0].resource.type.coding[0].code).to.equal("34105-7");
+      const stays = doc.entry.filter((e) => e.resource.resourceType === "Encounter");
+      expect(stays.length).to.equal(1);
+      expect(stays[0].resource.period).to.have.property("end");
+    });
+  }
+}
+
+docs {
+  EHDS Art. 14(1)(f): the stay that ended last as a FHIR document. /api/patient/documents lists the others with their encounterId. The clinician's free text is not in the graph and the document says so (ADR-138).
+}

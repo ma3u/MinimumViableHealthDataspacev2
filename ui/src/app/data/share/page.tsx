@@ -578,11 +578,19 @@ export default function DataSharePage() {
           /* keep the list */
         }
       } else {
-        const err = await res.json();
-        // The API's error stays as it is; only the fallback is ours.
+        const err = await res.json().catch(() => ({}));
+        // The API's error stays as it is; only the fallback is ours. The role
+        // gate's 403 says no more than "Forbidden": a holder or the operator
+        // registers (ADR-137). A refused dataset link keeps its own text.
+        const roleRefused =
+          res.status === 403 && err.error === "Forbidden" && !err.reason;
         setCreateResult({
           ok: false,
-          detail: err.error || t("Creation failed"),
+          detail: roleRefused
+            ? t(
+                "Only a health data holder or the dataspace operator registers data assets.",
+              )
+            : err.error || t("Creation failed"),
         });
       }
     } catch {
@@ -904,9 +912,21 @@ export default function DataSharePage() {
                   type="url"
                   value={baseUrl}
                   onChange={(e) => setBaseUrl(e.target.value)}
-                  placeholder="https://fhir-server/Patient"
+                  placeholder={t("Leave empty for the hub's neo4j-proxy")}
+                  aria-describedby="data-source-hint"
                   className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm outline-hidden focus:border-layer2"
                 />
+                <p
+                  id="data-source-hint"
+                  className="text-xs text-(--text-secondary) mt-1"
+                >
+                  {t(
+                    "Left empty, the asset points at the hub's neo4j-proxy, at the address the hub's data plane reaches it on.",
+                  )}{" "}
+                  {t(
+                    "The hub accepts only the data sources it is configured for.",
+                  )}
+                </p>
               </div>
 
               <button

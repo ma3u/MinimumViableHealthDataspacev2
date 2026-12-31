@@ -209,7 +209,7 @@ describe("a question about the SPEs themselves", () => {
 
     const term = mockRun.mock.calls[0][1].term as string;
     expect(term).not.toMatch(/you/);
-    expect(term).toBe("see* abscess* abscess~1");
+    expect(term).toBe("+(abscess* abscess~1)");
   });
 });
 

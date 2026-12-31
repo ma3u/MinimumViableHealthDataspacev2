@@ -27,7 +27,11 @@ vi.mock("@/lib/app-auth", async (original) => ({
   requireAppToken: (...args: unknown[]) => requireAppToken(...args),
 }));
 
-import { parseWearableBundle, SOURCE_KIND } from "@/lib/patient/app-wearables";
+import {
+  deviceKinds,
+  parseWearableBundle,
+  SOURCE_KIND,
+} from "@/lib/patient/app-wearables";
 
 const UCUM = "http://unitsofmeasure.org";
 
@@ -47,7 +51,7 @@ function weekly(
     code: { coding: [{ system: "http://loinc.org", code }] },
     effectivePeriod: { start, end },
     valueQuantity: { value, unit, system: UCUM, code: unit },
-    device: { display: "Fictional Watch" },
+    device: { display: "Apple Watch von Erika" },
     ...over,
   };
 }
@@ -95,9 +99,18 @@ describe("parseWearableBundle", () => {
       resourceId: "KB-AB3DK7MN-wear-40443-4-2026-09-28",
       start: "2026-09-28",
       end: "2026-10-04",
-      devices: "Fictional Watch",
+      // The kind of device, never its name (ADR-142).
+      devices: "Apple Watch",
       display: "Resting heart rate",
     });
+  });
+
+  it.each([
+    ["Erikas Uhr", "Health app or device"],
+    ["Garmin Connect, iPhone von Erika Muster", "iPhone, Garmin"],
+    ["Health app or device", "Health app or device"],
+  ])("stores %s as %s", (name, kind) => {
+    expect(deviceKinds(name)).toBe(kind);
   });
 
   it("skips what is not a weekly device mean, and says why", () => {

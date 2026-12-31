@@ -11,7 +11,7 @@ status: stable
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-21 · [All documents](../../README.md) · Previous: [API routes](nextjs-api-routes.md) · Next: [Persona overview](persona-overview.md)
+**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [API routes](nextjs-api-routes.md) · Next: [Persona overview](persona-overview.md)
 
 <!-- docs-index:end -->
 
@@ -45,6 +45,8 @@ unhandled error answers 500 `{error: "Internal Server Error"}`, and an SPE that 
 filtered, speCount, minKApplied, aggregateSuppressed, suppressionReason}` —
 suppression rules in `docs/architecture/federation.md`. `/nlq` adds
 `minKApplied, filtered, aggregateSuppressed, suppressionReason` to its answer
-and applies the same rules, with or without `federated: true`. Rate limits: 100 req/min
+and applies the same rules, with or without `federated: true`, and `basis`: `{scope: "hub",
+records: [{kind, newest, imported, codedPct, withheldBelow?}], leftOut: {optedOut, ownUse, notRealised}}`, or
+`{scope: "workspaces"}` or `{scope: "none"}` (#1581). Rate limits: 100 req/min
 per user (`X-Caller`), 1,000 per participant (`X-Participant`), else per IP;
 heavier limiter (20 per user) on federated/NLQ (#519, `services/neo4j-proxy/src/app.ts`).

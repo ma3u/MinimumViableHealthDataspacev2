@@ -230,7 +230,8 @@ interface Section {
   empty: string;
 }
 
-function section(s: Section) {
+/** A document section: its entries, or the reason it is empty. */
+export function section(s: Section) {
   return {
     title: s.title,
     code: { coding: [{ system: LOINC, code: s.code, display: s.display }] },
@@ -241,29 +242,30 @@ function section(s: Section) {
   };
 }
 
-export function buildPatientSummaryDocument(
-  patient: DocumentPatient,
-  input: PatientSummaryInput,
-  options: SummaryDocumentOptions,
-): DocumentBundle {
-  const key = `patient-summary|${patient.id}`;
-  const uuid = (part: string) => documentUuid(`${key}|${part}`);
-  const patientEntry = patientResource(
-    uuid("patient"),
-    patient,
-    options.identity,
-    EPS_PROFILES.patient,
-  );
-  const subject = ref(patientEntry);
-  const hub = organizationResource(
-    uuid("author"),
-    HUB_ORGANIZATION_NAME,
-    EPS_PROFILES.organization,
-  );
+const CONDITION_CATEGORY =
+  "http://terminology.hl7.org/CodeSystem/condition-category";
+const PROBLEM_LIST_ITEM = {
+  system: CONDITION_CATEGORY,
+  code: "problem-list-item",
+  display: "Problem List Item",
+};
+/** What a hospital discharge report calls a diagnosis (discharge-report.ts). */
+export const ENCOUNTER_DIAGNOSIS = {
+  system: CONDITION_CATEGORY,
+  code: "encounter-diagnosis",
+  display: "Encounter Diagnosis",
+};
 
-  const conditions: FhirResource[] = input.conditions.map((c) => ({
+/** A diagnosis as the Patient Summary and the discharge report carry it. */
+export function conditionResource(
+  c: ConditionRow,
+  id: string,
+  subject: { reference: string },
+  category: typeof PROBLEM_LIST_ITEM,
+): FhirResource {
+  return {
     resourceType: "Condition",
-    id: uuid(`condition|${c.id}`),
+    id,
     meta: { profile: [EPS_PROFILES.condition] },
     identifier: [graphIdentifier(c.id)],
     clinicalStatus: {
@@ -274,17 +276,7 @@ export function buildPatientSummaryDocument(
         },
       ],
     },
-    category: [
-      {
-        coding: [
-          {
-            system: "http://terminology.hl7.org/CodeSystem/condition-category",
-            code: "problem-list-item",
-            display: "Problem List Item",
-          },
-        ],
-      },
-    ],
+    category: [{ coding: [category] }],
     code: codeable(c.code, systemOr(c.system, c.code, SNOMED), c.display),
     subject,
     ...(c.onset ? { onsetDateTime: fhirDateTime(c.onset) } : {}),
@@ -298,109 +290,27 @@ export function buildPatientSummaryDocument(
         },
       ],
     },
-  }));
+  };
+}
 
-  const medications: FhirResource[] = input.medications.map((m) =>
-    m.kind === "statement"
-      ? {
-          resourceType: "MedicationStatement",
-          id: uuid(`medication|${m.id}`),
-          meta: { profile: [EPS_PROFILES.medicationStatement] },
-          identifier: [graphIdentifier(m.id)],
-          status: pick(m.status, MED_STATEMENT_STATUS, "unknown"),
-          medicationCodeableConcept: codeable(m.code, m.system, m.display),
-          subject,
-          ...(m.date
-            ? { effectivePeriod: { start: fhirDateTime(m.date) } }
-            : {
-                _effectiveDateTime: {
-                  extension: [
-                    {
-                      url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                      valueCode: "unknown",
-                    },
-                  ],
-                },
-              }),
-          ...(m.reason ? { reasonCode: [{ text: m.reason }] } : {}),
-          ...(m.dosage ? { dosage: [{ text: m.dosage }] } : {}),
-        }
+/** A procedure as the Patient Summary and the discharge report carry it. */
+export function procedureResource(
+  p: ProcedureRow,
+  id: string,
+  subject: { reference: string },
+): FhirResource {
+  return {
+    resourceType: "Procedure",
+    id,
+    meta: { profile: [EPS_PROFILES.procedure] },
+    identifier: [graphIdentifier(p.id)],
+    status: pick(p.status, EVENT_STATUS, "completed"),
+    code: codeable(p.code, systemOr(p.system, p.code, SNOMED), p.display),
+    subject,
+    ...(p.performed
+      ? { performedDateTime: fhirDateTime(p.performed) }
       : {
-          resourceType: "MedicationRequest",
-          id: uuid(`medication|${m.id}`),
-          meta: { profile: [EPS_PROFILES.medicationRequest] },
-          identifier: [graphIdentifier(m.id)],
-          status: pick(m.status, MED_REQUEST_STATUS, "unknown"),
-          intent: "order",
-          // The medication by reference, as the gematik ePA medication profile
-          // requires and the EU, IPS and MII profiles accept: a Medication
-          // contained in the request, as the FHIR facade sends it.
-          contained: [
-            {
-              resourceType: "Medication",
-              id: "medication",
-              code: codeable(
-                m.code,
-                systemOr(m.system, m.code, RXNORM),
-                m.display,
-              ),
-              // The MII Kerndatensatz Medication requires an ingredient with
-              // a coding. The graph holds the product's code, not its
-              // ingredients, so the ingredient says it is unknown.
-              ingredient: [
-                {
-                  itemCodeableConcept: {
-                    coding: [
-                      {
-                        extension: [
-                          {
-                            url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                            valueCode: "unknown",
-                          },
-                        ],
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          ],
-          medicationReference: {
-            reference: "#medication",
-            ...(m.display ? { display: m.display } : {}),
-          },
-          // The KVNR the ePA profile wants on the subject. The hub holds no
-          // insurance numbers and invents none, so the value is unknown.
-          subject: {
-            ...subject,
-            identifier: {
-              system: "http://fhir.de/sid/gkv/kvid-10",
-              _value: {
-                extension: [
-                  {
-                    url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                    valueCode: "unknown",
-                  },
-                ],
-              },
-            },
-          },
-          // The EU prescription (MPD) wants the date and the prescriber. The
-          // graph keeps no prescriber and not always a date, so the document
-          // says it does not know, as the FHIR facade does.
-          ...(m.date
-            ? { authoredOn: fhirDateTime(m.date) }
-            : {
-                _authoredOn: {
-                  extension: [
-                    {
-                      url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                      valueCode: "unknown",
-                    },
-                  ],
-                },
-              }),
-          requester: {
+          _performedDateTime: {
             extension: [
               {
                 url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
@@ -408,29 +318,108 @@ export function buildPatientSummaryDocument(
               },
             ],
           },
-          ...(m.dosage ? { dosageInstruction: [{ text: m.dosage }] } : {}),
+        }),
+  };
+}
+
+/** A prescription as the Patient Summary and the discharge report carry it. */
+export function medicationRequestResource(
+  m: MedicationRow,
+  id: string,
+  subject: { reference: string },
+): FhirResource {
+  return {
+    resourceType: "MedicationRequest",
+    id,
+    meta: { profile: [EPS_PROFILES.medicationRequest] },
+    identifier: [graphIdentifier(m.id)],
+    status: pick(m.status, MED_REQUEST_STATUS, "unknown"),
+    intent: "order",
+    // The medication by reference, as the gematik ePA medication profile
+    // requires and the EU, IPS and MII profiles accept: a Medication
+    // contained in the request, as the FHIR facade sends it.
+    contained: [
+      {
+        resourceType: "Medication",
+        id: "medication",
+        code: codeable(m.code, systemOr(m.system, m.code, RXNORM), m.display),
+        // The MII Kerndatensatz Medication requires an ingredient with
+        // a coding. The graph holds the product's code, not its
+        // ingredients, so the ingredient says it is unknown.
+        ingredient: [
+          {
+            itemCodeableConcept: {
+              coding: [
+                {
+                  extension: [
+                    {
+                      url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                      valueCode: "unknown",
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+    medicationReference: {
+      reference: "#medication",
+      ...(m.display ? { display: m.display } : {}),
+    },
+    // The KVNR the ePA profile wants on the subject. The hub holds no
+    // insurance numbers and invents none, so the value is unknown.
+    subject: {
+      ...subject,
+      identifier: {
+        system: "http://fhir.de/sid/gkv/kvid-10",
+        _value: {
+          extension: [
+            {
+              url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              valueCode: "unknown",
+            },
+          ],
         },
-  );
+      },
+    },
+    // The EU prescription (MPD) wants the date and the prescriber. The
+    // graph keeps no prescriber and not always a date, so the document
+    // says it does not know, as the FHIR facade does.
+    ...(m.date
+      ? { authoredOn: fhirDateTime(m.date) }
+      : {
+          _authoredOn: {
+            extension: [
+              {
+                url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                valueCode: "unknown",
+              },
+            ],
+          },
+        }),
+    requester: {
+      extension: [
+        {
+          url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+          valueCode: "unknown",
+        },
+      ],
+    },
+    ...(m.dosage ? { dosageInstruction: [{ text: m.dosage }] } : {}),
+  };
+}
 
-  const immunizations: FhirResource[] = input.immunizations.map((i) => ({
-    resourceType: "Immunization",
-    id: uuid(`immunization|${i.id}`),
-    meta: { profile: [EPS_PROFILES.immunization] },
-    identifier: [graphIdentifier(i.id)],
-    status: i.status === "not-done" ? "not-done" : "completed",
-    vaccineCode: codeable(i.code, i.system, i.display),
-    patient: subject,
-    occurrenceDateTime: fhirDateTime(i.occurrence),
-    ...(i.lot ? { lotNumber: i.lot } : {}),
-    ...(i.performer
-      ? { performer: [{ actor: { display: i.performer } }] }
-      : {}),
-  }));
-
-  const allergyRows = input.allergies ?? [];
-  const allergies: FhirResource[] = allergyRows.map((a) => ({
+/** An allergy as the Patient Summary and the discharge report carry it. */
+export function allergyResource(
+  a: AllergyRow,
+  id: string,
+  subject: { reference: string },
+): FhirResource {
+  return {
     resourceType: "AllergyIntolerance",
-    id: uuid(`allergy|${a.id}`),
+    id,
     meta: { profile: [EPS_PROFILES.allergy] },
     identifier: [graphIdentifier(a.id)],
     clinicalStatus: {
@@ -467,29 +456,84 @@ export function buildPatientSummaryDocument(
     code: codeable(a.code, systemOr(a.system, a.code, SNOMED), a.display),
     patient: subject,
     ...(a.onset ? { onsetDateTime: fhirDateTime(a.onset) } : {}),
+  };
+}
+
+export function buildPatientSummaryDocument(
+  patient: DocumentPatient,
+  input: PatientSummaryInput,
+  options: SummaryDocumentOptions,
+): DocumentBundle {
+  const key = `patient-summary|${patient.id}`;
+  const uuid = (part: string) => documentUuid(`${key}|${part}`);
+  const patientEntry = patientResource(
+    uuid("patient"),
+    patient,
+    options.identity,
+    EPS_PROFILES.patient,
+  );
+  const subject = ref(patientEntry);
+  const hub = organizationResource(
+    uuid("author"),
+    HUB_ORGANIZATION_NAME,
+    EPS_PROFILES.organization,
+  );
+
+  const conditions = input.conditions.map((c) =>
+    conditionResource(c, uuid(`condition|${c.id}`), subject, PROBLEM_LIST_ITEM),
+  );
+
+  const medications: FhirResource[] = input.medications.map((m) =>
+    m.kind === "statement"
+      ? {
+          resourceType: "MedicationStatement",
+          id: uuid(`medication|${m.id}`),
+          meta: { profile: [EPS_PROFILES.medicationStatement] },
+          identifier: [graphIdentifier(m.id)],
+          status: pick(m.status, MED_STATEMENT_STATUS, "unknown"),
+          medicationCodeableConcept: codeable(m.code, m.system, m.display),
+          subject,
+          ...(m.date
+            ? { effectivePeriod: { start: fhirDateTime(m.date) } }
+            : {
+                _effectiveDateTime: {
+                  extension: [
+                    {
+                      url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                      valueCode: "unknown",
+                    },
+                  ],
+                },
+              }),
+          ...(m.reason ? { reasonCode: [{ text: m.reason }] } : {}),
+          ...(m.dosage ? { dosage: [{ text: m.dosage }] } : {}),
+        }
+      : medicationRequestResource(m, uuid(`medication|${m.id}`), subject),
+  );
+
+  const immunizations: FhirResource[] = input.immunizations.map((i) => ({
+    resourceType: "Immunization",
+    id: uuid(`immunization|${i.id}`),
+    meta: { profile: [EPS_PROFILES.immunization] },
+    identifier: [graphIdentifier(i.id)],
+    status: i.status === "not-done" ? "not-done" : "completed",
+    vaccineCode: codeable(i.code, i.system, i.display),
+    patient: subject,
+    occurrenceDateTime: fhirDateTime(i.occurrence),
+    ...(i.lot ? { lotNumber: i.lot } : {}),
+    ...(i.performer
+      ? { performer: [{ actor: { display: i.performer } }] }
+      : {}),
   }));
 
-  const procedures: FhirResource[] = input.procedures.map((p) => ({
-    resourceType: "Procedure",
-    id: uuid(`procedure|${p.id}`),
-    meta: { profile: [EPS_PROFILES.procedure] },
-    identifier: [graphIdentifier(p.id)],
-    status: pick(p.status, EVENT_STATUS, "completed"),
-    code: codeable(p.code, systemOr(p.system, p.code, SNOMED), p.display),
-    subject,
-    ...(p.performed
-      ? { performedDateTime: fhirDateTime(p.performed) }
-      : {
-          _performedDateTime: {
-            extension: [
-              {
-                url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                valueCode: "unknown",
-              },
-            ],
-          },
-        }),
-  }));
+  const allergyRows = input.allergies ?? [];
+  const allergies = allergyRows.map((a) =>
+    allergyResource(a, uuid(`allergy|${a.id}`), subject),
+  );
+
+  const procedures = input.procedures.map((p) =>
+    procedureResource(p, uuid(`procedure|${p.id}`), subject),
+  );
 
   const since = (d: string | null) =>
     datePart(d) ? `, since ${datePart(d)}` : "";

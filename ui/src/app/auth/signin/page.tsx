@@ -17,6 +17,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { ShieldCheck, Shield, Smartphone } from "lucide-react";
 import { DEMO_PERSONAS, ROLE_LABELS, landingFor } from "@/lib/auth";
+import { signInAs } from "@/lib/sign-in-as";
 import { IS_STATIC } from "@/lib/static-export";
 import { T, useT } from "@/lib/i18n/translate";
 
@@ -134,9 +135,7 @@ function SignInContent() {
             <button
               key={persona.username}
               onClick={() =>
-                signIn("keycloak", {
-                  callbackUrl: landingFor(persona.personaId),
-                })
+                signInAs(persona.username, landingFor(persona.personaId))
               }
               // No base surface background: the first badge token is the role
               // colour (bg-(--role-*-bg)) and that is what the card shows. A

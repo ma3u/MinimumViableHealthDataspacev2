@@ -122,9 +122,65 @@ function defaultProvider(
   return providers.find((p) => p.role === "DATA_HOLDER") ?? providers[0];
 }
 
+/**
+ * The listed context a link names as the provider: by its context id
+ * (`?providerId=`, as Discover Data sends it), else by its DID
+ * (`?providerDid=`). On the EDC 1.0 stack a context id is a UUID that says
+ * nothing about the DID, and the catalog request needs the context's identity.
+ */
+function linkedProvider(
+  list: ParticipantCtx[],
+  contextId: string,
+  did: string,
+): ParticipantCtx | undefined {
+  return (
+    (contextId ? list.find((p) => p["@id"] === contextId) : undefined) ??
+    (did ? list.find((p) => p.identity === did) : undefined)
+  );
+}
+
+/**
+ * The DID built from a context id: the last resort for a provider the
+ * participant list does not hold and the link names by its id only.
+ */
+function didFromContextId(contextId: string): string {
+  return `did:web:identityhub%3A7083:${contextId
+    .toLowerCase()
+    .replace(/\s+/g, "-")}`;
+}
+
+/**
+ * The provider a link names that the participant list does not hold, as an
+ * option of the Data Provider list. The catalogue request asks it by the
+ * link's DID (without one, by the DID built from its id), so the list has to
+ * show it: without the option the list showed its first entry while another
+ * provider was asked. The label carries the DID as Discover Data shows it
+ * ("alpha-klinik.de:participant"), which tells the graph layer's AlphaKlinik
+ * Berlin apart from the participant context of the same organisation.
+ */
+function unlistedProvider(contextId: string, did: string): ParticipantCtx {
+  const asked = did || didFromContextId(contextId);
+  return {
+    "@id": contextId,
+    identity: did,
+    displayName: `${didToName(asked)} (${asked
+      .replace("did:web:", "")
+      .replace(/%3A/gi, ":")})`,
+  };
+}
+
 /** Pretty-print an asset ID as a title */
 function assetLabel(id: string): string {
   return id.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** The first of a dataset's fields that holds text. */
+function firstText(ds: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = ds[key];
+    if (typeof value === "string" && value) return value;
+  }
+  return "";
 }
 
 /** Parse ODRL offers from a DCAT catalog response (handles multiple JSON-LD shapes) */
@@ -135,11 +191,15 @@ function parseOffers(catalog: Record<string, unknown>): CatalogOffer[] {
 
   for (const ds of datasets as Record<string, unknown>[]) {
     const assetId = (ds["@id"] ?? ds["id"] ?? "") as string;
-    const name = (ds["name"] ?? ds["dct:title"] ?? ds["title"] ?? "") as string;
-    const description = (ds["description"] ??
-      ds["dct:description"] ??
-      "") as string;
-    const contentType = (ds["contenttype"] ?? "") as string;
+    // An EDC 1.0 catalogue gives the asset's own properties as edc:name and
+    // edc:contenttype, next to an empty description.
+    const name = firstText(ds, ["name", "dct:title", "title", "edc:name"]);
+    const description = firstText(ds, [
+      "description",
+      "dct:description",
+      "edc:description",
+    ]);
+    const contentType = firstText(ds, ["contenttype", "edc:contenttype"]);
     const endpoint = datasetEndpoint(ds);
 
     let policies = ds["hasPolicy"] ?? ds["odrl:hasPolicy"] ?? [];
@@ -519,7 +579,18 @@ function NegotiateContent() {
         const consumer =
           own.find((p) => p.role === "DATA_USER") ?? own[0] ?? undefined;
         if (consumer) setSelectedCtx(consumer["@id"]);
-        if (consumer && !preProviderId) {
+        // A provider the link names is chosen as the list would choose it,
+        // so the catalog request carries its identity. Built from the id, the
+        // DID named no context where ids are UUIDs: the catalogue answered
+        // 502 until the provider was chosen again by hand.
+        const linked = linkedProvider(list, preProviderId, preProviderDid);
+        if (linked && isProviderFor(linked, consumer?.["@id"] ?? "")) {
+          chooseProvider(linked);
+        } else if (consumer && (linked || !preProviderId)) {
+          // No link, or one that names a provider the list leaves out (the
+          // requester itself, a health data user): the first data holder is
+          // asked, as the list shows, and the page says why. A provider the
+          // list does not hold at all stays as the link names it.
           chooseProvider(defaultProvider(list, consumer["@id"]));
         }
       })
@@ -568,6 +639,23 @@ function NegotiateContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [datasetHolder]);
 
+  // The Data Provider list shows the provider the catalogue request asks.
+  // A provider the link names that the list leaves out (the requester itself:
+  // Discover Data lists the requester's own assets too; a health data user)
+  // is not asked, and the page says why. One the participant list does not
+  // hold at all (the graph layer's AlphaKlinik Berlin, an asset group of
+  // /api/assets and no participant context) is asked by the link's DID, so
+  // the list offers it as an option of its own.
+  const fromLink = linkedProvider(participants, preProviderId, preProviderDid);
+  const leftOut =
+    fromLink && !isProviderFor(fromLink, selectedCtx) ? fromLink : undefined;
+  const providerOptions = [
+    ...(participants.length > 0 && !fromLink && preProviderId
+      ? [unlistedProvider(preProviderId, preProviderDid)]
+      : []),
+    ...participants.filter((p) => isProviderFor(p, selectedCtx)),
+  ];
+
   useEffect(() => {
     if (!selectedCtx) return;
     setLoading(true);
@@ -611,11 +699,9 @@ function NegotiateContent() {
     setOffers([]);
     setSelectedOffer(null);
 
-    const did =
-      providerDid ||
-      `did:web:identityhub%3A7083:${providerCtxId
-        .toLowerCase()
-        .replace(/\s+/g, "-")}`;
+    // The DID built from the context id is the last resort, for a provider
+    // the participant list does not hold.
+    const did = providerDid || didFromContextId(providerCtxId);
 
     try {
       // The static build has no API route, and fetchApi() would answer the
@@ -993,6 +1079,26 @@ function NegotiateContent() {
           </div>
         )}
 
+        {leftOut && (
+          <div
+            data-testid="linked-provider-note"
+            className="mb-5 p-3 rounded-sm bg-(--surface-2)/60 border border-(--border) text-sm text-(--text-primary) flex gap-2"
+          >
+            <AlertCircle size={16} className="shrink-0 mt-0.5" />
+            <span>
+              {leftOut["@id"] === selectedCtx
+                ? t(
+                    "The asset you chose is offered by {provider}, the participant you request as. There is nothing to negotiate with yourself, so the list below leaves it out: choose a data provider to see what can be negotiated.",
+                    { provider: displayId(leftOut) },
+                  )
+                : t(
+                    "The asset you chose is offered by {provider}, a health data user. Health data users request data here and are not asked for offers, so the list below leaves it out: choose a data provider to see what can be negotiated.",
+                    { provider: displayId(leftOut) },
+                  )}
+            </span>
+          </div>
+        )}
+
         {/* ── Step 1: Catalog discovery ── */}
         <div className="border border-(--border) rounded-xl p-5 mb-5">
           <div className="flex items-center gap-2 mb-1">
@@ -1015,7 +1121,7 @@ function NegotiateContent() {
               aria-label={t("Data Provider")}
               value={selectedProviderCtx}
               onChange={(e) => {
-                const chosen = participants.find(
+                const chosen = providerOptions.find(
                   (p) => p["@id"] === e.target.value,
                 );
                 if (chosen) chooseProvider(chosen);
@@ -1026,14 +1132,12 @@ function NegotiateContent() {
               {participants.length === 0 && (
                 <option value="">{t("Loading participants…")}</option>
               )}
-              {participants
-                .filter((p) => isProviderFor(p, selectedCtx))
-                .map((p) => (
-                  <option key={p["@id"]} value={p["@id"]}>
-                    {displayId(p)}
-                    {p.role ? ` [${p.role}]` : ""}
-                  </option>
-                ))}
+              {providerOptions.map((p) => (
+                <option key={p["@id"]} value={p["@id"]}>
+                  {displayId(p)}
+                  {p.role ? ` [${p.role}]` : ""}
+                </option>
+              ))}
             </select>
           </div>
 

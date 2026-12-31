@@ -109,6 +109,13 @@ CREATE INDEX medication_code IF NOT EXISTS FOR (mr:MedicationRequest) ON (mr.med
 CREATE CONSTRAINT encounter_id IF NOT EXISTS FOR (e:Encounter) REQUIRE e.resourceId IS UNIQUE;
 CREATE CONSTRAINT procedure_id IF NOT EXISTS FOR (pr:Procedure) REQUIRE pr.resourceId IS UNIQUE;
 CREATE INDEX procedure_code IF NOT EXISTS FOR (pr:Procedure) ON (pr.code);
+// scripts/load_fhir_neo4j.py finds every record by `id` (#1581)
+CREATE INDEX patient_record_id IF NOT EXISTS FOR (n:Patient) ON (n.id);
+CREATE INDEX encounter_record_id IF NOT EXISTS FOR (n:Encounter) ON (n.id);
+CREATE INDEX condition_record_id IF NOT EXISTS FOR (n:Condition) ON (n.id);
+CREATE INDEX observation_record_id IF NOT EXISTS FOR (n:Observation) ON (n.id);
+CREATE INDEX medicationrequest_record_id IF NOT EXISTS FOR (n:MedicationRequest) ON (n.id);
+CREATE INDEX procedure_record_id IF NOT EXISTS FOR (n:Procedure) ON (n.id);
 // FHIR documents read back into the record (#1173): allergies an imported
 // Patient Summary carries, the document itself (metadata and SHA-256, not
 // its content) and one Provenance per import, linked to every node it touched
@@ -218,6 +225,8 @@ CREATE CONSTRAINT programme_transfer_id IF NOT EXISTS FOR (t:ProgrammeTransfer) 
 // every secondary-use query excludes (ui/src/lib/opt-out.ts,
 // services/neo4j-proxy/src/opt-out.ts). An app account and what its app sent
 // carry OwnUseOnly, which the same queries exclude and nothing lifts (ADR-133).
+// A record whose status says the event did not happen or was not confirmed
+// carries NotRealised, which the question assistant's queries exclude (ADR-135).
 CREATE CONSTRAINT opt_out_record_id IF NOT EXISTS FOR (o:OptOutRecord) REQUIRE o.optOutId IS UNIQUE;
 CREATE INDEX opt_out_record_patient IF NOT EXISTS FOR (o:OptOutRecord) ON (o.patientId);
 CREATE INDEX opt_out_record_open IF NOT EXISTS FOR (o:OptOutRecord) ON (o.reversedAt);

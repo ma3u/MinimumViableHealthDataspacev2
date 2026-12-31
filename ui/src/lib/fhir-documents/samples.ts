@@ -8,6 +8,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import {
+  buildDischargeReportDocument,
+  type HospitalStay,
+} from "./discharge-report";
 import { buildLabReportDocument, type LabReportInput } from "./lab-report";
 import {
   buildPatientSummaryDocument,
@@ -41,6 +45,13 @@ export type DocumentSample =
       identity: IdentityView;
       patient: DocumentPatient;
       report: LabReportInput;
+    }
+  | {
+      file: string;
+      kind: "discharge-report";
+      identity: IdentityView;
+      patient: DocumentPatient;
+      stay: HospitalStay;
     };
 
 export interface SampleSet {
@@ -54,9 +65,14 @@ export function buildSample(
   timestamp: string,
 ): DocumentBundle {
   const options = { timestamp, identity: sample.identity };
-  return sample.kind === "patient-summary"
-    ? buildPatientSummaryDocument(sample.patient, sample.input, options)
-    : buildLabReportDocument(sample.patient, sample.report, options);
+  switch (sample.kind) {
+    case "patient-summary":
+      return buildPatientSummaryDocument(sample.patient, sample.input, options);
+    case "lab-report":
+      return buildLabReportDocument(sample.patient, sample.report, options);
+    case "discharge-report":
+      return buildDischargeReportDocument(sample.patient, sample.stay, options);
+  }
 }
 
 /** A document as the file holds it: JSON indented by one space, a final newline. */

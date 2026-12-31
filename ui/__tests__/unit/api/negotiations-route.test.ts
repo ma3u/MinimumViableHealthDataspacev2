@@ -42,6 +42,17 @@ vi.mock("fs", () => ({
   },
 }));
 
+// The provider contexts these tests negotiate with are contexts the hub knows
+// (lib/edc/dsp-address.ts, ADR-137); any other id is not.
+vi.mock("@/lib/edc/context-lookup", async (orig) => ({
+  ...(await orig<typeof import("@/lib/edc/context-lookup")>()),
+  identityOfContext: vi.fn(async (id: string) =>
+    ["prov", "prov-ctx", "provider-ctx", "prov-id", "prov-uuid"].includes(id)
+      ? `did:web:identityhub%3A7083:${id}`
+      : null,
+  ),
+}));
+
 import { GET, POST } from "@/app/api/negotiations/route";
 import { __resetCacheForTests } from "@/lib/server-cache";
 
@@ -136,8 +147,10 @@ describe("GET /api/negotiations", () => {
     expect(data.error).toContain("providerDid");
   });
 
-  it("should return 502 when catalog fetch fails", async () => {
-    mockManagement.mockRejectedValue(new Error("Catalog unreachable"));
+  it("should return 502 when catalog fetch fails, without the connector's error (ADR-137)", async () => {
+    mockManagement.mockRejectedValue(
+      new Error("EDC API error [management] POST /v5/participants: 500"),
+    );
 
     const res = await GET(
       new NextRequest(
@@ -148,7 +161,8 @@ describe("GET /api/negotiations", () => {
 
     expect(res.status).toBe(502);
     expect(data.error).toContain("catalog");
-    expect(data.detail).toBe("Catalog unreachable");
+    expect(data.detail).toBe("the connector could not be reached");
+    expect(JSON.stringify(data)).not.toContain("/v5/participants");
   });
 
   it("should stringify non-Error catalog exceptions", async () => {
@@ -162,7 +176,7 @@ describe("GET /api/negotiations", () => {
     const data = await res.json();
 
     expect(res.status).toBe(502);
-    expect(data.detail).toBe("string error");
+    expect(data.detail).toBe("the connector could not be reached");
   });
 
   // ── Negotiation list + mock merging ───────────────────────────────
@@ -312,7 +326,10 @@ describe("POST /api/negotiations", () => {
 
   it("should return 400 when participantId is missing", async () => {
     const res = await POST(
-      postReq({ counterPartyAddress: "http://cp:8082/dsp", assetId: "a1" }),
+      postReq({
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
+        assetId: "a1",
+      }),
     );
 
     expect(res.status).toBe(400);
@@ -365,7 +382,7 @@ describe("POST /api/negotiations", () => {
     const res = await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         offerId: "o1",
       }),
     );
@@ -377,7 +394,7 @@ describe("POST /api/negotiations", () => {
     const res = await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         assetId: "a1",
       }),
     );
@@ -437,7 +454,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/api/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "provider-ctx",
         assetId: "a1",
         offerId: "offer-1",
@@ -449,7 +466,7 @@ describe("POST /api/negotiations", () => {
       "POST",
       expect.objectContaining({
         counterPartyAddress:
-          "http://cp:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
+          "http://controlplane:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
       }),
     );
   });
@@ -461,7 +478,7 @@ describe("POST /api/negotiations", () => {
       postReq({
         participantId: "ctx-1",
         counterPartyAddress:
-          "http://cp:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
+          "http://controlplane:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
         counterPartyId: "provider-ctx",
         assetId: "a1",
         offerId: "offer-1",
@@ -473,7 +490,7 @@ describe("POST /api/negotiations", () => {
       "POST",
       expect.objectContaining({
         counterPartyAddress:
-          "http://cp:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
+          "http://controlplane:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
       }),
     );
   });
@@ -484,7 +501,8 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/api/dsp/provider-ctx/2025-1",
+        counterPartyAddress:
+          "http://controlplane:8082/api/dsp/provider-ctx/2025-1",
         counterPartyId: "other-ctx",
         assetId: "a1",
         offerId: "offer-1",
@@ -496,7 +514,7 @@ describe("POST /api/negotiations", () => {
       "POST",
       expect.objectContaining({
         counterPartyAddress:
-          "http://cp:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
+          "http://controlplane:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1",
       }),
     );
   });
@@ -507,7 +525,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/api/dsp///",
+        counterPartyAddress: "http://controlplane:8082/api/dsp///",
         counterPartyId: "prov",
         assetId: "a1",
         offerId: "offer-1",
@@ -519,7 +537,7 @@ describe("POST /api/negotiations", () => {
       "POST",
       expect.objectContaining({
         counterPartyAddress:
-          "http://cp:8082/api/dsp/prov/http-dsp-profile-2025-1",
+          "http://controlplane:8082/api/dsp/prov/http-dsp-profile-2025-1",
       }),
     );
   });
@@ -530,7 +548,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/api/dsp/prov-id",
+        counterPartyAddress: "http://controlplane:8082/api/dsp/prov-id",
         counterPartyId: "prov-id",
         assetId: "a1",
         offerId: "offer-1",
@@ -542,12 +560,71 @@ describe("POST /api/negotiations", () => {
       "POST",
       expect.objectContaining({
         counterPartyAddress:
-          "http://cp:8082/api/dsp/prov-id/http-dsp-profile-2025-1",
+          "http://controlplane:8082/api/dsp/prov-id/http-dsp-profile-2025-1",
       }),
     );
   });
 
   // ── Policy ID selection ───────────────────────────────────────────
+
+  it.each([
+    [
+      "another host",
+      "http://elsewhere.example/api/dsp/prov/http-dsp-profile-2025-1",
+    ],
+    [
+      "another port",
+      "http://controlplane:9999/api/dsp/prov/http-dsp-profile-2025-1",
+    ],
+    [
+      "credentials",
+      "http://user:pw@controlplane:8082/api/dsp/prov/http-dsp-profile-2025-1",
+    ],
+    [
+      "a query",
+      "http://controlplane:8082/api/dsp/prov/http-dsp-profile-2025-1?x=1",
+    ],
+    [
+      "a path the connector does not route",
+      "http://controlplane:8082/api/dsp/prov/http-dsp-profile-2025-1/extra",
+    ],
+    ["another protocol", "ftp://controlplane:8082/api/dsp/prov"],
+    [
+      "a context the hub does not know",
+      "http://controlplane:8082/api/dsp/unknown-ctx/http-dsp-profile-2025-1",
+    ],
+  ])(
+    "refuses an address with %s before the connector is asked (ADR-137)",
+    async (_what, counterPartyAddress) => {
+      const res = await POST(
+        postReq({
+          participantId: "ctx-1",
+          counterPartyAddress,
+          counterPartyId: "prov",
+          assetId: "a1",
+          offerId: "offer-1",
+        }),
+      );
+
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toContain("counterPartyAddress");
+      expect(mockManagement).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuses a counterparty id the hub does not know as a context", async () => {
+    const res = await POST(
+      postReq({
+        participantId: "ctx-1",
+        counterPartyId: "../../v5/participants",
+        assetId: "a1",
+        offerId: "offer-1",
+      }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
 
   it("should use offerId as the ODRL offer @id", async () => {
     mockManagement.mockResolvedValue({ "@id": "neg-1" });
@@ -555,7 +632,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         assetId: "a1",
         offerId: "my-offer",
@@ -579,7 +656,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         assetId: "a1",
         policyId: "legacy-policy",
@@ -605,7 +682,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         providerDid: "did:web:alpha-klinik.de",
         assetId: "a1",
@@ -630,7 +707,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov-uuid",
         assetId: "a1",
         offerId: "offer-1",
@@ -654,7 +731,8 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress:
+          "http://controlplane:8082/api/dsp/prov-ctx/http-dsp-profile-2025-1",
         assetId: "a1",
         offerId: "offer-1",
       }),
@@ -684,7 +762,7 @@ describe("POST /api/negotiations", () => {
     const res = await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         assetId: "a1",
         offerId: "offer-1",
@@ -702,7 +780,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         assetId: "a1",
         offerId: "offer-1",
@@ -725,7 +803,7 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         assetId: "my-asset",
         offerId: "offer-1",
@@ -752,7 +830,7 @@ describe("POST /api/negotiations", () => {
     const res = await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         assetId: "a1",
         offerId: "offer-1",
@@ -762,7 +840,8 @@ describe("POST /api/negotiations", () => {
 
     expect(res.status).toBe(502);
     expect(data.error).toContain("Failed to initiate");
-    expect(data.detail).toBe("Service unavailable");
+    // The connector's own error stays in the server's log (ADR-137).
+    expect(data.detail).toBe("the connector could not be reached");
   });
 
   it("should stringify non-Error exceptions in POST", async () => {
@@ -771,7 +850,7 @@ describe("POST /api/negotiations", () => {
     const res = await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress: "http://controlplane:8082/api/dsp",
         counterPartyId: "prov",
         assetId: "a1",
         offerId: "offer-1",
@@ -780,7 +859,7 @@ describe("POST /api/negotiations", () => {
     const data = await res.json();
 
     expect(res.status).toBe(502);
-    expect(data.detail).toBe("raw string error");
+    expect(data.detail).toBe("the connector could not be reached");
   });
 
   it("should use empty counterPartyId when not provided", async () => {
@@ -789,7 +868,8 @@ describe("POST /api/negotiations", () => {
     await POST(
       postReq({
         participantId: "ctx-1",
-        counterPartyAddress: "http://cp:8082/dsp",
+        counterPartyAddress:
+          "http://controlplane:8082/api/dsp/prov-ctx/http-dsp-profile-2025-1",
         assetId: "a1",
         offerId: "offer-1",
       }),

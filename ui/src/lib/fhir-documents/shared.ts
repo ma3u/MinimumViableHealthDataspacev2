@@ -62,6 +62,8 @@ export interface FhirResource {
 export interface DocumentBundle {
   resourceType: "Bundle";
   meta?: { profile?: string[] };
+  /** The discharge report's profile requires it (bundle-eu-hdr). */
+  language?: string;
   identifier: { system: string; value: string };
   type: "document";
   timestamp: string;

@@ -33,6 +33,7 @@ import {
   submissionWindow,
   toBiennialReport,
 } from "@/lib/biennial-report";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 
 export const dynamic = "force-dynamic";
 
@@ -210,13 +211,6 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json(report);
   } catch (err) {
-    console.error("GET /api/activity-report error:", err);
-    return NextResponse.json(
-      {
-        error: "Neo4j unavailable",
-        detail: err instanceof Error ? err.message : String(err),
-      },
-      { status: 502 },
-    );
+    return graphUnavailable(err, "GET /api/activity-report");
   }
 }

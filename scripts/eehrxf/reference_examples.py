@@ -175,8 +175,11 @@ def urn(name: str) -> str:
 
 
 def discharge_report() -> dict:
-    """A hospital discharge report as a document: Composition, Patient, Encounter, the diagnosis and the author."""
-    u = {k: urn(k) for k in ("composition", "patient", "encounter", "condition", "practitioner", "organization")}
+    """A hospital discharge report as a document: Composition, Patient, Encounter, diagnosis, procedure and author."""
+    u = {
+        k: urn(k)
+        for k in ("composition", "patient", "encounter", "condition", "procedure", "practitioner", "organization")
+    }
     patient = {
         "resourceType": "Patient",
         "id": "P1",
@@ -206,6 +209,8 @@ def discharge_report() -> dict:
         },
         "subject": {"reference": u["patient"]},
         "period": {"start": "2026-03-02T08:00:00+01:00", "end": "2026-03-09T11:00:00+01:00"},
+        "identifier": [{"system": f"{SID}/encounter", "value": "ENC-0001"}],
+        "reasonCode": [{"coding": [{"system": SNOMED, "code": "386661006", "display": "Fever"}]}],
         "serviceProvider": {"reference": u["organization"]},
         "hospitalization": {
             "admitSource": {
@@ -255,6 +260,16 @@ def discharge_report() -> dict:
         "onsetDateTime": "2026-03-01",
         "recordedDate": "2026-03-02",
     }
+    procedure = {
+        "resourceType": "Procedure",
+        "id": "ref-procedure-1",
+        "meta": meta(),
+        "status": "completed",
+        "code": {"coding": [{"system": SNOMED, "code": "399208008", "display": "Plain chest X-ray"}]},
+        "subject": {"reference": u["patient"]},
+        "encounter": {"reference": u["encounter"]},
+        "performedDateTime": "2026-03-02T10:30:00+01:00",
+    }
 
     def narrative(text: str) -> dict:
         return {"status": "generated", "div": f'<div xmlns="http://www.w3.org/1999/xhtml"><p>{text}</p></div>'}
@@ -269,15 +284,25 @@ def discharge_report() -> dict:
         "subject": {"reference": u["patient"]},
         "encounter": {"reference": u["encounter"]},
         "date": "2026-03-09T12:00:00+01:00",
-        "author": [{"reference": u["practitioner"]}],
+        "author": [{"reference": u["practitioner"], "display": "Dr. Lena Vogt"}],
         "title": "Hospital discharge report (fictional)",
         "custodian": {"reference": u["organization"]},
         "section": [
             {
-                "title": "Problem list",
-                "code": {"coding": [{"system": LOINC, "code": "11450-4", "display": "Problem list - Reported"}]},
+                "title": "Hospital discharge diagnoses",
+                "code": {"coding": [{"system": LOINC, "code": "11535-2", "display": "Hospital discharge Dx Narrative"}]},
                 "text": narrative("Pneumonia, confirmed, treated in hospital."),
                 "entry": [{"reference": u["condition"]}],
+            },
+            {
+                "title": "Significant procedures",
+                "code": {
+                    "coding": [
+                        {"system": LOINC, "code": "10185-7", "display": "Hospital discharge procedures Narrative"}
+                    ]
+                },
+                "text": narrative("Plain chest X-ray on admission."),
+                "entry": [{"reference": u["procedure"]}],
             },
             {
                 "title": "Hospital course",
@@ -291,6 +316,7 @@ def discharge_report() -> dict:
         (u["patient"], patient),
         (u["encounter"], encounter),
         (u["condition"], condition),
+        (u["procedure"], procedure),
         (u["practitioner"], practitioner_),
         (u["organization"], organization),
     ]
@@ -298,6 +324,7 @@ def discharge_report() -> dict:
         "resourceType": "Bundle",
         "id": "ref-hdr-document-1",
         "meta": meta(),
+        "language": "en",
         "identifier": {"system": f"{SID}/document", "value": "HDR-DOC-0001"},
         "type": "document",
         "timestamp": "2026-03-09T12:00:00+01:00",

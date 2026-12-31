@@ -23,11 +23,11 @@
  *     -e NEO4J_AUTH=neo4j/healthdataspace neo4j:5.26.35-community
  *   QUESTION_SET_IT_BOLT=bolt://localhost:17688 npm run test:questions
  */
-import { readFileSync } from "node:fs";
 import neo4j from "neo4j-driver";
 import supertest from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { QUERY_TEMPLATES, matchTemplate } from "../src/nlq/engine.js";
+import { fixture, loadQuestionSet } from "./question-set-db.js";
 
 interface Question {
   question: string;
@@ -37,8 +37,6 @@ interface Question {
   why: string;
 }
 
-const fixture = (name: string) =>
-  readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const QUESTIONS = JSON.parse(fixture("question-set.json")) as Question[];
 
 /** Templates without a question here, and why. */
@@ -83,27 +81,7 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
   let ask: (question: string) => Promise<supertest.Response>;
 
   beforeAll(async () => {
-    const session = driver.session();
-    try {
-      const found = await session.run(
-        `OPTIONAL MATCH (f:QuestionSetFixture) WITH count(f) AS loaded
-         OPTIONAL MATCH (n) RETURN loaded, count(n) AS nodes`,
-      );
-      if (found.records[0].get("loaded").toNumber() === 0) {
-        if (found.records[0].get("nodes").toNumber() > 0) {
-          throw new Error(
-            "QUESTION_SET_IT_BOLT holds other data. Give the question set an empty database of its own.",
-          );
-        }
-        const statements = fixture("question-set.cypher")
-          .replace(/^\s*\/\/.*$/gm, "")
-          .split(/;\s*$/m)
-          .filter((s) => s.trim());
-        for (const statement of statements) await session.run(statement);
-      }
-    } finally {
-      await session.close();
-    }
+    await loadQuestionSet(driver);
     const { app } = await import("../src/index.js");
     const { setDriver } = await import("../src/db.js");
     setDriver(driver);
@@ -111,6 +89,136 @@ describe.skipIf(!BOLT)("the answers, on Neo4j", { timeout: 30_000 }, () => {
   }, 60_000);
 
   afterAll(() => driver.close());
+
+  it("marks the records of events that did not happen", async () => {
+    const session = driver.session();
+    try {
+      const marked = await session.run(
+        `MATCH (r:NotRealised) RETURN r.omopExcluded AS reason, count(r) AS n ORDER BY reason`,
+      );
+      expect(
+        marked.records.map((r) => [r.get("reason"), r.get("n").toNumber()]),
+      ).toEqual([
+        ["status: cancelled", 1],
+        ["status: draft", 4],
+        ["status: planned", 1],
+        ["verificationStatus: entered-in-error", 1],
+        ["verificationStatus: provisional", 6],
+        ["verificationStatus: refuted", 1],
+      ]);
+    } finally {
+      await session.close();
+    }
+  });
+
+  it("finds the same patients through full-text search", async () => {
+    const cough = await ask("cough");
+    expect(cough.body.method).toBe("fulltext");
+    expect(cough.body.results).toMatchObject([
+      { condition: "Cough (finding)", patients: 6 },
+    ]);
+    // All six gout records are provisional, so there is nothing to find.
+    const gout = await ask("gout");
+    expect(gout.body.results ?? []).toEqual([]);
+  });
+
+  // Each of these was answered with all patients with a cough, a stress or a
+  // type 2 diabetes. Without a model nothing here can answer them.
+  it.each([
+    "How many women with cough are older than 60?",
+    "How many men with cough are there?",
+    "Patients without cough",
+    "Which patients do not have stress?",
+    "How many patients have cough and stress?",
+    "How many encounters with cough?",
+    "Type 1 diabetes",
+    "Chronic cough",
+  ])("gives no full-text answer to half of: %s", async (question) => {
+    const { body } = await ask(question);
+    expect(body.method).not.toBe("fulltext");
+  });
+
+  it.each([
+    ["Show me the cough cases", "Cough (finding)", 6],
+    ["coughh", "Cough (finding)", 6],
+    ["type 2 diabetes", "Diabetes mellitus type 2 (disorder)", 5],
+  ])("still answers: %s", async (question, condition, patients) => {
+    const { body } = await ask(question);
+    expect(body.method).toBe("fulltext");
+    expect(body.results).toMatchObject([{ condition, patients }]);
+  });
+
+  // A template answered each of these for all patients, or for all patients
+  // with the condition.
+  it.each([
+    "What are the top conditions in women?",
+    "What are the most prescribed medications for women with diabetes?",
+    "Average age of patients with cough",
+    "Age distribution of women",
+    "Side effects of digoxin in stress",
+  ])("gives no template's answer to half of: %s", async (question) => {
+    const { body } = await ask(question);
+    expect(body.method).not.toBe("template");
+    expect(body.method).not.toBe("fulltext");
+  });
+
+  // Without the words the glossary does not know, all three datasets came back.
+  it.each([
+    ["datasets about cystic fibrosis", ["ds-cf"]],
+    ["find diabetes datasets across German hospitals", ["ds-diabetes"]],
+    ["datasets from German hospitals", ["ds-asthma", "ds-diabetes"]],
+    ["datasets about gout", []],
+    ["Show me all datasets", ["ds-asthma", "ds-cf", "ds-diabetes"]],
+  ])("finds the datasets that %s means", async (question, ids) => {
+    const { body } = await ask(question);
+    expect(body.templateName).toBe("federated_dataset_search");
+    const found = body.results.map((r: { datasetId: string }) => r.datasetId);
+    expect(found.sort()).toEqual(ids);
+  });
+
+  it.each([
+    ["How many hospitals offer cystic fibrosis datasets?", 1],
+    ["How many hospitals offer diabetes datasets?", 1],
+    ["How many hospitals offer gout datasets?", 0],
+  ])("counts the publishers for: %s", async (question, publishers) => {
+    const { body } = await ask(question);
+    expect(body.templateName).toBe("participant_count_by_theme");
+    expect(body.results).toHaveLength(publishers);
+  });
+
+  it("applies the small-group rule to records full-text search lists", async () => {
+    const res = await ask("digoxin");
+    expect(res.body.method).toBe("fulltext");
+    expect(res.body.minKApplied).toBe(5);
+    expect(res.body.cypher).toContain("&!NotRealised");
+  });
+
+  it("says what an answer rests on", async () => {
+    const { body } = await ask("How many patients have diabetes?");
+    expect(body.basis).toEqual({
+      scope: "hub",
+      // Five persons have a diagnosis from October or later, four from
+      // November. Of 57 diagnoses held by a patient, 16 carry a code: ten of
+      // hypertension and six of cough. Four persons' diagnoses were read again
+      // on 30 December, the others on the 29th. The question also looks at diagnoses
+      // held through an encounter; the six encounters carry no date.
+      records: [
+        {
+          kind: "Condition",
+          newest: "2026-10",
+          imported: "2026-12-29",
+          codedPct: 28,
+        },
+        { kind: "Encounter", newest: null, imported: null, codedPct: null },
+      ],
+      // One opted out, one app account, and nine records of events that did
+      // not happen: a refuted, six provisional and one erroneous diagnosis,
+      // and a planned visit.
+      leftOut: { optedOut: "<5", ownUse: "<5", notRealised: 9 },
+    });
+    const count = await ask("How many patients are there?");
+    expect(count.body.basis).toMatchObject({ scope: "hub", records: [] });
+  });
 
   it.each(QUESTIONS)("$question", async (q) => {
     const res = await ask(q.question);

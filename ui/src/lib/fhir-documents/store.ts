@@ -10,6 +10,7 @@
 
 import { createHash, randomUUID } from "crypto";
 import { runQuery } from "@/lib/neo4j";
+import { markNotRealised } from "@/lib/record-status";
 import {
   LOINC,
   RXNORM,
@@ -305,6 +306,7 @@ CALL (p, prov, d) {
     WITH r, same WHERE same IS NULL
     MERGE (n:${b.label} {resourceId: r.key})
       ON CREATE SET n.id = r.key, n.imported = true, n.importedAt = datetime(),
+        n.sourceSystem = 'fhir-document',
         ${b.create}
       ON MATCH SET n.lastImportedAt = datetime()
     RETURN n
@@ -313,6 +315,7 @@ CALL (p, prov, d) {
   MERGE (prov)-[:TARGET]->(n)
   FOREACH (_ IN CASE WHEN p:OptedOut THEN [1] ELSE [] END | SET n:OptedOut)
   FOREACH (_ IN CASE WHEN p:OwnUseOnly THEN [1] ELSE [] END | SET n:OwnUseOnly)
+  ${markNotRealised(b.label, "n")}
   WITH p, prov, d, r, n
   ${b.after ?? ""}
   RETURN count(DISTINCT n) AS ${b.param},
@@ -361,6 +364,7 @@ CALL (p, prov) {
     WITH r, same WHERE same IS NULL
     MERGE (d:DiagnosticReport {resourceId: r.key})
       ON CREATE SET d.id = r.key, d.imported = true, d.importedAt = datetime(),
+        d.sourceSystem = 'fhir-document',
         d.code = '11502-2', d.codeSystem = '${LOINC}', d.display = 'Laboratory report',
         d.name = r.title, d.category = 'LAB', d.categoryDisplay = 'Laboratory',
         d.status = r.status, d.effectiveDate = r.effective, d.issued = r.issued,

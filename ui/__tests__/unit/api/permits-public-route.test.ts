@@ -195,15 +195,17 @@ describe("GET /api/permits", () => {
     }
   });
 
-  it("answers 502 with the reason when the graph is down", async () => {
+  it("answers 502 with the hub's summary when the graph is down", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mockRunQuery.mockImplementation(async () => {
-      throw new Error("Neo4j unavailable");
+      throw new Error("Failed to connect to server at 10.0.0.7:7687");
     });
     const res = await GET();
     expect(res.status).toBe(502);
     const body = await res.json();
-    expect(body.detail).toContain("Neo4j unavailable");
+    // The driver's message stays in the server log (ADR-137).
+    expect(body.detail).toBe("the graph database could not be reached");
+    expect(JSON.stringify(body)).not.toContain("10.0.0.7");
     vi.mocked(console.error).mockRestore();
   });
 });

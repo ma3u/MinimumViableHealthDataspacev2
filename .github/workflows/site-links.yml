@@ -61,12 +61,15 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --fund=false
 
-      - name: Cache Next.js build
-        uses: actions/cache@v6
+      # The build cache pages.yml saves on main, which builds the same export.
+      # Read only: a cache a pull request stores can be read by that pull
+      # request alone, and 17 of them took 1.9 GB of the 10 (#1578).
+      - name: Restore the Next.js build cache
+        uses: actions/cache/restore@v6
         with:
           path: ui/.next/cache
-          key: nextjs-links-${{ hashFiles('ui/package-lock.json') }}-${{ hashFiles('ui/src/**', 'ui/public/**') }}
-          restore-keys: nextjs-links-${{ hashFiles('ui/package-lock.json') }}-
+          key: nextjs-site-${{ hashFiles('ui/package-lock.json') }}-${{ hashFiles('ui/src/**', 'ui/public/**') }}
+          restore-keys: nextjs-site-${{ hashFiles('ui/package-lock.json') }}-
 
       # The same static export as pages.yml.
       - name: Disable API routes for static export

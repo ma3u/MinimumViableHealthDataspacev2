@@ -50,9 +50,14 @@ XSI_TYPE = "{http://www.w3.org/2001/XMLSchema-instance}type"
 
 # Where the files came from (services/openehr/templates/README.md).
 SOURCE = "https://github.com/openfhir/openfhir/tree/3.0.8/core/src/test/resources"
+# The one template the hub builds itself (ADR-136).
+SOURCES = {
+    "Hospital Discharge Report": "https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/scripts/openehr/discharge_template.py"
+}
 
 # The EEHRxF profile a mapping's output is meant to serve, by the profile the
-# mapping itself declares. Neither mapping targets the HL7 Europe profile.
+# mapping itself declares. Only the discharge report's targets the HL7 Europe
+# profile itself.
 EEHRXF_TARGET = {
     "http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips": (
         "composition-eps-eu",
@@ -61,6 +66,10 @@ EEHRXF_TARGET = {
     "https://www.medizininformatik-initiative.de/fhir/core/modul-labor/StructureDefinition/DiagnosticReportLab": (
         "diagnostic-report-lab-eu",
         "The mapping writes the MII lab report (KDS), not the HL7 Europe one; A2 finding 4.",
+    ),
+    "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr": (
+        "composition-hdr-eu",
+        "The hub's own mapping (ADR-136); openEHR holds no demographics, so the patient is missing.",
     ),
 }
 
@@ -234,7 +243,7 @@ def cypher(found_templates: list[dict], found_contexts: list[dict]) -> str:
             f"    t.publisher = {q(t['publisher'])},",
             f"    t.licence = {q(t['licence'])},",
             f"    t.file = {q('services/openehr/templates/' + t['file'])},",
-            f"    t.sourceUrl = {q(SOURCE)},",
+            f"    t.sourceUrl = {q(SOURCES.get(t['templateId'], SOURCE))},",
             f"    t.archetypeIds = {q(t['archetypes'])};",
             "",
         ]

@@ -1,0 +1,98 @@
+[
+  {
+    "question": "How many men are older than 60?",
+    "why": "P08 to P12 are men of 70. P07 is 70 and a woman.",
+    "expect": {
+      "value": 5
+    },
+    "reference": "MATCH (p:Patient {gender: 'male'}) WHERE date(p.birthDate) < date() - duration({years: 60}) RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many women are older than 60?",
+    "why": "Only P07, and a group of fewer than five is masked.",
+    "expect": {
+      "value": "<5"
+    },
+    "reference": "MATCH (p:Patient {gender: 'female'}) WHERE date(p.birthDate) < date() - duration({years: 60}) RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many women are younger than 50?",
+    "why": "P01 to P06. P13 opted out, P14 is an app account.",
+    "expect": {
+      "value": 6
+    },
+    "reference": "MATCH (p:Patient {gender: 'female'}) WHERE date(p.birthDate) > date() - duration({years: 50}) RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many patients were born after 1970?",
+    "why": "The six of 40 years.",
+    "expect": {
+      "value": 6
+    },
+    "reference": "MATCH (p:Patient) WHERE date(p.birthDate).year > 1970 RETURN count(p) AS patients"
+  },
+  {
+    "question": "What is the average age of all patients?",
+    "why": "An average over people is not a count, so the assistant withholds it (#1236).",
+    "expect": {
+      "withheld": true
+    },
+    "reference": "MATCH (p:Patient) RETURN avg(duration.between(date(p.birthDate), date()).years) AS averageAge"
+  },
+  {
+    "question": "How many patients never had an encounter?",
+    "why": "P07 to P12. The only encounter of P07 is planned, so it did not happen (ADR-135).",
+    "expect": {
+      "value": 6
+    },
+    "reference": "MATCH (p:Patient) WHERE NOT EXISTS { (p)-[:HAS_ENCOUNTER]->(:Encounter) } RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many patients have at least four different conditions?",
+    "why": "P03, P04, P05, P07 and P08, and P06 with the diabetes held through an encounter. Stress is on record three times for each patient and is one condition: counting records gives 8.",
+    "expect": {
+      "value": [5, 6]
+    },
+    "reference": "MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition) WITH p, count(DISTINCT c.display) AS kinds WHERE kinds >= 4 RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many women take at least one medication?",
+    "why": "P01 to P07.",
+    "expect": {
+      "value": 7
+    },
+    "reference": "MATCH (p:Patient {gender: 'female'}) WHERE EXISTS { (p)-[:HAS_MEDICATION|HAS_MEDICATION_REQUEST]->(:MedicationRequest) } RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many women with cough are older than 60?",
+    "why": "Of the six with cough, P03 to P08, only P07 is a woman of 70. Full-text search used to answer 6, all patients with cough.",
+    "expect": {
+      "value": "<5"
+    },
+    "reference": "MATCH (p:Patient {gender: 'female'})-[:HAS_CONDITION]->(c:Condition) WHERE toLower(c.display) CONTAINS 'cough' AND date(p.birthDate) < date() - duration({years: 60}) RETURN count(DISTINCT p) AS patients"
+  },
+  {
+    "question": "How many patients have cough and stress?",
+    "why": "P03 to P08. Both, not two lists.",
+    "expect": {
+      "value": 6
+    },
+    "reference": "MATCH (p:Patient) WHERE EXISTS { (p)-[:HAS_CONDITION]->(c:Condition) WHERE toLower(c.display) CONTAINS 'cough' } AND EXISTS { (p)-[:HAS_CONDITION]->(s:Condition) WHERE toLower(s.display) CONTAINS 'stress' } RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many patients do not have stress?",
+    "why": "P09 to P12; the stress of P12 was entered in error. Full-text search used to answer with the eight who have it.",
+    "expect": {
+      "value": "<5"
+    },
+    "reference": "MATCH (p:Patient) WHERE NOT EXISTS { (p)-[:HAS_CONDITION]->(c:Condition) WHERE toLower(c.display) CONTAINS 'stress' } RETURN count(p) AS patients"
+  },
+  {
+    "question": "How many women have hypertension?",
+    "why": "P03 to P07.",
+    "expect": {
+      "value": 5
+    },
+    "reference": "MATCH (p:Patient {gender: 'female'})-[:HAS_CONDITION]->(c:Condition) WHERE toLower(c.display) CONTAINS 'hypertension' RETURN count(DISTINCT p) AS patients"
+  }
+]

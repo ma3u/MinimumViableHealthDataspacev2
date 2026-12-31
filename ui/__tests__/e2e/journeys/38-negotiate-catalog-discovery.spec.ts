@@ -10,6 +10,9 @@
 
 /**
  * J900-J902: the negotiation flow returns offers and leads on to the transfer.
+ * J1142: Discover Data's "Negotiate Access" hands its provider over.
+ * J1143-J1144: the Data Provider list shows the provider the page asks, also
+ * when the link names one the list does not offer.
  *
  * This guards a regression that reached the live demo: the participant dropdown
  * is served from public/mock/participants.json whenever the connector reports no
@@ -218,5 +221,189 @@ test.describe("Contract negotiation, catalog discovery", () => {
       timeout: T,
     });
     await expect(page.getByText(/EDC API error/i)).toHaveCount(0);
+  });
+
+  test("J1142 Negotiate Access on Discover Data asks the provider it names", async ({
+    page,
+  }) => {
+    // Found in the ADR-141 browser check (2026-12-30). Discover names the
+    // provider by its context id, a UUID on the EDC 1.0 stack and a hex id in
+    // the fixtures, which says nothing about the DID. The negotiate page built
+    // a DID from it that no context has, and the catalogue answered 502 until
+    // the provider was chosen again in the list.
+    await skipIfKeycloakDown();
+    await loginAs(page, "researcher", "researcher");
+    await page.goto("/data/discover");
+
+    // An asset of AlphaKlinik's connector context. Its row, not the page: an
+    // asset id the graph layer's AlphaKlinik shares opens that row as well.
+    const asset = page
+      .getByRole("button")
+      .filter({ hasText: "Provider: identityhub:7083:alpha-klinik" })
+      .first();
+    await expect(asset).toBeVisible({ timeout: T });
+    await asset.click();
+    const link = asset
+      .locator("xpath=..")
+      .getByRole("link", { name: /Negotiate Access/i });
+    const href = new URL((await link.getAttribute("href")) ?? "", page.url());
+    const providerId = href.searchParams.get("providerId") ?? "";
+    const assetId = href.searchParams.get("assetId") ?? "";
+    expect(providerId, "the link names the provider").toBeTruthy();
+
+    const listed = page.waitForResponse(
+      (r) => new URL(r.url()).pathname === "/api/participants",
+      { timeout: T },
+    );
+    await link.click();
+    await expect(page).toHaveURL(/\/negotiate\?/, { timeout: T });
+    const contexts = (await (await listed).json()) as {
+      "@id": string;
+      identity?: string;
+    }[];
+    const identity = contexts.find((c) => c["@id"] === providerId)?.identity;
+    expect(identity, `GET /api/participants lists ${providerId}`).toBeTruthy();
+
+    // Preselected: nobody chooses the provider again
+    await expect(
+      page.getByRole("combobox", { name: /^Data Provider$/i }),
+    ).toHaveValue(providerId, { timeout: T });
+
+    const [catalog] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes("catalog=true"), {
+        timeout: T,
+      }),
+      page.getByRole("button", { name: /Discover Offers/i }).click(),
+    ]);
+    expect(new URL(catalog.url()).searchParams.get("providerDid")).toBe(
+      identity,
+    );
+    expect(catalog.status()).toBe(200);
+    await expect(page.getByText(/offer\(s\) found/i)).toBeVisible({
+      timeout: T,
+    });
+    await expect(page.getByText(/Failed to fetch/i)).toHaveCount(0);
+
+    // The offer for the linked asset is selected, where the catalogue lists
+    // it. Every fixture asset has a demo offer, so it always does in CI.
+    const body = (await catalog.json()) as { dataset?: unknown };
+    const offered = ([] as { "@id"?: string }[]).concat(
+      (body.dataset ?? []) as { "@id"?: string }[],
+    );
+    if (offered.some((d) => d["@id"] === assetId)) {
+      await expect(page.getByText("Selected:")).toBeVisible({ timeout: T });
+    }
+  });
+
+  test("J1143 a linked provider the participant list does not hold is the one the list shows", async ({
+    page,
+  }) => {
+    // The graph layer's AlphaKlinik Berlin (did:web:alpha-klinik.de:participant)
+    // is an asset group of /api/assets and no participant context. Discover
+    // Offers asked it by the link's DID while the Data Provider list showed
+    // its first entry, AlphaKlinik's own context on the compose stack.
+    await skipIfKeycloakDown();
+    await loginAs(page, "researcher", "researcher");
+    await page.goto("/data/discover");
+
+    const asset = page
+      .getByRole("button")
+      .filter({ hasText: "FHIR Care Plan Registry" })
+      .filter({ hasText: "Provider: alpha-klinik.de:participant" })
+      .first();
+    await expect(asset).toBeVisible({ timeout: T });
+    await asset.click();
+    const link = asset
+      .locator("xpath=..")
+      .getByRole("link", { name: /Negotiate Access/i });
+    const href = new URL((await link.getAttribute("href")) ?? "", page.url());
+    const providerId = href.searchParams.get("providerId") ?? "";
+    const providerDid = href.searchParams.get("providerDid");
+    expect(providerDid).toBe("did:web:alpha-klinik.de:participant");
+
+    await link.click();
+    await expect(page).toHaveURL(/\/negotiate\?/, { timeout: T });
+
+    const provider = page.getByRole("combobox", { name: /^Data Provider$/i });
+    await expect(provider).toHaveValue(providerId, { timeout: T });
+    await expect(provider.locator("option:checked")).toHaveText(
+      "AlphaKlinik Berlin (alpha-klinik.de:participant)",
+    );
+
+    const [catalog] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes("catalog=true"), {
+        timeout: T,
+      }),
+      page.getByRole("button", { name: /Discover Offers/i }).click(),
+    ]);
+    expect(new URL(catalog.url()).searchParams.get("providerDid")).toBe(
+      providerDid,
+    );
+    expect(catalog.status()).toBe(200);
+    await expect(page.getByText(/offer\(s\) found/i)).toBeVisible({
+      timeout: T,
+    });
+    // The demo catalogue of that group offers the linked asset
+    await expect(page.getByText("Selected:")).toBeVisible({ timeout: T });
+  });
+
+  test("J1144 Negotiate Access on the requester's own asset says so and asks the provider the list shows", async ({
+    page,
+  }) => {
+    // Discover Data lists PharmaCo Research AG's own assets too. Its link
+    // named the requester itself, whom the Data Provider list leaves out: the
+    // list showed its first entry while Discover Offers asked the requester.
+    await skipIfKeycloakDown();
+    await loginAs(page, "researcher", "researcher");
+    await page.goto("/data/discover");
+
+    const asset = page
+      .getByRole("button")
+      .filter({ hasText: "Provider: identityhub:7083:pharmaco" })
+      .first();
+    await expect(asset).toBeVisible({ timeout: T });
+    await asset.click();
+    const link = asset
+      .locator("xpath=..")
+      .getByRole("link", { name: /Negotiate Access/i });
+    const providerId =
+      new URL(
+        (await link.getAttribute("href")) ?? "",
+        page.url(),
+      ).searchParams.get("providerId") ?? "";
+    expect(providerId, "the link names the provider").toBeTruthy();
+
+    const listed = page.waitForResponse(
+      (r) => new URL(r.url()).pathname === "/api/participants",
+      { timeout: T },
+    );
+    await link.click();
+    await expect(page).toHaveURL(/\/negotiate\?/, { timeout: T });
+    const contexts = (await (await listed).json()) as {
+      "@id": string;
+      identity?: string;
+    }[];
+
+    await expect(page.getByTestId("linked-provider-note")).toContainText(
+      "the participant you request as",
+      { timeout: T },
+    );
+    const provider = page.getByRole("combobox", { name: /^Data Provider$/i });
+    await expect(provider).toBeEnabled({ timeout: T });
+    const shownId = await provider.inputValue();
+    expect(shownId, "not the requester itself").not.toBe(providerId);
+    const identity = contexts.find((c) => c["@id"] === shownId)?.identity;
+    expect(identity, `GET /api/participants lists ${shownId}`).toBeTruthy();
+
+    const [catalog] = await Promise.all([
+      page.waitForResponse((r) => r.url().includes("catalog=true"), {
+        timeout: T,
+      }),
+      page.getByRole("button", { name: /Discover Offers/i }).click(),
+    ]);
+    expect(new URL(catalog.url()).searchParams.get("providerDid")).toBe(
+      identity,
+    );
+    expect(catalog.status()).toBe(200);
   });
 });

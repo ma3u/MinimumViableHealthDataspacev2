@@ -60,7 +60,8 @@ import {
   resolveAdverseEventContext,
 } from "../nlq/engine.js";
 import { logger } from "../logger.js";
-import { forSecondaryUse, secondaryUseSession } from "../opt-out.js";
+import { answerBasis, type AnswerBasis } from "../nlq/basis.js";
+import { assistantSession, forAssistant } from "../opt-out.js";
 import {
   anonymiseAnswer,
   federatedAnswer,
@@ -108,7 +109,9 @@ async function auditRefusal(r: {
  *   question, cypher, method ("template"|"fulltext"|"graphrag"|"llm"|"none"),
  *   templateName?, results, totalRows, odrlEnforced,
  *   interpretation? (pharmacovigilance role resolution — issue #19),
- *   dataQuality?   (cohort/coverage snapshot — issue #19)
+ *   dataQuality?   (cohort/coverage snapshot — issue #19),
+ *   basis?         (how recent and how coded the data is, and what was left
+ *                   out — issue #1581)
  * }
  */
 app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
@@ -262,7 +265,7 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
         question,
         method: "none",
         message:
-          "No matching query template found. Configure ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_URL for LLM-based Text2Cypher.",
+          "No answer to the whole question. Ask for one condition, medication or dataset by its name, or start from an example question. A language model can answer more: the operator connects one with ANTHROPIC_API_KEY, OPENAI_API_KEY or OLLAMA_URL.",
         availableTemplates: QUERY_TEMPLATES.map((t) => ({
           name: t.name,
           description: t.description,
@@ -374,8 +377,10 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
 
     // Art. 71 (ADR-062): whoever wrote the query, it runs without the persons
     // who opted out of secondary use, unless the permit carries an approved
-    // Art. 71(4) exception. The audit and the answer show the query as run.
-    cypher = forSecondaryUse(cypher, scope);
+    // Art. 71(4) exception. Nor does it count a record whose status says the
+    // event did not happen or was not confirmed (ADR-135). The audit and the
+    // answer show the query as run.
+    cypher = forAssistant(cypher, scope);
 
     // Execute query
     const toRow = (r: neo4j.Record, source?: string) => {
@@ -485,18 +490,29 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
       const dqSession = driver.session({ database: "neo4j" });
       try {
         dataQuality =
-          (await computeCohortDataQuality(
-            secondaryUseSession(dqSession, scope),
-            {
-              drugCode: interpretation?.drug?.code ?? null,
-              drugText: interpretation?.raw.drugText?.toLowerCase() ?? null,
-              indicationCode: interpretation?.indication?.code ?? null,
-              indicationText:
-                interpretation?.raw.indicationText?.toLowerCase() ?? null,
-            },
-          )) ?? undefined;
+          (await computeCohortDataQuality(assistantSession(dqSession, scope), {
+            drugCode: interpretation?.drug?.code ?? null,
+            drugText: interpretation?.raw.drugText?.toLowerCase() ?? null,
+            indicationCode: interpretation?.indication?.code ?? null,
+            indicationText:
+              interpretation?.raw.indicationText?.toLowerCase() ?? null,
+          })) ?? undefined;
       } finally {
         await dqSession.close();
+      }
+    }
+
+    // What the answer rests on (#1581).
+    let basis: AnswerBasis | undefined;
+    if (driver) {
+      const basisSession = readSession();
+      try {
+        basis = await answerBasis(basisSession, cypher, {
+          federated: acrossSpes,
+          scope,
+        });
+      } finally {
+        await basisSession.close();
       }
     }
 
@@ -572,6 +588,7 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
           }
         : {}),
       ...(dataQuality ? { dataQuality } : {}),
+      ...(basis ? { basis } : {}),
     });
 
     logTransferEvent(

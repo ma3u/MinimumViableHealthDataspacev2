@@ -96,8 +96,10 @@ export function keptCatalog<T>(
   providerDid: string,
   load: () => Promise<T>,
 ): Promise<T> {
+  // A context id may hold a colon, and a DID always does: the pair is
+  // encoded whole, so no two pairs share a key.
   return shareRecent(
-    `catalog:${participantId}:${providerDid}`,
+    `catalog:${JSON.stringify([participantId, providerDid])}`,
     CATALOG_KEPT_MS,
     load,
   );

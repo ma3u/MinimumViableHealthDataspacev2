@@ -101,6 +101,8 @@ ROLE_CONSTANTS = {
         "HDAB_AUTHORITY",
         "TRUST_CENTER_OPERATOR",
     ],
+    # lib/edc/asset-address.ts: a health data holder or the operator (ADR-137).
+    "ASSET_ROLES": ["EDC_ADMIN", "DATA_HOLDER"],
 }
 ANY_SESSION = "any session"
 

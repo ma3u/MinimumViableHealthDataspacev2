@@ -549,7 +549,17 @@ function DataDiscoverContent() {
                             </pre>
                             <div className="flex flex-wrap gap-3">
                               <Link
-                                href={`/negotiate?assetId=${a["@id"]}&providerId=${a._participantId}`}
+                                // The DID goes with the context id: the
+                                // negotiate page asks the provider by its
+                                // identity, and a context id (a UUID on the
+                                // EDC 1.0 stack) does not give it.
+                                href={`/negotiate?${new URLSearchParams({
+                                  assetId: a["@id"],
+                                  providerId: a._participantId,
+                                  ...(a._identity
+                                    ? { providerDid: a._identity }
+                                    : {}),
+                                })}`}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-(--accent) text-white dark:text-gray-900 rounded-sm text-xs font-medium hover:bg-(--accent-hover)"
                               >
                                 <FileSignature size={14} />

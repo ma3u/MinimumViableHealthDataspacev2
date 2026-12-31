@@ -26,6 +26,7 @@ import glob
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 try:
@@ -67,7 +68,17 @@ SET e.resourceId = row.id,
     e.date   = row.date,
     e.class  = row.encClass,
     e.type   = row.type,
-    e.status = row.status
+    e.status = row.status,
+    e.endDate = row.endDate,
+    e.reasonCode    = row.reasonCode,
+    e.reasonSystem  = row.reasonSystem,
+    e.reasonDisplay = row.reasonDisplay,
+    e.admitSource        = row.admitSource,
+    e.admitSourceSystem  = row.admitSourceSystem,
+    e.admitSourceDisplay = row.admitSourceDisplay,
+    e.dischargeDisposition        = row.dischargeDisposition,
+    e.dischargeDispositionSystem  = row.dischargeDispositionSystem,
+    e.dischargeDispositionDisplay = row.dischargeDispositionDisplay
 WITH e, row WHERE row.patientId <> ''
 MATCH (p:Patient {id: row.patientId})
 MERGE (p)-[:HAS_ENCOUNTER]->(e)
@@ -168,7 +179,8 @@ SET m.resourceId = row.id,
     m.display = row.display,
     m.system  = row.system,
     m.status  = row.status,
-    m.intent  = row.intent
+    m.intent  = row.intent,
+    m.category = row.category
 WITH m, row WHERE row.patientId <> ''
 MATCH (p:Patient {id: row.patientId})
 MERGE (p)-[:HAS_MEDICATION]->(m)
@@ -220,6 +232,50 @@ FOREACH (_ IN CASE WHEN known IS NULL THEN [1] ELSE [] END |
                   s.description = row.display
     ON MATCH SET s.code = coalesce(s.code, row.code)
   MERGE (pr)-[:CODED_BY]->(s))
+"""
+
+
+# ── Where a record came from and when (#1581, ADR-140) ─────────────────────────
+#
+# One Provenance per run; the records name it in `importRun`. A relationship
+# to each of 150,000 records would make the node one no query can pass. The
+# first source keeps `sourceSystem` and `importedAt`, so a record the openEHR
+# import wrote stays openEHR's; `lastImportedAt` moves with every run.
+
+RECORD_IMPORT_RUN = """
+MERGE (prov:Provenance {provenanceId: $runId})
+  ON CREATE SET prov.recorded = datetime(), prov.activity = 'fhir-load',
+    prov.agentRole = 'loader', prov.agentId = 'scripts/load_fhir_neo4j.py',
+    prov.name = 'FHIR load of ' + $datasetId, prov.datasetId = $datasetId,
+    prov.bundles = $bundles
+"""
+
+RECORD_KINDS = {
+    "patients": "Patient",
+    "encounters": "Encounter",
+    "conditions": "Condition",
+    "observations": "Observation",
+    "medications": "MedicationRequest",
+    "procedures": "Procedure",
+}
+
+
+def id_index_cypher(label: str) -> str:
+    """The loader finds every record by `id`; the constraints are on
+    `resourceId`. Without this index each row scans its whole label, and on
+    the live hub 2026-12-30 the load reached 59 of 206 bundles in 3 hours."""
+    return (f"CREATE INDEX {label.lower()}_record_id IF NOT EXISTS "
+            f"FOR (n:{label}) ON (n.id)")
+
+
+def import_time_cypher(label: str) -> str:
+    return f"""
+UNWIND $ids AS id
+MATCH (n:{label} {{id: id}})
+SET n.sourceSystem = coalesce(n.sourceSystem, 'fhir-load'),
+    n.importedAt = coalesce(n.importedAt, datetime()),
+    n.lastImportedAt = datetime(),
+    n.importRun = $runId
 """
 
 
@@ -383,6 +439,62 @@ def actor_rows(r: dict, patient_id: str) -> tuple[str, dict] | None:
     return None
 
 
+# ── The stay a record belongs to ──────────────────────────────────────────────
+
+# (record label, relationship): what was diagnosed and done during an
+# encounter, from the record's `encounter` reference. The hub's hospital
+# discharge report is built from these (#1386).
+STAY_LINKS = {"Condition": "RECORDED_DURING", "Procedure": "PERFORMED_DURING",
+              "Observation": "PART_OF", "MedicationRequest": "PRESCRIBED_DURING"}
+# Results and prescriptions are linked to an inpatient stay only: nothing reads
+# the link of an office visit, and Synthea names a visit on every one of them.
+INPATIENT_ONLY = {"Observation", "MedicationRequest"}
+INPATIENT_CLASSES = {"IMP", "ACUTE", "NONAC"}
+
+
+def stay_cypher(label: str) -> str:
+    return f"""
+UNWIND $rows AS row
+MATCH (n:{label} {{resourceId: row.id}})
+MATCH (e:Encounter {{resourceId: row.encounter}})
+MERGE (n)-[:{STAY_LINKS[label]}]->(e)
+"""
+
+
+def encounter_ids(entries: list) -> dict[str, str]:
+    """Every way the bundle may name an encounter -> the encounter's id."""
+    out = {}
+    for entry in entries:
+        r = entry.get("resource", {})
+        if r.get("resourceType") == "Encounter" and r.get("id"):
+            for name in (entry.get("fullUrl"), f"Encounter/{r['id']}", f"urn:uuid:{r['id']}"):
+                if name:
+                    out[name] = r["id"]
+    return out
+
+
+def inpatient_ids(entries: list) -> set[str]:
+    """The ids of the bundle's hospital stays (v3-ActCode)."""
+    return {
+        e["resource"].get("id") for e in entries
+        if e.get("resource", {}).get("resourceType") == "Encounter"
+        and (e["resource"].get("class") or {}).get("code") in INPATIENT_CLASSES
+    }
+
+
+def _medication_category(categories: list | None) -> str | None:
+    """`discharge` when the source says so in any category, else its first (ADR-139)."""
+    codes = [c["code"] for cat in categories or [] for c in cat.get("coding") or [] if c.get("code")]
+    return "discharge" if "discharge" in codes else next(iter(codes), None)
+
+
+def _concept(concept) -> tuple[str | None, str | None, str | None]:
+    """(code, system, display) of a CodeableConcept's first coding, or its text."""
+    concept = concept or {}
+    c = (concept.get("coding") or [{}])[0]
+    return c.get("code"), c.get("system"), c.get("display") or concept.get("text")
+
+
 # ── Bundle parser ─────────────────────────────────────────────────────────────
 
 UCUM = "http://unitsofmeasure.org"
@@ -486,6 +598,9 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
     obs_snomed_rows = []
     actors = {"practitioners": [], "organizations": [], "roles": [], "devices": []}
     links: list[dict] = []
+    stays = encounter_ids(entries)
+    inpatient = inpatient_ids(entries)
+    stay_rows: dict[str, list] = {label: [] for label in STAY_LINKS}
 
     for entry in entries:
         r = entry.get("resource", {})
@@ -503,6 +618,9 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 if target:
                     links.append({"source": source, "rel": rel, "target": ACTOR_LABEL[target[0]],
                                   "by": target[1], "id": r["id"], "ref": target[2]})
+        stay = stays.get((r.get("encounter") or {}).get("reference") or "")
+        if rtype in stay_rows and stay and r.get("id") and (rtype not in INPATIENT_ONLY or stay in inpatient):
+            stay_rows[rtype].append({"id": r["id"], "encounter": stay})
 
         if rtype == "Patient":
             pid = r["id"]
@@ -530,11 +648,21 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 enc_type_codings[0].get("display", enc_type_codings[0].get("code", ""))
                 if enc_type_codings else ""
             )
+            reason = _concept((r.get("reasonCode") or [None])[0])
+            stay_details = r.get("hospitalization") or {}
+            admitted = _concept(stay_details.get("admitSource"))
+            discharged = _concept(stay_details.get("dischargeDisposition"))
             encounters.append({
                 "id": eid,
                 "name": f"Encounter {date[:10] if date else eid}",
                 "date": date, "encClass": enc_class, "type": enc_type,
                 "status": r.get("status", ""), "patientId": patient_id,
+                "endDate": r.get("period", {}).get("end"),
+                "reasonCode": reason[0], "reasonSystem": reason[1], "reasonDisplay": reason[2],
+                "admitSource": admitted[0], "admitSourceSystem": admitted[1],
+                "admitSourceDisplay": admitted[2],
+                "dischargeDisposition": discharged[0], "dischargeDispositionSystem": discharged[1],
+                "dischargeDispositionDisplay": discharged[2],
             })
 
         elif rtype == "Condition" and patient_id:
@@ -611,6 +739,7 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
                 "date": r.get("authoredOn", ""),
                 "code": code, "display": display, "system": system,
                 "status": r.get("status", ""), "intent": r.get("intent", ""),
+                "category": _medication_category(r.get("category")),
                 "patientId": patient_id,
             }
             medications.append(row)
@@ -648,11 +777,11 @@ def parse_bundle_data(bundle: dict, dataset_id: str):
         "obs_snomed_rows": obs_snomed_rows,
         "medications": medications, "rxnorm_rows": rxnorm_rows,
         "procedures": procedures, "proc_snomed_rows": proc_snomed_rows,
-        "actors": actors, "links": links,
+        "actors": actors, "links": links, "stay_rows": stay_rows,
     }
 
 
-def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
+def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict, run_id: str):
     data = parse_bundle(bundle_path, dataset_id)
     if data is None:
         return
@@ -696,7 +825,15 @@ def load_bundle(session, bundle_path: str, dataset_id: str, stats: dict):
                 if data["actors"]["devices"]:
                     tx.run(UPSERT_DEVICES, rows=data["actors"]["devices"])
                     stats["Device"] = stats.get("Device", 0) + len(data["actors"]["devices"])
+            for kind, label in RECORD_KINDS.items():
+                if data[kind]:
+                    tx.run(import_time_cypher(label), ids=[row["id"] for row in data[kind]],
+                           runId=run_id)
             load_links(tx, data["links"], stats)
+            for label, rows in data["stay_rows"].items():
+                if rows:
+                    tx.run(stay_cypher(label), rows=rows)
+                    stats[STAY_LINKS[label]] = stats.get(STAY_LINKS[label], 0) + len(rows)
             tx.commit()
     except Exception as e:
         print(f"\n  WARN [{os.path.basename(bundle_path)}]: {e}")
@@ -746,6 +883,22 @@ def information_first(paths: list[str]) -> list[str]:
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 
+def unknown_patients(session, paths: list[str]) -> list[str]:
+    """Ids of the patients in these bundles that the graph does not have."""
+    ids = []
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            entries = json.load(f).get("entry", [])
+        ids += [
+            e["resource"]["id"] for e in entries
+            if e.get("resource", {}).get("resourceType") == "Patient"
+        ]
+    known = session.run(
+        "MATCH (p:Patient) WHERE p.id IN $ids RETURN collect(p.id) AS known", ids=ids
+    ).single()["known"]
+    return sorted(set(ids) - set(known))
+
+
 def main():
     repo_root = Path(__file__).parent.parent
     default_fhir_dir = repo_root / "neo4j" / "import" / "fhir"
@@ -764,12 +917,17 @@ def main():
                         help="Start loading from this bundle index (0-based)")
     parser.add_argument("--end-index", type=int, default=None,
                         help="Stop loading at this bundle index (exclusive)")
+    parser.add_argument("--known-patients-only", action="store_true",
+                        help="Write nothing if a bundle has a patient the graph does not know. "
+                             "Synthea generates new patients on every run; this keeps a "
+                             "reload from adding them (or KNOWN_PATIENTS_ONLY=1)")
     args = parser.parse_args()
 
     # Override from environment variables (for scripted use)
     uri = os.environ.get("NEO4J_URI", args.uri)
     user = os.environ.get("NEO4J_USER", args.user)
     password = os.environ.get("NEO4J_PASSWORD", args.password)
+    known_only = args.known_patients_only or os.environ.get("KNOWN_PATIENTS_ONLY") == "1"
 
     bundles = information_first(glob.glob(os.path.join(args.dir, "*.json")))
     if not bundles:
@@ -790,11 +948,25 @@ def main():
     driver = GraphDatabase.driver(uri, auth=(user, password))
     stats: dict = {}
 
+    run_id = f"fhir-load-{datetime.now(timezone.utc).isoformat(timespec='seconds')}"
     with driver.session() as session:
+        if known_only:
+            unknown = unknown_patients(session, bundles)
+            if unknown:
+                sys.exit(
+                    f"ERROR: {len(unknown)} patients of these bundles are not in the graph, "
+                    f"for example {unknown[0]}. Nothing was written."
+                )
+            print("Every patient of these bundles is in the graph already.")
+        for label in RECORD_KINDS.values():
+            session.run(id_index_cypher(label)).consume()
+        session.run("CALL db.awaitIndexes(600)").consume()
+        session.run(RECORD_IMPORT_RUN, runId=run_id, datasetId=args.dataset_id,
+                    bundles=len(bundles)).consume()
         for i, path in enumerate(bundles, 1):
             label = os.path.basename(path)
             print(f"  [{i:3d}/{len(bundles)}] {label}", end="\r", flush=True)
-            load_bundle(session, path, args.dataset_id, stats)
+            load_bundle(session, path, args.dataset_id, stats, run_id)
 
     driver.close()
 

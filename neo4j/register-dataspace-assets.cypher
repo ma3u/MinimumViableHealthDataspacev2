@@ -52,6 +52,11 @@ SET x.title = 'FHIR R4 over the Dataspace Protocol',
       'fhir-encounter-history', 'fhir-diagnostic-report',
       'fhir-immunization-record', 'fhir-allergy-intolerance',
       'fhir-procedure-bundle', 'fhir-care-plan'
+    ],
+    // The gate counts the link only for what these organisations provide: any
+    // holder may register an asset under one of these ids.
+    x.providedBy = [
+      'did:web:alpha-klinik.de:participant', 'did:web:lmc.nl:clinic'
     ]
 MERGE (ds)-[:HAS_DISTRIBUTION]->(x);
 
@@ -65,7 +70,8 @@ SET x.title = 'OMOP cohort statistics over the Dataspace Protocol',
     x.conformsTo = 'OMOP CDM v5.4',
     x.accessURL = 'https://ehds.mabu.red/data/discover?dataset=dataset%3Aomop-cdm-v54-analytics',
     x.hdcatapApplicableLegislation = ['http://data.europa.eu/eli/reg/2025/327/oj'],
-    x.assetIds = ['omop-cohort-statistics']
+    x.assetIds = ['omop-cohort-statistics'],
+    x.providedBy = ['did:web:lmc.nl:clinic']
 MERGE (ds)-[:HAS_DISTRIBUTION]->(x);
 
 // ── 3. PharmaCo's data permit for the FHIR cohort (Art. 68) ──

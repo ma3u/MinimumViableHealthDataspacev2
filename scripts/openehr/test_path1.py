@@ -141,6 +141,33 @@ class KeyedBundle(unittest.TestCase):
         self.assertNotIn("effectiveDateTime", self.FHIR["entry"][2]["resource"])
 
 
+class InStay(unittest.TestCase):
+    def document(self, **composition):
+        return {
+            "entry": [
+                {"fullUrl": "urn:c", "resource": {"resourceType": "Composition", "section": [{"entry": [{"reference": "urn:d"}, {"reference": "urn:p"}]}], **composition}},
+                {"fullUrl": "urn:e", "resource": {"resourceType": "Encounter", "period": {"start": "2026-03-02"}}},
+                {"fullUrl": "urn:d", "resource": {"resourceType": "Condition"}},
+                {"fullUrl": "urn:p", "resource": {"resourceType": "Procedure"}},
+                {"fullUrl": "urn:o", "resource": {"resourceType": "Condition"}},
+            ]
+        }
+
+    def test_the_sections_records_are_linked_to_the_stay(self):
+        import load_fhir_neo4j as loader
+
+        bundle, _, _ = path1.keyed_bundle(self.document(encounter={"reference": "urn:e"}), "P1", UID)
+        rows = loader.parse_bundle_data(bundle, "")["stay_rows"]
+        stay = path1.record_key(UID, "Encounter", 0)
+        # The third Condition is in no section, so nothing says it is about the stay.
+        self.assertEqual(rows["Condition"], [{"id": path1.record_key(UID, "Condition", 0), "encounter": stay}])
+        self.assertEqual(rows["Procedure"], [{"id": path1.record_key(UID, "Procedure", 0), "encounter": stay}])
+
+    def test_a_document_without_its_stay_is_unchanged(self):
+        for fhir in (self.document(), self.document(encounter={"reference": "urn:elsewhere"})):
+            self.assertIs(path1.in_stay(fhir), fhir)
+
+
 class Split(unittest.TestCase):
     def test_new_own_and_confirmed(self):
         rows = [{"id": "a"}, {"id": "b"}, {"id": "c"}]

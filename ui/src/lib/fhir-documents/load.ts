@@ -15,6 +15,7 @@ import {
   type LabObservationRow,
   type LabReportInput,
 } from "./lab-report";
+import { INPATIENT_CLASSES, type HospitalStay } from "./discharge-report";
 import type {
   AllergyRow,
   ConditionRow,
@@ -25,7 +26,7 @@ import type {
 } from "./patient-summary";
 
 /**
- * The graph reads behind the two documents (#1171). Primary use only: a
+ * The graph reads behind the three documents (#1171, #1386). Primary use only: a
  * person's own record, read for that person or for the holder treating them.
  * Nothing here runs in a secondary-use session; research reads go through
  * the proxy, which drops Art. 71 opt-outs (ADR-062).
@@ -37,6 +38,13 @@ import type {
 
 const PATIENT_MATCH = `MATCH (p:Patient)
        WHERE coalesce(p.id, p.resourceId, elementId(p)) = $patientId`;
+
+/** An Observation `o` that is a laboratory result with a number. */
+const IS_LAB_RESULT = `o.code IS NOT NULL
+       AND (
+         (o.valueQuantity IS NOT NULL AND coalesce(o.category, 'laboratory') = 'laboratory')
+         OR (o.valueQuantity IS NULL AND o.value IS NOT NULL AND o.category = 'laboratory')
+       )`;
 
 export async function loadDocumentPatient(
   patientId: string,
@@ -62,11 +70,7 @@ export async function loadLabReports(
   const rows = await run<LabObservationRow>(
     `${PATIENT_MATCH}
      MATCH (p)-[:HAS_OBSERVATION]->(o:Observation)
-     WHERE o.code IS NOT NULL
-       AND (
-         (o.valueQuantity IS NOT NULL AND coalesce(o.category, 'laboratory') = 'laboratory')
-         OR (o.valueQuantity IS NULL AND o.value IS NOT NULL AND o.category = 'laboratory')
-       )
+     WHERE ${IS_LAB_RESULT}
      OPTIONAL MATCH (d:DiagnosticReport)-[:HAS_RESULT]->(o)
        WHERE d.category IN ['LAB', 'laboratory']
      WITH o, head(collect(d)) AS d
@@ -96,6 +100,125 @@ export async function loadLabReports(
   return groupLabReports(
     rows.filter((r) => r.effective && Number.isFinite(r.value)),
     patientId,
+  );
+}
+
+/**
+ * The record's finished inpatient stays with a day of discharge, newest
+ * first, each with the diagnoses, procedures, laboratory results and discharge
+ * prescriptions linked to it, and the patient's allergies. A stay whose end the graph does not know yields no discharge report.
+ */
+export async function loadHospitalStays(
+  patientId: string,
+  run: Run = runQuery,
+): Promise<HospitalStay[]> {
+  const rows = await run<Omit<HospitalStay, "allergies">>(
+    `${PATIENT_MATCH}
+     MATCH (p)-[:HAS_ENCOUNTER]->(e:Encounter)
+     WHERE toUpper(e.class) IN $classes AND e.status = 'finished'
+       AND coalesce(e.endDate, '') <> ''
+     OPTIONAL MATCH (e)-[:SERVICE_PROVIDER]->(o:CareOrganization)
+     WITH p, e, head(collect(o.name)) AS hospital
+     RETURN coalesce(e.resourceId, e.id, elementId(e)) AS id,
+            e.class AS class,
+            coalesce(e.type, e.display) AS type,
+            toString(e.date) AS start,
+            toString(e.endDate) AS end,
+            e.reasonCode AS reasonCode,
+            e.reasonSystem AS reasonSystem,
+            e.reasonDisplay AS reason,
+            e.admitSource AS admitSource,
+            e.admitSourceSystem AS admitSourceSystem,
+            e.admitSourceDisplay AS admitSourceDisplay,
+            e.dischargeDisposition AS dischargeDisposition,
+            e.dischargeDispositionSystem AS dischargeDispositionSystem,
+            e.dischargeDispositionDisplay AS dischargeDispositionDisplay,
+            coalesce(hospital, e.serviceProvider) AS hospital,
+            [(p)-[:HAS_CONDITION]->(c:Condition)-[:RECORDED_DURING]->(e) | {
+              id: coalesce(c.resourceId, c.id, elementId(c)),
+              code: c.code,
+              system: coalesce(c.codeSystem, c.system),
+              display: coalesce(c.display, c.name, c.code, 'Condition'),
+              clinicalStatus: coalesce(c.clinicalStatus, c.status),
+              onset: toString(c.onsetDate)
+            }] AS conditions,
+            [(p)-[:HAS_PROCEDURE]->(x:Procedure)-[:PERFORMED_DURING]->(e) | {
+              id: coalesce(x.resourceId, x.id, elementId(x)),
+              code: x.code,
+              system: coalesce(x.codeSystem, x.system),
+              display: coalesce(x.display, x.name, x.code, 'Procedure'),
+              status: x.status,
+              performed: toString(coalesce(x.performedStart, x.performedDate, x.date))
+            }] AS procedures,
+            [(p)-[:HAS_OBSERVATION]->(o:Observation)-[:PART_OF]->(e) WHERE ${IS_LAB_RESULT} | {
+              id: coalesce(o.resourceId, o.id, elementId(o)),
+              code: o.code,
+              display: coalesce(o.display, o.name, o.code),
+              value: toFloat(coalesce(o.valueQuantity, o.value)),
+              unit: coalesce(o.unit, o.valueUnit, '1'),
+              low: toFloat(o.referenceLow),
+              high: toFloat(o.referenceHigh),
+              rangeText: o.referenceText,
+              effective: coalesce(o.dateTime, toString(o.effectiveDate), o.date, ''),
+              status: o.status,
+              performer: o.performer,
+              sourceKind: o.sourceKind,
+              sourceLine: o.sourceLine,
+              sourceRegion: o.sourceRegion
+            }] AS results,
+            [(p)-[:HAS_MEDICATION_REQUEST|HAS_MEDICATION]->(m:MedicationRequest)-[:PRESCRIBED_DURING]->(e)
+              WHERE m.category = 'discharge' | {
+              id: coalesce(m.resourceId, m.id, elementId(m)),
+              kind: 'request',
+              code: coalesce(m.medicationCode, m.code),
+              system: coalesce(m.codeSystem, m.system),
+              display: coalesce(m.display, m.name, 'Medication'),
+              status: m.status,
+              date: toString(m.date),
+              dosage: null,
+              reason: null
+            }] AS medications
+     ORDER BY end DESC, id
+     LIMIT 200`,
+    { patientId, classes: INPATIENT_CLASSES },
+  );
+  const allergies = rows.length ? await loadAllergies(patientId, run) : [];
+  const byId = (a: { id: string }, b: { id: string }) =>
+    a.id.localeCompare(b.id);
+  return rows.map((stay) => ({
+    ...stay,
+    type: stay.type || null,
+    conditions: [...stay.conditions].sort(byId),
+    procedures: [...stay.procedures].sort(byId),
+    results: stay.results
+      .filter((r) => r.effective && Number.isFinite(r.value))
+      .sort((a, b) => a.effective.localeCompare(b.effective) || byId(a, b)),
+    // A row a combination path matches twice (both HAS_ relationships) counts once.
+    medications: [
+      ...new Map(stay.medications.map((m) => [m.id, m])).values(),
+    ].sort(byId),
+    allergies,
+  }));
+}
+
+/** The patient's allergies, for the summary and the discharge report. */
+function loadAllergies(patientId: string, run: Run): Promise<AllergyRow[]> {
+  return run<AllergyRow>(
+    `${PATIENT_MATCH}
+         MATCH (p)-[:HAS_ALLERGY_INTOLERANCE]->(a:AllergyIntolerance)
+         RETURN coalesce(a.resourceId, a.id, elementId(a)) AS id,
+                a.code AS code,
+                coalesce(a.codeSystem, a.system) AS system,
+                coalesce(a.display, a.name, a.code, 'Allergy') AS display,
+                a.clinicalStatus AS clinicalStatus,
+                a.verificationStatus AS verificationStatus,
+                a.type AS type,
+                a.category AS category,
+                a.criticality AS criticality,
+                toString(a.onsetDate) AS onset
+         ORDER BY onset, id
+         LIMIT 500`,
+    { patientId },
   );
 }
 
@@ -182,23 +305,7 @@ export async function loadPatientSummaryInput(
          LIMIT 500`,
       { patientId },
     ),
-    run<AllergyRow>(
-      `${PATIENT_MATCH}
-         MATCH (p)-[:HAS_ALLERGY_INTOLERANCE]->(a:AllergyIntolerance)
-         RETURN coalesce(a.resourceId, a.id, elementId(a)) AS id,
-                a.code AS code,
-                coalesce(a.codeSystem, a.system) AS system,
-                coalesce(a.display, a.name, a.code, 'Allergy') AS display,
-                a.clinicalStatus AS clinicalStatus,
-                a.verificationStatus AS verificationStatus,
-                a.type AS type,
-                a.category AS category,
-                a.criticality AS criticality,
-                toString(a.onsetDate) AS onset
-         ORDER BY onset, id
-         LIMIT 500`,
-      { patientId },
-    ),
+    loadAllergies(patientId, run),
   ]);
   return {
     conditions,

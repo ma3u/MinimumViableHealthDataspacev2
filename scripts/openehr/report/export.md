@@ -8,8 +8,8 @@ documents are the hub's own builders' ([`export/`](export/)).
 
 | Person | Records imported | In the document | Left out before the graph |
 | ------ | ---------------- | --------------- | ------------------------- |
-| `9fcadfa3-8101-830a-b36f-0c0f274143d4` | 7 (7 Condition) | 7 | nothing |
-| `P1` | 7 (7 Condition) | 7 | nothing |
+| `9fcadfa3-8101-830a-b36f-0c0f274143d4` | 8 (7 Condition, 1 Procedure) | 8 | nothing |
+| `P1` | 8 (7 Condition, 1 Procedure) | 8 | nothing |
 | `P2` | 0 (none) | 0 | composition refused: openFHIR repeats 84114007 2 times, the composition holds it 1 |
 | `fhir-pat-1002` | 1 (1 Condition) | 1 | nothing |
 | `patient-2000` | 2 (1 Condition, 1 Procedure) | 2 | nothing |
@@ -23,24 +23,38 @@ documents are the hub's own builders' ([`export/`](export/)).
 | `P2` | 5 | 5 | the laboratory's name, 5 reference ranges |
 | `sandbox-demo` | 2 | 2 | the laboratory's name, 2 reference ranges, 2 sources on the paper |
 
+## Hospital discharge report
+
+The reference example (ADR-136), imported on this throwaway graph only and written
+again by the hub's builder (ADR-138).
+
+| Facts of the stay | The same | Lost on the way |
+| ----------------- | -------- | --------------- |
+| 6 | 6 | the author's name, the hospital course (free text), the hospital's name |
+
 ## Validation
 
 | Profile | Passed |
 | ------- | ------ |
 | `bundle-eps-eu` | 6/6 |
+| `bundle-hdr-eu` | 1/1 |
 | `bundle-lab-report-eu` | 3/3 |
 | `composition-eps-eu` | 6/6 |
-| `condition-eu-core` | 16/16 |
+| `composition-hdr-eu` | 1/1 |
+| `condition-eu-core` | 17/17 |
 | `diagnostic-report-lab-eu` | 3/3 |
+| `encounter-hdr-eu` | 1/1 |
 | `observation-results-lab-eu` | 12/12 |
-| `organization-eu-core` | 12/12 |
-| `patient-eu-core` | 9/9 |
+| `organization-eu-core` | 13/13 |
+| `patient-eu-core` | 10/10 |
 
 | Check | Result | Observed |
 | ----- | ------ | -------- |
-| Every record path 1 imported is in the person's Patient Summary | pass | 17 records, all in a document |
+| Every record path 1 imported is in the person's Patient Summary | pass | 19 records, all in a document |
 | Each document is tested as an EPS Bundle | pass | 6 of 6 documents |
 | Every lab value path 1 imported is in a laboratory report | pass | 12 values, all in a report |
 | Each laboratory report is one document, tested as an EU lab Bundle | pass | 3 tested, 3 reports in the CDR |
 | Value, unit, day and status are the ones the CDR was given | pass | 12 of 12 results |
-| Every document and entry passes its EEHRxF profile | pass | bundle-eps-eu 6/6, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, condition-eu-core 16/16, diagnostic-report-lab-eu 3/3, observation-results-lab-eu 12/12, organization-eu-core 12/12, patient-eu-core 9/9 |
+| The stay is one discharge report, tested as an EU HDR Bundle | pass | 1 tested, 1 from the graph |
+| Dates, reason, origin, destination, diagnoses and procedures are the ones the CDR was given | pass | 6 of 6 facts |
+| Every document and entry passes its EEHRxF profile | pass | bundle-eps-eu 6/6, bundle-hdr-eu 1/1, bundle-lab-report-eu 3/3, composition-eps-eu 6/6, composition-hdr-eu 1/1, condition-eu-core 17/17, diagnostic-report-lab-eu 3/3, encounter-hdr-eu 1/1, observation-results-lab-eu 12/12, organization-eu-core 13/13, patient-eu-core 10/10 |

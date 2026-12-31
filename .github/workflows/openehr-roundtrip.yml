@@ -184,7 +184,7 @@ jobs:
       - name: Path 1 into the graph (A3)
         run: python3 scripts/openehr/path1.py compare
 
-      - name: Patient Summaries and laboratory reports pass the HL7 Europe profiles (A5)
+      - name: Patient Summaries, laboratory reports and the discharge report pass the HL7 Europe profiles (A5)
         run: python3 scripts/openehr/export.py check
 
       - name: The committed path 1 and export reports are what the run makes

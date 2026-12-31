@@ -78,6 +78,7 @@ vi.mock("@/lib/permit-gate", () => ({
 }));
 
 import { edcClient } from "@/lib/edc";
+import { EdcApiError } from "@/lib/edc/client";
 import { __resetSharedStateForTests } from "@/lib/shared-state";
 import { __resetCacheForTests } from "@/lib/server-cache";
 import { GET, POST } from "@/app/api/transfers/route";
@@ -111,14 +112,22 @@ function fixtures({ transfers = "[]" }: { transfers?: string } = {}) {
   );
 }
 
-function transfer(contractId: string, assetId = "fhir-patient-search") {
+/** The DSP address of a provider context the hub knows (ADR-137). */
+const PROVIDER =
+  "http://controlplane:8082/api/dsp/provider-ctx/http-dsp-profile-2025-1";
+
+function transfer(
+  contractId: string,
+  assetId = "fhir-patient-search",
+  counterPartyAddress = PROVIDER,
+) {
   return new NextRequest("http://localhost:3000/api/transfers", {
     method: "POST",
     body: JSON.stringify({
       participantId: PARTICIPANT,
       contractId,
       assetId,
-      counterPartyAddress: "http://controlplane:8082/api/dsp",
+      counterPartyAddress,
     }),
   });
 }
@@ -161,7 +170,12 @@ describe("/api/transfers demo agreements", () => {
   });
 
   it("tries the connector first for a fixture agreement that looks live", async () => {
-    mockManagement.mockRejectedValue(new Error("404 Not Found"));
+    mockManagement.mockRejectedValue(
+      new EdcApiError(
+        "EDC API error [management] POST /v5/participants/x/transferprocesses: 404 Not Found",
+        404,
+      ),
+    );
 
     const res = await POST(transfer("d8aba283-5386-4bd7-994f-f9527785f37e"));
     expect(res.status).toBe(201);
@@ -174,18 +188,60 @@ describe("/api/transfers demo agreements", () => {
       `/v5/participants/${PARTICIPANT}/transferprocesses`,
     ]);
     expect(body.demo).toBe(true);
-    expect(body.upstreamError).toContain("404");
+    expect(body.upstreamError).toBe("the connector answered 404");
+  });
+
+  it("records a fixture agreement whose provider has no address here without starting a transfer (ADR-137)", async () => {
+    const res = await POST(
+      transfer(
+        "d8aba283-5386-4bd7-994f-f9527785f37e",
+        "fhir-patient-search",
+        "https://alpha-klinik.de/dsp/2025-1",
+      ),
+    );
+    const body = await res.json();
+
+    expect(res.status).toBe(201);
+    expect(body.demo).toBe(true);
+    expect(body.upstreamError).toBe(
+      "the agreement's provider has no DSP address on this hub",
+    );
+    // The agreement is read from the session's own context (ADR-130); no
+    // transfer is sent to an address the hub does not know.
+    expect(mockManagement.mock.calls.map((c) => c[0])).toEqual([
+      `/v5/participants/${PARTICIPANT}/contractagreements/d8aba283-5386-4bd7-994f-f9527785f37e`,
+    ]);
+  });
+
+  it("refuses a live agreement whose provider has no address here (ADR-137)", async () => {
+    const res = await POST(
+      transfer(
+        "urn:uuid:a-real-agreement",
+        "fhir-patient-search",
+        "http://169.254.169.254/latest/meta-data",
+      ),
+    );
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain("counterPartyAddress");
+    expect(mockManagement).not.toHaveBeenCalled();
   });
 
   it("does not invent a transfer for an agreement it has never seen", async () => {
-    mockManagement.mockRejectedValue(new Error("500 Internal Server Error"));
+    mockManagement.mockRejectedValue(
+      new EdcApiError(
+        "EDC API error [management] POST /v5/participants/x/transferprocesses: 500",
+        500,
+      ),
+    );
 
     const res = await POST(transfer("urn:uuid:a-real-agreement"));
     expect(res.status).toBe(502);
 
     const body = await res.json();
     expect(body.demo).toBeUndefined();
-    expect(body.error).toContain("500");
+    expect(body.detail).toBe("the connector answered 500");
+    expect(JSON.stringify(body)).not.toContain("/v5/participants");
   });
 
   it("never labels a transfer the connector accepted as demo", async () => {

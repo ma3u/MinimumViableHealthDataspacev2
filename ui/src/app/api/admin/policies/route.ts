@@ -16,6 +16,7 @@ import path from "path";
 import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
+import { graphErrorSummary } from "@/lib/backend-error";
 
 /**
  * Policies are visible to both EDC_ADMIN (dataspace operator) and
@@ -162,8 +163,12 @@ export async function GET(request: NextRequest) {
         // Mock file not available either
       }
 
+      console.error("Policies: the graph fallback failed too:", neo4jErr);
       return NextResponse.json(
-        { error: "Failed to list policies", detail: String(neo4jErr) },
+        {
+          error: "Failed to list policies",
+          detail: graphErrorSummary(neo4jErr),
+        },
         { status: 502 },
       );
     }

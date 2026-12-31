@@ -1,6 +1,6 @@
 ---
 source: docs/developer/api-integration-tests.md
-sourceHash: 0367043d7487f01912d6553af1519b396aaa727692440c7b99590d3323686d3e
+sourceHash: a49c025a9c98455c39d659d72a2b4e11f750c7ec42505a68749940f1e253a2a4
 language: nl
 summary: "De Bruno-collectie en de controles voor de dataspace, de identiteit en het domein: wat elke suite dekt, hoe u die uitvoert en of ze actueel is, met gemeten getallen."
 ---
@@ -18,7 +18,7 @@ getallen gemeten op 2026-11-03.
 | Suite                     | Wat ze aanroept                                                                                                                                                                                           | Uitvoeren met                                                                          | Draait in CI                                                                                                                                                                                                    |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Bruno-collectie           | de `/api/*`-routes van de hub, plus de EDC-diensten en de Neo4j-proxy                                                                                                                                     | [`./scripts/run-api-tests.sh <environment>`](../../scripts/run-api-tests.sh)           | [`bruno-smoke.yml`](../../.github/workflows/bruno-smoke.yml) (PR's), [`compliance.yml`](../../.github/workflows/compliance.yml) (nachtelijk), [`demo-smoke.yml`](../../.github/workflows/demo-smoke.yml) (live) |
-| EHDS-dataspacecontroles   | de Management API en de DSP 2025-1-endpoints van het EDC-controlevlak                                                                                                                                     | [`./scripts/run-ehds-dataspace-checks.sh`](../../scripts/run-ehds-dataspace-checks.sh) | `compliance.yml`, job "EHDS dataspace checks ([DSP 2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/))"                                                                       |
+| EHDS-dataspacecontroles   | de Management API en de [DSP 2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1/)-endpoints van het EDC-controlevlak                                                      | [`./scripts/run-ehds-dataspace-checks.sh`](../../scripts/run-ehds-dataspace-checks.sh) | `compliance.yml`, job "EHDS dataspace checks (DSP 2025-1)"                                                                                                                                                      |
 | EHDS-identiteitscontroles | [IdentityHub](https://github.com/eclipse-edc/IdentityHub/releases/tag/v1.0.0), IssuerService en het controlevlak ([DCP 1.0](https://eclipse-dataspace-dcp.github.io/decentralized-claims-protocol/v1.0/)) | [`./scripts/run-ehds-identity-checks.sh`](../../scripts/run-ehds-identity-checks.sh)   | `compliance.yml`, job "DCP v1.0 Compliance"                                                                                                                                                                     |
 
 Een vierde suite, [`scripts/run-ehds-tests.sh`](../../scripts/run-ehds-tests.sh), controleert het gezondheidsdomein in de
@@ -32,7 +32,7 @@ De Eclipse-TCK's draaien als eigen jobs in `compliance.yml`, elk op één plek v
 ([#971](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/971)): "Eclipse DSP TCK" voert [dsp-tck](https://github.com/eclipse-dataspacetck/dsp-tck) uit tegen het
 controlevlak ([`docker-compose.tck.yml`](../../docker-compose.tck.yml)), en "Eclipse DCP TCK" voert [dcp-tck](https://github.com/eclipse-dataspacetck/dcp-tck)
 uit tegen de IdentityHub, de IssuerService en het control plane als verifier ([`docker-compose.dcp-tck.yml`](../../docker-compose.dcp-tck.yml)).
-De [SDLC](../SDLC.md#63-protocol-compliance) bevat de geschiedenis van het waarom.
+De [SDLC](../SDLC.md#63-protocolcompliance) bevat de geschiedenis van het waarom.
 
 ## De Bruno-collectie
 
@@ -61,6 +61,7 @@ gebruikt de collectie om tegen de hub te oefenen.
 | **Totaal**                |   **227** |                                       |
 
 Een Local-run verstuurt dus 192 verzoeken, een Azure-Dev-run 166 en een Static-mock-run 32.
+Geteld op 2026-12-29 bevat de collectie 306 verzoeken, waarvan 35 in de map Static.
 
 ### Uitvoeren
 
@@ -147,7 +148,7 @@ met seedfasen 1 tot en met 7 afgerond.
 
 Ze lezen `EDC_MANAGEMENT_URL`, `EDC_IDENTITY_URL` en `EDC_ISSUER_URL`, en
 gebruiken standaard de compose-poorten. De identiteitscontroles starten en stoppen de
-container [`rogue-issuer`](../../docker-compose.jad.yml#L808) (compose-profiel `trust-check`) om te laten zien dat een
+container [`rogue-issuer`](../../docker-compose.jad.yml#L887) (compose-profiel `trust-check`) om te laten zien dat een
 credential van een uitgever die op geen enkele vertrouwenslijst staat, wordt geweigerd. Op Azure draaien dezelfde
 suites vanuit een [ACA](https://learn.microsoft.com/en-us/azure/container-apps/jobs)-job ([`scripts/azure/08-compliance-runner.sh`](../../scripts/azure/08-compliance-runner.sh),
 [`compliance.yml`](../../.github/workflows/compliance.yml) gestart met `target: azure`), waar de controles die

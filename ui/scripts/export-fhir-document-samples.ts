@@ -25,9 +25,11 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   loadDocumentPatient,
+  loadHospitalStays,
   loadLabReports,
   loadPatientSummaryInput,
 } from "../src/lib/fhir-documents/load";
+import type { HospitalStay } from "../src/lib/fhir-documents/discharge-report";
 import type { LabReportInput } from "../src/lib/fhir-documents/lab-report";
 import {
   SAMPLE_TIMESTAMP,
@@ -104,6 +106,91 @@ const KLARBEFUND_REPORT: LabReportInput = {
   ],
 };
 
+/** A stay with every section the graph can fill, fictional. */
+const SANDBOX_STAY: HospitalStay = {
+  id: "sandbox-demo-stay-1",
+  class: "IMP",
+  type: "Hospital admission",
+  start: "2026-03-02T08:00:00+01:00",
+  end: "2026-03-09T11:00:00+01:00",
+  reasonCode: "386661006",
+  reasonSystem: "http://snomed.info/sct",
+  reason: "Fever",
+  admitSource: "emd",
+  admitSourceSystem: "http://terminology.hl7.org/CodeSystem/admit-source",
+  admitSourceDisplay: "From accident/emergency department",
+  dischargeDisposition: "home",
+  dischargeDispositionSystem:
+    "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+  dischargeDispositionDisplay: "Home",
+  hospital: "AlphaKlinik Berlin (fictional)",
+  conditions: [
+    {
+      id: "sandbox-demo-stay-1-condition",
+      code: "233604007",
+      system: "http://snomed.info/sct",
+      display: "Pneumonia",
+      clinicalStatus: "resolved",
+      onset: "2026-03-01",
+    },
+  ],
+  procedures: [
+    {
+      id: "sandbox-demo-stay-1-procedure",
+      code: "399208008",
+      system: "http://snomed.info/sct",
+      display: "Plain chest X-ray",
+      status: "completed",
+      performed: "2026-03-02T10:30:00+01:00",
+    },
+  ],
+  results: [
+    {
+      id: "sandbox-demo-stay-1-crp",
+      code: "1988-5",
+      display: "C reactive protein [Mass/volume] in Serum or Plasma",
+      value: 96,
+      unit: "mg/L",
+      low: null,
+      high: 5,
+      rangeText: "< 5",
+      effective: "2026-03-02T09:10:00+01:00",
+      status: "final",
+      performer: "AlphaKlinik Berlin, Zentrallabor (fictional)",
+      sourceKind: null,
+      sourceLine: null,
+      sourceRegion: null,
+    },
+  ],
+  medications: [
+    {
+      id: "sandbox-demo-stay-1-prescription",
+      kind: "request",
+      code: "308182",
+      system: "http://www.nlm.nih.gov/research/umls/rxnorm",
+      display: "Amoxicillin 250 mg oral capsule",
+      status: "active",
+      date: "2026-03-09",
+      dosage: null,
+      reason: null,
+    },
+  ],
+  allergies: [
+    {
+      id: "sandbox-demo-stay-1-allergy",
+      code: "300916003",
+      system: "http://snomed.info/sct",
+      display: "Latex allergy",
+      clinicalStatus: "active",
+      verificationStatus: "confirmed",
+      type: "allergy",
+      category: "environment",
+      criticality: "high",
+      onset: "2002-07-01",
+    },
+  ],
+};
+
 async function main() {
   const samples: DocumentSample[] = [];
   for (const id of SUMMARY_PATIENTS) {
@@ -119,11 +206,15 @@ async function main() {
   }
   // The patient's own copy: pseudonym, birth date masked (ownRecordView).
   const p1 = samples[0];
+  // patientPseudonym() is keyed by a secret, so the sample uses a fixed label.
+  const p1OwnCopy = {
+    kind: "pseudonymous",
+    pseudonym: "Patient 0a1b2c3d",
+  } as const;
   samples.push({
     ...p1,
     file: "P1-patient-summary-own-copy.json",
-    // patientPseudonym() is keyed by a secret, so the sample uses a fixed label.
-    identity: { kind: "pseudonymous", pseudonym: "Patient 0a1b2c3d" },
+    identity: p1OwnCopy,
   });
   for (const id of LAB_PATIENTS) {
     const patient = await loadDocumentPatient(id);
@@ -184,6 +275,37 @@ async function main() {
     },
   });
 
+  // Her stay comes from neo4j/seed-study-results.cypher (ADR-138).
+  const stays = await loadHospitalStays("P1");
+  if (!stays[0]) throw new Error("P1 has no finished hospital stay");
+  for (const [file, identity] of [
+    ["P1-discharge-report.json", { kind: "identified" }],
+    ["P1-discharge-report-own-copy.json", p1OwnCopy],
+  ] as const) {
+    samples.push({
+      file,
+      kind: "discharge-report",
+      identity,
+      patient: p1.patient,
+      stay: stays[0],
+    });
+  }
+
+  // P1's stay has no results, discharge prescription or allergy, so those
+  // sections are validated on a fictional record (ADR-139).
+  samples.push({
+    file: "sandbox-discharge-report.json",
+    kind: "discharge-report",
+    identity: { kind: "identified" },
+    patient: {
+      id: "sandbox-demo",
+      name: "Klarbefund sandbox (fictional)",
+      gender: "female",
+      birthDate: "1984-05-17",
+    },
+    stay: SANDBOX_STAY,
+  });
+
   mkdirSync(OUT, { recursive: true });
   for (const name of readdirSync(OUT)) rmSync(join(OUT, name));
   const set: SampleSet = {
@@ -211,7 +333,7 @@ async function main() {
   };
   mock(
     "patient_documents.json",
-    documentIndex("P1", await loadLabReports("P1")),
+    documentIndex("P1", await loadLabReports("P1"), stays),
   );
   mock(
     "patient_document_patient_summary.json",
@@ -221,6 +343,13 @@ async function main() {
     "patient_document_lab_report.json",
     buildSample(
       samples.find((s) => s.file === "P1-lab-report.json")!,
+      SAMPLE_TIMESTAMP,
+    ),
+  );
+  mock(
+    "patient_document_discharge_report.json",
+    buildSample(
+      samples.find((s) => s.file === "P1-discharge-report.json")!,
       SAMPLE_TIMESTAMP,
     ),
   );

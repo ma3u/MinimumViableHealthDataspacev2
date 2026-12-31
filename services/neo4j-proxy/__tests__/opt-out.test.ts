@@ -16,6 +16,7 @@ import { readFileSync } from "node:fs";
 import { describe, it, expect, vi } from "vitest";
 import {
   secondaryUseView,
+  forAssistant,
   forSecondaryUse,
   runSecondaryUse,
   releasable,
@@ -54,6 +55,43 @@ describe("secondaryUseView", () => {
       expect(view, t.name).toContain(`&!${OPTED_OUT_LABEL}`);
       expect(view, t.name).not.toMatch(person);
     }
+  });
+});
+
+describe("forAssistant (ADR-135)", () => {
+  const q =
+    "MATCH (p:Patient)-[:HAS_CONDITION]->(c:Condition) RETURN count(DISTINCT p)";
+  const view = forAssistant(q);
+
+  it("leaves out records that did not happen, on top of the opt-out", () => {
+    expect(view).toBe(
+      "MATCH (p:(Patient)&!OptedOut&!OwnUseOnly)-[:HAS_CONDITION]->(c:((Condition)&!NotRealised)&!OptedOut&!OwnUseOnly) RETURN count(DISTINCT p)",
+    );
+  });
+
+  it("is left alone by the gateway, which adds the opt-out itself", () => {
+    expect(forSecondaryUse(view)).toBe(view);
+  });
+
+  it("holds under an Art. 71(4) exception", () => {
+    expect(forAssistant(q, { art71Exception: true })).toContain(
+      "(c:((Condition)&!NotRealised)&!OwnUseOnly)",
+    );
+  });
+
+  it("narrows every record with a status in every NLQ template", () => {
+    const record =
+      /\(\s*\w*\s*:\s*(Encounter|Condition|Observation|MedicationRequest|Procedure)\b/;
+    const reading = QUERY_TEMPLATES.filter((t) => record.test(t.cypher));
+    expect(reading.length).toBeGreaterThan(5);
+    for (const t of reading) {
+      expect(forAssistant(t.cypher), t.name).toContain("&!NotRealised");
+      expect(forAssistant(t.cypher), t.name).not.toMatch(record);
+    }
+  });
+
+  it("leaves a FHIR transfer alone: the record goes out with its status", () => {
+    expect(forSecondaryUse(q)).not.toContain("NotRealised");
   });
 });
 

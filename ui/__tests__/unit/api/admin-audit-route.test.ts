@@ -173,7 +173,9 @@ describe("/api/admin/audit GET", () => {
     expect(res.status).toBe(502);
     const data = await res.json();
     expect(data.error).toBe("Failed to query audit log");
-    expect(data.detail).toContain("ECONNREFUSED");
+    // The driver's message stays in the server log (ADR-137).
+    expect(data.detail).toBe("the graph database could not be reached");
+    expect(JSON.stringify(data)).not.toContain("ECONNREFUSED");
   });
 
   it("returns all types when type=all", async () => {

@@ -51,6 +51,15 @@ info:
     on a local stack. In the static GitHub Pages export there are no API
     routes: requests fall back to the fixtures in `ui/public/mock/*.json`
     through `fetchApi()` in `ui/src/lib/api.ts`.
+
+    ## When something behind the hub fails
+
+    An error answer says what failed in the hub's own words: which side,
+    and its status when it answered, such as `the graph database could not
+    be reached` or `the issuer service answered 503`. What the backend
+    itself said can name an internal host or quote a query. It goes to the
+    server log, and for an audited step to the audit trail, never into the
+    answer (ADR-137).
   contact:
     name: MVHDv2 Maintainers
     url: https://github.com/ma3u/MinimumViableHealthDataspacev2
@@ -664,8 +673,10 @@ components:
           type: string
           format: uri
           description: >-
-            Where the data is, http or https. Without a dataAddress it becomes
-            one of type HttpData.
+            Where the data is, http or https. It becomes a data address of type
+            HttpData. Empty or left out, it is the hub's neo4j-proxy:
+            `NEO4J_PROXY_URL`, or `http://neo4j-proxy:9090` where that is a
+            localhost address (ADR-137).
         dataAddress:
           type: object
           properties:
@@ -765,6 +776,21 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
+    GraphUnavailable:
+      description: >-
+        The graph database did not answer. `detail` says how in the hub's
+        words: it could not be reached, could not answer the request, or did
+        not answer in time. The driver's message, which can name the
+        database's address or quote the query, stays in the server log
+        (ADR-137).
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, detail]
+            properties:
+              error: { type: string }
+              detail: { type: string }
 
 security:
   - nextAuthSession: []
@@ -863,6 +889,9 @@ paths:
                   "dct:publisher": { type: object }
                   "dcat:contactPoint": { type: object }
                   "dcat:distribution": { type: array }
+        "400":
+          description: >-
+            An id of . or .., which would leave the dataset's path (ADR-137)
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { description: No dataset with this id }
         "502": { description: The catalogue is unavailable }
@@ -937,6 +966,9 @@ paths:
                   improvements: { type: array, items: { type: object } }
                   improvementsTotal: { type: integer }
                   assessedAt: { type: string }
+        "400":
+          description: >-
+            An id of . or .., which would leave the dataset's path (ADR-137)
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { description: No dataset with this id }
         "502": { description: The evaluator or the proxy did not answer }
@@ -969,7 +1001,13 @@ paths:
         "201": { description: Dataset created }
         "400": { description: id and title are required }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { description: "Needs DATA_HOLDER or EDC_ADMIN" }
+        "403":
+          description: >-
+            Needs DATA_HOLDER or EDC_ADMIN; a DATA_HOLDER changes only the
+            datasets its own organisation publishes
+        "503":
+          description: >-
+            The graph did not answer, so a DATA_HOLDER's change was not made
     delete:
       tags: [Catalog]
       operationId: deleteDataset
@@ -983,7 +1021,13 @@ paths:
       responses:
         "204": { description: Deleted }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { description: "Needs DATA_HOLDER or EDC_ADMIN" }
+        "403":
+          description: >-
+            Needs DATA_HOLDER or EDC_ADMIN; a DATA_HOLDER changes only the
+            datasets its own organisation publishes
+        "503":
+          description: >-
+            The graph did not answer, so a DATA_HOLDER's change was not made
         "404": { $ref: "#/components/responses/NotFound" }
 
   /api/jurisdictions:
@@ -2146,7 +2190,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
   /api/patient/documents:
     get:
       tags: [Patient]
@@ -2192,7 +2236,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
     post:
       tags: [Patient]
       operationId: importPatientDocument
@@ -2275,10 +2319,10 @@ paths:
           {
             description: "The document's shape is wrong, or the validator refuses it (with its issues)",
           }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
         "503":
           {
-            description: "No FHIR validator, or the audit trail could not record the import",
+            description: "No FHIR validator gave a verdict, or the audit trail could not record the import; `reason` says which in the hub's words, the cause stays in the server log (ADR-137)",
           }
   /api/patient/documents/patient-summary:
     get:
@@ -2309,7 +2353,7 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
   /api/patient/documents/lab-report:
     get:
       tags: [Patient]
@@ -2341,7 +2385,43 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: A patient reads their own record only }
         "404": { description: Patient or report not found }
-        "502": { description: Neo4j unavailable }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
+  /api/patient/documents/discharge-report:
+    get:
+      tags: [Patient]
+      operationId: getDischargeReport
+      summary: One hospital stay as a FHIR document (EHDS Art. 14(1)(f))
+      x-required-roles: [EDC_ADMIN, PATIENT]
+      description: >
+        A FHIR R4 `document` Bundle, HL7 Europe Hospital Discharge Report
+        1.0.0: Composition, the inpatient Encounter, the diagnoses recorded,
+        the procedures performed and the laboratory results taken during it,
+        the prescriptions its source marks as discharge medication (ADR-139)
+        and the patient's allergies (#1386). Only a finished stay
+        whose end the graph knows has one. The clinician's free text is not
+        in the graph, and the document says so (ADR-138). Without
+        `encounterId`, the stay that ended last; /api/patient/documents
+        lists the ids.
+      parameters:
+        - name: patientId
+          in: query
+          required: true
+          schema: { type: string }
+        - name: encounterId
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: FHIR R4 document Bundle
+          content:
+            application/fhir+json:
+              schema: { $ref: "#/components/schemas/FhirDocumentBundle" }
+        "400": { description: patientId is required }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: A patient reads their own record only }
+        "404": { description: Patient or finished hospital stay not found }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
   /api/patient/app/account:
     delete:
       tags: [Patient]
@@ -3308,6 +3388,15 @@ paths:
       tags: [Credentials]
       operationId: listCredentials
       summary: List W3C Verifiable Credentials held across the dataspace
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       responses:
         "200":
           description: Credentials list
@@ -3320,6 +3409,7 @@ paths:
                     type: array
                     items: { $ref: "#/components/schemas/Credential" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: "A PATIENT session (ADR-137)" }
 
   /api/credentials/actions:
     get:
@@ -3472,6 +3562,21 @@ paths:
       tags: [Credentials]
       operationId: requestCredential
       summary: Request a credential issuance
+      description: >-
+        The participant's IdentityHub asks the issuer for the credential over
+        DCP; the issuer delivers it within a few seconds. The context is the
+        session's own organisation's, or any for EDC_ADMIN (ADR-129), and a
+        participant requests only the membership and the EHDS participant
+        credential (ADR-137).
+      x-required-roles:
+        [
+          DATA_HOLDER,
+          DATA_USER,
+          EDC_ADMIN,
+          EDC_USER_PARTICIPANT,
+          HDAB_AUTHORITY,
+          TRUST_CENTER_OPERATOR,
+        ]
       requestBody:
         required: true
         content:
@@ -3481,26 +3586,58 @@ paths:
               required: [participantContextId, credentialType]
               properties:
                 participantContextId: { type: string }
-                credentialType: { type: string }
+                credentialType:
+                  type: string
+                  enum: [MembershipCredential, EHDSParticipantCredential]
       responses:
-        "201": { description: Issuance process started }
-        "400": { description: Required fields missing }
+        "200": { description: The IdentityHub sent the credential request }
+        "400":
+          description: >-
+            Required fields missing, a context id that is not a plain id, or
+            a credential type a participant does not request itself
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: >-
+            A PATIENT session, or a context that is not the session's own
+            organisation's (ADR-129)
+        "404": { description: The issuer has no definition for the type }
+        "502": { description: The issuer or the IdentityHub refused }
 
   /api/credentials/{id}:
     delete:
       tags: [Credentials]
       operationId: revokeCredential
-      summary: Revoke a credential
+      summary: Revoke a credential (EDC_ADMIN)
+      description: >-
+        Sets the credential's status to revoked, with when and by whom; the
+        credential stays in the register (ADR-137). Recorded on the admin
+        audit chain before it takes effect. Revoking a revoked credential
+        changes nothing.
+      x-required-roles: [EDC_ADMIN]
       parameters:
         - name: id
           in: path
           required: true
           schema: { type: string }
       responses:
-        "204": { description: Revoked }
+        "200":
+          description: Revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, id]
+                properties:
+                  status: { type: string, enum: [revoked] }
+                  id: { type: string }
+                  revokedAt: { type: string, format: date-time }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Not an EDC_ADMIN (ADR-137) }
         "404": { $ref: "#/components/responses/NotFound" }
+        "503":
+          description: >-
+            The audit trail could not record the revocation, so it was not
+            made
 
   /api/negotiations:
     get:
@@ -3556,7 +3693,10 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Negotiation" }
-        "400": { description: Required fields missing }
+        "400":
+          description: >-
+            Required fields missing, or a counterPartyAddress that is not this
+            hub's DSP base and a participant context it knows (ADR-137)
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
@@ -3711,7 +3851,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/TransferProcess" }
         "400":
-          description: Required fields missing, or an id that is not plain
+          description: >-
+            Required fields missing, an id that is not plain, or a
+            counterPartyAddress that is not this hub's DSP base and a
+            participant context it knows (ADR-137)
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
@@ -3777,7 +3920,8 @@ paths:
         Asks the consumer's siglet for the flow's access token and the
         provider's data plane for the data; the token stays on the server.
         Patient resources are pseudonymised for roles that do not see
-        patient identity (#475, #876).
+        patient identity (#475, #876). The data permit the transfer was
+        started under is checked again first, on every call (ADR-137).
       parameters:
         - name: id
           in: path
@@ -3804,12 +3948,18 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
-            A PATIENT session, or a participantId of a context that is not
-            the session's own organisation's (ADR-129)
+            A PATIENT session, a participantId of a context that is not the
+            session's own organisation's (ADR-129), or no data permit covers
+            the transfer any more: revoked, expired or another consumer's
+            (Art. 63(3), ADR-137)
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { description: The transfer is not STARTED }
         "502":
           description: The token or the data could not be fetched; `step` says which
+        "503":
+          description: >-
+            The data permit register could not be read, so no data was
+            fetched
 
   /api/transfers/{id}/import:
     post:
@@ -3888,8 +4038,9 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
-            A PATIENT session, or a participantId of a context that is not
-            the session's own organisation's (ADR-129)
+            A PATIENT session, a participantId of a context that is not the
+            session's own organisation's (ADR-129), or no data permit covers
+            the transfer any more (Art. 63(3), ADR-137)
         "404": { $ref: "#/components/responses/NotFound" }
         "409":
           description: >-
@@ -3901,9 +4052,10 @@ paths:
           description: The token, the data or the import failed; `step` says which
         "503":
           description: >-
-            The SPE workspace is not connected, or (Azure) is stopped or
-            starting; then `spe` gives its state and `etaSeconds`, and
-            `started` says whether this call started it
+            The data permit register could not be read; or the SPE workspace
+            is not connected, or (Azure) is stopped or starting, and then
+            `spe` gives its state and `etaSeconds`, and `started` says
+            whether this call started it
 
   /api/spe-imports:
     get:
@@ -4196,8 +4348,10 @@ paths:
                   upstreamError:
                     type: string
                     description: >-
-                      The connector's error when its agreements could not be
-                      read; only agreements this hub recorded were considered.
+                      Why the connector's agreements could not be read, in the
+                      hub's words (it answered a status, could not be reached,
+                      or did not answer in time; ADR-137); only agreements this
+                      hub recorded were considered.
         "400":
           {
             description: "participantId, assetId and providerDid are required, as plain ids and a DID",
@@ -4319,15 +4473,16 @@ paths:
       tags: [Assets]
       operationId: createAsset
       summary: Register an EDC-V asset
-      x-required-roles:
-        [
-          DATA_HOLDER,
-          DATA_USER,
-          EDC_ADMIN,
-          EDC_USER_PARTICIPANT,
-          HDAB_AUTHORITY,
-          TRUST_CENTER_OPERATOR,
-        ]
+      x-required-roles: [DATA_HOLDER, EDC_ADMIN]
+      description: >-
+        A health data holder or the operator registers an asset (ADR-137).
+        The hub builds its data address from `baseUrl`, which must be on an
+        origin the hub is configured for (`ASSET_BACKEND_ORIGINS`, by default
+        the neo4j-proxy). No `baseUrl`, or an empty one, means the hub's
+        neo4j-proxy at the address the deployment gives it (`NEO4J_PROXY_URL`,
+        `http://mvhd-neo4j-proxy` on Azure), or the compose stack's
+        `http://neo4j-proxy:9090` where that address is on the UI's own
+        machine (localhost). A `dataAddress` in the body is refused.
       requestBody:
         required: true
         content:
@@ -4338,15 +4493,17 @@ paths:
           { description: "Asset registered, and linked to datasetId if named" }
         "400":
           description: >-
-            participantId, assetId and name are required, and a baseUrl must
-            be an http or https URL. With a datasetId, the assetId must be a
-            plain id and not a reserved one
+            participantId, assetId and name are required; a dataAddress is
+            not accepted; a baseUrl must be an http or https URL on a data
+            source the hub is configured for, without credentials (ADR-137).
+            With a datasetId, the assetId must be a plain id and not a
+            reserved one
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
-            A PATIENT session, or a participantId of a context that is not
-            the session's own organisation's (ADR-129), or a dataset its
-            holder does not publish
+            Not a DATA_HOLDER or EDC_ADMIN (ADR-137), or a participantId of a
+            context that is not the session's own organisation's (ADR-129),
+            or a dataset its holder does not publish
         "409":
           description: >-
             The connector already holds an asset with this id, or the id is
@@ -4520,7 +4677,11 @@ paths:
     post:
       tags: [Participants]
       operationId: createParticipant
-      summary: Create a new participant
+      summary: Create a new participant (EDC_ADMIN)
+      x-required-roles: [EDC_ADMIN]
+      description: >-
+        The operator provisions a participant from the onboarding page
+        (ADR-078, ADR-137).
       requestBody:
         required: true
         content:
@@ -4539,7 +4700,9 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Participant" }
+        "400": { description: displayName and role are required }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { description: Not an EDC_ADMIN (ADR-137) }
         "503":
           description: >-
             The CFM Tenant Manager did not answer, so nothing was registered.
@@ -4553,13 +4716,22 @@ paths:
                 properties:
                   error: { type: string }
                   detail: { type: string }
-                  upstreamError: { type: string }
+                  upstreamError:
+                    type: string
+                    description: >-
+                      Which step got no answer, in the hub's words; what the
+                      backend said stays in the server log (ADR-137).
 
   /api/participants/{id}:
     patch:
       tags: [Participants]
       operationId: updateParticipant
-      summary: Update a participant
+      summary: Update a participant's contact details
+      description: >-
+        Only the contact details the settings page edits. The role, the EHDS
+        participant type and registeredAt are set when the hub provisions
+        the context, and nobody changes them here, an operator neither
+        (ADR-137).
       x-required-roles:
         [
           DATA_HOLDER,
@@ -4580,11 +4752,29 @@ paths:
           application/json:
             schema:
               type: object
+              required: [properties]
               properties:
-                displayName: { type: string }
-                organization: { type: string }
+                properties:
+                  type: object
+                  minProperties: 1
+                  additionalProperties: false
+                  properties:
+                    displayName: { type: string, maxLength: 512 }
+                    organization: { type: string, maxLength: 512 }
+                    contactPerson: { type: string, maxLength: 512 }
+                    email: { type: string, maxLength: 512 }
+                    phone: { type: string, maxLength: 512 }
+                    address: { type: string, maxLength: 512 }
+                    city: { type: string, maxLength: 512 }
+                    postalCode: { type: string, maxLength: 512 }
+                    country: { type: string, maxLength: 512 }
+                    website: { type: string, maxLength: 512 }
       responses:
         "200": { description: Updated }
+        "400":
+          description: >-
+            Missing properties, a property that is not a contact detail, or a
+            value that is not text of at most 512 characters (ADR-137)
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403":
           description: >-
@@ -4731,14 +4921,20 @@ paths:
                       connector could not be reached (#571).
                   backend:
                     type: object
-                    description: What failed on the way, when `source` is not the connector.
+                    description: >-
+                      What failed on the way, when `source` is not the
+                      connector; `edc` is the hub's summary of the connector's
+                      failure, not its message (ADR-137).
                     properties:
                       edc: { type: string }
                       store: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { description: "A PATIENT session (ADR-129)" }
         "502":
-          description: Neither the connector nor the task store answered; both errors in `backend`.
+          description: >-
+            Neither the connector nor the task store answered. `backend` says
+            how each failed, in the hub's words; what they said stays in the
+            server log (ADR-137).
           content:
             application/json:
               schema:
@@ -5924,7 +6120,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "502":
-          description: ARM refused for another reason
+          description: >-
+            ARM refused for another reason, or did not answer. `error` names
+            the group and ARM's status; what ARM said stays in the server log
+            (ADR-137).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -6444,11 +6643,7 @@ paths:
                       trustedHolders: { type: string }
                       naturalPersons: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/information:
     get:
@@ -6572,11 +6767,7 @@ paths:
                         description: Share taken off per applicant category (Art. 62(3))
                         additionalProperties: { type: number }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/activity-report:
     get:
@@ -6736,11 +6927,7 @@ paths:
             text/markdown:
               schema: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/compliance/applications:
     get:
@@ -7388,7 +7575,8 @@ paths:
           description: >-
             The decision. An approval carries the statistical answer, or
             `answered: false` with `answerError` when the question yields none
-            or the statistical service was unreachable.
+            or the statistical service was unreachable. `answerError` is the
+            hub's sentence; the cause stays in the server log (ADR-137).
           content:
             application/json:
               schema:
@@ -8147,11 +8335,7 @@ paths:
                         onTime: { type: [boolean, "null"] }
                   article: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
     post:
       tags: [Access Body]
       operationId: communicateResult
@@ -8476,11 +8660,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
     post:
       tags: [Admin]
       operationId: purgeAuditLogs
@@ -8555,11 +8735,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }
 
   /api/admin/components/{name}/diagnosis:
     get:
@@ -8667,7 +8843,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "502":
-          description: "Azure refused the restart; `detail` says why"
+          description: >-
+            Azure refused the restart or did not answer. `detail` gives
+            Azure's status, such as `Azure answered 403`; what Azure said
+            stays in the server log (ADR-137).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -8902,7 +9081,10 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
         "500":
-          description: "The neo4j-proxy could not run the counts; its status and body are passed through"
+          description: >-
+            The neo4j-proxy could not run the counts. Its status is passed
+            through and `detail` names it; the proxy's message stays in the
+            server log (ADR-137).
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
@@ -9307,8 +9489,4 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-        "502":
-          description: "The graph did not answer; `detail` says why"
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/Error" }
+        "502": { $ref: "#/components/responses/GraphUnavailable" }

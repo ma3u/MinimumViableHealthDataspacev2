@@ -10,7 +10,8 @@
 
 import { NextResponse } from "next/server";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
-import { documentScope, neo4jUnavailable } from "@/lib/fhir-documents/access";
+import { documentScope } from "@/lib/fhir-documents/access";
+import { graphUnavailable } from "@/lib/graph-unavailable";
 import { documentIndex } from "@/lib/fhir-documents/document-index";
 import { documentProblems } from "@/lib/fhir-documents/document-shape";
 import {
@@ -19,7 +20,11 @@ import {
   type ParsedDocument,
 } from "@/lib/fhir-documents/import";
 import { importerFor } from "@/lib/fhir-documents/import-access";
-import { loadDocumentPatient, loadLabReports } from "@/lib/fhir-documents/load";
+import {
+  loadDocumentPatient,
+  loadHospitalStays,
+  loadLabReports,
+} from "@/lib/fhir-documents/load";
 import { foreignNodes, storeDocument } from "@/lib/fhir-documents/store";
 import {
   ValidatorUnavailableError,
@@ -30,6 +35,7 @@ import {
   recordRecordEventAfter,
   type RecordAuditRecord,
 } from "@/lib/record-audit";
+import { serviceErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -37,8 +43,8 @@ export const dynamic = "force-dynamic";
  * GET /api/patient/documents?patientId=<id>
  *
  * The FHIR documents one record yields (#1171, EHDS Art. 7 and Art. 14): its
- * Patient Summary and one laboratory report per report in the graph, each
- * with the profile it validates against and the address to fetch it from.
+ * Patient Summary, one laboratory report per report and one hospital discharge
+ * report per finished inpatient stay in the graph (#1386), each with the profile it validates against and the address to fetch it from.
  * The documents themselves are built from the graph on request; no FHIR
  * server holds them (discussion #1169).
  *
@@ -54,10 +60,13 @@ export async function GET(req: Request) {
     if (!patient) {
       return NextResponse.json({ error: "Patient not found" }, { status: 404 });
     }
-    const reports = await loadLabReports(scope.patientId);
-    return NextResponse.json(documentIndex(scope.patientId, reports));
+    const [reports, stays] = await Promise.all([
+      loadLabReports(scope.patientId),
+      loadHospitalStays(scope.patientId),
+    ]);
+    return NextResponse.json(documentIndex(scope.patientId, reports, stays));
   } catch (err) {
-    return neo4jUnavailable(err);
+    return graphUnavailable(err, "GET /api/patient/documents");
   }
 }
 
@@ -100,7 +109,7 @@ export async function POST(req: Request) {
     }
     importer = await importerFor(auth.session, patientId);
   } catch (err) {
-    return neo4jUnavailable(err);
+    return graphUnavailable(err, "POST /api/patient/documents");
   }
   if (importer instanceof NextResponse) return importer;
 
@@ -180,8 +189,14 @@ export async function POST(req: Request) {
     await recordRecordEventAfter(
       event("failure", { reason: err.message, documentId }),
     );
+    // The message names the validator's address; the audit event and the
+    // log keep it, the caller gets the hub's sentence (ADR-137).
+    console.error("POST /api/patient/documents:", err.message);
     return NextResponse.json(
-      { error: "The document could not be validated", reason: err.message },
+      {
+        error: "The document could not be validated",
+        reason: "no FHIR validator gave a verdict, so nothing was imported",
+      },
       { status: 503 },
     );
   }
@@ -205,7 +220,7 @@ export async function POST(req: Request) {
       );
     }
   } catch (err) {
-    return neo4jUnavailable(err);
+    return graphUnavailable(err, "POST /api/patient/documents");
   }
 
   try {
@@ -213,10 +228,14 @@ export async function POST(req: Request) {
       event("success", { documentId, documentType: typeCode }),
     );
   } catch (err) {
+    console.error(
+      "POST /api/patient/documents: the audit record was not written:",
+      err instanceof Error ? err.message : err,
+    );
     return NextResponse.json(
       {
         error: "Audit trail unavailable",
-        reason: err instanceof Error ? err.message : String(err),
+        reason: serviceErrorSummary("the audit trail", err),
       },
       { status: 503 },
     );
@@ -242,6 +261,6 @@ export async function POST(req: Request) {
         documentId,
       }),
     );
-    return neo4jUnavailable(err);
+    return graphUnavailable(err, "POST /api/patient/documents");
   }
 }

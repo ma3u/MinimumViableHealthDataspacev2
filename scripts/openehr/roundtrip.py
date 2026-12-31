@@ -8,8 +8,9 @@
 
 """FHIR -> openEHR -> FHIR round trip for the hub's EEHRxF documents (#1386 A2).
 
-Every document in scripts/eehrxf/samples/documents goes through the openEHR
-overlay (docker-compose.openehr.yml):
+Every document in scripts/eehrxf/samples/documents, and the reference
+hospital discharge report the hub does not write itself (REFERENCES), goes
+through the openEHR overlay (docker-compose.openehr.yml):
 
 1. openFHIR maps it to an openEHR composition (`/openfhir/toopenehr`).
 2. EHRbase stores it in the patient's EHR, held by AlphaKlinik Berlin.
@@ -65,13 +66,20 @@ PASSWORD = os.environ.get("OPENEHR_PASSWORD", "ehrbase-local")
 
 # The holder of every EHR (#1386: "the holder is AlphaKlinik Berlin").
 SUBJECT_NAMESPACE = "alpha-klinik-berlin"
+# Reference examples, not records the hub holds. Their EHRs sit in a namespace
+# of their own, so path 1 never takes them into the graph.
+REFERENCE_NAMESPACE = "reference-examples"
+REFERENCES = [ROOT / "scripts" / "eehrxf" / "samples" / "reference" / "hospital-discharge-report.json"]
 PATIENT_RECORD_SYSTEM = "https://ehds.mabu.red/fhir/sid/patient-record"
 
 # Composition.type (LOINC) -> openEHR template id and its file.
 TEMPLATES = {
     "60591-5": ("EPS Patient Summary", "EPS Patient Summary.opt"),
     "11502-2": ("KDS_Laborbericht", "KDS_Laborbericht.opt"),
+    "34105-7": ("Hospital Discharge Report", "Hospital Discharge Report.opt"),
 }
+
+DISCHARGE_TEMPLATE = "Hospital Discharge Report"
 
 # Fields that differ on every run or only point elsewhere. `text` is ignored
 # only as a narrative (an object); CodeableConcept.text and note text count.
@@ -394,8 +402,8 @@ def ensure_template(template_id: str, file_name: str) -> str:
     return "uploaded"
 
 
-def ensure_ehr(subject: str) -> str:
-    query = urllib.parse.urlencode({"subject_id": subject, "subject_namespace": SUBJECT_NAMESPACE})
+def ensure_ehr(subject: str, namespace: str = SUBJECT_NAMESPACE) -> str:
+    query = urllib.parse.urlencode({"subject_id": subject, "subject_namespace": namespace})
     status, raw, _ = http("GET", f"{EHRBASE}/ehr?{query}", headers={"Accept": "application/json"}, auth=True)
     if status == 200:
         return json.loads(raw)["ehr_id"]["value"]
@@ -408,7 +416,7 @@ def ensure_ehr(subject: str) -> str:
             "external_ref": {
                 "_type": "PARTY_REF",
                 "id": {"_type": "GENERIC_ID", "value": subject, "scheme": "id_scheme"},
-                "namespace": SUBJECT_NAMESPACE,
+                "namespace": namespace,
                 "type": "PERSON",
             },
         },
@@ -493,7 +501,8 @@ def markdown(results: list[dict]) -> str:
         "# FHIR -> openEHR -> FHIR round trip",
         "",
         "Written by `scripts/openehr/roundtrip.py` (#1386 A2). Each of the hub's EEHRxF",
-        "documents went through openFHIR into EHRbase and back. A field is *kept* when",
+        "documents, and a reference hospital discharge report the hub does not write",
+        "itself, went through openFHIR into EHRbase and back. A field is *kept* when",
         "every value it had is still there, *changed* when it is there with other",
         "values, *lost* when it is gone and *added* when only the result has it.",
         "Fields are counted once per resource; sections are compared as one list.",
@@ -559,16 +568,25 @@ def markdown(results: list[dict]) -> str:
 
 
 def documents() -> list[Path]:
+    """The hub's own documents that stand for records of its graph.
+
+    Not its discharge reports (#1386, ADR-138): the reference example takes that
+    template through the round trip, and one of the samples is of a stay no
+    persona had, so path 1 and the hub seed must not add it to a record."""
     found = []
     for path in sorted(DOCUMENTS.glob("*.json")):
         bundle = json.loads(path.read_text())
-        if bundle.get("resourceType") == "Bundle" and bundle.get("type") == "document":
+        if bundle.get("resourceType") != "Bundle" or bundle.get("type") != "document":
+            continue
+        if (template_for(bundle) or ("",))[0] != DISCHARGE_TEMPLATE:
             found.append(path)
     return found
 
 
-def round_trip(compositions_dir: Path, samples_dir: Path) -> tuple[list[dict], int]:
+def round_trip(compositions_dir: Path, samples_dir: Path, references: bool = False) -> tuple[list[dict], int]:
     """Every document through the CDR and back; (results, failed steps).
+
+    With `references`, the reference examples go too, after the hub's own.
 
     Writes each stored composition to `compositions_dir` and openFHIR's FHIR
     for it to `samples_dir`. The results are masked like the files.
@@ -579,7 +597,8 @@ def round_trip(compositions_dir: Path, samples_dir: Path) -> tuple[list[dict], i
     failed = 0
     cleared: set[str] = set()
     since = datetime.now(timezone.utc) - timedelta(seconds=5)
-    for path in documents():
+    for path in documents() + (REFERENCES if references else []):
+        namespace = REFERENCE_NAMESPACE if path in REFERENCES else SUBJECT_NAMESPACE
         bundle = json.loads(path.read_text())
         result: dict = {"document": path.name}
         results.append(result)
@@ -597,8 +616,8 @@ def round_trip(compositions_dir: Path, samples_dir: Path) -> tuple[list[dict], i
             subject = subject_id(bundle)
             if subject is None:
                 raise StepError("no Patient in the document")
-            result["subject"] = f"{SUBJECT_NAMESPACE}::{subject}"
-            ehr_id = ensure_ehr(subject)
+            result["subject"] = f"{namespace}::{subject}"
+            ehr_id = ensure_ehr(subject, namespace)
             if ehr_id not in cleared:
                 clear(ehr_id)
                 cleared.add(ehr_id)
@@ -630,7 +649,7 @@ def round_trip(compositions_dir: Path, samples_dir: Path) -> tuple[list[dict], i
 
 def run() -> int:
     REPORT.mkdir(parents=True, exist_ok=True)
-    results, failed = round_trip(COMPOSITIONS, SAMPLES)
+    results, failed = round_trip(COMPOSITIONS, SAMPLES, references=True)
     (REPORT / "roundtrip.json").write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
     (REPORT / "roundtrip.md").write_text(markdown(results))
     return 1 if failed else 0

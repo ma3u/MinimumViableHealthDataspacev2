@@ -28,6 +28,7 @@
 
 import { useState, useEffect } from "react";
 import { DEMO_PERSONAS } from "@/lib/auth";
+import { browserStorage } from "@/lib/browser-storage";
 import { IS_STATIC } from "@/lib/static-export";
 
 const DEMO_PERSONA_KEY = "demo-persona";
@@ -41,12 +42,13 @@ const emitter: EventTarget | null =
 
 /** Write the active demo persona to sessionStorage and notify same-tab hooks. */
 export function setDemoPersona(username: string): void {
-  if (typeof sessionStorage === "undefined") return;
-  sessionStorage.setItem(DEMO_PERSONA_KEY, username);
+  const tab = browserStorage("sessionStorage");
+  if (!tab) return;
+  tab.setItem(DEMO_PERSONA_KEY, username);
   // Mirror to localStorage: lib/api.ts reads localStorage to resolve the
   // restricted patient mock, so the two stores must stay in sync.
   try {
-    localStorage.setItem(DEMO_PERSONA_KEY, username);
+    browserStorage("localStorage")?.setItem(DEMO_PERSONA_KEY, username);
   } catch {
     /* storage unavailable — non-fatal */
   }
@@ -55,13 +57,14 @@ export function setDemoPersona(username: string): void {
 
 /** Mark the user as signed out in static demo mode. */
 export function clearDemoPersona(): void {
-  if (typeof sessionStorage === "undefined") return;
-  sessionStorage.setItem(DEMO_PERSONA_KEY, SIGNED_OUT);
+  const tab = browserStorage("sessionStorage");
+  if (!tab) return;
+  tab.setItem(DEMO_PERSONA_KEY, SIGNED_OUT);
   // Clear localStorage too so lib/api.ts no longer resolves the patient's own
   // record after sign-out (otherwise /patient keeps showing the signed-out
   // patient's data).
   try {
-    localStorage.removeItem(DEMO_PERSONA_KEY);
+    browserStorage("localStorage")?.removeItem(DEMO_PERSONA_KEY);
   } catch {
     /* storage unavailable — non-fatal */
   }
@@ -86,7 +89,8 @@ export function useDemoPersona(): DemoPersona | null {
 
   useEffect(() => {
     function read() {
-      const stored = sessionStorage.getItem(DEMO_PERSONA_KEY);
+      const stored =
+        browserStorage("sessionStorage")?.getItem(DEMO_PERSONA_KEY);
       if (stored === SIGNED_OUT) {
         setPersona(null);
         return;
@@ -103,7 +107,7 @@ export function useDemoPersona(): DemoPersona | null {
       if (
         named &&
         DEMO_PERSONAS.some((p) => p.username === named) &&
-        sessionStorage.getItem(DEMO_PERSONA_KEY) !== named
+        browserStorage("sessionStorage")?.getItem(DEMO_PERSONA_KEY) !== named
       ) {
         setDemoPersona(named);
       }

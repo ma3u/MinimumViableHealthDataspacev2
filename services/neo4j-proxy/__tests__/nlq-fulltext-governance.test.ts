@@ -70,6 +70,6 @@ describe("fulltextSearch", () => {
   it("still searches for a clinical question, typo included", async () => {
     await fulltextSearch("Patients with diabetis");
     expect(run).toHaveBeenCalled();
-    expect(run.mock.calls[0][1].term).toBe("diabetis* diabetis~1");
+    expect(run.mock.calls[0][1].term).toBe("+(diabetis* diabetis~1)");
   });
 });

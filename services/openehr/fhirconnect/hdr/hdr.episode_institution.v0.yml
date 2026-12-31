@@ -1,0 +1,75 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+grammar: FHIRConnect/v1.0.0
+type: model
+metadata:
+  name: ADMIN_ENTRY.episode_institution.v0
+  version: 0.0.1-alpha
+spec:
+  system: FHIR
+  version: R4
+  openEhrConfig:
+    archetype: openEHR-EHR-ADMIN_ENTRY.episode_institution.v0
+  fhirConfig:
+    structureDefinition: http://hl7.org/fhir/StructureDefinition/Encounter
+
+mappings:
+  - name: "fixed"
+    with:
+      fhir: "$resource"
+      openehr: "$archetype"
+    manual:
+      - name: "status"
+        fhir:
+          - path: "status"
+            value: "finished"
+
+  - name: "class"
+    with:
+      fhir: "$resource.class"
+      openehr: "$archetype"
+    manual:
+      - name: "inpatient"
+        fhir:
+          - path: "system"
+            value: "http://terminology.hl7.org/CodeSystem/v3-ActCode"
+          - path: "code"
+            value: "IMP"
+          - path: "display"
+            value: "inpatient encounter"
+
+  - name: "admissionId"
+    with:
+      fhir: "$resource.identifier"
+      openehr: "$archetype/data[at0001]/items[at0014]"
+
+  - name: "admissionDate"
+    with:
+      fhir: "$resource.period.start"
+      openehr: "$archetype/data[at0001]/items[at0004]"
+
+  - name: "dischargeDate"
+    with:
+      fhir: "$resource.period.end"
+      openehr: "$archetype/data[at0001]/items[at0002]"
+
+  - name: "reason"
+    with:
+      fhir: "$resource.reasonCode"
+      openehr: "$archetype/data[at0001]/items[at0008]"
+
+  - name: "source"
+    with:
+      fhir: "$resource.hospitalization.admitSource"
+      openehr: "$archetype/data[at0001]/items[at0007]"
+
+  - name: "destination"
+    with:
+      fhir: "$resource.hospitalization.dischargeDisposition"
+      openehr: "$archetype/data[at0001]/items[at0003]"

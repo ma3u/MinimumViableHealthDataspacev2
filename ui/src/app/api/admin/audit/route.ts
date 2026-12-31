@@ -16,6 +16,7 @@ import { runQuery } from "@/lib/neo4j";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { normaliseSpeEvent } from "@/lib/spe-audit";
 import type { SpeAuditEvent } from "@/lib/spe";
+import { graphErrorSummary } from "@/lib/backend-error";
 
 export const dynamic = "force-dynamic";
 
@@ -406,7 +407,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         error: "Failed to query audit log",
-        detail: err instanceof Error ? err.message : String(err),
+        detail: graphErrorSummary(err),
       },
       { status: 502 },
     );

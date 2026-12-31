@@ -9,7 +9,7 @@ timestamp: 2026-10-28T00:00:00Z
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Connect to EHDS](klarbefund-connect.md) · Next: [German wallet backend](eudi-wallet-backend-local.md)
+**Last updated:** 2026-12-30 · [All documents](../../README.md) · Previous: [Connect to EHDS](klarbefund-connect.md) · Next: [German wallet backend](eudi-wallet-backend-local.md)
 
 <details open>
 <summary>Contents</summary>
@@ -17,6 +17,7 @@ timestamp: 2026-10-28T00:00:00Z
 - [Where each piece lives](#where-each-piece-lives)
 - [Locally, with a dev certificate](#locally-with-a-dev-certificate)
 - [On Azure, once SPRIND has issued the certificates](#on-azure-once-sprind-has-issued-the-certificates)
+- [Moving to a new version](#moving-to-a-new-version)
 - [Switching the hub](#switching-the-hub)
 - [A PID on an account of its own (ADR-067)](#a-pid-on-an-account-of-its-own-adr-067)
   - [Adding the place of birth (ADR-132)](#adding-the-place-of-birth-adr-132)
@@ -115,6 +116,27 @@ the CI identity with the **EUDI verifier** workflow
    `/healthz` must answer 200 and `POST /ui/presentations` must answer 404.
 6. `scripts/azure/offhours.sh` stops and starts it with the rest
    (`EUDI_VERIFIER_APP`, since 2026-11-29, #1321).
+
+## Moving to a new version
+
+The script takes the version from `docker-compose.eudi.yml`, which Dependabot
+raises. Merging that changes nothing on Azure: the new version goes live when
+the **EUDI verifier** workflow runs with mode `apply`. Wallet sign-in is away
+while the app restarts.
+
+1. Run the workflow with mode `apply`, then with mode `check`.
+2. Sign in with a wallet that is already linked, at
+   https://ehds.mabu.red/auth/eudi-qr. Only a real wallet tests this step.
+3. If it fails, put the previous version back. Its image stays in the registry:
+   ```bash
+   az containerapp update -n mvhd-eudi-verifier -g rg-mvhd-dev --container-name verifier --image acrmvhdehds.azurecr.io/eudi-srv-verifier-endpoint:v0.12.0
+   ```
+   Then set the same version in `docker-compose.eudi.yml` on `main`, or the next
+   run raises it again.
+
+From v0.12.2 on, the verifier also checks the signature of the wallet's status
+list and refuses one that carries no certificate chain (`x5c`). Until a trust
+validator is configured, it accepts any issuer of it.
 
 ## Switching the hub
 

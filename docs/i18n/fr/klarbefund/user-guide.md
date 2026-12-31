@@ -1,6 +1,6 @@
 ---
 source: docs/klarbefund/user-guide.md
-sourceHash: 3278a2f8f333e765cf1f68b22430ff3027cb9b6dc36789f2ecf94d4457a48188
+sourceHash: 1a696fdfc48df41ef9d6a517a971f2d84b87bfb89f94a2c7f0c7234a085cf0ab
 language: fr
 summary: "L’app telle qu’une personne l’utilise, écran par écran avec captures : saisir un compte rendu, vérifier une valeur avec le papier, tendances, consentements, connexion à l’EEDS, exports et vos droits sur vos données."
 ---
@@ -21,17 +21,17 @@ Chaque capture d’écran de ce guide montre des données inventées. Le laborat
 cabinet, le patient et chaque nombre proviennent du jeu de données de développement fictif
 de l’application, de sorte qu’une capture d’écran peut être publiée sans qu’un compte rendu réel
 ait jamais été impliqué. La manière dont elles sont réalisées est expliquée à la
-[fin de ce guide](#how-these-screenshots-are-made).
+[fin de ce guide](#comment-ces-captures-décran-sont-réalisées).
 
-| Nom de l’application  | Klarbefund, en anglais et en allemand                                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Fonctionne sur        | iPhone, iOS 26 ou ultérieur                                                                                                        |
-| Obtenir l’application | [Bêta publique TestFlight](https://testflight.apple.com/join/ssADSXX6), 200 places                                                 |
-| Site web              | [klarbefund.mabu.red](https://klarbefund.mabu.red/) : Klarbefund pour iPhone et Mac sur une page (en anglais)                      |
-| Langues               | Anglais et allemand, selon la langue du téléphone                                                                                  |
-| Code source           | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                    |
-| Confidentialité       | [Politique de confidentialité](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                      |
-| Pas                   | un dispositif médical : elle explique ce qu’est une mesure et ne juge jamais une valeur ([voir ci-dessous](#not-a-medical-device)) |
+| Nom de l’application  | Klarbefund, en anglais et en allemand                                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Fonctionne sur        | iPhone, iOS 26 ou ultérieur                                                                                                             |
+| Obtenir l’application | [Bêta publique TestFlight](https://testflight.apple.com/join/ssADSXX6), 200 places                                                      |
+| Site web              | [klarbefund.mabu.red](https://klarbefund.mabu.red/) : Klarbefund pour iPhone et Mac sur une page (en anglais)                           |
+| Langues               | Anglais et allemand, selon la langue du téléphone                                                                                       |
+| Code source           | [`apps/ios/`](https://github.com/ma3u/relate-hackathon-team/tree/main/apps/ios)                                                         |
+| Confidentialité       | [Politique de confidentialité](https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html)                           |
+| Pas                   | un dispositif médical : elle explique ce qu’est une mesure et ne juge jamais une valeur ([voir ci-dessous](#pas-un-dispositif-médical)) |
 
 ## Premiers pas
 
@@ -70,7 +70,7 @@ Le haut de la liste regroupe ce qui sert à consulter vos comptes rendus : **Ten
 possibles** lorsque deux comptes rendus semblent identiques. Le bouton **+** lance
 une numérisation, une importation ou des **Mesures antérieures** saisies à la main. Le bouton **⋯**
 contient les réglages et vos droits sur vos données, en trois groupes : _À propos
-de vous_ (profil, valeurs de référence), _Confidentialité et partage_ (consentements, fournisseur d’analyse, confidentialité et sécurité) et _Vos données_ (export, suppression et, sous
+de vous_ (profil, valeurs de référence), _Confidentialité et partage_ (consentements, graphe de santé, export vers votre Mac, fournisseur d’analyse, confidentialité et sécurité) et _Vos données_ (export, suppression et, sous
 _Recherche et assistance_, l’export OMOP et les diagnostics).
 
 ## Ajouter un compte rendu
@@ -366,6 +366,7 @@ uniquement lorsque vous le décidez.
 | Exporter pour la recherche (OMOP) | une équipe d’analyse                                                                                                                                             | OMOP CDM v5.4 [`measurement.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement), [`person.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#person), [`observation_period.csv`](https://ohdsi.github.io/CommonDataModel/cdm54.html#observation_period) |
 | Exporter toutes mes données       | vous, au titre des [art. 15](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_15) et [20](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_20) du RGPD | chaque compte rendu, page, valeur, champ du profil et consentement, dans une seule archive                                                                                                                                                                                      |
 | Supprimer toutes mes données      | vous, [art. 17 du RGPD](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng#art_17)                                                                                | le stockage est effacé définitivement ; le compte que l’application a créé sur le hub, avec son dossier, ses valeurs et ses consentements, est également supprimé ; l’application l’indique avant de le faire                                                                   |
+| Exporter vers mon Mac (Relate)    | vous, sur votre propre Mac                                                                                                                                       | un graphe Relate de chaque compte rendu et de chaque valeur, et vos moyennes hebdomadaires d’Apple Santé, envoyés par votre Wi-Fi ou un câble USB ([plus bas](#une-copie-sur-votre-propre-mac-relate))                                                                          |
 | Exporter les diagnostics          | les développeurs                                                                                                                                                 | le texte reconnu et les deux passes de la reconnaissance de texte, pour corriger une ligne mal lue                                                                                                                                                                              |
 
 Le bundle FHIR contient chaque valeur avec son code LOINC, son unité [UCUM](https://ucum.org/ucum), la
@@ -378,6 +379,108 @@ Tout passe par la feuille de partage du système : vers l’application ePA, Fic
 AirDrop ou la messagerie. Il n’y a délibérément pas de téléversement propre, car il n’existe
 pas d’API vers l’ePA pour une application comme celle-ci, et c’est le citoyen qui constitue le point
 d’intégration.
+
+## Votre graphe de santé sur cet iPhone
+
+<img src="img/graph-menu.png" width="300" alt="Le menu ⋯, section Confidentialité et partage, avec Graphe de santé sur cet iPhone et Exporter vers mon Mac (Relate)"> <img src="img/graph.png" width="300" alt="Graphe de santé sur cet iPhone : activé, avec le nombre de comptes rendus, de valeurs, de codes LOINC et de valeurs sans code dans le graphe">
+
+L’application peut conserver vos valeurs sous forme de graphe connecté, sur le téléphone et nulle
+part ailleurs : chaque valeur liée à son compte rendu, à son code [LOINC](https://loinc.org/)
+et à l’endroit où elle a été lue. Le graphe est [Relate](https://github.com/relatedb/relate),
+une base de données orientée graphe embarquée qui répond à des requêtes
+[Cypher](https://opencypher.org/), et il s’exécute dans l’application.
+
+1. Ouvrez le menu **⋯** et, sous **Confidentialité et partage**, touchez **Graphe de santé sur cet iPhone**.
+2. Activez-le. L’application construit le graphe à partir de vos comptes rendus ; cela prend quelques secondes.
+3. Lisez les décomptes : comptes rendus, valeurs, codes LOINC et valeurs qui n’ont pas encore de code.
+4. Touchez un test sous **Vos tests dans le temps** pour voir ses valeurs par ordre de date,
+   chacune avec sa provenance et l’indication qu’elle a été lue sur une photo ou
+   dans le fichier du laboratoire.
+5. Touchez **Valeurs sans code** pour voir ce que le dictionnaire ne connaît pas encore.
+
+<img src="img/graph-trend.png" width="300" alt="Un test dans le temps, le cholestérol LDL : chaque valeur avec sa date, sa source et la façon dont elle a été lue, en réponse à une requête Cypher sur le téléphone">
+
+Le graphe suit vos comptes rendus : en numériser, corriger ou supprimer un le met
+à jour. Il est chiffré par iOS tant que le téléphone est verrouillé, exclu de toute
+sauvegarde et jamais envoyé nulle part. Le désactiver le supprime ; vos comptes rendus restent.
+
+## Une copie sur votre propre Mac (Relate)
+
+**Exporter vers mon Mac (Relate)** conserve le même graphe sur un Mac qui vous appartient, pour que vous puissiez
+l’interroger là, ou laisser [Claude Desktop](https://claude.ai/download) répondre à des
+questions à son sujet. Rien ne passe par un cloud : le téléphone n’envoie qu’à ce Mac,
+par votre Wi-Fi ou par un câble USB.
+
+<img src="img/klarbefund-relate-claude.gif" width="640" alt="Animation : le récepteur démarre sur le Mac et affiche un code QR ; dans Klarbefund, Menu, Exporter vers mon Mac (Relate) ; après l’appairage, Tout envoyer maintenant envoie 34 comptes rendus avec 240 valeurs pendant que le Mac consigne chacun ; le graphe du Mac compte ses nœuds ; Claude Desktop interroge le serveur MCP local sur le cholestérol LDL et reçoit cinq lignes">
+
+Les animations montrent tout le parcours avec le jeu de données fictif de développement : Klarbefund dans le simulateur, un récepteur et un graphe provisoires sur le Mac, et le véritable échange MCP qu’utilise Claude Desktop.
+
+### Sur le Mac, une seule fois
+
+1. Procurez-vous le récepteur : clonez
+   [ma3u/relate-hackathon-team](https://github.com/ma3u/relate-hackathon-team)
+   et suivez son [guide d’installation](https://github.com/ma3u/relate-hackathon-team/blob/main/docs/INSTALL.md).
+2. Créez le coffre chiffré où réside le graphe :
+   `scripts/health_vault.sh create`. C’est une image disque AES-256 ; son
+   mot de passe est conservé dans votre trousseau.
+
+### Appairer le téléphone avec le Mac
+
+<img src="img/relate.png" width="300" alt="Exporter vers mon Mac, pas encore appairé : ce que cela fait, la commande à exécuter sur le Mac et le champ pour le lien d’appairage (sur un iPhone, Scanner le code QR du Mac se trouve au-dessus)"> <img src="img/relatePaired.png" width="300" alt="Exporter vers mon Mac, appairé avec un Mac appelé Demo-Mac : le nombre de valeurs sur le Mac, les deux commutateurs, Tout envoyer maintenant et Envoyer par câble USB">
+
+1. Sur le Mac, exécutez `scripts/health_vault.sh receive`. La commande déverrouille le coffre et affiche un code QR.
+2. Sur le téléphone, ouvrez le menu **⋯**, **Confidentialité et partage**, **Exporter vers mon Mac (Relate)**.
+3. Touchez **Scanner le code QR du Mac** et scannez-le. Autorisez le **Réseau local** quand iOS le demande.
+4. L’écran affiche maintenant le nom du Mac et le nombre de valeurs que contient son graphe.
+
+Le code QR porte l’adresse du Mac, un jeton secret et l’empreinte de
+son certificat. L’application n’envoie qu’au Mac qui présente ce certificat,
+uniquement par TLS et uniquement à une adresse de votre propre réseau.
+
+### Envoyer par Wi-Fi
+
+Téléphone et Mac sur le même Wi-Fi, avec `scripts/health_vault.sh receive` en cours d’exécution :
+
+1. Activez **Envoyer mes comptes rendus**. Tous les comptes rendus partent maintenant vers le Mac, et chaque
+   compte rendu que vous numérisez ou corrigez ensuite suit de lui-même.
+2. Activez **Envoyer les moyennes hebdomadaires d’Apple Santé** pour ajouter votre fréquence
+   cardiaque au repos, votre variabilité de la fréquence cardiaque, vos pas et votre poids hebdomadaires.
+3. **Tout envoyer maintenant** renvoie l’ensemble, par exemple après la reconstruction du graphe du Mac.
+
+### Envoyer par câble USB
+
+<img src="img/relateUSB.png" width="300" alt="Envoyer par câble USB, en attente du Mac, avec la commande à exécuter sur le Mac et Annuler"> <img src="img/relateUSBDone.png" width="300" alt="Envoi par câble USB terminé : combien de valeurs, de comptes rendus et de valeurs hebdomadaires sont allés à Demo-Mac">
+
+<img src="img/klarbefund-usb.gif" width="640" alt="Animation : sur le Mac, scripts/health_vault.sh usb attend l’iPhone ; dans Klarbefund, Envoyer par câble USB ; le Mac consigne chaque compte rendu à son arrivée et termine avec 240 valeurs issues de 34 comptes rendus">
+
+Quand le téléphone et le Mac ne sont pas sur le même Wi-Fi (partage de connexion, réseau
+invité, réseau de bureau qui isole les appareils), utilisez le câble :
+
+1. Reliez l’iPhone au Mac avec un câble USB et déverrouillez le téléphone. Si le
+   téléphone demande s’il faut faire confiance à cet ordinateur, touchez **Se fier**.
+2. Dans **Exporter vers mon Mac (Relate)**, touchez **Envoyer par câble USB**. L’application attend le Mac.
+3. Sur le Mac, exécutez `scripts/health_vault.sh usb`.
+4. Gardez l’écran ouvert. À la fin, l’application indique combien de valeurs,
+   de comptes rendus et de valeurs hebdomadaires sont partis vers le Mac.
+
+Le Mac prouve qu’il est bien l’appareil appairé avec le jeton du code QR avant que
+le téléphone envoie quoi que ce soit ; le téléphone doit donc d’abord être appairé une fois. Le téléphone
+n’écoute que sur sa propre adresse de bouclage, que rien sur un réseau ne peut
+atteindre : le câble est la seule entrée.
+
+### Interroger Claude sur votre graphe (facultatif)
+
+[Claude Desktop](https://claude.ai/download) peut lire le graphe sur votre Mac
+par [MCP](https://modelcontextprotocol.io/), en lecture seule. Pas à pas :
+[Klarbefund → Relate → Claude](https://github.com/ma3u/relate-hackathon-team/blob/main/docs/KLARBEFUND.md#3-ask-claude-about-your-graph).
+Le serveur s’exécute sur votre Mac, mais les lignes que renvoie une question vont à Claude
+dans la conversation ; interrogez-le donc sur des tendances et des décomptes plutôt que
+de coller un dossier entier.
+
+### Arrêter et oublier
+
+- **Oublier ce Mac** supprime l’appairage du téléphone. Le Mac conserve ce qu’il a.
+- Sur le Mac, `scripts/health_vault.sh unmount` reverrouille le coffre.
 
 ## Confidentialité et sécurité
 
@@ -406,7 +509,7 @@ Les plages de référence sont affichées exactement telles que votre laboratoir
 plages publiées à côté sont des citations avec une source, pas un verdict.
 
 Pourquoi l’application n’est pas un dispositif médical au sens du [MDR](https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng) et du guide
-[MDCG 2019-11](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en) : voir l’[auto-évaluation](self-assessment.md#regulation).
+[MDCG 2019-11](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en) : voir l’[auto-évaluation](self-assessment.md#réglementation).
 
 Consultez toujours un médecin avant de prendre toute décision concernant votre santé.
 
@@ -439,7 +542,7 @@ fictif :
 ```bash
 cd apps/ios
 SEED=-MBDevData OUT=/tmp/shots \
-  SCREENS="list detail scan trends reference history profile consent settings privacy consents connect" \
+  SCREENS="list detail scan trends reference history profile consent settings privacy consents connect graph relate relatePaired relateUSB relateUSBDone" \
   Scripts/capture-screenshots.sh
 for f in /tmp/shots/*.png; do sips --resampleWidth 660 "$f" --out "../../docs/klarbefund/img/$(basename "$f")"; done
 ```
@@ -447,6 +550,10 @@ for f in /tmp/shots/*.png; do sips --resampleWidth 660 "$f" --out "../../docs/kl
 Le jeu de données est construit dans le code, en mémoire, et est exclu de la compilation
 de la version de production. Chaque laboratoire et chaque cabinet qu’il contient sont inventés et chaque valeur est
 fictive, ce qui est la seule raison pour laquelle une capture d’écran peut être commitée : la règle du
-[guide du développeur](developer-guide.md#two-rules-that-are-not-negotiable) veut
+[guide du développeur](developer-guide.md#deux-règles-non-négociables) veut
 qu’aucune donnée de santé réelle n’entre dans le dépôt, pas même sous forme d’image, pas
 même temporairement.
+
+Deux images nécessitent un appui, qu’un argument de lancement ne peut pas donner : `graph-menu.png`
+est le menu **⋯** ouvert sur la liste, et `graph-trend.png` est le cholestérol LDL
+ouvert depuis `-MBShot graph`. Les deux sont prises de la même manière, avec `-MBDevData`.

@@ -35,6 +35,19 @@ vi.mock("@/lib/permit-gate", () => ({
   recordPermittedTransfer: vi.fn().mockResolvedValue(undefined),
 }));
 
+// The contexts of these tests are ones the hub knows, PharmaCo's and the
+// provider's (lib/edc/dsp-address.ts, ADR-137).
+vi.mock("@/lib/edc/context-lookup", async (orig) => ({
+  ...(await orig<typeof import("@/lib/edc/context-lookup")>()),
+  identityOfContext: vi.fn(
+    async (id: string) =>
+      ({
+        "pharmaco-ctx": "did:web:identityhub%3A7083:pharmaco",
+        "alpha-ctx": "did:web:identityhub%3A7083:alpha-klinik",
+      })[id] ?? null,
+  ),
+}));
+
 import { edcClient } from "@/lib/edc";
 import { checkPermit } from "@/lib/permit-gate";
 import { recordDspEvent, recordDspEventAfter } from "@/lib/dsp-audit";
@@ -101,7 +114,8 @@ const TRANSFER = {
   participantId: "pharmaco-ctx",
   contractId: "agr-456",
   assetId: "fhir-cohort-bundle",
-  counterPartyAddress: "http://controlplane:8082/api/dsp",
+  counterPartyAddress:
+    "http://controlplane:8082/api/dsp/alpha-ctx/http-dsp-profile-2025-1",
 };
 
 beforeEach(() => {

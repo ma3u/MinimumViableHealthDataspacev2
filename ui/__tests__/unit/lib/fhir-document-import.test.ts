@@ -46,8 +46,12 @@ const fixture = (name: string) =>
 const LAB = fixture("hl7-eu-lab-simple-chemistry.json");
 const EPS = fixture("hl7-eu-eps-example.json");
 
+// The import takes laboratory reports and Patient Summaries (#1173); the hub
+// writes a hospital discharge report (#1386) but does not read one in.
+const importable = set.samples.filter((s) => s.kind !== "discharge-report");
+
 describe("round trip: export, import, export again", () => {
-  it.each(set.samples.map((s) => [s.file, s] as const))(
+  it.each(importable.map((s) => [s.file, s] as const))(
     "%s comes back as the same document",
     (_file, sample) => {
       const exported = buildSample(sample, set.timestamp);
@@ -68,6 +72,16 @@ describe("round trip: export, import, export again", () => {
       expect(again).toEqual(exported);
     },
   );
+
+  it("refuses the hub's own discharge report, and says what it takes", () => {
+    const sample = set.samples.find((s) => s.kind === "discharge-report")!;
+    expect(() =>
+      parseDocument(
+        JSON.parse(JSON.stringify(buildSample(sample, set.timestamp))),
+        sample.patient.id,
+      ),
+    ).toThrow(/only a laboratory report .* or a Patient Summary/);
+  });
 
   it("names the hub's own nodes, so an import writes back to them", () => {
     const sample = set.samples.find((s) => s.file === "P1-lab-report.json")!;

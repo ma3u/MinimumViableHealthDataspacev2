@@ -1,0 +1,25 @@
+meta {
+  name: 66 A data holder cannot withdraw another holder's dataset (403)
+  type: http
+  seq: 66
+}
+
+delete {
+  url: {{baseUrl}}/api/catalog?id=dataset:prostate-cancer-registry
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+docs {
+  The registry is Limburg Medical Centre's. A data holder changes only the datasets its own
+  organisation publishes; EDC_ADMIN may change any.
+}

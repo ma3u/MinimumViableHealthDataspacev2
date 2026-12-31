@@ -28,7 +28,7 @@
 import { edcClient } from "@/lib/edc";
 import { getContext, type HubContext } from "@/lib/edc/participants";
 import { cfmProvisioning, removeFromCfm } from "@/lib/edc/cfm-provision";
-import type { ProvisionStep } from "@/lib/edc/provision";
+import { stepErrorDetail, type ProvisionStep } from "@/lib/edc/provision";
 import {
   deleteKeyMapping,
   deleteSigningKey,
@@ -54,9 +54,6 @@ export interface Removed {
 /** An answer of the EDC client that says the thing is not there. */
 const notFound = (err: unknown) =>
   err instanceof Error && /: 404 /.test(err.message);
-
-const detail = (err: unknown) =>
-  err instanceof Error ? err.message.split("\n")[0] : String(err);
 
 /**
  * Removes one onboarded participant. Throws ParticipantNotFound or
@@ -87,7 +84,7 @@ export async function removeParticipant(contextId: string): Promise<Removed> {
       steps.push({ step, ok: true });
     } catch (err) {
       if (notFound(err)) steps.push({ step, ok: true, detail: "not there" });
-      else steps.push({ step, ok: false, detail: detail(err) });
+      else steps.push({ step, ok: false, detail: stepErrorDetail(step, err) });
     }
   };
 

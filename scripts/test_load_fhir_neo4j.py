@@ -27,7 +27,10 @@ ui/__tests__/unit/lib/migrate-terminology-keys.neo4j.test.ts.
 
 from __future__ import annotations
 
+import collections
+import contextlib
 import importlib.util
+import io
 import json
 import re
 import sys
@@ -35,6 +38,7 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -304,6 +308,132 @@ class RecordStatus(unittest.TestCase):
         self.assertIn("o.status   = row.status", loader.UPSERT_OBSERVATIONS)
 
 
+class KnownPatientsOnly(unittest.TestCase):
+    """A reload must not add patients (#1581): Synthea makes new ones each run."""
+
+    def run_loader(self, known: list[str]) -> tuple[object, list[str]]:
+        """main() on two bundles, a and b; the exit message and the Cypher run."""
+        loader = load_loader()
+        ran = []
+
+        class Result:
+            def single(self):
+                return {"known": known}
+
+            def consume(self):
+                pass
+
+        class Session:
+            def run(self, cypher, **_):
+                ran.append(cypher)
+                return Result()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        driver = types.SimpleNamespace(session=Session, close=lambda: None)
+        loader.GraphDatabase = types.SimpleNamespace(driver=lambda *_, **__: driver)
+        loader.load_bundle = lambda *_: ran.append("LOAD")
+        with tempfile.TemporaryDirectory() as folder:
+            for pid in ("a", "b"):
+                Path(folder, f"{pid}.json").write_text(json.dumps(
+                    {"entry": [{"resource": {"resourceType": "Patient", "id": pid}}]}
+                ), encoding="utf-8")
+            argv = ["load", "--dir", folder, "--known-patients-only"]
+            with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    loader.main()
+                except SystemExit as stop:
+                    return stop.code, ran
+        return None, ran
+
+    def test_an_unknown_patient_stops_the_run_before_the_first_write(self):
+        code, ran = self.run_loader(known=["a"])
+        self.assertIn("1 patients of these bundles are not in the graph, for example b", code)
+        self.assertEqual(len(ran), 1)
+        self.assertNotRegex(ran[0], r"\b(MERGE|CREATE|SET)\b")
+
+    def test_known_patients_are_loaded(self):
+        code, ran = self.run_loader(known=["a", "b"])
+        self.assertIsNone(code)
+        self.assertEqual(ran.count("LOAD"), 2)
+
+
+class ImportTime(unittest.TestCase):
+    """ADR-140: every importer writes where a record came from and when."""
+
+    IMPORTERS = {
+        "scripts/load_fhir_neo4j.py": "'fhir-load'",
+        "scripts/generate-graph-seed.py": "'demo-generator'",
+        "scripts/generate-persona-overview-seed.py": "'demo-seed'",
+        "scripts/openehr/path1.py": "'openEHR'",
+        "neo4j/insert-synthetic-schema-data.cypher": "'demo-seed'",
+        "neo4j/issue-19-demo-seed.cypher": "'demo-seed'",
+        "neo4j/seed-persona-overview.cypher": "'demo-seed'",
+        "neo4j/seed-study-results.cypher": "'demo-seed'",
+        "neo4j/seed-openehr-records.cypher": "'openEHR'",
+        "ui/src/lib/fhir-documents/store.ts": "'fhir-document'",
+        "ui/src/lib/patient/app-observations.ts": "'klarbefund-app'",
+        "ui/src/lib/patient/app-wearables.ts": "'klarbefund-app'",
+    }
+
+    def test_every_importer_names_its_source_and_the_time(self):
+        for path, source in self.IMPORTERS.items():
+            with self.subTest(path):
+                text = (ROOT / path).read_text(encoding="utf-8")
+                written = re.search(r"sourceSystem = (?:coalesce\(\w+\.sourceSystem, )?('[\w-]+')", text)
+                self.assertIsNotNone(written, "writes no sourceSystem")
+                self.assertEqual(written.group(1), source)
+                self.assertRegex(text, r"importedAt = (?:coalesce\(\w+\.importedAt, )?datetime\(\)")
+
+    def test_the_loader_stamps_each_kind_it_loads_with_the_run(self):
+        loader = load_loader()
+        ran = []
+
+        class Tx:
+            def run(self, cypher, **params):
+                ran.append((cypher, params))
+
+            def commit(self):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+        class Session:
+            def begin_transaction(self):
+                return Tx()
+
+        bundle = {
+            "resourceType": "Bundle",
+            "entry": [
+                {"resource": {"resourceType": "Patient", "id": "p"}},
+                {"resource": {
+                    "resourceType": "Condition", "id": "c",
+                    "subject": {"reference": "Patient/p"},
+                }},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bundle.json"
+            path.write_text(json.dumps(bundle), encoding="utf-8")
+            loader.load_bundle(Session(), str(path), "", collections.defaultdict(int), "run-1")
+        stamped = {
+            re.search(r"\(n:(\w+)", cypher).group(1): params
+            for cypher, params in ran
+            if "importRun" in cypher
+        }
+        self.assertEqual(set(stamped), {"Patient", "Condition"})
+        self.assertEqual(stamped["Condition"]["runId"], "run-1")
+        self.assertEqual(len(stamped["Condition"]["ids"]), 1)
+
+
 class EveryMergeOnTheKey(unittest.TestCase):
     """No file in the repository MERGEs a terminology node on another property."""
 
@@ -412,6 +542,66 @@ class CareActorsTest(unittest.TestCase):
         path.write_text(json.dumps({"resourceType": "Bundle", "entry": [{"resource": r} for r in entries]}))
         return str(path)
 
+    def test_a_stay_keeps_its_end_and_what_happened_during_it(self):
+        # #1386: the hospital discharge report is built from these.
+        system = "http://terminology.hl7.org/CodeSystem/discharge-disposition"
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            {"fullUrl": "urn:uuid:stay", "resource": {
+                "resourceType": "Encounter", "id": "enc-1", "status": "finished", "class": {"code": "IMP"},
+                "period": {"start": "2026-03-02", "end": "2026-03-09"},
+                "reasonCode": [{"coding": [{"system": "http://snomed.info/sct", "code": "386661006", "display": "Fever"}]}],
+                "hospitalization": {"dischargeDisposition": {"coding": [{"system": system, "code": "home"}], "text": "Home"}}}},
+            {"resource": {"resourceType": "Condition", "id": "c-1", "encounter": {"reference": "urn:uuid:stay"}}},
+            {"resource": {"resourceType": "Procedure", "id": "p-1", "encounter": {"reference": "Encounter/enc-1"}}},
+            {"resource": {"resourceType": "Condition", "id": "c-2", "encounter": {"reference": "Encounter/other"}}},
+            {"resource": {"resourceType": "Condition", "id": "c-3"}},
+            {"resource": {"resourceType": "Observation", "id": "o-1", "encounter": {"reference": "urn:uuid:stay"}}},
+            {"resource": {"resourceType": "MedicationRequest", "id": "m-1", "encounter": {"reference": "urn:uuid:stay"}}},
+        ]}, "")
+        stay = data["encounters"][0]
+        self.assertEqual((stay["endDate"], stay["reasonCode"], stay["reasonDisplay"]), ("2026-03-09", "386661006", "Fever"))
+        self.assertEqual((stay["dischargeDisposition"], stay["dischargeDispositionSystem"], stay["dischargeDispositionDisplay"]), ("home", system, "Home"))
+        self.assertIsNone(stay["admitSource"])
+        self.assertEqual(data["stay_rows"], {
+            "Condition": [{"id": "c-1", "encounter": "enc-1"}],
+            "Procedure": [{"id": "p-1", "encounter": "enc-1"}],
+            "Observation": [{"id": "o-1", "encounter": "enc-1"}],
+            "MedicationRequest": [{"id": "m-1", "encounter": "enc-1"}],
+        })
+
+    def test_an_office_visit_links_no_results_or_prescriptions(self):
+        # ADR-139: only a hospital stay has a discharge report.
+        visit = {"reference": "Encounter/enc-1"}
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            {"resource": {"resourceType": "Encounter", "id": "enc-1", "class": {"code": "AMB"}}},
+            {"resource": {"resourceType": "Condition", "id": "c-1", "encounter": visit}},
+            {"resource": {"resourceType": "Observation", "id": "o-1", "encounter": visit}},
+            {"resource": {"resourceType": "MedicationRequest", "id": "m-1", "encounter": visit}},
+        ]}, "")
+        self.assertEqual(data["stay_rows"], {
+            "Condition": [{"id": "c-1", "encounter": "enc-1"}], "Procedure": [], "Observation": [], "MedicationRequest": []})
+
+    def test_discharge_medication_is_what_the_source_marks_so(self):
+        # ADR-139
+        def request(rid, *codes):
+            return {"resource": {"resourceType": "MedicationRequest", "id": rid,
+                                 "category": [{"coding": [{"code": c}]} for c in codes]}}
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            request("ward", "inpatient"), request("home", "inpatient", "discharge"), request("unsaid"),
+        ]}, "")
+        self.assertEqual([m["category"] for m in data["medications"]], ["inpatient", "discharge", None])
+
+    def test_an_encounter_without_an_end_has_none(self):
+        data = self.loader.parse_bundle_data({"resourceType": "Bundle", "entry": [
+            {"resource": {"resourceType": "Patient", "id": "pat-1"}},
+            {"resource": {"resourceType": "Encounter", "id": "enc-1", "period": {"start": "2026-03-02"}}},
+        ]}, "")
+        self.assertIsNone(data["encounters"][0]["endDate"])
+        self.assertEqual(data["stay_rows"], {"Condition": [], "Procedure": [], "Observation": [], "MedicationRequest": []})
+
     def test_conditional_and_literal_references_become_links(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
@@ -477,6 +667,14 @@ class CareActorsTest(unittest.TestCase):
             "/x/Zoe_Becker.json", "/x/hospitalInformation1.json"])
         self.assertEqual([Path(p).name for p in order[:2]],
                          ["hospitalInformation1.json", "practitionerInformation1.json"])
+
+
+class RecordIdIndexes(unittest.TestCase):
+    def test_the_schema_indexes_id_for_every_kind_the_loader_looks_up(self):
+        loader = load_loader()
+        schema = (ROOT / "neo4j" / "init-schema.cypher").read_text()
+        for label in loader.RECORD_KINDS.values():
+            self.assertIn(loader.id_index_cypher(label) + ";", schema)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [Federated catalogue](architecture/federation.md) · Next: [Graph or relational](graph-vs-relational-rag.md)
 
 <details>
 <summary>Contents</summary>
@@ -551,6 +551,7 @@ A specific representation/format of a dataset (`dcat:Distribution`).
 - `linkedBy: String`: the participant DID of the holder that made that link; the gate counts
   the link only for offers this holder provides, because holders may use the same asset id.
   Absent on a seeded link
+- `providedBy: List<String>`: on a seeded link, the participant DIDs whose offers it is for
 - `createdAt: DateTime`
 
 **Indexes:**
@@ -806,7 +807,7 @@ An openEHR template that a clinical data repository's records were made with. op
 
 **Properties:**
 
-- `templateId: String!`: The template id as the CDR knows it (e.g., `EPS Patient Summary`, `KDS_Laborbericht`)
+- `templateId: String!`: The template id as the CDR knows it (e.g., `EPS Patient Summary`, `Hospital Discharge Report`, `KDS_Laborbericht`)
 - `version: String`: The template's `sem_ver` (e.g., `1.1.0-alpha.5`)
 - `uid: String`: The template's uid
 - `language: String`: Its original language (ISO 639-1)
@@ -926,6 +927,7 @@ CREATE INDEX observation_category IF NOT EXISTS FOR (o:Observation) ON (o.catego
 - `resourceId: String!`
 - `status: String!` — (active, on-hold, cancelled, completed, entered-in-error, stopped, draft, unknown)
 - `intent: String!` — (proposal, plan, order, original-order, reflex-order, filler-order, instance-order, option)
+- `category: String` — `discharge` for discharge medication (ADR-139), else the source's first category
 - `medicationCode: String!` — RxNorm / ATC code
 - `medicationCodeSystem: String!`
 - `medicationDisplay: String`
@@ -951,9 +953,13 @@ CREATE INDEX medication_code IF NOT EXISTS FOR (mr:MedicationRequest) ON (mr.med
 - `status: String!` — (planned, arrived, triaged, in-progress, onleave, finished, cancelled, entered-in-error, unknown)
 - `class: String!` — (ambulatory, emergency, field, home health, inpatient, observation, virtual)
 - `type: String[]` — Encounter type codes
-- `period_start: DateTime`
-- `period_end: DateTime`
+- `date: String`: start of the encounter
+- `endDate: String`: its end; an inpatient stay without one yields no discharge report (ADR-138)
+- `reasonCode`, `reasonSystem`, `reasonDisplay: String`: why the patient came
+- `admitSource`, `dischargeDisposition: String`: where the patient came from and went to, each with `...System` and `...Display`
 - `serviceProvider: String` — Organization reference
+
+The clinician's text about a stay is not stored (ADR-138).
 
 **Indexes:**
 
@@ -1001,6 +1007,16 @@ An allergy an imported Patient Summary carries (#1173): `resourceId` (key), `cod
 A FHIR document read back into the record (#1173). It holds the document's metadata and its SHA-256, never its content: `documentId` (key), `identifierSystem`, `identifierValue`, `timestamp`, `typeCode`, `title`, `name`, `authors`, `custodian`, `profile`, `contentSha256`, `size`, `importCount`, `createdAt`, `lastImportedAt`.
 
 The `Provenance` of each import (`provenanceId`, `recorded`, `activity`, `agentRole`, `agentId`, `documentId`) points to the document with `SOURCE` and to every node the import touched.
+
+#### Where a record came from and when (#1581, ADR-140)
+
+Every importer writes on the patient and on each clinical record of L3:
+
+- `sourceSystem`: the first source: `openEHR`, `fhir-document`, `fhir-load`, `klarbefund-app`, `demo-seed` or `demo-generator`
+- `importedAt`: when that source first wrote it; `lastImportedAt`: when a source last wrote or confirmed it
+- `importRun` (FHIR loader only): the `provenanceId` of the run's `Provenance` (`activity: 'fhir-load'`, `agentId`, `datasetId`, `bundles`)
+
+A record without them has an unknown import time. OMOP rows carry none.
 
 #### Records from an openEHR CDR (#1386 A3 and A4, ADR-116)
 
@@ -1086,6 +1102,7 @@ CREATE INDEX immunization_performer IF NOT EXISTS FOR (im:Immunization) ON (im.p
 (:Condition)-[:RECORDED_DURING]->(:Encounter)
 (:Observation)-[:PART_OF]->(:Encounter)
 (:Procedure)-[:PERFORMED_DURING]->(:Encounter)
+(:MedicationRequest)-[:PRESCRIBED_DURING]->(:Encounter)  // inpatient stays only (ADR-139)
 
 (:Observation)-[:RELATES_TO]->(:Observation)  // hasMember, derivedFrom
 (:Condition)-[:CAUSED_BY]->(:Condition)  // dueTo extension

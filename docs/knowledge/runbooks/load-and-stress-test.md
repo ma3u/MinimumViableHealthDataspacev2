@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-29 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
+**Last updated:** 2026-12-31 · [All documents](../../README.md) · Previous: [Load tests](../../loadtest/README.md) · Next: [EDC 1.0 under load](../../developer/edc-1-0-under-load.md)
 
 <details open>
 <summary>Contents</summary>
@@ -12,7 +12,7 @@
   - [Contracts and transfers (#571)](#contracts-and-transfers-571)
 - [Run inside Azure (metrics on grafana.ehds.mabu.red)](#run-inside-azure-metrics-on-grafanaehdsmabured)
   - [Scale the UI (ADR-061)](#scale-the-ui-adr-061)
-  - [The runs still to do](#the-runs-still-to-do)
+  - [The sign-in run](#the-sign-in-run)
 - [Watch](#watch)
 - [Follow the logs for errors](#follow-the-logs-for-errors)
 - [After a live run](#after-a-live-run)
@@ -155,13 +155,13 @@ the replicas shared the load: Azure Monitor's `Requests` split by `podName`.
 `offhours.sh` restores the replica range on the morning start, so a change
 to the range is a change to env.sh and the same number in offhours.sh.
 
-### The runs still to do
+### The sign-in run
 
-`soak` and `signin` on Azure (hypotheses 4 and 6), each inside office hours,
-one a day, with the deploy hold above in place (`spike` ran on 2026-12-21):
+`signin` signs a demo user in through Keycloak, 5 to 50 times a minute for seven
+minutes. It ran on Azure on 2026-12-30
+([the result](../../loadtest/README.md#2026-12-30-signin-130-real-sign-ins-and-none-fails)):
 
 ```bash
-scripts/azure/run-load-test.sh soak                     # 50 users, 2 h: the burst credits
 KC_USER=researcher KC_PASSWORD=... scripts/azure/run-load-test.sh signin   # real Keycloak sign-ins
 ```
 
@@ -244,18 +244,41 @@ platform's side for 93.
 - **Replicas climbing on `mvhd-ui`:** its HTTP rule (15 concurrent requests) is
   scaling it. The proxy stays at one replica (ADR-099). Whether it helps shows in the
   p95 after the new replica is up.
+- **A route over its SLO, and what it waited for:** a route that sends a
+  `Server-Timing` header (`/api/tasks` since #1451) has its parts in
+  `k6_server_timing_seconds`, by `name` and `part`: the parts the route names,
+  `handler` for the rest of its own time, and `outside` for the time the call
+  spent outside the route (the network, the ingress, a UI replica too busy to
+  start it). Each call over its SLO counts once in `k6_slow_part_total`, under
+  the part that took longest. The parts of `/api/tasks` are `participants`
+  (the participant contexts), `lists` (their negotiations and transfers; the
+  header's `desc` says how many the call asked the connector for, not those
+  it found in the 5 s keep or already being read for another call) and
+  `store`, when the connector cannot be reached. The slow calls by
+  what they waited for, then the seconds each part took over the run, as
+  instant queries at the run's end:
+
+  ```promql
+  sum by (part) (last_over_time(k6_slow_part_total{testid="<id>", name="GET /api/tasks"}[<len>m]))
+  histogram_sum(sum by (part) (last_over_time(k6_server_timing_seconds{testid="<id>", name="GET /api/tasks"}[<len>m])))
+  ```
+
+  k6 counts every series from zero at the start of the run, so its last value
+  is the run's total. Not `increase()`: it counts from a series' first sample,
+  so a part that was the slowest only once shows nothing (the one slow call of
+  `20261230-1551-load-aca`).
 
 ## Hypotheses and findings
 
-| #   | Hypothesis (from the code)                       | Finding                                                                                                                                                                                                                                                                              |
-| --- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | The proxy's rate limits are shared by everyone   | Per IP: one bucket for the platform (86 of 202 queries 429 on compose). Per participant (#534): one organisation's 20 users, 4,071 of 4,871 429 live. Per user (#536): 50 users, 16,950 requests, no 429                                                                             |
-| 2   | Audited queries run one transaction at a time    | Not a ceiling: 434 ms p95 at about 16 audited queries a second live, batch writer deployed (#534)                                                                                                                                                                                    |
-| 3   | The UI's in-memory limiter scales with replicas  | Known; left as is (3× at 3 replicas)                                                                                                                                                                                                                                                 |
-| 4   | Postgres runs out of burst credit                | A first sign: 36 of the B1ms burst credits left at 08:45 Berlin, before any test load. Under `stress` to 400 users on 2026-12-21 the credits stayed at about 80 and CPU at 41 % at most. `soak` to measure                                                                           |
-| 5   | Neo4j is the ceiling for graph and patient pages | Yes, by memory: 97 % of 2 GiB and 45 % CPU at 50 users; `/api/graph` p95 10 s, `/api/compliance` 1.8 s, `/api/overview` 1.2 s, everything else under 0.7 s (2026-10-05 baseline, #540). At 2 vCPU and 4 GiB by CPU: 100 % from about 100 users in `stress`, memory 75 % (2026-12-21) |
-| 6   | Sign-in is a singleton                           | To measure with `signin`                                                                                                                                                                                                                                                             |
-| 7   | Contract negotiation scales with users           | No: at most 0.71 agreements a second at the control plane's 0.5 vCPU, 0.96 at 1 vCPU, flat from 10 to 40 users (2026-12-21, #1451)                                                                                                                                                   |
+| #   | Hypothesis (from the code)                       | Finding                                                                                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | The proxy's rate limits are shared by everyone   | Per IP: one bucket for the platform (86 of 202 queries 429 on compose). Per participant (#534): one organisation's 20 users, 4,071 of 4,871 429 live. Per user (#536): 50 users, 16,950 requests, no 429                                                                                                                                                 |
+| 2   | Audited queries run one transaction at a time    | Not a ceiling: 434 ms p95 at about 16 audited queries a second live, batch writer deployed (#534)                                                                                                                                                                                                                                                        |
+| 3   | The UI's in-memory limiter scales with replicas  | Known; left as is (3× at 3 replicas)                                                                                                                                                                                                                                                                                                                     |
+| 4   | Postgres runs out of burst credit                | A first sign: 36 of the B1ms burst credits left at 08:45 Berlin, before any test load. Under `stress` to 400 users on 2026-12-21 the credits stayed at about 80 and CPU at 41 % at most. In `soak` on 2026-12-30, 50 users for two hours, they went from 45 to 46 at 20 to 24 % CPU: about break-even, so a longer load above 50 users would use them up |
+| 5   | Neo4j is the ceiling for graph and patient pages | Yes, by memory: 97 % of 2 GiB and 45 % CPU at 50 users; `/api/graph` p95 10 s, `/api/compliance` 1.8 s, `/api/overview` 1.2 s, everything else under 0.7 s (2026-10-05 baseline, #540). At 2 vCPU and 4 GiB by CPU: 100 % from about 100 users in `stress`, memory 75 % (2026-12-21)                                                                     |
+| 6   | Sign-in is a singleton                           | Yes, one Keycloak replica, but not a ceiling at 50 sign-ins a minute: 130 of 130 worked, p95 448 ms, Keycloak at most 4 % of 1 vCPU (`signin`, 2026-12-30, #1451). They hardly overlapped, so its limit is open                                                                                                                                          |
+| 7   | Contract negotiation scales with users           | No: at most 0.71 agreements a second at the control plane's 0.5 vCPU, 0.96 at 1 vCPU, flat from 10 to 40 users (2026-12-21, #1451)                                                                                                                                                                                                                       |
 
 Related: [ADR-045](../../ADRs/ADR-045-observability-and-regulatory-audit-trail.md),
 [query audit chain](query-audit-chain.md), [`observability/README.md`](../../../observability/README.md).

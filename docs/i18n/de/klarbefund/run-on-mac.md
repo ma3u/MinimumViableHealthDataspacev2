@@ -1,6 +1,6 @@
 ---
 source: docs/klarbefund/run-on-mac.md
-sourceHash: 5945fc0f1639b17de5eb5b9d93a3cbba997f38fa0306a80883c9b3d08c778881
+sourceHash: cd0f5de01ac794964b473b9be76e28ea82a398c4a6db82113711313f8718a420
 language: de
 summary: Wie man jede Zahl aus den Belegen auf einem Mac mit Xcode nachvollzieht.
 ---
@@ -36,7 +36,7 @@ swift run AnalyteParity           # the Swift dictionary matches its TypeScript 
 KLARBEFUND_BENCHMARK_OUT=$HOME/Desktop/klarbefund-accuracy-benchmark.json swift test
 ```
 
-`swift test` führt die gesamte Suite aus; der [Lauf vom 2026-10-15](evidence.md#run-record) zählte 319 Tests in 54 Suiten, seitdem ist die Suite gewachsen. Die Scan-
+`swift test` führt die gesamte Suite aus; der [Lauf vom 2026-10-15](evidence.md#laufprotokoll) zählte 319 Tests in 54 Suiten, seitdem ist die Suite gewachsen. Die Scan-
 und Benchmark-Suiten rendern A4-Blätter und lesen sie nacheinander mit
 Vision; auf einem Mac mit Apple Silicon dauerte die gesamte Suite nach dem
 Build etwa zehn Sekunden. Zwei Suiten messen die Genauigkeit:
@@ -55,7 +55,7 @@ Zählwerte und LOINC-Codes, keine Werte. Eine einzelne Suite ausführen:
 1. In der App: Menü → **Diagnosedaten exportieren** ([ADR-038](../ADRs/ADR-038-scan-retained-diagnostics-export.md)), die ZIP-Datei per AirDrop an den Mac senden.
 2. Entpacken Sie sie **außerhalb des Repositorys**, zum Beispiel `~/Pilot/klarbefund-diagnostics-…`.
 3. Schreiben Sie neben jede `diagnostics.json` eine `truth.json` nach dem
-   Papierbefund (Format in [`evidence.md`](evidence.md#measuring-accuracy)).
+   Papierbefund (Format in [`evidence.md`](evidence.md#genauigkeit-messen)).
 4. Führen Sie aus:
 
    ```bash
@@ -72,10 +72,10 @@ und löschen Sie den Export, sobald die Zählwerte erhoben sind.
 ```bash
 Scripts/codeql-swift.sh           # CodeQL on the app, ~15 minutes, exits 1 on a new finding
 Scripts/run-ui-tests.sh           # XCUITest on a simulator, demo data only
-xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 27-check self-test, see apps/ios/README.md
+xcrun simctl launch <udid> red.mabu.meinbefund -MBSelfTest   # 35-check self-test, see apps/ios/README.md
 ```
 
-Die Skripte sind [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) und [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); der Selbsttest ist im [Entwicklerhandbuch](developer-guide.md#the-self-test) und in [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md) beschrieben.
+Die Skripte sind [`Scripts/codeql-swift.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/codeql-swift.sh) und [`Scripts/run-ui-tests.sh`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/Scripts/run-ui-tests.sh); der Selbsttest ist im [Entwicklerhandbuch](developer-guide.md#der-selbsttest) und in [`apps/ios/README.md`](https://github.com/ma3u/relate-hackathon-team/blob/main/apps/ios/README.md) beschrieben.
 
 ## 4. Die Swift-Suite in der CI
 

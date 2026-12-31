@@ -8,16 +8,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { HDR_PROFILES, type HospitalStay } from "./discharge-report";
 import { LAB_PROFILES, type LabReportInput } from "./lab-report";
 import { EPS_PROFILES } from "./patient-summary";
+import { datePart } from "./shared";
 
 /** One document a record yields, and where to fetch it. */
 export interface DocumentIndexEntry {
-  type: "patient-summary" | "lab-report";
+  type: "patient-summary" | "lab-report" | "discharge-report";
   title: string;
   profile: string;
   href: string;
   reportId?: string;
+  encounterId?: string;
   date?: string;
   performer?: string | null;
   results?: number;
@@ -32,6 +35,7 @@ export interface DocumentIndex {
 export function documentIndex(
   patientId: string,
   reports: LabReportInput[],
+  stays: HospitalStay[],
 ): DocumentIndex {
   const id = encodeURIComponent(patientId);
   return {
@@ -54,6 +58,19 @@ export function documentIndex(
           profile: LAB_PROFILES.bundle,
           href: `/api/patient/documents/lab-report?patientId=${id}&reportId=${encodeURIComponent(
             r.reportId,
+          )}`,
+        }),
+      ),
+      ...stays.map(
+        (s): DocumentIndexEntry => ({
+          type: "discharge-report",
+          encounterId: s.id,
+          title: `Hospital discharge report ${datePart(s.end) ?? s.end}`,
+          date: s.end,
+          performer: s.hospital,
+          profile: HDR_PROFILES.bundle,
+          href: `/api/patient/documents/discharge-report?patientId=${id}&encounterId=${encodeURIComponent(
+            s.id,
           )}`,
         }),
       ),

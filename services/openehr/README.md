@@ -132,7 +132,8 @@ python3 scripts/openehr/path1.py load --audit-proxy http://localhost:9090
 ```
 
 The Art. 7 check (#1386 A5) imports into the same throwaway Neo4j, has the
-hub's own builders write each person's Patient Summary and laboratory reports into
+hub's own builders write each person's Patient Summary, laboratory reports and,
+for the reference stay, hospital discharge report into
 [`scripts/openehr/report/export/`](../../scripts/openehr/report/export) and
 validates them (Java 21, `ui/node_modules`), with the result in
 [`export.md`](../../scripts/openehr/report/export.md):
@@ -255,8 +256,8 @@ back as FHIR. The details are in
    models the lab report needs are loaded. More sets will need tenants or one
    naming scheme across mapping projects.
 7. **No set exists for the hospital discharge report**, neither in openFHIR's
-   tests nor in the library. The third template #1386 A2 planned waits for
-   one (an upstream contribution, #1386 Part B).
+   tests nor in the library. The hub wrote its own on 2026-12-30:
+   [What the discharge report found](#what-the-discharge-report-found).
 8. **Dates gain a time and the document its run time.** `2002-07-01` comes
    back as `2002-07-01T00:00:00`; the EPS composition's start time and the
    FHIR `Composition.date` become the time of the conversion, and its author
@@ -266,6 +267,33 @@ back as FHIR. The details are in
 openEHR keeps demographics outside the composition, so Patient, Organization
 and Provenance do not come back by design; the report lists them as lost all
 the same.
+
+## What the discharge report found
+
+Local run, 2026-12-30, one fictional report (`P1`, a week in AlphaKlinik
+Berlin with pneumonia), with the hub's own template and mappings
+([ADR-136](../../docs/ADRs/ADR-136-the-hub-writes-its-own-openehr-discharge-report.md)).
+Field by field in [`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
+
+1. **The stay and the procedure come back complete**, the hospital course word
+   for word. The diagnosis loses its category and recorded date, as in the
+   patient summary.
+2. **The result is not yet a valid European report.** Four things are missing
+   or wrong: the patient, the author, the document's language, and the time
+   zone of a date that had no time. With them put right by hand the document
+   passes `bundle-eu-hdr` 1.0.0 with 0 errors. The hub's own document builder
+   adds them ([ADR-138](../../docs/ADRs/ADR-138-the-discharge-report-is-built-from-the-coded-stay.md)):
+   imported by path 1 and written again from the graph, the report passes, and
+   the stay's dates, reason, origin, destination, diagnosis and procedure are
+   the ones the CDR was given ([`export.md`](../../scripts/openehr/report/export.md)).
+   The hospital course and the names of author and hospital are lost.
+3. **The author reaches openEHR and stays there.** `composer` holds the name;
+   openFHIR 3.0.8 does not turn it into FHIR.
+4. **`$reference` works only below another mapping.** At the first level of a
+   composition openFHIR 3.0.8 reads it as the start archetype itself, so
+   `hdr.transfer_summary.v1.yml` enters the stay first.
+5. **A document needs `_bundleMetadata`** in the context file. Only the IPS
+   profile becomes a `document` Bundle by itself.
 
 ## What A3 path 1 found
 
@@ -508,19 +536,19 @@ dataset of the hub.
 
 ## What the vocabulary subset found (A9, path 2)
 
-**Eos converts all nine compositions with 39 concepts**
+**Eos converts all ten compositions with 42 concepts**
 ([`vocabulary.md`](../../scripts/openehr/report/vocabulary.md)). ADR-116
 decision 9 asked for a subset from the public OHDSI vocabulary service,
 never an Athena download. Rather than guess which concepts Eos needs,
 [`vocabulary.py`](../../scripts/openehr/vocabulary.py) `discover` lets Eos
 say it: it loads what is known, logs omop-db's statements while Eos converts
 every EHR, reads each concept query from that log, fetches what was missing
-and runs again. After four rounds Eos asked for nothing new: 9 concept ids
-and 33 codes, in
+and runs again until Eos asks for nothing new: 10 concept ids
+and 35 codes, in
 [`vocabulary/manifest.json`](vocabulary/manifest.json). `check` builds the
 subset from that manifest, loads it, runs Eos and counts what reached each
-OMOP table: 6 persons, 9 visits, 33 conditions, 12 measurements, 2
-observations and 2 procedures, every one with a standard concept. Two runs
+OMOP table: 7 persons, 11 visits, 35 conditions, 12 measurements, 2
+observations and 8 procedures, every one with a standard concept. Two runs
 write the same report.
 
 1. **The repository holds ids and codes, never the concepts.** The SNOMED
@@ -579,7 +607,7 @@ write the same report.
    the SPE release, the graph route and the NLQ schema read L4 the same way.
    That is why ADR-119 keeps path 2 on the comparison graph, and why the
    transform's "already mapped" checks now ignore a row with `omopPath`:
-   path 1's 27 L4 rows are the same before, after and after a rerun.
+   path 1's 29 L4 rows are the same before, after and after a rerun.
 2. **Every measurement matches, 3 of 10 without a unit concept.** The 10
    lab values of path 2 each pair with a path 1 Observation on the same day;
    the 3 losses are eGFR and INR, whose UCUM codes OHDSI does not have
@@ -596,7 +624,8 @@ write the same report.
    stands. Until 2026-12-28 this page and ADR-119 said Eos invents the date
    when it runs. That was wrong: both had run on the same day. A path 2 key
    includes the day, so it changes when the document is converted again, not
-   with every Eos run.
+   with every Eos run. Procedures are the same: all 4 carry the conversion time, although the
+   Patient Summary says when the X-ray was taken, and Eos writes each one twice.
 5. **Allergies have no place in L4.** Eos writes an allergy as `observation`
    rows and the hub's L4 has no `OMOPObservation` label. The only allergy in
    the test data is the app account's, which Eos no longer gets (7).

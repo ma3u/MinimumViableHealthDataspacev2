@@ -27,6 +27,7 @@ vi.mock("@/lib/neo4j", () => ({
 
 import { GET as index } from "@/app/api/patient/documents/route";
 import { GET as summary } from "@/app/api/patient/documents/patient-summary/route";
+import { GET as dischargeReport } from "@/app/api/patient/documents/discharge-report/route";
 import { GET as labReport } from "@/app/api/patient/documents/lab-report/route";
 
 type Session = Awaited<ReturnType<typeof getServerSession>>;
@@ -68,6 +69,28 @@ const LAB_ROW = {
   reportConclusion: null,
 };
 
+const STAY_ROW = {
+  id: "enc-1",
+  class: "IMP",
+  type: "Hospital admission",
+  start: "2026-03-02T08:00:00+01:00",
+  end: "2026-03-09T11:00:00+01:00",
+  reasonCode: null,
+  reasonSystem: null,
+  reason: null,
+  admitSource: null,
+  admitSourceSystem: null,
+  admitSourceDisplay: null,
+  dischargeDisposition: null,
+  dischargeDispositionSystem: null,
+  dischargeDispositionDisplay: null,
+  hospital: null,
+  conditions: [],
+  procedures: [],
+  results: [],
+  medications: [],
+};
+
 /** Answers each query by what it reads. */
 function graph(patient: typeof PATIENT_ROW | null = PATIENT_ROW) {
   mockRunQuery.mockImplementation(async (cypher: string) => {
@@ -77,6 +100,8 @@ function graph(patient: typeof PATIENT_ROW | null = PATIENT_ROW) {
     ) {
       return patient ? [patient] : [];
     }
+    // The stay query reads its results too, so it is asked for first.
+    if (cypher.includes("HAS_ENCOUNTER")) return [STAY_ROW];
     if (cypher.includes("HAS_OBSERVATION")) return [LAB_ROW];
     if (cypher.includes("HAS_CONDITION")) {
       return [
@@ -105,6 +130,7 @@ describe("FHIR documents of a record", () => {
     ["", index],
     ["/patient-summary", summary],
     ["/lab-report", labReport],
+    ["/discharge-report", dischargeReport],
   ] as const)("%s answers 401 without a session", async (route, handler) => {
     vi.mocked(getServerSession).mockResolvedValue(null);
     const res = await handler(req(route, "?patientId=P1"));
@@ -184,6 +210,38 @@ describe("FHIR documents of a record", () => {
     expect(missing.status).toBe(404);
   });
 
+  it("serves the last hospital stay, or the one named, and no other", async () => {
+    const last = await dischargeReport(
+      req("/discharge-report", "?patientId=P1"),
+    );
+    expect(last.status).toBe(200);
+    expect((await last.json()).meta.profile).toEqual([
+      "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
+    ]);
+    const missing = await dischargeReport(
+      req("/discharge-report", "?patientId=P1&encounterId=nope"),
+    );
+    expect(missing.status).toBe(404);
+    vi.mocked(getServerSession).mockResolvedValue(
+      session(["PATIENT"], "patient1"),
+    );
+    const foreign = await dischargeReport(
+      req("/discharge-report", "?patientId=P2"),
+    );
+    expect(foreign.status).toBe(403);
+  });
+
+  it("asks the graph only for finished inpatient stays with an end", async () => {
+    await dischargeReport(req("/discharge-report", "?patientId=P1"));
+    const [cypher, params] = mockRunQuery.mock.calls.find(([c]) =>
+      String(c).includes("HAS_ENCOUNTER"),
+    )!;
+    expect(cypher).toContain("e.status = 'finished'");
+    expect(cypher).toContain("coalesce(e.endDate, '') <> ''");
+    expect(params.classes).toContain("IMP");
+    expect(params.classes).not.toContain("AMB");
+  });
+
   it("lists the documents with where to fetch each", async () => {
     const res = await index(req("", "?patientId=P1"));
     expect(res.status).toBe(200);
@@ -192,7 +250,11 @@ describe("FHIR documents of a record", () => {
     expect(body.documents.map((d: { type: string }) => d.type)).toEqual([
       "patient-summary",
       "lab-report",
+      "discharge-report",
     ]);
+    expect(body.documents[2].href).toBe(
+      "/api/patient/documents/discharge-report?patientId=P1&encounterId=enc-1",
+    );
     expect(body.documents[1].href).toBe(
       "/api/patient/documents/lab-report?patientId=P1&reportId=lab-p1-2024-09-12-alphaklinik-berlin-zentrallabor-fictional",
     );
@@ -204,6 +266,7 @@ describe("FHIR documents of a record", () => {
       ["", index],
       ["/patient-summary", summary],
       ["/lab-report", labReport],
+      ["/discharge-report", dischargeReport],
     ] as const) {
       const res = await handler(req(route, "?patientId=nobody"));
       expect(res.status).toBe(404);

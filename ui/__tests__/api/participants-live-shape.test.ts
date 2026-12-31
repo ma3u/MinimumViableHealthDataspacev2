@@ -24,8 +24,8 @@ import { AddressInfo } from "net";
 
 // Auth is the only thing stubbed: these routes are behind a Keycloak session
 // and this test is about the wire format, not about the guard. The client's
-// service-token request reaches this server too, gets no token, and the
-// client goes on without one.
+// service-token request reaches this server too and gets a token as Keycloak
+// would answer it: the client makes no call without one.
 vi.mock("@/lib/auth-guard", () => ({
   requireAuth: vi.fn().mockResolvedValue({
     session: { user: { id: "u" }, roles: ["EDC_ADMIN"], accessToken: "t" },
@@ -61,9 +61,19 @@ const CONTEXTS = [
 
 let server: Server;
 
+/** The Authorization header of every call that reached a service, not Keycloak. */
+const serviceAuth: (string | undefined)[] = [];
+
 beforeAll(async () => {
   server = createServer((req, res) => {
     let body: unknown = [];
+    if (req.url?.endsWith("/protocol/openid-connect/token")) {
+      body = {
+        access_token: "service-token",
+        expires_in: 300,
+        token_type: "Bearer",
+      };
+    } else serviceAuth.push(req.headers.authorization);
     if (req.url?.startsWith("/api/mgmt/v5/participants")) body = CONTEXTS;
     // IdentityHub holds AlphaKlinik's MembershipCredential, not Riverside's.
     else if (req.url?.includes(`${CONTEXTS[0]["@id"]}/credentials`))
@@ -101,5 +111,9 @@ describe("/api/participants/me against a real control plane", () => {
     expect(riverside.participantProfiles[0].identifier).toBe(
       "did:web:identityhub%3A7083:riverside-general-4f2a91",
     );
+
+    // Every call carried the service token over the wire.
+    expect(serviceAuth.length).toBeGreaterThan(0);
+    expect(new Set(serviceAuth)).toEqual(new Set(["Bearer service-token"]));
   });
 });

@@ -164,6 +164,8 @@ def matches_filter(resource: dict, source_filter: str | None) -> bool:
         return DISCHARGE_REPORT in loinc_type(resource)
     if source_filter == "patient-summary-document":
         return resource.get("type") == "document" and PATIENT_SUMMARY in loinc_type(first_composition(resource))
+    if source_filter == "discharge-report-document":
+        return resource.get("type") == "document" and DISCHARGE_REPORT in loinc_type(first_composition(resource))
     if source_filter == "laboratory-report-bundle":
         # A lab report document. The shared FHIR writer emits one for a
         # laboratory report; its other report kinds stay collections and are
@@ -254,7 +256,7 @@ def collect_documents() -> dict:
     """The hub's own FHIR documents (#1171), one Bundle per file."""
     paths = sorted(p for p in (ROOT / DOCUMENTS_DIR).glob("*.json") if p.name != "graph-rows.json")
     return {
-        "description": "FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports of seeded patients",
+        "description": "FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports and a hospital discharge report of seeded patients, and one of a fictional stay with every section",
         "files": [str(p.relative_to(ROOT)) for p in paths],
         # Each document and each of its entries, as for the writer's bundles:
         # the Composition of a Patient Summary is the hub's own output too.
@@ -266,7 +268,7 @@ def collect_openehr() -> dict:
     """openFHIR's FHIR for each openEHR composition (#1386 A5), one Bundle per file."""
     paths = sorted((ROOT / OPENEHR_DIR).glob("*.json"))
     return {
-        "description": "FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template) and laboratory reports (KDS template); validated, never counted",
+        "description": "FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template), laboratory reports (KDS template) and a hospital discharge report (the hub's own template); validated, never counted",
         "files": [str(p.relative_to(ROOT)) for p in paths],
         "resources": [r for p in paths for r in with_entries(p.name, json.loads(p.read_text(encoding="utf-8")))],
         "counted": False,

@@ -63,7 +63,7 @@ export function actsAsEveryContext(roles: readonly string[]): boolean {
  * The organisation a session acts for: the participant DID its login maps
  * to. Null for a login that maps to none and for a forged test login.
  */
-function sessionOrganisation(session: AuthSession): string | null {
+export function sessionOrganisation(session: AuthSession): string | null {
   const user = session.user;
   const login = user?.email ?? user?.name ?? user?.id;
   if (!login) return null;

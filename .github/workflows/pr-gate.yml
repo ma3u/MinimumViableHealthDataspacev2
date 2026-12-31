@@ -10,7 +10,7 @@
 # It runs the same pre-commit hooks the local hook runs, over the PR's diff
 # only, which is what catches a commit made with --no-verify or from a clone
 # where `pre-commit install` was never run. It deliberately does NOT duplicate
-# test.yml: the heavy suites stay path-filtered and advisory.
+# test.yml, whose job "Unit Tests" is a required check of its own (#1578).
 # ---------------------------------------------------------------------------
 name: PR Gate
 
@@ -67,6 +67,24 @@ jobs:
           curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 -o "$al_tar" "https://github.com/rhysd/actionlint/releases/download/v${al}/actionlint_${al}_linux_amd64.tar.gz"
           echo "${al_sha256}  ${al_tar}" | sha256sum -c -
           sudo tar -xzf "$al_tar" -C /usr/local/bin actionlint
+
+      # The hooks for both fail in CI when their tool is missing. Until #1578
+      # they passed here without scanning anything.
+      - name: Install Semgrep and lychee
+        run: |
+          set -euo pipefail
+          pipx install --quiet "semgrep==1.190.0"
+          # On an update, take the SHA-256 from the release's .sha256 file.
+          ly=0.24.2
+          ly_sha256=1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+          ly_tar="${RUNNER_TEMP}/lychee.tar.gz"
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 -o "$ly_tar" "https://github.com/lycheeverse/lychee/releases/download/lychee-v${ly}/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${ly_sha256}  ${ly_tar}" | sha256sum -c -
+          mkdir -p "${RUNNER_TEMP}/lychee"
+          tar -xzf "$ly_tar" -C "${RUNNER_TEMP}/lychee"
+          sudo install "$(find "${RUNNER_TEMP}/lychee" -type f -name lychee)" /usr/local/bin/lychee
+          semgrep --version
+          lychee --version
 
       # The diff, not --all-files: the same scope the local hook sees, so CI
       # and the laptop agree on what a change is responsible for.
@@ -155,12 +173,12 @@ jobs:
           python3 -m unittest scripts/test_check_site_links.py -v
 
       # What the pipeline costs and how long a pull request waits is measured
-      # with scripts/measure-ci.py (#1578). No network: the tests bring their
-      # own runs and jobs.
-      - name: CI measurement works
+      # with scripts/measure-ci.py, and whether its checks still find a fault
+      # with scripts/plant-fault.py (#1578). No network in either's tests.
+      - name: CI measurement and planted faults work
         run: |
           set -euo pipefail
-          python3 -m unittest scripts/test_measure_ci.py -v
+          python3 -m unittest scripts/test_measure_ci.py scripts/test_plant_fault.py -v
 
       # How the API collection is counted, and the gate that holds it to a
       # floor: a request that skips loudly counts as skipped, not passed, and

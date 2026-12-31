@@ -1,0 +1,122 @@
+# Copyright (c) 2026 Sopra Steria SE and others
+#
+# This program and the accompanying materials are made available under the
+# terms of the Apache License, Version 2.0 which is available at
+# https://www.apache.org/licenses/LICENSE-2.0.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+grammar: FHIRConnect/v1.0.0
+type: model
+metadata:
+  name: COMPOSITION.transfer_summary.v1
+  version: 0.0.1-alpha
+spec:
+  system: FHIR
+  version: R4
+  openEhrConfig:
+    archetype: openEHR-EHR-COMPOSITION.transfer_summary.v1
+  fhirConfig:
+    structureDefinition: http://hl7.org/fhir/StructureDefinition/Composition
+
+mappings:
+  - name: "meta"
+    with:
+      fhir: "$resource.meta"
+      openehr: "$composition"
+    manual:
+      - name: "profile"
+        fhir:
+          - path: "profile"
+            value: "http://hl7.eu/fhir/hdr/StructureDefinition/composition-eu-hdr"
+
+  - name: "fixed"
+    with:
+      fhir: "$resource"
+      openehr: "$composition"
+    manual:
+      - name: "titleAndStatus"
+        fhir:
+          - path: "title"
+            value: "Hospital discharge report"
+          - path: "status"
+            value: "final"
+
+  - name: "type"
+    with:
+      fhir: "$resource.type.coding"
+      openehr: "$composition"
+    manual:
+      - name: "loinc"
+        fhir:
+          - path: "system"
+            value: "http://loinc.org"
+          - path: "code"
+            value: "34105-7"
+          - path: "display"
+            value: "Hospital Discharge summary"
+
+  - name: "date"
+    with:
+      fhir: "$resource.date"
+      openehr: "$composition/context/start_time"
+
+  - name: "author"
+    with:
+      fhir: "$resource.author.display"
+      openehr: "$composition/composer"
+
+  # At the first level $reference stands for the start archetype itself, so the
+  # stay is entered first and the reference sits one level below it.
+  - name: "stay"
+    with:
+      fhir: "$resource"
+      openehr: "$composition/content[openEHR-EHR-ADMIN_ENTRY.episode_institution.v0]"
+      type: "NONE"
+    followedBy:
+      mappings:
+        - name: "encounter"
+          with:
+            fhir: "encounter"
+            openehr: "$reference"
+          reference:
+            resourceType: "Encounter"
+            mappings:
+              - name: "encounterOfTheStay"
+                with:
+                  fhir: "$fhirRoot"
+                  openehr: "$composition/content[openEHR-EHR-ADMIN_ENTRY.episode_institution.v0]"
+                slotArchetype: "ADMIN_ENTRY.episode_institution.v0"
+
+  - name: "sectionDischargeDiagnoses"
+    with:
+      fhir: "$resource.section"
+      openehr: "$composition/content[openEHR-EHR-SECTION.adhoc.v1 and name/value='Hospital discharge diagnoses']"
+    slotArchetype: "SECTION.adhoc.v1_discharge_diagnoses"
+    fhirCondition:
+      targetRoot: "$resource.section"
+      targetAttribute: "code.coding.code"
+      operator: "one of"
+      criteria: "11535-2"
+
+  - name: "sectionSignificantProcedures"
+    with:
+      fhir: "$resource.section"
+      openehr: "$composition/content[openEHR-EHR-SECTION.adhoc.v1 and name/value='Significant procedures']"
+    slotArchetype: "SECTION.adhoc.v1_significant_procedures"
+    fhirCondition:
+      targetRoot: "$resource.section"
+      targetAttribute: "code.coding.code"
+      operator: "one of"
+      criteria: "10185-7"
+
+  - name: "sectionHospitalCourse"
+    with:
+      fhir: "$resource.section"
+      openehr: "$composition/content[openEHR-EHR-SECTION.adhoc.v1 and name/value='Hospital course']"
+    slotArchetype: "SECTION.adhoc.v1_hospital_course"
+    fhirCondition:
+      targetRoot: "$resource.section"
+      targetAttribute: "code.coding.code"
+      operator: "one of"
+      criteria: "8648-8"

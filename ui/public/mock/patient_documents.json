@@ -66,6 +66,15 @@
       "results": 5,
       "profile": "http://hl7.eu/fhir/laboratory/StructureDefinition/Bundle-eu-lab",
       "href": "/api/patient/documents/lab-report?patientId=P1&reportId=lab-p1-2024-09-12-alphaklinik-berlin-zentrallabor-fictional"
+    },
+    {
+      "type": "discharge-report",
+      "encounterId": "enc-p1-stay-2021-03-08",
+      "title": "Hospital discharge report 2021-03-12",
+      "date": "2021-03-12T11:00:00+01:00",
+      "performer": "AlphaKlinik Berlin (fictional)",
+      "profile": "http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr",
+      "href": "/api/patient/documents/discharge-report?patientId=P1&encounterId=enc-p1-stay-2021-03-08"
     }
   ]
 }
