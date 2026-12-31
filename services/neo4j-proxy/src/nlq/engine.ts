@@ -772,6 +772,13 @@ Layer 3 - FHIR R4 Clinical:
     cancelled, planned, not done) is left out of every pattern that names its label. So always
     write the label, (c:Condition) and never (c), and add no filter of your own for it.
     A record without a status counts. 'stopped' is a past prescription and counts.
+    A display is a full clinical name such as 'Asthma (disorder)' or 'lisinopril 10 MG Oral Tablet'.
+    Never compare it with =, and never guess a code. Search in lower case:
+    toLower(coalesce(c.display, c.name)) CONTAINS 'asthma'.
+    Patients without a condition: MATCH (p:Patient) WHERE NOT EXISTS {
+    MATCH (p)-[:HAS_CONDITION]->(c:Condition) WHERE toLower(coalesce(c.display, c.name)) CONTAINS 'asthma' }.
+    Patients with two conditions: one EXISTS { } for each, joined with AND.
+    Older than 18: date(p.birthDate) < date() - duration({years: 18}).
 
 Layer 4 - OMOP CDM Research:
   (:OMOPPerson {personId, yearOfBirth, genderConceptId})
