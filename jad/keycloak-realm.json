@@ -690,6 +690,14 @@
       "subGroups": []
     }
   ],
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 300,
+  "maxDeltaTimeSeconds": 900,
+  "quickLoginCheckMilliSeconds": 0,
+  "minimumQuickLoginWaitSeconds": 0,
   "eventsEnabled": true,
   "eventsExpiration": 604800,
   "enabledEventTypes": [
