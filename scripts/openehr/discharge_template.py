@@ -19,13 +19,18 @@ clinical model:
         EVALUATION.problem_diagnosis.v1    from the EPS template
       SECTION "Significant procedures"
         ACTION.procedure.v1                from the EPS template
+      SECTION "Discharge medication"
+        INSTRUCTION.medication_order.v3    one order per medicine
+      SECTION "Allergies and intolerances"
+        EVALUATION.adverse_reaction_risk.v2, absence.v2, exclusion_global.v1
+                                           from the EPS template
       SECTION "Hospital course"
         EVALUATION.clinical_synopsis.v1
 
-The diagnosis and the procedure are taken from the EPS Patient Summary
-template as they stand, so the mappings written for that template serve both.
-The other three archetypes come from the openEHR CKM (CC-BY-SA 4.0), pinned by
-sha256; ADL 1.4 is read only as far as these three need it.
+The diagnosis, the procedure and the allergies are taken from the EPS Patient
+Summary template as they stand, so the mappings written for that template serve
+both. The other four archetypes come from the openEHR CKM (CC-BY-SA 4.0), pinned by
+sha256; ADL 1.4 is read only as far as these need it.
 
     python3 scripts/openehr/discharge_template.py          # writes the .opt
     python3 scripts/openehr/discharge_template.py --check  # fails if it differs
@@ -49,7 +54,7 @@ TEMPLATES = ROOT / "services" / "openehr" / "templates"
 EPS = TEMPLATES / "EPS Patient Summary.opt"
 OUT = TEMPLATES / "Hospital Discharge Report.opt"
 TEMPLATE_ID = "Hospital Discharge Report"
-VERSION = "0.1.0-alpha"
+VERSION = "0.2.0-alpha"
 UID = "0c0f1d3e-6a53-4d53-9d0e-1386a2000003"
 
 CKM = "https://ckm.openehr.org/ckm/rest/v1/archetypes/{cid}/adl"
@@ -66,6 +71,10 @@ ARCHETYPES = {
         "1013.1.409",
         "fce990db1f04616a2f8a99615b6f5571ab645bef79e215a809c2242117725cff",
     ),
+    "openEHR-EHR-INSTRUCTION.medication_order.v3": (
+        "1013.1.5946",
+        "b45212e84a80d41cfbacf5b58479561e2c0f373e34e4b9bbc1ca31516fa5f352",
+    ),
 }
 
 # The stay's elements the report uses: node, value type, at most how many.
@@ -78,6 +87,23 @@ STAY = [
     ("at0007", "DV_CODED_TEXT"),  # Source category
     ("at0002", "DV_DATE_TIME"),  # Discharge date
     ("at0003", "DV_CODED_TEXT"),  # Destination category
+]
+
+# What the report says about a medicine to take at home. The dose is the
+# prescriber's sentence: a structured dose needs three more archetypes.
+ORDER = [
+    ("at0070", "DV_CODED_TEXT", 1),  # Medication item
+    ("at0091", "DV_CODED_TEXT", 0),  # Route
+    ("at0009", "DV_TEXT", 0),  # Overall directions description
+    ("at0018", "DV_CODED_TEXT", 0),  # Clinical indication
+]
+ORDER_START = "at0012"  # Order start date/time, inside Order details (at0113)
+
+# An allergy, or the statement that nothing is known or that there is none.
+ALLERGIES = [
+    "openEHR-EHR-EVALUATION.adverse_reaction_risk.v2",
+    "openEHR-EHR-EVALUATION.absence.v2",
+    "openEHR-EHR-EVALUATION.exclusion_global.v1",
 ]
 
 
@@ -198,6 +224,27 @@ def synopsis() -> str:
     )
 
 
+def medication_order() -> str:
+    details = node(
+        "CLUSTER",
+        "at0113",
+        attribute("items", element(ORDER_START, "DV_DATE_TIME"), many=(1, None)),
+        lower=0,
+    )
+    tree = node(
+        "ITEM_TREE",
+        "at0002",
+        attribute("items", "".join(element(code, kind, lower) for code, kind, lower in ORDER) + details, many=(1, None)),
+    )
+    return root(
+        "INSTRUCTION",
+        "openEHR-EHR-INSTRUCTION.medication_order.v3",
+        attribute("activities", node("ACTIVITY", "at0001", attribute("description", tree)), many=(1, 1)),
+        ["at0000", "at0001", "at0002", *(code for code, _, _ in ORDER), "at0113", ORDER_START],
+        upper=None,
+    )
+
+
 def section(name: str, items: str) -> str:
     fixed = (
         '<children xsi:type="C_PRIMITIVE_OBJECT"><rm_type_name>STRING</rm_type_name>'
@@ -248,6 +295,8 @@ def template() -> str:
         stay()
         + section("Hospital discharge diagnoses", from_eps("openEHR-EHR-EVALUATION.problem_diagnosis.v1"))
         + section("Significant procedures", from_eps("openEHR-EHR-ACTION.procedure.v1"))
+        + section("Discharge medication", medication_order())
+        + section("Allergies and intolerances", "".join(from_eps(a) for a in ALLERGIES))
         + section("Hospital course", synopsis()),
         many=(1, None),
     )
@@ -265,8 +314,8 @@ def template() -> str:
         "</other_details><details><language><terminology_id><value>ISO_639-1</value></terminology_id>"
         "<code_string>en</code_string></language><purpose>A hospital discharge report for exchange as an EHDS "
         "discharge report (Regulation (EU) 2025/327, Art. 14(1)(f)), mapped to the HL7 Europe Hospital Discharge "
-        "Report 1.0.0.</purpose><use>Draft: hospital stay, discharge diagnoses, significant procedures and hospital "
-        "course. Built by scripts/openehr/discharge_template.py from published archetypes.</use></details></description>"
+        "Report 1.0.0.</purpose><use>Draft: hospital stay, discharge diagnoses, significant procedures, discharge "
+        "medication, allergies and hospital course. Built by scripts/openehr/discharge_template.py from published archetypes.</use></details></description>"
         f"<uid><value>{UID}</value></uid><template_id><value>{TEMPLATE_ID}</value></template_id>"
         f"<concept>{TEMPLATE_ID}</concept><definition><rm_type_name>COMPOSITION</rm_type_name>"
         f"<occurrences>{interval(1, 1)}</occurrences><node_id>at0000</node_id>{category}{context}{content}"

@@ -23,7 +23,7 @@ statement the EPS template allows).
 | `patient-2000-patient-summary.json` | EPS Patient Summary | refused, adapted | 23 | 7 | 40 | 2 |  |
 | `sandbox-klarbefund-lab-report.json` | KDS_Laborbericht | committed | 32 | 3 | 89 | 1 |  |
 | `sandbox-patient-summary-with-allergy.json` | EPS Patient Summary | refused, adapted | 22 | 6 | 13 | 3 |  |
-| `hospital-discharge-report.json` | Hospital Discharge Report | committed | 42 | 2 | 26 | 7 |  |
+| `hospital-discharge-report.json` | Hospital Discharge Report | committed | 80 | 4 | 26 | 14 |  |
 
 ## EPS Patient Summary
 
@@ -162,13 +162,25 @@ statement the EPS template allows).
 
 | Resource type | In | Out | Fields kept | Changed | Lost | Added |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Composition | 1 | 1 | 10 | 1 | 3 | 0 |
+| AllergyIntolerance | 1 | 1 | 11 | 1 | 0 | 3 |
+| Composition | 1 | 1 | 9 | 2 | 3 | 0 |
 | Condition | 1 | 1 | 8 | 1 | 4 | 3 |
 | Encounter | 1 | 1 | 18 | 0 | 0 | 3 |
+| MedicationRequest | 2 | 2 | 14 | 0 | 0 | 2 |
 | Organization | 1 | 0 | 0 | 0 | 4 | 0 |
 | Patient | 1 | 0 | 0 | 0 | 7 | 0 |
 | Practitioner | 1 | 0 | 0 | 0 | 8 | 0 |
 | Procedure | 1 | 1 | 6 | 0 | 0 | 1 |
+
+**AllergyIntolerance, changed:**
+
+- `onsetDateTime` (`2002-07-01` -> `2002-07-01T00:00:00`)
+
+**AllergyIntolerance, added:**
+
+- `clinicalStatus.coding.display` (`Active`)
+- `code.text` (`Allergy to penicillin`)
+- `verificationStatus.coding.display` (`Confirmed`)
 
 **Composition, lost:**
 
@@ -178,6 +190,7 @@ statement the EPS template allows).
 
 **Composition, changed:**
 
+- `section.title` (`Allergies and intolerances` -> `Allergies and Intolerances`)
 - `title` (`Hospital discharge report (fictional)` -> `Hospital discharge report`)
 
 **Condition, lost:**
@@ -202,6 +215,11 @@ statement the EPS template allows).
 - `hospitalization.admitSource.text` (`From accident/emergency department`)
 - `hospitalization.dischargeDisposition.text` (`Home`)
 - `reasonCode.text` (`Fever`)
+
+**MedicationRequest, added:**
+
+- `dosageInstruction.route.text` (`Oral route`)
+- `medicationCodeableConcept.text` (`doxycycline hyclate 100 MG Oral Tablet`)
 
 **Organization, lost:**
 

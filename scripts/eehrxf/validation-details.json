@@ -1752,6 +1752,26 @@
      },
      {
       "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/.section[2].entry[0]",
+      "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000005 among choices: http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core, http://hl7.eu/fhir/base/StructureDefinition/medicationStatement-eu-core, http://hl7.eu/fhir/hdr/StructureDefinition/medicationDispense-eu-hdr"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/.section[2].entry[1]",
+      "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000006 among choices: http://hl7.eu/fhir/base/StructureDefinition/medicationRequest-eu-core, http://hl7.eu/fhir/base/StructureDefinition/medicationStatement-eu-core, http://hl7.eu/fhir/hdr/StructureDefinition/medicationDispense-eu-hdr"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/.section[3].entry[0]",
+      "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000007 among choices: http://hl7.eu/fhir/base/StructureDefinition/allergyIntolerance-eu-core"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[0].resource/*Composition/null*/.section[3].entry[0]",
+      "message": "Unable to find a profile match for urn:uuid:00000000-0000-4000-8000-000000000007 among choices: http://hl7.eu/fhir/base/StructureDefinition/allergyIntolerance-eu-core, http://hl7.org/fhir/StructureDefinition/DocumentReference"
+     },
+     {
+      "severity": "error",
       "expression": "Bundle.entry[2].resource/*Condition/null*/",
       "message": "Condition.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Condition|4.0.1)"
      },
@@ -1764,6 +1784,26 @@
       "severity": "error",
       "expression": "Bundle.entry[3].resource/*Procedure/null*/",
       "message": "Procedure.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/Procedure|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[4].resource/*MedicationRequest/null*/",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[5].resource/*MedicationRequest/null*/",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[6].resource/*AllergyIntolerance/null*/",
+      "message": "AllergyIntolerance.patient: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/AllergyIntolerance|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "Bundle.entry[6].resource/*AllergyIntolerance/null*/.onset.ofType(dateTime)",
+      "message": "If a date has a time, it must have a timezone"
      },
      {
       "severity": "warning",
@@ -1783,6 +1823,21 @@
      {
       "severity": "warning",
       "expression": "Bundle.entry[3].resource/*Procedure/null*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[4].resource/*MedicationRequest/null*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[5].resource/*MedicationRequest/null*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[6].resource/*AllergyIntolerance/null*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      }
     ]
@@ -1825,12 +1880,32 @@
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[5].resource/*Practitioner/ref-practitioner-1*/",
+      "expression": "Bundle.entry[5].resource/*MedicationRequest/ref-prescription-1*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
       "severity": "warning",
-      "expression": "Bundle.entry[6].resource/*Organization/alpha-klinik*/",
+      "expression": "Bundle.entry[6].resource/*MedicationRequest/ref-prescription-2*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[7].resource/*AllergyIntolerance/ref-allergy-1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[7].resource/*AllergyIntolerance/ref-allergy-1*/.code",
+      "message": "ValueSet 'http://terminology.ehdsi.eu/ValueSet/eHDSIAllergenNoDrug' not found"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[8].resource/*Practitioner/ref-practitioner-1*/",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "Bundle.entry[9].resource/*Organization/alpha-klinik*/",
       "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
      },
      {
@@ -19804,6 +19879,228 @@
       "message": "Constraint failed: kvid-1: 'Der unver\u00e4nderliche Teil der KVID muss 10-stellig sein und mit einem Gro\u00dfbuchstaben anfangen' (defined in http://fhir.de/StructureDefinition/identifier-kvid-10)"
      }
     ]
+   },
+   {
+    "file": "epa-medication-request-de__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[4]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "Dosage.route: max allowed = 0, but found 1 (from http://ig.fhir.de/igs/medication/StructureDefinition/DosageDgMP|1.0.7)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "MedicationRequest.dosageInstruction.route: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "The Profile 'https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2' definition allows for the type Reference but found type CodeableConcept"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile http://hl7.org/fhir/StructureDefinition/Reference|4.0.1"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).text",
+      "message": "This element is not allowed by the profile http://hl7.org/fhir/StructureDefinition/Reference|4.0.1"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).text",
+      "message": "This element is not allowed by the profile https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     }
+    ]
+   },
+   {
+    "file": "epa-medication-request-de__openehr__001.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[5]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "Dosage.route: max allowed = 0, but found 1 (from http://ig.fhir.de/igs/medication/StructureDefinition/DosageDgMP|1.0.7)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "MedicationRequest.dosageInstruction.route: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "The Profile 'https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2' definition allows for the type Reference but found type CodeableConcept"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile http://hl7.org/fhir/StructureDefinition/Reference|4.0.1"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).text",
+      "message": "This element is not allowed by the profile http://hl7.org/fhir/StructureDefinition/Reference|4.0.1"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).text",
+      "message": "This element is not allowed by the profile https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     }
+    ]
+   },
+   {
+    "file": "epa-medication-request-de__reference__000.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[5]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "Dosage.route: max allowed = 0, but found 1 (from http://ig.fhir.de/igs/medication/StructureDefinition/DosageDgMP|1.0.7)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "MedicationRequest.dosageInstruction.route: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "The Profile 'https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2' definition allows for the type Reference but found type CodeableConcept"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile http://hl7.org/fhir/StructureDefinition/Reference|4.0.1"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.subject",
+      "message": "MedicationRequest.subject.identifier: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     }
+    ]
+   },
+   {
+    "file": "epa-medication-request-de__reference__001.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[6]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "Dosage.route: max allowed = 0, but found 1 (from http://ig.fhir.de/igs/medication/StructureDefinition/DosageDgMP|1.0.7)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.dosageInstruction[0]",
+      "message": "MedicationRequest.dosageInstruction.route: max allowed = 0, but found 1 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "The Profile 'https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2' definition allows for the type Reference but found type CodeableConcept"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile http://hl7.org/fhir/StructureDefinition/Reference|4.0.1"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept).coding[0]",
+      "message": "This element is not allowed by the profile https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest.subject",
+      "message": "MedicationRequest.subject.identifier: minimum required = 1, but only found 0 (from https://gematik.de/fhir/epa-medication/StructureDefinition/epa-medication-request|1.3.2)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest.medication.ofType(CodeableConcept)",
+      "message": "A Reference without an actual reference or identifier should have a display"
+     }
+    ]
    }
   ],
   "imaging-study-eu": [
@@ -22517,6 +22814,78 @@
     "origin": "facade-sample.json#entry[97]",
     "passed": true,
     "issues": []
+   },
+   {
+    "file": "kds-medication-request-de__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[4]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationRequest|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-medication-request-de__openehr__001.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[5]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from https://www.medizininformatik-initiative.de/fhir/core/modul-medikation/StructureDefinition/MedicationRequest|2026.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-medication-request-de__reference__000.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[5]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "kds-medication-request-de__reference__001.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[6]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
    }
   ],
   "kds-medication-statement-de": [
@@ -23773,6 +24142,88 @@
     "origin": "facade-sample.json#entry[97]",
     "passed": true,
     "issues": []
+   },
+   {
+    "file": "medication-request-eu__openehr__000.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[4]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.requester: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "medication-request-eu__openehr__001.json",
+    "source": "openehr",
+    "origin": "hospital-discharge-report.json#entry[5]",
+    "passed": false,
+    "issues": [
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.requester: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.eu/fhir/mpd/StructureDefinition/MedicationRequest-eu-mpd|1.0.0)"
+     },
+     {
+      "severity": "error",
+      "expression": "MedicationRequest",
+      "message": "MedicationRequest.subject: minimum required = 1, but only found 0 (from http://hl7.org/fhir/StructureDefinition/MedicationRequest|4.0.1)"
+     },
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "medication-request-eu__reference__000.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[5]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
+   },
+   {
+    "file": "medication-request-eu__reference__001.json",
+    "source": "reference",
+    "origin": "hospital-discharge-report.json#entry[6]",
+    "passed": true,
+    "issues": [
+     {
+      "severity": "warning",
+      "expression": "MedicationRequest",
+      "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+     }
+    ]
    },
    {
     "file": "medication-request-eu__synthea__000.json",
@@ -38446,7 +38897,7 @@
    {
     "file": "organization-eu-core__reference__000.json",
     "source": "reference",
-    "origin": "hospital-discharge-report.json#entry[6]",
+    "origin": "hospital-discharge-report.json#entry[9]",
     "passed": true,
     "issues": [
      {
@@ -39114,7 +39565,7 @@
    {
     "file": "practitioner-eu-core__reference__000.json",
     "source": "reference",
-    "origin": "hospital-discharge-report.json#entry[5]",
+    "origin": "hospital-discharge-report.json#entry[8]",
     "passed": true,
     "issues": [
      {

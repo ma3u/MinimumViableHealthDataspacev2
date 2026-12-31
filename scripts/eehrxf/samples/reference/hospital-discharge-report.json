@@ -107,6 +107,51 @@
             ]
           },
           {
+            "title": "Discharge medication",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "75311-1",
+                  "display": "Discharge medications Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Doxycycline 100 mg, one tablet twice a day for three more days. Paracetamol 500 mg, one tablet when needed, at most four a day.</p></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:95af4892-2e2b-5921-ab34-ce8f1ab280b8"
+              },
+              {
+                "reference": "urn:uuid:3fd6d43a-9719-5d2a-9638-a226e91e8b0f"
+              }
+            ]
+          },
+          {
+            "title": "Allergies and intolerances",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48765-2",
+                  "display": "Allergies and adverse reactions Document"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Allergy to penicillin, confirmed, since 2002.</p></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:b16ea189-6158-5690-9e41-10ba11f119ed"
+              }
+            ]
+          },
+          {
             "title": "Hospital course",
             "code": {
               "coding": [
@@ -317,6 +362,180 @@
           "reference": "urn:uuid:18feeb35-0097-56d4-9bb7-8170a99702cf"
         },
         "performedDateTime": "2026-03-02T10:30:00+01:00"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:95af4892-2e2b-5921-ab34-ce8f1ab280b8",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "ref-prescription-1",
+        "meta": {
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "discharge",
+                "display": "Discharge"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "1650143",
+              "display": "doxycycline hyclate 100 MG Oral Tablet"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9"
+        },
+        "encounter": {
+          "reference": "urn:uuid:18feeb35-0097-56d4-9bb7-8170a99702cf"
+        },
+        "authoredOn": "2026-03-09T10:00:00+01:00",
+        "requester": {
+          "reference": "urn:uuid:01866220-b2b1-5998-984f-2b70f2e1e04a"
+        },
+        "dosageInstruction": [
+          {
+            "text": "One tablet twice a day for three more days",
+            "route": {
+              "coding": [
+                {
+                  "system": "http://snomed.info/sct",
+                  "code": "26643006",
+                  "display": "Oral route"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:3fd6d43a-9719-5d2a-9638-a226e91e8b0f",
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "id": "ref-prescription-2",
+        "meta": {
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "status": "active",
+        "intent": "order",
+        "category": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+                "code": "discharge",
+                "display": "Discharge"
+              }
+            ]
+          }
+        ],
+        "medicationCodeableConcept": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "198440",
+              "display": "acetaminophen 500 MG Oral Tablet"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9"
+        },
+        "encounter": {
+          "reference": "urn:uuid:18feeb35-0097-56d4-9bb7-8170a99702cf"
+        },
+        "authoredOn": "2026-03-09T10:00:00+01:00",
+        "requester": {
+          "reference": "urn:uuid:01866220-b2b1-5998-984f-2b70f2e1e04a"
+        },
+        "dosageInstruction": [
+          {
+            "text": "One tablet when needed, at most four a day",
+            "route": {
+              "coding": [
+                {
+                  "system": "http://snomed.info/sct",
+                  "code": "26643006",
+                  "display": "Oral route"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:b16ea189-6158-5690-9e41-10ba11f119ed",
+      "resource": {
+        "resourceType": "AllergyIntolerance",
+        "id": "ref-allergy-1",
+        "meta": {
+          "tag": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+              "code": "HTEST",
+              "display": "test health data"
+            }
+          ]
+        },
+        "clinicalStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+              "code": "active"
+            }
+          ]
+        },
+        "verificationStatus": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+              "code": "confirmed"
+            }
+          ]
+        },
+        "type": "allergy",
+        "category": [
+          "medication"
+        ],
+        "criticality": "high",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "91936005",
+              "display": "Allergy to penicillin"
+            }
+          ]
+        },
+        "patient": {
+          "reference": "urn:uuid:2ecea97e-4696-52d6-a6f4-0e3e3e969dd9"
+        },
+        "onsetDateTime": "2002-07-01"
       }
     },
     {

@@ -110,6 +110,28 @@ mappings:
       operator: "one of"
       criteria: "10185-7"
 
+  - name: "sectionDischargeMedication"
+    with:
+      fhir: "$resource.section"
+      openehr: "$composition/content[openEHR-EHR-SECTION.adhoc.v1 and name/value='Discharge medication']"
+    slotArchetype: "SECTION.adhoc.v1_discharge_medication"
+    fhirCondition:
+      targetRoot: "$resource.section"
+      targetAttribute: "code.coding.code"
+      operator: "one of"
+      criteria: "75311-1"
+
+  - name: "sectionAllergies"
+    with:
+      fhir: "$resource.section"
+      openehr: "$composition/content[openEHR-EHR-SECTION.adhoc.v1 and name/value='Allergies and intolerances']"
+    slotArchetype: "SECTION.adhoc.v1_allergies_and_intolerances"
+    fhirCondition:
+      targetRoot: "$resource.section"
+      targetAttribute: "code.coding.code"
+      operator: "one of"
+      criteria: "48765-2"
+
   - name: "sectionHospitalCourse"
     with:
       fhir: "$resource.section"

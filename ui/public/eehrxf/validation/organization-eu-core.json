@@ -955,7 +955,7 @@
     },
     {
       "source": "reference",
-      "origin": "hospital-discharge-report.json#entry[6]",
+      "origin": "hospital-discharge-report.json#entry[9]",
       "passed": true,
       "issues": [
         {

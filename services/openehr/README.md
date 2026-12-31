@@ -270,23 +270,25 @@ the same.
 
 ## What the discharge report found
 
-Local run, 2026-12-30, one fictional report (`P1`, a week in AlphaKlinik
-Berlin with pneumonia), with the hub's own template and mappings
+Local run, 2026-12-31, one fictional report (`P1`, a week in AlphaKlinik
+Berlin with pneumonia, two medicines to take home and a penicillin allergy), with the hub's own template and mappings
 ([ADR-136](../../docs/ADRs/ADR-136-the-hub-writes-its-own-openehr-discharge-report.md)).
 Field by field in [`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
 
-1. **The stay and the procedure come back complete**, the hospital course word
-   for word. The diagnosis loses its category and recorded date, as in the
+1. **The stay, the procedure and both medicines come back complete**, the
+   hospital course and the directions word for word. The diagnosis loses its category and recorded date, as in the
    patient summary.
 2. **The result is not yet a valid European report.** Four things are missing
    or wrong: the patient, the author, the document's language, and the time
-   zone of a date that had no time. With them put right by hand the document
-   passes `bundle-eu-hdr` 1.0.0 with 0 errors. The hub's own document builder
+   zone of a date that had no time. With them put right by hand the first
+   version (2026-12-30) passed `bundle-eu-hdr` 1.0.0 with 0 errors. The hub's own document builder
    adds them ([ADR-138](../../docs/ADRs/ADR-138-the-discharge-report-is-built-from-the-coded-stay.md)):
    imported by path 1 and written again from the graph, the report passes, and
-   the stay's dates, reason, origin, destination, diagnosis and procedure are
-   the ones the CDR was given ([`export.md`](../../scripts/openehr/report/export.md)).
-   The hospital course and the names of author and hospital are lost.
+   the stay's dates, reason, origin, destination, diagnosis, procedure and
+   medicines are the ones the CDR was given ([`export.md`](../../scripts/openehr/report/export.md)).
+   The hospital course, the directions and the names of author and hospital are
+   lost: the graph keeps no free text. So is the allergy, which path 1 does not
+   import yet.
 3. **The author reaches openEHR and stays there.** `composer` holds the name;
    openFHIR 3.0.8 does not turn it into FHIR.
 4. **`$reference` works only below another mapping.** At the first level of a
@@ -294,6 +296,18 @@ Field by field in [`roundtrip.md`](../../scripts/openehr/report/roundtrip.md).
    `hdr.transfer_summary.v1.yml` enters the stay first.
 5. **A document needs `_bundleMetadata`** in the context file. Only the IPS
    profile becomes a `document` Bundle by itself.
+6. **An order is always a discharge order.** `INSTRUCTION.medication_order.v3`
+   has no field that says so; the section does. The mapping writes the category
+   `discharge`, which is what
+   [ADR-139](../../docs/ADRs/ADR-139-discharge-medication-is-what-the-source-marks-so.md)
+   asks for. The dose is one sentence: a structured dose needs three more
+   archetypes.
+7. **"No known allergies" must be said in these words.** The EPS template allows
+   four fixed statements, and openFHIR fills in the code's display. FHIR's own
+   display, "Nil Known", is refused by EHRbase (422).
+8. **EHRbase keeps the template it has.** After a change to the `.opt`, start
+   from empty volumes (`down -v`); the round trip uploads a template only when
+   its id is missing.
 
 ## What A3 path 1 found
 

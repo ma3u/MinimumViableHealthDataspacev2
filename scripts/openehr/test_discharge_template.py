@@ -80,7 +80,7 @@ class Template(unittest.TestCase):
     def setUpClass(cls):
         cls.root = ET.parse(dt.OUT).getroot()
 
-    def test_holds_the_stay_and_the_three_sections_in_order(self):
+    def test_holds_the_stay_and_the_sections_in_order(self):
         content = next(
             a
             for a in self.root.findall("o:definition/o:attributes", NS)
@@ -88,7 +88,14 @@ class Template(unittest.TestCase):
         )
         self.assertEqual(
             [c.findtext("o:term_definitions/o:items", namespaces=NS) for c in content.findall("o:children", NS)],
-            ["Admission", "Hospital discharge diagnoses", "Significant procedures", "Hospital course"],
+            [
+                "Admission",
+                "Hospital discharge diagnoses",
+                "Significant procedures",
+                "Discharge medication",
+                "Allergies and intolerances",
+                "Hospital course",
+            ],
         )
 
     def test_every_archetype_names_its_nodes(self):
@@ -97,9 +104,18 @@ class Template(unittest.TestCase):
                 codes = {t.get("code") for t in node.findall("o:term_definitions", NS)}
                 self.assertIn("at0000", codes, node.findtext("o:archetype_id/o:value", namespaces=NS))
 
-    def test_diagnosis_and_procedure_are_the_eps_ones(self):
+    def test_an_order_needs_its_medicine(self):
+        elements = {
+            e.findtext("o:node_id", namespaces=NS): e
+            for e in self.root.iter(f"{{{NS['o']}}}children")
+            if e.findtext("o:rm_type_name", namespaces=NS) == "ELEMENT"
+        }
+        self.assertEqual(elements["at0070"].findtext("o:occurrences/o:lower", namespaces=NS), "1")
+        self.assertEqual(elements["at0009"].findtext("o:occurrences/o:lower", namespaces=NS), "0")
+
+    def test_diagnosis_procedure_and_allergies_are_the_eps_ones(self):
         eps = ET.parse(dt.EPS).getroot()
-        for archetype in ("openEHR-EHR-EVALUATION.problem_diagnosis.v1", "openEHR-EHR-ACTION.procedure.v1"):
+        for archetype in ("openEHR-EHR-EVALUATION.problem_diagnosis.v1", "openEHR-EHR-ACTION.procedure.v1", *dt.ALLERGIES):
             self.assertEqual(shape(self.root, archetype), shape(eps, archetype))
 
 

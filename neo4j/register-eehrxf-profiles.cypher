@@ -262,8 +262,8 @@ SET p.name = 'MedicationRequest (EU MPD)',
     p.passed = 48,
     p.failed = 0,
     p.topIssues = [],
-    p.referenceTested = 0,
-    p.referencePassed = 0,
+    p.referenceTested = 2,
+    p.referencePassed = 2,
     p.coverage = 'full';
 
 MERGE (p:EEHRxFProfile {profileId: 'medication-dispense-eu'})
@@ -530,7 +530,7 @@ MERGE (c)-[:DEFINED_IN]->(a);
 MERGE (v:EEHRxFValidationRun {runId: 'current'})
 SET v.igUrls = ['https://hl7.eu/fhir/base/', 'https://hl7.eu/fhir/eps/1.0.0-ballot/', 'https://hl7.eu/fhir/hdr/', 'https://hl7.eu/fhir/imaging/1.0.0-ballot/en/', 'https://hl7.eu/fhir/laboratory/', 'https://hl7.eu/fhir/mpd/'],
     v.igs = ['hl7.fhir.eu.base#2.0.1', 'hl7.fhir.eu.eps#1.0.0-ballot', 'hl7.fhir.eu.hdr#1.0.0', 'hl7.fhir.eu.imaging#1.0.0-ballot', 'hl7.fhir.eu.laboratory#2.1.0', 'hl7.fhir.eu.mpd#1.0.0'],
-    v.inputsDigest = '925e37bc92680b49',
+    v.inputsDigest = 'f95a54e556a1dadb',
     v.maxPerSource = 20,
     v.passRule = 'a resource passes when the validator reports no error or fatal issue',
     v.sources = ['documents: FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports and a hospital discharge report of seeded patients, and one of a fictional stay with every section', 'facade: Resources the neo4j-proxy FHIR facade serves, mapped from fixed graph rows', 'klarbefund: Golden bundles of the shared FHIR writer (Klarbefund iPhone app and services/epa-ingest)', 'openehr: FHIR openFHIR makes of the openEHR compositions in EHRbase: Patient Summaries (EPS template), laboratory reports (KDS template) and a hospital discharge report (the hub\'s own template); validated, never counted', 'reference: Reference examples with fictional data for profiles the hub produces nothing for; validated, never counted', 'synthea: Seeded Synthea sample, cut to the resource types scripts/load_fhir_neo4j.py loads'],

@@ -28,7 +28,7 @@ class Reading(unittest.TestCase):
         self.assertEqual(sorted(self.templates), ["EPS Patient Summary", "Hospital Discharge Report", "KDS_Laborbericht"])
         self.assertEqual(self.templates["EPS Patient Summary"]["version"], "1.1.0-alpha.5")
         self.assertEqual(self.templates["KDS_Laborbericht"]["version"], "1.1.0")
-        self.assertEqual(self.templates["Hospital Discharge Report"]["version"], "0.1.0-alpha")
+        self.assertEqual(self.templates["Hospital Discharge Report"]["version"], "0.2.0-alpha")
         self.assertEqual(self.templates["KDS_Laborbericht"]["language"], "de")
 
     def test_eps_binds_its_problem_qualifiers_to_snomed(self):
@@ -85,9 +85,18 @@ class Generated(unittest.TestCase):
         self.assertIn("cm.sourceSystem = 'openehr-local'", self.text)
         self.assertNotIn("cm.sourceSystem = 'openEHR'", self.text)
 
+    def test_bindings_of_an_earlier_version_go(self):
+        # mapping_id names the version, so a new one would leave the old ones bound.
+        delete = next(p for p in path1.statements(self.text) if p.endswith("DETACH DELETE cm"))
+        for template in templates.templates():
+            for binding in template["bindings"]:
+                if binding["terminology"] in templates.TERMINOLOGY:
+                    ending = templates.mapping_id(template, binding).rsplit("@", 1)[1]
+                    self.assertIn(f"'@{ending}'", delete)
+
     def test_path1_splits_it_into_statements(self):
         parts = path1.statements(self.text)
-        self.assertEqual(len(parts), 9)  # delete, 3 templates, 3 MAPS_TO, 2 binding blocks
+        self.assertEqual(len(parts), 10)  # 2 deletes, 3 templates, 3 MAPS_TO, 2 binding blocks
         self.assertTrue(all(not p.endswith(";") for p in parts))
         # A semicolon inside a literal stays in its statement.
         self.assertTrue(any("IPS; the mapping" in p for p in parts))

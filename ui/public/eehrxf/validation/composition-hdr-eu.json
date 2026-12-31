@@ -702,6 +702,51 @@
             ]
           },
           {
+            "title": "Discharge medication",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "75311-1",
+                  "display": "Discharge medications Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>The medicines to take at home are the entries of this section.</p></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:00000000-0000-4000-8000-000000000005"
+              },
+              {
+                "reference": "urn:uuid:00000000-0000-4000-8000-000000000006"
+              }
+            ]
+          },
+          {
+            "title": "Allergies and Intolerances",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48765-2",
+                  "display": "Allergies and adverse reactions Document"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h5>Allergies and Intolerances</h5><table class=\"hapiPropertyTable\"><thead><tr><th>Substance</th><th>Clinical Status</th><th>Verification Status</th><th>Type</th><th>Category</th><th>Criticality</th><th>Reactions</th><th>Notes</th></tr></thead><tbody><tr>  <!-- Substance (code): prefer text, fall back to first coding display --><td><span>Allergy to penicillin</span></td>  <!-- Clinical status --><td><span>active</span><br/></td>  <!-- Verification status --><td><span>confirmed</span><br/></td>  <!-- Type (allergy | intolerance) --><td/>  <!-- Category (food | medication | environment | biologic) --><td><span>medication</span><br/></td>  <!-- Criticality --><td/>  <!-- Reactions: substance + manifestations + severity --><td/>  <!-- Notes --><td/></tr></tbody></table></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:00000000-0000-4000-8000-000000000007"
+              }
+            ]
+          },
+          {
             "title": "Hospital course",
             "code": {
               "coding": [
@@ -818,6 +863,51 @@
             "entry": [
               {
                 "reference": "urn:uuid:321bb7d6-c614-5b34-a778-dd8666b6cf71"
+              }
+            ]
+          },
+          {
+            "title": "Discharge medication",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "75311-1",
+                  "display": "Discharge medications Narrative"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Doxycycline 100 mg, one tablet twice a day for three more days. Paracetamol 500 mg, one tablet when needed, at most four a day.</p></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:95af4892-2e2b-5921-ab34-ce8f1ab280b8"
+              },
+              {
+                "reference": "urn:uuid:3fd6d43a-9719-5d2a-9638-a226e91e8b0f"
+              }
+            ]
+          },
+          {
+            "title": "Allergies and intolerances",
+            "code": {
+              "coding": [
+                {
+                  "system": "http://loinc.org",
+                  "code": "48765-2",
+                  "display": "Allergies and adverse reactions Document"
+                }
+              ]
+            },
+            "text": {
+              "status": "generated",
+              "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Allergy to penicillin, confirmed, since 2002.</p></div>"
+            },
+            "entry": [
+              {
+                "reference": "urn:uuid:b16ea189-6158-5690-9e41-10ba11f119ed"
               }
             ]
           },

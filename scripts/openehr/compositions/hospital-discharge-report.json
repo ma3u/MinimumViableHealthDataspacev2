@@ -478,6 +478,471 @@
       "_type": "SECTION",
       "name": {
         "_type": "DV_TEXT",
+        "value": "Discharge medication"
+      },
+      "archetype_details": {
+        "archetype_id": {
+          "value": "openEHR-EHR-SECTION.adhoc.v1"
+        },
+        "rm_version": "1.0.4"
+      },
+      "items": [
+        {
+          "_type": "INSTRUCTION",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "Medication order"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-INSTRUCTION.medication_order.v3"
+            },
+            "rm_version": "1.0.4"
+          },
+          "language": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "ISO_639-1"
+            },
+            "code_string": "en"
+          },
+          "encoding": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "IANA_character-sets"
+            },
+            "code_string": "UTF-8"
+          },
+          "subject": {
+            "_type": "PARTY_SELF"
+          },
+          "narrative": {
+            "_type": "DV_TEXT",
+            "value": "doxycycline hyclate 100 MG Oral Tablet"
+          },
+          "activities": [
+            {
+              "_type": "ACTIVITY",
+              "name": {
+                "_type": "DV_TEXT",
+                "value": "Order"
+              },
+              "description": {
+                "_type": "ITEM_TREE",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Tree"
+                },
+                "items": [
+                  {
+                    "_type": "ELEMENT",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Medication item"
+                    },
+                    "value": {
+                      "_type": "DV_CODED_TEXT",
+                      "value": "doxycycline hyclate 100 MG Oral Tablet",
+                      "defining_code": {
+                        "_type": "CODE_PHRASE",
+                        "terminology_id": {
+                          "_type": "TERMINOLOGY_ID",
+                          "value": "http://www.nlm.nih.gov/research/umls/rxnorm"
+                        },
+                        "code_string": "1650143"
+                      }
+                    },
+                    "archetype_node_id": "at0070"
+                  },
+                  {
+                    "_type": "ELEMENT",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Route"
+                    },
+                    "value": {
+                      "_type": "DV_CODED_TEXT",
+                      "value": "Oral route",
+                      "defining_code": {
+                        "_type": "CODE_PHRASE",
+                        "terminology_id": {
+                          "_type": "TERMINOLOGY_ID",
+                          "value": "http://snomed.info/sct"
+                        },
+                        "code_string": "26643006"
+                      }
+                    },
+                    "archetype_node_id": "at0091"
+                  },
+                  {
+                    "_type": "ELEMENT",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Overall directions description"
+                    },
+                    "value": {
+                      "_type": "DV_TEXT",
+                      "value": "One tablet twice a day for three more days"
+                    },
+                    "archetype_node_id": "at0009"
+                  },
+                  {
+                    "_type": "CLUSTER",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Order details"
+                    },
+                    "items": [
+                      {
+                        "_type": "ELEMENT",
+                        "name": {
+                          "_type": "DV_TEXT",
+                          "value": "Order start date/time"
+                        },
+                        "value": {
+                          "_type": "DV_DATE_TIME",
+                          "value": "2026-03-09T10:00:00+01:00"
+                        },
+                        "archetype_node_id": "at0012"
+                      }
+                    ],
+                    "archetype_node_id": "at0113"
+                  }
+                ],
+                "archetype_node_id": "at0002"
+              },
+              "timing": {
+                "_type": "DV_PARSABLE",
+                "value": "R1",
+                "formalism": "timing"
+              },
+              "action_archetype_id": "/.*/",
+              "archetype_node_id": "at0001"
+            }
+          ],
+          "archetype_node_id": "openEHR-EHR-INSTRUCTION.medication_order.v3"
+        },
+        {
+          "_type": "INSTRUCTION",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "Medication order"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-INSTRUCTION.medication_order.v3"
+            },
+            "rm_version": "1.0.4"
+          },
+          "language": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "ISO_639-1"
+            },
+            "code_string": "en"
+          },
+          "encoding": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "IANA_character-sets"
+            },
+            "code_string": "UTF-8"
+          },
+          "subject": {
+            "_type": "PARTY_SELF"
+          },
+          "narrative": {
+            "_type": "DV_TEXT",
+            "value": "acetaminophen 500 MG Oral Tablet"
+          },
+          "activities": [
+            {
+              "_type": "ACTIVITY",
+              "name": {
+                "_type": "DV_TEXT",
+                "value": "Order"
+              },
+              "description": {
+                "_type": "ITEM_TREE",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Tree"
+                },
+                "items": [
+                  {
+                    "_type": "ELEMENT",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Medication item"
+                    },
+                    "value": {
+                      "_type": "DV_CODED_TEXT",
+                      "value": "acetaminophen 500 MG Oral Tablet",
+                      "defining_code": {
+                        "_type": "CODE_PHRASE",
+                        "terminology_id": {
+                          "_type": "TERMINOLOGY_ID",
+                          "value": "http://www.nlm.nih.gov/research/umls/rxnorm"
+                        },
+                        "code_string": "198440"
+                      }
+                    },
+                    "archetype_node_id": "at0070"
+                  },
+                  {
+                    "_type": "ELEMENT",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Route"
+                    },
+                    "value": {
+                      "_type": "DV_CODED_TEXT",
+                      "value": "Oral route",
+                      "defining_code": {
+                        "_type": "CODE_PHRASE",
+                        "terminology_id": {
+                          "_type": "TERMINOLOGY_ID",
+                          "value": "http://snomed.info/sct"
+                        },
+                        "code_string": "26643006"
+                      }
+                    },
+                    "archetype_node_id": "at0091"
+                  },
+                  {
+                    "_type": "ELEMENT",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Overall directions description"
+                    },
+                    "value": {
+                      "_type": "DV_TEXT",
+                      "value": "One tablet when needed, at most four a day"
+                    },
+                    "archetype_node_id": "at0009"
+                  },
+                  {
+                    "_type": "CLUSTER",
+                    "name": {
+                      "_type": "DV_TEXT",
+                      "value": "Order details"
+                    },
+                    "items": [
+                      {
+                        "_type": "ELEMENT",
+                        "name": {
+                          "_type": "DV_TEXT",
+                          "value": "Order start date/time"
+                        },
+                        "value": {
+                          "_type": "DV_DATE_TIME",
+                          "value": "2026-03-09T10:00:00+01:00"
+                        },
+                        "archetype_node_id": "at0012"
+                      }
+                    ],
+                    "archetype_node_id": "at0113"
+                  }
+                ],
+                "archetype_node_id": "at0002"
+              },
+              "timing": {
+                "_type": "DV_PARSABLE",
+                "value": "R1",
+                "formalism": "timing"
+              },
+              "action_archetype_id": "/.*/",
+              "archetype_node_id": "at0001"
+            }
+          ],
+          "archetype_node_id": "openEHR-EHR-INSTRUCTION.medication_order.v3"
+        }
+      ],
+      "archetype_node_id": "openEHR-EHR-SECTION.adhoc.v1"
+    },
+    {
+      "_type": "SECTION",
+      "name": {
+        "_type": "DV_TEXT",
+        "value": "Allergies and intolerances"
+      },
+      "archetype_details": {
+        "archetype_id": {
+          "value": "openEHR-EHR-SECTION.adhoc.v1"
+        },
+        "rm_version": "1.0.4"
+      },
+      "items": [
+        {
+          "_type": "EVALUATION",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "Adverse reaction risk"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-EVALUATION.adverse_reaction_risk.v2"
+            },
+            "rm_version": "1.0.4"
+          },
+          "language": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "ISO_639-1"
+            },
+            "code_string": "en"
+          },
+          "encoding": {
+            "_type": "CODE_PHRASE",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "IANA_character-sets"
+            },
+            "code_string": "UTF-8"
+          },
+          "subject": {
+            "_type": "PARTY_SELF"
+          },
+          "data": {
+            "_type": "ITEM_TREE",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "Tree"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Substance"
+                },
+                "value": {
+                  "_type": "DV_CODED_TEXT",
+                  "value": "Allergy to penicillin",
+                  "defining_code": {
+                    "_type": "CODE_PHRASE",
+                    "terminology_id": {
+                      "_type": "TERMINOLOGY_ID",
+                      "value": "http://snomed.info/sct"
+                    },
+                    "code_string": "91936005"
+                  }
+                },
+                "archetype_node_id": "at0002"
+              },
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Active/inactive status"
+                },
+                "value": {
+                  "_type": "DV_CODED_TEXT",
+                  "value": "Active",
+                  "defining_code": {
+                    "_type": "CODE_PHRASE",
+                    "terminology_id": {
+                      "_type": "TERMINOLOGY_ID",
+                      "value": "local"
+                    },
+                    "code_string": "at0131"
+                  }
+                },
+                "archetype_node_id": "at0130"
+              },
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Verification status"
+                },
+                "value": {
+                  "_type": "DV_CODED_TEXT",
+                  "value": "Confirmed",
+                  "defining_code": {
+                    "_type": "CODE_PHRASE",
+                    "terminology_id": {
+                      "_type": "TERMINOLOGY_ID",
+                      "value": "local"
+                    },
+                    "code_string": "at0065"
+                  }
+                },
+                "archetype_node_id": "at0063"
+              },
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Criticality"
+                },
+                "value": {
+                  "_type": "DV_CODED_TEXT",
+                  "value": "High",
+                  "defining_code": {
+                    "_type": "CODE_PHRASE",
+                    "terminology_id": {
+                      "_type": "TERMINOLOGY_ID",
+                      "value": "local"
+                    },
+                    "code_string": "at0103"
+                  }
+                },
+                "archetype_node_id": "at0101"
+              },
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Category"
+                },
+                "value": {
+                  "_type": "DV_TEXT",
+                  "value": "Medication"
+                },
+                "archetype_node_id": "at0120"
+              },
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Onset of first reaction"
+                },
+                "value": {
+                  "_type": "DV_DATE_TIME",
+                  "value": "2002-07-01T00:00:00"
+                },
+                "archetype_node_id": "at0133"
+              },
+              {
+                "_type": "ELEMENT",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Reaction mechanism"
+                },
+                "value": {
+                  "_type": "DV_TEXT",
+                  "value": "Allergy"
+                },
+                "archetype_node_id": "at0058"
+              }
+            ],
+            "archetype_node_id": "at0001"
+          },
+          "archetype_node_id": "openEHR-EHR-EVALUATION.adverse_reaction_risk.v2"
+        }
+      ],
+      "archetype_node_id": "openEHR-EHR-SECTION.adhoc.v1"
+    },
+    {
+      "_type": "SECTION",
+      "name": {
+        "_type": "DV_TEXT",
         "value": "Hospital course"
       },
       "archetype_details": {
