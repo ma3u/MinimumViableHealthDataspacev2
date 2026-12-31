@@ -223,7 +223,8 @@ const exchangeGroup: NavGroup = {
       href: "/data/share",
       label: "Share Data",
       icon: Upload,
-      roles: ["EDC_ADMIN", "DATA_HOLDER", "EDC_USER_PARTICIPANT"],
+      // A holder registers its data, the operator any context's (ADR-137).
+      roles: ["EDC_ADMIN", "DATA_HOLDER"],
     },
     {
       href: "/data/discover",

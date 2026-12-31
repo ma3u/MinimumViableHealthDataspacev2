@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [How we build this, in plain language](SDLC-explained.md) · Next: [Quality gates](quality-gates.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [How we build this, in plain language](SDLC-explained.md) · Next: [Quality gates](quality-gates.md)
 
 <details>
 <summary>Contents</summary>
@@ -370,6 +370,19 @@ domain; cost guards; one-off repairs and retirements, each named after its
 issue or ADR. They follow the same rule as everything else: an environment
 change is a versioned, re-runnable workflow, not a click in the portal. Those
 that delete or rewrite have a `plan` mode that only reads.
+
+**Do the checks still find faults?** Semgrep and the Markdown link check were
+green for weeks because they never ran
+([#1612](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1612)).
+[`scripts/plant-fault.py`](../scripts/plant-fault.py) tests that on purpose:
+`unit`, `browser`, `protocol` or `security` opens a pull request with one known
+fault, turns it into a draft so that it cannot be merged, waits for the check
+that must turn red, writes the result there and closes it. Red counts only when
+the check's log names the fault. In January 2027 it runs once a week, one fault
+each. A person or their agent starts it, not a workflow: GitHub starts no checks
+for a pull request opened with a workflow's own token. The pull requests carry
+the label `planted-fault` and stay out of the weekly time to green. Without an
+argument the script says whether the four faults still fit `main`.
 
 ### 6.3 Protocol compliance
 

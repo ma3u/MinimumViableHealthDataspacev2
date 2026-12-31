@@ -570,10 +570,9 @@ def markdown(results: list[dict]) -> str:
 def documents() -> list[Path]:
     """The hub's own documents that stand for records of its graph.
 
-    Not its discharge report sample (#1386, ADR-138): that is written for the
-    validator from a fictional stay no seeded persona had, so path 1 and the
-    hub seed must not add it to a persona's record. The reference example
-    takes that template through the round trip."""
+    Not its discharge reports (#1386, ADR-138): the reference example takes that
+    template through the round trip, and one of the samples is of a stay no
+    persona had, so path 1 and the hub seed must not add it to a record."""
     found = []
     for path in sorted(DOCUMENTS.glob("*.json")):
         bundle = json.loads(path.read_text())

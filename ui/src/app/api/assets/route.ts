@@ -20,6 +20,7 @@ import {
   refuseForeignContext,
 } from "@/lib/edc/own-context";
 import { linkAssetToDataset, linkRefusal } from "@/lib/asset-dataset";
+import { ASSET_ROLES, assetDataAddress } from "@/lib/edc/asset-address";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -88,34 +89,18 @@ async function loadMockAssets(): Promise<ParticipantAssets[]> {
 }
 
 /**
- * The data address of an asset registered by its web address: EDC's HttpData,
- * the type every seeded asset has (jad/seed-data-assets.sh). The share page
- * sends the address as `baseUrl`, which this route used to ignore, so an asset
- * registered from the form would have pointed at the proxy's root. Only http
- * and https: a data address is what a data plane fetches on the holder's
- * behalf. Returns null for anything else.
- */
-function httpDataAddress(baseUrl: string) {
-  let url: URL;
-  try {
-    url = new URL(baseUrl);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
-  return { "@type": "DataAddress", type: "HttpData", baseUrl };
-}
-
-/**
  * GET /api/assets — List data assets for a participant context.
  * Query param: ?participantId=<ctx_id>
  *
  * POST /api/assets — Create a new data asset.
  * Body: { participantId, assetId, name, description, contentType, baseUrl,
- * datasetId }
- * or, in place of `baseUrl`, a whole `dataAddress`. The caller names the
- * asset: a body without `assetId` is a 400 (the share page makes it from the
- * name, lib/asset-id.ts). An id the connector already holds is a 409.
+ * datasetId }. A data holder or the operator registers (ADR-137), in a
+ * context the session may act as (ADR-129). The hub builds the data address
+ * from `baseUrl`, which must point at a data source the deployment lists
+ * (lib/edc/asset-address.ts); a whole `dataAddress` is refused. The caller
+ * names the asset: a body without `assetId` is a 400 (the share page makes it
+ * from the name, lib/asset-id.ts). An id the connector already holds is a
+ * 409.
  *
  * `datasetId` is the dataset the asset releases, one its holder publishes: a
  * transfer needs a data permit for it (ADR-130). Without one the asset is
@@ -223,7 +208,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(EXCHANGE_ROLES);
+  const auth = await requireAuth(ASSET_ROLES);
   if (isAuthError(auth)) return auth;
 
   let body;
@@ -255,16 +240,19 @@ export async function POST(req: NextRequest) {
   const foreign = await refuseForeignContext(auth.session, participantId);
   if (foreign) return foreign;
 
-  // A whole dataAddress wins; a baseUrl is the form's shorthand for one.
-  let address = dataAddress;
-  if (!address && typeof baseUrl === "string" && baseUrl.trim()) {
-    address = httpDataAddress(baseUrl.trim());
-    if (!address) {
-      return NextResponse.json(
-        { error: "baseUrl must be an http or https URL" },
-        { status: 400 },
-      );
-    }
+  // What the data plane will fetch is the hub's to build, not the caller's.
+  if (dataAddress !== undefined) {
+    return NextResponse.json(
+      {
+        error:
+          "The hub builds the data address from baseUrl; a dataAddress is not accepted",
+      },
+      { status: 400 },
+    );
+  }
+  const built = assetDataAddress(baseUrl);
+  if ("error" in built) {
+    return NextResponse.json({ error: built.error }, { status: 400 });
   }
 
   // Checked before the connector is asked: a refused link registers nothing.
@@ -313,11 +301,7 @@ export async function POST(req: NextRequest) {
       contenttype: contentType || "application/json",
       version: "1.0.0",
     },
-    dataAddress: address || {
-      "@type": "DataAddress",
-      type: "HttpData",
-      baseUrl: "http://neo4j-proxy:9090",
-    },
+    dataAddress: built.address,
   };
 
   let result: Record<string, unknown>;

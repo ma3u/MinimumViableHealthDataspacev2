@@ -160,7 +160,7 @@ function observationExtensions(r: LabResultRow) {
   return ext.length ? { extension: ext } : {};
 }
 
-function resultLine(r: LabResultRow): string {
+export function resultLine(r: LabResultRow): string {
   const range =
     r.rangeText ??
     (r.low !== null || r.high !== null
@@ -169,6 +169,68 @@ function resultLine(r: LabResultRow): string {
   return `${r.display}: ${r.value} ${r.unit}${
     range ? ` (range ${range})` : ""
   }`;
+}
+
+/** A laboratory result as the lab report and the discharge report carry it. */
+export function labResultResource(
+  r: LabResultRow,
+  id: string,
+  subject: { reference: string },
+  {
+    issued,
+    performer,
+  }: {
+    issued: string;
+    performer: { reference?: string; display?: string };
+  },
+): FhirResource {
+  return {
+    resourceType: "Observation",
+    id,
+    meta: { profile: [LAB_PROFILES.observation] },
+    ...observationExtensions(r),
+    // The graph node's id, typed as the observation instance (v2-0203 OBI).
+    identifier: [
+      typed(graphIdentifier(r.id), "OBI", "Observation Instance Identifier"),
+    ],
+    status: r.status === "preliminary" ? "preliminary" : "final",
+    category: [
+      {
+        coding: [
+          {
+            system:
+              "http://terminology.hl7.org/CodeSystem/observation-category",
+            code: "laboratory",
+            display: "Laboratory",
+          },
+          LAB_STUDIES,
+        ],
+      },
+    ],
+    code: {
+      coding: [{ system: LOINC, code: r.code, display: r.display }],
+      text: r.display,
+    },
+    subject,
+    effectiveDateTime: fhirDateTime(r.effective),
+    // When the value was documented: the report's issue time, as on the
+    // DiagnosticReport. The German lab profiles require it (#1172), and so
+    // does the shared writer.
+    issued,
+    performer: [performer],
+    valueQuantity: quantity(r.value, r.unit),
+    ...(r.low !== null || r.high !== null || r.rangeText
+      ? {
+          referenceRange: [
+            {
+              ...(r.low !== null ? { low: quantity(r.low, r.unit) } : {}),
+              ...(r.high !== null ? { high: quantity(r.high, r.unit) } : {}),
+              ...(r.rangeText ? { text: r.rangeText } : {}),
+            },
+          ],
+        }
+      : {}),
+  };
 }
 
 /**
@@ -206,53 +268,12 @@ export function buildLabReportDocument(
   const hub = organizationResource(uuid("custodian"), HUB_ORGANIZATION_NAME);
   const subject = ref(patientEntry);
 
-  const observations: FhirResource[] = report.results.map((r) => ({
-    resourceType: "Observation",
-    id: uuid(`observation|${r.id}`),
-    meta: { profile: [LAB_PROFILES.observation] },
-    ...observationExtensions(r),
-    // The graph node's id, typed as the observation instance (v2-0203 OBI).
-    identifier: [
-      typed(graphIdentifier(r.id), "OBI", "Observation Instance Identifier"),
-    ],
-    status: r.status === "preliminary" ? "preliminary" : "final",
-    category: [
-      {
-        coding: [
-          {
-            system:
-              "http://terminology.hl7.org/CodeSystem/observation-category",
-            code: "laboratory",
-            display: "Laboratory",
-          },
-          LAB_STUDIES,
-        ],
-      },
-    ],
-    code: {
-      coding: [{ system: LOINC, code: r.code, display: r.display }],
-      text: r.display,
-    },
-    subject,
-    effectiveDateTime: fhirDateTime(r.effective),
-    // When the value was documented: the report's issue time, as on the
-    // DiagnosticReport. The German lab profiles require it (#1172), and so
-    // does the shared writer.
-    issued: report.issued ?? options.timestamp,
-    performer: [ref(laboratory, laboratory.name as string)],
-    valueQuantity: quantity(r.value, r.unit),
-    ...(r.low !== null || r.high !== null || r.rangeText
-      ? {
-          referenceRange: [
-            {
-              ...(r.low !== null ? { low: quantity(r.low, r.unit) } : {}),
-              ...(r.high !== null ? { high: quantity(r.high, r.unit) } : {}),
-              ...(r.rangeText ? { text: r.rangeText } : {}),
-            },
-          ],
-        }
-      : {}),
-  }));
+  const observations = report.results.map((r) =>
+    labResultResource(r, uuid(`observation|${r.id}`), subject, {
+      issued: report.issued ?? options.timestamp,
+      performer: ref(laboratory, laboratory.name as string),
+    }),
+  );
 
   const compositionId = uuid("composition");
   const diagnosticReport: FhirResource = {

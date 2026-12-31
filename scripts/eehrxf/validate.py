@@ -256,7 +256,7 @@ def collect_documents() -> dict:
     """The hub's own FHIR documents (#1171), one Bundle per file."""
     paths = sorted(p for p in (ROOT / DOCUMENTS_DIR).glob("*.json") if p.name != "graph-rows.json")
     return {
-        "description": "FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports of seeded patients, and a hospital discharge report of a fictional stay",
+        "description": "FHIR documents the hub builds from the graph: Patient Summaries and laboratory reports and a hospital discharge report of seeded patients, and one of a fictional stay with every section",
         "files": [str(p.relative_to(ROOT)) for p in paths],
         # Each document and each of its entries, as for the writer's bundles:
         # the Composition of a Patient Summary is the hub's own output too.

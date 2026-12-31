@@ -1,0 +1,29 @@
+meta {
+  name: 69 A clinic's patient list holds no app account (#760)
+  type: http
+  seq: 69
+}
+
+get {
+  url: {{baseUrl}}/api/patient
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenClinic}}
+}
+
+tests {
+  // An app account (KB-...) is a real person's record, and no clinic of the
+  // demo treats them (ADR-142). The list itself must not be empty, or this
+  // proves nothing.
+  test("answers with the demo patients", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().patients).to.be.an("array").that.is.not.empty;
+  });
+  test("none of them is an app account", function () {
+    const app = res.getBody().patients.filter(function (p) { return /^KB-/i.test(p.id); });
+    expect(app.length, "app accounts in a clinic's patient list").to.equal(0);
+  });
+}

@@ -16,7 +16,7 @@
  * static export hid it, because fetchApi() answers a mutation there with a
  * synthetic 200. These tests send what the page sends now.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("@/lib/edc", () => ({
@@ -60,6 +60,9 @@ describe("POST /api/assets from the share page", () => {
   beforeEach(() => {
     mockManagement.mockReset();
   });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it("registers the asset, its base URL an HttpData data address", async () => {
     mockManagement.mockResolvedValue({ "@id": "cardiology-cohort-2026" });
@@ -84,20 +87,83 @@ describe("POST /api/assets from the share page", () => {
     });
   });
 
-  it("takes a whole dataAddress over a baseUrl", async () => {
-    mockManagement.mockResolvedValue({ "@id": "cardiology-cohort-2026" });
+  it("refuses a whole dataAddress: the hub builds the address (ADR-137)", async () => {
     const dataAddress = {
       "@type": "DataAddress",
       type: "HttpData",
-      baseUrl: "http://neo4j-proxy:9090/omop/cohort",
-      method: "POST",
-      proxyBody: "true",
+      baseUrl: "http://169.254.169.254/latest/meta-data",
+      secretName: "another-context-secret",
     };
 
     const res = await post({ ...FROM_THE_FORM, dataAddress });
 
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain("dataAddress");
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "http://169.254.169.254/latest/meta-data",
+    "https://elsewhere.example/fhir/Patient",
+    "http://neo4j-proxy:9091/fhir/Patient",
+    "http://controlplane:8081/api/management",
+  ])(
+    "refuses %s, a source the deployment does not list, before the connector sees it",
+    async (baseUrl) => {
+      const res = await post({ ...FROM_THE_FORM, baseUrl });
+
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toBe(
+        "baseUrl must point at a data source this hub is configured for",
+      );
+      expect(mockManagement).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuses credentials in the base URL", async () => {
+    const res = await post({
+      ...FROM_THE_FORM,
+      baseUrl: "http://user:secret@neo4j-proxy:9090/fhir/Patient",
+    });
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toContain("credentials");
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
+
+  it("takes the sources ASSET_BACKEND_ORIGINS lists, and only those", async () => {
+    vi.stubEnv("ASSET_BACKEND_ORIGINS", "https://fhir.alpha-klinik.example");
+    mockManagement.mockResolvedValue({ "@id": "cardiology-cohort-2026" });
+
+    const listed = await post({
+      ...FROM_THE_FORM,
+      baseUrl: "https://fhir.alpha-klinik.example/Patient",
+    });
+    expect(listed.status).toBe(201);
+    expect(sentAsset().payload.dataAddress).toEqual({
+      "@type": "DataAddress",
+      type: "HttpData",
+      baseUrl: "https://fhir.alpha-klinik.example/Patient",
+    });
+
+    mockManagement.mockClear();
+    const unlisted = await post(FROM_THE_FORM);
+    expect(unlisted.status).toBe(400);
+    expect(mockManagement).not.toHaveBeenCalled();
+  });
+
+  it("sends the URL as it was checked, not as it was typed", async () => {
+    mockManagement.mockResolvedValue({ "@id": "cardiology-cohort-2026" });
+
+    const res = await post({
+      ...FROM_THE_FORM,
+      baseUrl: "  HTTP://Neo4j-Proxy:9090/fhir/Patient  ",
+    });
+
     expect(res.status).toBe(201);
-    expect(sentAsset().payload.dataAddress).toEqual(dataAddress);
+    expect(
+      (sentAsset().payload.dataAddress as { baseUrl: string }).baseUrl,
+    ).toBe("http://neo4j-proxy:9090/fhir/Patient");
   });
 
   it("keeps the default data address when the form leaves the URL empty", async () => {

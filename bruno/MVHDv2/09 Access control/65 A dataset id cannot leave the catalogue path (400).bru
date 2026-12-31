@@ -1,0 +1,32 @@
+meta {
+  name: 65 A dataset id cannot leave the catalogue path (400)
+  type: http
+  seq: 65
+}
+
+get {
+  url: {{baseUrl}}/api/catalog/quality?id=..
+  body: none
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: contains dataset
+}
+
+tests {
+  test("no score comes back", function () {
+    expect(res.getBody()).to.have.all.keys("error");
+  });
+}
+
+docs {
+  The dataset id goes into a neo4j-proxy path. encodeURIComponent leaves . and .., and fetch
+  resolves them as path segments, so the route refuses both (ADR-137); /api/catalog/jsonld does
+  the same.
+}

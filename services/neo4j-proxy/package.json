@@ -13,7 +13,8 @@
     "dev": "tsx watch src/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:questions": "vitest run __tests__/question-set.neo4j.test.ts",
+    "test:questions": "vitest run --no-file-parallelism __tests__/question-set.neo4j.test.ts __tests__/model-questions.neo4j.test.ts __tests__/data-quality.neo4j.test.ts",
+    "test:model": "vitest run __tests__/model-questions.neo4j.test.ts",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

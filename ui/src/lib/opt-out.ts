@@ -36,7 +36,8 @@ const OPTED_OUT_LABEL = "OptedOut";
 /**
  * The marker label of an app account and of everything its app sent
  * (ADR-133): the record is a real person's, kept for their own use, and they
- * gave no study consent. No permit exception lifts it.
+ * gave no study consent. No permit exception lifts it. Only the person and
+ * the operator see it (ADR-142): `hiddenMarkers()`.
  */
 export const OWN_USE_LABEL = "OwnUseOnly";
 
@@ -64,10 +65,9 @@ export const PERSON_LABELS: readonly string[] = [
 export const OPT_OUT_ARTICLE = "Regulation (EU) 2025/327, Art. 71";
 
 /** The labels no research read may show. */
-export const MARKERS: readonly string[] = [OPTED_OUT_LABEL, OWN_USE_LABEL];
+const MARKERS: readonly string[] = [OPTED_OUT_LABEL, OWN_USE_LABEL];
 
 const PERSON = new Set([...PERSON_LABELS, ...MARKERS]);
-const EXCLUSIONS = MARKERS.map((l) => `&!${l}`).join("");
 
 function labelNames(expr: string): string[] {
   return expr.match(/[A-Za-z_]\w*/g) ?? [];
@@ -94,9 +94,13 @@ function alreadyExcludes(expr: string, exclusions: string): boolean {
  * The query with every node pattern on a person-level label narrowed to
  * persons in secondary use: `(p:Patient)` becomes
  * `(p:(Patient)&!OptedOut&!OwnUseOnly)`. The twin of the proxy's secondaryUseView; see
- * there for what it leaves alone.
+ * there for what it leaves alone. `exclude` names the markers to leave out.
  */
-export function secondaryUseView(cypher: string): string {
+export function secondaryUseView(
+  cypher: string,
+  exclude: readonly string[] = MARKERS,
+): string {
+  const exclusions = exclude.map((l) => `&!${l}`).join("");
   let out = "";
   let i = 0;
   const n = cypher.length;
@@ -158,9 +162,9 @@ export function secondaryUseView(cypher: string): string {
     if (
       expr &&
       names.some((l) => PERSON.has(l)) &&
-      !alreadyExcludes(expr, EXCLUSIONS)
+      !alreadyExcludes(expr, exclusions)
     ) {
-      out += `(${head[1] ?? ""}:(${expr.replace(/:/g, "&")})${EXCLUSIONS}`;
+      out += `(${head[1] ?? ""}:(${expr.replace(/:/g, "&")})${exclusions}`;
     } else {
       out += cypher.slice(i, j);
     }
@@ -190,20 +194,33 @@ export function isSecondaryUse(roles: readonly string[]): boolean {
 }
 
 /**
- * Whether a node may be shown to these roles: for secondary use, one that
- * carries no marker. For reads that match by element id, which the rewrite
- * does not touch.
+ * The markers whose nodes these roles do not see. Secondary use sees neither
+ * an opted-out person nor an app account. Every other role but the operator
+ * sees no app account: it is a real person's record and no clinic of the demo
+ * treats them (ADR-142). The person reads their own record on the routes that
+ * check it is theirs.
+ */
+export function hiddenMarkers(roles: readonly string[]): readonly string[] {
+  if (isSecondaryUse(roles)) return MARKERS;
+  return roles.includes("EDC_ADMIN") ? [] : [OWN_USE_LABEL];
+}
+
+/**
+ * Whether a node may be shown to these roles. For reads that match by element
+ * id, which the rewrite does not touch.
  */
 export function shownTo(
   labels: readonly string[],
   roles: readonly string[],
 ): boolean {
-  return !isSecondaryUse(roles) || !labels.some((l) => MARKERS.includes(l));
+  const hidden = hiddenMarkers(roles);
+  return !labels.some((l) => hidden.includes(l));
 }
 
-/** A query narrowed for secondary use when the session's read is one. */
+/** A query narrowed to the persons these roles may see. */
 export function forRoles(cypher: string, roles: readonly string[]): string {
-  return isSecondaryUse(roles) ? secondaryUseView(cypher) : cypher;
+  const hidden = hiddenMarkers(roles);
+  return hidden.length > 0 ? secondaryUseView(cypher, hidden) : cypher;
 }
 
 /**

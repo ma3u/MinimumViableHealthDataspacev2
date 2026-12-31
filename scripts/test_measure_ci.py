@@ -74,6 +74,12 @@ class MeasureCi(unittest.TestCase):
         waits, _ = ci.time_to_green(runs, {i: [job(i, 0, 5)] for i in range(1, 6)})
         self.assertEqual(waits, [])
 
+    def test_a_planted_fault_is_no_wait_but_costs(self):
+        planted = {**run(2, sha="b", conclusion="failure"), "head_branch": f"{ci.PLANTED}unit-2027-01-06-0900"}
+        waits, _ = ci.time_to_green([run(1, sha="a"), planted], {1: [job(1, 0, 5)], 2: [job(2, 0, 50)]})
+        self.assertEqual(waits, [5])
+        self.assertIn("| Job-minutes a week | 55 |", report([run(1, sha="a"), planted], [job(1, 0, 5), job(2, 0, 50)]))
+
     def test_the_cost_is_scaled_to_a_week(self):
         runs, jobs = [run(1)], [job(1, 0, 14)]
         self.assertIn("| Job-minutes a week | 14 |", report(runs, jobs))

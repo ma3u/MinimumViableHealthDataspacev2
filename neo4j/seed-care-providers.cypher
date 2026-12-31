@@ -167,6 +167,10 @@ MATCH (p:Patient {resourceId: m.patient})-[:HAS_MEDICATION_REQUEST|HAS_MEDICATIO
 MERGE (mr)-[:PRESCRIBED_BY]->(role);
 
 // ── 7. The hospital a stay was in (ADR-138) ────────────────────────────────────
-MATCH (co:CareOrganization {resourceId: 'org-alphaklinik-berlin'})
-MATCH (enc:Encounter {resourceId: 'enc-p1-stay-2021-03-08'})
+UNWIND [
+  {stay: 'enc-p1-stay-2021-03-08', org: 'org-alphaklinik-berlin'},
+  {stay: 'enc-1005-stay-2026-06-15', org: 'org-lmc'}
+] AS m
+MATCH (co:CareOrganization {resourceId: m.org})
+MATCH (enc:Encounter {resourceId: m.stay})
 MERGE (enc)-[:SERVICE_PROVIDER]->(co);

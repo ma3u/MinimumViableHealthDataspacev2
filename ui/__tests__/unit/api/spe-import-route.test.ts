@@ -44,6 +44,38 @@ function loginFor(roles: string[]): { email: string; identity: string } {
       };
 }
 
+// The permit register the import asks again before a workspace starts
+// (lib/transfer-permit.ts, ADR-137). By default the hub has no record of the
+// transfer and the consumer holds one approved permit.
+const permitGraph = vi.fn();
+vi.mock("@/lib/neo4j", () => ({
+  runQuery: (...a: unknown[]) => permitGraph(...a),
+}));
+const APPROVED = {
+  permitId: "permit-app-1",
+  status: "APPROVED",
+  datasetId: "dataset:synthea-fhir-r4-mvd",
+  datasetTitle: "Synthea Synthetic FHIR R4 Patient Cohort",
+  validUntil: "2099-12-31T23:59:59Z",
+  purpose: "SCIENTIFIC_RESEARCH",
+  applicationId: "app-1",
+};
+function permits(
+  recorded: { consumerDid: string; permitId: string } | null,
+  rows: Array<Record<string, unknown>>,
+) {
+  permitGraph.mockImplementation(async (cypher: string) =>
+    cypher.includes("DataTransfer")
+      ? recorded
+        ? [recorded]
+        : []
+      : // The dataset the transfer's asset releases (ADR-130).
+        cypher.includes("HAS_DISTRIBUTION")
+        ? [{ datasetId: APPROVED.datasetId }]
+        : rows,
+  );
+}
+
 // On Azure the workspaces start on demand (ADR-072); off it, nothing to gate.
 const coldStartGate = vi.fn();
 const powerAvailable = vi.fn();
@@ -113,6 +145,10 @@ const json = (body: unknown, status = 200) =>
 beforeEach(() => {
   mockManagement.mockReset();
   fetchMock.mockReset();
+  permitGraph.mockReset();
+  permits(null, [APPROVED]);
+  // The operator of the default session acts as PharmaCo's context.
+  contextIdentity.mockResolvedValue("did:web:identityhub%3A7083:pharmaco");
   coldStartGate.mockReset();
   coldStartGate.mockResolvedValue(null);
   powerAvailable.mockReset();
@@ -196,7 +232,7 @@ describe("POST /api/transfers/[id]/import", () => {
     await keptTaskList(CTX, "transfers", async () => ["read before"]);
     await keptTaskList(CTX, "negotiations", async () => ["negotiations"]);
     asRoles(["DATA_USER"]);
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(json({ token: "tok" }))
       .mockResolvedValueOnce(json(BUNDLE))
@@ -220,7 +256,7 @@ describe("POST /api/transfers/[id]/import", () => {
     mockManagement.mockImplementation((path: string) =>
       path.endsWith("/terminate")
         ? Promise.reject(new Error("409 Conflict"))
-        : Promise.resolve({ state: "STARTED" }),
+        : Promise.resolve({ state: "STARTED", assetId: "a1" }),
     );
     fetchMock
       .mockResolvedValueOnce(json({ token: "tok" }))
@@ -235,7 +271,7 @@ describe("POST /api/transfers/[id]/import", () => {
 
   it("leaves the transfer open when the SPE refused the import", async () => {
     asRoles(["DATA_USER"]);
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(json({ token: "tok" }))
       .mockResolvedValueOnce(json(BUNDLE))
@@ -249,8 +285,9 @@ describe("POST /api/transfers/[id]/import", () => {
     ).toBe(false);
   });
 
-  it("on Azure, starts a stopped workspace and answers 503 before pulling", async () => {
+  it("on Azure, starts a stopped workspace once the permit holds, and answers 503 before pulling", async () => {
     asRoles(["DATA_USER"]);
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     coldStartGate.mockResolvedValueOnce(
       NextResponse.json(
         {
@@ -273,13 +310,47 @@ describe("POST /api/transfers/[id]/import", () => {
       expect.any(Number),
       ["SPE-2"],
     );
-    expect(mockManagement).not.toHaveBeenCalled();
+    // The transfer is read and its permit checked; nothing is pulled.
+    expect(mockManagement).toHaveBeenCalledTimes(1);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses an import whose permit was revoked, before a workspace starts or data is pulled (ADR-137)", async () => {
+    asRoles(["DATA_USER"]);
+    mockManagement.mockResolvedValue({
+      state: "STARTED",
+      assetId: "a1",
+      contractId: "agr-1",
+    });
+    permits(
+      { consumerDid: "did:web:pharmaco.de:research", permitId: "permit-app-1" },
+      [
+        { ...APPROVED, permitId: "permit-app-2" },
+        {
+          ...APPROVED,
+          status: "REVOKED",
+          revokedAt: "2026-12-20T09:00:00Z",
+        },
+      ],
+    );
+
+    const res = await post({ participantId: CTX, speId: "SPE-2" });
+    const body = await res.json();
+
+    expect(res.status).toBe(403);
+    expect(body).toMatchObject({ permitId: "permit-app-1" });
+    expect(body.reason).toContain("revoked on 2026-12-20");
+    expect(coldStartGate).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    // The refusal changes nothing at the connector.
+    expect(
+      mockManagement.mock.calls.some(([p]) => String(p).endsWith("/terminate")),
+    ).toBe(false);
   });
 
   it("on Azure, says the import lasts until the workspace stops", async () => {
     powerAvailable.mockReturnValue(true);
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(json({ token: "tok" }))
       .mockResolvedValueOnce(json(BUNDLE))
@@ -293,7 +364,7 @@ describe("POST /api/transfers/[id]/import", () => {
 
   it("imports into the SPE the user picked, identified for a data holder", async () => {
     asRoles(["DATA_HOLDER"]);
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(json({ token: "tok" }))
       .mockResolvedValueOnce(json(BUNDLE))
@@ -313,7 +384,11 @@ describe("POST /api/transfers/[id]/import", () => {
   it("takes the provider from the agreement when the transfer names none", async () => {
     asRoles(["DATA_USER"]);
     mockManagement
-      .mockResolvedValueOnce({ state: "STARTED", contractId: "agr-2" })
+      .mockResolvedValueOnce({
+        state: "STARTED",
+        assetId: "a1",
+        contractId: "agr-2",
+      })
       .mockResolvedValueOnce({ providerId: "did:web:alpha-from-agreement" });
     fetchMock
       .mockResolvedValueOnce(json({ token: "tok" }))
@@ -338,6 +413,33 @@ describe("POST /api/transfers/[id]/import", () => {
     expect(mockManagement).not.toHaveBeenCalled();
   });
 
+  it("says the SPE did not answer, without the proxy's address (ADR-137)", async () => {
+    asRoles(["DATA_USER"]);
+    mockManagement.mockResolvedValue({
+      state: "STARTED",
+      assetId: "fhir-patient-search",
+      contractId: "agr-1",
+      counterPartyId: "did:web:alpha",
+    });
+    fetchMock
+      .mockResolvedValueOnce(json({ token: "tok" }))
+      .mockResolvedValueOnce(json(BUNDLE))
+      .mockRejectedValueOnce(
+        new TypeError("fetch failed: connect ECONNREFUSED 10.0.4.7:9090"),
+      );
+
+    const res = await post({ participantId: CTX });
+    const body = await res.json();
+
+    expect(res.status).toBe(502);
+    expect(body).toMatchObject({
+      error: "SPE-1 did not answer",
+      step: "import",
+      detail: "the request did not reach it",
+    });
+    expect(JSON.stringify(body)).not.toContain("10.0.4.7");
+  });
+
   it("answers 409 for a transfer that is not STARTED", async () => {
     mockManagement.mockResolvedValue({ state: "COMPLETED" });
 
@@ -349,7 +451,7 @@ describe("POST /api/transfers/[id]/import", () => {
   });
 
   it("passes overwrite on, and the import an SPE holds already as 409", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     const existing = {
       datasetId: TP,
       speId: "SPE-1",
@@ -379,7 +481,7 @@ describe("POST /api/transfers/[id]/import", () => {
   });
 
   it("passes on a stopped SPE as 503 with the proxy's reason", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock
       .mockResolvedValueOnce(json({ token: "tok" }))
       .mockResolvedValueOnce(json(BUNDLE))
@@ -398,7 +500,7 @@ describe("POST /api/transfers/[id]/import", () => {
   });
 
   it("says which step failed when the data cannot be pulled", async () => {
-    mockManagement.mockResolvedValue({ state: "STARTED" });
+    mockManagement.mockResolvedValue({ state: "STARTED", assetId: "a1" });
     fetchMock.mockResolvedValueOnce(new Response("", { status: 404 }));
 
     const res = await post({ participantId: CTX });

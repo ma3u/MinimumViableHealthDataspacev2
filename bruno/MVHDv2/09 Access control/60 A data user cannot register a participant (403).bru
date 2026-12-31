@@ -1,0 +1,38 @@
+meta {
+  name: 60 A data user cannot register a participant (403)
+  type: http
+  seq: 60
+}
+
+post {
+  url: {{baseUrl}}/api/participants
+  body: json
+  auth: inherit
+}
+
+headers {
+  Cookie: {{cookieName}}={{sessionTokenResearcher}}
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 403
+  res.body.error: eq Forbidden
+}
+
+tests {
+  test("nothing is provisioned", function () {
+    expect(res.getBody()).to.have.all.keys("error");
+  });
+}
+
+docs {
+  Registering a participant provisions a control plane context, an IdentityHub participant and a
+  membership credential with the hub's own tokens: the operator does it, from the onboarding page
+  (ADR-137). The body is empty on purpose; a server without the role check answers 400 for the
+  missing name and provisions nothing.
+}

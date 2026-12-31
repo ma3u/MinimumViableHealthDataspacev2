@@ -14,6 +14,7 @@ import { getContext } from "@/lib/edc/participants";
 import { requireAuth, isAuthError } from "@/lib/auth-guard";
 import { refuseNonPlainIds } from "@/lib/edc/path-id";
 import { EXCHANGE_ROLES, refuseForeignContext } from "@/lib/edc/own-context";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 
 export const dynamic = "force-dynamic";
 
@@ -97,16 +98,22 @@ export async function GET(
       const vcs = Array.isArray(data) ? data.map(toVC) : [];
       return NextResponse.json([{ ...base, credentials: vcs }]);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      return NextResponse.json([{ ...base, credentials: [], error: msg }]);
+      // The status for the page, the IdentityHub's own error in the log
+      // (ADR-137).
+      console.error("Failed to read credentials from the IdentityHub:", err);
+      return NextResponse.json([
+        { ...base, credentials: [], error: connectorErrorSummary(err) },
+      ]);
     }
   } catch (err) {
-    // Carry the cause, the way /api/admin/policies already does: without it
-    // the bare message says only that something upstream refused, and the
-    // next person starts guessing from nothing.
+    // The cause in a form a caller may read; the connector's own error, with
+    // its path and body, stays in the log (ADR-137).
     console.error("Failed to get credentials:", err);
     return NextResponse.json(
-      { error: "Failed to get credentials", detail: String(err) },
+      {
+        error: "Failed to get credentials",
+        detail: connectorErrorSummary(err),
+      },
       { status: 502 },
     );
   }

@@ -322,6 +322,143 @@ export function procedureResource(
   };
 }
 
+/** A prescription as the Patient Summary and the discharge report carry it. */
+export function medicationRequestResource(
+  m: MedicationRow,
+  id: string,
+  subject: { reference: string },
+): FhirResource {
+  return {
+    resourceType: "MedicationRequest",
+    id,
+    meta: { profile: [EPS_PROFILES.medicationRequest] },
+    identifier: [graphIdentifier(m.id)],
+    status: pick(m.status, MED_REQUEST_STATUS, "unknown"),
+    intent: "order",
+    // The medication by reference, as the gematik ePA medication profile
+    // requires and the EU, IPS and MII profiles accept: a Medication
+    // contained in the request, as the FHIR facade sends it.
+    contained: [
+      {
+        resourceType: "Medication",
+        id: "medication",
+        code: codeable(m.code, systemOr(m.system, m.code, RXNORM), m.display),
+        // The MII Kerndatensatz Medication requires an ingredient with
+        // a coding. The graph holds the product's code, not its
+        // ingredients, so the ingredient says it is unknown.
+        ingredient: [
+          {
+            itemCodeableConcept: {
+              coding: [
+                {
+                  extension: [
+                    {
+                      url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                      valueCode: "unknown",
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+    medicationReference: {
+      reference: "#medication",
+      ...(m.display ? { display: m.display } : {}),
+    },
+    // The KVNR the ePA profile wants on the subject. The hub holds no
+    // insurance numbers and invents none, so the value is unknown.
+    subject: {
+      ...subject,
+      identifier: {
+        system: "http://fhir.de/sid/gkv/kvid-10",
+        _value: {
+          extension: [
+            {
+              url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+              valueCode: "unknown",
+            },
+          ],
+        },
+      },
+    },
+    // The EU prescription (MPD) wants the date and the prescriber. The
+    // graph keeps no prescriber and not always a date, so the document
+    // says it does not know, as the FHIR facade does.
+    ...(m.date
+      ? { authoredOn: fhirDateTime(m.date) }
+      : {
+          _authoredOn: {
+            extension: [
+              {
+                url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                valueCode: "unknown",
+              },
+            ],
+          },
+        }),
+    requester: {
+      extension: [
+        {
+          url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+          valueCode: "unknown",
+        },
+      ],
+    },
+    ...(m.dosage ? { dosageInstruction: [{ text: m.dosage }] } : {}),
+  };
+}
+
+/** An allergy as the Patient Summary and the discharge report carry it. */
+export function allergyResource(
+  a: AllergyRow,
+  id: string,
+  subject: { reference: string },
+): FhirResource {
+  return {
+    resourceType: "AllergyIntolerance",
+    id,
+    meta: { profile: [EPS_PROFILES.allergy] },
+    identifier: [graphIdentifier(a.id)],
+    clinicalStatus: {
+      coding: [
+        {
+          system:
+            "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+          code: pick(a.clinicalStatus, ALLERGY_CLINICAL, "active"),
+        },
+      ],
+    },
+    ...(a.verificationStatus && ALLERGY_VERIFICATION.has(a.verificationStatus)
+      ? {
+          verificationStatus: {
+            coding: [
+              {
+                system:
+                  "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+                code: a.verificationStatus,
+              },
+            ],
+          },
+        }
+      : {}),
+    ...(a.type === "allergy" || a.type === "intolerance"
+      ? { type: a.type }
+      : {}),
+    ...(a.category && ALLERGY_CATEGORY.has(a.category)
+      ? { category: [a.category] }
+      : {}),
+    ...(a.criticality && ALLERGY_CRITICALITY.has(a.criticality)
+      ? { criticality: a.criticality }
+      : {}),
+    code: codeable(a.code, systemOr(a.system, a.code, SNOMED), a.display),
+    patient: subject,
+    ...(a.onset ? { onsetDateTime: fhirDateTime(a.onset) } : {}),
+  };
+}
+
 export function buildPatientSummaryDocument(
   patient: DocumentPatient,
   input: PatientSummaryInput,
@@ -371,91 +508,7 @@ export function buildPatientSummaryDocument(
           ...(m.reason ? { reasonCode: [{ text: m.reason }] } : {}),
           ...(m.dosage ? { dosage: [{ text: m.dosage }] } : {}),
         }
-      : {
-          resourceType: "MedicationRequest",
-          id: uuid(`medication|${m.id}`),
-          meta: { profile: [EPS_PROFILES.medicationRequest] },
-          identifier: [graphIdentifier(m.id)],
-          status: pick(m.status, MED_REQUEST_STATUS, "unknown"),
-          intent: "order",
-          // The medication by reference, as the gematik ePA medication profile
-          // requires and the EU, IPS and MII profiles accept: a Medication
-          // contained in the request, as the FHIR facade sends it.
-          contained: [
-            {
-              resourceType: "Medication",
-              id: "medication",
-              code: codeable(
-                m.code,
-                systemOr(m.system, m.code, RXNORM),
-                m.display,
-              ),
-              // The MII Kerndatensatz Medication requires an ingredient with
-              // a coding. The graph holds the product's code, not its
-              // ingredients, so the ingredient says it is unknown.
-              ingredient: [
-                {
-                  itemCodeableConcept: {
-                    coding: [
-                      {
-                        extension: [
-                          {
-                            url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                            valueCode: "unknown",
-                          },
-                        ],
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          ],
-          medicationReference: {
-            reference: "#medication",
-            ...(m.display ? { display: m.display } : {}),
-          },
-          // The KVNR the ePA profile wants on the subject. The hub holds no
-          // insurance numbers and invents none, so the value is unknown.
-          subject: {
-            ...subject,
-            identifier: {
-              system: "http://fhir.de/sid/gkv/kvid-10",
-              _value: {
-                extension: [
-                  {
-                    url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                    valueCode: "unknown",
-                  },
-                ],
-              },
-            },
-          },
-          // The EU prescription (MPD) wants the date and the prescriber. The
-          // graph keeps no prescriber and not always a date, so the document
-          // says it does not know, as the FHIR facade does.
-          ...(m.date
-            ? { authoredOn: fhirDateTime(m.date) }
-            : {
-                _authoredOn: {
-                  extension: [
-                    {
-                      url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                      valueCode: "unknown",
-                    },
-                  ],
-                },
-              }),
-          requester: {
-            extension: [
-              {
-                url: "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
-                valueCode: "unknown",
-              },
-            ],
-          },
-          ...(m.dosage ? { dosageInstruction: [{ text: m.dosage }] } : {}),
-        },
+      : medicationRequestResource(m, uuid(`medication|${m.id}`), subject),
   );
 
   const immunizations: FhirResource[] = input.immunizations.map((i) => ({
@@ -474,46 +527,9 @@ export function buildPatientSummaryDocument(
   }));
 
   const allergyRows = input.allergies ?? [];
-  const allergies: FhirResource[] = allergyRows.map((a) => ({
-    resourceType: "AllergyIntolerance",
-    id: uuid(`allergy|${a.id}`),
-    meta: { profile: [EPS_PROFILES.allergy] },
-    identifier: [graphIdentifier(a.id)],
-    clinicalStatus: {
-      coding: [
-        {
-          system:
-            "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
-          code: pick(a.clinicalStatus, ALLERGY_CLINICAL, "active"),
-        },
-      ],
-    },
-    ...(a.verificationStatus && ALLERGY_VERIFICATION.has(a.verificationStatus)
-      ? {
-          verificationStatus: {
-            coding: [
-              {
-                system:
-                  "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
-                code: a.verificationStatus,
-              },
-            ],
-          },
-        }
-      : {}),
-    ...(a.type === "allergy" || a.type === "intolerance"
-      ? { type: a.type }
-      : {}),
-    ...(a.category && ALLERGY_CATEGORY.has(a.category)
-      ? { category: [a.category] }
-      : {}),
-    ...(a.criticality && ALLERGY_CRITICALITY.has(a.criticality)
-      ? { criticality: a.criticality }
-      : {}),
-    code: codeable(a.code, systemOr(a.system, a.code, SNOMED), a.display),
-    patient: subject,
-    ...(a.onset ? { onsetDateTime: fhirDateTime(a.onset) } : {}),
-  }));
+  const allergies = allergyRows.map((a) =>
+    allergyResource(a, uuid(`allergy|${a.id}`), subject),
+  );
 
   const procedures = input.procedures.map((p) =>
     procedureResource(p, uuid(`procedure|${p.id}`), subject),

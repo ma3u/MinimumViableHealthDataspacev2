@@ -87,6 +87,8 @@ const STAY_ROW = {
   hospital: null,
   conditions: [],
   procedures: [],
+  results: [],
+  medications: [],
 };
 
 /** Answers each query by what it reads. */
@@ -98,8 +100,9 @@ function graph(patient: typeof PATIENT_ROW | null = PATIENT_ROW) {
     ) {
       return patient ? [patient] : [];
     }
-    if (cypher.includes("HAS_OBSERVATION")) return [LAB_ROW];
+    // The stay query reads its results too, so it is asked for first.
     if (cypher.includes("HAS_ENCOUNTER")) return [STAY_ROW];
+    if (cypher.includes("HAS_OBSERVATION")) return [LAB_ROW];
     if (cypher.includes("HAS_CONDITION")) {
       return [
         {

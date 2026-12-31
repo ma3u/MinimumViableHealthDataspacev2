@@ -24,7 +24,12 @@
  *   <T area="home" tags={{ b: <strong /> }}>Run <b>FHIR R4</b></T>
  *                                                      in a server component
  */
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import {
+  Children,
+  cloneElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { useLanguage } from "@/lib/use-language";
 import type { CatalogLanguage } from "@/lib/metadata-language";
 import { MESSAGES, type Area } from "@/messages";
@@ -79,8 +84,13 @@ export function T({
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     const el = tags[m[1]];
+    const key = `${m[1]}-${m.index}`;
+    const words = m[2];
+    // On a large page React sends some of these elements as lazy references,
+    // which have no type: cloneElement on one makes an element of type
+    // undefined. Children.map resolves the reference first.
     parts.push(
-      el ? cloneElement(el, { key: `${m[1]}-${m.index}` }, m[2]) : m[2],
+      el ? Children.map(el, (e) => cloneElement(e, { key }, words)) : words,
     );
     last = re.lastIndex;
   }

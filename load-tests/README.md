@@ -20,6 +20,7 @@ The Grafana dashboard is `observability/grafana/dashboards/load-stress-test.json
 | `config.js`          | Scenarios, persona mix, SLOs, thresholds; everything else from the environment                         |
 | `platform.js`        | The persona journeys (`browse`), the contract journey (`contracts`), `nlq`, `proxyDirect`; the summary |
 | `signin.js`          | NextAuth → Keycloak login form → callback, cookies cleared after each iteration                        |
+| `server-timing.js`   | Reads a route's `Server-Timing` header into `server_timing` and `slow_part` (#1451, see the runbook)   |
 | `forge-sessions.sh`  | `ui/scripts/forge-bruno-session.mjs`, ten users per persona, into `.sessions.json`                     |
 | `neo4j-endurance.js` | Older: ten minutes against the proxy's FHIR and OMOP routes, no session needed                         |
 | `results/`           | k6 summaries and the Azure metric exports, per `testid` (git-ignored)                                  |

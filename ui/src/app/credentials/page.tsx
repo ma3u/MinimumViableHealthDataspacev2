@@ -14,14 +14,19 @@ import { fetchApi } from "@/lib/api";
 import { useEffect, useState } from "react";
 import PageIntro from "@/components/PageIntro";
 import { useT } from "@/lib/i18n/translate";
+import { actableContexts } from "@/lib/actable-contexts";
+import { SELF_REQUESTED } from "@/lib/credential-actions";
+import { IS_STATIC } from "@/lib/static-export";
+import { useDemoPersona } from "@/lib/use-demo-persona";
+import { useTabSession } from "@/lib/use-tab-session";
 import {
+  Ban,
   ChevronDown,
   ChevronUp,
   Loader2,
   ShieldCheck,
   FileKey2,
   Send,
-  Trash2,
 } from "lucide-react";
 
 interface VC {
@@ -39,6 +44,8 @@ interface ParticipantCtx {
   "@id": string;
   identity: string;
   state: string;
+  /** Whether this session may act as the context (ADR-129). */
+  mayActAs?: boolean;
 }
 
 interface CredentialDef {
@@ -54,6 +61,16 @@ type RequestResult = { ok: true } | { ok: false; detail: string };
 export default function CredentialsPage() {
   const t = useT("holder");
   const tn = useT("nav");
+  // Only the operator revokes a credential (ADR-137); the API refuses anyone
+  // else, so the button is not offered to them.
+  const demoPersona = useDemoPersona();
+  const { session: tabSession } = useTabSession();
+  const roles: string[] = IS_STATIC
+    ? demoPersona
+      ? [...demoPersona.roles]
+      : []
+    : tabSession?.roles ?? [];
+  const mayRevoke = roles.includes("EDC_ADMIN");
   // The status is the graph's; the ones it holds are shown translated.
   const statusText = (s: string) =>
     s === "Active"
@@ -72,7 +89,7 @@ export default function CredentialsPage() {
   const [requestResult, setRequestResult] = useState<RequestResult | null>(
     null,
   );
-  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
 
   // Request form
   const [reqParticipant, setReqParticipant] = useState("");
@@ -126,18 +143,22 @@ export default function CredentialsPage() {
             },
           })),
         );
-        // API returns flat array [...] — handle both array and { participants: [...] }
-        const list: ParticipantCtx[] = Array.isArray(ctx)
-          ? ctx
-          : ctx.participants || [];
+        // API returns flat array [...]: handle both array and { participants: [...] }.
+        // A credential is requested for a context the session acts as (ADR-129).
+        const list: ParticipantCtx[] = actableContexts(
+          Array.isArray(ctx) ? ctx : ctx.participants || [],
+        );
         setParticipants(list);
         if (list.length > 0) setReqParticipant(list[0]["@id"]);
-        // Load credential definitions from IssuerService
-        const defList: CredentialDef[] = Array.isArray(defs)
-          ? defs
-          : defs.definitions || [];
+        // Load credential definitions from IssuerService: the ones a
+        // participant requests itself (ADR-137).
+        const defList: CredentialDef[] = (
+          Array.isArray(defs) ? defs : defs.definitions || []
+        ).filter((d: CredentialDef) =>
+          SELF_REQUESTED.includes(d.credentialType),
+        );
         setCredentialDefs(defList);
-        if (defList.length > 0) setReqType(defList[0].credentialType);
+        setReqType(defList[0]?.credentialType ?? SELF_REQUESTED[0]);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -212,25 +233,37 @@ export default function CredentialsPage() {
     }
   };
 
-  const handleRemove = async (credentialId: string) => {
-    if (!confirm(t("Remove this credential? This cannot be undone."))) return;
-    setRemovingId(credentialId);
+  // A revoked credential stays in the register with its status (ADR-137).
+  const handleRevoke = async (credentialId: string) => {
+    if (
+      !confirm(
+        t(
+          "Revoke this credential? It stays in the register, marked as revoked.",
+        ),
+      )
+    ) {
+      return;
+    }
+    setRevokingId(credentialId);
     try {
       const res = await fetchApi(
         `/api/credentials/${encodeURIComponent(credentialId)}`,
         { method: "DELETE" },
       );
       if (res.ok) {
-        setCredentials((prev) => prev.filter((c) => c.id !== credentialId));
-        if (expanded === credentialId) setExpanded(null);
+        setCredentials((prev) =>
+          prev.map((c) =>
+            c.id === credentialId ? { ...c, status: "Revoked" } : c,
+          ),
+        );
       } else {
-        const err = await res.json();
-        alert(err.error || t("Failed to remove credential"));
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || t("Failed to revoke credential"));
       }
     } catch {
-      alert(t("Failed to remove credential"));
+      alert(t("Failed to revoke credential"));
     } finally {
-      setRemovingId(null);
+      setRevokingId(null);
     }
   };
 
@@ -303,14 +336,11 @@ export default function CredentialsPage() {
                   ))
                 ) : (
                   <>
+                    <option value="MembershipCredential">
+                      Membership Credential
+                    </option>
                     <option value="EHDSParticipantCredential">
                       EHDS Participant Credential
-                    </option>
-                    <option value="DataProcessingPurposeCredential">
-                      Data Processing Purpose Credential
-                    </option>
-                    <option value="DataQualityLabelCredential">
-                      Data Quality Label Credential
                     </option>
                   </>
                 )}
@@ -473,23 +503,25 @@ export default function CredentialsPage() {
                             </span>
                           </div>
                         ))}
-                      <div className="pt-3 mt-2 border-t border-(--border) flex justify-end">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRemove(vc.id);
-                          }}
-                          disabled={removingId === vc.id}
-                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-(--role-admin-text) border border-(--role-admin-border) rounded-sm hover:bg-(--role-admin-bg) disabled:opacity-50 transition-colors"
-                        >
-                          {removingId === vc.id ? (
-                            <Loader2 size={12} className="animate-spin" />
-                          ) : (
-                            <Trash2 size={12} />
-                          )}
-                          {t("Remove")}
-                        </button>
-                      </div>
+                      {mayRevoke && vc.status !== "Revoked" && (
+                        <div className="pt-3 mt-2 border-t border-(--border) flex justify-end">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRevoke(vc.id);
+                            }}
+                            disabled={revokingId === vc.id}
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-(--role-admin-text) border border-(--role-admin-border) rounded-sm hover:bg-(--role-admin-bg) disabled:opacity-50 transition-colors"
+                          >
+                            {revokingId === vc.id ? (
+                              <Loader2 size={12} className="animate-spin" />
+                            ) : (
+                              <Ban size={12} />
+                            )}
+                            {t("Revoke")}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
