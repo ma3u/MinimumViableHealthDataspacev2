@@ -102,7 +102,7 @@ services:
     restart: unless-stopped
 
   openfhir-db:
-    image: mongo:8.0.40@sha256:409c6c0c62512e19f2b24460e17d5114ed147d555ef4b782d72c902cb816c81c
+    image: mongo:9.0.9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
     container_name: health-dataspace-openfhir-db
     mem_limit: 512m
     command: ["--wiredTigerCacheSizeGB", "0.25"]
