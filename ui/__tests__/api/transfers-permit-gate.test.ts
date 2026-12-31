@@ -46,6 +46,9 @@ vi.mock("@/lib/permit-gate", () => ({
 
 // Whose context an id is: the control plane's answer, kept a minute in
 // production. Here a fixed map, so the management mock sees only transfers.
+// A live agreement goes to a provider context the hub knows (ADR-137).
+const ALPHA_DSP =
+  "http://controlplane:8082/api/dsp/alpha-ctx/http-dsp-profile-2025-1";
 const IDENTITIES: Record<string, string> = {
   "pharmaco-ctx": "did:web:identityhub%3A7083:pharmaco",
   "alpha-ctx": "did:web:identityhub%3A7083:alpha-klinik",
@@ -302,6 +305,7 @@ describe("POST /api/transfers: the data permit gate", () => {
         participantId: "3386f049-185a-4b5c-a24a-e5719df88412",
         contractId: "3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28",
         assetId: "fhir-patient-search",
+        counterPartyAddress: ALPHA_DSP,
       }),
     );
 
@@ -323,6 +327,7 @@ describe("POST /api/transfers: the data permit gate", () => {
         contractId: "3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28",
         // Catalogue metadata passes under any permit; the agreement is for more.
         assetId: "healthdcatap-catalog",
+        counterPartyAddress: ALPHA_DSP,
       }),
     );
     expect(res.status).toBe(403);
@@ -344,7 +349,10 @@ describe("POST /api/transfers: the data permit gate", () => {
       mockManagement.mockReset();
       mockManagement.mockImplementation(answer as never);
       const res = await POST(
-        postTransfer({ contractId: "3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28" }),
+        postTransfer({
+          contractId: "3ae34dc5-4e50-43eb-a23c-9fca1dfb4b28",
+          counterPartyAddress: ALPHA_DSP,
+        }),
       );
       expect(res.status).toBe(502);
       expect(mockCheckPermit).not.toHaveBeenCalled();

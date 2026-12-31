@@ -163,6 +163,10 @@ export async function GET() {
  *
  * Body: { displayName, organization, role, ehdsParticipantType }
  *
+ * EDC_ADMIN only, as the onboarding page it serves (ADR-137): the hub
+ * provisions with its own service token, and the context it creates is one
+ * every session of that organisation then acts as.
+ *
  * The hub provisions it itself, without CFM (ADR-078, lib/edc/provision.ts):
  * control plane context, IdentityHub participant with DID and key, context
  * config and DSP profile, data plane, issuer holder, and a MembershipCredential
@@ -171,7 +175,7 @@ export async function GET() {
  * /api/participants/me says when it has.
  */
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth();
+  const auth = await requireAuth(["EDC_ADMIN"]);
   if (isAuthError(auth)) return auth;
 
   let body: Record<string, unknown>;

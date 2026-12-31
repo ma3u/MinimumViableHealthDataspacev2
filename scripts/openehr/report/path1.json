@@ -7,10 +7,12 @@
         "subject": "9fcadfa3-8101-830a-b36f-0c0f274143d4",
         "templateId": "EPS Patient Summary",
         "written": {
-          "Condition": 7
+          "Condition": 7,
+          "Procedure": 1
         },
         "confirmed": {
-          "Condition": 0
+          "Condition": 0,
+          "Procedure": 0
         },
         "notLoaded": {},
         "datedFromReport": 0,
@@ -21,10 +23,12 @@
         "subject": "P1",
         "templateId": "EPS Patient Summary",
         "written": {
-          "Condition": 7
+          "Condition": 7,
+          "Procedure": 1
         },
         "confirmed": {
-          "Condition": 0
+          "Condition": 0,
+          "Procedure": 0
         },
         "notLoaded": {},
         "datedFromReport": 0,
@@ -154,10 +158,10 @@
           "mapped": 0
         },
         "Procedure": {
-          "all": 1,
-          "openEHR": 1,
+          "all": 3,
+          "openEHR": 3,
           "optedOut": 1,
-          "mapped": 1
+          "mapped": 3
         },
         "Encounter": {
           "all": 0,
@@ -193,14 +197,14 @@
           "optedOut": 0
         },
         "OMOPProcedureOccurrence": {
-          "all": 1,
-          "fromOpenEHR": 1,
+          "all": 3,
+          "fromOpenEHR": 3,
           "optedOut": 1
         }
       },
       "provenance": {
         "provenance": 8,
-        "targets": 29,
+        "targets": 31,
         "confirmedTargets": 0
       },
       "model": {
@@ -210,8 +214,8 @@
         "bindings": 22,
         "bindingsWithConcept": 0,
         "importsUsingTemplate": 8,
-        "openEHRRecords": 29,
-        "openEHRRecordsCoded": 29
+        "openEHRRecords": 31,
+        "openEHRRecordsCoded": 31
       }
     }
   },
@@ -237,10 +241,10 @@
           "mapped": 12
         },
         "Procedure": {
-          "all": 1,
+          "all": 2,
           "openEHR": 0,
           "optedOut": 0,
-          "mapped": 1
+          "mapped": 2
         },
         "Encounter": {
           "all": 0,
@@ -276,7 +280,7 @@
           "optedOut": 0
         },
         "OMOPProcedureOccurrence": {
-          "all": 1,
+          "all": 2,
           "fromOpenEHR": 0,
           "optedOut": 0
         }
@@ -305,10 +309,12 @@
         "subject": "9fcadfa3-8101-830a-b36f-0c0f274143d4",
         "templateId": "EPS Patient Summary",
         "written": {
-          "Condition": 0
+          "Condition": 0,
+          "Procedure": 0
         },
         "confirmed": {
-          "Condition": 7
+          "Condition": 7,
+          "Procedure": 1
         },
         "notLoaded": {},
         "datedFromReport": 0,
@@ -319,10 +325,12 @@
         "subject": "P1",
         "templateId": "EPS Patient Summary",
         "written": {
-          "Condition": 0
+          "Condition": 0,
+          "Procedure": 0
         },
         "confirmed": {
-          "Condition": 7
+          "Condition": 7,
+          "Procedure": 1
         },
         "notLoaded": {},
         "datedFromReport": 0,
@@ -452,10 +460,10 @@
           "mapped": 12
         },
         "Procedure": {
-          "all": 1,
+          "all": 2,
           "openEHR": 0,
           "optedOut": 0,
-          "mapped": 1
+          "mapped": 2
         },
         "Encounter": {
           "all": 0,
@@ -491,15 +499,15 @@
           "optedOut": 0
         },
         "OMOPProcedureOccurrence": {
-          "all": 1,
+          "all": 2,
           "fromOpenEHR": 0,
           "optedOut": 0
         }
       },
       "provenance": {
         "provenance": 8,
-        "targets": 29,
-        "confirmedTargets": 29
+        "targets": 31,
+        "confirmedTargets": 31
       },
       "model": {
         "templates": 3,
@@ -533,10 +541,10 @@
           "mapped": 12
         },
         "Procedure": {
-          "all": 1,
+          "all": 2,
           "openEHR": 0,
           "optedOut": 0,
-          "mapped": 1
+          "mapped": 2
         },
         "Encounter": {
           "all": 0,
@@ -572,15 +580,15 @@
           "optedOut": 0
         },
         "OMOPProcedureOccurrence": {
-          "all": 1,
+          "all": 2,
           "fromOpenEHR": 0,
           "optedOut": 0
         }
       },
       "provenance": {
         "provenance": 8,
-        "targets": 29,
-        "confirmedTargets": 29
+        "targets": 31,
+        "confirmedTargets": 31
       },
       "model": {
         "templates": 3,
@@ -599,10 +607,12 @@
         "subject": "9fcadfa3-8101-830a-b36f-0c0f274143d4",
         "templateId": "EPS Patient Summary",
         "written": {
-          "Condition": 0
+          "Condition": 0,
+          "Procedure": 0
         },
         "confirmed": {
-          "Condition": 7
+          "Condition": 7,
+          "Procedure": 1
         },
         "notLoaded": {},
         "datedFromReport": 0,
@@ -613,10 +623,12 @@
         "subject": "P1",
         "templateId": "EPS Patient Summary",
         "written": {
-          "Condition": 0
+          "Condition": 0,
+          "Procedure": 0
         },
         "confirmed": {
-          "Condition": 7
+          "Condition": 7,
+          "Procedure": 1
         },
         "notLoaded": {},
         "datedFromReport": 0,

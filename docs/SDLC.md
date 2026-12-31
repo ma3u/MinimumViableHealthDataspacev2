@@ -2,7 +2,7 @@
 
 <!-- docs-index:start, written by scripts/gen-docs-index.py -->
 
-**Last updated:** 2026-12-30 · [All documents](README.md) · Previous: [How we build this, in plain language](SDLC-explained.md) · Next: [Quality gates](quality-gates.md)
+**Last updated:** 2026-12-31 · [All documents](README.md) · Previous: [How we build this, in plain language](SDLC-explained.md) · Next: [Quality gates](quality-gates.md)
 
 <details>
 <summary>Contents</summary>
@@ -97,7 +97,7 @@ flowchart TD
     B -- no --> D["Short-lived branch"]
     C --> D
     D --> E["Change<br/>human + Claude Code"]
-    E --> F["pre-commit hooks<br/>(32, on your machine)"]
+    E --> F["pre-commit hooks<br/>(33, on your machine)"]
     F --> P["pre-push hooks<br/>(2: Vitest, npm audit)"]
     P --> G["Pull request"]
     G --> H["PR Gate + E2E (required)<br/>+ advisory workflows"]
@@ -113,7 +113,7 @@ flowchart TD
 2. **ADR** when the decision is expensive to reverse or cross-cutting.
 3. **Branch** off `main`, short-lived.
 4. **Change**, by a human, Claude Code or both.
-5. **Hooks** on your machine: 32 at commit, 4 at push (section 5).
+5. **Hooks** on your machine: 33 at commit, 2 at push (section 5).
 6. **Pull request.** The **PR Gate** and **E2E** are the required checks; the
    other workflows are advisory (section 6).
 7. **Squash merge** once the PR Gate and E2E are green and every review thread is
@@ -370,6 +370,19 @@ domain; cost guards; one-off repairs and retirements, each named after its
 issue or ADR. They follow the same rule as everything else: an environment
 change is a versioned, re-runnable workflow, not a click in the portal. Those
 that delete or rewrite have a `plan` mode that only reads.
+
+**Do the checks still find faults?** Semgrep and the Markdown link check were
+green for weeks because they never ran
+([#1612](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1612)).
+[`scripts/plant-fault.py`](../scripts/plant-fault.py) tests that on purpose:
+`unit`, `browser`, `protocol` or `security` opens a pull request with one known
+fault, turns it into a draft so that it cannot be merged, waits for the check
+that must turn red, writes the result there and closes it. Red counts only when
+the check's log names the fault. In January 2027 it runs once a week, one fault
+each. A person or their agent starts it, not a workflow: GitHub starts no checks
+for a pull request opened with a workflow's own token. The pull requests carry
+the label `planted-fault` and stay out of the weekly time to green. Without an
+argument the script says whether the four faults still fit `main`.
 
 ### 6.3 Protocol compliance
 

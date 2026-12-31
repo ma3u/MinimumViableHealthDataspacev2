@@ -112,7 +112,7 @@ describe("UserMenu", () => {
       expect(mockSignIn).toHaveBeenCalledWith(
         "keycloak",
         { callbackUrl: "/overview" },
-        { login_hint: "edcadmin" },
+        { login_hint: "edcadmin", prompt: "login" },
       );
     });
 

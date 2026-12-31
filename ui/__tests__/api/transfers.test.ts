@@ -56,11 +56,23 @@ vi.mock("@/lib/permit-gate", () => ({
   recordPermittedTransfer: vi.fn().mockResolvedValue(undefined),
 }));
 
+// The provider context of these tests is one the hub knows
+// (lib/edc/dsp-address.ts, ADR-137).
+vi.mock("@/lib/edc/context-lookup", async (orig) => ({
+  ...(await orig<typeof import("@/lib/edc/context-lookup")>()),
+  identityOfContext: vi.fn(async (id: string) =>
+    id === "spe-2" ? "did:web:identityhub%3A7083:spe-2" : null,
+  ),
+}));
+
 import { edcClient } from "@/lib/edc";
 import { GET, POST } from "@/app/api/transfers/route";
 import { __resetCacheForTests } from "@/lib/server-cache";
 
 const mockManagement = vi.mocked(edcClient.management);
+
+/** The DSP address of a context the hub knows. */
+const SPE_2 = "http://controlplane:8082/api/dsp/spe-2/http-dsp-profile-2025-1";
 
 describe("/api/transfers", () => {
   beforeEach(() => {
@@ -162,7 +174,7 @@ describe("/api/transfers", () => {
         body: JSON.stringify({
           participantId: "spe-1",
           contractId: "contract-123",
-          counterPartyAddress: "http://counter.party:8081/api/dsp",
+          counterPartyAddress: SPE_2,
           assetId: "asset-1",
           transferType: "HttpData-PULL",
         }),
@@ -179,7 +191,7 @@ describe("/api/transfers", () => {
         expect.objectContaining({
           "@type": "TransferRequest",
           contractId: "contract-123",
-          counterPartyAddress: "http://counter.party:8081/api/dsp",
+          counterPartyAddress: SPE_2,
           protocol: "http-dsp-profile-2025-1",
           transferType: "HttpData-PULL",
           dataDestination: expect.objectContaining({
@@ -198,7 +210,7 @@ describe("/api/transfers", () => {
         body: JSON.stringify({
           participantId: "spe-1",
           contractId: "contract-123",
-          counterPartyAddress: "http://counter.party:8081/api/dsp",
+          counterPartyAddress: SPE_2,
         }),
       });
       await POST(req);
@@ -220,14 +232,18 @@ describe("/api/transfers", () => {
         body: JSON.stringify({
           participantId: "spe-1",
           contractId: "contract-123",
-          counterPartyAddress: "http://counter.party:8081/api/dsp",
+          counterPartyAddress: SPE_2,
         }),
       });
       const response = await POST(req);
 
       expect(response.status).toBe(502);
       const data = await response.json();
-      expect(data.error).toBe("API error");
+      // The connector's own error stays in the server's log (ADR-137).
+      expect(data).toEqual({
+        error: "Failed to initiate data transfer",
+        detail: "the connector could not be reached",
+      });
     });
   });
 });

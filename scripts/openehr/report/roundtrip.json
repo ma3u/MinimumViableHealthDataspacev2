@@ -591,10 +591,9 @@
     "template": "EPS Patient Summary",
     "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::9fcadfa3-8101-830a-b36f-0c0f274143d4",
-    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1\"}'",
     "adapted": [
       "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
-      "History of procedures: emptyReason.text = 'No information about past history of procedures'",
       "Medical devices: emptyReason.text = 'No information about medical devices'"
     ],
     "per_type": {
@@ -1169,12 +1168,60 @@
             ]
           }
         }
+      },
+      "Procedure": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.text": {
+            "kept": 1,
+            "example": null
+          },
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/graph-node",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "proc-p1-399208008-2021-03-08",
+              null
+            ]
+          },
+          "performedDateTime": {
+            "kept": 1,
+            "example": null
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "status": {
+            "kept": 1,
+            "example": null
+          }
+        }
       }
     },
     "totals": {
-      "kept": 59,
+      "kept": 66,
       "changed": 12,
-      "lost": 223,
+      "lost": 225,
       "added": 8
     }
   },
@@ -1183,10 +1230,9 @@
     "template": "EPS Patient Summary",
     "template_in_ehrbase": true,
     "subject": "alpha-klinik-berlin::P1",
-    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS History of Procedures'",
+    "as_received": "commit: HTTP 422 b'{\"error\":\"Unprocessable Entity\",\"message\":\"/content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Allergies\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1, /content[openEHR-EHR-SECTION.adhoc.v1 and name/value=\\'EPS Medical Devices\\']/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]: Attribute has 0 occurrences, but must be 1..1\"}'",
     "adapted": [
       "Allergies and intolerances: emptyReason.text = 'No information about allergies'",
-      "History of procedures: emptyReason.text = 'No information about past history of procedures'",
       "Medical devices: emptyReason.text = 'No information about medical devices'"
     ],
     "per_type": {
@@ -1768,12 +1814,60 @@
             ]
           }
         }
+      },
+      "Procedure": {
+        "in": 1,
+        "out": 1,
+        "fields": {
+          "code.coding.code": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.display": {
+            "kept": 1,
+            "example": null
+          },
+          "code.coding.system": {
+            "kept": 1,
+            "example": null
+          },
+          "code.text": {
+            "kept": 1,
+            "example": null
+          },
+          "identifier.system": {
+            "lost": 1,
+            "example": [
+              "https://ehds.mabu.red/fhir/sid/graph-node",
+              null
+            ]
+          },
+          "identifier.value": {
+            "lost": 1,
+            "example": [
+              "proc-p1-399208008-2021-03-08",
+              null
+            ]
+          },
+          "performedDateTime": {
+            "kept": 1,
+            "example": null
+          },
+          "resourceType": {
+            "kept": 1,
+            "example": null
+          },
+          "status": {
+            "kept": 1,
+            "example": null
+          }
+        }
       }
     },
     "totals": {
-      "kept": 59,
+      "kept": 66,
       "changed": 12,
-      "lost": 224,
+      "lost": 226,
       "added": 8
     }
   },

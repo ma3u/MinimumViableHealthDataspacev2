@@ -1,6 +1,6 @@
 ---
 source: docs/developer/secure-processing-environment.md
-sourceHash: 020b301ff84877b0f0703a826cd4ecc68cd8f2a52dd49a2b284cf87c5b9ff02c
+sourceHash: 801d8bf6942254037b048c3ce2866a92bdc76ced47eb2971050b43134a39c21b
 language: nl
 summary: "Hoe de hub de beveiligde verwerkingsomgeving van art. 73 bouwt uit confidential containers: de twee SPE-werkruimten op ACI met AMD SEV-SNP, de Trustee die de instantie voor toegang tot gezondheidsgegevens draait, hoe een werkruimte haar sleutel verdient, wat een gefedereerde query doorloopt, hoe u het op een laptop draait en wat nog niet klaar is."
 ---
@@ -15,6 +15,17 @@ omgeving bouwt uit confidential containers, zodat de bewering "ook de beheerder
 kan de gegevens niet lezen" op hardware berust en niet op vertrouwen. Ze
 behandelt wat waar draait, hoe een werkruimte haar sleutel krijgt, wat een
 query doorloopt, hoe u het op een laptop draait en wat nog niet klaar is.
+
+> **Ons standpunt over de ontwerp-uitvoeringshandeling.** Het ontwerp van de Commissie
+> (Ares(2026)10903532) bouwt een SPE als een kopie per gegevensvergunning: een nieuwe
+> instantie, een klaarzetgebied, een upload door de instantie voor toegang en een verwijdering
+> die moet worden aangetoond, voor elke vergunning. Dat maakt SPE's duur om te draaien, en het
+> laat weg wat dataspaces al hebben: identiteiten van organisaties en workloads,
+> eIDAS 2.0 en machineleesbare vergunningen. De hub bouwt in plaats daarvan zero trust, met
+> één geattesteerde werkruimte per gegevenshouder, en elke vergunning als een beheerde weergave,
+> een sleutel en een logbereik daarbinnen ([ADR-101](../ADRs/ADR-101-zero-trust-access-in-place-not-a-copy-per-permit.md), geaccepteerd). Sectie 11 noemt de
+> duidelijke punten die we eerst bouwen. Onze feedback aan de Commissie staat in
+> [#1225](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1225).
 
 De beslissingen zijn [ADR-037](../ADRs/ADR-037-secure-processing-environment-confidential-computing.md)
 (het patroon), [ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md)
@@ -146,6 +157,26 @@ sequenceDiagram
 Geheimen reizen niet mee in het beleid. Ze bereiken de groep via haar secret
 volume, zodat het roteren van een geheim de hash niet verandert.
 
+Wat de hash omvat, wordt door een controle vastgepind, één wijziging per keer
+(context van [ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)):
+
+| Wijziging in het sjabloon                                     | HOST_DATA     |
+| ------------------------------------------------------------- | ------------- |
+| Een andere image-digest                                       | verandert     |
+| Een andere omgevingswaarde                                    | verandert     |
+| Bolt-`client_auth` van Neo4j, van `OPTIONAL` naar `REQUIRE`   | verandert     |
+| Het bind-adres `127.0.0.1` van Neo4j, gewijzigd of verwijderd | verandert     |
+| Andere inhoud van het secret volume                           | blijft gelijk |
+| Nog een blootgestelde poort                                   | blijft gelijk |
+
+[`scripts/check-confcom-measurement.sh`](../../scripts/check-confcom-measurement.sh)
+draait `az confcom acipolicygen` op een kopie van het sjabloon die openbare
+images gebruikt. Het gebruikt de versies van de az CLI en confcom die fase 21 vastpint, draait in
+de azure-cli-container (confcom weigert macOS) en heeft geen Azure-aanmelding nodig. Het
+faalt wanneer een rij anders meet, ook de rijen "blijft gelijk", zodat een confcom
+die secrets of poorten begint te meten, wordt opgemerkt. Het sjabloon stelt het
+bind-adres nog niet in (stap 3 van [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)), dus de kopie voegt het toe.
+
 ## 7. Binnen een werkruimte
 
 Elke groep heeft drie containers, gebouwd uit
@@ -153,18 +184,35 @@ Elke groep heeft drie containers, gebouwd uit
 
 - **`spe-unlock`** (init-container): attesteert met `kbs-client`, gebouwd met
   de feature `snp-attester`, haalt de sleutel en ontsleutelt het extract naar
-  het `emptyDir`-volume `work`.
-- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L158) en 4 GiB, opslag in het
+  het `emptyDir`-volume `work`. Met hetzelfde token haalt hij de Bolt-TLS-sleutel
+  van de werkruimte op, die naast Trustee wordt gemaakt en daar wordt bewaard, en schrijft die in het
+  in-memory volume `bolt-tls` van waaruit Neo4j Bolt aanbiedt; zonder die sleutel is er een
+  wegwerpsleutel en geen gegevens ([ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)).
+  Hij schrijft ook in `bolt-tls/trusted` wie met Bolt mag verbinden: de SPE-CA,
+  voor het clientcertificaat van de coördinator, en een zelfondertekend clientcertificaat
+  dat hij bij elke start maakt voor `spe-ingest`, waarvan de sleutel alleen naar het
+  in-memory volume `loader-tls` gaat ([ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md)). De JVM van Neo4j
+  weigert een certificaat waarvan de extendedKeyUsage alleen `serverAuth` is, dus het eigen
+  certificaat van een werkruimte kan niet als client doorgaan.
+- **`neo4j`**: [Neo4j 5.26](https://neo4j.com/release-notes/database/neo4j-5/) Community, [1,5 vCPU](../../scripts/azure/aci/spe-workspace.template.json#L166) en 4 GiB, opslag in het
   `emptyDir`-volume `neo4j-data`, Bolt met verplichte TLS, HTTP uit. Neo4j is
-  **een werkruimte per vergunning, geen langlevende opslag** ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision)
-  beslissing 3): het bevat de gegevens alleen in het geheugen en op tijdelijke
-  opslag binnen de TEE.
+  **geen langlevende opslag**: het bevat de gegevens alleen in het geheugen en op
+  tijdelijke opslag binnen de TEE. Er is één werkruimte per gegevenshouder,
+  en elke vergunning is daarbinnen afgebakend, zonder een eigen werkruimte te krijgen
+  ([ADR-101](../ADRs/ADR-101-zero-trust-access-in-place-not-a-copy-per-permit.md), dat besluit 3 van [ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision) vervangt).
 - **`spe-ingest`** (sidecar): laadt het extract, past
   [`neo4j/init-schema.cypher`](../../neo4j/init-schema.cypher) en de HealthDCAT-AP-registratie van de SPE toe,
-  wist de platte tekst, legt de attestatie vast en blijft draaien.
+  wist de platte tekst, legt de attestatie vast en blijft draaien als de
+  **gateway** van de werkruimte: `POST /federated/run` op poort 8443, met wederzijdse
+  TLS op de sleutel die Trustee heeft vrijgegeven
+  ([`gateway.ts`](../../services/spe-loader/src/gateway.ts),
+  [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)
+  besluit 2). Hij accepteert één client, de coördinator, wiens certificaat door de
+  SPE-CA is ondertekend; de CA is een omgevingswaarde van de container, dus ze zit in
+  de ccePolicy en de beleidshash. Een geweigerde werkruimte heeft een wegwerpsleutel,
+  dus geen coördinator voltooit er een handshake mee.
 
-**De gegevens.** Elke werkruimte krijgt de helft van de synthetische patiënten
-van de hub: de FHIR-records ([Patient](https://hl7.org/fhir/R4/patient.html), [Condition](https://hl7.org/fhir/R4/condition.html), [Observation](https://hl7.org/fhir/R4/observation.html) en de rest), de
+**De gegevens.** Elke werkruimte krijgt ongeveer de helft van de synthetische patiënten van de hub, gekozen via een hash van de patiënt-id ([ADR-125](../ADRs/ADR-125-a-shared-datasets-patients-are-shared-out-by-a-hash-of-their-id.md)): de FHIR-records ([Patient](https://hl7.org/fhir/R4/patient.html), [Condition](https://hl7.org/fhir/R4/condition.html), [Observation](https://hl7.org/fhir/R4/observation.html) en de rest), de
 bijbehorende [OMOP CDM-persoon](https://ohdsi.github.io/CommonDataModel/cdm54.html#person) met zijn records, en de concepten waarmee ze zijn
 gecodeerd. Sandboxpatiënten en de patiënten van de Klarbefund-app blijven
 buiten. Het label `OptedOut` van een patiënt reist mee met de gegevens
@@ -188,27 +236,57 @@ start haar in plaats daarvan ([`docs/gotchas.md`](../gotchas.md), 2026-11-01).
    aan (of [`/api/nlq`](../../ui/src/app/api/nlq/route.ts) met `federated: true`).
 2. **Koude start** ([ADR-072](../ADRs/ADR-072-spe-workspaces-start-on-demand.md)).
    De werkruimten staan standaard uit om kosten te sparen. Een gefedereerde
-   query door `EDC_ADMIN`, `HDAB_AUTHORITY` of `DATA_USER` start ze; tot ze
+   query door `EDC_ADMIN`, `HDAB_AUTHORITY` of `DATA_USER` start ze, en een aanmelding met een van die rollen ook ([ADR-108](../ADRs/ADR-108-spe-workspaces-start-at-sign-in.md)); tot ze
    draaien is het antwoord **503** met `state` `starting` of `stopped`,
    `etaSeconds` (240 vanuit gestopt) en een [`Retry-After`](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3)-header. Gemeten: de
    sleutel komt na ongeveer een minuut, de gegevens zijn na ongeveer drie
    minuten geladen, SPE-2 antwoordt na ongeveer vier. De job
    `mvhd-spe-idle-stop` draait elke 15 minuten en stopt een werkruimte die 30
    minuten niets heeft gedaan.
-3. **De proxy verdeelt de vraag.** [`services/neo4j-proxy`](../../services/neo4j-proxy) stuurt de vraag naar
-   beide werkruimten via Bolt met TLS (`POST /federated/query`,
-   `GET /federated/stats`).
-4. **Outputcontroles voordat er iets vertrekt.** Groepen kleiner dan k vallen
-   weg en cellen onder k worden `<k`, met k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L138),
-   [`k-anonymity.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/k-anonymity.ts));
+3. **De proxy verdeelt de vraag.** [`services/neo4j-proxy`](../../services/neo4j-proxy) weigert een lijst
+   met records over personen voordat er een werkruimte wordt gevraagd, geeft de query één
+   `federationQueryId` en stuurt die naar elke werkruimte
+   ([`spe-dispatch.ts`](../../services/neo4j-proxy/src/spe-dispatch.ts),
+   `POST /federated/query`, `GET /federated/stats`, `/nlq` met
+   `federated: true`): via de gateway van de werkruimte wanneer
+   `NEO4J_SPE<n>_GATEWAY_URL` is gezet, met het clientcertificaat van de coördinator
+   (`NEO4J_SPE_CLIENT_KEY_FILE`, `NEO4J_SPE_CLIENT_CERT_FILE`);
+   anders via Bolt met TLS, de directe weg, zolang `SPE_DIRECT_BOLT` niet
+   `false` is (de compose-stack heeft geen gateway).
+4. **In de werkruimte, voordat er iets uit vertrekt** (de gateway, in deze
+   volgorde): het certificaat van de coördinator; de weigeringen van de coördinator nog eens
+   (alleen-lezen Cypher, niets buiten de graaf, geen lijst over personen, k
+   nooit onder de 5 van de werkruimte); een `SpeEvent {kind: 'federated-query',
+federationQueryId, cypherSha256, permitId, at}`, en geen antwoord als dat
+   niet kan worden geschreven; de query in een leessessie zonder de patiënten die hun
+   opt-out-recht hebben uitgeoefend ([art. 71](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#art_71)); elke telling onder k als `<k`; de uitkomst en het
+   aantal rijen op het event; daarna het gemaskeerde antwoord. Het maskeren en de
+   weigeringen staan in [`packages/query-rules`](../../packages/query-rules), de
+   code waaruit ook de proxy wordt gebouwd, zodat de twee niet uit elkaar kunnen lopen.
+5. **Nog eens in de coördinator, als tweede lijn.** Groepen kleiner dan k vallen
+   weg en cellen onder k worden `<k`, met k = 5 ([`MIN_COHORT_SIZE`](../../services/neo4j-proxy/src/config.ts#L150),
+   [`k-anonymity.ts`](../../packages/query-rules/src/k-anonymity.ts));
    patiënten die hun opt-out-recht hebben uitgeoefend, worden uitgesloten
-   ([`opt-out.ts`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/packages/query-rules/src/opt-out.ts)).
-5. **Alleen aggregaten gaan terug** naar de UI, via de proxy.
+   ([`opt-out.ts`](../../packages/query-rules/src/opt-out.ts)); totalen over
+   werkruimten laten elke telling weg die een werkruimte heeft gemaskeerd (`combineCounts`).
+6. **Alleen aggregaten gaan terug** naar de UI, via de proxy.
 
 **Het audittrail.** De proxy leest elke minuut de events van elke werkruimte en
 voegt ze toe aan de auditketen `spe` van de hub ([ADR-045](../ADRs/ADR-045-observability-and-regulatory-audit-trail.md)): `spe.attestation`,
 `key_release`, `key_refused`, `workspace_loaded`, `workspace_destroyed` en
-`optout_synced`.
+`optout_synced`. Twee andere zijn de eigen waarneming van de proxy
+([ADR-105](../ADRs/ADR-105-the-workspace-tls-key-is-made-in-trustee-and-a-refusal-is-the-proxys-record.md)):
+de Bolt-sleutel van een werkruimte wordt door Trustee alleen aan die geattesteerde werkruimte
+vrijgegeven, dus een geweigerde start leeg met een wegwerpsleutel die de proxy niet
+vertrouwt, en kan niet worden gelezen. De proxy legt dan `spe.unattested` vast, één keer per
+wijziging, met de klasse van de TLS-fout (`certificate_not_trusted`,
+`connection_refused`, `timeout`), en `spe.attested` wanneer de werkruimte
+haar certificaat weer toont. Ze legt vast wat de hub kan zien, geen geattesteerd
+certificaat, en kan een weigering niet van een netwerkstoring onderscheiden. Een query die via
+een gateway ging, is `spe.federated_query`, geschreven door de werkruimte zelf,
+met de `federationQueryId` van de query naast de eigen vermelding van de hub, zodat een
+toezichthouder één query van de hub naar elke werkruimte kan volgen zonder de
+coördinator op zijn woord te geloven over wat een werkruimte heeft gedaan.
 
 **Waar u het in de UI ziet**, aangemeld als `edcadmin`:
 
@@ -221,14 +299,14 @@ voegt ze toe aan de auditketen `spe` van de hub ([ADR-045](../ADRs/ADR-045-obser
   vergunning niet toestaat). De controles: vertrouwelijke hardware, de
   software van de vergunning, de sleutel pas na de controle, waar de
   sleutel ligt (oranje op Azure totdat de instantie voor toegang tot
-  gezondheidsgegevens Trustee in een eigen abonnement draait, zie sectie 11)
+  gezondheidsgegevens Trustee in een eigen abonnement draait, zie sectie 12)
   en de auditketen. Elke controle heeft een infotip; de ruwe waarden, de
   keten en de auditgebeurtenissen staan onder „Technisch bewijs, voor
   auditors”
   ([#1232](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1232),
   [#1233](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/1233)).
 
-  ![SPE-1 on Azure, 24 November 2026](../images/screenshots/spe-attestation-azure-sev-snp.png)
+  ![SPE-1 on Azure, 24 November 2026: green, proven by AMD SEV-SNP hardware](../images/screenshots/spe-attestation-azure-sev-snp.png)
 
 - `/admin/components`: de SPE-topologie, met een aan/uit-knop per werkruimte.
 - `/admin/audit`: de keten `spe`.
@@ -259,17 +337,19 @@ De tests die het bewaken, in CI en lokaal: [Vitest](https://vitest.dev/) in [`se
 ```bash
 cd services/spe-loader && npm test        # Vitest: extract, seal, unlock, ingest
 ./scripts/test-trustee-policies.sh        # opa test over trustee/policies/
+./scripts/check-confcom-measurement.sh    # what HOST_DATA covers (Docker, about a minute)
 ```
 
-Beide draaien in [`test.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/test.yml)
-(SPE Loader Tests, Trustee Policy Tests). De beleidstests pinnen elk geval van
+Alle drie draaien in [`test.yml`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/.github/workflows/test.yml)
+(SPE Loader Tests, Trustee Policy Tests, en SPE Policy Measurement wanneer het
+sjabloon, de controle of fase 21 verandert). De beleidstests pinnen elk geval van
 het resourcebeleid vast, ook HOST_DATA op de plek waar [Trustee v0.22.0](https://github.com/confidential-containers/trustee/releases/tag/v0.22.0) het
 neerzet.
 
 ## 10. Het deployen op Azure
 
 [`scripts/azure/21-aci-confidential-spe.sh`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/scripts/azure/21-aci-confidential-spe.sh)
-doet het in fasen, in deze volgorde: `--trustee`, `--extracts`, `--policy`,
+doet het in fasen, in deze volgorde: `--trustee`, `--extracts`, `--tls-keys`, `--policy`,
 `--workspaces`, `--wire-proxy`, `--check`. Het runbook bevat de vereisten (een
 [PIM](https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure)-rol die vóór `az login` is geactiveerd, de sessie van een uur) en wat elke
 fase afdrukt; lees het voor de eerste run. Twee fasen beschermen zichzelf:
@@ -277,7 +357,62 @@ fase afdrukt; lees het voor de eerste run. Twee fasen beschermen zichzelf:
 tenzij met `--rekey`, en `--trustee` behoudt een resourcebeleid dat Trustee al
 heeft.
 
-## 11. Wat nog niet klaar is
+## 11. Zero trust in plaats van een kopie per vergunning
+
+[ADR-101](../ADRs/ADR-101-zero-trust-access-in-place-not-a-copy-per-permit.md) legt vast wat de hub hierna bouwt, en waarom die afwijkt van de
+kopie per vergunning uit de ontwerphandeling.
+
+**Wat er verandert.**
+
+| Ontwerphandeling                                                                       | De hub, met ADR-101                                                                                                                |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Een nieuwe instantie en een klaarzetgebied per vergunning (art. 2, lid 4, art. 3 en 4) | Eén geattesteerde werkruimte per gegevenshouder; elke vergunning is daarbinnen een beheerde weergave, een sleutel en een logbereik |
+| De instantie voor toegang uploadt de gegevens naar elke instantie (art. 4, lid 3)      | Het extract van de houder wordt één keer verzegeld en alleen binnen zijn geattesteerde werkruimte ontsleuteld                      |
+| Verificatie door documentatie en audit (art. 5)                                        | Verificatie bij elk verzoek: de persoon, de organisatie (DCP-bewijsstuk) en de workload (attestatie)                               |
+| Tools voor data science en samenwerking in elke instantie (art. 6)                     | Een interactieve werkruimte alleen waar de vergunning daarom vraagt, die de weergave leest, nooit een kopie                        |
+| De instantie binnen zes maanden verwijderen (art. 8)                                   | Aan het einde van de vergunning stopt de toegang en wordt haar sleutel vernietigd; de gegevens van de houder blijven waar ze zijn  |
+| Alleen sterke authenticatie van personen (art. 10, lid 4)                              | Personen via een EUDI Wallet of de identiteitsprovider; organisaties en workloads met een eigen identiteit                         |
+
+**Zero trust** betekent dat niets wordt vertrouwd vanwege waar het draait of wie
+het beheert ([NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)). Elk verzoek wordt aan de vergunning getoetst op
+drie identiteiten, en de identiteit van de workload is haar hardware-attestatie.
+Zo leest de hub ook art. 5, lid 2: verificatie gedurende de hele
+vergunning, niet één keer aan het begin.
+
+**Eerst de duidelijke punten**, in deze volgorde:
+
+1. sleutels per vergunning, ingetrokken en vernietigd aan het einde van de vergunning ([#833](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/833));
+2. het ODRL-beleid van de vergunning afgedwongen als een beheerde weergave binnen de werkruimte
+   (cohort, variabelen, doel, aggregaten of recordniveau, k, de
+   opt-out van [art. 71](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng#art_71));
+3. kleine aantallen gemaskeerd binnen de werkruimte (stap 4 van [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md));
+4. identiteiten van organisaties en workloads uit een federatie-CA en DCP-bewijsstukken
+   (stap 3 van [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md));
+5. aanmelding met de EUDI Wallet, gekoppeld aan de toegang tot de SPE;
+6. een write-once-opslag voor de beveiligingsrelevante logs.
+
+**Wat het kost aan vertrouwen.** Twee vergunningen in één werkruimte delen een TEE, dus
+de scheiding ertussen is logisch (weergaven, sleutels, logs), niet in hardware. Een
+instantie voor toegang die voor een vergunning hardwarescheiding eist, kan er nog
+altijd een tweede werkruimte voor starten; ADR-101 maakt dat de uitzondering.
+
+## 12. Wat nog niet klaar is
+
+- **Bolt vraagt om een clientcertificaat, maar eist het nog niet.**
+  Bolt blijft op 7687 ([ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md), dat besluit 2 van ADR-100
+  wijzigt): de synchronisatie van de `SpeEvent`s die de proxy elke minuut doet, de
+  opt-out-schrijfacties van art. 71, de importen van overdrachten, de push-inbox
+  ([ADR-095](../ADRs/ADR-095-a-push-data-plane-on-the-dataplane-sdk-beside-siglet.md)),
+  `/spe/status` en de vastgepinde handshake van ADR-105 gebruiken het allemaal, en een
+  gateway-endpoint voor elk daarvan zou de trusted computing base laten groeien. In plaats daarvan
+  vertrouwt Neo4j voor Bolt-clients alleen de SPE-CA en het loadercertificaat van elke start.
+  Met `client_auth` op `OPTIONAL` (de standaard van het sjabloon) komt een client
+  zonder certificaat er nog steeds in; `REQUIRE` volgt zodra de proxy dat van de
+  coördinator toont.
+- **De proxy is op Azure nog niet omgezet naar de gateways.** Zijn clientsleutel
+  bereikt hem uit Key Vault als een `keyvaultref` in de stap na stap 4 van ADR-100;
+  tot dan bevraagt hij de werkruimten via Bolt zoals voorheen, zonder
+  clientcertificaat.
 
 - **De toegangsinstantie draait nog geen eigen Trustee.** De shares van Trustee
   staan in het abonnement van de hub, dus de eigenaar van het abonnement zou ze
@@ -287,8 +422,8 @@ heeft.
   De bevestiging door Microsoft van de meting van de utility-VM wordt door de
   beheerder vergeleken, maar haar [COSE](https://datatracker.ietf.org/doc/html/rfc9052)-handtekening wordt nog niet
   cryptografisch geverifieerd.
-- **[ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md) is voorgesteld.** Het TCB-minimum en de tests ervan staan op `main`
-  ([#836](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/836)); de ADR zegt dat het op Azure nog niet wordt toegepast.
+- **[ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md) is geaccepteerd, maar op Azure nog niet toegepast.** Het TCB-minimum en de tests ervan staan op `main`
+  ([#836](https://github.com/ma3u/MinimumViableHealthDataspacev2/pull/836)).
 - **AKS is vandaag geen optie.** Het tenantbeleid weigerde het
   (`RequestDisallowedByPolicy`); er is een uitzondering aangevraagd. Microsoft
   was bovendien bezig AKS confidential containers [uit te faseren](https://github.com/Azure/AKS/issues/3781) ([ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md#decision)).
@@ -301,13 +436,16 @@ Issues: [#774](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/774
 [#716](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/716),
 [#833](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/833).
 
-## 12. De beslissingen, op volgorde
+## 13. De beslissingen, op volgorde
 
-| ADR                                                                                               | Beslissing                                                                                              | Status                    |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
-| [ADR-037](../ADRs/ADR-037-secure-processing-environment-confidential-computing.md)                | Confidential containers met remote attestation, geen vertrouwen in de beheerder                         | Geaccepteerd              |
-| [ADR-052](../ADRs/ADR-052-confidential-spe-on-azure-revisited.md)                                 | AKS met Kata en Azure Attestation                                                                       | Vervangen door ADR-068    |
-| [ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md) | CNCF Confidential Containers, een Trustee die de toegangsinstantie draait, Neo4j geladen per vergunning | Geaccepteerd (2026-10-30) |
-| [ADR-069](../ADRs/ADR-069-two-spe-workspaces-as-aci-confidential-containers.md)                   | Twee werkruimten als ACI confidential containers; de beleidshash is HOST_DATA                           | Geaccepteerd (2026-11-02) |
-| [ADR-072](../ADRs/ADR-072-spe-workspaces-start-on-demand.md)                                      | Standaard gestopt, gestart door een gefedereerde query, gestopt na 30 inactieve minuten                 | Geaccepteerd (2026-11-02) |
-| [ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md)                                 | De SEV-SNP-TCB wordt gecontroleerd tegen een minimum per component                                      | Voorgesteld               |
+| ADR                                                                                               | Beslissing                                                                                              | Status                                         |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| [ADR-037](../ADRs/ADR-037-secure-processing-environment-confidential-computing.md)                | Confidential containers met remote attestation, geen vertrouwen in de beheerder                         | Geaccepteerd                                   |
+| [ADR-052](../ADRs/ADR-052-confidential-spe-on-azure-revisited.md)                                 | AKS met Kata en Azure Attestation                                                                       | Vervangen door ADR-068                         |
+| [ADR-068](../ADRs/ADR-068-a-sovereign-confidential-spe-on-confidential-containers-and-trustee.md) | CNCF Confidential Containers, een Trustee die de toegangsinstantie draait, Neo4j geladen per vergunning | Geaccepteerd; besluit 3 vervangen door ADR-101 |
+| [ADR-069](../ADRs/ADR-069-two-spe-workspaces-as-aci-confidential-containers.md)                   | Twee werkruimten als ACI confidential containers; de beleidshash is HOST_DATA                           | Geaccepteerd (2026-11-02)                      |
+| [ADR-072](../ADRs/ADR-072-spe-workspaces-start-on-demand.md)                                      | Standaard gestopt, gestart door een gefedereerde query, gestopt na 30 inactieve minuten                 | Geaccepteerd (2026-11-02)                      |
+| [ADR-073](../ADRs/ADR-073-the-spe-tcb-is-a-minimum-not-a-list.md)                                 | De SEV-SNP-TCB wordt gecontroleerd tegen een minimum per component                                      | Geaccepteerd (2026-11-24)                      |
+| [ADR-100](../ADRs/ADR-100-the-proxy-coordinates-a-federation-of-attested-workspaces.md)           | De proxy coördineert een federatie van geattesteerde werkruimten                                        | Geaccepteerd (2026-11-25)                      |
+| [ADR-101](../ADRs/ADR-101-zero-trust-access-in-place-not-a-copy-per-permit.md)                    | Zero trust, één werkruimte per houder, een vergunning als beheerde weergave en sleutel, geen kopie      | Geaccepteerd (2026-11-26)                      |
+| [ADR-106](../ADRs/ADR-106-bolt-requires-the-coordinators-client-certificate.md)                   | Bolt blijft op 7687 en eist het clientcertificaat van de coördinator                                    | Geaccepteerd (2026-11-29)                      |

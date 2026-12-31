@@ -30,6 +30,8 @@ set -euo pipefail
 #   - The certificates and the ACME account are on the share tls-proxy-data of
 #     the hub's storage account, so a restart orders nothing. The share holds
 #     private keys: whoever holds the storage key can read them.
+#   - Its log and Azure's events about it (restarts, failed health checks) go to
+#     the workspace mvhd-logs, tables ContainerInstanceLog_CL, ContainerEvent_CL.
 #   - Its DNS label carries a hash of the tenant (TenantReuse), so nobody else
 #     can take the name over while our CNAMEs still point at it.
 #   - It runs through the off hours, like the UI, whose offline notice it has
@@ -90,6 +92,7 @@ check() {
     return 1
   fi
   ok "${GROUP}: $(proxy_field instanceView.state), ${fqdn}, image $(proxy_field 'containers[0].image')"
+  echo "  restarts: $(proxy_field 'containers[0].instanceView.restartCount'), running since $(proxy_field 'containers[0].instanceView.currentState.startTime')"
   for pair in "${NAMES[@]}"; do
     name="${pair% *}" app="${pair#* }"
     where="$(dig +short CNAME "$name" @1.1.1.1 | head -1)"
@@ -162,6 +165,10 @@ ok "share ${SHARE}"
 # ── 3. The container group ──────────────────────────────────────────────────
 STORAGE_KEY="$(az storage account keys list -g "$RG" -n "$STORAGE_ACCOUNT" --query '[0].value' -o tsv)"
 ACR_PASSWORD="$(az acr credential show --name "$ACR_NAME" --query 'passwords[0].value' -o tsv)"
+# The group itself keeps only the last lines of the running container, so a
+# restart takes its own explanation with it.
+LAW_ID="$(az monitor log-analytics workspace show -g "$RG" -n "$LAW_NAME" --query customerId -o tsv)"
+LAW_KEY="$(az monitor log-analytics workspace get-shared-keys -g "$RG" -n "$LAW_NAME" --query primarySharedKey -o tsv)"
 SPEC="$(mktemp)"
 trap 'rm -f "$SPEC"' EXIT
 chmod 600 "$SPEC"
@@ -185,6 +192,10 @@ properties:
     - server: ${ACR_LOGIN_SERVER}
       username: ${ACR_NAME}
       password: ${ACR_PASSWORD}
+  diagnostics:
+    logAnalytics:
+      workspaceId: ${LAW_ID}
+      workspaceKey: ${LAW_KEY}
   volumes:
     - name: data
       azureFile:
@@ -213,6 +224,10 @@ properties:
             command: ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9180/?domain=${CUSTOM_DOMAIN}"]
           initialDelaySeconds: 10
           periodSeconds: 30
+          # Without these two, Kubernetes' defaults apply: 1 second, and three
+          # misses. The proxy restarted 13 times on 2026-12-30, mostly idle.
+          timeoutSeconds: 10
+          failureThreshold: 5
 YAML
 log "creating or updating ${GROUP}"
 az container create --resource-group "$RG" --file "$SPEC" -o none

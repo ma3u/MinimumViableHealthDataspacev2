@@ -5,9 +5,9 @@
   "canonical": "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core",
   "igPackage": "hl7.fhir.eu.base#2.0.1",
   "baseResource": "Organization",
-  "tested": 32,
-  "passed": 32,
-  "warnings": 33,
+  "tested": 34,
+  "passed": 34,
+  "warnings": 35,
   "resources": [
     {
       "source": "documents",
@@ -23,7 +23,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Organization",
-        "id": "f9da19a4-e71a-8e7c-9e20-6b111549b706",
+        "id": "c8943bd3-245e-8cae-9f4c-cd978b895fb4",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
@@ -46,7 +46,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Organization",
-        "id": "6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+        "id": "a747d1a0-d3f8-843b-9135-4449e7f8206d",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
@@ -69,7 +69,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Organization",
-        "id": "f9da19a4-e71a-8e7c-9e20-6b111549b706",
+        "id": "c8943bd3-245e-8cae-9f4c-cd978b895fb4",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
@@ -92,7 +92,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Organization",
-        "id": "6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+        "id": "a747d1a0-d3f8-843b-9135-4449e7f8206d",
         "meta": {
           "profile": [
             "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
@@ -306,6 +306,52 @@
           ]
         },
         "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[3]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "d7c54550-0216-8aa5-a082-852deab6c2d4",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "name": "EHDS Integration Hub (demo)"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[4]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Organization",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Organization",
+        "id": "68e1eecc-8bcc-8049-b2d2-550efc6c587e",
+        "meta": {
+          "profile": [
+            "http://hl7.eu/fhir/base/StructureDefinition/organization-eu-core"
+          ]
+        },
+        "name": "AlphaKlinik Berlin (fictional)"
       }
     },
     {

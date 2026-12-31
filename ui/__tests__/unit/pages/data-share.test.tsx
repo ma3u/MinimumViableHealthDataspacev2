@@ -603,8 +603,8 @@ describe("DataSharePage", () => {
       "Test description for cohort",
     );
     await user.type(
-      screen.getByPlaceholderText("https://fhir-server/Patient"),
-      "https://example.com/fhir/Patient",
+      screen.getByLabelText("Data Source URL"),
+      "http://neo4j-proxy:9090/fhir/Patient",
     );
 
     // Submit
@@ -626,7 +626,7 @@ describe("DataSharePage", () => {
     expect(body.assetId).toBe("test-cohort-asset");
     expect(body.name).toBe("test-cohort-asset");
     expect(body.description).toBe("Test description for cohort");
-    expect(body.baseUrl).toBe("https://example.com/fhir/Patient");
+    expect(body.baseUrl).toBe("http://neo4j-proxy:9090/fhir/Patient");
     expect(body.participantId).toBe("ctx-alpha");
   });
 
@@ -735,6 +735,79 @@ describe("DataSharePage", () => {
         screen.getByText("Error: Conflict: asset already exists"),
       ).toBeInTheDocument();
     });
+  });
+
+  it("says who registers an asset when the hub answers 403 (ADR-137)", async () => {
+    mockFetchApi.mockImplementation((url: string, options?: RequestInit) => {
+      if (url === "/api/participants") return mockResponse(PARTICIPANTS);
+      if (url === "/api/assets" && options?.method === "POST") {
+        return Promise.resolve({
+          json: () => Promise.resolve({ error: "Forbidden" }),
+          ok: false,
+          status: 403,
+        });
+      }
+      if (url.startsWith("/api/assets")) return mockResponse(ASSETS_RESPONSE);
+      return mockResponse({});
+    });
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Register New")).toBeInTheDocument();
+    });
+    await user.click(screen.getByText("Register New"));
+    await user.type(
+      await screen.findByPlaceholderText("e.g. fhir-patient-cohort"),
+      "not-mine-to-register",
+    );
+    await user.click(screen.getByText("Register Asset"));
+
+    expect(
+      await screen.findByText(
+        "Error: Only a health data holder or the dataspace operator registers data assets.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the hub's own text for a 403 that is not the role (#1386)", async () => {
+    mockFetchApi.mockImplementation((url: string, options?: RequestInit) => {
+      if (url === "/api/participants") return mockResponse(PARTICIPANTS);
+      if (url === "/api/assets" && options?.method === "POST") {
+        return Promise.resolve({
+          json: () =>
+            Promise.resolve({
+              error:
+                "An asset can be linked only to a dataset its holder publishes",
+            }),
+          ok: false,
+          status: 403,
+        });
+      }
+      if (url.startsWith("/api/assets")) return mockResponse(ASSETS_RESPONSE);
+      return mockResponse({});
+    });
+    const user = userEvent.setup();
+    render(<SharePage />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Register New")).toBeInTheDocument();
+    });
+    await user.click(screen.getByText("Register New"));
+    await user.type(
+      await screen.findByPlaceholderText("e.g. fhir-patient-cohort"),
+      "not-my-dataset",
+    );
+    await user.click(screen.getByText("Register Asset"));
+
+    expect(
+      await screen.findByText(
+        "Error: An asset can be linked only to a dataset its holder publishes",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Only a health data holder or the dataspace operator/),
+    ).not.toBeInTheDocument();
   });
 
   it("shows generic error when create request throws", async () => {

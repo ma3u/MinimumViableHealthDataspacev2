@@ -5,9 +5,9 @@
   "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung",
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
   "baseResource": "Encounter",
-  "tested": 13,
-  "passed": 13,
-  "warnings": 6,
+  "tested": 14,
+  "passed": 14,
+  "warnings": 7,
   "resources": [
     {
       "source": "documents",
@@ -23,7 +23,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Encounter",
-        "id": "fe6d1418-4a00-868e-b7c5-2ad1c99e94c8",
+        "id": "0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
         "meta": {
           "profile": [
             "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
@@ -32,7 +32,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "enc-p1-stay-2026-03-02"
+            "value": "enc-p1-stay-2021-03-08"
           }
         ],
         "status": "finished",
@@ -47,28 +47,28 @@
           }
         ],
         "subject": {
-          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
         },
         "period": {
-          "start": "2026-03-02T08:00:00+01:00",
-          "end": "2026-03-09T11:00:00+01:00"
+          "start": "2021-03-08T08:00:00+01:00",
+          "end": "2021-03-12T11:00:00+01:00"
         },
         "reasonCode": [
           {
             "coding": [
               {
                 "system": "http://snomed.info/sct",
-                "code": "386661006",
-                "display": "Fever"
+                "code": "267036007",
+                "display": "Dyspnea"
               }
             ],
-            "text": "Fever"
+            "text": "Dyspnea"
           }
         ],
         "diagnosis": [
           {
             "condition": {
-              "reference": "urn:uuid:df5216cd-760e-8d4e-a3e7-0485b1f2a688"
+              "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
             },
             "use": {
               "coding": [
@@ -104,7 +104,7 @@
           }
         },
         "serviceProvider": {
-          "reference": "urn:uuid:6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+          "reference": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
           "display": "AlphaKlinik Berlin (fictional)"
         }
       }
@@ -123,7 +123,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Encounter",
-        "id": "fe6d1418-4a00-868e-b7c5-2ad1c99e94c8",
+        "id": "0e3fab03-998a-8fa0-9775-b6d8b6eefbb9",
         "meta": {
           "profile": [
             "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
@@ -132,7 +132,7 @@
         "identifier": [
           {
             "system": "https://ehds.mabu.red/fhir/sid/graph-node",
-            "value": "enc-p1-stay-2026-03-02"
+            "value": "enc-p1-stay-2021-03-08"
           }
         ],
         "status": "finished",
@@ -147,28 +147,28 @@
           }
         ],
         "subject": {
-          "reference": "urn:uuid:85127704-4dc7-8a4f-996e-c7d8528439e9"
+          "reference": "urn:uuid:2f355e21-9802-8172-a764-068ea2e15460"
         },
         "period": {
-          "start": "2026-03-02T08:00:00+01:00",
-          "end": "2026-03-09T11:00:00+01:00"
+          "start": "2021-03-08T08:00:00+01:00",
+          "end": "2021-03-12T11:00:00+01:00"
         },
         "reasonCode": [
           {
             "coding": [
               {
                 "system": "http://snomed.info/sct",
-                "code": "386661006",
-                "display": "Fever"
+                "code": "267036007",
+                "display": "Dyspnea"
               }
             ],
-            "text": "Fever"
+            "text": "Dyspnea"
           }
         ],
         "diagnosis": [
           {
             "condition": {
-              "reference": "urn:uuid:df5216cd-760e-8d4e-a3e7-0485b1f2a688"
+              "reference": "urn:uuid:b402e42a-8122-8d8d-b812-a4101dd19353"
             },
             "use": {
               "coding": [
@@ -204,7 +204,107 @@
           }
         },
         "serviceProvider": {
-          "reference": "urn:uuid:6e2f540d-5439-88ca-8f5c-53a5e80fdc02",
+          "reference": "urn:uuid:a747d1a0-d3f8-843b-9135-4449e7f8206d",
+          "display": "AlphaKlinik Berlin (fictional)"
+        }
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[2]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Encounter",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Encounter",
+        "id": "7b56c5be-3374-8a33-bc0e-8f890205e394",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-fall/StructureDefinition/KontaktGesundheitseinrichtung"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/graph-node",
+            "value": "sandbox-demo-stay-1"
+          }
+        ],
+        "status": "finished",
+        "class": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+          "code": "IMP",
+          "display": "inpatient encounter"
+        },
+        "type": [
+          {
+            "text": "Hospital admission"
+          }
+        ],
+        "subject": {
+          "reference": "urn:uuid:b03b1fa7-440f-8d1c-b8ce-66cab10da8ec"
+        },
+        "period": {
+          "start": "2026-03-02T08:00:00+01:00",
+          "end": "2026-03-09T11:00:00+01:00"
+        },
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "386661006",
+                "display": "Fever"
+              }
+            ],
+            "text": "Fever"
+          }
+        ],
+        "diagnosis": [
+          {
+            "condition": {
+              "reference": "urn:uuid:77ee7c08-a2f3-862a-911f-30f1bad875ae"
+            },
+            "use": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/diagnosis-role",
+                  "code": "DD",
+                  "display": "Discharge diagnosis"
+                }
+              ]
+            }
+          }
+        ],
+        "hospitalization": {
+          "admitSource": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/admit-source",
+                "code": "emd",
+                "display": "From accident/emergency department"
+              }
+            ],
+            "text": "From accident/emergency department"
+          },
+          "dischargeDisposition": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/discharge-disposition",
+                "code": "home",
+                "display": "Home"
+              }
+            ],
+            "text": "Home"
+          }
+        },
+        "serviceProvider": {
+          "reference": "urn:uuid:68e1eecc-8bcc-8049-b2d2-550efc6c587e",
           "display": "AlphaKlinik Berlin (fictional)"
         }
       }

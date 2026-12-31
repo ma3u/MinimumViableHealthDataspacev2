@@ -825,3 +825,13 @@ SET enc.name = 'Yearly check-up 2025',
     enc.serviceProvider = 'Limburg Medical Centre',
     enc.fictional = true
 MERGE (p)-[:HAS_ENCOUNTER]->(enc);
+
+// Where these records came from and when (#1581, ADR-140).
+MATCH (p:Patient) WHERE p.resourceId IN ['P1', 'P2']
+OPTIONAL MATCH (p)-->(n:Encounter|Condition|Observation|MedicationRequest|MedicationStatement|Procedure|DiagnosticReport|Immunization)
+  WHERE n.fictional = true
+WITH collect(DISTINCT p) + collect(DISTINCT n) AS records
+UNWIND records AS r
+SET r.sourceSystem = coalesce(r.sourceSystem, 'demo-seed'),
+    r.importedAt = coalesce(r.importedAt, datetime()),
+    r.lastImportedAt = datetime();

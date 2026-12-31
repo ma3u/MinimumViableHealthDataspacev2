@@ -35,6 +35,8 @@ import {
   recordPermittedTransfer,
   type PermitCheck,
 } from "@/lib/permit-gate";
+import { knownDspAddress } from "@/lib/edc/dsp-address";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -306,6 +308,23 @@ export async function POST(req: NextRequest) {
     const foreign = await refuseForeignContext(auth.session, participantId);
     if (foreign) return foreign;
 
+    // The connector calls only this hub's DSP address with a context the hub
+    // knows (ADR-137). An agreement the demonstrator made itself never
+    // reaches the connector, so its address is only shown.
+    const dspAddress = await knownDspAddress(counterPartyAddress);
+    const demoAgreement =
+      isInventedContractId(contractId) ||
+      (!dspAddress && (await isFixtureAgreement(contractId)));
+    if (!dspAddress && !demoAgreement) {
+      return NextResponse.json(
+        {
+          error:
+            "counterPartyAddress must be this hub's DSP address and name a participant context it knows",
+        },
+        { status: 400 },
+      );
+    }
+
     const resolvedType = transferType || "HttpData-PULL";
 
     // What the transfer releases. A contract the demonstrator minted is in no
@@ -365,11 +384,11 @@ export async function POST(req: NextRequest) {
         participantContext: participantId,
         reason: "data permit register unreachable",
       });
+      console.error("The permit register could not be read:", err);
       return NextResponse.json(
         {
           error:
             "The data permit register is unreachable; a transfer is not allowed without it",
-          detail: err instanceof Error ? err.message : String(err),
           article: PERMIT_ARTICLE,
         },
         { status: 503 },
@@ -471,7 +490,7 @@ export async function POST(req: NextRequest) {
     const transferPayload = {
       "@context": [EDC_CONTEXT],
       "@type": "TransferRequest",
-      counterPartyAddress,
+      counterPartyAddress: dspAddress ?? "",
       protocol: DSP_PROTOCOL,
       contractId,
       assetId: asset,
@@ -487,6 +506,11 @@ export async function POST(req: NextRequest) {
     };
 
     try {
+      // A fixture agreement whose address is no context here goes straight
+      // to the demo transfer below, without the connector.
+      if (!dspAddress) {
+        throw new Error("The agreement names no provider this hub knows");
+      }
       let result: Record<string, unknown>;
       try {
         result = await edcClient.management<Record<string, unknown>>(
@@ -517,7 +541,7 @@ export async function POST(req: NextRequest) {
       // connector first and only diverted once the connector has refused it. A
       // genuinely live agreement that fails still returns the 502 below, because
       // that is a real fault and hiding it would be worse than the original bug.
-      if (!(await isFixtureAgreement(contractId))) {
+      if (!demoAgreement && !(await isFixtureAgreement(contractId))) {
         await recordDspEventAfter({
           ...audited,
           event: "failed",
@@ -527,8 +551,7 @@ export async function POST(req: NextRequest) {
         throw err;
       }
 
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn("Demo agreement transferred without a connector:", msg);
+      console.warn("Demo agreement transferred without a connector:", err);
 
       const demo = {
         ...buildDemoTransfer(
@@ -540,7 +563,9 @@ export async function POST(req: NextRequest) {
             "the connector has no contract to transfer under. The transfer was " +
             "recorded here and the FHIR payload below is the demonstrator's own. " +
             "Tracked in issue #25.",
-          msg,
+          dspAddress
+            ? connectorErrorSummary(err)
+            : "the agreement's provider has no DSP address on this hub",
         ),
         ...permitStamp,
       };
@@ -556,9 +581,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(demo, { status: 201 });
     }
   } catch (err) {
+    // The connector's error names its paths and body; it stays in the log.
     console.error("Failed to initiate transfer:", err);
-    const detail =
-      err instanceof Error ? err.message : "Failed to initiate data transfer";
-    return NextResponse.json({ error: detail }, { status: 502 });
+    return NextResponse.json(
+      {
+        error: "Failed to initiate data transfer",
+        detail: connectorErrorSummary(err),
+      },
+      { status: 502 },
+    );
   }
 }

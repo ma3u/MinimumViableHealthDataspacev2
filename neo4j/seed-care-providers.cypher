@@ -20,6 +20,7 @@
 //   (:Observation|DiagnosticReport|Immunization)-[:PERFORMED_BY]->(:CareOrganization|PractitionerRole)
 //   (:Observation)-[:MEASURED_BY]->(:Device)
 //   (:MedicationRequest)-[:PRESCRIBED_BY]->(:PractitionerRole)
+//   (:Encounter)-[:SERVICE_PROVIDER]->(:CareOrganization)
 //   (:PractitionerRole)-[:PRACTITIONER]->(:Practitioner)
 //   (:PractitionerRole)-[:AT_ORGANIZATION]->(:CareOrganization)-[:PART_OF]->(:CareOrganization)
 //   (:Patient)-[:HAS_DEVICE]->(:Device), (:Device)-[:OWNED_BY]->(:CareOrganization)
@@ -164,3 +165,12 @@ UNWIND [
 MATCH (role:PractitionerRole {resourceId: m.role})
 MATCH (p:Patient {resourceId: m.patient})-[:HAS_MEDICATION_REQUEST|HAS_MEDICATION]->(mr:MedicationRequest)
 MERGE (mr)-[:PRESCRIBED_BY]->(role);
+
+// ── 7. The hospital a stay was in (ADR-138) ────────────────────────────────────
+UNWIND [
+  {stay: 'enc-p1-stay-2021-03-08', org: 'org-alphaklinik-berlin'},
+  {stay: 'enc-1005-stay-2026-06-15', org: 'org-lmc'}
+] AS m
+MATCH (co:CareOrganization {resourceId: m.org})
+MATCH (enc:Encounter {resourceId: m.stay})
+MERGE (enc)-[:SERVICE_PROVIDER]->(co);

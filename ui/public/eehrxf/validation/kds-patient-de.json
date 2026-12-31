@@ -5,9 +5,9 @@
   "canonical": "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient",
   "igPackage": "de.medizininformatikinitiative.kerndatensatz.base#2026.0.1",
   "baseResource": "Patient",
-  "tested": 28,
-  "passed": 28,
-  "warnings": 17,
+  "tested": 29,
+  "passed": 29,
+  "warnings": 18,
   "resources": [
     {
       "source": "documents",
@@ -17,7 +17,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Patient",
-        "id": "85127704-4dc7-8a4f-996e-c7d8528439e9",
+        "id": "2f355e21-9802-8172-a764-068ea2e15460",
         "meta": {
           "profile": [
             "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient"
@@ -53,7 +53,7 @@
       "counted": true,
       "resource": {
         "resourceType": "Patient",
-        "id": "85127704-4dc7-8a4f-996e-c7d8528439e9",
+        "id": "2f355e21-9802-8172-a764-068ea2e15460",
         "meta": {
           "profile": [
             "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient"
@@ -312,6 +312,41 @@
         ],
         "gender": "male",
         "birthDate": "2001-03-24"
+      }
+    },
+    {
+      "source": "documents",
+      "origin": "sandbox-discharge-report.json#entry[1]",
+      "passed": true,
+      "issues": [
+        {
+          "severity": "warning",
+          "expression": "Patient",
+          "message": "Constraint failed: dom-6: 'A resource should have narrative for robust management' (defined in http://hl7.org/fhir/StructureDefinition/DomainResource) (Best Practice Recommendation)"
+        }
+      ],
+      "counted": true,
+      "resource": {
+        "resourceType": "Patient",
+        "id": "b03b1fa7-440f-8d1c-b8ce-66cab10da8ec",
+        "meta": {
+          "profile": [
+            "https://www.medizininformatik-initiative.de/fhir/core/modul-person/StructureDefinition/Patient"
+          ]
+        },
+        "identifier": [
+          {
+            "system": "https://ehds.mabu.red/fhir/sid/patient-record",
+            "value": "sandbox-demo"
+          }
+        ],
+        "name": [
+          {
+            "text": "Klarbefund sandbox (fictional)"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1984-05-17"
       }
     },
     {

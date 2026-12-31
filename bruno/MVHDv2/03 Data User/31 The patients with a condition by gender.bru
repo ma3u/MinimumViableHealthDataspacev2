@@ -40,6 +40,13 @@ tests {
   // NeDRex call runs, holds 21. There an empty answer is a failure, not a skip.
   const noCohort = rows.length === 0 && bru.getEnvName() !== "Azure-Dev";
 
+  test("says what the answer rests on (#1581)", function () {
+    const basis = res.getBody().basis;
+    expect(basis.scope).to.equal("hub");
+    expect(basis.records.map((r) => r.kind)).to.include("Condition");
+    expect(String(basis.leftOut.optedOut)).to.match(/^(\d+|<\d+)$/);
+  });
+
   if (noCohort) {
     test("SKIPPED: no patient with rheumatoid arthritis on this stack (#1167)", function () {});
   } else {

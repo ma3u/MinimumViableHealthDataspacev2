@@ -569,7 +569,7 @@ req(f, "13 Credentials held across the dataspace", "get", f"{B}/api/credentials"
     asserts=["res.status: eq 200", "res.body.credentials: isArray"])
 req(f, "14 Requesting a credential without a context (400)", "post", f"{B}/api/credentials/request", body={},
     asserts=["res.status: eq 400", "res.body.error: contains participantContextId"])
-req(f, "15 Deleting a credential that is not there (404)", "delete", f"{B}/api/credentials/does-not-exist",
+req(f, "15 Revoking a credential that is not there (404)", "delete", f"{B}/api/credentials/does-not-exist",
     asserts=["res.status: eq 404", "res.body.error: contains not found"])
 req(f, "16 A policy without a participant (400)", "post", f"{B}/api/admin/policies", body={},
     asserts=["res.status: eq 400", "res.body.error: contains policy"])

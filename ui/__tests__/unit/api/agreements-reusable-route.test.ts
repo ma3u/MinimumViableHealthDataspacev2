@@ -376,7 +376,9 @@ describe("GET /api/agreements/reusable", () => {
     const body = await (
       await get({ ...QUERY, providerId: "ctx-alpha" })
     ).json();
-    expect(body.upstreamError).toContain("ECONNREFUSED");
+    expect(body.upstreamError).toBe("the connector could not be reached");
+    // The connector's own message stays in the log (ADR-137).
+    expect(JSON.stringify(body)).not.toContain("ECONNREFUSED");
     expect(body.reusable).toMatchObject({
       agreementId: "demo-agreement:fhir-patient-search",
       negotiationId: "demo-negotiation:fhir-patient-search",

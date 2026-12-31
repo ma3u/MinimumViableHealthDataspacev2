@@ -1,6 +1,6 @@
 Laborbefund
 
-Patient:            M. Buchhorn
+Patient:            E. Muster
 Eingang:            14.08.2026
 Auftrag:            Kardiovaskulaeres Risikoprofil
 

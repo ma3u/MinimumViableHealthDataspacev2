@@ -28,6 +28,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   if (isAuthError(auth)) return auth;
 
   const id = req.nextUrl.searchParams.get("id");
+  // `.` and `..` survive encodeURIComponent, and fetch resolves them as path
+  // segments: the request would leave the dataset's path (ADR-137).
+  if (id === "." || id === "..") {
+    return NextResponse.json(
+      { error: "id must name a dataset" },
+      { status: 400 },
+    );
+  }
   const url = id
     ? `${NEO4J_PROXY_URL}/catalog/datasets/${encodeURIComponent(id)}/quality`
     : `${NEO4J_PROXY_URL}/catalog/quality`;

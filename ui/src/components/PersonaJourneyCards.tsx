@@ -10,7 +10,6 @@
 
 "use client";
 
-import { signIn } from "next-auth/react";
 import {
   Heart,
   FlaskConical,
@@ -22,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { signInAs } from "@/lib/sign-in-as";
 import { IS_STATIC } from "@/lib/static-export";
 import { useT } from "@/lib/i18n/translate";
 
@@ -237,13 +237,7 @@ export function PersonaJourneyCards() {
             ) : (
               <button
                 type="button"
-                onClick={() =>
-                  signIn(
-                    "keycloak",
-                    { callbackUrl: persona.steps[0].page },
-                    { login_hint: persona.loginAs },
-                  )
-                }
+                onClick={() => signInAs(persona.loginAs, persona.steps[0].page)}
                 className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:text-gray-900 dark:hover:text-white transition-colors touch-target-sm cursor-pointer text-left"
               >
                 <Lock size={10} aria-hidden="true" />

@@ -10,9 +10,10 @@
 
 "use client";
 
-import { signIn, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { Shield, LogIn } from "lucide-react";
 import { DEMO_PERSONAS, ROLE_LABELS, landingFor } from "@/lib/auth";
+import { signInAs } from "@/lib/sign-in-as";
 import { IS_STATIC } from "@/lib/static-export";
 import { useT } from "@/lib/i18n/translate";
 
@@ -59,9 +60,7 @@ export function DemoPersonaCards() {
                 localStorage.setItem("demo-persona", persona.username);
                 window.location.href = landingFor(persona.personaId);
               } else {
-                signIn("keycloak", {
-                  callbackUrl: landingFor(persona.personaId),
-                });
+                void signInAs(persona.username, landingFor(persona.personaId));
               }
             }}
             aria-label={`Sign in as ${persona.username}, ${persona.organisation}`}

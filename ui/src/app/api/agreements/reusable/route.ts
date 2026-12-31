@@ -14,6 +14,7 @@ import { edcClient, EDC_CONTEXT } from "@/lib/edc";
 import { listDemo } from "@/lib/demo-records";
 import { checkPermit } from "@/lib/permit-gate";
 import { isPlainId } from "@/lib/edc/path-id";
+import { connectorErrorSummary } from "@/lib/edc/caller-error";
 import {
   EXCHANGE_ROLES,
   organisationActingAs,
@@ -230,7 +231,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     candidates = await connectorCandidates(participantId, assetId, providerDid);
   } catch (err) {
-    upstreamError = message(err);
+    // The caller gets the hub's summary: the connector's own message names
+    // the management path and carries its answer (ADR-137).
+    console.error(
+      "Agreement reuse: the connector's negotiations could not be read:",
+      message(err),
+    );
+    upstreamError = connectorErrorSummary(err);
   }
   candidates = candidates.concat(
     await demoCandidates(
