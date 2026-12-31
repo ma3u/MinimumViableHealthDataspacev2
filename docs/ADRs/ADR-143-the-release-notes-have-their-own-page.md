@@ -15,8 +15,8 @@ The developer guide has a limit of its own. A test keeps it under 1,200 words
 (`ui/__tests__/unit/pages/docs-pages.test.tsx`, "stays short enough to read in one go"): the guide
 was 5,666 words once, and details belong in the documents it links to.
 
-The two collide. On 2026-12-31 the guide had 1,190 words, 143 of them in the release list. The line
-for v2.3.0 brought it to 1,232, so the release pull request could not pass. Every later release adds
+The two collide. On 2026-12-31 the guide had 1,192 words, about 130 of them in the release list. The
+line for v2.3.0 brought it to 1,232, so the release pull request could not pass. Every later release adds
 another 25 to 40 words.
 
 ## Decision
