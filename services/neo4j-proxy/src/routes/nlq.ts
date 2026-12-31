@@ -56,6 +56,8 @@ import {
   generateEmbedding,
   graphRagRerank,
   llmText2Cypher,
+  ModelBusyError,
+  modelConnected,
   matchTemplate,
   resolveAdverseEventContext,
 } from "../nlq/engine.js";
@@ -94,6 +96,21 @@ async function auditRefusal(r: {
   } catch (err) {
     logger.error({ err }, "audit of a refused query failed");
   }
+}
+
+/** Why nothing answered, and what the reader can do about it. */
+function noAnswer(busy?: ModelBusyError): string {
+  if (busy) {
+    const wait = busy.retryAfterSeconds
+      ? `in about ${Math.ceil(busy.retryAfterSeconds)} seconds`
+      : "in a minute";
+    return `This question needs the language model, and it is busy: it answers only a few questions a minute. Ask again ${wait}, or start from an example question.`;
+  }
+  const ask =
+    "No answer to the whole question. Ask for one condition, medication or dataset by its name, or start from an example question.";
+  return modelConnected()
+    ? `${ask} The language model found no query for it either.`
+    : `${ask} A language model can answer more: the operator connects one with ANTHROPIC_API_KEY, OPENAI_API_KEY or OLLAMA_URL.`;
 }
 
 /**
@@ -254,9 +271,15 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
     }
 
     // Step 4: Try LLM if no template, fulltext, or GraphRAG matched
+    let busy: ModelBusyError | undefined;
     if (!cypher) {
-      cypher = await llmText2Cypher(question);
-      if (cypher) method = "llm";
+      try {
+        cypher = await llmText2Cypher(question);
+        if (cypher) method = "llm";
+      } catch (err) {
+        if (!(err instanceof ModelBusyError)) throw err;
+        busy = err;
+      }
     }
 
     // Step 5: If still no match, return available templates
@@ -264,8 +287,7 @@ app.post("/nlq", async (req: Request, res: Response, next: NextFunction) => {
       res.json({
         question,
         method: "none",
-        message:
-          "No answer to the whole question. Ask for one condition, medication or dataset by its name, or start from an example question. A language model can answer more: the operator connects one with ANTHROPIC_API_KEY, OPENAI_API_KEY or OLLAMA_URL.",
+        message: noAnswer(busy),
         availableTemplates: QUERY_TEMPLATES.map((t) => ({
           name: t.name,
           description: t.description,

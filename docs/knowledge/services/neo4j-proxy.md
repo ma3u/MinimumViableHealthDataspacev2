@@ -49,6 +49,12 @@ with a stand-in for the model on every pull request, and `nlq-model-questions.ym
 each week and when the assistant changes. Locally: `npm run test:model` with `MODEL_QUESTIONS=1`,
 `OLLAMA_URL` and `OLLAMA_MODEL`. An average over people is withheld by the small-group rule.
 
+A model at its limit (429, 503 or 529) is asked once more if it names a wait of up to 15 seconds.
+Otherwise the next connected model is asked, and if there is none the answer says that the model is
+busy and when to ask again. On Azure the deployment's capacity sets that limit: 10 units are 10,000
+tokens and 10 requests a minute for `gpt-5-mini`, and a question reserves up to 4,000 tokens for its
+answer besides the prompt.
+
 Full-text search answers the whole question or none of it (`wholeQuestionSearch()`): a record has to
 match every word that is not filler, and a question with "not" or "without" is never searched. So
 "cough" is answered by the search, and "How many women with cough are older than 60?" by the model.
