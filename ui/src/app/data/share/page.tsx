@@ -988,8 +988,9 @@ export default function DataSharePage() {
                     aria-describedby="asset-terms-hint"
                     value={terms}
                     onChange={(e) => {
-                      if (isOfferTerms(e.target.value))
+                      if (isOfferTerms(e.target.value)) {
                         setTerms(e.target.value);
+                      }
                     }}
                     className="w-full px-3 py-2 bg-(--surface-2) border border-gray-600 rounded-sm text-sm"
                   >
