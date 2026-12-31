@@ -20,4 +20,8 @@ tests {
   test("patients is not empty", function () {
     expect(res.getBody().patients).to.not.be.empty;
   });
+  // The page offers this list only: the first 200 by name hid the rest.
+  test("the operator can open every patient the statistics count", function () {
+    expect(res.getBody().patients.length).to.equal(res.getBody().stats.patients);
+  });
 }

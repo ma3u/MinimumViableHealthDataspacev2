@@ -160,6 +160,55 @@ describe("GET /api/patient (the cohort list)", () => {
     ).json();
     expect(body.patients[0].name).toBe("Maria Schmidt");
   });
+
+  // The page's selector offers this list only: the first 200 by name hid more
+  // than half of the live hub's patients. A longer list keeps both rules, who
+  // sees names (#475) and that only the operator sees an app account (ADR-142).
+  it.each([
+    [["EDC_ADMIN"], true, ""],
+    [["EDC_USER_PARTICIPANT", "DATA_HOLDER"], true, "&!OwnUseOnly"],
+    [["EDC_USER_PARTICIPANT", "DATA_USER"], false, "&!OptedOut&!OwnUseOnly"],
+    [
+      ["EDC_USER_PARTICIPANT", "HDAB_AUTHORITY"],
+      false,
+      "&!OptedOut&!OwnUseOnly",
+    ],
+    [
+      ["EDC_USER_PARTICIPANT", "TRUST_CENTER_OPERATOR"],
+      false,
+      "&!OptedOut&!OwnUseOnly",
+    ],
+  ])(
+    "lists every patient %j may see, and no more",
+    async (roles, names, hidden) => {
+      const many = Array.from({ length: 424 }, (_, i) => ({
+        id: `pat-${i}`,
+        name: `Surname${i}`,
+        gender: "female",
+        birthDate: "1950-09-30",
+      }));
+      vi.mocked(getServerSession).mockResolvedValue(as(roles));
+      mockRunQuery
+        .mockResolvedValueOnce(many)
+        .mockResolvedValueOnce([{ patients: 424 }]);
+      const { GET } = await import("@/app/api/patient/route");
+      const body = await (
+        await GET(new Request("http://localhost/api/patient"))
+      ).json();
+      const query = String(mockRunQuery.mock.calls[0][0]);
+      expect(query).not.toMatch(/\bLIMIT\b/);
+      expect(query).toContain(
+        hidden ? `(p:(Patient)${hidden})` : "(p:Patient)",
+      );
+      expect(body.patients).toHaveLength(424);
+      expect(body.patients[423]).toMatchObject(
+        names
+          ? { name: "Surname423", birthDate: "1950-09-30" }
+          : { name: patientPseudonym("pat-423"), birthDate: "1950" },
+      );
+      if (!names) expect(JSON.stringify(body)).not.toMatch(/Surname|09-30/);
+    },
+  );
 });
 
 describe("GET /api/graph", () => {

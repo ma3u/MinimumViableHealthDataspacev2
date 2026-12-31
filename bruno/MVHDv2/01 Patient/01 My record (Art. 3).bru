@@ -26,6 +26,12 @@ tests {
   test("conditions is not empty", function () {
     expect(res.getBody().conditions).to.not.be.empty;
   });
+  test("every medicine has a name, not only its code", function () {
+    const meds = res.getBody().medications;
+    expect(meds).to.not.be.empty;
+    const unnamed = meds.filter(function (m) { return !m.display || m.display === m.code || m.display === "Unknown"; });
+    expect(unnamed.length, "medicines shown without a name").to.equal(0);
+  });
 }
 
 docs {
