@@ -18,6 +18,7 @@
  * serialiser tags each with its language. Only the description of a dataset
  * is translated here, never what a person entered (an application, a permit).
  */
+import { browserStorage } from "@/lib/browser-storage";
 
 /** The languages a description can carry besides English, as in the proxy. */
 const METADATA_LANGUAGES = ["de", "fr", "nl", "es"] as const;
@@ -120,7 +121,7 @@ const STORAGE_KEY = "catalog-metadata-language";
 /** The language the visitor chose before, or null when they never chose. */
 export function storedLanguage(): CatalogLanguage | null {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
+    const v = browserStorage("localStorage")?.getItem(STORAGE_KEY);
     if (v === "en" || METADATA_LANGUAGES.includes(v as MetadataLanguage)) {
       return v as CatalogLanguage;
     }
@@ -171,7 +172,7 @@ export function initialLanguage(
 
 export function storeLanguage(lang: CatalogLanguage): void {
   try {
-    localStorage.setItem(STORAGE_KEY, lang);
+    browserStorage("localStorage")?.setItem(STORAGE_KEY, lang);
   } catch {
     // the choice holds for this page only
   }
